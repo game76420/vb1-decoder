@@ -95,7 +95,15 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">03</span>11 支樣本完成度</h2>
+  <h2><span class="no">03</span>解碼器使用畫面</h2>
+  <p class="lead">實際解碼《老鼠復仇記》rodent.exe：命令列一行完成，輸出報告、偽 Basic 與 JSON；GUI 開檔後按「開始解碼」即得上方總覽。</p>
+  <div class="shots" style="grid-template-columns:1fr">
+    <figure><img src="screenshots/decoder-cli.png" alt="命令列解碼 rodent.exe"><figcaption>命令列實跑：完成度 100.0%、失步 0、產出三檔報告</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">04</span>11 支樣本完成度</h2>
   <p class="lead">含 6 支先前未解過的 VB1 程式盲測後修正。100.0% 指已測樣本與已定義七元件範圍內，不宣稱所有 VB1 程式絕對 100%。</p>
   <div class="tblwrap"><table>
     <tr><th>樣本</th><th>完成度</th><th>精確語意</th><th>家族/generic/未知</th><th>偽 Basic</th><th>失步</th></tr>
@@ -114,7 +122,7 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">04</span>偽 Basic 範例</h2>
+  <h2><span class="no">05</span>偽 Basic 範例</h2>
   <p class="lead">《老鼠復仇記》推磚塊函式 FPushBlock 的解碼結果（節錄），每行附原始 offset：</p>
 <pre><span class="kw">Function</span> FPushBlock(chDraw, x, y, dx, dy)  <span class="cm">' desc=1400</span>
     <span class="kw">While</span> (-1)  <span class="cm">' @4d10</span>
@@ -138,7 +146,7 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">05</span>用遊戲實測稽核解碼器</h2>
+  <h2><span class="no">06</span>用遊戲實測稽核解碼器</h2>
   <p class="lead">驗證方式不是自己測自己：用解碼器輸出獨立重製一款遊戲，實測抓到的 bug 回頭查解碼器，修正後 11 樣本回歸不退步。</p>
   <div class="audit">
     <div class="card"><h3>案例一：磚推到底消失了</h3><p>老鼠把磚推到底應該推不動，這版卻穿牆、磚消失。查出偽 Basic <b>Else 本體漏標</b>：碰牆的 <code>Else: Exit Do</code> 被誤讀為越過牆繼續掃描。同時定案 <b>Integer 比較方向舊表全錯位</b>（&gt;= / &gt; / &lt; / &lt;=）。</p></div>
@@ -147,13 +155,14 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">06</span>附帶遊戲：《老鼠復仇記》</h2>
+  <h2><span class="no">07</span>附帶遊戲：《老鼠復仇記》</h2>
   <p class="lead">用本解碼器重新解碼 rodent.exe、逐式還原規則的繁體中文 HTML 版，未參照任何現成重製版。推磚困貓、變起司、毛線球、陷坑、50 關、五段速度，手機直橫可玩。</p>
   <div class="gamebox">
     <figure class="shots" style="display:block"><figure><img src="screenshots/game-play.png" alt="遊戲畫面"><figcaption>桌機遊玩畫面</figcaption></figure></figure>
     <div>
       <div class="shots" style="grid-template-columns:1fr 1fr">
         <figure><img src="screenshots/game-menu.png" alt="遊戲選單"><figcaption>選單</figcaption></figure>
+        <figure><img src="screenshots/game-clock.png" alt="時鐘置中"><figcaption>時鐘 HUD 置中（原版公式）</figcaption></figure>
         <figure><img src="screenshots/game-mobile.png" alt="手機豎版"><figcaption>手機豎版</figcaption></figure>
       </div>
       <p style="margin-top:18px"><a class="btn btn-play" href="game/">▶ 直接試玩</a></p>
@@ -162,7 +171,7 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">07</span>開始使用</h2>
+  <h2><span class="no">08</span>開始使用</h2>
   <pre>git clone https://github.com/game76420/vb1-decoder.git
 cd vb1-decoder/vb1_decoder
 python3 vb1_gui.py [VB1程式.exe]        <span class="cm"># 繁中 GUI</span>

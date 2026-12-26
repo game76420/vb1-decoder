@@ -14,6 +14,32 @@ https://game76420.github.io/vb1-decoder/game/
 > vbrun100.dll 等版權屬原權利人），使用時請自備合法取得的
 > VB1 程式檔案，解碼器只讀取其位元組做靜態分析。
 
+## 畫面
+
+解碼器 GUI 總覽（解碼 rodent.exe 完成度 100.0%）：
+
+![GUI 總覽](screenshots/gui-overview.png)
+
+GUI 偽 Basic 分頁：
+
+![GUI 偽 Basic](screenshots/gui-pseudo.png)
+
+GUI 常數表分頁：
+
+![GUI 常數表](screenshots/gui-constants.png)
+
+命令列實際解碼 rodent.exe：
+
+![命令列解碼](screenshots/decoder-cli.png)
+
+HTML 改編遊戲《老鼠復仇記》桌機畫面：
+
+![遊戲桌機畫面](screenshots/game-play.png)
+
+HTML 改編遊戲手機豎版：
+
+![遊戲手機豎版](screenshots/game-mobile.png)
+
 ## 功能
 
 - NE 執行檔解析、模組／程序切分、token 對齊（失步 0）
