@@ -1,0 +1,1302 @@
+' 偽 Basic 還原（VB1 萬用解碼器）
+' 還原不了的敘述逐行標 token，不猜。offset 為模組內偏移。
+
+' ===== 模組 Form1 (RCDATA id2) =====
+' === 模組初始化（Form1） ===
+    ' PROCINIT 模組初始化標記  ' @26cf
+    Const pi2 = 6.2831852  ' @26db
+    Const rad50MinC = 5.235987666666667  ' @26ed
+    Const cFieldC = 23  ' @2711
+    Const cFieldCM1 = 22  ' @271d
+    Const cFieldCM2 = 21  ' @272d
+    Const cFieldCM3 = 20  ' @273d
+    Const cFieldCD2 = 11  ' @274d
+    Const modeDEMO1 = 1  ' @275f
+    Const modeBEGINGAME = 2  ' @2769
+    Const modeBEGINLEVEL = 3  ' @2773
+    Const modeRESTART = 4  ' @277d
+    Const modeBEGINN = 5  ' @2787
+    Const modePLAY = 6  ' @2791
+    Const modePLAY_FAST = 7  ' @279b
+    Const modeYARN = 8  ' @27a5
+    Const modeDYING = 9  ' @27af
+    Const modeENDN = 10  ' @27b9
+    Const modeENDLEVEL = 11  ' @27c3
+    Const modeENDGAME = 12  ' @27cf
+    Const modeLAST = 13  ' @27db
+    Const chOPEN = 0  ' @27e9
+    Const chBLOCK = 1  ' @27f3
+    Const chWALL = 2  ' @27fd
+    Const chGUY = 32  ' @2807
+    : Const chGUYGREY = 21  ' @2813
+    : Const chGREY = 22  ' @281f
+    Const chDEAD = 37  ' @282b
+    Const chKAT = 16  ' @2837
+    : Const chKATSLEEP = 23  ' @2843
+    Const chYARN = 17  ' @284f
+    Const chYARN_LAST = 20  ' @285b
+    Const chVERT = 3  ' @2867
+    Const chHORZ = 4  ' @2871
+    Const chHOLE = 5  ' @287b
+    : Const chHOLEGUY = 8  ' @2885
+    Const chTRAP = 6  ' @288f
+    Const chCHEESE = 7  ' @2899
+    Const typeKAT = 0  ' @28a5
+    Const typeYARN = 1  ' @28af
+    Const cbadMaxC = 20  ' @28bb
+    Else: Dim modeG As Integer  ' @28c9
+    Else: Dim ibadYarnG As Integer  ' @2907
+    Else: Dim guyG(cbadMaxC) As UDT碼791（型別名未定）  ' @2929
+    Else: 1  ' @2949
+    Else: modeLAST  ' @298b
+    ' ENDPROC  ' @29c5
+
+Sub AppSize()  ' desc=112
+    ' PROCENTRY 參數描述子  ' @29de
+    Else: Dim ht As Single  ' @29ea
+    fld.cxField = cFieldC  ' @29f6
+    fld.cyField = cFieldC  ' @2a06
+    scalemode = 3  ' @2a16
+    fld.width = (cFieldC * fld.cxChar)  ' @2a20
+    fld.height = (cFieldC * fld.cyChar)  ' @2a3a
+    ht = Me.TextHeight("0")  ' @2a54
+    If (fld.cxChar > ht) Then ht = fld.cxChar  ' @2a6c
+    If (pixTime.height > ht) Then ht = pixTime.height  ' @2a90
+    fld.top = (ht + 4#)  ' @2ab4
+    pixGuy.height = fld.cxChar  ' @2ac8
+    : pixGuy.top = ((fld.top - fld.cxChar) \ 2)  ' @2ada
+    pixGuy.left = (2 + fld.cxChar)  ' @2b02
+    : pixGuy.width = (fld.cxChar * 5)  ' @2b1a
+    scalemode = 1  ' @2b32
+    width = ((width - scalewidth) + fld.width)  ' @2b3c
+    height = (((height - scaleheight) + fld.height) + fld.top)  ' @2b56
+    scalemode = 3  ' @2b7a
+    pixTime.left = ((scalewidth - pixTime.width) \ 2)  ' @2b84
+    pixTime.top = 2  ' @2ba8
+    CenterHwnd(hwnd)  ' @2bb6
+    Return/Exit  ' @2bc8
+End Sub
+
+Sub AppInit()  ' desc=158
+    ' PROCENTRY 參數描述子  ' @2bdd
+    fMonoG = (2 = GetDeviceCaps(hdc, 24))  ' @2be9
+    Randomize Timer ' thunk id1b（推測）  ' @2c0d
+    mpkeydir(0) = 5  ' @2c13
+    : mpkeydir(1) = 4  ' @2c1f
+    : mpkeydir(2) = 3  ' @2c2b
+    : mpkeydir(3) = 6  ' @2c37
+    mpkeydir(4) = (-1)  ' @2c43
+    : mpkeydir(5) = 2  ' @2c51
+    : mpkeydir(6) = 7  ' @2c5d
+    : mpkeydir(7) = 0  ' @2c69
+    : mpkeydir(8) = 1  ' @2c75
+    mpkeydir2(0) = 1  ' @2c81
+    : mpkeydir2(1) = 3  ' @2c8d
+    : mpkeydir2(2) = 5  ' @2c99
+    : mpkeydir2(3) = 7  ' @2ca5
+    mpkeydir2(4) = 6  ' @2cb1
+    : mpkeydir2(5) = 0  ' @2cbd
+    : mpkeydir2(6) = 2  ' @2cc9
+    : mpkeydir2(7) = 4  ' @2cd5
+    mpdirdx(1) = 1  ' @2ce1
+    : mpdirdx(2) = 1  ' @2ced
+    : mpdirdx(3) = 1  ' @2cf9
+    : mpdirdx(5) = (-1)  ' @2d05
+    : mpdirdx(6) = (-1)  ' @2d13
+    : mpdirdx(7) = (-1)  ' @2d21
+    mpdirdy(0) = (-1)  ' @2d2f
+    : mpdirdy(1) = (-1)  ' @2d3d
+    : mpdirdy(3) = 1  ' @2d4b
+    : mpdirdy(4) = 1  ' @2d57
+    : mpdirdy(5) = 1  ' @2d63
+    : mpdirdy(7) = (-1)  ' @2d6f
+    mpitime(0) = 2000  ' @2d7d
+    : mpitime(1) = 1000  ' @2d8b
+    : mpitime(2) = 500  ' @2d99
+    : mpitime(3) = 275  ' @2da7
+    : mpitime(4) = 180  ' @2db5
+    mplvlmin(0) = 5  ' @2dc3
+    : mplvlmin(1) = 4  ' @2dcf
+    : mplvlmin(2) = 5  ' @2ddb
+    : mplvlmin(3) = 2  ' @2de7
+    : mplvlmin(4) = 3  ' @2df3
+    : mplvlmin(5) = 4  ' @2dff
+    mplvlck(0) = 3  ' @2e0b
+    : mplvlck(1) = 3  ' @2e17
+    : mplvlck(2) = 6  ' @2e23
+    : mplvlck(3) = 2  ' @2e2f
+    : mplvlck(4) = 4  ' @2e3b
+    : mplvlck(5) = 4  ' @2e47
+    mplvldk(0) = 3  ' @2e53
+    : mplvldk(1) = 3  ' @2e5f
+    : mplvldk(2) = 4  ' @2e6b
+    : mplvldk(3) = 2  ' @2e77
+    : mplvldk(4) = 3  ' @2e83
+    : mplvldk(5) = 3  ' @2e8f
+    mplvlpery(0) = 100  ' @2e9b
+    : mplvlpery(1) = 90  ' @2ea9
+    : mplvlpery(2) = 87  ' @2eb7
+    : mplvlpery(3) = 100  ' @2ec5
+    : mplvlpery(4) = 50  ' @2ed3
+    : mplvlpery(5) = 50  ' @2ee1
+    mptypech(0) = chKAT  ' @2eef
+    : mptypech(1) = chYARN  ' @2efd
+    mpmodetime(modeDEMO1) = 500  ' @2f0d
+    mpmodetime(modeBEGINGAME) = 100  ' @2f1d
+    mpmodetime(modeBEGINLEVEL) = 100  ' @2f2d
+    mpmodetime(modeBEGINN) = 100  ' @2f3d
+    mpmodetime(modePLAY_FAST) = 50  ' @2f4f
+    mpmodetime(modeYARN) = 50  ' @2f5f
+    mpmodetime(modeDYING) = 100  ' @2f6f
+    mpmodetime(modeENDLEVEL) = 100  ' @2f81
+    mpmodetime(modeENDGAME) = 100  ' @2f91
+    Return/Exit  ' @2fa1
+End Sub
+
+Function MyRand(n)  ' desc=204
+    ' PROCENTRY 參數描述子  ' @2fb6
+    Else: Dim r As Integer  ' @2fca
+    r = (n * 1#)  ' @2fd6
+    If (r >= n) Then r = (n - 1)  ' @2fea
+    MyRand = r  ' @3006
+    Return/Exit  ' @3010
+End Function
+
+Sub Form_Load()  ' desc=250
+    ' PROCENTRY 參數描述子  ' @302b
+    Else: Dim t As Single  ' @3037
+    screen.mousepointer = 11  ' @304f
+    On Error GoTo @3087 ' 推測  ' @305f
+    If (FChkWepVers(0) = 0) Then  ' @3065
+        s = szErrVersionC  ' @307d
+        If (Err = 53) Then s = szErrCantFindC  ' @308d
+    ElseIf Len(s) Then  ' @30a3
+        End ' 1337 清理跳轉（推測）  ' @30db
+    ' End If/Else 標記（kind35）  ' @30df
+    On Error GoTo 0 ' 推測  ' @30e3
+    AppInit()  ' @30eb
+    LblDo(0)  ' @30f3
+    GetPrivateProfileInt(szAppExeC, szKeySkillC, 1, szIniC)  ' @30ff
+    If ((i < 0) Or (i > 3)) Then i = 1  ' @3141
+    uSpeed_Click(i)  ' @315f
+    GetPrivateProfileInt(szAppExeC, szKeyRoomC, 0, szIniC)  ' @316b
+    If ((lvlStartG < 0) Or (lvlStartG > 49)) Then lvlStartG = 0  ' @31ad
+    lvlG = lvlStartG  ' @31cd
+    t = scaleheight  ' @31d9
+    : scalemode = 1  ' @31e5
+    : t = (scaleheight / t)  ' @31ef
+    : scalemode = 3  ' @3201
+    ht = Me.TextHeight("0")  ' @320b
+    If (fld.cxChar > ht) Then ht = fld.cxChar  ' @3223
+    If (pixTime.height > ht) Then ht = pixTime.height  ' @3247
+    If (((cFieldC * 16) + ht) < (screen.height / t)) Then uSize(0).visible = (-1)  ' @326b
+    : uSize(1).visible = (-1)  ' @32a7
+    : 8421504 = (-1)  ' @32bb
+    If fMonoG Then backcolor = 0  ' @32db
+    GetPrivateProfileInt(szAppExeC, szKeySizeC, 0, szIniC)  ' @32ef
+    If (((i < 0) Or (i > 1)) Or (backcolor = 8421504)) Then i = 0  ' @3331
+    uSize_Click(i)  ' @335f
+    ScoreReset()  ' @336b
+    ModeSet(modeDEMO1)  ' @3373
+    screen.mousepointer = 0  ' @337f
+    Return/Exit  ' @338d
+End Sub
+
+Sub Form_Resize()  ' desc=296
+    ' PROCENTRY 參數描述子  ' @33a2
+    If (windowstate = 1) Then  ' @33ae
+        If (modeG <> modeDEMO1) Then t.enabled = 0  ' @33be
+        : LblDo(2)  ' @33da
+        GoTo @340e  ' @33e4
+    Else
+        fld.Refresh()  ' @33ea
+    : lbl.Refresh()  ' @33fa
+    ' End If/Else 標記（kind35）  ' @340a
+    Return/Exit  ' @340e
+End Sub
+
+Sub Form_Paint()  ' desc=342
+    ' PROCENTRY 參數描述子  ' @3423
+    Else: Dim s As String  ' @342f
+    s = Right$((scoreG & "##,##0  "), 14)  ' @343d
+    currenty = ((fld.top - Me.TextHeight(s)) \ 2)  ' @3477
+    currentx = ((scalewidth - Me.TextWidth(s)) - 2)  ' @34a1
+    Me.Print s; ' Print（推測）  ' @34c1
+    Me.Line (1, 1)-(1#, (fld.top - 2)), 0  ' @34cd
+    Me.Line (1, 1)-((scalewidth - 2), 1#), 0  ' @3505
+    Me.Line ((scalewidth - 2), 1#)-((scalewidth - 2), (fld.top - 1)), 16777215  ' @3539
+    Me.Line (1#, (fld.top - 2))-((scalewidth - 2), (fld.top - 2)), 16777215  ' @3577
+    Return/Exit  ' @35b9
+End Sub
+
+Sub fld_KeyDown(vk, shift)  ' desc=388
+    ' PROCENTRY 參數描述子  ' @35ce
+    If (vk = 27) Then  ' @35ea
+        windowstate = 1  ' @35fa
+    ElseIf ((shift And 3) = 3) Then  ' @3604
+        If (vk = 121) Then  ' @361c
+            fDoMelt = (-1)  ' @362c
+    ElseIf (vk = 34) Then  ' @3636
+        lvlStartG = (lvlStartG + 1)  ' @364a
+        GoTo @3694  ' @3658
+    ElseIf (vk = 33) Then  ' @365e
+        lvlStartG = (lvlStartG - 1)  ' @3672
+        : If (lvlStartG < 0) Then lvlStartG = 0  ' @3680
+        Label_369a:
+        If (modeG = modeDEMO1) Then LevelNew(lvlStartG)  ' @369a
+        : ModeSet(modeBEGINLEVEL)  ' @36b4
+        ' End If/Else 標記（kind35）  ' @36ca
+        ' End If/Else 標記（kind35）  ' @36ce
+    Exit Do  ' @36d4
+    If ((vk >= 33) And (vk <= 40)) Then  ' @3706
+        GuyMove(mpkeydir2((vk - 33)))  ' @3722
+    ElseIf ((vk >= 97) And (vk <= 105)) Then  ' @373a
+        GuyMove(mpkeydir((vk - 97)))  ' @375a
+        ' End If/Else 標記（kind35）  ' @3772
+        Return/Exit  ' @3776
+End Sub
+
+Sub zGame_Click()  ' desc=434
+    ' PROCENTRY 參數描述子  ' @3791
+    If (modeG <> modeDEMO1) Then uPause.checked = (Not t.enabled)  ' @379d
+    Return/Exit  ' @37d3
+End Sub
+
+Sub uNew_Click()  ' desc=480
+    ' PROCENTRY 參數描述子  ' @37e8
+    Else: Dim fTimer As Integer  ' @37f4
+    If (modeG = modeDEMO1) Then ModeSet(modeBEGINGAME)  ' @3804
+    : Exit Do  ' @381e
+    fTimer = t.enabled  ' @3824
+    t.enabled = 0  ' @3834
+    If (szAppCaptionC <> 2) Then ModeSet(modeBEGINGAME)  ' @3842
+    t.enabled = fTimer  ' @386a
+    Return/Exit  ' @387a
+End Sub
+
+Sub uPause_Click()  ' desc=526
+    ' PROCENTRY 參數描述子  ' @388f
+    t.enabled = (Not t.enabled)  ' @389b
+    LblDo((2 * (1 + t.enabled)))  ' @38b3
+    Return/Exit  ' @38d3
+End Sub
+
+Sub uHigh_Click()  ' desc=572
+    ' PROCENTRY 參數描述子  ' @38e8
+    WepFame(hwnd, szAppExeC)  ' @38f4
+    Return/Exit  ' @3918
+End Sub
+
+Sub uExit_Click()  ' desc=618
+    ' PROCENTRY 參數描述子  ' @392d
+    Form1.Show/SetFocus ' 方法 kind24（推測）  ' @3939
+    Return/Exit  ' @3941
+End Sub
+
+Sub uLevel_Click()  ' desc=664
+    ' PROCENTRY 參數描述子  ' @3956
+    Else: Dim fTimer As Integer  ' @3962
+    fTimer = t.enabled  ' @3972
+    t.enabled = 0  ' @3982
+    form2.Show(1)  ' @3990
+    If (modeG = modeDEMO1) Then LevelNew(lvlStartG)  ' @39a2
+    : ModeSet(modeBEGINGAME)  ' @39bc
+    t.enabled = fTimer  ' @39d2
+    Return/Exit  ' @39e2
+End Sub
+
+Sub uSize_Click(i)  ' desc=710
+    ' PROCENTRY 參數描述子  ' @39f7
+    Exit Do  ' @3a0b
+        visible = 0  ' @3a23
+    fld.charset = form3.slot_076e((i - (2 * fMonoG))).picture  ' @3a2d
+    : form3.Show/SetFocus ' 方法 kind24（推測）  ' @3a53
+    uSize(i).checked = (-1)  ' @3a5b
+    uSize((1 - i)).checked = 0  ' @3a71
+    i = (12 + (i * 4))  ' @3a89
+    fld.cxChar = i  ' @3a9d
+    : fld.cyChar = i  ' @3aad
+    AppSize()  ' @3abd
+    visible = (-1)  ' @3ac5
+    Return/Exit  ' @3ad1
+End Sub
+
+Sub uSpeed_Click(index)  ' desc=756
+    ' PROCENTRY 參數描述子  ' @3ae6
+    Else: Dim i As Integer  ' @3afa
+    timeBaseG = mpitime(index)  ' @3b06
+    : skillG = index  ' @3b16
+    For var@-22 = i To 0 To 4 ' 迴圈初始化  ' @3b20
+        : uSpeed(i).checked = 0  ' @3b30
+    : Next ' 本體跳回 @3b30  ' @3b44
+    uSpeed(index).checked = (-1)  ' @3b50
+    If (modeG = modePLAY) Then SetTimer()  ' @3b66
+    Return/Exit  ' @3b7c
+End Sub
+
+Sub uIndex_Click()  ' desc=802
+    ' PROCENTRY 參數描述子  ' @3b91
+    WinHelp(hwnd, szAppHelpC, 3, 0)  ' @3b9d
+    Return/Exit  ' @3bc9
+End Sub
+
+Sub uPlay_Click()  ' desc=848
+    ' PROCENTRY 參數描述子  ' @3bde
+    WinHelp(hwnd, szAppHelpC, 257, szHelpHowToPlayC)  ' @3bea
+    Return/Exit  ' @3c20
+End Sub
+
+Sub uCmds_Click()  ' desc=894
+    ' PROCENTRY 參數描述子  ' @3c35
+    WinHelp(hwnd, szAppHelpC, 257, szHelpCommandsC)  ' @3c41
+    Return/Exit  ' @3c77
+End Sub
+
+Sub uUsing_Click()  ' desc=940
+    ' PROCENTRY 參數描述子  ' @3c8c
+    WinHelp(hwnd, szAppHelpC, 4, 0)  ' @3c98
+    Return/Exit  ' @3cc4
+End Sub
+
+Sub uAbout_Click()  ' desc=986
+    ' PROCENTRY 參數描述子  ' @3cd9
+    Else: Dim fTimer As Integer  ' @3ce5
+    fTimer = t.enabled  ' @3cf1
+    t.enabled = 0  ' @3d01
+    WepAbout(hwnd, icon, szAppCaptionC, "Christopher Lee Fraley", (((szWrittenC & Chr$(13)) & Chr$(10)) & szWrittenC2))  ' @3d0f
+    t.enabled = fTimer  ' @3d83
+    Return/Exit  ' @3d93
+End Sub
+
+Sub LevelNew(lvl)  ' desc=1032
+    ' PROCENTRY 參數描述子  ' @3dae
+    FldErase(fld, chOPEN)  ' @3dc4
+    If (lvl >= 0) Then lvlG = (lvlG + 1)  ' @3dde
+    lvl6G = 6  ' @3e04
+    caption = ((lvlG + 1) & " [##]")  ' @3e14
+    LevelDraw()  ' @3e3c
+    Return/Exit  ' @3e44
+End Sub
+
+Sub LevelDraw()  ' desc=1078
+    ' PROCENTRY 參數描述子  ' @3e59
+    Else: Dim i As Integer  ' @3e65
+    perY = mplvlpery(lvl6G)  ' @3e8d
+    perB = (100 - perY)  ' @3e9d
+    If (lvlG >= 3) Then  ' @3ead
+        perH = (2 * ((lvlG + lvl6G) - 4))  ' @3ebb
+        If (perH > 15) Then perH = 15  ' @3ed5
+        perY = (perY - perH)  ' @3eed
+        : If (perY < 0) Then perY = 0  ' @3efd
+        ' End If/Else 標記（kind35）  ' @3f11
+        If (lvlG >= 6) Then  ' @3f15
+            perT = ((lvlG + lvl6G) - 5)  ' @3f23
+            If (perT > 10) Then perT = 10  ' @3f37
+            perB = (perB - perT)  ' @3f4b
+            : If (perB < 0) Then perB = 0  ' @3f5b
+            ' End If/Else 標記（kind35）  ' @3f6f
+            If (perY < (perB - 15)) Then  ' @3f73
+                i = (perB + perY)  ' @3f89
+                perY = ((i \ 2) - 7)  ' @3f99
+                perB = (perY + 15)  ' @3fab
+                ' End If/Else 標記（kind35）  ' @3fbb
+    For var@-38 = i To 0 To cFieldCM1 ' 迴圈初始化  ' @3fc1
+        FldDraw(fld, i, 0, chWALL)  ' @3fd3
+        FldDraw(fld, i, cFieldCM1, chWALL)  ' @3fef
+        FldDraw(fld, 0, i, chWALL)  ' @400d
+        FldDraw(fld, cFieldCM1, i, chWALL)  ' @4029
+    Next ' 本體跳回 @3fd3  ' @4047
+    cBlock = ((200 - (5 * lvlG)) - (5 * lvl6G))  ' @4055
+    : If (perY < 7000) Then cBlock = (7000 \ perY)  ' @4075
+    Select Case lvl6G  ' @409f
+        Case 0 To 1, ?  ' @40a9
+            For var@-42 = x To (cFieldCD2 - ((-cBlock) \ 2)) To (cFieldCD2 + ((-cBlock) \ 2)) ' 迴圈初始化  ' @40bb
+                For var@-40 = y To (cFieldCD2 - ((-cBlock) \ 2)) To (cFieldCD2 + ((-cBlock) \ 2)) ' 迴圈初始化  ' @40fb
+                    FldDraw(fld, x, y, chBLOCK)  ' @413b
+            Next ' 本體跳回 @413b  ' @4159
+        Next ' 本體跳回 @40fb  ' @4165
+        Case 3  ' @4171
+            For var@-46 = (2 - ((-cBlock) \ 2)) To cFieldCD2 To (2 + ((-cBlock) \ 2)) ' 迴圈初始化  ' @4181
+                For var@-44 = (2 - ((-cBlock) \ 2)) To cFieldCD2 To (2 + ((-cBlock) \ 2)) ' 迴圈初始化  ' @41cd
+                    If ((x + y) And 1) Then FldDraw(fld, x, y, chBLOCK)  ' @4219
+            Next ' 本體跳回 @4219  ' @424b
+        Next ' 本體跳回 @41cd  ' @4257
+    End Select  ' @4263
+    If (lvl6G = 5) Then  ' @426d
+        For var@-50 = cFieldCD2 To 2 To (perB + ((-(cBlock \ 100)) \ 2)) ' 迴圈初始化  ' @427b
+            For var@-48 = cFieldCD2 To 2 To (perB + ((-(cBlock \ 100)) \ 2)) ' 迴圈初始化  ' @42eb
+                If (((x + y) And 1) = 1) Then FldDraw(fld, x, y, chWALL)  ' @435b
+        Next ' 本體跳回 @435b  ' @4393
+    Next ' 本體跳回 @42eb  ' @439f
+        GoTo @441b  ' @43ab
+        For var@-52 = 1 To cBlock To (perB \ 100) ' 迴圈初始化  ' @43b1
+            FldDraw(fld, (1 + MyRand(cFieldCM3)), (1 + MyRand(cFieldCM3)), chWALL)  ' @43d5
+    Next ' 本體跳回 @43d5  ' @440b
+    ' End If/Else 標記（kind35）  ' @4417
+    For var@-54 = 1 To cBlock To (perH \ 100) ' 迴圈初始化  ' @441d
+        FldDraw(fld, (1 + MyRand(cFieldCM3)), (1 + MyRand(cFieldCM3)), chHOLE)  ' @4441
+    Next ' 本體跳回 @4441  ' @4477
+    For var@-56 = 1 To cBlock To (perT \ 100) ' 迴圈初始化  ' @4485
+        FldDraw(fld, (1 + MyRand(cFieldCM3)), (1 + MyRand(cFieldCM3)), chTRAP)  ' @44a9
+    Next ' 本體跳回 @44a9  ' @44df
+    Select Case lvl6G  ' @44ed
+        Case 2, 4, 5  ' @44f7
+            For var@-58 = 0 To cBlock To (perY \ 100) ' 迴圈初始化  ' @451b
+                FldDraw(fld, (1 + MyRand(cFieldCM3)), (1 + MyRand(cFieldCM3)), chBLOCK)  ' @453f
+        Next ' 本體跳回 @453f  ' @4575
+            End Select  ' @4581
+            Return/Exit  ' @4589
+End Sub
+
+Sub GuyKill()  ' desc=1124
+    ' PROCENTRY 參數描述子  ' @45a4
+    cguyG = (cguyG - 1)  ' @45b0
+    GuyPaint()  ' @45be
+    If (cguyG <= 0) Then ModeSet(modeRESTART)  ' @45c6
+    Return/Exit  ' @45ec
+End Sub
+
+Sub GuyNew(fRand)  ' desc=1170
+    ' PROCENTRY 參數描述子  ' @4601
+    Else: Dim i As Integer  ' @4615
+    d = 50  ' @462d
+    x = cFieldCD2  ' @4637
+    y = x  ' @4641
+    guyG(0).field_130 = chGUY  ' @464b
+    If fRand Then  ' @465d
+        Label_466d:
+        For var@-28 = i To 1 To ibadLastG ' 迴圈初始化  ' @466d
+            If ((((guyG(i).field_120 - x) ^ 2#) + ((guyG(i).field_128 - y) ^ 2#)) < d) Then x = (MyRand(cFieldCM2) + 1)  ' @467f
+            : y = (MyRand(cFieldCM2) + 1)  ' @46db
+            : d = (d - 1)  ' @46f1
+            : GoTo @4667  ' @46ff
+            FldDraw(fld, guyG(i).field_120, guyG(i).field_128, guyG(i).field_130)  ' @4705
+    Next ' 本體跳回 @467f  ' @4741
+        ' End If/Else 標記（kind35）  ' @474d
+        FldDraw(fld, x, y, chGUY)  ' @4751
+    guyG(0).field_120 = x  ' @476f
+    guyG(0).field_128 = y  ' @4781
+    Return/Exit  ' @4793
+End Sub
+
+Sub pixGuy_Paint()  ' desc=1216
+    ' PROCENTRY 參數描述子  ' @47a8
+    GuyPaint()  ' @47b4
+    Return/Exit  ' @47bc
+End Sub
+
+Sub GuyPaint()  ' desc=1262
+    ' PROCENTRY 參數描述子  ' @47d1
+    Else: Dim i As Integer  ' @47dd
+    max = (cguyG - 1)  ' @47ed
+    : If (max > 5) Then max = 5  ' @47fb
+    For var@-24 = i To 1 To max ' 迴圈初始化  ' @480f
+        FldDrawOn(fld, pixGuy.hdc, (i - 1), 0, chGUYGREY)  ' @4821
+    Next ' 本體跳回 @4821  ' @484b
+    For var@-26 = i To (max + 1) To 5 ' 迴圈初始化  ' @4857
+        FldDrawOn(fld, pixGuy.hdc, (i - 1), 0, chGREY)  ' @486d
+    Next ' 本體跳回 @486d  ' @4897
+    Return/Exit  ' @48a3
+End Sub
+
+Sub GuyMove(dirGuy)  ' desc=1308
+    ' PROCENTRY 參數描述子  ' @48b8
+    Else: Dim x As Integer  ' @48cc
+    Exit Do  ' @48e8
+    x = (guyG(0).field_120 + mpdirdx(dirGuy))  ' @4902
+    y = (guyG(0).field_128 + mpdirdy(dirGuy))  ' @4920
+    ch = FldGet(fld, x, y)  ' @493e
+    Select Case ch  ' @495e
+        Case chOPEN  ' @4968
+            Label_4980:
+            FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chOPEN)  ' @4980
+            guyG(0).field_120 = x  ' @49ae
+            : guyG(0).field_128 = y  ' @49c0
+            FldDraw(fld, x, y, chGUY)  ' @49d2
+        Case chBLOCK  ' @49f0
+            dx = mpdirdx(dirGuy)  ' @4a02
+            dy = mpdirdy(dirGuy)  ' @4a12
+            If FPushBlock(chBLOCK, x, y, dx, dy) Then  ' @4a22
+                FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chOPEN)  ' @4a44
+                guyG(0).field_120 = (guyG(0).field_120 + dx)  ' @4a72
+                guyG(0).field_128 = (guyG(0).field_128 + dy)  ' @4a92
+                GoTo @497a  ' @4ab2
+                GoTo @4ac8  ' @4ab8
+                Exit Do  ' @4abe
+            ' End If/Else 標記（kind35）  ' @4ac4
+        Case chTRAP  ' @4ac8
+            FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chOPEN)  ' @4ada
+            guyG(0).field_120 = x  ' @4b08
+            : guyG(0).field_128 = y  ' @4b1a
+            FldDraw(fld, x, y, chGUY)  ' @4b2c
+            ModeSet(modeDYING)  ' @4b4a
+        Case chHOLE  ' @4b56
+            stunG = 10  ' @4b68
+            FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chOPEN)  ' @4b70
+            guyG(0).field_120 = x  ' @4b9e
+            : guyG(0).field_128 = y  ' @4bb0
+            FldDraw(fld, x, y, chHOLEGUY)  ' @4bc2
+        Case chCHEESE  ' @4be0
+            ScoreAdd((100 + (25 * lvlG)))  ' @4bf2
+            GoTo @497a  ' @4c0c
+            End Select  ' @4c12
+            Return/Exit  ' @4c1a
+End Sub
+
+Function BadIFindBad(x, y)  ' desc=1354
+    ' PROCENTRY 參數描述子  ' @4c2f
+    Else: Dim i As Integer  ' @4c4b
+    For var@-24 = i To 1 To ibadLastG ' 迴圈初始化  ' @4c57
+        If ((guyG(i).field_120 = x) And (guyG(i).field_128 = y)) Then BadIFindBad = i  ' @4c69
+        : Exit For  ' @4ca1
+    Next ' 本體跳回 @4c69  ' @4ca7
+    Return/Exit  ' @4cb3
+End Function
+
+Function FPushBlock(chDraw, x, y, dx, dy)  ' desc=1400
+    ' PROCENTRY 參數描述子  ' @4cc8
+    Else: Dim ch As Integer  ' @4cfc
+    While (-1)  ' @4d10
+        x = (x + dx)  ' @4d1a
+        : y = (y + dy)  ' @4d2a
+        Label_4d40:
+        ch = FldGet(fld, x, y)  ' @4d40
+        If (ch = chOPEN) Then  ' @4d60
+            FldDraw(fld, x, y, chDraw)  ' @4d70
+            FPushBlock = (-1)  ' @4d8e
+            Exit Do  ' @4d98
+    ElseIf (ch = chHOLE) Then  ' @4d9e
+            If (chDraw <> chBLOCK) Then FldDraw(fld, x, y, chDraw)  ' @4db2
+            FPushBlock = (-1)  ' @4dde
+            Exit Do  ' @4de8
+    ElseIf (ch = chCHEESE) Then  ' @4dee
+            FldDraw(fld, x, y, chDraw)  ' @4e02
+            FPushBlock = (-1)  ' @4e20
+            Exit Do  ' @4e2a
+    ElseIf (ch = chKAT) Then  ' @4e30
+            i = BadIFindBad(x, y)  ' @4e44
+            Exit Do  ' @4e5a
+            If (Not BadFMoveKat(i)) Then GoTo @4d3a  ' @4e6c
+            f = FPushBlock(chKAT, x, y, dx, dy)  ' @4e84
+            If f Then FldDraw(fld, x, y, chDraw)  ' @4ea6
+            : guyG(i).field_120 = (guyG(i).field_120 + dx)  ' @4ecc
+            : guyG(i).field_128 = (guyG(i).field_128 + dy)  ' @4ef0
+            FPushBlock = f  ' @4f14
+            Exit Do  ' @4f1e
+    ElseIf (ch = chBLOCK) Then  ' @4f24
+            If (chDraw <> chBLOCK) Then  ' @4f38
+                f = FPushBlock(chBLOCK, x, y, dx, dy)  ' @4f48
+                If f Then FldDraw(fld, x, y, chDraw)  ' @4f6a
+                FPushBlock = f  ' @4f90
+                Exit Do  ' @4f9a
+                ' End If/Else 標記（kind35）  ' @4fa0
+                GoTo @4fb4  ' @4fa4
+        Else
+            Exit Do  ' @4faa
+        ' End If/Else 標記（kind35）  ' @4fb0
+    Wend  ' @4fb4
+    Return/Exit  ' @4fba
+End Function
+
+Function BadFOpen(x, y)  ' desc=1446
+    ' PROCENTRY 參數描述子  ' @4fd5
+    Else: Dim ch As Integer  ' @4ff1
+    ch = FldGet(fld, x, y)  ' @4ffd
+    If ((((ch = chGUY) Or (ch = chHOLEGUY)) Or (ch = chOPEN)) Or (ch = chCHEESE)) Then BadFOpen = 0  ' @501d
+    Return/Exit  ' @5063
+End Function
+
+Sub BadKill(i)  ' desc=1492
+    ' PROCENTRY 參數描述子  ' @5078
+    guyG(i).field_120 = guyG(ibadLastG).field_120  ' @508c
+    guyG(i).field_128 = guyG(ibadLastG).field_128  ' @50aa
+    guyG(i).field_130 = guyG(ibadLastG).field_130  ' @50c8
+    guyG(i).field_138 = guyG(ibadLastG).field_138  ' @50e6
+    guyG(i).field_140 = guyG(ibadLastG).field_140  ' @5104
+    ibadLastG = (ibadLastG - 1)  ' @5124
+    Return/Exit  ' @5132
+End Sub
+
+Sub BadNew(cbad, typeT)  ' desc=1538
+    ' PROCENTRY 參數描述子  ' @5147
+    Else: Dim iStart As Integer  ' @5163
+    Else: 1  ' @517d
+    ctype(typeT)  ' @518f
+    : Exit Do  ' @51ab
+    cbad = (ctype(typeT) \ 2)  ' @51c3
+    : ctype(typeT)  ' @51d7
+    Exit Do  ' @51f7
+    Select Case typeT  ' @5211
+        Case typeKAT  ' @521b
+            For var@-30 = i To (1 + ibadLastG) To (cbad + ibadLastG) ' 迴圈初始化  ' @522d
+                guyG(i).field_120 = MyRand(cFieldC)  ' @524b
+                Label_526d:
+                : If (guyG(i).field_120 >= cFieldC) Then guyG(i).field_120 = cFieldCM1  ' @526d
+                guyG(i).field_128 = MyRand(cFieldC)  ' @5299
+                : If (guyG(i).field_128 >= cFieldC) Then guyG(i).field_128 = cFieldCM1  ' @52b5
+                If (FldGet(fld, guyG(i).field_120, guyG(i).field_128) <> chOPEN) Then GoTo @524b  ' @52e1
+                If ((i <> 0) And ((((guyG(i).field_120 - guyG(0).field_120) ^ 2#) + ((guyG(i).field_128 - guyG(0).field_128) ^ 2#)) < 100)) Then GoTo @524b  ' @531f
+                guyG(i).field_138 = typeT  ' @5385
+                guyG(i).field_130 = mptypech(typeT)  ' @5399
+                FldDraw(fld, guyG(i).field_120, guyG(i).field_128, mptypech(typeT))  ' @53b3
+        Next ' 本體跳回 @524b  ' @53eb
+        Case typeYARN  ' @53f7
+            Exit Do  ' @5409
+            For var@-32 = i To (1 + ibadLastG) To (cbad + ibadLastG) ' 迴圈初始化  ' @5427
+                guyG(i).field_138 = typeT  ' @5445
+                guyG(i).field_130 = chWALL  ' @5459
+                t = (lvlG - 2)  ' @546d
+                : If (t > 5) Then t = 5  ' @547b
+                If (t > 0) Then guyG(i).field_140 = 0  ' @548f
+            Else
+                x = MyRand(cFieldC)  ' @54cb
+                y = x  ' @54dd
+                If (1# < 0.25) Then  ' @54e7
+                    x = 0  ' @54fd
+            ElseIf (1# < 0.333333) Then  ' @5505
+                    x = cFieldCM1  ' @551f
+            ElseIf (1# < 0.5) Then  ' @5529
+                    y = 0  ' @5543
+                    GoTo @555f  ' @554b
+                    y = cFieldCM1  ' @5551
+                ' End If/Else 標記（kind35）  ' @555b
+                guyG(i).field_120 = x  ' @555f
+                guyG(i).field_128 = y  ' @5573
+        Next ' 本體跳回 @5445  ' @5587
+            End Select  ' @5593
+            ibadLastG = (ibadLastG + cbad)  ' @559b
+    End Select  ' @55ab
+End Sub
+
+Sub BadMove()  ' desc=1584
+    ' PROCENTRY 參數描述子  ' @55c0
+    Else: Dim i As Integer  ' @55cc
+    If (stunG <> 0) Then stunG = (stunG - 1)  ' @55e0
+    : If (stunG = 0) Then FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chGUY)  ' @55fa
+    If (cSecG = 0) Then  ' @5636
+        If (((cMinG <> 0) And (MinMod() = 0)) And (cMinG <= 25)) Then BadNew(mplvldk(lvl6G), typeKAT)  ' @5644
+        ' End If/Else 標記（kind35）  ' @5680
+    If ((lvlG > 2) And (1# < (1# - (0.99 ^ lvlG)))) Then BadNew(1, typeYARN)  ' @5686
+    For var@-26 = i To 1 To ibadLastG ' 迴圈初始化  ' @56c2
+        If (guyG(i).field_138 = typeYARN) Then  ' @56d4
+            cCantMove = (cCantMove + 1)  ' @56ee
+            BadMoveYarn(i)  ' @56fc
+            GoTo @579e  ' @5708
+            If (modeG = modeYARN) Then  ' @570e
+                ch = FldGet(fld, guyG(i).field_120, guyG(i).field_128)  ' @571e
+                If ((ch >= chYARN) And (ch <= chYARN_LAST)) Then GoTo @5794  ' @5752
+                ' End If/Else 標記（kind35）  ' @5772
+                If BadFMoveKat(i) Then cCantMove = (cCantMove + 1)  ' @5776
+        Label_579a:
+        ' End If/Else 標記（kind35）  ' @579a
+    Next ' 本體跳回 @56d4  ' @579e
+    If (cCantMove = ibadLastG) Then  ' @57ac
+        If (modeG <> modePLAY_FAST) Then ModeSet(modePLAY_FAST)  ' @57bc
+        For var@-28 = i To 1 To ibadLastG ' 迴圈初始化  ' @57d6
+            If (guyG(i).field_138 = typeKAT) Then FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chCHEESE)  ' @57e8
+            : BadKill(i)  ' @5832
+    Next ' 本體跳回 @57e8  ' @583e
+        ' End If/Else 標記（kind35）  ' @584a
+        Return/Exit  ' @584e
+End Sub
+
+Function BadFMoveKat(i)  ' desc=1630
+    ' PROCENTRY 參數描述子  ' @5863
+    Else: Dim x As Integer  ' @5877
+    Else: Dim fInited As Integer  ' @5899
+    x = guyG(i).field_120  ' @58b9
+    y = guyG(i).field_128  ' @58cd
+    If (1# < 0.1) Then GoTo @5af9  ' @58e1
+    dx = (guyG(0).field_120 - guyG(i).field_120)  ' @58fb
+    dy = (guyG(0).field_128 - guyG(i).field_128)  ' @591f
+    If BadFOpen((x + dx), (y + dy)) Then  ' @5943
+        x = (x + dx)  ' @5965
+        y = (y + dy)  ' @5975
+        Label_598b:
+        FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chOPEN)  ' @598b
+        guyG(i).field_120 = x  ' @59bd
+        : guyG(i).field_128 = y  ' @59d1
+        If ((x = guyG(0).field_120) And (y = guyG(0).field_128)) Then ModeSet(modeDYING)  ' @59e5
+        : Exit Do  ' @5a1b
+        FldDraw(fld, x, y, chKAT)  ' @5a21
+    ElseIf ((1# < 0.5) And BadFOpen(x, (y + dy))) Then  ' @5a3f
+        y = (y + dy)  ' @5a71
+        GoTo @5985  ' @5a81
+    ElseIf BadFOpen((x + dx), y) Then  ' @5a87
+        x = (x + dx)  ' @5aa7
+        GoTo @5985  ' @5ab7
+    ElseIf BadFOpen(x, (y + dy)) Then  ' @5abd
+        y = (y + dy)  ' @5add
+        GoTo @5985  ' @5aed
+        GoTo @5e19  ' @5af3
+    Else
+    Label_5b01:
+    r1 = YarnFillDir(i, (-1))  ' @5b01
+    If r1 Then  ' @5b17
+        For var@-36 = j To 1 To 8 ' 迴圈初始化  ' @5b21
+            r2 = MyRand(r1)  ' @5b31
+            dx = mpdirdx(rgdirYarnG(r2))  ' @5b43
+            dy = mpdirdy(rgdirYarnG(r2))  ' @5b59
+            If (BadFOpen((x + dx), (y + dy)) And (((dx <> 0) And (dx = (guyG(0).field_120 - guyG(i).field_120))) Or ((dy <> 0) And (dy = (guyG(0).field_128 - guyG(i).field_128))))) Then x = (x + dx)  ' @5b6f
+            : y = (y + dy)  ' @5c05
+            : GoTo @5985  ' @5c15
+    Next ' 本體跳回 @5b31  ' @5c1b
+        ' End If/Else 標記（kind35）  ' @5c27
+    If (Not fInited) Then  ' @5c2f
+        j = 0  ' @5c3b
+        For var@-40 = dx To (-1) To 1 ' 迴圈初始化  ' @5c43
+            : For var@-38 = dy To (-1) To 1 ' 迴圈初始化  ' @5c55
+                If ((dx <> 0) Or (dy <> 0)) Then dxL(j)  ' @5c67
+                : dyL(j)  ' @5c8d
+                : j = (j + 1)  ' @5c9d
+        Next ' 本體跳回 @5c67  ' @5cab
+        fInited = (-1)  ' @5cc1
+        ' End If/Else 標記（kind35）  ' @5ccb
+    r1 = MyRand(8)  ' @5cd1
+    r2 = MyRand(8)  ' @5ce1
+    dx = dxL(r1)  ' @5cf1
+    dy = dyL(r1)  ' @5d01
+    dxL(r1)  ' @5d11
+    dyL(r1)  ' @5d27
+    dxL(r2)  ' @5d3d
+    dyL(r2)  ' @5d4d
+    For var@-42 = j To 0 To 8 ' 迴圈初始化  ' @5d5f
+        If BadFOpen((x + dxL(j)), (y + dyL(j))) Then x = (x + dxL(j))  ' @5d6f
+        : y = (y + dyL(j))  ' @5db1
+        : GoTo @5985  ' @5dc7
+    Next ' 本體跳回 @5d6f  ' @5dcd
+    BadFMoveKat = (-1)  ' @5dd9
+    FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chKATSLEEP)  ' @5de3
+    ' End If/Else 標記（kind35）  ' @5e15
+    Return/Exit  ' @5e19
+End Function
+
+Sub BadMoveYarn(i)  ' desc=1676
+    ' PROCENTRY 參數描述子  ' @5e2e
+    Else: Dim dirT As Integer  ' @5e42
+    Select Case guyG(i).field_130  ' @5e4e
+        Case chWALL  ' @5e62
+            If (1# < 0.1) Then  ' @5e74
+                If ((guyG(i).field_120 = 0) Or (guyG(i).field_120 = cFieldCM1)) Then guyG(i).field_130 = chVERT  ' @5e8a
+                ' End If/Else 標記（kind35）  ' @5ee0
+                Case chHORZ  ' @5ee4
+                Else
+                    guyG(i).field_130 = chYARN  ' @5ef6
+                Case chVERT  ' @5f0a
+                    guyG(i).field_130 = chYARN  ' @5f1c
+                Case chYARN  ' @5f30
+                    dirT = YarnDirFFire(i)  ' @5f42
+                    If (dirT <> (-1)) Then dirYarnG = dirT  ' @5f54
+                    : ModeSet(modeYARN)  ' @5f6c
+                    End Select  ' @5f78
+                Else
+                    FldDraw(fld, guyG(i).field_120, guyG(i).field_128, guyG(i).field_130)  ' @5f80
+                End Select  ' @5fbc
+End Sub
+
+Sub YarnMove()  ' desc=1722
+    ' PROCENTRY 參數描述子  ' @5fd7
+    Else: Dim dxYarn As Integer  ' @5fe3
+    i = ibadYarnG  ' @6007
+    If (fInited = 0) Then  ' @6011
+        dxYarn = mpdirdx(dirYarnG)  ' @601f
+        dyYarn = mpdirdy(dirYarnG)  ' @602f
+        If ((((guyG(i).field_120 = 0) Or (guyG(i).field_128 = 0)) Or (guyG(i).field_120 = cFieldCM1)) Or (guyG(i).field_128 = cFieldCM1)) Then chOld = chOPEN  ' @603f
+        fInited = (-1)  ' @60ab
+        ' End If/Else 標記（kind35）  ' @60b5
+    If ((guyG(i).field_130 > chYARN) And (guyG(i).field_130 <= chYARN_LAST)) Then  ' @60bb
+        If (guyG(i).field_130 = chYARN_LAST) Then  ' @60eb
+            chOld = chOPEN  ' @6105
+            If ((((guyG(i).field_120 = 0) Or (guyG(i).field_128 = 0)) Or (guyG(i).field_120 = cFieldCM1)) Or (guyG(i).field_128 = cFieldCM1)) Then chOld = chWALL  ' @610f
+            FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chOld)  ' @616f
+            : BadKill(i)  ' @61a1
+            modeG = modePLAY  ' @61ad
+            SetTimer()  ' @61b7
+            fInited = 0  ' @61bf
+            ibadYarnG = 0  ' @61c7
+            For var@-20 = i To 1 To ibadLastG ' 迴圈初始化  ' @61cf
+                : FldDraw(fld, guyG(i).field_120, guyG(i).field_128, guyG(i).field_130)  ' @61e1
+        : Next ' 本體跳回 @61e1  ' @621d
+            GoTo @6291  ' @6229
+            guyG(i).field_130 = (guyG(i).field_130 + 1)  ' @622f
+        FldDraw(fld, guyG(i).field_120, guyG(i).field_128, guyG(i).field_130)  ' @6251
+        ' End If/Else 標記（kind35）  ' @628d
+        Exit Do  ' @6291
+        ' End If/Else 標記（kind35）  ' @6297
+    FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chOld)  ' @629d
+    guyG(i).field_120 = (guyG(i).field_120 + dxYarn)  ' @62cf
+    guyG(i).field_128 = (guyG(i).field_128 + dyYarn)  ' @62f3
+    chOld = FldGet(fld, guyG(i).field_120, guyG(i).field_128)  ' @6317
+    If ((((guyG(i).field_120 <= 0) Or (guyG(i).field_128 <= 0)) Or (guyG(i).field_120 >= cFieldCM1)) Or (guyG(i).field_128 >= cFieldCM1)) Then chOld = chWALL  ' @634b
+    Select Case chOld  ' @63ab
+        Case chBLOCK, chWALL  ' @63b5
+            guyG(i).field_120 = (guyG(i).field_120 - dxYarn)  ' @63d3
+            guyG(i).field_128 = (guyG(i).field_128 - dyYarn)  ' @63f7
+            ch = FldGet(fld, guyG(i).field_120, guyG(i).field_128)  ' @641b
+            FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chYARN)  ' @644f
+            r = ((0.05 * lvlG) + (0.05 * lvl6G))  ' @6481
+            : If (r > 0.9) Then r = 0.9  ' @64ad
+            If ((1# < r) And (((ch = chOPEN) Or (ch = chHOLE)) Or (ch = chTRAP))) Then  ' @64d1
+                modeG = modePLAY  ' @6507
+                SetTimer()  ' @6511
+                fInited = 0  ' @6519
+                ibadYarnG = 0  ' @6521
+                Exit Do  ' @6529
+                ' End If/Else 標記（kind35）  ' @652f
+                guyG(i).field_130 = (chYARN + 1)  ' @6533
+                Case chGUY, chHOLEGUY  ' @654b
+                    fInited = 0  ' @6569
+                    chOld = chOPEN  ' @6571
+                    guyG(i).field_130 = chOPEN  ' @657b
+                    ModeSet(modeDYING)  ' @658f
+                    BadKill(i)  ' @659b
+                    Exit Do  ' @65a7
+                    End Select  ' @65ad
+                    FldDraw(fld, guyG(i).field_120, guyG(i).field_128, guyG(i).field_130)  ' @65b5
+                End Select  ' @65f1
+End Sub
+
+Function YarnFillDir(i, fDiag)  ' desc=1768
+    ' PROCENTRY 參數描述子  ' @6606
+    Else: Dim x As Integer  ' @6622
+    x = guyG(i).field_120  ' @6642
+    : y = guyG(i).field_128  ' @6656
+    For var@-34 = i To 0 To 7 ' 迴圈初始化  ' @666a
+        : mpdirokYarnG(i) = 0  ' @667a
+    : Next ' 本體跳回 @667a  ' @6688
+    For var@-38 = 0 To 7 To (2 + (Not (Not fDiag))) ' 迴圈初始化  ' @6694
+        xT = (x + mpdirdx(i))  ' @66b0
+        yT = (y + mpdirdy(i))  ' @66c6
+        If ((((xT > 0) And (xT < cFieldCM1)) And (yT > 0)) And (yT < cFieldCM1)) Then  ' @66dc
+            ch = FldGet(fld, xT, yT)  ' @670c
+            If ((ch <> chBLOCK) And (ch <> chWALL)) Then  ' @672c
+                rgdirYarnG(j) = i  ' @6748
+                j = (j + 1)  ' @6758
+                mpdirokYarnG(i) = (-1)  ' @6766
+                ' End If/Else 標記（kind35）  ' @6776
+                ' End If/Else 標記（kind35）  ' @677a
+        Next ' 本體跳回 @66b0  ' @677e
+    rgdirYarnG(j) = (-1)  ' @678a
+    YarnFillDir = j  ' @679a
+    Return/Exit  ' @67a4
+End Function
+
+Function YarnDirFFire(i)  ' desc=1814
+    ' PROCENTRY 參數描述子  ' @67b9
+    Else: Dim j As Integer  ' @67cd
+    If (ibadYarnG = 0) Then  ' @67e1
+        If (1# < 0.075) Then GoTo @687f  ' @67ef
+        Select Case guyG(i).field_140  ' @6809
+            Case 1  ' @681d
+                Label_6833:
+                If (? Or ((((? - (guyG(i).field_128 - guyG(0).field_128)) <= 1) - (guyG(i).field_120 - guyG(0).field_120)) <= 1)) Then  ' @6833
+                    Label_6885:
+                    k = YarnFillDir(i, (lvlG > 3))  ' @6885
+                    If k Then  ' @689f
+                        YarnDirFFire = rgdirYarnG(MyRand(k))  ' @68a9
+                        ibadYarnG = i  ' @68c1
+                        ModeSet(modeYARN)  ' @68cb
+                        Exit Do  ' @68d7
+                        ' End If/Else 標記（kind35）  ' @68dd
+                        ' End If/Else 標記（kind35）  ' @68e1
+                        Case 2  ' @68e7
+                            If (1# < 0.1) Then GoTo @682d  ' @68f7
+                            Label_6917:
+                            If ((guyG(i).field_120 = 0) Or (guyG(i).field_120 = cFieldCM1)) Then  ' @6917
+                                If ((? - (guyG(i).field_128 - guyG(0).field_128)) <= 1) Then GoTo @687f  ' @6945
+                                GoTo @69a7  ' @6971
+                            Else
+                                If ((? - (guyG(i).field_120 - guyG(0).field_120)) <= 1) Then GoTo @687f  ' @6977
+                            ' End If/Else 標記（kind35）  ' @69a3
+                        Case 3  ' @69a9
+                            If (1# < 0.1) Then GoTo @6911  ' @69b9
+                            Label_69d9:
+                            If (guyG(i).field_128 = guyG(0).field_128) Then  ' @69d9
+                                k = YarnFillDir(i, (-1))  ' @69fb
+                                If (guyG(i).field_120 < guyG(0).field_120) Then  ' @6a11
+                                    If mpdirokYarnG(2) Then  ' @6a33
+                                        YarnDirFFire = 2  ' @6a41
+                                        ibadYarnG = i  ' @6a49
+                                        Label_6a59:
+                                        ModeSet(modeYARN)  ' @6a59
+                                        Exit Do  ' @6a65
+                                        ' End If/Else 標記（kind35）  ' @6a6b
+                                    ElseIf mpdirokYarnG(6) Then  ' @6a6f
+                                    Else
+                                        YarnDirFFire = 6  ' @6a81
+                                        : GoTo @6a49  ' @6a89
+                                        ' End If/Else 標記（kind35）  ' @6a8f
+                                        ' End If/Else 標記（kind35）  ' @6a93
+                            If (guyG(i).field_120 = guyG(0).field_120) Then  ' @6a99
+                                k = YarnFillDir(i, (-1))  ' @6abb
+                                If (guyG(i).field_128 < guyG(0).field_128) Then  ' @6ad1
+                                    If mpdirokYarnG(4) Then YarnDirFFire = 4  ' @6af3
+                                    : GoTo @6a49  ' @6b07
+                            ElseIf mpdirokYarnG(0) Then  ' @6b0d
+                            Else
+                                YarnDirFFire = 0  ' @6b1f
+                                : GoTo @6a49  ' @6b27
+                                ' End If/Else 標記（kind35）  ' @6b2d
+                                ' End If/Else 標記（kind35）  ' @6b31
+                            If ((guyG(i).field_120 - guyG(0).field_120) = (guyG(i).field_128 - guyG(0).field_128)) Then  ' @6b37
+                                k = YarnFillDir(i, (-1))  ' @6b77
+                                If (guyG(i).field_128 < guyG(0).field_128) Then  ' @6b8d
+                                    If mpdirokYarnG(3) Then YarnDirFFire = 3  ' @6baf
+                                    : GoTo @6a49  ' @6bc3
+                            ElseIf mpdirokYarnG(7) Then  ' @6bc9
+                            Else
+                                YarnDirFFire = 7  ' @6bdb
+                                : GoTo @6a49  ' @6be3
+                                ' End If/Else 標記（kind35）  ' @6be9
+                                ' End If/Else 標記（kind35）  ' @6bed
+                            If ((guyG(i).field_120 - guyG(0).field_120) = (guyG(0).field_128 - guyG(i).field_128)) Then  ' @6bf3
+                                k = YarnFillDir(i, (-1))  ' @6c33
+                                If (guyG(i).field_120 > guyG(0).field_120) Then  ' @6c49
+                                    If mpdirokYarnG(5) Then YarnDirFFire = 5  ' @6c6b
+                                    : GoTo @6a49  ' @6c7f
+                            ElseIf mpdirokYarnG(1) Then  ' @6c85
+                            Else
+                                YarnDirFFire = 1  ' @6c97
+                                : GoTo @6a49  ' @6c9f
+                                ' End If/Else 標記（kind35）  ' @6ca5
+                                ' End If/Else 標記（kind35）  ' @6ca9
+                                Case Else  ' @6caf
+                                    If (1# < 0.05) Then GoTo @6911  ' @6cb7
+                                    If (1# < 0.9) Then GoTo @69d3  ' @6cd1
+                                    k = YarnFillDir(i, (-1))  ' @6ceb
+                                    If k Then  ' @6d01
+                                        For var@-28 = j To 1 To 8 ' 迴圈初始化  ' @6d0b
+                                            l = rgdirYarnG(MyRand(k))  ' @6d1b
+                                            If ((mpdirdx(l) = (guyG(0).field_120 - guyG(i).field_120)) Or (mpdirdy(l) = (guyG(0).field_128 - guyG(i).field_128))) Then YarnDirFFire = l  ' @6d33
+                                            : GoTo @6a49  ' @6d97
+                                    Next ' 本體跳回 @6d1b  ' @6d9d
+                                        ' End If/Else 標記（kind35）  ' @6da9
+                                        End Select  ' @6dad
+                                    ' End If/Else 標記（kind35）  ' @6db5
+                                End Select  ' @6db9
+    Return/Exit  ' @6dc3
+End Function
+
+Sub TimeReset()  ' desc=1860
+    ' PROCENTRY 參數描述子  ' @6dde
+    cMinG = 0  ' @6dea
+    cSecG = 0  ' @6df2
+    pixTime_Paint()  ' @6dfa
+    Return/Exit  ' @6e02
+End Sub
+
+Sub TimeAdd(dSec)  ' desc=1906
+    ' PROCENTRY 參數描述子  ' @6e17
+    cSecG = (cSecG + dSec)  ' @6e2b
+    If (cSecG >= 30) Then  ' @6e3b
+        cMinG = (cMinG + (cSecG \ 30))  ' @6e4b
+        If (cMinG >= 30) Then cMinG = 30  ' @6e61
+        cSecG = 30  ' @6e79
+        ' End If/Else 標記（kind35）  ' @6e89
+        pixTime_Paint()  ' @6e8d
+    Return/Exit  ' @6e95
+End Sub
+
+Sub pixTime_Paint()  ' desc=1952
+    ' PROCENTRY 參數描述子  ' @6eaa
+    Else: Dim l As Double  ' @6eb6
+    pixTime.Refresh ' 圖形更新（推測）  ' @6eca
+    s = (cSecG / 30.0)  ' @6ed6
+    m = ((cMinG + (s / 4.0)) / 30.0)  ' @6eee
+    : If (m > 1.0) Then m = 1.0  ' @6f1a
+    l = ((pi2 * ((lvlG + 1) + (m / 2.0))) / 12.0)  ' @6f3e
+    s = (s * pi2)  ' @6f74
+    m = (m * pi2)  ' @6f84
+    pixTime.Line (15.0, 17.0)-Step(((-10.0) * Sin((pi2 - s))), ((-10.0) * Cos((pi2 - s)))), 255  ' @6f94
+    pixTime.Line (15.0, 17.0)-Step(((-10.0) * Sin((pi2 - m))), ((-10.0) * Cos((pi2 - m)))), 8388608  ' @6ff4
+    pixTime.Line (15.0, 17.0)-Step(((-6.0) * Sin((pi2 - l))), ((-6.0) * Cos((pi2 - l)))), 0  ' @7054
+    m = ((pi2 * ((cMinG - MinMod()) + mplvlmin(lvl6G))) / 30.0)  ' @70b2
+    If (m > rad50MinC) Then m = pi2  ' @70ea
+    l = Sin((pi2 - m))  ' @7102
+    s = Cos((pi2 - m))  ' @7114
+    pixTime.Line ((15.0 - (8.5 * l)), (17.0 - (8.5 * s)))-Step(((-4.0) * l), ((-4.0) * s)), 16711680  ' @7126
+    Return/Exit  ' @719a
+End Sub
+
+Sub ScoreReset()  ' desc=1998
+    ' PROCENTRY 參數描述子  ' @71b5
+    scoreG = 0  ' @71c1
+    Form_Paint()  ' @71cb
+    Return/Exit  ' @71d3
+End Sub
+
+Sub ScoreAdd(dscore)  ' desc=2044
+    ' PROCENTRY 參數描述子  ' @71e8
+    Else: Dim subScore As Static/Currency  ' @71fc
+    subScore = dscore  ' @720e
+    scoreG = subScore  ' @721e
+    If (scoreG < 0) Then scoreG = 0  ' @7234
+    subScore = subScore  ' @724c
+    Form_Paint()  ' @725e
+    Return/Exit  ' @7266
+End Sub
+
+Sub t_timer()  ' desc=2090
+    ' PROCENTRY 參數描述子  ' @7281
+    Else: Dim cmove As Integer  ' @728d
+    t.enabled = 0  ' @7299
+    Select Case modeG  ' @72a7
+        Case modeBEGINGAME  ' @72b1
+            ModeSet(modeBEGINLEVEL)  ' @72c3
+        Case modeBEGINLEVEL  ' @72cf
+            ModeSet(modeBEGINN)  ' @72e1
+        Case modeRESTART  ' @72ed
+            TimeAdd(1)  ' @72ff
+            ModeSet(modePLAY)  ' @7309
+        Case modeBEGINN  ' @7315
+            BadNew(mplvlck(lvl6G), typeKAT)  ' @7327
+            If (lvlG > 3) Then BadNew(2, typeYARN)  ' @733d
+            ModeSet(modePLAY)  ' @7357
+        Case modePLAY  ' @7363
+            ibadYarnG = 0  ' @7375
+            BadMove()  ' @737d
+            TimeAdd(1)  ' @7385
+            ScoreAdd(((1.134@ / timeG) * (1 + (3 * (cMinG = 30)))))  ' @738f
+            If fDoMelt Then ModeSet(modeENDGAME)  ' @73c9
+        Case modePLAY_FAST  ' @73dd
+        Else
+            BadMove()  ' @73ef
+            If (5 <> 0) Then cSecG = ((cSecG \ 5) * 5)  ' @73f7
+            TimeAdd(5)  ' @741b
+            If (cMinG >= 25) Then ScoreAdd(0.67@)  ' @7425
+            If (cMinG >= 30) Then ModeSet(modeENDLEVEL)  ' @7445
+            If (((cMinG <= 25) And (cSecG = 0)) And (0 = MinMod())) Then ModeSet(modeENDN)  ' @745f
+        Case modeYARN  ' @7491
+        Else
+            YarnMove()  ' @74a3
+            cmove = (cmove + 1)  ' @74ab
+            : cmove = modYarn  ' @74b9
+            : If (cmove = 0) Then BadMove()  ' @74c9
+            : TimeAdd(1)  ' @74dd
+            : ScoreAdd(((3.392@ / timeG) * (1 + (2 * (cMinG = 30)))))  ' @74e7
+        Case modeDYING  ' @7521
+        Else
+            If (guyG(0).field_130 < chDEAD) Then  ' @7533
+                guyG(0).field_130 = (guyG(0).field_130 + 1)  ' @754b
+                FldDraw(fld, guyG(0).field_120, guyG(0).field_128, guyG(0).field_130)  ' @7569
+                GoTo @75df  ' @759f
+                FldDraw(fld, guyG(0).field_120, guyG(0).field_128, chOPEN)  ' @75a5
+            GuyKill()  ' @75d3
+            ' End If/Else 標記（kind35）  ' @75db
+        Case modeENDN  ' @75df
+            TimeAdd(1)  ' @75f1
+            ModeSet(modeBEGINN)  ' @75fb
+        Case modeENDLEVEL  ' @7607
+            ScoreAdd((100 * (lvlG + 1)))  ' @7619
+            ModeSet(modeBEGINLEVEL)  ' @7633
+        Case modeENDGAME  ' @763f
+            ModeSet(modeDEMO1)  ' @7651
+            End Select  ' @765d
+            t.enabled = (-1)  ' @7665
+    End Select  ' @7675
+End Sub
+
+Sub ModeSet(modeNew)  ' desc=2136
+    ' PROCENTRY 參數描述子  ' @768a
+    t.enabled = 0  ' @769e
+    Select Case modeNew  ' @76ac
+        Case modeDEMO1  ' @76b6
+            caption = szAppCaptionC  ' @76c8
+            LblDo(0)  ' @76d4
+            TimeReset()  ' @76de
+            cguyG = 3  ' @76e6
+            : GuyPaint()  ' @76ee
+            LevelNew(lvlStartG)  ' @76f6
+            t.enabled = (-1)  ' @7702
+            uPause.enabled = 0  ' @7712
+            ibadYarnG = 0  ' @7720
+        Case modeBEGINGAME  ' @7728
+            LblDo(0)  ' @773a
+            cguyG = 3  ' @7744
+            : GuyPaint()  ' @774c
+            ScoreReset()  ' @7754
+            lvlG = (lvlStartG - 1)  ' @775c
+            t.enabled = (-1)  ' @776a
+            uPause.enabled = (-1)  ' @777a
+        Case modeBEGINLEVEL  ' @778a
+            LevelNew((-1))  ' @779c
+            TimeReset()  ' @77a8
+            ibadLastG = 0  ' @77b0
+            GuyNew(0)  ' @77b8
+            ibadYarnG = 0  ' @77c2
+        Case modeRESTART  ' @77ca
+            cSecG = 0  ' @77dc
+            : cMinG = (cMinG - MinMod())  ' @77e4
+            : pixTime_Paint()  ' @77f8
+            GuyNew((-1))  ' @7800
+            ibadYarnG = 0  ' @780c
+            stunG = 0  ' @7814
+        Case modePLAY  ' @781c
+            SetTimer()  ' @782e
+        Case modeENDGAME  ' @7836
+            fDoMelt = 0  ' @7848
+            : LblDo(1)  ' @7850
+            FldMelt(fld)  ' @785a
+            fld.Refresh()  ' @786c
+            WepScore(hwnd, szAppExeC, scoreG)  ' @787c
+    End Select  ' @78a4
+    modeG = modeNew  ' @78ae
+    If (mpmodetime(modeNew) <> 0) Then timeG = mpmodetime(modeNew)  ' @78b8
+    : t.interval = timeG  ' @78da
+    t.enabled = (-1)  ' @78ea
+    Return/Exit  ' @78fa
+End Sub
+
+Sub SetTimer()  ' desc=2182
+    ' PROCENTRY 參數描述子  ' @790f
+    timeG = ((timeBaseG * (0.98 ^ lvlG)) * (0.945 ^ (cMinG \ mplvlmin(lvl6G))))  ' @791b
+    t.interval = timeG  ' @7963
+    modYarn = ((2 * timeG) \ mpmodetime(modeYARN))  ' @7973
+    Return/Exit  ' @798d
+End Sub
+
+Function MinMod()  ' desc=2228
+    ' PROCENTRY 參數描述子  ' @79a2
+    MinMod = mplvlmin(lvl6G)  ' @79ae
+    Return/Exit  ' @79c4
+End Function
+
+Sub LblDo(op)  ' desc=2274
+    ' PROCENTRY 參數描述子  ' @79d9
+    Select Case op  ' @79ed
+        Case 0  ' @79f7
+            lbl.top = (2 * (-lbl.height))  ' @7a09
+            lbl2.top = lbl.top  ' @7a23
+        Case 1  ' @7a35
+            lbl.caption = szOverC  ' @7a47
+            GoTo @7a8f  ' @7a57
+        Case 2  ' @7a5d
+            lbl.caption = szPauseC  ' @7a6f
+            lbl2.caption = szContinueC  ' @7a7f
+            Label_7a95:
+            scalemode = 1  ' @7a95
+            lbl.Move(((fld.width - lbl.width) \ 2), ((fld.height - lbl.height) \ 4))  ' @7a9f
+            lbl.Refresh()  ' @7afb
+            If (op = 2) Then  ' @7b0b
+                lbl2.Move(((fld.width - lbl2.width) \ 2), (lbl.top + (lbl.height * 1.5)))  ' @7b19
+                lbl2.Refresh()  ' @7b7b
+                ' End If/Else 標記（kind35）  ' @7b8b
+                scalemode = 3  ' @7b8f
+            End Select  ' @7b99
+            Return/Exit  ' @7ba1
+End Sub
+
+Sub Form_Unload(Cancel)  ' desc=2320
+    ' PROCENTRY 參數描述子  ' @7bb6
+    Else: Dim t As Integer  ' @7bca
+    t = 0  ' @7bd6
+    : If (fld.cxChar = 16) Then t = 1  ' @7bde
+    WritePrivateProfileString(szAppExeC, szKeySizeC, Str$(t), szIniC)  ' @7bfa
+    WritePrivateProfileString(szAppExeC, szKeySkillC, Str$(skillG), szIniC)  ' @7c46
+    WritePrivateProfileString(szAppExeC, szKeyRoomC, Str$(lvlStartG), szIniC)  ' @7c92
+    Return/Exit  ' @7cde
+End Sub
+
+' ===== 模組 GLB (RCDATA id3) =====
+' === 模組初始化（GLB） ===
+    ' PROCINIT 模組初始化標記  ' @17c1
+    Const szAppCaptionC = Rodent's Revenge  ' @17cd
+    Const szAppExeC = Rodent  ' @17ed
+    Const szAppHelpC = Rodent.hlp  ' @1803
+    Const szHelpCommandsC = Commands  ' @181d
+    Const szHelpHowToPlayC = How to Play  ' @1835
+    Const szIniC = entpack.ini  ' @1851
+    Const szKeySizeC = Size  ' @186d
+    Const szKeySkillC = Skill  ' @1881
+    Const szKeyRoomC = Room  ' @1897
+    Const szEnterLvlC = Enter Starting Level: (1-50)  ' @18ab
+    Const szOverC =  Game Over   ' @18d7
+    Const szPauseC =  Paused.   ' @18f3
+    Const szContinueC =  Press F3 To Continue.   ' @190d
+    Const szOkC = &Ok  ' @1935
+    Const szCancelC = &Cancel  ' @1949
+    Const szNewGameC = Ok to start new game?  ' @1961
+    Const szWrittenC = Created with  ' @1987
+    Const szWrittenC2 = Microsoft(R) Visual Basic(TM)  ' @19a3
+    Const szErrVersionC = Incorrect version of 'weputil.dll'.  ' @19d1
+    Const szErrCantFindC = Cannot find 'weputil.dll'.  ' @1a05
+    Const szErrInstallC = Please install Entertainment Pack again.  ' @1a2f
+    ' Declare 記錄（見 Declare 清單）  ' @1a6f
+    ' Declare 記錄（見 Declare 清單）  ' @1a9d
+    ' Declare 記錄（見 Declare 清單）  ' @1ad3
+    ' Declare 記錄（見 Declare 清單）  ' @1b11
+    ' Declare 記錄（見 Declare 清單）  ' @1b37
+    ' Declare 記錄（見 Declare 清單）  ' @1b59
+    ' Declare 記錄（見 Declare 清單）  ' @1b99
+    ' Declare 記錄（見 Declare 清單）  ' @1bc9
+    ' Declare 記錄（見 Declare 清單）  ' @1bf1
+    ' Declare 記錄（見 Declare 清單）  ' @1c11
+    ' Declare 記錄（見 Declare 清單）  ' @1c35
+    ' Declare 記錄（見 Declare 清單）  ' @1c67
+    ' Declare 記錄（見 Declare 清單）  ' @1c9b
+    ' Declare 記錄（見 Declare 清單）  ' @1ccf
+    ' 陣列描述子引用 [[1406, 1498]]（Dim 陣列宣告段）  ' @1cf3
+    Dim slot_0509(6)  ' @1cfb
+    Dim slot_050e(6)  ' @1d07
+    Dim slot_0513(7)  ' @1d13
+    Dim slot_05e5(9)  ' @1d1f
+    Dim slot_05ed(7)  ' @1d2b
+    ' 陣列描述子引用 [[65535]]（Dim 陣列宣告段）  ' @1d37
+    Const fDead = 1  ' @1d3f
+    Else: Dim lvlStartG As Integer  ' @1d4b
+    ' ENDPROC  ' @1d55
+
+' ===== 模組 Form2 (RCDATA id4) =====
+' === 模組初始化（Form2） ===
+    ' PROCINIT 模組初始化標記  ' @0458
+    Else: Dim dxG As Integer  ' @0464
+
+Sub Text1_KeyPress(key)  ' desc=3064
+    ' PROCENTRY 參數描述子  ' @047f
+    Exit Do  ' @0493
+    If (((key < "0") Or (key > "9")) Or ((text1.text >= 2) And (text1.sellength = 0))) Then key = 0  ' @04a5
+    : CaseValue  ' @04fd
+    dxG = text1.selstart  ' @050b
+    Return/Exit  ' @051b
+End Sub
+
+Sub Can_Click()  ' desc=3110
+    ' PROCENTRY 參數描述子  ' @0530
+    Form2.Show/SetFocus ' 方法 kind24（推測）  ' @053c
+    Return/Exit  ' @0544
+End Sub
+
+Sub Ok_Click()  ' desc=3156
+    ' PROCENTRY 參數描述子  ' @0559
+    Else: Dim t As Integer  ' @0565
+    t = text1.text  ' @0571
+    If ((t > 0) And (t <= 50)) Then lvlStartG = (t - 1)  ' @0585
+    Form2.Show/SetFocus ' 方法 kind24（推測）  ' @05ab
+    Return/Exit  ' @05b3
+End Sub
+
+Sub Form_Load()  ' desc=3202
+    ' PROCENTRY 參數描述子  ' @05c8
+    label1.Caption = szEnterLvlC  ' @05d4
+    Caption = szAppCaptionC  ' @05e4
+    Ok.Caption = szOkC  ' @05f0
+    Can.Caption = szCancelC  ' @0600
+    CenterHwnd(hwnd)  ' @0610
+    text1.text = Str$((lvlStartG + 1))  ' @0622
+    text1.sellength = 10  ' @063a
+    Return/Exit  ' @0648
+End Sub
+
+Sub Text1_Change()  ' desc=3248
+    ' PROCENTRY 參數描述子  ' @065d
+    Else: Dim s As String  ' @0669
+    If (text1.text > 50) Then text1.text = s  ' @0675
+    : text1.selstart = dxG  ' @069d
+    : s = text1.text  ' @06ad
+    Return/Exit  ' @06cd
+End Sub
+
+' ===== 模組 Form3 (RCDATA id5) =====
+' === 模組初始化（Form3） ===
+    ' ENDPROC  ' @2e63
+

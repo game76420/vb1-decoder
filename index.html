@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VB1 解碼器 — Visual Basic 1.0 p-code 反編譯器</title>
+<meta name="description" content="純 Python 標準函式庫的 VB1.0（VBRUN100）p-code 靜態解碼器，附繁體中文 GUI，11 支樣本完成度 100.0%（公式口徑），附《老鼠復仇記》HTML 重製版試玩。">
+<style>
+:root{--bg:#0f1420;--card:#1a2233;--card2:#141b2a;--line:#2b3850;--text:#e8edf5;--muted:#9fb0c7;--accent:#ffb340;--accent2:#4cc38a;--code:#0b0f18}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;line-height:1.7}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:64px 0 40px;text-align:center;background:radial-gradient(ellipse at 50% -20%,#27406b 0%,var(--bg) 65%)}
+header .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 14px;color:var(--muted);font-size:14px;margin-bottom:18px}
+h1{font-size:clamp(34px,6vw,56px);letter-spacing:2px}
+h1 .hl{color:var(--accent)}
+.sub{color:var(--muted);font-size:clamp(16px,2.6vw,20px);max-width:760px;margin:16px auto 28px}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 26px;border-radius:10px;font-weight:700;text-decoration:none;font-size:17px}
+.btn-play{background:var(--accent);color:#231600}
+.btn-src{border:1px solid var(--line);color:var(--text);background:var(--card)}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 24px;min-width:150px}
+.stat b{display:block;font-size:30px;color:var(--accent2)}
+.stat span{color:var(--muted);font-size:14px}
+section{padding:44px 0 8px}
+h2{font-size:28px;margin-bottom:8px}
+h2 .no{color:var(--accent);margin-right:10px}
+.lead{color:var(--muted);margin-bottom:22px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.shots figure{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.shots img{width:100%;border-radius:8px;display:block}
+.shots figcaption{color:var(--muted);font-size:14px;text-align:center;padding-top:10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--card2);color:var(--muted);font-weight:600}
+td.ok{color:var(--accent2);font-weight:700}
+.tblwrap{overflow-x:auto;border-radius:14px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.6;color:#c9e7d4}
+pre .cm{color:#7d8ea8}
+pre .kw{color:var(--accent)}
+.audit{display:grid;gap:16px}
+.audit .card{border-left:4px solid var(--accent)}
+.audit .card b{color:var(--accent)}
+.gamebox{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.note{background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:18px 20px;color:var(--muted);font-size:15px}
+footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:560px){header{padding:44px 0 28px}.stat{min-width:128px;padding:12px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="tag">開源專案 · MIT 授權 · 純 Python 標準函式庫</div>
+    <h1>VB1 <span class="hl">解碼器</span></h1>
+    <p class="sub">Visual Basic 1.0（VBRUN100）p-code 靜態反編譯器。把 Win3.1 時代的 VB1 程式解回可讀的偽 Basic、常數表與符號表，附繁體中文 GUI。只做靜態分析，絕不執行原版程式。</p>
+    <div class="btns">
+      <a class="btn btn-play" href="game/">▶ 試玩《老鼠復仇記》重製版</a>
+      <a class="btn btn-src" href="https://github.com/game76420/vb1-decoder">GitHub 原始碼</a>
+      <a class="btn btn-src" href="https://github.com/game76420/vb1-decoder/archive/refs/heads/main.zip">下載 ZIP</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>100.0%</b><span>11 支樣本完成度（公式口徑）</span></div>
+      <div class="stat"><b>0</b><span>token 失步／未知 token</span></div>
+      <div class="stat"><b>0</b><span>pip 依賴，純標準函式庫</span></div>
+      <div class="stat"><b>繁中</b><span>GUI 介面全繁體中文</span></div>
+    </div>
+  </div>
+</header>
+
+<section><div class="wrap">
+  <h2><span class="no">01</span>它做什麼</h2>
+  <p class="lead">VB1 程式的邏輯編譯成 p-code 藏在 exe 裡，市面上幾乎沒有現成的反編譯工具。本解碼器逐 token 解讀 p-code、對照 vbrun100.dll 的 handler 反組譯定案語意，還原出接近原始碼的偽 Basic。</p>
+  <div class="grid">
+    <div class="card"><h3>偽 Basic 還原</h3><p>If/ElseIf/Else、Select Case、Do/While、GoSub/Return、屬性方法、圖形 Line/Step 座標，附原始 offset 註記。</p></div>
+    <div class="card"><h3>常數與符號表</h3><p>陣列常數表、純量、Declare、模組與程序清單、slot 命名，遊戲參數一目了然。</p></div>
+    <div class="card"><h3>繁體中文 GUI</h3><p>開啟 exe 自動找 vbrun100.dll、背景解碼不卡畫面、程序樹點選看偽 Basic、搜尋標記、匯出報告。</p></div>
+    <div class="card"><h3>完成度量化</h3><p>七元件加權覆蓋率、精確／家族／generic 語意分開統計，不灌水；非 VB1 檔案正確拒絕。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">02</span>中文 GUI</h2>
+  <p class="lead">tkinter/ttk 全繁中介面，<code>python3 vb1_gui.py</code> 直接開，不用裝套件。</p>
+  <div class="shots">
+    <figure><img src="screenshots/gui-overview.png" alt="GUI 總覽"><figcaption>總覽：完成度與七元件覆蓋率</figcaption></figure>
+    <figure><img src="screenshots/gui-pseudo.png" alt="GUI 偽 Basic"><figcaption>偽 Basic：程序樹點選檢視</figcaption></figure>
+    <figure><img src="screenshots/gui-constants.png" alt="GUI 常數表"><figcaption>常數表：遊戲參數直接讀出</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">03</span>11 支樣本完成度</h2>
+  <p class="lead">含 6 支先前未解過的 VB1 程式盲測後修正。100.0% 指已測樣本與已定義七元件範圍內，不宣稱所有 VB1 程式絕對 100%。</p>
+  <div class="tblwrap"><table>
+    <tr><th>樣本</th><th>完成度</th><th>精確語意</th><th>家族/generic/未知</th><th>偽 Basic</th><th>失步</th></tr>
+    <tr><td>rodent（老鼠復仇記）</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1097/1097</td><td>0</td></tr>
+    <tr><td>Rattler</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1145/1145</td><td>0</td></tr>
+    <tr><td>Jigsawed</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1266/1266</td><td>0</td></tr>
+    <tr><td>Rockford</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>3588/3588</td><td>0</td></tr>
+    <tr><td>Filer</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>663/663</td><td>0</td></tr>
+    <tr><td>BBRRW</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>2995/2995</td><td>0</td></tr>
+    <tr><td>FONTER</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>279/279</td><td>0</td></tr>
+    <tr><td>GAPS</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>3216/3216</td><td>0</td></tr>
+    <tr><td>SOTCALC</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>905/905</td><td>0</td></tr>
+    <tr><td>VBDIAL</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>2792/2792</td><td>0</td></tr>
+    <tr><td>WINWIS</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1827/1827</td><td>0</td></tr>
+  </table></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">04</span>偽 Basic 範例</h2>
+  <p class="lead">《老鼠復仇記》推磚塊函式 FPushBlock 的解碼結果（節錄），每行附原始 offset：</p>
+<pre><span class="kw">Function</span> FPushBlock(chDraw, x, y, dx, dy)  <span class="cm">' desc=1400</span>
+    <span class="kw">While</span> (-1)  <span class="cm">' @4d10</span>
+        x = (x + dx)  <span class="cm">' @4d1a</span>
+        : y = (y + dy)  <span class="cm">' @4d2a</span>
+        ch = FldGet(fld, x, y)  <span class="cm">' @4d40</span>
+        <span class="kw">If</span> (ch = chOPEN) <span class="kw">Then</span>  <span class="cm">' @4d60</span>
+            FldDraw(fld, x, y, chDraw)  <span class="cm">' @4d70</span>
+            FPushBlock = (-1)  <span class="cm">' @4d8e</span>
+            <span class="kw">Exit Do</span>  <span class="cm">' @4d98</span>
+    <span class="kw">ElseIf</span> (ch = chHOLE) <span class="kw">Then</span>  <span class="cm">' @4d9e</span>
+            <span class="kw">If</span> (chDraw &lt;&gt; chBLOCK) <span class="kw">Then</span> FldDraw(fld, x, y, chDraw)
+            FPushBlock = (-1)
+            <span class="kw">Exit Do</span>
+    <span class="kw">ElseIf</span> (ch = chBLOCK) <span class="kw">Then</span>  <span class="cm">' @4f24</span>
+            <span class="cm">' …整排磚塊遞迴推…</span>
+        <span class="kw">Else</span>
+            <span class="kw">Exit Do</span>  <span class="cm">' @4faa 碰牆回傳 False，推不動</span>
+    <span class="kw">Wend</span>
+<span class="kw">End Function</span></pre>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">05</span>用遊戲實測稽核解碼器</h2>
+  <p class="lead">驗證方式不是自己測自己：用解碼器輸出獨立重製一款遊戲，實測抓到的 bug 回頭查解碼器，修正後 11 樣本回歸不退步。</p>
+  <div class="audit">
+    <div class="card"><h3>案例一：磚推到底消失了</h3><p>老鼠把磚推到底應該推不動，這版卻穿牆、磚消失。查出偽 Basic <b>Else 本體漏標</b>：碰牆的 <code>Else: Exit Do</code> 被誤讀為越過牆繼續掃描。同時定案 <b>Integer 比較方向舊表全錯位</b>（&gt;= / &gt; / &lt; / &lt;=）。</p></div>
+    <div class="card"><h3>案例二：時鐘座標不一樣</h3><p>原版時鐘 HUD 置中公式 <code>pixTime.left = (ScaleWidth - pixTime.width) \ 2</code> 讀不出來。查出五類系統性錯誤：<b>限定屬性名未解析、Sin/Cos 誤列、Variant 運算誤列、單行 If 本體遺失、控制項陣列與 Step 座標誤呈</b>，全部依 handler 反組譯定案修正。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">06</span>附帶遊戲：《老鼠復仇記》</h2>
+  <p class="lead">用本解碼器重新解碼 rodent.exe、逐式還原規則的繁體中文 HTML 版，未參照任何現成重製版。推磚困貓、變起司、毛線球、陷坑、50 關、五段速度，手機直橫可玩。</p>
+  <div class="gamebox">
+    <figure class="shots" style="display:block"><figure><img src="screenshots/game-play.png" alt="遊戲畫面"><figcaption>桌機遊玩畫面</figcaption></figure></figure>
+    <div>
+      <div class="shots" style="grid-template-columns:1fr 1fr">
+        <figure><img src="screenshots/game-menu.png" alt="遊戲選單"><figcaption>選單</figcaption></figure>
+        <figure><img src="screenshots/game-mobile.png" alt="手機豎版"><figcaption>手機豎版</figcaption></figure>
+      </div>
+      <p style="margin-top:18px"><a class="btn btn-play" href="game/">▶ 直接試玩</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">07</span>開始使用</h2>
+  <pre>git clone https://github.com/game76420/vb1-decoder.git
+cd vb1-decoder/vb1_decoder
+python3 vb1_gui.py [VB1程式.exe]        <span class="cm"># 繁中 GUI</span>
+python3 vb1_decoder.py &lt;VB1程式.exe&gt;    <span class="cm"># 命令列</span></pre>
+  <div class="note" style="margin-top:16px">
+    本 repo 不含原版程式二進位（rodent.exe / dll 版權屬原權利人），請自備合法取得的 VB1 程式檔案；解碼器只做靜態分析、絕不執行原版程式。證據邊界：DECL Currency/Variant 順序零實例維持推定、約 50 條 VB 名稱為推測標明、100.0% 為公式口徑不冒充逐字原始碼還原。詳見 <a href="https://github.com/game76420/vb1-decoder#readme">README</a> 與證據報告。
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  VB1 解碼器 · MIT 授權（自寫程式碼）· 原版遊戲素材版權屬原權利人，僅供研究保存<br>
+  <a href="https://github.com/game76420/vb1-decoder">github.com/game76420/vb1-decoder</a>
+</div></footer>
+</body>
+</html>

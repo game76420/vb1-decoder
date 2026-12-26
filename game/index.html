@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>老鼠復仇記</title>
+<link rel="icon" href="image/icon_32.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="menubar" role="menubar">
+    <div class="menu" data-menu="game">
+      <button class="menu-title" type="button">遊戲(<u>G</u>)</button>
+      <div class="menu-drop">
+        <button type="button" id="mNew">新遊戲(<u>N</u>)<span class="sc">F2</span></button>
+        <button type="button" id="mPause">暫停(<u>P</u>)<span class="sc">F3</span></button>
+        <button type="button" id="mHigh">高分榜…(<u>H</u>)</button>
+        <div class="sep"></div>
+        <button type="button" id="mExit">結束(E<u>x</u>it)</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="options">
+      <button class="menu-title" type="button">選項(<u>O</u>)</button>
+      <div class="menu-drop">
+        <button type="button" id="mLevel">關卡…(<u>L</u>)</button>
+        <div class="sep"></div>
+        <button type="button" id="mSize0"><span class="chk" id="chkSize0"></span>小尺寸(Sm<u>a</u>ll)</button>
+        <button type="button" id="mSize1"><span class="chk" id="chkSize1"></span>大尺寸(Lar<u>g</u>e)</button>
+        <div class="sep"></div>
+        <button type="button" class="mSpeed" data-i="0"><span class="chk"></span>蝸牛（最慢）(S<u>n</u>ail)</button>
+        <button type="button" class="mSpeed" data-i="1"><span class="chk"></span>慢(<u>S</u>low)</button>
+        <button type="button" class="mSpeed" data-i="2"><span class="chk"></span>中(<u>M</u>edium)</button>
+        <button type="button" class="mSpeed" data-i="3"><span class="chk"></span>快(<u>F</u>ast)</button>
+        <button type="button" class="mSpeed" data-i="4"><span class="chk"></span>飛快（最快）(<u>B</u>lazing)</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="help">
+      <button class="menu-title" type="button">說明(<u>H</u>)</button>
+      <div class="menu-drop">
+        <button type="button" id="mIndex">索引(<u>I</u>)<span class="sc">F1</span></button>
+        <button type="button" id="mHow">玩法說明(<u>H</u>)</button>
+        <button type="button" id="mCmds">指令(<u>C</u>)</button>
+        <button type="button" id="mUsing">使用說明(<u>U</u>)</button>
+        <div class="sep"></div>
+        <button type="button" id="mAbout">關於《老鼠復仇記》…(<u>A</u>)</button>
+      </div>
+    </div>
+    <div id="titleInfo">老鼠復仇記</div>
+    <a href="../" title="回到 VB1 解碼器展示頁" style="margin-left:auto;align-self:center;font-size:12px;color:#0645ad;white-space:nowrap;padding:0 6px;">VB1 解碼器</a>
+    <!-- 暫停鍵放選單列最右，遠離觸控方向鍵與 HUD 分數（適配） -->
+    <button id="pauseBtn" type="button" title="暫停（F3）">暫停</button>
+  </div>
+
+  <!-- HUD 座標依原版 AppSize/Form_Paint（pixel ScaleMode）：
+       pixGuy.Left=2+cxChar、Top=(fld.Top-cxChar)/2、寬5格高1格；
+       pixTime.Left=(ScaleWidth-32)/2、Top=2、32x32；
+       分數 CurrentX=ScaleWidth-TextWidth-2、CurrentY=(fld.Top-TextHeight)/2；
+       fld.Top=ht+4，ht=max(TextHeight,cxChar,pixTime.Height)=32。
+       關卡只在標題（原版 Caption），HUD 無關卡標籤。 -->
+  <div id="hud">
+    <div id="hudBorder"></div>
+    <canvas id="lives" width="80" height="16" title="剩餘生命"></canvas>
+    <canvas id="clock" width="32" height="32" title="碼錶"></canvas>
+    <div id="score">0</div>
+  </div>
+
+  <div id="main">
+    <div id="boardWrap">
+      <canvas id="board" width="368" height="368"></canvas>
+      <div id="overlay" hidden></div>
+    </div>
+    <div id="touch" aria-label="觸控方向鍵（適配）">
+      <div class="trow">
+        <button type="button" class="tdir" data-dir="7" aria-label="左上">↖</button>
+        <button type="button" class="tdir" data-dir="0" aria-label="上">↑</button>
+        <button type="button" class="tdir" data-dir="1" aria-label="右上">↗</button>
+      </div>
+      <div class="trow">
+        <button type="button" class="tdir" data-dir="6" aria-label="左">←</button>
+        <!-- 中央空白死區：不綁任何功能，按到不會暫停（適配） -->
+        <div id="touchCenter" aria-hidden="true"></div>
+        <button type="button" class="tdir" data-dir="2" aria-label="右">→</button>
+      </div>
+      <div class="trow">
+        <button type="button" class="tdir" data-dir="5" aria-label="左下">↙</button>
+        <button type="button" class="tdir" data-dir="4" aria-label="下">↓</button>
+        <button type="button" class="tdir" data-dir="3" aria-label="右下">↘</button>
+      </div>
+    </div>
+  </div>
+  <div id="hint">數字鍵盤八方向移動（原版）；方向鍵／觸控為適配。F2 新遊戲、F3 暫停、F1 說明。請先解壓縮再雙擊 index.html，勿在壓縮檔內直接點開。</div>
+</div>
+
+<!-- 對話框（Win3.x 灰底樣式為畫面參照適配） -->
+<div class="modal" id="dlgLevel" hidden>
+  <div class="dialog">
+    <div class="dlg-title">關卡</div>
+    <div class="dlg-body">
+      <label for="levelInput">輸入起始關卡：(1-50)</label>
+      <input id="levelInput" type="text" inputmode="numeric" maxlength="2" value="1">
+      <div class="dlg-btns">
+        <button type="button" id="levelOk">確定</button>
+        <button type="button" id="levelCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlgConfirm" hidden>
+  <div class="dialog">
+    <div class="dlg-title">老鼠復仇記</div>
+    <div class="dlg-body">
+      <p>要開始新遊戲嗎？</p>
+      <div class="dlg-btns">
+        <button type="button" id="confirmOk">確定</button>
+        <button type="button" id="confirmCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlgHigh" hidden>
+  <div class="dialog wide">
+    <div class="dlg-title">老鼠復仇記 高分榜</div>
+    <div class="dlg-body">
+      <div class="high-cols">
+        <div>
+          <h3>名人堂</h3>
+          <ol id="hallList" class="score-list"></ol>
+        </div>
+        <img src="image/trophy_36x50.png" alt="獎盃" width="36" height="50">
+        <div>
+          <h3>今日高分</h3>
+          <ol id="todayList" class="score-list"></ol>
+        </div>
+      </div>
+      <p class="note">高分以瀏覽器 localStorage 保存（適配；原版存於 EntPack 檔案，格式未解）。</p>
+      <div class="dlg-btns">
+        <button type="button" id="highClear">清除分數</button>
+        <button type="button" id="highOk">確定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlgName" hidden>
+  <div class="dialog">
+    <div class="dlg-title">老鼠復仇記 高分</div>
+    <div class="dlg-body">
+      <p>你創下了高分紀錄！</p>
+      <label for="nameInput">請輸入你的名字：</label>
+      <input id="nameInput" type="text" maxlength="20" value="">
+      <div class="dlg-btns">
+        <button type="button" id="nameOk">確定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlgAbout" hidden>
+  <div class="dialog wide">
+    <div class="dlg-title">關於《老鼠復仇記》</div>
+    <div class="dlg-body center">
+      <img src="image/entpack_banner_259x64.png" alt="Microsoft Entertainment Pack for Windows" width="259" height="64">
+      <p><img src="image/icon_32.png" alt="" width="32" height="32"></p>
+      <p>老鼠復仇記</p>
+      <p>Christopher Lee Fraley</p>
+      <p>以 Microsoft(R) Visual Basic(TM) 製作</p>
+      <p class="note">WepUtil／Robert Donner 作<br>版權所有 © 1991 Microsoft Corp.／保留一切權利</p>
+      <p class="note">本 HTML 版依原版靜態反編譯證據獨立重製，介面繁體中文。</p>
+      <div class="dlg-btns"><button type="button" id="aboutOk">確定</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlgHelp" hidden>
+  <div class="dialog wide">
+    <div class="dlg-title" id="helpTitle">說明</div>
+    <div class="dlg-body">
+      <div id="helpTopics"></div>
+      <div id="helpText"></div>
+      <div class="dlg-btns"><button type="button" id="helpOk">確定</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/game.js"></script>
+</body>
+</html>

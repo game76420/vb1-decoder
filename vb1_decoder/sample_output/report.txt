@@ -1,0 +1,189 @@
+檔案: rodent.exe (56424 bytes)  NE@0x80  align_shift=1  入口 CS:IP=1:0x10
+常駐名: RODENT  匯入模組: VBRUN100
+專案檔案: FIELD100.DLL, RODENT.GLB, RODENT2.FRM, LEVEL.FRM, PIX.FRM
+Runtime interpreter segment: 2 (NEXT 樣式 259 處, 長 19339)
+
+解碼器完成度: 100.0%（加權算法見 README）
+  程序切分: 100.0%（權重 15%）
+  token 對齊解碼: 100.0%（權重 20%）
+  token 語意命名: 100.0%（權重 15%）
+  型別/BOS 分類: 100.0%（權重 10%）
+  描述子/符號對應: 100.0%（權重 15%）
+  呼叫/Declare: 100.0%（權重 10%）
+  偽 Basic 還原: 100.0%（權重 15%）
+
+=== 模組 RCDATA id2 Form1 size=32000 符號=270 symbase=0x1a8a（評分 250 vs 次名 71）
+程序切分: 50/50 ENDPROC 對齊；token 6321（相異 221），語意命名 100.0%，型別 token 分類 1481/1481，失步 0
+呼叫目標命名 140/140；slot 命名 1311/1311（100.0%）
+偽 Basic: 敘述 1018，還原 1018，部分/未還原 0
+程序清單:
+  desc=None (init) code 0x26c9-0x29cb token=256
+  desc=112 AppSize code 0x29d8-0x2bd0 token=162
+  desc=158 AppInit code 0x2bdd-0x2fa9 token=306
+  desc=204 MyRand code 0x2fb6-0x3018 token=29
+  desc=250 Form_Load code 0x3025-0x3395 token=277
+  desc=296 Form_Resize code 0x33a2-0x3416 token=37
+  desc=342 Form_Paint code 0x3423-0x35c1 token=145
+  desc=388 fld_KeyDown code 0x35ce-0x377e token=131
+  desc=434 zGame_Click code 0x378b-0x37db token=25
+  desc=480 uNew_Click code 0x37e8-0x3882 token=45
+  desc=526 uPause_Click code 0x388f-0x38db token=25
+  desc=572 uHigh_Click code 0x38e8-0x3920 token=15
+  desc=618 uExit_Click code 0x392d-0x3949 token=8
+  desc=664 uLevel_Click code 0x3956-0x39ea token=43
+  desc=710 uSize_Click code 0x39f7-0x3ad9 token=68
+  desc=756 uSpeed_Click code 0x3ae6-0x3b84 token=43
+  desc=802 uIndex_Click code 0x3b91-0x3bd1 token=17
+  desc=848 uPlay_Click code 0x3bde-0x3c28 token=20
+  desc=894 uCmds_Click code 0x3c35-0x3c7f token=20
+  desc=940 uUsing_Click code 0x3c8c-0x3ccc token=17
+  desc=986 uAbout_Click code 0x3cd9-0x3d9b token=52
+  desc=1032 LevelNew code 0x3da8-0x3e4c token=48
+  desc=1078 LevelDraw code 0x3e59-0x4591 token=612
+  desc=1124 GuyKill code 0x459e-0x45f4 token=25
+  desc=1170 GuyNew code 0x4601-0x479b token=116
+  desc=1216 pixGuy_Paint code 0x47a8-0x47c4 token=7
+  desc=1262 GuyPaint code 0x47d1-0x48ab token=66
+  desc=1308 GuyMove code 0x48b8-0x4c22 token=240
+  desc=1354 BadIFindBad code 0x4c2f-0x4cbb token=34
+  desc=1400 FPushBlock code 0x4cc8-0x4fc2 token=210
+  desc=1446 BadFOpen code 0x4fcf-0x506b token=44
+  desc=1492 BadKill code 0x5078-0x513a token=46
+  desc=1538 BadNew code 0x5147-0x55b3 token=311
+  desc=1584 BadMove code 0x55c0-0x5856 token=194
+  desc=1630 BadFMoveKat code 0x5863-0x5e21 token=417
+  desc=1676 BadMoveYarn code 0x5e2e-0x5fc4 token=107
+  desc=1722 YarnMove code 0x5fd1-0x65f9 token=428
+  desc=1768 YarnFillDir code 0x6606-0x67ac token=122
+  desc=1814 YarnDirFFire code 0x67b9-0x6dcb token=456
+  desc=1860 TimeReset code 0x6dd8-0x6e0a token=16
+  desc=1906 TimeAdd code 0x6e17-0x6e9d token=38
+  desc=1952 pixTime_Paint code 0x6eaa-0x71a2 token=200
+  desc=1998 ScoreReset code 0x71af-0x71db token=14
+  desc=2044 ScoreAdd code 0x71e8-0x726e token=40
+  desc=2090 t_timer code 0x727b-0x767d token=304
+  desc=2136 ModeSet code 0x768a-0x7902 token=193
+  desc=2182 SetTimer code 0x790f-0x7995 token=39
+  desc=2228 MinMod code 0x79a2-0x79cc token=11
+  desc=2274 LblDo code 0x79d9-0x7ba9 token=155
+  desc=2320 Form_Unload code 0x7bb6-0x7ce6 token=87
+陣列常數表（描述子對應命名）:
+  mpkeydir (desc 0x029c) = [5, 4, 3, 6, -1, 2, 7, 0, 1, 0, 0]
+  mpkeydir2 (desc 0x02b4) = [1, 3, 5, 7, 6, 0, 2, 4, 0, 0]
+  mpdirdx (desc 0x02cc) = [0, 1, 1, 1, 0, -1, -1, -1, 0]
+  mpdirdy (desc 0x02e4) = [-1, -1, 0, 1, 1, 1, 0, -1, 0]
+  mpitime (desc 0x02fc) = [2000, 1000, 500, 275, 180]
+  mplvlmin (desc 0x032c) = [5, 4, 5, 2, 3, 4]
+  mplvlck (desc 0x0344) = [3, 3, 6, 2, 4, 4]
+  mplvldk (desc 0x035c) = [3, 3, 4, 2, 3, 3]
+  mplvlpery (desc 0x0374) = [100, 90, 87, 100, 50, 50]
+  mptypech (desc 0x0314) = [16, 17]
+  mpmodetime (desc 0x038c) = [0, 500, 100, 100, 0, 100, 0, 50, 50, 100, 0, 100, 100, 0]
+純量常數賦值（前 45）:
+  pi2 = 6.2831852 (double)
+  rad50MinC = 5.235987666666667 (double)
+  cFieldC = 23 (int)
+  cFieldCM1 = 22 (int)
+  cFieldCM2 = 21 (int)
+  cFieldCM3 = 20 (int)
+  cFieldCD2 = 11 (int)
+  modeDEMO1 = 1 (int)
+  modeBEGINGAME = 2 (int)
+  modeBEGINLEVEL = 3 (int)
+  modeRESTART = 4 (int)
+  modeBEGINN = 5 (int)
+  modePLAY = 6 (int)
+  modePLAY_FAST = 7 (int)
+  modeYARN = 8 (int)
+  modeDYING = 9 (int)
+  modeENDN = 10 (int)
+  modeENDLEVEL = 11 (int)
+  modeENDGAME = 12 (int)
+  modeLAST = 13 (int)
+  chOPEN = 0 (int)
+  chBLOCK = 1 (int)
+  chWALL = 2 (int)
+  chGUY = 32 (int)
+  chGUYGREY = 21 (int)
+  chGREY = 22 (int)
+  chDEAD = 37 (int)
+  chKAT = 16 (int)
+  chKATSLEEP = 23 (int)
+  chYARN = 17 (int)
+  chYARN_LAST = 20 (int)
+  chVERT = 3 (int)
+  chHORZ = 4 (int)
+  chHOLE = 5 (int)
+  chHOLEGUY = 8 (int)
+  chTRAP = 6 (int)
+  chCHEESE = 7 (int)
+  typeKAT = 0 (int)
+  typeYARN = 1 (int)
+  cbadMaxC = 20 (int)
+符號表（前 40）: A, Z, pi2, rad50MinC, cFieldC, cFieldCM1, cFieldCM2, cFieldCM3, cFieldCD2, modeDEMO1, modeBEGINGAME, modeBEGINLEVEL, modeRESTART, modeBEGINN, modePLAY, modePLAY_FAST, modeYARN, modeDYING, modeENDN, modeENDLEVEL, modeENDGAME, modeLAST, chOPEN, chBLOCK, chWALL, chGUY, chGUYGREY, chGREY, chDEAD, chKAT, chKATSLEEP, chYARN, chYARN_LAST, chVERT, chHORZ, chHOLE, chHOLEGUY, chTRAP, chCHEESE, typeKAT
+
+=== 模組 RCDATA id3 (全域模組 GLB) size=7680 符號=59 symbase=0x10e1（評分 27 vs 次名 8）
+程序切分: 1/1 ENDPROC 對齊；token 154（相異 16），語意命名 100.0%，型別 token 分類 101/101，失步 0
+呼叫目標命名 0/0；slot 命名 23/23（100.0%）
+偽 Basic: 敘述 46，還原 46，部分/未還原 0
+程序清單:
+  desc=None (init) code 0x17c1-0x1d5b token=154
+Declare 清單:
+  Declare Function FldGet Lib "field100" (ctl, x As Integer, y As Integer)  ' 程序描述子表 field40
+  Declare Sub FldDraw Lib "field100" (ctl, x As Integer, y As Integer, ch As Integer)  ' 程序描述子表 field40
+  Declare Sub FldDrawOn Lib "field100" (ctl, hdc As Integer, x As Integer, y As Integer, ch As Integer)  ' 程序描述子表 field40
+  Declare Sub FldErase Lib "field100" (ctl, ch As Integer)  ' 程序描述子表 field40
+  Declare Sub FldMelt Lib "field100" (ctl)  ' 程序描述子表 field40
+  Declare Sub WepAbout Lib "weputil.dll" (hwnd As Integer, hicon As Integer, szTitle As String, szName As String, szCredit As String)  ' 程序描述子表 field40
+  Declare Sub WepScore Lib "weputil.dll" (hwnd As Integer, szApp As String, score As Long)  ' 程序描述子表 field40
+  Declare Sub WepFame Lib "weputil.dll" (hwnd As Integer, szApp As String)  ' 程序描述子表 field40
+  Declare Sub CenterHwnd Lib "weputil.dll" (hwnd As Integer)  ' 程序描述子表 field40
+  Declare Function FChkWepVers Lib "weputil.dll" (vers As Integer)  ' 程序描述子表 field40
+  Declare Sub WinHelp Lib "user" (hwnd As Integer, szApp As String, cmd As Integer, ulData As Any)  ' 程序描述子表 field40
+  Declare Function GetPrivateProfileInt Lib "kernel" (szApp As String, szKey As String, v As Integer, szFile As String)  ' 程序描述子表 field40
+  Declare Sub WritePrivateProfileString Lib "kernel" (szApp As String, szKey As String, sz As String, szFile As String)  ' 程序描述子表 field40
+  Declare Function GetDeviceCaps Lib "gdi" (hdc As Integer, cap As Integer)  ' 程序描述子表 field40
+純量常數賦值（前 45）:
+  szAppCaptionC = Rodent's Revenge (string)
+  szAppExeC = Rodent (string)
+  szAppHelpC = Rodent.hlp (string)
+  szHelpCommandsC = Commands (string)
+  szHelpHowToPlayC = How to Play (string)
+  szIniC = entpack.ini (string)
+  szKeySizeC = Size (string)
+  szKeySkillC = Skill (string)
+  szKeyRoomC = Room (string)
+  szEnterLvlC = Enter Starting Level: (1-50) (string)
+  szOverC =  Game Over  (string)
+  szPauseC =  Paused.  (string)
+  szContinueC =  Press F3 To Continue.  (string)
+  szOkC = &Ok (string)
+  szCancelC = &Cancel (string)
+  szNewGameC = Ok to start new game? (string)
+  szWrittenC = Created with (string)
+  szWrittenC2 = Microsoft(R) Visual Basic(TM) (string)
+  szErrVersionC = Incorrect version of 'weputil.dll'. (string)
+  szErrCantFindC = Cannot find 'weputil.dll'. (string)
+  szErrInstallC = Please install Entertainment Pack again. (string)
+符號表（前 40）: AppSize, AppInit, MyRand, Form_Load, Form_Resize, Form_Paint, fld_KeyDown, zGame_Click, uNew_Click, uPause_Click, uHigh_Click, uExit_Click, uLevel_Click, uSize_Click, uSpeed_Click, uIndex_Click, uPlay_Click, uCmds_Click, uUsing_Click, uAbout_Click, LevelNew, LevelDraw, GuyKill, GuyNew, pixGuy_Paint, GuyPaint, GuyMove, BadIFindBad, FPushBlock, BadFOpen, BadKill, BadNew, BadMove, BadFMoveKat, BadMoveYarn, YarnMove, YarnFillDir, YarnDirFFire, TimeReset, TimeAdd
+
+=== 模組 RCDATA id4 Form2 size=1792 符號=46 symbase=0x202（評分 16 vs 次名 5）
+程序切分: 6/6 ENDPROC 對齊；token 173（相異 68），語意命名 100.0%，型別 token 分類 57/57，失步 0
+呼叫目標命名 1/1；slot 命名 21/21（100.0%）
+偽 Basic: 敘述 32，還原 32，部分/未還原 0
+程序清單:
+  desc=None (init) code 0x458-0x472 token=7
+  desc=3064 Text1_KeyPress code 0x47f-0x523 token=47
+  desc=3110 Can_Click code 0x530-0x54c token=8
+  desc=3156 Ok_Click code 0x559-0x5bb token=32
+  desc=3202 Form_Load code 0x5c8-0x650 token=43
+  desc=3248 Text1_Change code 0x65d-0x6d5 token=36
+符號表（前 40）: Text1_Change, Text1_KeyPress, KeyAscii, key, Can_Click, Form2, Form_Click, Ok_Click, lvlStartG, text1, text, t, Form_Load, CenterHwnd, hwnd, selend, sellength, tr, Label1_Click, Text1_KeyUp, KeyCode, Shift, Text1_KeyDown, Text1_GotFocus, Text1_DragOver, Source, X, Y, State, Text1_DragDrop, s, dx, selstart, dxG, a, z, sellen, label1, Caption, szEnterLvlC
+
+=== 模組 RCDATA id5 Form3 size=11880 符號=8 symbase=0x2e13（評分 27 vs 次名 3）
+程序切分: 1/1 ENDPROC 對齊；token 1（相異 1），語意命名 100.0%，型別 token 分類 0/0，失步 0
+呼叫目標命名 0/0；slot 命名 0/0（100.0%）
+偽 Basic: 敘述 1，還原 1，部分/未還原 0
+程序清單:
+  desc=None (init) code 0x2e63-0x2e67 token=1
+符號表（前 40）: pix, frm, form3, visible, FldDraw, form1, fld, FldGet
