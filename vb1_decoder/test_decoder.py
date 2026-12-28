@@ -433,9 +433,33 @@ if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
           == _t3["declare_link_records_nonzero"] == 4)
     check("VB3 表單 caption/幾何",
           _t3["form_caption"] == 4 and _t3["form_geometry"] == 3
-          and _t3["slot_identity"] == _t3["slot_ops"] == 250)
+          and _t3["slot_identity"] == _t3["slot_ops"] == 380)  # 第八輪新 LOAD/STORE 標籤入分母
     check("VB3 陣列存取另計不入呼叫",
           _t3["array_access"] == 30 and _t3["calls"] == 60)
+
+# --- 第八輪迴歸：Tier A handler 定案/真 bug 修正 ---
+check("第八輪 runtime dispatch 身分（&/Chr$/Mid$）",
+      vb23_token_semantics(3, 0x3D47)[0] == "STR_CONCAT"
+      and vb23_token_semantics(2, 0x3BC1)[0] == "STR_CONCAT"
+      and vb23_token_semantics(3, 0x74C9)[0] == "CHR_FN"
+      and vb23_token_semantics(3, 0x75BC)[0] == "MID_FN"
+      and vb23_token_semantics(2, 0x6872)[0] == "MID_FN")
+check("第八輪 Variant 運算子表定案",
+      vb23_token_semantics(3, 0x40DF)[0] == "VARIANT_ADD"
+      and vb23_token_semantics(3, 0x416A)[0] == "VARIANT_SUB"
+      and vb23_token_semantics(3, 0x4160)[0] == "VARIANT_MUL"
+      and vb23_token_semantics(2, 0x3F56)[0] == "VARIANT_ADD"
+      and vb23_token_semantics(2, 0x3FD0)[0] == "VARIANT_SUB")
+check("第八輪參照載入族標籤",
+      vb23_token_semantics(3, 0x4CA8)[0] == "LOAD_PROP_REF"
+      and vb23_token_semantics(3, 0x4EB0)[0] == "GET_PROP_IDX"
+      and vb23_token_semantics(2, 0x2A87)[0] == "LOAD_GLOBAL_VARIANT_C")
+if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
+    _pseudo3 = "\n".join(line for m in _r3["modules"]
+                          for lines in m["pseudo_basic"].values()
+                          for line in lines)
+    check("第八輪 SET_PROP operand 屬性不丟棄",
+          ".prop_" in _pseudo3 and "variant_op" not in _pseudo3)
 check("find_runtime_for 版本檔名",
       find_runtime_for("/nonexistent-dir-xyz/foo.exe", 2) is None)
 

@@ -1,0 +1,5003 @@
+{
+ "meta": {
+  "task": "第八輪研究A partial 分類盤點",
+  "decoder": "vb1_decoder.py",
+  "decoder_sha256": "44e8f42d7e514e3f879ccd2b7c6904e8bdd05e38f59126846338017db69319e7",
+  "decoder_unchanged": true,
+  "runtimes": {
+   "VB2": {
+    "path": "work_v6/runtime/VBRUN200.DLL",
+    "sha256": "39bba9525fed56568e720549b11c27653b4ab53b16d2180f110b807f72b7983a"
+   },
+   "VB3": {
+    "path": "work_v6/runtime/VBRUN300.DLL",
+    "sha256": "eb66f71dd14b01eb3df7409b0ad73e41589046ad5bf16152f06617093f63087e"
+   }
+  },
+  "samples": 20,
+  "validation": {
+   "per_proc_lines_stats_identical": true,
+   "per_sample_analyze_totals_match": true,
+   "per_sample_v7_published_match": true,
+   "known16_subtotal": {
+    "VB2": [
+     4917,
+     6949
+    ],
+    "VB3": [
+     14799,
+     19051
+    ]
+   }
+  },
+  "definitions": {
+   "stmt_with": "含該根因的 partial 敘述數",
+   "stmt_sole": "根因種類恰只有該一種的敘述數（修好後至多直接轉 restored 的上界）",
+   "token_events": "reasons delta 計數總和；underflow 為 pop 失敗次數，其餘為 token 事件",
+   "cons_token": "含觸發保守分支 token 的敘述數（family/unknown 先攔截者不計）",
+   "cons_rendered": "渲染文字含標記的敘述數（含跨敘述堆疊攜帶）"
+  },
+  "cons_descriptions": {
+   "variant_op_placeholder": "Variant 運算子未定案，渲染 (a variant_op b) placeholder（VARIANT_OP_TABLE(_B)/VARIANT_TYPE_CHECK(_B)，及 VB3 VARIANT_CMP）",
+   "variant_op_assumed": "Variant 運算子以推定渲染（VARIANT_AND→And；VB2 VARIANT_CMP→=）",
+   "method_args_unknown": "method 呼叫引數個數未定案，渲染 obj.method_N(...)，引數全缺",
+   "for_next_comment_only": "For/Next 只渲染註解 ' FOR_... @addr，迴圈變數/起訖/步進全缺",
+   "select_comment_only": "Select 只渲染註解 ' Select Case，測試式不在此敘述呈現",
+   "frame_cleanup_comment": "CALL_FRAME/CALL_FRAME_PUSH 只渲染註解 ' frame cleanup（並彈掉 object 參照）",
+   "dim_silent": "DIM_/ARRAY_BOUNDS/INIT_LOCAL 靜默丟棄，宣告不渲染",
+   "adj_sp_frame": "ADJ_SP 以 frame_space 佔位/彈堆疊，frame 調整語意未還原",
+   "bool_cmp_direction_inferred": "BOOL_CMP 方向（>= / >）為 handler jcc 推定，非定案",
+   "prop_idx_index_dropped": "GET_PROP_IDX/SET_PROP_IDX 只推描述子名，索引運算式被丟棄",
+   "prop_identity_name": "屬性 get/set/resolve 渲染 prop_xx 身分名，真屬性名未還原",
+   "coercion_dropped": "型別轉換 token（COERCE_DISPATCH/INT_TO_/SINGLE_TO_/VARIANT_DISPATCH）靜默丟棄，轉換語意缺漏",
+   "type_info_dropped": "TYPE_DESC/PUSH_TYPE 型別資訊靜默丟棄",
+   "arg_ref_rendering": "引數框渲染 arg_ref(...) / arg_ref_N，非原引數寫法",
+   "push_frame_words": "PUSH_FRAME_WORDS 渲染 frame_words 佔位",
+   "push_zero_kind_dropped": "PUSH_0B/PUSH_0C 皆渲染 0，kind 差異丟棄",
+   "array_dim_defaulted": "陣列存取維度 operand 缺失或 >8，預設 1 維彈索引",
+   "if_goto_structure": "If 渲染 If (cond) = False Then GoTo @addr，區塊結構未還原",
+   "goto_rendering": "BRANCH 渲染 GoTo @addr，結構化控制流未還原",
+   "store_local_variant_identity": "STORE_LOCAL_VARIANT 渲染 local_variant_N 身分名"
+  }
+ },
+ "per_sample": [
+  {
+   "exe": "work_v6/samples/vb2/hangem/HANGEM.EXE",
+   "name": "HANGEM.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "c9a97d6adb9b4ca59afc74776cf67ce4ca509800902d09e9a3a0d7164ff11d4b",
+   "size": 203021,
+   "procs_checked": 28,
+   "statements": 1176,
+   "restored": 968,
+   "partial": 208,
+   "restored_pct": 82.31,
+   "else_markers": 0,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/ball-climber/BALLCLIM.EXE",
+   "name": "BALLCLIM.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "951f470d95f89b4e663c2331ca44eb1618ab38734d4cde30cc2edff1b1568461",
+   "size": 12878,
+   "procs_checked": 10,
+   "statements": 210,
+   "restored": 104,
+   "partial": 106,
+   "restored_pct": 49.52,
+   "else_markers": 1,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/four-seasons/FS.EXE",
+   "name": "FS.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "073e86bc489f30302b35760466340ed80fbf799e48b0a9ec7c1a310320186858",
+   "size": 129892,
+   "procs_checked": 84,
+   "statements": 1188,
+   "restored": 766,
+   "partial": 422,
+   "restored_pct": 64.48,
+   "else_markers": 73,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/double-match/DBLMATCH.EXE",
+   "name": "DBLMATCH.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "fe44bd7227219ff5aa780ef07eeb92c3039adb1d1aec0d210a49833a2b5f4d51",
+   "size": 409616,
+   "procs_checked": 89,
+   "statements": 910,
+   "restored": 498,
+   "partial": 412,
+   "restored_pct": 54.73,
+   "else_markers": 21,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/neural-ned/NEDWORLD.EXE",
+   "name": "NEDWORLD.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "fdfe76a117ea43fde600c566f03e4a001295bb0efdf7536f851c35d34126ada7",
+   "size": 124969,
+   "procs_checked": 73,
+   "statements": 1640,
+   "restored": 1326,
+   "partial": 314,
+   "restored_pct": 80.85,
+   "else_markers": 35,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/zanti/ZANTI05.EXE",
+   "name": "ZANTI05.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "c54126520b331542f47885e7c14b18f02a1905a9d0155887fe793c0f127c6b6d",
+   "size": 195106,
+   "procs_checked": 38,
+   "statements": 570,
+   "restored": 412,
+   "partial": 158,
+   "restored_pct": 72.28,
+   "else_markers": 5,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/kings-corners/KINGCORN.EXE",
+   "name": "KINGCORN.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "1a72b88eac4a6dc230bebac50c7cb4ec472e3b0eabe175d963004f3dbef9cc41",
+   "size": 60527,
+   "procs_checked": 61,
+   "statements": 985,
+   "restored": 722,
+   "partial": 263,
+   "restored_pct": 73.3,
+   "else_markers": 17,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE",
+   "name": "ICICLE.EXE",
+   "version": 2,
+   "origin": "known",
+   "sha256": "4eec29bf019b43ed4d138e02cf692d060515337c2b309ac2b73de35cc103e664",
+   "size": 21803,
+   "procs_checked": 27,
+   "statements": 270,
+   "restored": 121,
+   "partial": 149,
+   "restored_pct": 44.81,
+   "else_markers": 2,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v7/blind/slgolf10/extracted/GOLF.EXE",
+   "name": "GOLF.EXE",
+   "version": 2,
+   "origin": "blind",
+   "sha256": "5fde911e75fbccfdc4378633c65b77b5954a9d22386bd441d8e4e203abfb3879",
+   "size": 69732,
+   "procs_checked": 26,
+   "statements": 150,
+   "restored": 118,
+   "partial": 32,
+   "restored_pct": 78.67,
+   "else_markers": 5,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE",
+   "name": "3DXWD.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "d69b7fe513eb3e61a74f266479b92af9db9ee25ed93c8dc2732f26424c56feee",
+   "size": 233027,
+   "procs_checked": 141,
+   "statements": 9125,
+   "restored": 7170,
+   "partial": 1955,
+   "restored_pct": 78.58,
+   "else_markers": 51,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/bogle/BOGLE.EXE",
+   "name": "BOGLE.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "2cb566e8ac3852ec8976d883090ec546b58b6a1bbc603d4bb273a0febb483b00",
+   "size": 70699,
+   "procs_checked": 62,
+   "statements": 1025,
+   "restored": 441,
+   "partial": 584,
+   "restored_pct": 43.02,
+   "else_markers": 1,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/noisy-video-poker/NOISY.EXE",
+   "name": "NOISY.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "869adb4ede3e95373f9a6d8c0570f846117de652baab758175001c735496101c",
+   "size": 146799,
+   "procs_checked": 63,
+   "statements": 1043,
+   "restored": 563,
+   "partial": 480,
+   "restored_pct": 53.98,
+   "else_markers": 4,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE",
+   "name": "AMAZONS.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "04c969d77b3d212441e25edbde06e87e5aa97637f4617c896b94fc59115d4a05",
+   "size": 35184,
+   "procs_checked": 32,
+   "statements": 681,
+   "restored": 375,
+   "partial": 306,
+   "restored_pct": 55.07,
+   "else_markers": 6,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE",
+   "name": "ACCORD.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "79ff0c3369ada341018777c18fddceda09e17ad048b3fb4627245f0f1ce01f74",
+   "size": 85786,
+   "procs_checked": 29,
+   "statements": 257,
+   "restored": 78,
+   "partial": 179,
+   "restored_pct": 30.35,
+   "else_markers": 5,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/swatm/SWATM.EXE",
+   "name": "SWATM.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "38c2f13152883415fc59bab455a7b0e25aaa9f4f4e6a6cf5d135f9ae72cc3f47",
+   "size": 87337,
+   "procs_checked": 68,
+   "statements": 1443,
+   "restored": 1085,
+   "partial": 358,
+   "restored_pct": 75.19,
+   "else_markers": 21,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/wintriv/WINTRIV.EXE",
+   "name": "WINTRIV.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "c22ae45bedf96eb3edb3bcaf19a7e2c756898bd7062387a3cfb9fb5a6b232537",
+   "size": 26415,
+   "procs_checked": 27,
+   "statements": 228,
+   "restored": 182,
+   "partial": 46,
+   "restored_pct": 79.82,
+   "else_markers": 0,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v6/samples/vb3/bcryp/BCRYP.EXE",
+   "name": "BCRYP.EXE",
+   "version": 3,
+   "origin": "known",
+   "sha256": "cd033bf0bac7921ff8462f6eb7a07b7aa28869bcf7373dd7255609f56a83d56b",
+   "size": 145990,
+   "procs_checked": 242,
+   "statements": 5249,
+   "restored": 4905,
+   "partial": 344,
+   "restored_pct": 93.45,
+   "else_markers": 0,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE",
+   "name": "CARDWAR2.EXE",
+   "version": 3,
+   "origin": "blind",
+   "sha256": "6cb089c8eec00f8ea3bd53d962071b53fd230fe8126c95804df0841094a22123",
+   "size": 332191,
+   "procs_checked": 29,
+   "statements": 519,
+   "restored": 192,
+   "partial": 327,
+   "restored_pct": 36.99,
+   "else_markers": 8,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v7/blind/benware/extracted/KIDGAMES/CLOCKSOL.EXE",
+   "name": "CLOCKSOL.EXE",
+   "version": 3,
+   "origin": "blind",
+   "sha256": "b77e1771c524a60ccf514812f363057a8162416e78385c0f18926c35e14cbab8",
+   "size": 688045,
+   "procs_checked": 39,
+   "statements": 490,
+   "restored": 161,
+   "partial": 329,
+   "restored_pct": 32.86,
+   "else_markers": 0,
+   "analyze_match": true,
+   "v7_match": true
+  },
+  {
+   "exe": "work_v7/blind/benware/extracted/KIDGAMES/TTT.EXE",
+   "name": "TTT.EXE",
+   "version": 3,
+   "origin": "blind",
+   "sha256": "9e99329e908c8fe7601fddaee917809f66ab314fc9404b2ed8cb1455ac629023",
+   "size": 347822,
+   "procs_checked": 38,
+   "statements": 591,
+   "restored": 297,
+   "partial": 294,
+   "restored_pct": 50.25,
+   "else_markers": 0,
+   "analyze_match": true,
+   "v7_match": true
+  }
+ ],
+ "groups": {
+  "VB2": {
+   "statements": 7099,
+   "restored": 5035,
+   "partial": 2064,
+   "partial_without_reasons": 0,
+   "restored_with_reasons": 0,
+   "reasons": {
+    "family": {
+     "token_events": 2690,
+     "stmt_with": 1701,
+     "stmt_sole": 1209,
+     "stmt_with_pct_of_partial": 82.41,
+     "sole_gain_pp_of_statements": 17.03
+    },
+    "unknown": {
+     "token_events": 281,
+     "stmt_with": 246,
+     "stmt_sole": 66,
+     "stmt_with_pct_of_partial": 11.92,
+     "sole_gain_pp_of_statements": 0.93
+    },
+    "explicit:RUNTIME_CALL": {
+     "token_events": 292,
+     "stmt_with": 158,
+     "stmt_sole": 31,
+     "stmt_with_pct_of_partial": 7.66,
+     "sole_gain_pp_of_statements": 0.44
+    },
+    "call_indirect_unresolved": {
+     "token_events": 126,
+     "stmt_with": 126,
+     "stmt_sole": 39,
+     "stmt_with_pct_of_partial": 6.1,
+     "sole_gain_pp_of_statements": 0.55
+    },
+    "explicit:RUNTIME_STMT": {
+     "token_events": 86,
+     "stmt_with": 86,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 4.17,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:binop": {
+     "token_events": 93,
+     "stmt_with": 85,
+     "stmt_sole": 66,
+     "stmt_with_pct_of_partial": 4.12,
+     "sole_gain_pp_of_statements": 0.93
+    },
+    "explicit:ARG_FRAME": {
+     "token_events": 84,
+     "stmt_with": 84,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 4.07,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_FARCALL": {
+     "token_events": 176,
+     "stmt_with": 63,
+     "stmt_sole": 2,
+     "stmt_with_pct_of_partial": 3.05,
+     "sole_gain_pp_of_statements": 0.03
+    },
+    "underflow:variant_op": {
+     "token_events": 86,
+     "stmt_with": 56,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 2.71,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "explicit:RUNTIME_CALL_C": {
+     "token_events": 51,
+     "stmt_with": 51,
+     "stmt_sole": 14,
+     "stmt_with_pct_of_partial": 2.47,
+     "sole_gain_pp_of_statements": 0.2
+    },
+    "explicit:RUNTIME_CALL_B": {
+     "token_events": 100,
+     "stmt_with": 50,
+     "stmt_sole": 13,
+     "stmt_with_pct_of_partial": 2.42,
+     "sole_gain_pp_of_statements": 0.18
+    },
+    "underflow:string_store": {
+     "token_events": 28,
+     "stmt_with": 28,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 1.36,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:store": {
+     "token_events": 23,
+     "stmt_with": 23,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 1.11,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:if_cond": {
+     "token_events": 21,
+     "stmt_with": 21,
+     "stmt_sole": 20,
+     "stmt_with_pct_of_partial": 1.02,
+     "sole_gain_pp_of_statements": 0.28
+    },
+    "underflow:prop_set_val": {
+     "token_events": 14,
+     "stmt_with": 14,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.68,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:case_test": {
+     "token_events": 8,
+     "stmt_with": 8,
+     "stmt_sole": 8,
+     "stmt_with_pct_of_partial": 0.39,
+     "sole_gain_pp_of_statements": 0.11
+    },
+    "call_unresolved": {
+     "token_events": 6,
+     "stmt_with": 6,
+     "stmt_sole": 6,
+     "stmt_with_pct_of_partial": 0.29,
+     "sole_gain_pp_of_statements": 0.08
+    },
+    "underflow:array_idx": {
+     "token_events": 1,
+     "stmt_with": 1,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.05,
+     "sole_gain_pp_of_statements": 0.0
+    }
+   },
+   "reason_groups": {
+    "family": {
+     "token_events": 2690,
+     "stmt_with": 1701,
+     "stmt_sole": 1209,
+     "stmt_with_pct_of_partial": 82.41,
+     "sole_gain_pp_of_statements": 17.03
+    },
+    "explicit（合計）": {
+     "token_events": 789,
+     "stmt_with": 372,
+     "stmt_sole": 132,
+     "stmt_with_pct_of_partial": 18.02,
+     "sole_gain_pp_of_statements": 1.86
+    },
+    "unknown": {
+     "token_events": 281,
+     "stmt_with": 246,
+     "stmt_sole": 66,
+     "stmt_with_pct_of_partial": 11.92,
+     "sole_gain_pp_of_statements": 0.93
+    },
+    "underflow（合計）": {
+     "token_events": 274,
+     "stmt_with": 236,
+     "stmt_sole": 95,
+     "stmt_with_pct_of_partial": 11.43,
+     "sole_gain_pp_of_statements": 1.34
+    },
+    "call_indirect_unresolved": {
+     "token_events": 126,
+     "stmt_with": 126,
+     "stmt_sole": 39,
+     "stmt_with_pct_of_partial": 6.1,
+     "sole_gain_pp_of_statements": 0.55
+    },
+    "call_unresolved": {
+     "token_events": 6,
+     "stmt_with": 6,
+     "stmt_sole": 6,
+     "stmt_with_pct_of_partial": 0.29,
+     "sole_gain_pp_of_statements": 0.08
+    }
+   },
+   "combos": {
+    "family": 1209,
+    "family + unknown": 111,
+    "unknown": 66,
+    "underflow:binop": 66,
+    "explicit:ARG_FRAME + explicit:RUNTIME_STMT": 56,
+    "explicit:RUNTIME_CALL + family": 54,
+    "family + underflow:variant_op": 52,
+    "call_indirect_unresolved + explicit:RUNTIME_FARCALL + family": 48,
+    "call_indirect_unresolved": 39,
+    "explicit:RUNTIME_CALL": 31,
+    "family + underflow:string_store": 27,
+    "explicit:RUNTIME_STMT + family + unknown": 26,
+    "call_indirect_unresolved + family": 25,
+    "family + underflow:store": 20,
+    "underflow:if_cond": 20,
+    "explicit:ARG_FRAME + family": 19,
+    "family + underflow:binop": 17,
+    "explicit:RUNTIME_CALL + explicit:RUNTIME_CALL_C + family": 16,
+    "explicit:RUNTIME_CALL + explicit:RUNTIME_CALL_B": 16,
+    "family + underflow:prop_set_val": 14,
+    "explicit:RUNTIME_CALL_C": 14,
+    "explicit:RUNTIME_CALL_B": 13,
+    "explicit:RUNTIME_CALL_C + family": 12,
+    "explicit:RUNTIME_CALL + family + unknown": 11,
+    "explicit:RUNTIME_CALL + unknown": 11
+   },
+   "cons_token": {
+    "push_zero_kind_dropped": {
+     "token_events": 1215,
+     "stmt_with": 1150,
+     "stmt_restored": 957,
+     "stmt_partial": 193
+    },
+    "prop_identity_name": {
+     "token_events": 1822,
+     "stmt_with": 1265,
+     "stmt_restored": 940,
+     "stmt_partial": 325
+    },
+    "if_goto_structure": {
+     "token_events": 1289,
+     "stmt_with": 1276,
+     "stmt_restored": 855,
+     "stmt_partial": 421
+    },
+    "goto_rendering": {
+     "token_events": 936,
+     "stmt_with": 936,
+     "stmt_restored": 741,
+     "stmt_partial": 195
+    },
+    "for_next_comment_only": {
+     "token_events": 325,
+     "stmt_with": 309,
+     "stmt_restored": 235,
+     "stmt_partial": 74
+    },
+    "dim_silent": {
+     "token_events": 482,
+     "stmt_with": 367,
+     "stmt_restored": 229,
+     "stmt_partial": 138
+    },
+    "prop_idx_index_dropped": {
+     "token_events": 347,
+     "stmt_with": 307,
+     "stmt_restored": 195,
+     "stmt_partial": 112
+    },
+    "type_info_dropped": {
+     "token_events": 600,
+     "stmt_with": 387,
+     "stmt_restored": 185,
+     "stmt_partial": 202
+    },
+    "method_args_unknown": {
+     "token_events": 257,
+     "stmt_with": 257,
+     "stmt_restored": 171,
+     "stmt_partial": 86
+    },
+    "arg_ref_rendering": {
+     "token_events": 283,
+     "stmt_with": 199,
+     "stmt_restored": 124,
+     "stmt_partial": 75
+    },
+    "variant_op_placeholder": {
+     "token_events": 197,
+     "stmt_with": 146,
+     "stmt_restored": 76,
+     "stmt_partial": 70
+    },
+    "coercion_dropped": {
+     "token_events": 463,
+     "stmt_with": 348,
+     "stmt_restored": 69,
+     "stmt_partial": 279
+    },
+    "adj_sp_frame": {
+     "token_events": 85,
+     "stmt_with": 85,
+     "stmt_restored": 61,
+     "stmt_partial": 24
+    },
+    "store_local_variant_identity": {
+     "token_events": 95,
+     "stmt_with": 95,
+     "stmt_restored": 37,
+     "stmt_partial": 58
+    },
+    "variant_op_assumed": {
+     "token_events": 86,
+     "stmt_with": 80,
+     "stmt_restored": 7,
+     "stmt_partial": 73
+    },
+    "push_frame_words": {
+     "token_events": 67,
+     "stmt_with": 67,
+     "stmt_restored": 2,
+     "stmt_partial": 65
+    },
+    "select_comment_only": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "frame_cleanup_comment": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "bool_cmp_direction_inferred": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "array_dim_defaulted": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    }
+   },
+   "cons_rendered": {
+    "desc_identity_name": {
+     "occurrences": 7423,
+     "stmt_with": 5022,
+     "stmt_restored": 3732,
+     "stmt_partial": 1290
+    },
+    "if_goto_structure": {
+     "occurrences": 1276,
+     "stmt_with": 1276,
+     "stmt_restored": 855,
+     "stmt_partial": 421
+    },
+    "goto_rendering": {
+     "occurrences": 936,
+     "stmt_with": 936,
+     "stmt_restored": 741,
+     "stmt_partial": 195
+    },
+    "prop_identity_name": {
+     "occurrences": 734,
+     "stmt_with": 545,
+     "stmt_restored": 421,
+     "stmt_partial": 124
+    },
+    "for_next_comment_only": {
+     "occurrences": 325,
+     "stmt_with": 309,
+     "stmt_restored": 235,
+     "stmt_partial": 74
+    },
+    "method_args_unknown": {
+     "occurrences": 259,
+     "stmt_with": 259,
+     "stmt_restored": 189,
+     "stmt_partial": 70
+    },
+    "arg_ref_rendering": {
+     "occurrences": 168,
+     "stmt_with": 150,
+     "stmt_restored": 111,
+     "stmt_partial": 39
+    },
+    "variant_op_placeholder": {
+     "occurrences": 191,
+     "stmt_with": 159,
+     "stmt_restored": 103,
+     "stmt_partial": 56
+    },
+    "frame_placeholder": {
+     "occurrences": 100,
+     "stmt_with": 100,
+     "stmt_restored": 64,
+     "stmt_partial": 36
+    },
+    "empty_no_expr": {
+     "occurrences": 107,
+     "stmt_with": 107,
+     "stmt_restored": 14,
+     "stmt_partial": 93
+    },
+    "explicit_fallback_ellipsis": {
+     "occurrences": 305,
+     "stmt_with": 305,
+     "stmt_restored": 0,
+     "stmt_partial": 305
+    },
+    "question_mark_placeholder": {
+     "occurrences": 268,
+     "stmt_with": 231,
+     "stmt_restored": 0,
+     "stmt_partial": 231
+    },
+    "unresolved_call_name": {
+     "occurrences": 131,
+     "stmt_with": 131,
+     "stmt_restored": 0,
+     "stmt_partial": 131
+    }
+   },
+   "family_by_mnemonic": {
+    "LOAD/STORE_FAMILY": 630,
+    "ARRAY_FAMILY": 475,
+    "CALL/LOCAL_FAMILY": 280,
+    "ARITH/CMP_FAMILY": 269,
+    "CONST/TYPE_DESC_FAMILY": 260,
+    "BRANCH/FOR_FAMILY": 227,
+    "PROP/CTL_FAMILY": 181,
+    "RUNTIME_DISPATCH_FAMILY": 150,
+    "BRANCH/END_FAMILY": 120,
+    "VARIANT/STRING_RUNTIME_FAMILY": 98
+   },
+   "unknown_by_token": {
+    "0x2108": 35,
+    "0x692d": 28,
+    "0x6e0e": 19,
+    "0x4320": 18,
+    "0x6a1c": 18,
+    "0x6587": 16,
+    "0x603d": 14,
+    "0x6958": 12,
+    "0x4fe5": 10,
+    "0x63b2": 9,
+    "0x6946": 9,
+    "0x6d9c": 9,
+    "0x659f": 8,
+    "0x6952": 7,
+    "0x6399": 7,
+    "0x62a3": 7,
+    "0x23c7": 5,
+    "0x2323": 5,
+    "0x29f1": 4,
+    "0x23be": 4,
+    "0x64d4": 4,
+    "0x6a6e": 4,
+    "0x22da": 3,
+    "0x6db5": 3,
+    "0x4576": 3,
+    "0x430e": 3,
+    "0x458e": 3,
+    "0x69e7": 2,
+    "0x22cd": 2,
+    "0x28be": 2,
+    "0x4fb3": 1,
+    "0x232e": 1,
+    "0x6078": 1,
+    "0x4fad": 1,
+    "0x4fbf": 1,
+    "0x694c": 1,
+    "0x4fdf": 1,
+    "0x4ff0": 1
+   },
+   "family_token_in_partial": 2690,
+   "unknown_token_in_partial": 281,
+   "prefix_mnemonics": {
+    "CALL_DESC": 73,
+    "CALL_PROC": 287,
+    "CALL_PROC_B": 174,
+    "CALL_PROC_C": 126,
+    "CALL_RECORD10": 184,
+    "DIM_LOCAL": 205,
+    "FOR_NEXT_INT": 58,
+    "FOR_NEXT_INT_B": 80,
+    "FOR_NEXT_STORE": 138,
+    "FOR_VARIANT": 49
+   },
+   "carryover": {
+    "method_rendered_without_token_in_stmt": 42,
+    "variant_op_rendered_without_token_in_stmt": 33
+   },
+   "partial_kind_count": {
+    "1": 1475,
+    "2": 449,
+    "3": 126,
+    "4": 14
+   },
+   "group_cooccurrence": {
+    "family × family": 1701,
+    "explicit（合計） × explicit（合計）": 372,
+    "unknown × unknown": 246,
+    "underflow（合計） × underflow（合計）": 236,
+    "explicit（合計） × family": 215,
+    "family × unknown": 164,
+    "family × underflow（合計）": 139,
+    "call_indirect_unresolved × call_indirect_unresolved": 126,
+    "call_indirect_unresolved × family": 76,
+    "explicit（合計） × unknown": 60,
+    "call_indirect_unresolved × explicit（合計）": 60,
+    "underflow（合計） × unknown": 9,
+    "call_unresolved × call_unresolved": 6,
+    "call_indirect_unresolved × unknown": 5,
+    "call_indirect_unresolved × underflow（合計）": 2,
+    "explicit（合計） × underflow（合計）": 2
+   },
+   "restored_pct": 70.93
+  },
+  "VB3": {
+   "statements": 20651,
+   "restored": 15449,
+   "partial": 5202,
+   "partial_without_reasons": 0,
+   "restored_with_reasons": 0,
+   "reasons": {
+    "unknown": {
+     "token_events": 7294,
+     "stmt_with": 4015,
+     "stmt_sole": 3344,
+     "stmt_with_pct_of_partial": 77.18,
+     "sole_gain_pp_of_statements": 16.19
+    },
+    "explicit:RUNTIME_CALL_793F": {
+     "token_events": 1030,
+     "stmt_with": 507,
+     "stmt_sole": 288,
+     "stmt_with_pct_of_partial": 9.75,
+     "sole_gain_pp_of_statements": 1.39
+    },
+    "explicit:VARIANT_FRAME_OP": {
+     "token_events": 417,
+     "stmt_with": 417,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 8.02,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_10": {
+     "token_events": 295,
+     "stmt_with": 295,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 5.67,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_DESC84": {
+     "token_events": 284,
+     "stmt_with": 284,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 5.46,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_32": {
+     "token_events": 269,
+     "stmt_with": 269,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 5.17,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_THUNK_B": {
+     "token_events": 233,
+     "stmt_with": 230,
+     "stmt_sole": 200,
+     "stmt_with_pct_of_partial": 4.42,
+     "sole_gain_pp_of_statements": 0.97
+    },
+    "explicit:STRING_OP_B": {
+     "token_events": 180,
+     "stmt_with": 180,
+     "stmt_sole": 3,
+     "stmt_with_pct_of_partial": 3.46,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "explicit:STRING_OP": {
+     "token_events": 407,
+     "stmt_with": 162,
+     "stmt_sole": 3,
+     "stmt_with_pct_of_partial": 3.11,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "explicit:ARRAY/FRAME_OP": {
+     "token_events": 506,
+     "stmt_with": 159,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 3.06,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_CALL_FRAME": {
+     "token_events": 506,
+     "stmt_with": 159,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 3.06,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "call_indirect_unresolved": {
+     "token_events": 129,
+     "stmt_with": 127,
+     "stmt_sole": 21,
+     "stmt_with_pct_of_partial": 2.44,
+     "sole_gain_pp_of_statements": 0.1
+    },
+    "explicit:RUNTIME_THUNK_C": {
+     "token_events": 114,
+     "stmt_with": 114,
+     "stmt_sole": 47,
+     "stmt_with_pct_of_partial": 2.19,
+     "sole_gain_pp_of_statements": 0.23
+    },
+    "explicit:PUSH_浮點常數": {
+     "token_events": 108,
+     "stmt_with": 108,
+     "stmt_sole": 105,
+     "stmt_with_pct_of_partial": 2.08,
+     "sole_gain_pp_of_statements": 0.51
+    },
+    "underflow:binop": {
+     "token_events": 120,
+     "stmt_with": 93,
+     "stmt_sole": 46,
+     "stmt_with_pct_of_partial": 1.79,
+     "sole_gain_pp_of_statements": 0.22
+    },
+    "explicit:RUNTIME_THUNK": {
+     "token_events": 304,
+     "stmt_with": 69,
+     "stmt_sole": 10,
+     "stmt_with_pct_of_partial": 1.33,
+     "sole_gain_pp_of_statements": 0.05
+    },
+    "call_unresolved": {
+     "token_events": 58,
+     "stmt_with": 58,
+     "stmt_sole": 22,
+     "stmt_with_pct_of_partial": 1.11,
+     "sole_gain_pp_of_statements": 0.11
+    },
+    "underflow:prop_get": {
+     "token_events": 39,
+     "stmt_with": 39,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.75,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:prop_set_val": {
+     "token_events": 38,
+     "stmt_with": 38,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.73,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:fbinop": {
+     "token_events": 54,
+     "stmt_with": 36,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.69,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:array_val": {
+     "token_events": 36,
+     "stmt_with": 36,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.69,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:if_cond": {
+     "token_events": 23,
+     "stmt_with": 23,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.44,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:method_obj": {
+     "token_events": 18,
+     "stmt_with": 18,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 0.35,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:variant_op": {
+     "token_events": 18,
+     "stmt_with": 15,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 0.29,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:store": {
+     "token_events": 10,
+     "stmt_with": 10,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 0.19,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:array_idx": {
+     "token_events": 2,
+     "stmt_with": 2,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.04,
+     "sole_gain_pp_of_statements": 0.0
+    }
+   },
+   "reason_groups": {
+    "unknown": {
+     "token_events": 7294,
+     "stmt_with": 4015,
+     "stmt_sole": 3344,
+     "stmt_with_pct_of_partial": 77.18,
+     "sole_gain_pp_of_statements": 16.19
+    },
+    "explicit（合計）": {
+     "token_events": 4653,
+     "stmt_with": 1461,
+     "stmt_sole": 1032,
+     "stmt_with_pct_of_partial": 28.09,
+     "sole_gain_pp_of_statements": 5.0
+    },
+    "underflow（合計）": {
+     "token_events": 358,
+     "stmt_with": 300,
+     "stmt_sole": 49,
+     "stmt_with_pct_of_partial": 5.77,
+     "sole_gain_pp_of_statements": 0.24
+    },
+    "call_indirect_unresolved": {
+     "token_events": 129,
+     "stmt_with": 127,
+     "stmt_sole": 21,
+     "stmt_with_pct_of_partial": 2.44,
+     "sole_gain_pp_of_statements": 0.1
+    },
+    "call_unresolved": {
+     "token_events": 58,
+     "stmt_with": 58,
+     "stmt_sole": 22,
+     "stmt_with_pct_of_partial": 1.11,
+     "sole_gain_pp_of_statements": 0.11
+    }
+   },
+   "combos": {
+    "unknown": 3344,
+    "explicit:RUNTIME_CALL_793F": 288,
+    "explicit:RUNTIME_OP_10 + explicit:RUNTIME_OP_32 + explicit:RUNTIME_OP_DESC84 + explicit:VARIANT_FRAME_OP": 264,
+    "explicit:RUNTIME_THUNK_B": 200,
+    "explicit:PUSH_浮點常數": 105,
+    "explicit:ARRAY/FRAME_OP + explicit:RUNTIME_CALL_FRAME + explicit:STRING_OP + explicit:STRING_OP_B": 76,
+    "explicit:VARIANT_FRAME_OP + unknown": 71,
+    "explicit:RUNTIME_CALL_793F + unknown": 52,
+    "explicit:RUNTIME_THUNK_C": 47,
+    "underflow:binop": 46,
+    "underflow:binop + unknown": 39,
+    "explicit:RUNTIME_CALL_793F + explicit:VARIANT_FRAME_OP + unknown": 39,
+    "underflow:prop_get + unknown": 37,
+    "call_indirect_unresolved + explicit:ARRAY/FRAME_OP + explicit:RUNTIME_CALL_793F + explicit:RUNTIME_CALL_FRAME + explicit:STRING_OP + explicit:STRING_OP_B": 37,
+    "underflow:prop_set_val + unknown": 35,
+    "underflow:array_val + unknown": 35,
+    "call_unresolved + unknown": 35,
+    "underflow:fbinop + unknown": 32,
+    "explicit:RUNTIME_THUNK_B + unknown": 29,
+    "explicit:RUNTIME_CALL_793F + explicit:RUNTIME_THUNK_C + unknown": 27,
+    "explicit:RUNTIME_THUNK_C + unknown": 26,
+    "call_indirect_unresolved + explicit:ARRAY/FRAME_OP + explicit:RUNTIME_CALL_FRAME + explicit:STRING_OP + explicit:STRING_OP_B": 26,
+    "explicit:RUNTIME_CALL_793F + explicit:RUNTIME_THUNK": 24,
+    "underflow:if_cond + unknown": 23,
+    "call_unresolved": 22
+   },
+   "cons_token": {
+    "prop_identity_name": {
+     "token_events": 6705,
+     "stmt_with": 5909,
+     "stmt_restored": 4796,
+     "stmt_partial": 1113
+    },
+    "type_info_dropped": {
+     "token_events": 9702,
+     "stmt_with": 7055,
+     "stmt_restored": 4490,
+     "stmt_partial": 2565
+    },
+    "if_goto_structure": {
+     "token_events": 2505,
+     "stmt_with": 2503,
+     "stmt_restored": 1911,
+     "stmt_partial": 592
+    },
+    "goto_rendering": {
+     "token_events": 962,
+     "stmt_with": 788,
+     "stmt_restored": 594,
+     "stmt_partial": 194
+    },
+    "coercion_dropped": {
+     "token_events": 3252,
+     "stmt_with": 1521,
+     "stmt_restored": 466,
+     "stmt_partial": 1055
+    },
+    "variant_op_assumed": {
+     "token_events": 629,
+     "stmt_with": 544,
+     "stmt_restored": 437,
+     "stmt_partial": 107
+    },
+    "variant_op_placeholder": {
+     "token_events": 1505,
+     "stmt_with": 622,
+     "stmt_restored": 237,
+     "stmt_partial": 385
+    },
+    "bool_cmp_direction_inferred": {
+     "token_events": 421,
+     "stmt_with": 213,
+     "stmt_restored": 211,
+     "stmt_partial": 2
+    },
+    "select_comment_only": {
+     "token_events": 140,
+     "stmt_with": 140,
+     "stmt_restored": 122,
+     "stmt_partial": 18
+    },
+    "for_next_comment_only": {
+     "token_events": 147,
+     "stmt_with": 147,
+     "stmt_restored": 116,
+     "stmt_partial": 31
+    },
+    "frame_cleanup_comment": {
+     "token_events": 594,
+     "stmt_with": 592,
+     "stmt_restored": 73,
+     "stmt_partial": 519
+    },
+    "method_args_unknown": {
+     "token_events": 288,
+     "stmt_with": 288,
+     "stmt_restored": 0,
+     "stmt_partial": 288
+    },
+    "dim_silent": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "adj_sp_frame": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "prop_idx_index_dropped": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "arg_ref_rendering": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "push_frame_words": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "push_zero_kind_dropped": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "array_dim_defaulted": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    },
+    "store_local_variant_identity": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    }
+   },
+   "cons_rendered": {
+    "desc_identity_name": {
+     "occurrences": 25812,
+     "stmt_with": 15782,
+     "stmt_restored": 13466,
+     "stmt_partial": 2316
+    },
+    "if_goto_structure": {
+     "occurrences": 2503,
+     "stmt_with": 2503,
+     "stmt_restored": 1911,
+     "stmt_partial": 592
+    },
+    "prop_identity_name": {
+     "occurrences": 846,
+     "stmt_with": 812,
+     "stmt_restored": 663,
+     "stmt_partial": 149
+    },
+    "goto_rendering": {
+     "occurrences": 962,
+     "stmt_with": 788,
+     "stmt_restored": 594,
+     "stmt_partial": 194
+    },
+    "select_comment_only": {
+     "occurrences": 140,
+     "stmt_with": 140,
+     "stmt_restored": 122,
+     "stmt_partial": 18
+    },
+    "variant_op_placeholder": {
+     "occurrences": 554,
+     "stmt_with": 420,
+     "stmt_restored": 118,
+     "stmt_partial": 302
+    },
+    "for_next_comment_only": {
+     "occurrences": 147,
+     "stmt_with": 147,
+     "stmt_restored": 116,
+     "stmt_partial": 31
+    },
+    "frame_cleanup_comment": {
+     "occurrences": 594,
+     "stmt_with": 592,
+     "stmt_restored": 73,
+     "stmt_partial": 519
+    },
+    "explicit_fallback_ellipsis": {
+     "occurrences": 710,
+     "stmt_with": 710,
+     "stmt_restored": 0,
+     "stmt_partial": 710
+    },
+    "question_mark_placeholder": {
+     "occurrences": 273,
+     "stmt_with": 216,
+     "stmt_restored": 0,
+     "stmt_partial": 216
+    },
+    "empty_no_expr": {
+     "occurrences": 185,
+     "stmt_with": 185,
+     "stmt_restored": 0,
+     "stmt_partial": 185
+    },
+    "unresolved_call_name": {
+     "occurrences": 92,
+     "stmt_with": 92,
+     "stmt_restored": 0,
+     "stmt_partial": 92
+    },
+    "method_args_unknown": {
+     "occurrences": 3,
+     "stmt_with": 3,
+     "stmt_restored": 0,
+     "stmt_partial": 3
+    }
+   },
+   "family_by_mnemonic": {},
+   "unknown_by_token": {
+    "0x4ca8": 571,
+    "0x4fc3": 344,
+    "0x2f3b": 196,
+    "0x1a7e": 156,
+    "0x31c2": 156,
+    "0x1c8a": 144,
+    "0x4a7f": 98,
+    "0x4eb0": 93,
+    "0x7604": 92,
+    "0x3c3d": 89,
+    "0x34b4": 89,
+    "0x3b89": 88,
+    "0x6823": 80,
+    "0x2f74": 79,
+    "0x3200": 79,
+    "0x379a": 77,
+    "0x1060": 75,
+    "0x3dc0": 74,
+    "0x0d57": 74,
+    "0x756a": 73,
+    "0x3b80": 71,
+    "0x6132": 71,
+    "0x3c76": 69,
+    "0x2cc4": 69,
+    "0x2cf0": 68,
+    "0x3503": 66,
+    "0x77b8": 66,
+    "0x39b9": 65,
+    "0x75f5": 64,
+    "0x10f1": 63,
+    "0x4c14": 63,
+    "0x38ef": 62,
+    "0x4160": 62,
+    "0x52f4": 58,
+    "0x065b": 57,
+    "0x32c8": 56,
+    "0x0709": 55,
+    "0x315b": 54,
+    "0x6819": 53,
+    "0x76a2": 51,
+    "0x316d": 51,
+    "0x7677": 51,
+    "0x4a23": 49,
+    "0x387a": 46,
+    "0x3662": 45,
+    "0x4ba3": 45,
+    "0x4241": 45,
+    "0x48ea": 45,
+    "0x39dc": 44,
+    "0x6ad5": 40,
+    "0x3844": 39,
+    "0x0dea": 38,
+    "0x3bca": 38,
+    "0x610a": 37,
+    "0x0f49": 37,
+    "0x37df": 36,
+    "0x3df6": 36,
+    "0x0f2e": 34,
+    "0x367e": 34,
+    "0x0f67": 34,
+    "0x44c2": 34,
+    "0x6845": 34,
+    "0x68ff": 34,
+    "0x3788": 33,
+    "0x6aab": 33,
+    "0x3631": 32,
+    "0x06e8": 32,
+    "0x34fd": 32,
+    "0x2a73": 29,
+    "0x373b": 29,
+    "0x2c4d": 29,
+    "0x19f5": 28,
+    "0x6d00": 28,
+    "0x3dff": 27,
+    "0x4a57": 27,
+    "0x4f69": 27,
+    "0x4312": 26,
+    "0x449e": 26,
+    "0x1102": 25,
+    "0x2bf0": 24,
+    "0x2ae9": 22,
+    "0x31fa": 22,
+    "0x3740": 22,
+    "0x1da2": 22,
+    "0x0f64": 21,
+    "0x742e": 21,
+    "0x2b15": 21,
+    "0x7eb6": 20,
+    "0x3980": 20,
+    "0x7594": 20,
+    "0x1f41": 20,
+    "0x3b92": 19,
+    "0x5314": 19,
+    "0x0e35": 19,
+    "0x3237": 19,
+    "0x2a9d": 19,
+    "0x3515": 19,
+    "0x2328": 18,
+    "0x018a": 18,
+    "0x6a02": 18,
+    "0x70d5": 18,
+    "0x4bcc": 18,
+    "0x3692": 17,
+    "0x2cfe": 17,
+    "0x1a71": 17,
+    "0x2d52": 17,
+    "0x4a2a": 16,
+    "0x27be": 16,
+    "0x0572": 16,
+    "0x37ae": 16,
+    "0x775f": 16,
+    "0x2c80": 16,
+    "0x2a83": 16,
+    "0x4d51": 16,
+    "0x3bd6": 15,
+    "0x7ec5": 15,
+    "0x2dfb": 15,
+    "0x2d6f": 15,
+    "0x0ed9": 15,
+    "0x74c3": 15,
+    "0x34b1": 15,
+    "0x52af": 15,
+    "0x2c68": 14,
+    "0x30ff": 14,
+    "0x4a15": 14,
+    "0x5340": 14,
+    "0x1e0b": 14,
+    "0x2e25": 14,
+    "0x2ed7": 14,
+    "0x0d09": 13,
+    "0x0da1": 13,
+    "0x7e5d": 13,
+    "0x7766": 13,
+    "0x0000": 13,
+    "0x3940": 13,
+    "0x35f8": 12,
+    "0x447a": 12,
+    "0x1c87": 12,
+    "0x30a5": 11,
+    "0x3e26": 11,
+    "0x0d39": 11,
+    "0x3c17": 10,
+    "0x32b2": 10,
+    "0x53fb": 10,
+    "0x37bc": 10,
+    "0x743a": 10,
+    "0x106d": 10,
+    "0x3c2a": 10,
+    "0x3625": 10,
+    "0x04ac": 10,
+    "0x4738": 10,
+    "0x2f9d": 10,
+    "0x699d": 10,
+    "0x2b5b": 10,
+    "0x3bb9": 9,
+    "0x2124": 9,
+    "0x60de": 9,
+    "0x34fa": 9,
+    "0x7210": 9,
+    "0x72db": 9,
+    "0x388a": 8,
+    "0x375b": 8,
+    "0x7616": 8,
+    "0x52d8": 8,
+    "0x7e44": 8,
+    "0x2130": 8,
+    "0x296c": 8,
+    "0x4000": 8,
+    "0x2cc1": 8,
+    "0x019e": 8,
+    "0x2df8": 8,
+    "0x0055": 8,
+    "0x3918": 8,
+    "0x3ba1": 7,
+    "0x3b9b": 7,
+    "0x4720": 7,
+    "0x2b94": 7,
+    "0x3275": 7,
+    "0x3702": 7,
+    "0x1b3e": 7,
+    "0x2476": 7,
+    "0x2f8a": 6,
+    "0x3bad": 6,
+    "0x5308": 6,
+    "0x37c3": 6,
+    "0x2f0d": 6,
+    "0x025e": 6,
+    "0x36df": 6,
+    "0x7440": 6,
+    "0x6104": 6,
+    "0x3a4d": 5,
+    "0x079d": 5,
+    "0x077a": 5,
+    "0x0816": 5,
+    "0x2c4a": 5,
+    "0x3607": 5,
+    "0x75ef": 5,
+    "0x00b7": 5,
+    "0x0cff": 4,
+    "0x0dad": 4,
+    "0x3be8": 4,
+    "0x19ce": 4,
+    "0x368c": 4,
+    "0x3bdf": 4,
+    "0x0f7b": 4,
+    "0x49a3": 4,
+    "0x27c4": 4,
+    "0x0ec5": 4,
+    "0x30a2": 4,
+    "0x4ec7": 4,
+    "0x32ef": 4,
+    "0x0526": 4,
+    "0x4958": 4,
+    "0x2f4b": 4,
+    "0x4edd": 4,
+    "0x34f4": 4,
+    "0x35f5": 4,
+    "0x0db0": 3,
+    "0x3698": 3,
+    "0x0001": 3,
+    "0x104d": 3,
+    "0x2f48": 3,
+    "0x67a8": 3,
+    "0x3c63": 3,
+    "0x3e11": 3,
+    "0x35e9": 3,
+    "0x39a6": 3,
+    "0x2cbe": 3,
+    "0x303d": 3,
+    "0x2e68": 3,
+    "0x2b69": 3,
+    "0x4276": 3,
+    "0x3831": 3,
+    "0x750a": 3,
+    "0x3264": 3,
+    "0x7737": 3,
+    "0x6032": 3,
+    "0x34ae": 2,
+    "0x3749": 2,
+    "0x769c": 2,
+    "0x0cf8": 2,
+    "0x0d83": 2,
+    "0x0729": 2,
+    "0x23da": 2,
+    "0x23e3": 2,
+    "0x34f7": 2,
+    "0x0714": 2,
+    "0x14c6": 2,
+    "0x3993": 2,
+    "0x388d": 2,
+    "0x2048": 2,
+    "0x20a4": 2,
+    "0x2100": 2,
+    "0x215c": 2,
+    "0x21b8": 2,
+    "0x2214": 2,
+    "0x2270": 2,
+    "0x22cc": 2,
+    "0x2384": 2,
+    "0x23e0": 2,
+    "0x243c": 2,
+    "0x2498": 2,
+    "0x24f4": 2,
+    "0x2550": 2,
+    "0x25ac": 2,
+    "0x2608": 2,
+    "0x2664": 2,
+    "0x26c0": 2,
+    "0x271c": 2,
+    "0x2778": 2,
+    "0x27d4": 2,
+    "0x2830": 2,
+    "0x288c": 2,
+    "0x28e8": 2,
+    "0x2944": 2,
+    "0x48d1": 2,
+    "0x1a78": 2,
+    "0x2dcc": 2,
+    "0x42d1": 2,
+    "0x7582": 2,
+    "0x3613": 2,
+    "0x0506": 2,
+    "0x04b6": 2,
+    "0x06f8": 2,
+    "0x068c": 2,
+    "0x07ba": 2,
+    "0x42b1": 2,
+    "0x1d04": 2,
+    "0x18ae": 2,
+    "0x1862": 2,
+    "0x35be": 2,
+    "0x1094": 2,
+    "0x344e": 2,
+    "0x0608": 2,
+    "0x1d9f": 2,
+    "0x7570": 2,
+    "0x70ee": 2,
+    "0x2566": 1,
+    "0x25b8": 1,
+    "0x2582": 1,
+    "0x260a": 1,
+    "0x25d4": 1,
+    "0x265a": 1,
+    "0x2626": 1,
+    "0x26a2": 1,
+    "0x2672": 1,
+    "0x26fc": 1,
+    "0x26c2": 1,
+    "0x274e": 1,
+    "0x2718": 1,
+    "0x27a0": 1,
+    "0x276a": 1,
+    "0x6193": 1,
+    "0x0abc": 1,
+    "0x0af8": 1,
+    "0x0ac8": 1,
+    "0x0b34": 1,
+    "0x0b04": 1,
+    "0x0b70": 1,
+    "0x0b40": 1,
+    "0x0bac": 1,
+    "0x0b7c": 1,
+    "0x0be8": 1,
+    "0x0bb8": 1,
+    "0x0c24": 1,
+    "0x0bf4": 1,
+    "0x0c60": 1,
+    "0x0c30": 1,
+    "0x0dd0": 1,
+    "0x0d96": 1,
+    "0x1a8f": 1,
+    "0x1cc1": 1,
+    "0x31c8": 1,
+    "0x527d": 1,
+    "0x26c7": 1,
+    "0x2e6b": 1,
+    "0x36b6": 1,
+    "0x75fe": 1,
+    "0x5401": 1,
+    "0x37ca": 1,
+    "0x7998": 1,
+    "0x7a98": 1,
+    "0x79b4": 1,
+    "0x7b9c": 1,
+    "0x7ab4": 1,
+    "0x7ca0": 1,
+    "0x7bb8": 1,
+    "0x7db0": 1,
+    "0x7cc0": 1,
+    "0x7ebc": 1,
+    "0x7dcc": 1,
+    "0x7fd0": 1,
+    "0x7ed4": 1,
+    "0x80dc": 1,
+    "0x7fec": 1,
+    "0x6ab5": 1,
+    "0x3ba7": 1,
+    "0x38ff": 1,
+    "0x14ee": 1,
+    "0x1518": 1,
+    "0x14f0": 1,
+    "0x3764": 1,
+    "0x608f": 1,
+    "0x1696": 1,
+    "0x1fda": 1,
+    "0x2024": 1,
+    "0x1fec": 1,
+    "0x2036": 1,
+    "0x2080": 1,
+    "0x2092": 1,
+    "0x20dc": 1,
+    "0x20ee": 1,
+    "0x2138": 1,
+    "0x214a": 1,
+    "0x2194": 1,
+    "0x21a6": 1,
+    "0x21f0": 1,
+    "0x2202": 1,
+    "0x224c": 1,
+    "0x225e": 1,
+    "0x22a8": 1,
+    "0x22ba": 1,
+    "0x2304": 1,
+    "0x2316": 1,
+    "0x2360": 1,
+    "0x2372": 1,
+    "0x23bc": 1,
+    "0x23ce": 1,
+    "0x2418": 1,
+    "0x242a": 1,
+    "0x2474": 1,
+    "0x2486": 1,
+    "0x24d0": 1,
+    "0x24e2": 1,
+    "0x252c": 1,
+    "0x253e": 1,
+    "0x2588": 1,
+    "0x259a": 1,
+    "0x25e4": 1,
+    "0x25f6": 1,
+    "0x2640": 1,
+    "0x2652": 1,
+    "0x269c": 1,
+    "0x26ae": 1,
+    "0x26f8": 1,
+    "0x270a": 1,
+    "0x2754": 1,
+    "0x2766": 1,
+    "0x27b0": 1,
+    "0x27c2": 1,
+    "0x280c": 1,
+    "0x281e": 1,
+    "0x2868": 1,
+    "0x287a": 1,
+    "0x28c4": 1,
+    "0x28d6": 1,
+    "0x2920": 1,
+    "0x2932": 1,
+    "0x297c": 1,
+    "0x3180": 1,
+    "0x37a7": 1,
+    "0x37b5": 1,
+    "0x08fc": 1,
+    "0x08c8": 1,
+    "0x0156": 1,
+    "0x0168": 1,
+    "0x0220": 1,
+    "0x02d8": 1,
+    "0x004a": 1,
+    "0x038e": 1,
+    "0x0550": 1,
+    "0x05c4": 1,
+    "0x0638": 1,
+    "0x06ac": 1,
+    "0x10c0": 1,
+    "0x1076": 1,
+    "0x12a2": 1,
+    "0x18ee": 1,
+    "0x189c": 1,
+    "0x1a12": 1,
+    "0x1d44": 1,
+    "0x1db8": 1,
+    "0x1e2c": 1,
+    "0x1ea0": 1,
+    "0x1f08": 1,
+    "0x209e": 1,
+    "0x48ce": 1,
+    "0x48d4": 1,
+    "0x01ca": 1,
+    "0x0178": 1,
+    "0x0186": 1,
+    "0x0042": 1,
+    "0x012c": 1,
+    "0x60a4": 1,
+    "0x05a2": 1,
+    "0x0050": 1,
+    "0x7ed1": 1,
+    "0x7696": 1,
+    "0x31cc": 1,
+    "0x12b0": 1,
+    "0x3c50": 1,
+    "0x3ab5": 1,
+    "0x34e2": 1,
+    "0x00b2": 1,
+    "0x393e": 1,
+    "0x75ae": 1,
+    "0x49a6": 1,
+    "0x0934": 1,
+    "0x0070": 1,
+    "0x0086": 1,
+    "0x3a3a": 1,
+    "0x09ae": 1,
+    "0x0a94": 1,
+    "0x0a1a": 1,
+    "0x0a42": 1,
+    "0x0a68": 1,
+    "0x0a8e": 1,
+    "0x0ae2": 1,
+    "0x0b0a": 1,
+    "0x0b30": 1,
+    "0x0b56": 1,
+    "0x3b42": 1,
+    "0x131e": 1,
+    "0x1db0": 1,
+    "0x36c8": 1,
+    "0x28da": 1,
+    "0x0564": 1,
+    "0x054e": 1,
+    "0x0544": 1,
+    "0x065e": 1,
+    "0x072c": 1,
+    "0x2cb8": 1,
+    "0x0906": 1,
+    "0x7690": 1,
+    "0x00c8": 1,
+    "0x047e": 1,
+    "0x005c": 1,
+    "0x52ba": 1,
+    "0x05ee": 1,
+    "0x5283": 1,
+    "0x1a1e": 1,
+    "0x2f87": 1,
+    "0x3a24": 1,
+    "0x535d": 1,
+    "0x0114": 1,
+    "0x0108": 1,
+    "0x0084": 1,
+    "0x06dc": 1,
+    "0x001a": 1,
+    "0x06cc": 1,
+    "0x1ed2": 1,
+    "0x1f40": 1,
+    "0x1f82": 1,
+    "0x217a": 1,
+    "0x2320": 1,
+    "0x010e": 1,
+    "0x145c": 1,
+    "0x31ce": 1
+   },
+   "family_token_in_partial": 0,
+   "unknown_token_in_partial": 7294,
+   "prefix_mnemonics": {
+    "CALL_FRAME": 317,
+    "CALL_FRAME_PUSH": 277,
+    "CALL_METHOD_DESC": 288,
+    "CALL_PROC": 511,
+    "CALL_PROC_B": 732,
+    "CALL_PROC_C": 129,
+    "FOR": 147,
+    "SELECT_CASE": 140
+   },
+   "carryover": {
+    "variant_op_rendered_without_token_in_stmt": 6
+   },
+   "partial_kind_count": {
+    "1": 4092,
+    "2": 545,
+    "3": 133,
+    "4": 346,
+    "5": 30,
+    "6": 44,
+    "7": 12
+   },
+   "group_cooccurrence": {
+    "unknown × unknown": 4015,
+    "explicit（合計） × explicit（合計）": 1461,
+    "explicit（合計） × unknown": 366,
+    "underflow（合計） × underflow（合計）": 300,
+    "underflow（合計） × unknown": 251,
+    "call_indirect_unresolved × call_indirect_unresolved": 127,
+    "call_indirect_unresolved × explicit（合計）": 85,
+    "call_unresolved × call_unresolved": 58,
+    "call_indirect_unresolved × unknown": 43,
+    "call_unresolved × unknown": 36,
+    "explicit（合計） × underflow（合計）": 2,
+    "call_unresolved × explicit（合計）": 1
+   },
+   "restored_pct": 74.81
+  },
+  "ALL": {
+   "statements": 27750,
+   "restored": 20484,
+   "partial": 7266,
+   "partial_without_reasons": 0,
+   "restored_with_reasons": 0,
+   "reasons": {
+    "unknown": {
+     "token_events": 7575,
+     "stmt_with": 4261,
+     "stmt_sole": 3410,
+     "stmt_with_pct_of_partial": 58.64,
+     "sole_gain_pp_of_statements": 12.29
+    },
+    "family": {
+     "token_events": 2690,
+     "stmt_with": 1701,
+     "stmt_sole": 1209,
+     "stmt_with_pct_of_partial": 23.41,
+     "sole_gain_pp_of_statements": 4.36
+    },
+    "explicit:RUNTIME_CALL_793F": {
+     "token_events": 1030,
+     "stmt_with": 507,
+     "stmt_sole": 288,
+     "stmt_with_pct_of_partial": 6.98,
+     "sole_gain_pp_of_statements": 1.04
+    },
+    "explicit:VARIANT_FRAME_OP": {
+     "token_events": 417,
+     "stmt_with": 417,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 5.74,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_10": {
+     "token_events": 295,
+     "stmt_with": 295,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 4.06,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_DESC84": {
+     "token_events": 284,
+     "stmt_with": 284,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 3.91,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_OP_32": {
+     "token_events": 269,
+     "stmt_with": 269,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 3.7,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "call_indirect_unresolved": {
+     "token_events": 255,
+     "stmt_with": 253,
+     "stmt_sole": 60,
+     "stmt_with_pct_of_partial": 3.48,
+     "sole_gain_pp_of_statements": 0.22
+    },
+    "explicit:RUNTIME_THUNK_B": {
+     "token_events": 233,
+     "stmt_with": 230,
+     "stmt_sole": 200,
+     "stmt_with_pct_of_partial": 3.17,
+     "sole_gain_pp_of_statements": 0.72
+    },
+    "explicit:STRING_OP_B": {
+     "token_events": 180,
+     "stmt_with": 180,
+     "stmt_sole": 3,
+     "stmt_with_pct_of_partial": 2.48,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "underflow:binop": {
+     "token_events": 213,
+     "stmt_with": 178,
+     "stmt_sole": 112,
+     "stmt_with_pct_of_partial": 2.45,
+     "sole_gain_pp_of_statements": 0.4
+    },
+    "explicit:STRING_OP": {
+     "token_events": 407,
+     "stmt_with": 162,
+     "stmt_sole": 3,
+     "stmt_with_pct_of_partial": 2.23,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "explicit:ARRAY/FRAME_OP": {
+     "token_events": 506,
+     "stmt_with": 159,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 2.19,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_CALL_FRAME": {
+     "token_events": 506,
+     "stmt_with": 159,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 2.19,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_CALL": {
+     "token_events": 292,
+     "stmt_with": 158,
+     "stmt_sole": 31,
+     "stmt_with_pct_of_partial": 2.17,
+     "sole_gain_pp_of_statements": 0.11
+    },
+    "explicit:RUNTIME_THUNK_C": {
+     "token_events": 114,
+     "stmt_with": 114,
+     "stmt_sole": 47,
+     "stmt_with_pct_of_partial": 1.57,
+     "sole_gain_pp_of_statements": 0.17
+    },
+    "explicit:PUSH_浮點常數": {
+     "token_events": 108,
+     "stmt_with": 108,
+     "stmt_sole": 105,
+     "stmt_with_pct_of_partial": 1.49,
+     "sole_gain_pp_of_statements": 0.38
+    },
+    "explicit:RUNTIME_STMT": {
+     "token_events": 86,
+     "stmt_with": 86,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 1.18,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:ARG_FRAME": {
+     "token_events": 84,
+     "stmt_with": 84,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 1.16,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:variant_op": {
+     "token_events": 104,
+     "stmt_with": 71,
+     "stmt_sole": 2,
+     "stmt_with_pct_of_partial": 0.98,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "explicit:RUNTIME_THUNK": {
+     "token_events": 304,
+     "stmt_with": 69,
+     "stmt_sole": 10,
+     "stmt_with_pct_of_partial": 0.95,
+     "sole_gain_pp_of_statements": 0.04
+    },
+    "call_unresolved": {
+     "token_events": 64,
+     "stmt_with": 64,
+     "stmt_sole": 28,
+     "stmt_with_pct_of_partial": 0.88,
+     "sole_gain_pp_of_statements": 0.1
+    },
+    "explicit:RUNTIME_FARCALL": {
+     "token_events": 176,
+     "stmt_with": 63,
+     "stmt_sole": 2,
+     "stmt_with_pct_of_partial": 0.87,
+     "sole_gain_pp_of_statements": 0.01
+    },
+    "underflow:prop_set_val": {
+     "token_events": 52,
+     "stmt_with": 52,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.72,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "explicit:RUNTIME_CALL_C": {
+     "token_events": 51,
+     "stmt_with": 51,
+     "stmt_sole": 14,
+     "stmt_with_pct_of_partial": 0.7,
+     "sole_gain_pp_of_statements": 0.05
+    },
+    "explicit:RUNTIME_CALL_B": {
+     "token_events": 100,
+     "stmt_with": 50,
+     "stmt_sole": 13,
+     "stmt_with_pct_of_partial": 0.69,
+     "sole_gain_pp_of_statements": 0.05
+    },
+    "underflow:if_cond": {
+     "token_events": 44,
+     "stmt_with": 44,
+     "stmt_sole": 20,
+     "stmt_with_pct_of_partial": 0.61,
+     "sole_gain_pp_of_statements": 0.07
+    },
+    "underflow:prop_get": {
+     "token_events": 39,
+     "stmt_with": 39,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.54,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:fbinop": {
+     "token_events": 54,
+     "stmt_with": 36,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.5,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:array_val": {
+     "token_events": 36,
+     "stmt_with": 36,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.5,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:store": {
+     "token_events": 33,
+     "stmt_with": 33,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 0.45,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:string_store": {
+     "token_events": 28,
+     "stmt_with": 28,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.39,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:method_obj": {
+     "token_events": 18,
+     "stmt_with": 18,
+     "stmt_sole": 1,
+     "stmt_with_pct_of_partial": 0.25,
+     "sole_gain_pp_of_statements": 0.0
+    },
+    "underflow:case_test": {
+     "token_events": 8,
+     "stmt_with": 8,
+     "stmt_sole": 8,
+     "stmt_with_pct_of_partial": 0.11,
+     "sole_gain_pp_of_statements": 0.03
+    },
+    "underflow:array_idx": {
+     "token_events": 3,
+     "stmt_with": 3,
+     "stmt_sole": 0,
+     "stmt_with_pct_of_partial": 0.04,
+     "sole_gain_pp_of_statements": 0.0
+    }
+   },
+   "reason_groups": {
+    "unknown": {
+     "token_events": 7575,
+     "stmt_with": 4261,
+     "stmt_sole": 3410,
+     "stmt_with_pct_of_partial": 58.64,
+     "sole_gain_pp_of_statements": 12.29
+    },
+    "explicit（合計）": {
+     "token_events": 5442,
+     "stmt_with": 1833,
+     "stmt_sole": 1164,
+     "stmt_with_pct_of_partial": 25.23,
+     "sole_gain_pp_of_statements": 4.19
+    },
+    "family": {
+     "token_events": 2690,
+     "stmt_with": 1701,
+     "stmt_sole": 1209,
+     "stmt_with_pct_of_partial": 23.41,
+     "sole_gain_pp_of_statements": 4.36
+    },
+    "underflow（合計）": {
+     "token_events": 632,
+     "stmt_with": 536,
+     "stmt_sole": 144,
+     "stmt_with_pct_of_partial": 7.38,
+     "sole_gain_pp_of_statements": 0.52
+    },
+    "call_indirect_unresolved": {
+     "token_events": 255,
+     "stmt_with": 253,
+     "stmt_sole": 60,
+     "stmt_with_pct_of_partial": 3.48,
+     "sole_gain_pp_of_statements": 0.22
+    },
+    "call_unresolved": {
+     "token_events": 64,
+     "stmt_with": 64,
+     "stmt_sole": 28,
+     "stmt_with_pct_of_partial": 0.88,
+     "sole_gain_pp_of_statements": 0.1
+    }
+   },
+   "combos": {
+    "unknown": 3410,
+    "family": 1209,
+    "explicit:RUNTIME_CALL_793F": 288,
+    "explicit:RUNTIME_OP_10 + explicit:RUNTIME_OP_32 + explicit:RUNTIME_OP_DESC84 + explicit:VARIANT_FRAME_OP": 264,
+    "explicit:RUNTIME_THUNK_B": 200,
+    "underflow:binop": 112,
+    "family + unknown": 111,
+    "explicit:PUSH_浮點常數": 105,
+    "explicit:ARRAY/FRAME_OP + explicit:RUNTIME_CALL_FRAME + explicit:STRING_OP + explicit:STRING_OP_B": 76,
+    "explicit:VARIANT_FRAME_OP + unknown": 71,
+    "call_indirect_unresolved": 60,
+    "explicit:ARG_FRAME + explicit:RUNTIME_STMT": 56,
+    "explicit:RUNTIME_CALL + family": 54,
+    "family + underflow:variant_op": 52,
+    "explicit:RUNTIME_CALL_793F + unknown": 52,
+    "call_indirect_unresolved + explicit:RUNTIME_FARCALL + family": 48,
+    "explicit:RUNTIME_THUNK_C": 47,
+    "underflow:binop + unknown": 39,
+    "explicit:RUNTIME_CALL_793F + explicit:VARIANT_FRAME_OP + unknown": 39,
+    "underflow:prop_get + unknown": 37,
+    "call_indirect_unresolved + explicit:ARRAY/FRAME_OP + explicit:RUNTIME_CALL_793F + explicit:RUNTIME_CALL_FRAME + explicit:STRING_OP + explicit:STRING_OP_B": 37,
+    "underflow:prop_set_val + unknown": 35,
+    "underflow:array_val + unknown": 35,
+    "call_unresolved + unknown": 35,
+    "underflow:fbinop + unknown": 32
+   },
+   "cons_token": {
+    "prop_identity_name": {
+     "token_events": 8527,
+     "stmt_with": 7174,
+     "stmt_restored": 5736,
+     "stmt_partial": 1438
+    },
+    "type_info_dropped": {
+     "token_events": 10302,
+     "stmt_with": 7442,
+     "stmt_restored": 4675,
+     "stmt_partial": 2767
+    },
+    "if_goto_structure": {
+     "token_events": 3794,
+     "stmt_with": 3779,
+     "stmt_restored": 2766,
+     "stmt_partial": 1013
+    },
+    "goto_rendering": {
+     "token_events": 1898,
+     "stmt_with": 1724,
+     "stmt_restored": 1335,
+     "stmt_partial": 389
+    },
+    "push_zero_kind_dropped": {
+     "token_events": 1215,
+     "stmt_with": 1150,
+     "stmt_restored": 957,
+     "stmt_partial": 193
+    },
+    "coercion_dropped": {
+     "token_events": 3715,
+     "stmt_with": 1869,
+     "stmt_restored": 535,
+     "stmt_partial": 1334
+    },
+    "variant_op_assumed": {
+     "token_events": 715,
+     "stmt_with": 624,
+     "stmt_restored": 444,
+     "stmt_partial": 180
+    },
+    "for_next_comment_only": {
+     "token_events": 472,
+     "stmt_with": 456,
+     "stmt_restored": 351,
+     "stmt_partial": 105
+    },
+    "variant_op_placeholder": {
+     "token_events": 1702,
+     "stmt_with": 768,
+     "stmt_restored": 313,
+     "stmt_partial": 455
+    },
+    "dim_silent": {
+     "token_events": 482,
+     "stmt_with": 367,
+     "stmt_restored": 229,
+     "stmt_partial": 138
+    },
+    "bool_cmp_direction_inferred": {
+     "token_events": 421,
+     "stmt_with": 213,
+     "stmt_restored": 211,
+     "stmt_partial": 2
+    },
+    "prop_idx_index_dropped": {
+     "token_events": 347,
+     "stmt_with": 307,
+     "stmt_restored": 195,
+     "stmt_partial": 112
+    },
+    "method_args_unknown": {
+     "token_events": 545,
+     "stmt_with": 545,
+     "stmt_restored": 171,
+     "stmt_partial": 374
+    },
+    "arg_ref_rendering": {
+     "token_events": 283,
+     "stmt_with": 199,
+     "stmt_restored": 124,
+     "stmt_partial": 75
+    },
+    "select_comment_only": {
+     "token_events": 140,
+     "stmt_with": 140,
+     "stmt_restored": 122,
+     "stmt_partial": 18
+    },
+    "frame_cleanup_comment": {
+     "token_events": 594,
+     "stmt_with": 592,
+     "stmt_restored": 73,
+     "stmt_partial": 519
+    },
+    "adj_sp_frame": {
+     "token_events": 85,
+     "stmt_with": 85,
+     "stmt_restored": 61,
+     "stmt_partial": 24
+    },
+    "store_local_variant_identity": {
+     "token_events": 95,
+     "stmt_with": 95,
+     "stmt_restored": 37,
+     "stmt_partial": 58
+    },
+    "push_frame_words": {
+     "token_events": 67,
+     "stmt_with": 67,
+     "stmt_restored": 2,
+     "stmt_partial": 65
+    },
+    "array_dim_defaulted": {
+     "token_events": 0,
+     "stmt_with": 0,
+     "stmt_restored": 0,
+     "stmt_partial": 0
+    }
+   },
+   "cons_rendered": {
+    "desc_identity_name": {
+     "occurrences": 33235,
+     "stmt_with": 20804,
+     "stmt_restored": 17198,
+     "stmt_partial": 3606
+    },
+    "if_goto_structure": {
+     "occurrences": 3779,
+     "stmt_with": 3779,
+     "stmt_restored": 2766,
+     "stmt_partial": 1013
+    },
+    "goto_rendering": {
+     "occurrences": 1898,
+     "stmt_with": 1724,
+     "stmt_restored": 1335,
+     "stmt_partial": 389
+    },
+    "prop_identity_name": {
+     "occurrences": 1580,
+     "stmt_with": 1357,
+     "stmt_restored": 1084,
+     "stmt_partial": 273
+    },
+    "for_next_comment_only": {
+     "occurrences": 472,
+     "stmt_with": 456,
+     "stmt_restored": 351,
+     "stmt_partial": 105
+    },
+    "variant_op_placeholder": {
+     "occurrences": 745,
+     "stmt_with": 579,
+     "stmt_restored": 221,
+     "stmt_partial": 358
+    },
+    "method_args_unknown": {
+     "occurrences": 262,
+     "stmt_with": 262,
+     "stmt_restored": 189,
+     "stmt_partial": 73
+    },
+    "select_comment_only": {
+     "occurrences": 140,
+     "stmt_with": 140,
+     "stmt_restored": 122,
+     "stmt_partial": 18
+    },
+    "arg_ref_rendering": {
+     "occurrences": 168,
+     "stmt_with": 150,
+     "stmt_restored": 111,
+     "stmt_partial": 39
+    },
+    "frame_cleanup_comment": {
+     "occurrences": 594,
+     "stmt_with": 592,
+     "stmt_restored": 73,
+     "stmt_partial": 519
+    },
+    "frame_placeholder": {
+     "occurrences": 100,
+     "stmt_with": 100,
+     "stmt_restored": 64,
+     "stmt_partial": 36
+    },
+    "empty_no_expr": {
+     "occurrences": 292,
+     "stmt_with": 292,
+     "stmt_restored": 14,
+     "stmt_partial": 278
+    },
+    "explicit_fallback_ellipsis": {
+     "occurrences": 1015,
+     "stmt_with": 1015,
+     "stmt_restored": 0,
+     "stmt_partial": 1015
+    },
+    "question_mark_placeholder": {
+     "occurrences": 541,
+     "stmt_with": 447,
+     "stmt_restored": 0,
+     "stmt_partial": 447
+    },
+    "unresolved_call_name": {
+     "occurrences": 223,
+     "stmt_with": 223,
+     "stmt_restored": 0,
+     "stmt_partial": 223
+    }
+   },
+   "family_by_mnemonic": {
+    "LOAD/STORE_FAMILY": 630,
+    "ARRAY_FAMILY": 475,
+    "CALL/LOCAL_FAMILY": 280,
+    "ARITH/CMP_FAMILY": 269,
+    "CONST/TYPE_DESC_FAMILY": 260,
+    "BRANCH/FOR_FAMILY": 227,
+    "PROP/CTL_FAMILY": 181,
+    "RUNTIME_DISPATCH_FAMILY": 150,
+    "BRANCH/END_FAMILY": 120,
+    "VARIANT/STRING_RUNTIME_FAMILY": 98
+   },
+   "unknown_by_token": {
+    "0x4ca8": 571,
+    "0x4fc3": 344,
+    "0x2f3b": 196,
+    "0x1a7e": 156,
+    "0x31c2": 156,
+    "0x1c8a": 144,
+    "0x4a7f": 98,
+    "0x4eb0": 93,
+    "0x7604": 92,
+    "0x3c3d": 89,
+    "0x34b4": 89,
+    "0x3b89": 88,
+    "0x6823": 80,
+    "0x2f74": 79,
+    "0x3200": 79,
+    "0x379a": 77,
+    "0x1060": 75,
+    "0x3dc0": 74,
+    "0x0d57": 74,
+    "0x756a": 73,
+    "0x3b80": 71,
+    "0x6132": 71,
+    "0x3c76": 69,
+    "0x2cc4": 69,
+    "0x2cf0": 68,
+    "0x3503": 66,
+    "0x77b8": 66,
+    "0x39b9": 65,
+    "0x75f5": 64,
+    "0x10f1": 63,
+    "0x4c14": 63,
+    "0x38ef": 62,
+    "0x4160": 62,
+    "0x52f4": 58,
+    "0x065b": 57,
+    "0x32c8": 56,
+    "0x0709": 55,
+    "0x315b": 54,
+    "0x6819": 53,
+    "0x76a2": 51,
+    "0x316d": 51,
+    "0x7677": 51,
+    "0x4a23": 49,
+    "0x387a": 46,
+    "0x3662": 45,
+    "0x4ba3": 45,
+    "0x4241": 45,
+    "0x48ea": 45,
+    "0x39dc": 44,
+    "0x6ad5": 40,
+    "0x3844": 39,
+    "0x0dea": 38,
+    "0x3bca": 38,
+    "0x610a": 37,
+    "0x0f49": 37,
+    "0x37df": 36,
+    "0x3df6": 36,
+    "0x2108": 35,
+    "0x0f2e": 34,
+    "0x367e": 34,
+    "0x0f67": 34,
+    "0x44c2": 34,
+    "0x6845": 34,
+    "0x68ff": 34,
+    "0x3788": 33,
+    "0x6aab": 33,
+    "0x3631": 32,
+    "0x06e8": 32,
+    "0x34fd": 32,
+    "0x2a73": 29,
+    "0x373b": 29,
+    "0x2c4d": 29,
+    "0x692d": 28,
+    "0x19f5": 28,
+    "0x6d00": 28,
+    "0x3dff": 27,
+    "0x4a57": 27,
+    "0x4f69": 27,
+    "0x4312": 26,
+    "0x449e": 26,
+    "0x1102": 25,
+    "0x2bf0": 24,
+    "0x2ae9": 22,
+    "0x31fa": 22,
+    "0x3740": 22,
+    "0x1da2": 22,
+    "0x0f64": 21,
+    "0x742e": 21,
+    "0x2b15": 21,
+    "0x7eb6": 20,
+    "0x3980": 20,
+    "0x7594": 20,
+    "0x1f41": 20,
+    "0x6e0e": 19,
+    "0x3b92": 19,
+    "0x5314": 19,
+    "0x0e35": 19,
+    "0x3237": 19,
+    "0x2a9d": 19,
+    "0x3515": 19,
+    "0x4320": 18,
+    "0x6a1c": 18,
+    "0x2328": 18,
+    "0x018a": 18,
+    "0x6a02": 18,
+    "0x70d5": 18,
+    "0x4bcc": 18,
+    "0x3692": 17,
+    "0x2cfe": 17,
+    "0x1a71": 17,
+    "0x2d52": 17,
+    "0x6587": 16,
+    "0x4a2a": 16,
+    "0x27be": 16,
+    "0x0572": 16,
+    "0x37ae": 16,
+    "0x775f": 16,
+    "0x2c80": 16,
+    "0x2a83": 16,
+    "0x4d51": 16,
+    "0x3bd6": 15,
+    "0x7ec5": 15,
+    "0x2dfb": 15,
+    "0x2d6f": 15,
+    "0x0ed9": 15,
+    "0x74c3": 15,
+    "0x34b1": 15,
+    "0x52af": 15,
+    "0x603d": 14,
+    "0x2c68": 14,
+    "0x30ff": 14,
+    "0x4a15": 14,
+    "0x5340": 14,
+    "0x1e0b": 14,
+    "0x2e25": 14,
+    "0x2ed7": 14,
+    "0x0d09": 13,
+    "0x0da1": 13,
+    "0x7e5d": 13,
+    "0x7766": 13,
+    "0x0000": 13,
+    "0x3940": 13,
+    "0x6958": 12,
+    "0x35f8": 12,
+    "0x447a": 12,
+    "0x1c87": 12,
+    "0x30a5": 11,
+    "0x3e26": 11,
+    "0x0d39": 11,
+    "0x4fe5": 10,
+    "0x3c17": 10,
+    "0x32b2": 10,
+    "0x53fb": 10,
+    "0x37bc": 10,
+    "0x743a": 10,
+    "0x106d": 10,
+    "0x3c2a": 10,
+    "0x3625": 10,
+    "0x04ac": 10,
+    "0x4738": 10,
+    "0x2f9d": 10,
+    "0x699d": 10,
+    "0x2b5b": 10,
+    "0x63b2": 9,
+    "0x6946": 9,
+    "0x6d9c": 9,
+    "0x3bb9": 9,
+    "0x2124": 9,
+    "0x60de": 9,
+    "0x34fa": 9,
+    "0x7210": 9,
+    "0x72db": 9,
+    "0x659f": 8,
+    "0x388a": 8,
+    "0x375b": 8,
+    "0x7616": 8,
+    "0x52d8": 8,
+    "0x7e44": 8,
+    "0x2130": 8,
+    "0x296c": 8,
+    "0x4000": 8,
+    "0x2cc1": 8,
+    "0x019e": 8,
+    "0x2df8": 8,
+    "0x0055": 8,
+    "0x3918": 8,
+    "0x6952": 7,
+    "0x6399": 7,
+    "0x62a3": 7,
+    "0x3ba1": 7,
+    "0x3b9b": 7,
+    "0x4720": 7,
+    "0x2b94": 7,
+    "0x3275": 7,
+    "0x3702": 7,
+    "0x1b3e": 7,
+    "0x2476": 7,
+    "0x2f8a": 6,
+    "0x3bad": 6,
+    "0x5308": 6,
+    "0x37c3": 6,
+    "0x2f0d": 6,
+    "0x025e": 6,
+    "0x36df": 6,
+    "0x7440": 6,
+    "0x6104": 6,
+    "0x23c7": 5,
+    "0x2323": 5,
+    "0x3a4d": 5,
+    "0x079d": 5,
+    "0x077a": 5,
+    "0x0816": 5,
+    "0x2c4a": 5,
+    "0x3607": 5,
+    "0x75ef": 5,
+    "0x00b7": 5,
+    "0x29f1": 4,
+    "0x23be": 4,
+    "0x64d4": 4,
+    "0x6a6e": 4,
+    "0x0cff": 4,
+    "0x0dad": 4,
+    "0x3be8": 4,
+    "0x19ce": 4,
+    "0x368c": 4,
+    "0x3bdf": 4,
+    "0x0f7b": 4,
+    "0x49a3": 4,
+    "0x27c4": 4,
+    "0x0ec5": 4,
+    "0x30a2": 4,
+    "0x4ec7": 4,
+    "0x32ef": 4,
+    "0x0526": 4,
+    "0x4958": 4,
+    "0x2f4b": 4,
+    "0x4edd": 4,
+    "0x34f4": 4,
+    "0x35f5": 4,
+    "0x22da": 3,
+    "0x6db5": 3,
+    "0x4576": 3,
+    "0x430e": 3,
+    "0x458e": 3,
+    "0x0db0": 3,
+    "0x3698": 3,
+    "0x0001": 3,
+    "0x104d": 3,
+    "0x2f48": 3,
+    "0x67a8": 3,
+    "0x3c63": 3,
+    "0x3e11": 3,
+    "0x35e9": 3,
+    "0x39a6": 3,
+    "0x2cbe": 3,
+    "0x303d": 3,
+    "0x2e68": 3,
+    "0x2b69": 3,
+    "0x4276": 3,
+    "0x3831": 3,
+    "0x750a": 3,
+    "0x3264": 3,
+    "0x7737": 3,
+    "0x6032": 3,
+    "0x69e7": 2,
+    "0x22cd": 2,
+    "0x28be": 2,
+    "0x34ae": 2,
+    "0x3749": 2,
+    "0x769c": 2,
+    "0x0cf8": 2,
+    "0x0d83": 2,
+    "0x0729": 2,
+    "0x23da": 2,
+    "0x23e3": 2,
+    "0x34f7": 2,
+    "0x0714": 2,
+    "0x14c6": 2,
+    "0x3993": 2,
+    "0x388d": 2,
+    "0x2048": 2,
+    "0x20a4": 2,
+    "0x2100": 2,
+    "0x215c": 2,
+    "0x21b8": 2,
+    "0x2214": 2,
+    "0x2270": 2,
+    "0x22cc": 2,
+    "0x2384": 2,
+    "0x23e0": 2,
+    "0x243c": 2,
+    "0x2498": 2,
+    "0x24f4": 2,
+    "0x2550": 2,
+    "0x25ac": 2,
+    "0x2608": 2,
+    "0x2664": 2,
+    "0x26c0": 2,
+    "0x271c": 2,
+    "0x2778": 2,
+    "0x27d4": 2,
+    "0x2830": 2,
+    "0x288c": 2,
+    "0x28e8": 2,
+    "0x2944": 2,
+    "0x48d1": 2,
+    "0x1a78": 2,
+    "0x2dcc": 2,
+    "0x42d1": 2,
+    "0x7582": 2,
+    "0x3613": 2,
+    "0x0506": 2,
+    "0x04b6": 2,
+    "0x06f8": 2,
+    "0x068c": 2,
+    "0x07ba": 2,
+    "0x42b1": 2,
+    "0x1d04": 2,
+    "0x18ae": 2,
+    "0x1862": 2,
+    "0x35be": 2,
+    "0x1094": 2,
+    "0x344e": 2,
+    "0x0608": 2,
+    "0x1d9f": 2,
+    "0x7570": 2,
+    "0x70ee": 2,
+    "0x4fb3": 1,
+    "0x232e": 1,
+    "0x6078": 1,
+    "0x4fad": 1,
+    "0x4fbf": 1,
+    "0x694c": 1,
+    "0x4fdf": 1,
+    "0x4ff0": 1,
+    "0x2566": 1,
+    "0x25b8": 1,
+    "0x2582": 1,
+    "0x260a": 1,
+    "0x25d4": 1,
+    "0x265a": 1,
+    "0x2626": 1,
+    "0x26a2": 1,
+    "0x2672": 1,
+    "0x26fc": 1,
+    "0x26c2": 1,
+    "0x274e": 1,
+    "0x2718": 1,
+    "0x27a0": 1,
+    "0x276a": 1,
+    "0x6193": 1,
+    "0x0abc": 1,
+    "0x0af8": 1,
+    "0x0ac8": 1,
+    "0x0b34": 1,
+    "0x0b04": 1,
+    "0x0b70": 1,
+    "0x0b40": 1,
+    "0x0bac": 1,
+    "0x0b7c": 1,
+    "0x0be8": 1,
+    "0x0bb8": 1,
+    "0x0c24": 1,
+    "0x0bf4": 1,
+    "0x0c60": 1,
+    "0x0c30": 1,
+    "0x0dd0": 1,
+    "0x0d96": 1,
+    "0x1a8f": 1,
+    "0x1cc1": 1,
+    "0x31c8": 1,
+    "0x527d": 1,
+    "0x26c7": 1,
+    "0x2e6b": 1,
+    "0x36b6": 1,
+    "0x75fe": 1,
+    "0x5401": 1,
+    "0x37ca": 1,
+    "0x7998": 1,
+    "0x7a98": 1,
+    "0x79b4": 1,
+    "0x7b9c": 1,
+    "0x7ab4": 1,
+    "0x7ca0": 1,
+    "0x7bb8": 1,
+    "0x7db0": 1,
+    "0x7cc0": 1,
+    "0x7ebc": 1,
+    "0x7dcc": 1,
+    "0x7fd0": 1,
+    "0x7ed4": 1,
+    "0x80dc": 1,
+    "0x7fec": 1,
+    "0x6ab5": 1,
+    "0x3ba7": 1,
+    "0x38ff": 1,
+    "0x14ee": 1,
+    "0x1518": 1,
+    "0x14f0": 1,
+    "0x3764": 1,
+    "0x608f": 1,
+    "0x1696": 1,
+    "0x1fda": 1,
+    "0x2024": 1,
+    "0x1fec": 1,
+    "0x2036": 1,
+    "0x2080": 1,
+    "0x2092": 1,
+    "0x20dc": 1,
+    "0x20ee": 1,
+    "0x2138": 1,
+    "0x214a": 1,
+    "0x2194": 1,
+    "0x21a6": 1,
+    "0x21f0": 1,
+    "0x2202": 1,
+    "0x224c": 1,
+    "0x225e": 1,
+    "0x22a8": 1,
+    "0x22ba": 1,
+    "0x2304": 1,
+    "0x2316": 1,
+    "0x2360": 1,
+    "0x2372": 1,
+    "0x23bc": 1,
+    "0x23ce": 1,
+    "0x2418": 1,
+    "0x242a": 1,
+    "0x2474": 1,
+    "0x2486": 1,
+    "0x24d0": 1,
+    "0x24e2": 1,
+    "0x252c": 1,
+    "0x253e": 1,
+    "0x2588": 1,
+    "0x259a": 1,
+    "0x25e4": 1,
+    "0x25f6": 1,
+    "0x2640": 1,
+    "0x2652": 1,
+    "0x269c": 1,
+    "0x26ae": 1,
+    "0x26f8": 1,
+    "0x270a": 1,
+    "0x2754": 1,
+    "0x2766": 1,
+    "0x27b0": 1,
+    "0x27c2": 1,
+    "0x280c": 1,
+    "0x281e": 1,
+    "0x2868": 1,
+    "0x287a": 1,
+    "0x28c4": 1,
+    "0x28d6": 1,
+    "0x2920": 1,
+    "0x2932": 1,
+    "0x297c": 1,
+    "0x3180": 1,
+    "0x37a7": 1,
+    "0x37b5": 1,
+    "0x08fc": 1,
+    "0x08c8": 1,
+    "0x0156": 1,
+    "0x0168": 1,
+    "0x0220": 1,
+    "0x02d8": 1,
+    "0x004a": 1,
+    "0x038e": 1,
+    "0x0550": 1,
+    "0x05c4": 1,
+    "0x0638": 1,
+    "0x06ac": 1,
+    "0x10c0": 1,
+    "0x1076": 1,
+    "0x12a2": 1,
+    "0x18ee": 1,
+    "0x189c": 1,
+    "0x1a12": 1,
+    "0x1d44": 1,
+    "0x1db8": 1,
+    "0x1e2c": 1,
+    "0x1ea0": 1,
+    "0x1f08": 1,
+    "0x209e": 1,
+    "0x48ce": 1,
+    "0x48d4": 1,
+    "0x01ca": 1,
+    "0x0178": 1,
+    "0x0186": 1,
+    "0x0042": 1,
+    "0x012c": 1,
+    "0x60a4": 1,
+    "0x05a2": 1,
+    "0x0050": 1,
+    "0x7ed1": 1,
+    "0x7696": 1,
+    "0x31cc": 1,
+    "0x12b0": 1,
+    "0x3c50": 1,
+    "0x3ab5": 1,
+    "0x34e2": 1,
+    "0x00b2": 1,
+    "0x393e": 1,
+    "0x75ae": 1,
+    "0x49a6": 1,
+    "0x0934": 1,
+    "0x0070": 1,
+    "0x0086": 1,
+    "0x3a3a": 1,
+    "0x09ae": 1,
+    "0x0a94": 1,
+    "0x0a1a": 1,
+    "0x0a42": 1,
+    "0x0a68": 1,
+    "0x0a8e": 1,
+    "0x0ae2": 1,
+    "0x0b0a": 1,
+    "0x0b30": 1,
+    "0x0b56": 1,
+    "0x3b42": 1,
+    "0x131e": 1,
+    "0x1db0": 1,
+    "0x36c8": 1,
+    "0x28da": 1,
+    "0x0564": 1,
+    "0x054e": 1,
+    "0x0544": 1,
+    "0x065e": 1,
+    "0x072c": 1,
+    "0x2cb8": 1,
+    "0x0906": 1,
+    "0x7690": 1,
+    "0x00c8": 1,
+    "0x047e": 1,
+    "0x005c": 1,
+    "0x52ba": 1,
+    "0x05ee": 1,
+    "0x5283": 1,
+    "0x1a1e": 1,
+    "0x2f87": 1,
+    "0x3a24": 1,
+    "0x535d": 1,
+    "0x0114": 1,
+    "0x0108": 1,
+    "0x0084": 1,
+    "0x06dc": 1,
+    "0x001a": 1,
+    "0x06cc": 1,
+    "0x1ed2": 1,
+    "0x1f40": 1,
+    "0x1f82": 1,
+    "0x217a": 1,
+    "0x2320": 1,
+    "0x010e": 1,
+    "0x145c": 1,
+    "0x31ce": 1
+   },
+   "family_token_in_partial": 2690,
+   "unknown_token_in_partial": 7575,
+   "prefix_mnemonics": {
+    "CALL_DESC": 73,
+    "CALL_FRAME": 317,
+    "CALL_FRAME_PUSH": 277,
+    "CALL_METHOD_DESC": 288,
+    "CALL_PROC": 798,
+    "CALL_PROC_B": 906,
+    "CALL_PROC_C": 255,
+    "CALL_RECORD10": 184,
+    "DIM_LOCAL": 205,
+    "FOR": 147,
+    "FOR_NEXT_INT": 58,
+    "FOR_NEXT_INT_B": 80,
+    "FOR_NEXT_STORE": 138,
+    "FOR_VARIANT": 49,
+    "SELECT_CASE": 140
+   },
+   "carryover": {
+    "method_rendered_without_token_in_stmt": 42,
+    "variant_op_rendered_without_token_in_stmt": 39
+   },
+   "partial_kind_count": {
+    "1": 5567,
+    "2": 994,
+    "3": 259,
+    "4": 360,
+    "5": 30,
+    "6": 44,
+    "7": 12
+   },
+   "group_cooccurrence": {
+    "unknown × unknown": 4261,
+    "explicit（合計） × explicit（合計）": 1833,
+    "family × family": 1701,
+    "underflow（合計） × underflow（合計）": 536,
+    "explicit（合計） × unknown": 426,
+    "underflow（合計） × unknown": 260,
+    "call_indirect_unresolved × call_indirect_unresolved": 253,
+    "explicit（合計） × family": 215,
+    "family × unknown": 164,
+    "call_indirect_unresolved × explicit（合計）": 145,
+    "family × underflow（合計）": 139,
+    "call_indirect_unresolved × family": 76,
+    "call_unresolved × call_unresolved": 64,
+    "call_indirect_unresolved × unknown": 48,
+    "call_unresolved × unknown": 36,
+    "explicit（合計） × underflow（合計）": 4,
+    "call_indirect_unresolved × underflow（合計）": 2,
+    "call_unresolved × explicit（合計）": 1
+   },
+   "restored_pct": 73.82
+  }
+ },
+ "examples_reasons": {
+  "family": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x2",
+    "partial": true,
+    "reasons": {
+     "family": 1
+    },
+    "rendered": "frame_words"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x8",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "explicit:ARG_FRAME": 1
+    },
+    "rendered": "arg_frame(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x10",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "explicit:ARG_FRAME": 1
+    },
+    "rendered": "arg_frame(...)"
+   }
+  ],
+  "explicit:ARG_FRAME": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x8",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "explicit:ARG_FRAME": 1
+    },
+    "rendered": "arg_frame(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x10",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "explicit:ARG_FRAME": 1
+    },
+    "rendered": "arg_frame(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x18",
+    "partial": true,
+    "reasons": {
+     "explicit:ARG_FRAME": 1,
+     "explicit:RUNTIME_STMT": 1
+    },
+    "rendered": "runtime_stmt(...)"
+   }
+  ],
+  "explicit:RUNTIME_STMT": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x18",
+    "partial": true,
+    "reasons": {
+     "explicit:ARG_FRAME": 1,
+     "explicit:RUNTIME_STMT": 1
+    },
+    "rendered": "runtime_stmt(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x4a",
+    "partial": true,
+    "reasons": {
+     "explicit:ARG_FRAME": 1,
+     "explicit:RUNTIME_STMT": 1
+    },
+    "rendered": "runtime_stmt(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x78",
+    "partial": true,
+    "reasons": {
+     "explicit:ARG_FRAME": 1,
+     "explicit:RUNTIME_STMT": 1
+    },
+    "rendered": "runtime_stmt(...)"
+   }
+  ],
+  "unknown": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0x58",
+    "partial": true,
+    "reasons": {
+     "unknown": 1
+    },
+    "rendered": "local_002c = global_0026"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x140",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "unknown": 1,
+     "underflow:string_store": 1
+    },
+    "rendered": "global_005c = ?"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x702",
+    "partial": true,
+    "reasons": {
+     "unknown": 1
+    },
+    "rendered": "global_009c = global_009c"
+   }
+  ],
+  "explicit:RUNTIME_CALL_B": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x134",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_B": 1
+    },
+    "rendered": "global_005c = runtime_call_b(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0xdf0",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_B": 1,
+     "family": 2,
+     "explicit:RUNTIME_CALL": 3,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "runtime_call_c(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0xf26",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_B": 1,
+     "family": 2,
+     "explicit:RUNTIME_CALL": 3,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "runtime_call_c(...)"
+   }
+  ],
+  "underflow:string_store": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x140",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "unknown": 1,
+     "underflow:string_store": 1
+    },
+    "rendered": "global_005c = ?"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x44a",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:string_store": 1
+    },
+    "rendered": "If ((global_0092 = 0)) = False Then GoTo @0x460 : global_005e = ?"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x462",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:string_store": 1
+    },
+    "rendered": "If ((global_0092 = 1)) = False Then GoTo @0x478 : global_0060 = ?"
+   }
+  ],
+  "underflow:variant_op": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x1a6",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "underflow:variant_op": 2
+    },
+    "rendered": "If ((? = ?)) = False Then GoTo @0x1be"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x1c0",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "underflow:variant_op": 2
+    },
+    "rendered": "If ((? = ?)) = False Then GoTo @0x1d8"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x1da",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "underflow:variant_op": 2
+    },
+    "rendered": "If ((? = ?)) = False Then GoTo @0x1f2"
+   }
+  ],
+  "underflow:prop_set_val": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x734",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:prop_set_val": 1
+    },
+    "rendered": "local_00a2 = ?"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Nextwrdbutton_Click",
+    "seg": 5,
+    "off": "0x1994",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:prop_set_val": 1
+    },
+    "rendered": "local_00e2 = ?"
+   },
+   {
+    "sample": "DBLMATCH.EXE",
+    "proc": "About_Message_Proc3",
+    "seg": 6,
+    "off": "0x80",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:prop_set_val": 1
+    },
+    "rendered": "local_002e = ?"
+   }
+  ],
+  "underflow:case_test": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x7b0",
+    "partial": true,
+    "reasons": {
+     "underflow:case_test": 1
+    },
+    "rendered": "GoTo @0xcd8 : If ((? = 1)) = False Then GoTo @0x7c0"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x85e",
+    "partial": true,
+    "reasons": {
+     "underflow:case_test": 1
+    },
+    "rendered": "GoTo @0xcd8 : If ((? = 2)) = False Then GoTo @0x86e"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x908",
+    "partial": true,
+    "reasons": {
+     "underflow:case_test": 1
+    },
+    "rendered": "GoTo @0xcd8 : If ((? = 3)) = False Then GoTo @0x918"
+   }
+  ],
+  "explicit:RUNTIME_CALL": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x7d0",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 1)) = False Then GoTo @0x810 : If ((global_0048 = 0)) = False Then GoTo @0x810"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x812",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 2)) = False Then GoTo @0x85c : If ((global_0048 = 0)) = False Then GoTo @0x85c"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x87e",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 1)) = False Then GoTo @0x8c4 : If ((global_0048 = 0)) = False Then GoTo @0x8c4"
+   }
+  ],
+  "explicit:RUNTIME_CALL_C": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x7d0",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 1)) = False Then GoTo @0x810 : If ((global_0048 = 0)) = False Then GoTo @0x810"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x812",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 2)) = False Then GoTo @0x85c : If ((global_0048 = 0)) = False Then GoTo @0x85c"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x87e",
+    "partial": true,
+    "reasons": {
+     "family": 2,
+     "explicit:RUNTIME_CALL": 1,
+     "explicit:RUNTIME_CALL_C": 1
+    },
+    "rendered": "If ((global_0028 = 1)) = False Then GoTo @0x8c4 : If ((global_0048 = 0)) = False Then GoTo @0x8c4"
+   }
+  ],
+  "call_indirect_unresolved": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x18",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "call_indirect_unresolved": 1
+    },
+    "rendered": "' FOR_NEXT_STORE @0x475c : If (call:indirect_call_slot_000c()) = False Then GoTo @0xfc"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x56",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "call_indirect_unresolved": 1
+    },
+    "rendered": "var_seg4_0036(local_00de, (call:indirect_call_slot_0008() + 1)) = local_00de"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x11c",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "call_indirect_unresolved": 1
+    },
+    "rendered": "' FOR_NEXT_STORE @0x475c : If (call:indirect_call_slot_000c()) = False Then GoTo @0x200"
+   }
+  ],
+  "underflow:binop": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc2",
+    "seg": 4,
+    "off": "0x3f6",
+    "partial": true,
+    "reasons": {
+     "underflow:binop": 1
+    },
+    "rendered": "GoTo @0x9b6 : If ((? = 0)) = False Then GoTo @0x404"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc2",
+    "seg": 4,
+    "off": "0x580",
+    "partial": true,
+    "reasons": {
+     "underflow:binop": 1
+    },
+    "rendered": "GoTo @0x9b6 : If ((? = 1)) = False Then GoTo @0x58e"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc2",
+    "seg": 4,
+    "off": "0x770",
+    "partial": true,
+    "reasons": {
+     "underflow:binop": 1
+    },
+    "rendered": "GoTo @0x9b6 : If ((? = 2)) = False Then GoTo @0x77e"
+   }
+  ],
+  "explicit:RUNTIME_FARCALL": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg5_Proc0",
+    "seg": 5,
+    "off": "0x1a",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_FARCALL": 2
+    },
+    "rendered": "(global_0028.prop_02 variant_op global_002c.prop_07)"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg5_Proc0",
+    "seg": 5,
+    "off": "0x60",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_FARCALL": 1,
+     "underflow:binop": 1,
+     "unknown": 1,
+     "call_indirect_unresolved": 1
+    },
+    "rendered": "local_variant_3 = call:indirect_call_slot_0006() : global_002c = runtime_farcall(...).method_14(...)"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg5_Proc0",
+    "seg": 5,
+    "off": "0xa8",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_FARCALL": 2
+    },
+    "rendered": "(global_0028.prop_03 variant_op global_002c.prop_08)"
+   }
+  ],
+  "underflow:store": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg5_Proc0",
+    "seg": 5,
+    "off": "0x2ac",
+    "partial": true,
+    "reasons": {
+     "unknown": 7,
+     "family": 5,
+     "underflow:store": 1
+    },
+    "rendered": "global_001c = ?"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "frmMain_Proc14",
+    "seg": 7,
+    "off": "0x414",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "unknown": 1,
+     "underflow:store": 1
+    },
+    "rendered": "local_0058 = ?"
+   },
+   {
+    "sample": "DBLMATCH.EXE",
+    "proc": "seg4_Proc5",
+    "seg": 4,
+    "off": "0x468",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:store": 1
+    },
+    "rendered": "local_0084 = ?"
+   }
+  ],
+  "underflow:if_cond": [
+   {
+    "sample": "NEDWORLD.EXE",
+    "proc": "seg4_Proc4",
+    "seg": 4,
+    "off": "0x7c2",
+    "partial": true,
+    "reasons": {
+     "underflow:if_cond": 1
+    },
+    "rendered": "If (?) = False Then GoTo @0x7d4"
+   },
+   {
+    "sample": "NEDWORLD.EXE",
+    "proc": "seg4_Proc5",
+    "seg": 4,
+    "off": "0x81a",
+    "partial": true,
+    "reasons": {
+     "underflow:if_cond": 1
+    },
+    "rendered": "If (?) = False Then GoTo @0x836"
+   },
+   {
+    "sample": "NEDWORLD.EXE",
+    "proc": "seg4_Proc18",
+    "seg": 4,
+    "off": "0x45c4",
+    "partial": true,
+    "reasons": {
+     "underflow:if_cond": 1
+    },
+    "rendered": "If (?) = False Then GoTo @0x464e"
+   }
+  ],
+  "call_unresolved": [
+   {
+    "sample": "KINGCORN.EXE",
+    "proc": "seg4_Proc2",
+    "seg": 4,
+    "off": "0x61c",
+    "partial": true,
+    "reasons": {
+     "call_unresolved": 1
+    },
+    "rendered": "Call call_desc_03e0()"
+   },
+   {
+    "sample": "KINGCORN.EXE",
+    "proc": "Form2_Proc0",
+    "seg": 5,
+    "off": "0x2e",
+    "partial": true,
+    "reasons": {
+     "call_unresolved": 1
+    },
+    "rendered": "Call call_desc_03a8()"
+   },
+   {
+    "sample": "KINGCORN.EXE",
+    "proc": "Form1_Proc21",
+    "seg": 6,
+    "off": "0x1dd0",
+    "partial": true,
+    "reasons": {
+     "call_unresolved": 1
+    },
+    "rendered": "Call call_desc_03a8()"
+   }
+  ],
+  "underflow:array_idx": [
+   {
+    "sample": "ICICLE.EXE",
+    "proc": "Icicle_Proc5",
+    "seg": 5,
+    "off": "0x824",
+    "partial": true,
+    "reasons": {
+     "family": 1,
+     "underflow:array_idx": 1
+    },
+    "rendered": "If ((var_seg5_0046(?) > 0)) = False Then GoTo @0x842"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc15",
+    "seg": 9,
+    "off": "0x1560",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:array_idx": 1
+    },
+    "rendered": "local_049a = var_seg9_0040(?)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc15",
+    "seg": 9,
+    "off": "0x1570",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "underflow:array_idx": 1,
+     "underflow:array_val": 1
+    },
+    "rendered": "var_seg9_0040(var_seg9_0040(?)) = ?"
+   }
+  ],
+  "underflow:prop_get": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x2",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:prop_get": 1
+    },
+    "rendered": "local_0012 = (?.prop_01 variant_op 18)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x1a",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:prop_get": 1
+    },
+    "rendered": "local_0014 = (?.prop_02 variant_op 18)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x32",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:prop_get": 1
+    },
+    "rendered": "local_0016 = (?.prop_03 variant_op 22)"
+   }
+  ],
+  "explicit:VARIANT_FRAME_OP": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x62",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x86",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0xa0",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   }
+  ],
+  "explicit:RUNTIME_OP_10": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x62",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc1",
+    "seg": 4,
+    "off": "0x140",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc2",
+    "seg": 4,
+    "off": "0x22c",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   }
+  ],
+  "explicit:RUNTIME_OP_DESC84": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x62",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x86",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0xa0",
+    "partial": true,
+    "reasons": {
+     "unknown": 2,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   }
+  ],
+  "underflow:fbinop": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc3",
+    "seg": 4,
+    "off": "0x384",
+    "partial": true,
+    "reasons": {
+     "unknown": 8,
+     "underflow:fbinop": 1
+    },
+    "rendered": "(? - 1#)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc3",
+    "seg": 4,
+    "off": "0x3a6",
+    "partial": true,
+    "reasons": {
+     "unknown": 9,
+     "underflow:fbinop": 1,
+     "underflow:binop": 1
+    },
+    "rendered": "(? + (? - 1#))"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc4",
+    "seg": 4,
+    "off": "0x4c8",
+    "partial": true,
+    "reasons": {
+     "unknown": 8,
+     "underflow:fbinop": 1
+    },
+    "rendered": "(? - 1#)"
+   }
+  ],
+  "explicit:RUNTIME_OP_32": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc5",
+    "seg": 4,
+    "off": "0x560",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_32": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc5",
+    "seg": 4,
+    "off": "0x586",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_32": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg4_Proc5",
+    "seg": 4,
+    "off": "0x5ac",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "explicit:VARIANT_FRAME_OP": 1,
+     "explicit:RUNTIME_OP_10": 1,
+     "explicit:RUNTIME_OP_32": 1,
+     "explicit:RUNTIME_OP_DESC84": 1
+    },
+    "rendered": "runtime_op_desc84(...)"
+   }
+  ],
+  "explicit:RUNTIME_CALL_793F": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg5_Proc2",
+    "seg": 5,
+    "off": "0x2816",
+    "partial": true,
+    "reasons": {
+     "unknown": 4,
+     "explicit:RUNTIME_CALL_793F": 1
+    },
+    "rendered": "runtime_call_793f(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc6",
+    "seg": 6,
+    "off": "0x3782",
+    "partial": true,
+    "reasons": {
+     "unknown": 4,
+     "explicit:RUNTIME_CALL_793F": 1
+    },
+    "rendered": "runtime_call_793f(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc9",
+    "seg": 6,
+    "off": "0x3ea6",
+    "partial": true,
+    "reasons": {
+     "unknown": 4,
+     "explicit:RUNTIME_CALL_793F": 1
+    },
+    "rendered": "runtime_call_793f(...)"
+   }
+  ],
+  "explicit:PUSH_浮點常數": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg5_Proc27",
+    "seg": 5,
+    "off": "0xea3a",
+    "partial": true,
+    "reasons": {
+     "explicit:PUSH_浮點常數": 1
+    },
+    "rendered": "var_seg5_004c(local_015a) = push_浮點常數(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg5_Proc27",
+    "seg": 5,
+    "off": "0xeaa2",
+    "partial": true,
+    "reasons": {
+     "explicit:PUSH_浮點常數": 1
+    },
+    "rendered": "var_seg5_004c(local_015a) = push_浮點常數(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg5_Proc27",
+    "seg": 5,
+    "off": "0xeb0a",
+    "partial": true,
+    "reasons": {
+     "explicit:PUSH_浮點常數": 1
+    },
+    "rendered": "var_seg5_004c(local_015a) = push_浮點常數(...)"
+   }
+  ],
+  "underflow:array_val": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc0",
+    "seg": 6,
+    "off": "0x9de",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:array_val": 1
+    },
+    "rendered": "var_seg6_004c(local_015c) = ?"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc0",
+    "seg": 6,
+    "off": "0xa5e",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:array_val": 1
+    },
+    "rendered": "var_seg6_004c(local_015c) = ?"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc0",
+    "seg": 6,
+    "off": "0xade",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:array_val": 1
+    },
+    "rendered": "var_seg6_004c(local_015c) = ?"
+   }
+  ],
+  "explicit:RUNTIME_THUNK_C": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "seg6_Proc6",
+    "seg": 6,
+    "off": "0x3734",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK_C": 1
+    },
+    "rendered": "var_seg6_0172 = runtime_thunk_c(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc40",
+    "seg": 7,
+    "off": "0x70b0",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK_C": 1,
+     "explicit:RUNTIME_CALL_793F": 1
+    },
+    "rendered": "var_seg7_024a = runtime_call_793f(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc24",
+    "seg": 9,
+    "off": "0x3730",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK_C": 1,
+     "explicit:RUNTIME_CALL_793F": 1
+    },
+    "rendered": "var_seg9_024a = runtime_call_793f(...)"
+   }
+  ],
+  "explicit:RUNTIME_THUNK": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc3",
+    "seg": 7,
+    "off": "0x4a6",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK": 10,
+     "explicit:RUNTIME_CALL_793F": 9
+    },
+    "rendered": "var_seg7_011c = runtime_call_793f(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc3",
+    "seg": 7,
+    "off": "0x4fa",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK": 12,
+     "explicit:RUNTIME_CALL_793F": 11
+    },
+    "rendered": "var_seg7_011e = runtime_call_793f(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc3",
+    "seg": 7,
+    "off": "0x55e",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_THUNK": 11,
+     "explicit:RUNTIME_CALL_793F": 10
+    },
+    "rendered": "var_seg7_0120 = runtime_call_793f(...)"
+   }
+  ],
+  "underflow:method_obj": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc21",
+    "seg": 7,
+    "off": "0x2f64",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:method_obj": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc12",
+    "seg": 8,
+    "off": "0xfaf8",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:method_obj": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc12",
+    "seg": 8,
+    "off": "0xfb60",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "underflow:method_obj": 1
+    },
+    "rendered": "' frame cleanup"
+   }
+  ],
+  "explicit:RUNTIME_THUNK_B": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc33",
+    "seg": 7,
+    "off": "0x48b8",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "explicit:RUNTIME_THUNK_B": 1
+    },
+    "rendered": "If (\" \") = False Then GoTo @0x48f8"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc33",
+    "seg": 7,
+    "off": "0x48da",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:RUNTIME_THUNK_B": 1
+    },
+    "rendered": "var_seg7_0332 = runtime_call_793f(...)"
+   },
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "Boglefrm_Proc8",
+    "seg": 6,
+    "off": "0xe9c",
+    "partial": true,
+    "reasons": {
+     "unknown": 6,
+     "explicit:RUNTIME_THUNK_B": 1
+    },
+    "rendered": "local_00e4 = runtime_thunk_b(...)"
+   }
+  ],
+  "explicit:STRING_OP_B": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc2",
+    "seg": 8,
+    "off": "0xa51a",
+    "partial": true,
+    "reasons": {
+     "unknown": 27,
+     "call_unresolved": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "string_op_b(...)"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "PlusButton_Click",
+    "seg": 8,
+    "off": "0xb438",
+    "partial": true,
+    "reasons": {
+     "unknown": 6,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "string_op_b(...)"
+   },
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "Boglefrm_Proc2",
+    "seg": 6,
+    "off": "0x7f0",
+    "partial": true,
+    "reasons": {
+     "explicit:STRING_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "string_op_b(...)"
+   }
+  ],
+  "explicit:STRING_OP": [
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "Boglefrm_Proc2",
+    "seg": 6,
+    "off": "0x7f0",
+    "partial": true,
+    "reasons": {
+     "explicit:STRING_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "string_op_b(...)"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x17a",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x1d0",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   }
+  ],
+  "explicit:RUNTIME_CALL_FRAME": [
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x17a",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x1d0",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "Command1_Click",
+    "seg": 6,
+    "off": "0x554",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   }
+  ],
+  "explicit:ARRAY/FRAME_OP": [
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x17a",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0x1d0",
+    "partial": true,
+    "reasons": {
+     "unknown": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "Command1_Click",
+    "seg": 6,
+    "off": "0x554",
+    "partial": true,
+    "reasons": {
+     "explicit:RUNTIME_CALL_793F": 1,
+     "explicit:STRING_OP": 1,
+     "explicit:RUNTIME_CALL_FRAME": 1,
+     "explicit:ARRAY/FRAME_OP": 1,
+     "call_indirect_unresolved": 1,
+     "explicit:STRING_OP_B": 1
+    },
+    "rendered": "' frame cleanup"
+   }
+  ]
+ },
+ "examples_cons_restored": {
+  "dim_silent": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x12a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc2",
+    "seg": 5,
+    "off": "0x102",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x6d8",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' FOR_VARIANT @0x76a"
+   }
+  ],
+  "type_info_dropped": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x12a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x12a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc2",
+    "seg": 5,
+    "off": "0x102",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   }
+  ],
+  "adj_sp_frame": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x12a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc2",
+    "seg": 5,
+    "off": "0x102",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc17",
+    "seg": 5,
+    "off": "0x58d8",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   }
+  ],
+  "method_args_unknown": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x12a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc2",
+    "seg": 5,
+    "off": "0x102",
+    "partial": false,
+    "reasons": {},
+    "rendered": "frame_space.method_120(...)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0xc06",
+    "partial": false,
+    "reasons": {},
+    "rendered": "local_00d4.method_136(...)"
+   }
+  ],
+  "prop_identity_name": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "seg4_Proc1",
+    "seg": 4,
+    "off": "0x15c",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_0024 = 11"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0xe",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_001c = 0"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0x6a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "local_0032 = \"Missed:\""
+   }
+  ],
+  "push_zero_kind_dropped": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0xe",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_001c = 0"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0x1c",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_001e = 0"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0x26",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_0020 = 0"
+   }
+  ],
+  "if_goto_structure": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0xa6",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_003a = 1)) = False Then GoTo @0xce : local_003e = 1"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc1",
+    "seg": 5,
+    "off": "0xd0",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_0048 = 1)) = False Then GoTo @0xf8 : local_004c = 1"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x180",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_003a = 0)) = False Then GoTo @0x192"
+   }
+  ],
+  "goto_rendering": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x19c",
+    "partial": false,
+    "reasons": {},
+    "rendered": "GoTo @0x1010"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x1ba",
+    "partial": false,
+    "reasons": {},
+    "rendered": "GoTo @0x1010"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x1d4",
+    "partial": false,
+    "reasons": {},
+    "rendered": "GoTo @0x1010"
+   }
+  ],
+  "for_next_comment_only": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x6d8",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' FOR_VARIANT @0x76a"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Nextwrdbutton_Click",
+    "seg": 5,
+    "off": "0x5754",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' FOR_VARIANT @0x5782"
+   },
+   {
+    "sample": "BALLCLIM.EXE",
+    "proc": "Command1_Click",
+    "seg": 4,
+    "off": "0x2c",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' FOR_VARIANT @0x5a"
+   }
+  ],
+  "variant_op_placeholder": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x744",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_00a6 = (global_00a6 variant_op 1)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0x782",
+    "partial": false,
+    "reasons": {},
+    "rendered": "global_00ac = (global_00ac variant_op 1)"
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc3",
+    "seg": 5,
+    "off": "0xb74",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_0024 = 0)) = False Then GoTo @0xb90 : global_0022 = (global_0022 variant_op 1)"
+   }
+  ],
+  "variant_op_assumed": [
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc15",
+    "seg": 5,
+    "off": "0x57f0",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_0152 = \"\")) = False Then GoTo @0x581a : global_0152 = \"Player #1\""
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc23",
+    "seg": 5,
+    "off": "0x5a30",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_0180 = \"\")) = False Then GoTo @0x5a5a : global_0180 = \"Player #1\""
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "proc": "Hangem1_Proc23",
+    "seg": 5,
+    "off": "0x5ad2",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If ((global_0182 = \"\")) = False Then GoTo @0x5afc : global_0182 = \"Player #2\""
+   }
+  ],
+  "coercion_dropped": [
+   {
+    "sample": "BALLCLIM.EXE",
+    "proc": "Command1_Click",
+    "seg": 4,
+    "off": "0x42",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg4_005c(local_007e) = 0"
+   },
+   {
+    "sample": "BALLCLIM.EXE",
+    "proc": "Command1_Click",
+    "seg": 4,
+    "off": "0x98",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg4_0058 = global_0038"
+   },
+   {
+    "sample": "BALLCLIM.EXE",
+    "proc": "Command1_Click",
+    "seg": 4,
+    "off": "0xc8",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg4_005c(((31 * 31) variant_op local_007e)) = 1"
+   }
+  ],
+  "arg_ref_rendering": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0xbe",
+    "partial": false,
+    "reasons": {},
+    "rendered": "Call seg4_Proc2(arg_ref(1))"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x1c2",
+    "partial": false,
+    "reasons": {},
+    "rendered": "Call seg4_Proc2(arg_ref(1))"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc0",
+    "seg": 4,
+    "off": "0x2de",
+    "partial": false,
+    "reasons": {},
+    "rendered": "Call seg4_Proc2(arg_ref(1))"
+   }
+  ],
+  "store_local_variant_identity": [
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc16",
+    "seg": 4,
+    "off": "0x28f0",
+    "partial": false,
+    "reasons": {},
+    "rendered": "local_variant_1 = call:seg4_Proc3(arg_ref_0)"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc17",
+    "seg": 4,
+    "off": "0x2a6a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "local_variant_1 = call:seg4_Proc3(arg_ref_0)"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "seg4_Proc19",
+    "seg": 4,
+    "off": "0x2c1a",
+    "partial": false,
+    "reasons": {},
+    "rendered": "local_variant_1 = call:seg4_Proc3(arg_ref_0)"
+   }
+  ],
+  "prop_idx_index_dropped": [
+   {
+    "sample": "FS.EXE",
+    "proc": "frmMain_Proc1",
+    "seg": 7,
+    "off": "0xee",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg7_002c = 0"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "frmMain_Proc1",
+    "seg": 7,
+    "off": "0x102",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg7_002c = 1"
+   },
+   {
+    "sample": "FS.EXE",
+    "proc": "cmdClearScores_event_ff08",
+    "seg": 8,
+    "off": "0x9e",
+    "partial": false,
+    "reasons": {},
+    "rendered": "var_seg8_002c = local_001a"
+   }
+  ],
+  "push_frame_words": [
+   {
+    "sample": "KINGCORN.EXE",
+    "proc": "Form2_Proc1",
+    "seg": 5,
+    "off": "0x2b0",
+    "partial": false,
+    "reasons": {},
+    "rendered": "(global_0038.prop_02 variant_op global_0030.prop_07)"
+   },
+   {
+    "sample": "KINGCORN.EXE",
+    "proc": "Form1_Proc22",
+    "seg": 6,
+    "off": "0x24ea",
+    "partial": false,
+    "reasons": {},
+    "rendered": "(global_00c4.prop_02 variant_op global_0184.prop_07)"
+   }
+  ],
+  "bool_cmp_direction_inferred": [
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc2",
+    "seg": 8,
+    "off": "0xa652",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If (((local_039e > 30000) And (local_039e >= (-30000)))) = False Then GoTo @0xa68a"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc2",
+    "seg": 8,
+    "off": "0xa652",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If (((local_039e > 30000) And (local_039e >= (-30000)))) = False Then GoTo @0xa68a"
+   },
+   {
+    "sample": "3DXWD.EXE",
+    "proc": "XView_Proc2",
+    "seg": 8,
+    "off": "0xa6aa",
+    "partial": false,
+    "reasons": {},
+    "rendered": "If (((local_03a2 > 30000) And (local_03a2 >= (-30000)))) = False Then GoTo @0xa6e2"
+   }
+  ],
+  "select_comment_only": [
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "seg4_Proc1",
+    "seg": 4,
+    "off": "0xae",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' Select Case"
+   },
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "seg4_Proc1",
+    "seg": 4,
+    "off": "0x1e2",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' Select Case"
+   },
+   {
+    "sample": "BOGLE.EXE",
+    "proc": "seg4_Proc1",
+    "seg": 4,
+    "off": "0x1ee",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' Select Case"
+   }
+  ],
+  "frame_cleanup_comment": [
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0xca",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "bj_Proc0",
+    "seg": 6,
+    "off": "0xea",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' frame cleanup"
+   },
+   {
+    "sample": "NOISY.EXE",
+    "proc": "Command3_Click",
+    "seg": 6,
+    "off": "0x7d8",
+    "partial": false,
+    "reasons": {},
+    "rendered": "' frame cleanup"
+   }
+  ]
+ }
+}
