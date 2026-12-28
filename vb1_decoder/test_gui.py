@@ -60,6 +60,12 @@ def logic_tests():
     overview = gui.overview_text(report)
     check("總覽含完成度", "解碼器完成度" in overview)
     check("總覽含模組清單", "模組清單" in overview)
+    check("第九輪總覽含 VB1 Strict-A 三口徑",
+          "Strict-A 同分母" in overview
+          and "Strict-A 可執行分母" in overview
+          and "口徑變嚴非退步" in overview
+          and "completion_strict" in report
+          and "completion_strict_exec" in report)
 
     constants = gui.constants_text(report)
     check("常數表含 mpitime", "mpitime" in constants)
@@ -130,6 +136,9 @@ def logic_tests():
               "caption" in ft and "事件參照" in ft and "Declare" in ft)
         check(f"VB{ver} 總覽含身分/真名與真呼叫",
               "描述子身分對應" in ov and "真呼叫對應" in ov)
+        check(f"VB{ver} 第九輪總覽含結構化與間接命中",
+              "結構化 If" in ov and "保留分支" in ov
+              and "間接呼叫 id2 模板命中" in ov)
     return rodent
 
 

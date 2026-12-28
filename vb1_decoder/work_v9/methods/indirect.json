@@ -1,0 +1,3003 @@
+[
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 6,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "seg4_Proc9": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 6,
+  "occ": 2,
+  "nargs": {
+   "0": 2
+  },
+  "procs": {
+   "seg5_Proc1": 1,
+   "seg5_Proc4": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1040,
+  "module_table": 1104,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 8,
+  "slot": 48,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Registration_Proc1": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 8,
+  "module_desc_off": 2472,
+  "module_table": 2536,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 65535,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 9,
+  "slot": 26,
+  "occ": 3,
+  "nargs": {
+   "0": 3
+  },
+  "procs": {
+   "Double_Match_Proc4": 3
+  },
+  "seg2_word": null,
+  "seg3_word": 15927,
+  "module_desc_off": 2768,
+  "module_table": 2832,
+  "seg3_word_modrel": 37,
+  "seg3_word_tablerel": 2888,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 9,
+  "slot": 28,
+  "occ": 3,
+  "nargs": {
+   "1": 3
+  },
+  "procs": {
+   "Double_Match_Proc4": 2,
+   "Double_Match_Proc5": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 34,
+  "module_desc_off": 2768,
+  "module_table": 2832,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 380,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 9,
+  "slot": 30,
+  "occ": 4,
+  "nargs": {
+   "0": 4
+  },
+  "procs": {
+   "Double_Match_Proc5": 2,
+   "Double_Match_Proc17": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 4224,
+  "module_desc_off": 2768,
+  "module_table": 2832,
+  "seg3_word_modrel": 4904,
+  "seg3_word_tablerel": 65535,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "DBLMATCH.EXE",
+  "version": 2,
+  "proc_seg": 9,
+  "slot": 360,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Double_Match_Proc16": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 2768,
+  "module_table": 2832,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 2356,
+  "declares": [],
+  "ext_desc_offs": []
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 6,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "seg4_Proc1": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 8,
+  "occ": 8,
+  "nargs": {
+   "1": 8
+  },
+  "procs": {
+   "seg4_Proc0": 3,
+   "seg4_Proc14": 1,
+   "seg4_Proc16": 1,
+   "seg4_Proc19": 1,
+   "seg4_Proc25": 1,
+   "seg4_Proc27": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 10,
+  "occ": 6,
+  "nargs": {
+   "1": 6
+  },
+  "procs": {
+   "seg4_Proc0": 1,
+   "seg4_Proc17": 1,
+   "seg4_Proc19": 1,
+   "seg4_Proc20": 2,
+   "seg4_Proc28": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 42,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 12,
+  "occ": 6,
+  "nargs": {
+   "2": 6
+  },
+  "procs": {
+   "seg4_Proc0": 3,
+   "seg4_Proc16": 1,
+   "seg4_Proc19": 1,
+   "seg4_Proc27": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 1,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 11879,
+  "seg3_word_tablerel": 258,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 14,
+  "occ": 4,
+  "nargs": {
+   "3": 4
+  },
+  "procs": {
+   "seg4_Proc17": 1,
+   "seg4_Proc20": 1,
+   "seg4_Proc25": 1,
+   "seg4_Proc28": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 136,
+  "module_table": 200,
+  "seg3_word_modrel": 4,
+  "seg3_word_tablerel": 564,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 6,
+  "occ": 10,
+  "nargs": {
+   "4": 10
+  },
+  "procs": {
+   "seg5_Proc0": 10
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1872,
+  "module_table": 1936,
+  "seg3_word_modrel": 256,
+  "seg3_word_tablerel": 4,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 8,
+  "occ": 7,
+  "nargs": {
+   "6": 7
+  },
+  "procs": {
+   "seg5_Proc0": 7
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 1872,
+  "module_table": 1936,
+  "seg3_word_modrel": 22,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 18,
+  "occ": 17,
+  "nargs": {
+   "4": 17
+  },
+  "procs": {
+   "seg5_Proc0": 17
+  },
+  "seg2_word": null,
+  "seg3_word": 908,
+  "module_desc_off": 1872,
+  "module_table": 1936,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 122,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 7,
+  "slot": 64,
+  "occ": 2,
+  "nargs": {
+   "4": 2
+  },
+  "procs": {
+   "frmMain_Proc2": 1,
+   "frmMain_Proc12": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 4,
+  "module_desc_off": 2568,
+  "module_table": 2632,
+  "seg3_word_modrel": 22,
+  "seg3_word_tablerel": 8,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "FS.EXE",
+  "version": 2,
+  "proc_seg": 7,
+  "slot": 96,
+  "occ": 6,
+  "nargs": {
+   "1": 6
+  },
+  "procs": {
+   "frmMain_Proc14": 3,
+   "frmMain_Proc17": 3
+  },
+  "seg2_word": null,
+  "seg3_word": 64,
+  "module_desc_off": 2568,
+  "module_table": 2632,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 4093,
+  "declares": [
+   "WinHelp",
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "GetProfileInt",
+   "GetProfileString",
+   "GetSystemDirectory",
+   "GetWindowsDirectory",
+   "WritePrivateProfileString",
+   "WriteProfileString"
+  ],
+  "ext_desc_offs": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ]
+ },
+ {
+  "sample": "ICICLE.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 6,
+  "occ": 2,
+  "nargs": {
+   "1": 2
+  },
+  "procs": {
+   "seg4_Proc1": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 304,
+  "module_table": 368,
+  "seg3_word_modrel": 256,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CreateSolidBrush",
+   "DeleteObject",
+   "FillRect"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312
+  ]
+ },
+ {
+  "sample": "ICICLE.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 8,
+  "occ": 2,
+  "nargs": {
+   "1": 2
+  },
+  "procs": {
+   "seg4_Proc1": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 304,
+  "module_table": 368,
+  "seg3_word_modrel": 18655,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CreateSolidBrush",
+   "DeleteObject",
+   "FillRect"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312
+  ]
+ },
+ {
+  "sample": "ICICLE.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 10,
+  "occ": 2,
+  "nargs": {
+   "3": 2
+  },
+  "procs": {
+   "seg4_Proc1": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 304,
+  "module_table": 368,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CreateSolidBrush",
+   "DeleteObject",
+   "FillRect"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 12,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "seg4_Proc0": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 1,
+  "module_desc_off": 928,
+  "module_table": 992,
+  "seg3_word_modrel": 366,
+  "seg3_word_tablerel": 1,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 16,
+  "occ": 2,
+  "nargs": {
+   "2": 2
+  },
+  "procs": {
+   "seg4_Proc0": 1,
+   "seg4_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 928,
+  "module_table": 992,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 26,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "seg4_Proc3": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 9983,
+  "module_desc_off": 928,
+  "module_table": 992,
+  "seg3_word_modrel": 354,
+  "seg3_word_tablerel": 1048,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 26,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "Form1_Proc25": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 9983,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 52,
+  "seg3_word_tablerel": 1568,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 336,
+  "occ": 3,
+  "nargs": {
+   "9": 3
+  },
+  "procs": {
+   "Form1_Proc11": 1,
+   "Form1_Proc21": 1,
+   "Form1_Proc27": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 22,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 378,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "Form1_Proc21": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 458,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "Form1_Proc25": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 824,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 462,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Form1_Proc25": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 52,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 554,
+  "occ": 12,
+  "nargs": {
+   "4": 12
+  },
+  "procs": {
+   "Form1_Proc34": 1,
+   "Form1_Proc35": 1,
+   "Form1_Proc36": 1,
+   "Form1_Proc37": 1,
+   "Form1_Proc38": 1,
+   "Form1_Proc39": 1,
+   "Form1_Proc42": 2,
+   "Form1_Proc43": 1,
+   "Form1_Proc44": 2,
+   "Form1_Proc45": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 21,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "KINGCORN.EXE",
+  "version": 2,
+  "proc_seg": 6,
+  "slot": 568,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "Form1_Proc50": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 212,
+  "module_desc_off": 1448,
+  "module_table": 1512,
+  "seg3_word_modrel": 30,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Bitblt",
+   "GetActiveWindow",
+   "GetPrivateProfileString",
+   "GetSystemDirectory",
+   "GetVersion",
+   "GetWindowsDirectory",
+   "IsWindow",
+   "mciGetErrorString",
+   "mciSendString",
+   "WinExec",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 8,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "seg4_Proc7": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 10,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "seg4_Proc28": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 2254,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 182,
+  "occ": 1,
+  "nargs": {
+   "5": 1
+  },
+  "procs": {
+   "seg4_Proc8": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 52,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 222,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "seg4_Proc12": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 72,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 420,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "seg4_Proc28": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 424,
+  "seg3_word_tablerel": 3618,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 4,
+  "slot": 422,
+  "occ": 1,
+  "nargs": {
+   "4": 1
+  },
+  "procs": {
+   "seg4_Proc28": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 256,
+  "module_desc_off": 424,
+  "module_table": 488,
+  "seg3_word_modrel": 825,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 64,
+  "occ": 2,
+  "nargs": {
+   "0": 2
+  },
+  "procs": {
+   "NEDMAIN_Proc6": 1,
+   "NEDMAIN_Proc8": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 4,
+  "module_desc_off": 2168,
+  "module_table": 2232,
+  "seg3_word_modrel": 22,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 154,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "NEDMAIN_Proc15": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 7047,
+  "module_desc_off": 2168,
+  "module_table": 2232,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 202,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "NetTimer_Timer": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 2168,
+  "module_table": 2232,
+  "seg3_word_modrel": 2400,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 5,
+  "slot": 224,
+  "occ": 2,
+  "nargs": {
+   "4": 2
+  },
+  "procs": {
+   "NetTimer_Timer": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 4,
+  "module_desc_off": 2168,
+  "module_table": 2232,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 22,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 9,
+  "slot": 32,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "OkEulButton_Click": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 4496,
+  "module_table": 4560,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "NEDWORLD.EXE",
+  "version": 2,
+  "proc_seg": 10,
+  "slot": 42,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "FastWin_Proc3": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 2560,
+  "module_desc_off": 4616,
+  "module_table": 4680,
+  "seg3_word_modrel": 65533,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Get_Version",
+   "Init_NED",
+   "Stab_NED",
+   "Train_NED"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368
+  ]
+ },
+ {
+  "sample": "3DXWD.EXE",
+  "version": 3,
+  "proc_seg": 8,
+  "slot": 1052,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "PlusButton_Click": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 11038,
+  "module_desc_off": 5704,
+  "module_table": 5768,
+  "seg3_word_modrel": 428,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "Polygon"
+  ],
+  "ext_desc_offs": [
+   200
+  ]
+ },
+ {
+  "sample": "3DXWD.EXE",
+  "version": 3,
+  "proc_seg": 8,
+  "slot": 1088,
+  "occ": 4,
+  "nargs": {
+   "3": 4
+  },
+  "procs": {
+   "PlusButton_Click": 4
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 5704,
+  "module_table": 5768,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 818,
+  "declares": [
+   "Polygon"
+  ],
+  "ext_desc_offs": [
+   200
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 12,
+  "occ": 2,
+  "nargs": {
+   "1": 2
+  },
+  "procs": {
+   "seg4_Proc1": 1,
+   "seg4_Proc3": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 1,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 259,
+  "seg3_word_tablerel": 1,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 16,
+  "occ": 5,
+  "nargs": {
+   "3": 5
+  },
+  "procs": {
+   "seg4_Proc5": 5
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 20,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "seg4_Proc5": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 2487,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 258,
+  "seg3_word_tablerel": 200,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 22,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "seg4_Proc12": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 12,
+  "seg3_word_tablerel": 769,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 24,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "seg4_Proc12": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 182,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 28,
+  "occ": 2,
+  "nargs": {
+   "2": 2
+  },
+  "procs": {
+   "seg4_Proc6": 2
+  },
+  "seg2_word": null,
+  "seg3_word": 12,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 200,
+  "seg3_word_tablerel": 178,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 30,
+  "occ": 5,
+  "nargs": {
+   "3": 5
+  },
+  "procs": {
+   "seg4_Proc11": 5
+  },
+  "seg2_word": null,
+  "seg3_word": 4224,
+  "module_desc_off": 704,
+  "module_table": 768,
+  "seg3_word_modrel": 200,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 5,
+  "slot": 6,
+  "occ": 1,
+  "nargs": {
+   "2": 1
+  },
+  "procs": {
+   "seg5_Proc0": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1496,
+  "module_table": 1560,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 5,
+  "slot": 8,
+  "occ": 1,
+  "nargs": {
+   "3": 1
+  },
+  "procs": {
+   "seg5_Proc0": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 22,
+  "module_desc_off": 1496,
+  "module_table": 1560,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 54,
+  "occ": 3,
+  "nargs": {
+   "1": 3
+  },
+  "procs": {
+   "Command1_Click": 1,
+   "Form1_Proc5": 1,
+   "Form1_Proc8": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 1728,
+  "module_table": 1792,
+  "seg3_word_modrel": 2,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 56,
+  "occ": 2,
+  "nargs": {
+   "1": 2
+  },
+  "procs": {
+   "Command1_Click": 1,
+   "Form1_Proc5": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 1728,
+  "module_table": 1792,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 22,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 64,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "Form1_Proc1": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 4,
+  "module_desc_off": 1728,
+  "module_table": 1792,
+  "seg3_word_modrel": 24,
+  "seg3_word_tablerel": 8,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 114,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Form1_Proc7": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65533,
+  "module_desc_off": 1728,
+  "module_table": 1792,
+  "seg3_word_modrel": 22,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "ACCORD.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 128,
+  "occ": 3,
+  "nargs": {
+   "2": 3
+  },
+  "procs": {
+   "Form1_Proc10": 2,
+   "Form1_Proc11": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1728,
+  "module_table": 1792,
+  "seg3_word_modrel": 8,
+  "seg3_word_tablerel": 0,
+  "declares": [
+   "CardValue",
+   "CardVersion",
+   "GetCard",
+   "GetProfileInt",
+   "GetProfileString",
+   "SameCardValue",
+   "SameSuit",
+   "SuitOf",
+   "WriteProfileString",
+   "GetClassWord",
+   "GetModuleFileName"
+  ],
+  "ext_desc_offs": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 5,
+  "slot": 82,
+  "occ": 2,
+  "nargs": {
+   "1": 2
+  },
+  "procs": {
+   "opening_Proc5": 1,
+   "opening_Proc6": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 444,
+  "module_desc_off": 1208,
+  "module_table": 1272,
+  "seg3_word_modrel": 68,
+  "seg3_word_tablerel": 1384,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 382,
+  "occ": 4,
+  "nargs": {
+   "1": 4
+  },
+  "procs": {
+   "bj_Proc0": 1,
+   "Command3_Click": 1,
+   "bj_Proc10": 1,
+   "bj_Proc18": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 12,
+  "module_desc_off": 1832,
+  "module_table": 1896,
+  "seg3_word_modrel": 2326,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 386,
+  "occ": 4,
+  "nargs": {
+   "1": 4
+  },
+  "procs": {
+   "bj_Proc0": 1,
+   "Command3_Click": 1,
+   "bj_Proc10": 1,
+   "bj_Proc18": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 65535,
+  "module_desc_off": 1832,
+  "module_table": 1896,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 70,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 392,
+  "occ": 33,
+  "nargs": {
+   "2": 33
+  },
+  "procs": {
+   "bj_Proc0": 2,
+   "Command1_Click": 1,
+   "Command2_Click": 1,
+   "bj_Proc8": 2,
+   "bj_Proc10": 2,
+   "bj_Proc13": 4,
+   "bj_Proc17": 16,
+   "Timer2_Timer": 5
+  },
+  "seg2_word": null,
+  "seg3_word": 90,
+  "module_desc_off": 1832,
+  "module_table": 1896,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 22,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 472,
+  "occ": 6,
+  "nargs": {
+   "1": 6
+  },
+  "procs": {
+   "bj_Proc8": 1,
+   "bj_Proc10": 1,
+   "bj_Proc13": 4
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 1832,
+  "module_table": 1896,
+  "seg3_word_modrel": 0,
+  "seg3_word_tablerel": 2360,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 7,
+  "slot": 336,
+  "occ": 13,
+  "nargs": {
+   "2": 13
+  },
+  "procs": {
+   "cmdDeal_Click": 9,
+   "vpoker_Proc12": 3,
+   "Timer2_Timer": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 60,
+  "module_desc_off": 3184,
+  "module_table": 3248,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 40,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 7,
+  "slot": 426,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Timer2_Timer": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 3184,
+  "module_table": 3248,
+  "seg3_word_modrel": 3640,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 7,
+  "slot": 428,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Timer2_Timer": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 185,
+  "module_desc_off": 3184,
+  "module_table": 3248,
+  "seg3_word_modrel": 4268,
+  "seg3_word_tablerel": 4302,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 7,
+  "slot": 430,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "Timer2_Timer": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 3184,
+  "module_table": 3248,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 3734,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 9,
+  "slot": 26,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "About_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 12295,
+  "module_desc_off": 4768,
+  "module_table": 4832,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 4888,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 9,
+  "slot": 28,
+  "occ": 1,
+  "nargs": {
+   "1": 1
+  },
+  "procs": {
+   "About_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 12,
+  "module_desc_off": 4768,
+  "module_table": 4832,
+  "seg3_word_modrel": 4544,
+  "seg3_word_tablerel": 10,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 9,
+  "slot": 30,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "About_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 4224,
+  "module_desc_off": 4768,
+  "module_table": 4832,
+  "seg3_word_modrel": 4544,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "NOISY.EXE",
+  "version": 3,
+  "proc_seg": 9,
+  "slot": 32,
+  "occ": 1,
+  "nargs": {
+   "0": 1
+  },
+  "procs": {
+   "About_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 4768,
+  "module_table": 4832,
+  "seg3_word_modrel": 88,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "dealcard",
+   "drawsymbol",
+   "getcardcolor",
+   "getcardsuit",
+   "getcardvalue",
+   "GetCardX",
+   "GetCardY",
+   "InitializeDeck",
+   "removecard",
+   "setcardstatus",
+   "SetCurrentBack",
+   "setdefaultvalues",
+   "sndplaysound",
+   "GetFreeSpace",
+   "GetFreeSystemResources",
+   "GetVersion",
+   "GetWinFlags"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ]
+ },
+ {
+  "sample": "SWATM.EXE",
+  "version": 3,
+  "proc_seg": 4,
+  "slot": 108,
+  "occ": 25,
+  "nargs": {
+   "6": 25
+  },
+  "procs": {
+   "Game1_Proc1": 25
+  },
+  "seg2_word": null,
+  "seg3_word": 9935,
+  "module_desc_off": 368,
+  "module_table": 432,
+  "seg3_word_modrel": 65535,
+  "seg3_word_tablerel": 128,
+  "declares": [
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312
+  ]
+ },
+ {
+  "sample": "SWATM.EXE",
+  "version": 3,
+  "proc_seg": 6,
+  "slot": 34,
+  "occ": 1,
+  "nargs": {
+   "6": 1
+  },
+  "procs": {
+   "FrmHighScore_Proc2": 1
+  },
+  "seg2_word": null,
+  "seg3_word": 0,
+  "module_desc_off": 3688,
+  "module_table": 3752,
+  "seg3_word_modrel": 1133,
+  "seg3_word_tablerel": 65535,
+  "declares": [
+   "GetPrivateProfileInt",
+   "GetPrivateProfileString",
+   "WritePrivateProfileString"
+  ],
+  "ext_desc_offs": [
+   200,
+   256,
+   312
+  ]
+ }
+]

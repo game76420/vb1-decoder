@@ -1,0 +1,411 @@
+{
+ "vb1": {
+  "n": 36,
+  "counts": {
+   "correct": 25,
+   "error": 6,
+   "identity": 5
+  },
+  "acceptable_rate": 0.8333,
+  "error_rate": 0.1667,
+  "weighted_pool": 19773,
+  "restored_total": 19773,
+  "residual_pool": 0,
+  "weighted_counts": {
+   "correct": 12596.8,
+   "error": 4816.7,
+   "identity": 2359.5
+  },
+  "weighted_acceptable_rate": 0.7564,
+  "baseline_weighted_acceptable": 0.6789,
+  "by_category": {
+   "assign": {
+    "n": 12,
+    "pool": 7272,
+    "correct": 11,
+    "error": 1
+   },
+   "call_or_expr": {
+    "n": 4,
+    "pool": 2850,
+    "correct": 2,
+    "identity": 2
+   },
+   "comment_only": {
+    "n": 2,
+    "pool": 2866,
+    "error": 2
+   },
+   "dim_const": {
+    "n": 3,
+    "pool": 1292,
+    "correct": 3
+   },
+   "exit_error_goto": {
+    "n": 4,
+    "pool": 2115,
+    "error": 2,
+    "correct": 2
+   },
+   "if": {
+    "n": 6,
+    "pool": 1942,
+    "identity": 2,
+    "correct": 4
+   },
+   "structure": {
+    "n": 5,
+    "pool": 1436,
+    "error": 1,
+    "correct": 3,
+    "identity": 1
+   }
+  }
+ },
+ "vb2": {
+  "n": 36,
+  "counts": {
+   "identity": 28,
+   "error": 8
+  },
+  "acceptable_rate": 0.7778,
+  "error_rate": 0.2222,
+  "weighted_pool": 5386,
+  "restored_total": 5397,
+  "residual_pool": 11,
+  "weighted_counts": {
+   "identity": 4227.7,
+   "error": 1158.3
+  },
+  "weighted_acceptable_rate": 0.7849,
+  "baseline_weighted_acceptable": 0.6237,
+  "by_category": {
+   "assign": {
+    "n": 13,
+    "pool": 3054,
+    "identity": 11,
+    "error": 2
+   },
+   "bare_expr": {
+    "n": 4,
+    "pool": 216,
+    "identity": 4
+   },
+   "call": {
+    "n": 4,
+    "pool": 352,
+    "identity": 3,
+    "error": 1
+   },
+   "for_select_comment": {
+    "n": 2,
+    "pool": 242,
+    "error": 2
+   },
+   "goto": {
+    "n": 4,
+    "pool": 722,
+    "error": 1,
+    "identity": 3
+   },
+   "if_goto": {
+    "n": 7,
+    "pool": 622,
+    "identity": 7
+   },
+   "method_placeholder": {
+    "n": 2,
+    "pool": 178,
+    "error": 2
+   }
+  }
+ },
+ "vb3": {
+  "n": 34,
+  "counts": {
+   "identity": 27,
+   "error": 7
+  },
+  "acceptable_rate": 0.7941,
+  "error_rate": 0.2059,
+  "weighted_pool": 17081,
+  "restored_total": 17406,
+  "residual_pool": 325,
+  "weighted_counts": {
+   "identity": 15012.2,
+   "error": 2068.8
+  },
+  "weighted_acceptable_rate": 0.8789,
+  "baseline_weighted_acceptable": 0.3427,
+  "by_category": {
+   "assign": {
+    "n": 13,
+    "pool": 11535,
+    "identity": 13
+   },
+   "bare_expr": {
+    "n": 4,
+    "pool": 1758,
+    "error": 3,
+    "identity": 1
+   },
+   "call": {
+    "n": 4,
+    "pool": 883,
+    "identity": 4
+   },
+   "for_select_comment": {
+    "n": 2,
+    "pool": 130,
+    "error": 2
+   },
+   "goto": {
+    "n": 4,
+    "pool": 604,
+    "identity": 4
+   },
+   "if_goto": {
+    "n": 7,
+    "pool": 2171,
+    "identity": 5,
+    "error": 2
+   }
+  }
+ },
+ "vb23": {
+  "n": 70,
+  "counts": {
+   "identity": 55,
+   "error": 15
+  },
+  "acceptable_rate": 0.7857,
+  "weighted_pool": 22467,
+  "weighted_acceptable_rate": 0.8564,
+  "baseline_weighted_acceptable": 0.4119
+ },
+ "error_codes": {
+  "for_select_incomplete": 6,
+  "indexed_prop_operand_dropped": 2,
+  "placeholder_restored": 2,
+  "condition_wrong": 2,
+  "return_exit_confusion": 2,
+  "comment_counted_restored": 2,
+  "select_test_left_dropped": 1,
+  "call_arg_dropped": 1,
+  "bare_expr_stack_dropped": 1,
+  "function_dropped": 1,
+  "branch_structure_wrong": 1
+ },
+ "error_detail": [
+  {
+   "id": "VB2-005",
+   "sample": "GOLF (blind)",
+   "proc": "Golf_Proc9",
+   "off": 740,
+   "category": "assign",
+   "text": "MhTableau.prop_07 = global_0044",
+   "code": "indexed_prop_operand_dropped",
+   "reason": "SET_PROP_IDX 不彈索引/值：真值 -1 與索引 (global_002a-7) 遺失，值誤呈物件 global_0044"
+  },
+  {
+   "id": "VB2-009",
+   "sample": "Neural Ned",
+   "proc": "seg4_Proc2",
+   "off": 1442,
+   "category": "assign",
+   "text": "ctl_64.prop_08 = global_006e",
+   "code": "indexed_prop_operand_dropped",
+   "reason": "同 VB2-005：真值 -1 與索引 local_0056 遺失，值誤呈物件 global_006e"
+  },
+  {
+   "id": "VB2-021",
+   "sample": "Hangem",
+   "proc": "Nextwrdbutton_Click",
+   "off": 18674,
+   "category": "goto",
+   "text": "GoTo @0x5710 : If ((0 = 264)) = False Then GoTo @0x4904",
+   "code": "select_test_left_dropped",
+   "reason": "複合行：CMP_VARIANT_TEST 左值呈 0、IF_BRANCH2 真目標丟棄、GoTo 後 If 不可達"
+  },
+  {
+   "id": "VB2-027",
+   "sample": "Four Seasons",
+   "proc": "seg4_Proc12",
+   "off": 8890,
+   "category": "call",
+   "text": "Call seg4_Proc4()",
+   "code": "call_arg_dropped",
+   "reason": "CALL_PROC_B nargs=1 但 LOAD_LOCAL_ADDR_B 引數被丟棄，呈無參呼叫"
+  },
+  {
+   "id": "VB2-033",
+   "sample": "GOLF (blind)",
+   "proc": "Golf_Proc4",
+   "off": 324,
+   "category": "method_placeholder",
+   "text": "frame_space.method_120(...)",
+   "code": "placeholder_restored",
+   "reason": "frame_space.method_120(...) placeholder，物件為 frame 假象、方法/引數遺失仍計 restored"
+  },
+  {
+   "id": "VB2-034",
+   "sample": "Neural Ned",
+   "proc": "seg4_Proc7",
+   "off": 2258,
+   "category": "method_placeholder",
+   "text": "global_007e.method_124(...)",
+   "code": "placeholder_restored",
+   "reason": "method_124(...) placeholder，方法名/引數遺失仍計 restored"
+  },
+  {
+   "id": "VB2-035",
+   "sample": "Hangem",
+   "proc": "Nextwrdbutton_Click",
+   "off": 22356,
+   "category": "for_select_comment",
+   "text": "' FOR_VARIANT @0x5782",
+   "code": "for_select_incomplete",
+   "reason": "FOR_VARIANT 只剩註解，變數/初值 1/上界 global_0098 在 token 中卻丟棄"
+  },
+  {
+   "id": "VB2-036",
+   "sample": "Four Seasons",
+   "proc": "seg4_Proc22",
+   "off": 11922,
+   "category": "for_select_comment",
+   "text": "' FOR_NEXT_INT_B @0x2e72",
+   "code": "for_select_incomplete",
+   "reason": "FOR_NEXT_INT_B 只剩註解，Next 變數/步進遺失"
+  },
+  {
+   "id": "VB3-016",
+   "sample": "SWATM",
+   "proc": "Game1_Proc34",
+   "off": 29536,
+   "category": "if_goto",
+   "text": "If (CBool((-1))) = False Then GoTo @0x7382",
+   "code": "condition_wrong",
+   "reason": "BOOL_COERCE 只包 -1，GET_PROP prop_04 屬性值遺失，條件呈 CBool(-1)"
+  },
+  {
+   "id": "VB3-018",
+   "sample": "BCRYP",
+   "proc": "Form1_Proc26",
+   "off": 9064,
+   "category": "if_goto",
+   "text": "If (CBool(var_seg4_03d0)) = False Then GoTo @0x2390",
+   "code": "condition_wrong",
+   "reason": "BOOL_COERCE 包 farref，GET_PROP prop_00 屬性值遺失"
+  },
+  {
+   "id": "VB3-029",
+   "sample": "Noisy Video Poker",
+   "proc": "seg4_Proc4",
+   "off": 4302,
+   "category": "bare_expr",
+   "text": "Select Case var_seg4_004a",
+   "code": "for_select_incomplete",
+   "reason": "Select Case 標頭在程序尾無 Case 本體/End Select，SELECT_CASE 目標 operand 丟棄"
+  },
+  {
+   "id": "VB3-030",
+   "sample": "Bogle",
+   "proc": "Boglefrm_Proc25",
+   "off": 27376,
+   "category": "bare_expr",
+   "text": "var_seg6_0158((local_017c + 6))",
+   "code": "bare_expr_stack_dropped",
+   "reason": "三次 STR_CONCAT 結果在堆疊下層被丟棄，只呈最後陣列元素"
+  },
+  {
+   "id": "VB3-032",
+   "sample": "Game of the Amazons",
+   "proc": "Form1_Proc7",
+   "off": 6326,
+   "category": "bare_expr",
+   "text": "Select Case var_seg4_0178",
+   "code": "for_select_incomplete",
+   "reason": "連續 Select Case 標頭無 Case 值/本體，SELECT_CASE 目標 operand 丟棄"
+  },
+  {
+   "id": "VB3-033",
+   "sample": "Bogle",
+   "proc": "DeleteWordbtn_Click",
+   "off": 1828,
+   "category": "for_select_comment",
+   "text": "' FOR @0x77c",
+   "code": "for_select_incomplete",
+   "reason": "FOR 只剩註解，變數/初值 1/上界屬性在 token 中卻丟棄"
+  },
+  {
+   "id": "VB3-034",
+   "sample": "BCRYP",
+   "proc": "Form1_Proc35",
+   "off": 27426,
+   "category": "for_select_comment",
+   "text": "' FOR @0x6b60",
+   "code": "for_select_incomplete",
+   "reason": "FOR 只剩註解，變數/初值 1/上界 26 在 token 中卻丟棄"
+  },
+  {
+   "id": "VB1-012",
+   "sample": "VBDIAL",
+   "proc": "XYModemSend",
+   "off": 6213,
+   "category": "assign",
+   "text": "FileLen = Filenum",
+   "code": "function_dropped",
+   "reason": "LOF_FN 被丟棄，FileLen = LOF(Filenum) 誤呈 FileLen = Filenum"
+  },
+  {
+   "id": "VB1-019",
+   "sample": "GAPS",
+   "proc": "CARD_DragOver",
+   "off": 147605,
+   "category": "structure",
+   "text": "End Select",
+   "code": "branch_structure_wrong",
+   "reason": "End Select 出現在 Case 之前，BRANCH 跳出目標被丟棄，結構誤置"
+  },
+  {
+   "id": "VB1-024",
+   "sample": "VBDIAL",
+   "proc": "FileMenu_Click",
+   "off": 2743,
+   "category": "exit_error_goto",
+   "text": "Return/Exit",
+   "code": "return_exit_confusion",
+   "reason": "RETURN+END_PROC 非 GoSub Return，Return/Exit 混淆"
+  },
+  {
+   "id": "VB1-026",
+   "sample": "BBRRW",
+   "proc": "ThisWin_Click",
+   "off": 5837,
+   "category": "exit_error_goto",
+   "text": "Return/Exit",
+   "code": "return_exit_confusion",
+   "reason": "RETURN+END_PROC 非 GoSub Return，Return/Exit 混淆"
+  },
+  {
+   "id": "VB1-035",
+   "sample": "WINWIS",
+   "proc": "LST_Files_Click",
+   "off": 10552,
+   "category": "comment_only",
+   "text": "' PROCENTRY 參數描述子",
+   "code": "comment_counted_restored",
+   "reason": "PROCENTRY 註解行計 restored，非使用者敘述"
+  },
+  {
+   "id": "VB1-036",
+   "sample": "BBRRW",
+   "proc": "ClearEntry",
+   "off": 5531,
+   "category": "comment_only",
+   "text": "' End If/Else 標記（kind35）",
+   "code": "comment_counted_restored",
+   "reason": "End If/Else 標記註解行計 restored，無 End If 真行"
+  }
+ ]
+}

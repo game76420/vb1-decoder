@@ -1,0 +1,376 @@
+
+===== elseif_nested: Hangem Hangem1_Proc3 =====
+--- 原輸出 ---
+' === Hangem1_Proc3（推定（模組+序號；原名不在 exe 內）） ===
+    global_005c = Chr$(local_005a)  ' @0x134
+    global_005c = global_005c  ' partial @0x140
+    global_005c  ' partial @0x14c
+    If ((global_005c Or "Z")) = False Then GoTo @0x1a4  ' partial @0x158
+    If ((global_003a = 0)) = False Then GoTo @0x192  ' @0x180
+    0  ' partial @0x194
+    GoTo @0x1010  ' @0x19c
+    If ((global_005c = global_005e)) = False Then GoTo @0x1be  ' @0x1a6
+    GoTo @0x1010  ' @0x1ba
+    If ((global_005c = global_0060)) = False Then GoTo @0x1d8  ' @0x1c0
+    GoTo @0x1010  ' @0x1d4
+    If ((global_005c = global_0062)) = False Then GoTo @0x1f2  ' @0x1da
+    GoTo @0x1010  ' @0x1ee
+    If ((global_005c = global_0064)) = False Then GoTo @0x20c  ' @0x1f4
+    GoTo @0x1010  ' @0x208
+    If ((global_005c = global_0066)) = False Then GoTo @0x226  ' @0x20e
+    GoTo @0x1010  ' @0x222
+    If ((global_005c = global_0068)) = False Then GoTo @0x240  ' @0x228
+    GoTo @0x1010  ' @0x23c
+    If ((global_005c = global_006a)) = False Then GoTo @0x25a  ' @0x242
+    GoTo @0x1010  ' @0x256
+    If ((global_005c = global_006c)) = False Then GoTo @0x274  ' @0x25c
+    GoTo @0x1010  ' @0x270
+    If ((global_005c = global_006e)) = False Then GoTo @0x28e  ' @0x276
+    GoTo @0x1010  ' @0x28a
+    If ((global_005c = global_0070)) = False Then GoTo @0x2a8  ' @0x290
+    GoTo @0x1010  ' @0x2a4
+    If ((global_005c = global_0072)) = False Then GoTo @0x2c2  ' @0x2aa
+    GoTo @0x1010  ' @0x2be
+    If ((global_005c = global_0074)) = False Then GoTo @0x2dc  ' @0x2c4
+    GoTo @0x1010  ' @0x2d8
+    If ((global_005c = global_0076)) = False Then GoTo @0x2f6  ' @0x2de
+    GoTo @0x1010  ' @0x2f2
+    If ((global_005c = global_0078)) = False Then GoTo @0x310  ' @0x2f8
+    GoTo @0x1010  ' @0x30c
+    If ((global_005c = global_007a)) = False Then GoTo @0x32a  ' @0x312
+    GoTo @0x1010  ' @0x326
+    If ((global_005c = global_007c)) = False Then GoTo @0x344  ' @0x32c
+    GoTo @0x1010  ' @0x340
+    If ((global_005c = global_007e)) = False Then GoTo @0x35e  ' @0x346
+    GoTo @0x1010  ' @0x35a
+    If ((global_005c = global_0080)) = False Then GoTo @0x378  ' @0x360
+    GoTo @0x1010  ' @0x374
+    If ((global_005c = global_0082)) = False Then GoTo @0x392  ' @0x37a
+    GoTo @0x1010  ' @0x38e
+    If ((global_005c = global_0084)) = False Then GoTo @0x3ac  ' @0x394
+    GoTo @0x1010  ' @0x3a8
+    If ((global_005c = global_0086)) = False Then GoTo @0x3c6  ' @0x3ae
+    GoTo @0x1010  ' @0x3c2
+    If ((global_005c = global_0088)) = False Then GoTo @0x3e0  ' @0x3c8
+    GoTo @0x1010  ' @0x3dc
+    If ((global_005c = global_008a)) = False Then GoTo @0x3fa  ' @0x3e2
+    GoTo @0x1010  ' @0x3f6
+    If ((global_005c = global_008c)) = False Then GoTo @0x414  ' @0x3fc
+    GoTo @0x1010  ' @0x410
+    If ((global_005c = global_008e)) = False Then GoTo @0x42e  ' @0x416
+    GoTo @0x1010  ' @0x42a
+    If ((global_005c = global_0090)) = False Then GoTo @0x448  ' @0x430
+    GoTo @0x1010  ' @0x444
+--- 原型結構化（前 80 行）---
+    global_005c = Chr$(local_005a)
+    global_005c = global_005c
+    global_005c
+    If ((global_005c Or "Z")) = False Then GoTo Label_01a6  ' 保留標籤：partial_if
+    If ((global_003a = 0)) Then
+    End If
+    0
+    GoTo @0x1010  ' 保留標籤：target_mid_stmt
+    Label_01a6:  ' 保留標籤（結構化證據不足）
+    If ((global_005c = global_005e)) Then
+    ElseIf ((global_005c = global_0060)) Then
+    ElseIf ((global_005c = global_0062)) Then
+    ElseIf ((global_005c = global_0064)) Then
+    ElseIf ((global_005c = global_0066)) Then
+    ElseIf ((global_005c = global_0068)) Then
+    ElseIf ((global_005c = global_006a)) Then
+    ElseIf ((global_005c = global_006c)) Then
+    ElseIf ((global_005c = global_006e)) Then
+    ElseIf ((global_005c = global_0070)) Then
+    ElseIf ((global_005c = global_0072)) Then
+    ElseIf ((global_005c = global_0074)) Then
+    ElseIf ((global_005c = global_0076)) Then
+    ElseIf ((global_005c = global_0078)) Then
+    ElseIf ((global_005c = global_007a)) Then
+    ElseIf ((global_005c = global_007c)) Then
+    ElseIf ((global_005c = global_007e)) Then
+    ElseIf ((global_005c = global_0080)) Then
+    ElseIf ((global_005c = global_0082)) Then
+    ElseIf ((global_005c = global_0084)) Then
+    ElseIf ((global_005c = global_0086)) Then
+    ElseIf ((global_005c = global_0088)) Then
+    ElseIf ((global_005c = global_008a)) Then
+    ElseIf ((global_005c = global_008c)) Then
+    ElseIf ((global_005c = global_008e)) Then
+    ElseIf ((global_005c = global_0090)) Then
+    Else
+        If ((global_0092 = 0)) Then
+            global_005e = global_005c
+        End If
+        If ((global_0092 = 1)) Then
+            global_0060 = global_005c
+        End If
+        If ((global_0092 = 2)) Then
+            global_0062 = global_005c
+        End If
+        If ((global_0092 = 3)) Then
+            global_0064 = global_005c
+        End If
+        If ((global_0092 = 4)) Then
+            global_0066 = global_005c
+        End If
+        If ((global_0092 = 5)) Then
+            global_0068 = global_005c
+        End If
+        If ((global_0092 = 6)) Then
+            global_006a = global_005c
+        End If
+        If ((global_0092 = 7)) Then
+            global_006c = global_005c
+        End If
+        If ((global_0092 = 8)) Then
+            global_006e = global_005c
+        End If
+        If ((global_0092 = 9)) Then
+            global_0070 = global_005c
+        End If
+        If ((global_0092 = 10)) Then
+            global_0072 = global_005c
+        End If
+        If ((global_0092 = 11)) Then
+            global_0074 = global_005c
+        End If
+        If ((global_0092 = 12)) Then
+            global_0076 = global_005c
+        End If
+        If ((global_0092 = 13)) Then
+            global_0078 = global_005c
+        End If
+        If ((global_0092 = 14)) Then
+            global_007a = global_005c
+
+===== for_paired: Cyberspace Crossword seg5_Proc2 =====
+--- 原輸出 ---
+' === seg5_Proc2（推定（模組+序號；原名不在 exe 內）） ===
+    ' （無運算式/宣告清理）  ' partial @0x24b6
+    local_0058 = global_0028  ' @0x24bc
+    For local_005a = 1 To global_005c  ' @0x24c6
+    If (var_seg5_0060(local_005a)) = False Then GoTo @0x27f0  ' partial @0x24d8
+    local_0058 = (local_0058 + 1)  ' @0x24ee
+    var_seg5_002e(local_0058) = 3  ' @0x24fc
+    var_seg5_0034(local_0058) = local_005a  ' partial @0x250a
+    var_seg5_003a(local_0058) = local_005a  ' partial @0x2522
+    var_seg5_0040(local_0058) = local_005a  ' partial @0x253a
+    var_seg5_0060(local_005a)  ' partial @0x2552
+    GoTo @0x27d6  ' partial @0x2562
+    var_seg5_0046(local_0058) = 15  ' @0x2584
+    var_seg5_0078(local_0058)  ' @0x2594
+    GoTo @0x27d6  ' partial @0x25b4
+    var_seg5_0046(local_0058) = 11  ' @0x25d6
+    var_seg5_0078(local_0058)  ' @0x25e6
+    GoTo @0x27d6  ' partial @0x2606
+    var_seg5_0046(local_0058) = 9  ' @0x2628
+    var_seg5_0078(local_0058)  ' @0x2636
+    GoTo @0x27d6  ' partial @0x2656
+    var_seg5_0046(local_0058) = 10  ' @0x2674
+    var_seg5_0078(local_0058)  ' @0x2682
+    GoTo @0x27d6  ' partial @0x269e
+    var_seg5_0046(local_0058) = 12  ' @0x26c4
+    var_seg5_0078(local_0058)  ' @0x26d4
+    GoTo @0x27d6  ' partial @0x26f8
+    var_seg5_0046(local_0058) = 14  ' @0x271a
+    var_seg5_0078(local_0058)  ' @0x272a
+    GoTo @0x27d6  ' partial @0x274a
+    var_seg5_0046(local_0058) = 14  ' @0x276c
+    var_seg5_0078(local_0058)  ' @0x277c
+    GoTo @0x27d6  ' partial @0x279c
+    var_seg5_0046(local_0058) = 0  ' @0x27a4
+    var_seg5_0078(local_0058)  ' @0x27b2
+    GoTo @0x27d6  ' partial @0x27d0
+    var_seg5_004c(local_0058) = var_seg5_0078(local_0058)  ' partial @0x27d8
+    Next local_005a  ' @0x27f2
+    global_0028 = local_0058  ' @0x27fe
+    GoTo @0x2848  ' @0x2808
+    ("Intruder" & "Error in DefineCowboys: ")  ' partial @0x2816
+    ("Intruder" & "Error in DefineCowboys: ")  ' partial @0x2844
+--- 原型結構化（前 80 行）---
+    ' （無運算式/宣告清理）
+    local_0058 = global_0028
+    For local_005a = 1 To global_005c
+        If (var_seg5_0060(local_005a)) = False Then GoTo Label_27f2  ' 保留標籤：partial_if
+        local_0058 = (local_0058 + 1)
+        var_seg5_002e(local_0058) = 3
+        var_seg5_0034(local_0058) = local_005a
+        var_seg5_003a(local_0058) = local_005a
+        var_seg5_0040(local_0058) = local_005a
+        var_seg5_0060(local_005a)
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 15  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 11  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 9  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 10  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 12  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 14  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 14  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        GoTo Label_27d8  ' 保留標籤：branch_semantics_unverified
+        var_seg5_0046(local_0058) = 0  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        var_seg5_0078(local_0058)  ' 無渲染入口（dispatch 邊缺失，原型標記）
+        Label_27d8:  ' 保留標籤（結構化證據不足）
+        var_seg5_004c(local_0058) = var_seg5_0078(local_0058)
+    Next local_005a
+    global_0028 = local_0058
+    GoTo Label_end  ' 保留標籤：branch_semantics_unverified
+    ("Intruder" & "Error in DefineCowboys: ")  ' 無渲染入口（dispatch 邊缺失，原型標記）
+    ("Intruder" & "Error in DefineCowboys: ")  ' 無渲染入口（dispatch 邊缺失，原型標記）
+    Label_end:  ' 保留標籤（程序尾/清理）
+
+===== select_retained: Bogle seg4_Proc1 =====
+--- 原輸出 ---
+' === seg4_Proc1（推定（模組+序號；原名不在 exe 內）） ===
+    ' frame cleanup  ' partial @0xa
+    6  ' partial @0x2c
+    global_0022 = (? / 1)  ' partial @0x4e
+    ' FOR @0xb6  ' @0x60
+    local_00b6  ' partial @0x76
+    local_00b6  ' partial @0x92
+    Select Case var_seg4_00b6  ' @0xae
+    1  ' partial @0xba
+    global_00a0.prop_05 = 1  ' @0xc4
+    var_seg4_00b6  ' partial @0xd6
+    var_seg4_00b6  ' @0xda
+    3  ' partial @0xe4
+    global_0090 = (var_seg4_00b6 / 1)  ' partial @0x106
+    ' FOR @0x1f6  ' @0x118
+    ' FOR @0x1ea  ' @0x12e
+    var_seg4_00b6  ' @0x144
+    local_00be  ' partial @0x154
+    If (Chr$((64 + local_00ba))) = False Then GoTo @0x1e0  ' partial @0x176
+    var_seg4_008a(1, local_00ba) = (local_00be - 1)  ' @0x1a6
+    var_seg4_00b6  ' @0x1c2
+    var_seg4_00be  ' @0x1d2
+    Select Case var_seg4_00be  ' @0x1e2
+    Select Case var_seg4_00ba  ' @0x1ee
+    var_seg4_00c2  ' @0x1fa
+    ' FOR @0x2a8  ' @0x20c
+    (local_00b6 + 1)  ' partial @0x220
+    var_seg4_00b6  ' @0x23a
+    local_00b2 = (1 - 64)  ' partial @0x24a
+    (var_seg4_008a(1, local_00b2) + 1)  ' partial @0x262
+    var_seg4_008a(1, local_00b2) = (var_seg4_008a(1, local_00b2) + 1)  ' @0x282
+    Select Case var_seg4_00c6  ' @0x2a0
+    1  ' partial @0x2ac
+    global_00a0.prop_05 = 800  ' @0x2b6
+    var_seg4_00c6  ' partial @0x2ca
+    var_seg4_00b6  ' @0x2ce
+    4  ' partial @0x2d8
+    global_0092 = (var_seg4_00b6 / 1)  ' partial @0x2fa
+    ' FOR @0x3ea  ' @0x30c
+    ' FOR @0x3de  ' @0x322
+    var_seg4_00b6  ' @0x338
+    local_00be  ' partial @0x348
+    If (Chr$((64 + local_00ba))) = False Then GoTo @0x3d4  ' partial @0x36a
+    var_seg4_008a(2, local_00ba) = (local_00be - 1)  ' @0x39a
+    var_seg4_00b6  ' @0x3b6
+    var_seg4_00be  ' @0x3c6
+    Select Case var_seg4_00be  ' @0x3d6
+    Select Case var_seg4_00ba  ' @0x3e2
+    var_seg4_00c2  ' @0x3ee
+    ' FOR @0x49c  ' @0x400
+    (local_00b6 + 1)  ' partial @0x414
+    var_seg4_00b6  ' @0x42e
+    local_00b2 = (1 - 64)  ' partial @0x43e
+    (var_seg4_008a(2, local_00b2) + 1)  ' partial @0x456
+    var_seg4_008a(2, local_00b2) = (var_seg4_008a(2, local_00b2) + 1)  ' @0x476
+    Select Case var_seg4_00c6  ' @0x494
+    var_seg4_00b6  ' @0x4a0
+    global_00a0.prop_05 = 1600  ' @0x4aa
+    var_seg4_00b6  ' partial @0x4be
+    1  ' partial @0x4c2
+--- 原型結構化（前 80 行）---
+    ' frame cleanup
+    6
+    global_0022 = (? / 1)
+    ' FOR @0xb6
+    local_00b6
+    local_00b6
+    Select Case var_seg4_00b6
+    1
+    global_00a0.prop_05 = 1
+    var_seg4_00b6
+    var_seg4_00b6
+    3
+    global_0090 = (var_seg4_00b6 / 1)
+    ' FOR @0x1f6
+    ' FOR @0x1ea
+    var_seg4_00b6
+    local_00be
+    If (Chr$((64 + local_00ba))) = False Then GoTo Label_01e2  ' 保留標籤：partial_if
+    var_seg4_008a(1, local_00ba) = (local_00be - 1)
+    var_seg4_00b6
+    var_seg4_00be
+    Label_01e2:  ' 保留標籤（結構化證據不足）
+    Select Case var_seg4_00be
+    Select Case var_seg4_00ba
+    var_seg4_00c2
+    ' FOR @0x2a8
+    (local_00b6 + 1)
+    var_seg4_00b6
+    local_00b2 = (1 - 64)
+    (var_seg4_008a(1, local_00b2) + 1)
+    var_seg4_008a(1, local_00b2) = (var_seg4_008a(1, local_00b2) + 1)
+    Select Case var_seg4_00c6
+    1
+    global_00a0.prop_05 = 800
+    var_seg4_00c6
+    var_seg4_00b6
+    4
+    global_0092 = (var_seg4_00b6 / 1)
+    ' FOR @0x3ea
+    ' FOR @0x3de
+    var_seg4_00b6
+    local_00be
+    If (Chr$((64 + local_00ba))) = False Then GoTo Label_03d6  ' 保留標籤：partial_if
+    var_seg4_008a(2, local_00ba) = (local_00be - 1)
+    var_seg4_00b6
+    var_seg4_00be
+    Label_03d6:  ' 保留標籤（結構化證據不足）
+    Select Case var_seg4_00be
+    Select Case var_seg4_00ba
+    var_seg4_00c2
+    ' FOR @0x49c
+    (local_00b6 + 1)
+    var_seg4_00b6
+    local_00b2 = (1 - 64)
+    (var_seg4_008a(2, local_00b2) + 1)
+    var_seg4_008a(2, local_00b2) = (var_seg4_008a(2, local_00b2) + 1)
+    Select Case var_seg4_00c6
+    var_seg4_00b6
+    global_00a0.prop_05 = 1600
+    var_seg4_00b6
+    1
+    5
+    global_0094 = (var_seg4_00b6 / 1)
+    ' FOR @0x5de
+    ' FOR @0x5d2
+    var_seg4_00b6
+    local_00be
+    If (Chr$((64 + local_00ba))) = False Then GoTo Label_05ca  ' 保留標籤：partial_if
+    var_seg4_008a(3, local_00ba) = (local_00be - 1)
+    var_seg4_00b6
+    var_seg4_00be
+    Label_05ca:  ' 保留標籤（結構化證據不足）
+    Select Case var_seg4_00be
+    Select Case var_seg4_00ba
+    var_seg4_00c2
+    ' FOR @0x690
+    (local_00b6 + 1)
+    var_seg4_00b6
+    local_00b2 = (1 - 64)
+    (var_seg4_008a(3, local_00b2) + 1)

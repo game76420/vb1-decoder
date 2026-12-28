@@ -1,8 +1,82 @@
-# VB1/VB2/VB3 萬用解碼器（Python 版，第八輪）
+# VB1/VB2/VB3 萬用解碼器（Python 版，第九輪）
 
 Visual Basic 1.0/2.0/3.0（VBRUN100/200/300）p-code 靜態解碼器／
 反編譯器，純 Python 標準函式庫，不依賴 pip 套件。
 **只做靜態分析，絕不執行原版 exe/dll。**
+
+## 第九輪（2026-12-28）：method/間接呼叫/結構化/VB1 Strict-A
+
+研究證據：`work_v9/methods/report.md`、`work_v9/structure/report.md`、
+`work_v9/vb1tighten/report.md`；整合量化 `work_v9/stats_v9.json`、
+報告 `work_v9/integrate_report.md`。樣本與 runtime 只靜態分析、
+絕不執行；第八輪備份在 `work_v9/backup_v8/`。
+
+### 攻下什麼
+
+- **Tier A**：dispatch 字串族定案（id19=`Left$`、id24=`Right$`、
+  id38=`String$(n,string)`，連同 Space$/String$(n,code)/LTrim$/
+  RTrim$/Len）；Variant Or/Xor/Eqv/Imp 與比較族入 binop，VB3
+  `4468`/VB2 `42C6` 更正為 Variant `=`（舊 CBool 渲染錯誤）；
+  Declare frame 整族 identity + `6819` ADJ_SP；method 引數模型
+  （width 追蹤、引數區/省略槽/return 槽、`CALL_FRAME` 不 pop
+  method、`4875/4A23` vtable30）；間接呼叫 RCDATA id2 模板命中
+  **39/255** 渲染真名計 restored，未命中 `indirect_<seg>_<slot>`
+  身分渲染不計 restored；索引屬性彈 index/obj；呼叫引數依 nargs
+  自堆疊頂收集；Select dispatch 雙目標分支。
+- **Tier B 明標不計 restored**：method 推定名只作註解、Str$、
+  圖形 frame 中性狀態機渲染（Line/PSet 語意未定案）。
+- **結構化第一期**：`_vb23_pseudo_proc` 內 hammock If/Else/ElseIf
+  + Label 保留 + For Integer 配對縮排；stats 新增
+  `structured_if/retained_branch/label_defs/for_paired` 等。
+  restored 計數不因結構化灌水。Else/End If marker 口徑改變，
+  marker 類數字不可與第八輪直接比較。Select/Do/While/For 註解
+  外殼為第二期，未轉換者保留 GoTo+Label 並標原因。
+- **VB1 修正**：LOF_FN 渲染、Const 字串補引號、End Select 誤置
+  改 Select dispatch 清理註解。
+
+### VB1 三口徑（重要：口徑變嚴非退步）
+
+VB1 保留寬鬆口徑欄位供迴歸連續性，新增 Strict-A 同分母與
+Strict-A 可執行分母，進 stats/report/GUI。11 支合計：寬鬆
+**19,773/19,773（100%）**；Strict-A 同分母
+**14,356/19,773（72.60%）**；可執行分母
+**14,356/15,686（91.52%）**。Strict-A 低於 100% 是因為註解行、
+Return/Exit 歧義、明標推測與 placeholder 不再全計 restored，
+或自可執行分母排除，**不是解碼退步**。研究基線 Strict-A
+14,371/19,773（72.68%）；第九輪少 15 句來自 End Select 誤置
+修正，屬誠實口徑。身分名敘述 928 句只追蹤、不降級。
+
+### 量化（31 支，第八→第九）
+
+VB2/VB3 20 支 restored **22,803/27,750（82.17%）→
+23,127/27,750（83.34%）**，淨增 +324；VB2 5,397→5,463
+（76.95%），VB3 17,406→17,664（85.54%）。失步全 0。
+逐支 18 支上升或持平；FS.EXE -4、CARDWAR2.EXE -2 為堆疊
+模型修正後暴露未知 token/underflow 的誠實降級（完成度 FS
+維持 91.3%、CARDWAR2 95.8%→95.7%），量化見整合報告。
+結構化 If **2,745/3,341 part（82.16%）**（VB2 69.38%、
+VB3 86.43%），保留分支 1,799、Label 722、For 配對 140。
+partial 主因仍為 VB3 unknown 與 VB2 family 長尾；圖形/Str$
+以 Tier B 明標 partial，間接未命中 216。
+
+### 仍未解 / 部分修
+
+Select 真運算式與 Case 值、For 變數/界限、Do/While、Variant
+For、bare_expr 延續/遺失區分、ACCORD 一處 Left$ underflow、
+Format$ id50（無樣本 token 只登記）、method 真名/Str$/圖形
+語意 Tier B、VB2 family 與 VB3 unknown 長尾。`select_expr`
+身分名與 bare_expr 殘留只註記不標 partial，決策與取捨見
+整合報告。
+
+### 回歸與測試
+
+`test_decoder.py` 新增第九輪迴歸 ALL PASS；`test_samples.py`
+215 PASS（完成度/restored 下限更新第九輪實測，VB1 新增
+Strict-A 雙下限）；`test_gui.py` 39 PASS / 0 FAIL（UI 無顯示
+環境 SKIP）。第九輪打包 `vb1-decoder-v9.zip` 並同步 GitHub
+repo 與展示頁（下載 bytes/SHA-256 見展示頁與 repo README）。
+
+---
 
 ## 第八輪（2026-12-28）：偽 Basic 還原率深挖
 

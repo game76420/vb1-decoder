@@ -4,14 +4,16 @@
 （VBRUN100/200/300）p-code 靜態解碼器／反編譯器，附繁體中文
 GUI。把 1990 年代 Win3.1 時代的 VB 程式解回可讀的偽 Basic、
 常數表、符號表與完成度報告。第六輪新增 VB2/VB3 支援，
-第七輪修正描述子身分/真呼叫口徑與事件命名，第八輪
-（2026-12-28）專攻偽 Basic 還原率（VB2 70.8%→75.9%、
-VB3 77.7%→84.5%），VB1 11 支樣本回歸維持全 100.0%。
+第七輪修正描述子身分/真呼叫口徑與事件命名，第八輪專攻
+偽 Basic 還原率，第九輪（2026-12-28）攻 method/間接呼叫
+（id2 模板命中 39/255）與結構化 If/Else/ElseIf（82.16%），
+restored VB2 76.95%、VB3 85.54%；VB1 三口徑 100%/72.60%/
+91.52%（口徑變嚴非退步）。
 
 **展示頁**：https://game76420.github.io/vb1-decoder/
-**下載第七輪**：[vb1-decoder-v7.zip](vb1-decoder-v7.zip)
-（1,757,812 B，SHA-256
-`cc6e1b99f0fff3fabeb32d4a5c6e45bca28d931a997aaeb3e34e8bfca69aaa50`）
+**下載第九輪**：[vb1-decoder-v9.zip](vb1-decoder-v9.zip)
+（2,628,054 B，SHA-256
+`32b2cf265f1816ecc9601c87ce79733b9f29480dbe20ba9f6dc84fff8aebdb41`)
 **附帶遊戲**：《老鼠復仇記》（Rodent's Revenge）用本解碼器獨立
 解碼重製的 HTML 版，線上試玩
 https://game76420.github.io/vb1-decoder/game/
@@ -26,8 +28,8 @@ https://game76420.github.io/vb1-decoder/game/
 | 版本 | NE import | runtime | 容器 | 語意表 | 樣本實測 |
 |---|---|---|---|---|---|
 | VB1 | VBRUN100 | vbrun100.dll | 模組在 RCDATA、程序表頭鏈、符號池 | 517 條精確 | 11 支完成度全 100.0% |
-| VB2 | VBRUN200 | vbrun200.dll | seg3 描述子 + seg4 起 code segment；表單 RCDATA `FF CC 2B 00` id3 起成對 | 139 條精確 + 家族分類 | 8 支 90.1–98.0%（第八輪） |
-| VB3 | VBRUN300 | vbrun300.dll | 同 VB2 骨架；表單 RCDATA `FF CC 2C 00` id4 起成對（id 跳過 3、id0 幻影項） | 137 條精確 | 8 支 86.9–99.5%（第八輪） |
+| VB2 | VBRUN200 | vbrun200.dll | seg3 描述子 + seg4 起 code segment；表單 RCDATA `FF CC 2B 00` id3 起成對 | 139 條精確 + 家族分類 | 8 支 90.3–98.2%（第九輪） |
+| VB3 | VBRUN300 | vbrun300.dll | 同 VB2 骨架；表單 RCDATA `FF CC 2C 00` id4 起成對（id 跳過 3、id0 幻影項） | 137 條精確 | 8 支 87.7–99.5%（第九輪） |
 
 版本由 NE import 判定，自動找 exe 同目錄對應 runtime 並驗證
 常駐名配對（配錯版不使用、報告明示；VB2/VB3 無 runtime 時
@@ -49,13 +51,13 @@ GUI 常數表分頁：
 
 ![GUI 常數表](screenshots/gui-constants.png)
 
-VB2 樣本（Hangem）偽 Basic 分頁（第八輪）：
+VB2 樣本（Hangem）偽 Basic 分頁（第九輪，結構化 If/ElseIf）：
 
-![GUI VB2](screenshots/gui-vb2-v8.png)
+![GUI VB2](screenshots/gui-vb2-v9.png)
 
-VB3 樣本（BCRYP）偽 Basic 分頁（第八輪）：
+VB3 樣本（BCRYP）偽 Basic 分頁（第九輪，結構化 If/ElseIf）：
 
-![GUI VB3](screenshots/gui-vb3-v8.png)
+![GUI VB3](screenshots/gui-vb3-v9.png)
 
 命令列實際解碼 rodent.exe：
 
@@ -111,30 +113,30 @@ HTML 改編遊戲手機豎版：
 | VBDIAL | 100.0% | 100% | 0/0/0 | 1558/1558 | 218/218 | 2792/2792 | 0 |
 | WINWIS | 100.0% | 100% | 0/0/0 | 1358/1358 | 79/79 | 1827/1827 | 0 |
 
-### VB2／VB3（各 8 支真樣本，第七輪 → 第八輪）
+### VB2／VB3（各 8 支真樣本，第八輪 → 第九輪）
 
-第八輪專攻偽 Basic：runtime dispatch id 系統定案（&/Chr$/Mid$）、Variant 運算子表、參照載入族、For Integer、Single 運算/比較，並修 BOOL_CMP 方向與 SET_PROP operand 丟棄真 bug。描述子分母因新 LOAD/STORE 標籤擴大一處。程序名直接還原仍 0%。詳見 `vb1_decoder/DECODER_README.md` 第八輪。
+第九輪攻 method 引數模型、間接呼叫 RCDATA id2 模板（命中 39/255 渲染真名、未命中身分渲染不計 restored）、dispatch 字串族（Left$/Right$/String$ 等）、Variant Or/Xor/Eqv/Imp 與比較族、結構化 If/Else/ElseIf 第一期（2,745/3,341 part，82.16%；VB2 69.38%、VB3 86.43%）。程序名直接還原仍 0%。VB1 三口徑：寬鬆 100%、Strict-A 同分母 72.60%、可執行分母 91.52%。語意人工抽查分層加權可接受 85.6%（第七輪基線 41.2%，點估計）。詳見 `vb1_decoder/DECODER_README.md` 第九輪。
 
-| 樣本 | 版 | 第七輪 | 第八輪 | 偽 Basic 第七輪 | 偽 Basic 第八輪 |
+| 樣本 | 版 | 第八輪 | 第九輪 | 偽 Basic 第八輪 | 偽 Basic 第九輪 |
 |---|---|---:|---:|---|---|
-| Hangem | VB2 | 97.1% | **98.0%** | 968/1,176 | 1,043/1,176 |
-| Ball Climber | VB2 | 92.0% | **92.4%** | 104/210 | 109/210 |
-| Four Seasons | VB2 | 90.4% | **91.3%** | 766/1,188 | 840/1,188 |
-| Double Match | VB2 | 91.6% | **92.9%** | 498/910 | 571/910 |
-| Neural Ned | VB2 | 94.7% | **95.1%** | 1,326/1,640 | 1,367/1,640 |
-| Zanti! | VB2 | 95.3% | **96.3%** | 412/570 | 447/570 |
-| King's Corners | VB2 | 93.5% | **94.2%** | 722/985 | 764/985 |
-| Icicle Solitaire | VB2 | 89.2% | **90.1%** | 121/270 | 137/270 |
-| Cyberspace Crossword | VB3 | 95.8% | **97.1%** | 7,170/9,125 | 7,793/9,125 |
-| Bogle | VB3 | 90.4% | **94.0%** | 441/1,025 | 679/1,025 |
-| Noisy Video Poker | VB3 | 88.3% | **90.2%** | 563/1,043 | 675/1,043 |
-| Game of the Amazons | VB3 | 90.9% | **92.2%** | 375/681 | 420/681 |
-| Accordion Solitaire | VB3 | 82.0% | **86.9%** | 78/257 | 137/257 |
-| SWATM | VB3 | 93.3% | **93.5%** | 1,085/1,443 | 1,104/1,443 |
-| WinTriv | VB3 | 96.3% | **96.7%** | 182/228 | 187/228 |
-| BCRYP | VB3 | 98.9% | **99.5%** | 4,905/5,249 | 5,108/5,249 |
+| Hangem | VB2 | 98.0% | **98.2%** | 1,043/1,176 | 1,052/1,176 |
+| Ball Climber | VB2 | 92.4% | **92.7%** | 109/210 | 113/210 |
+| Four Seasons | VB2 | 91.3% | **91.3%** | 840/1,188 | 836/1,188 |
+| Double Match | VB2 | 92.9% | **93.3%** | 571/910 | 586/910 |
+| Neural Ned | VB2 | 95.1% | **95.3%** | 1,367/1,640 | 1,373/1,640 |
+| Zanti! | VB2 | 96.3% | **96.5%** | 447/570 | 455/570 |
+| King's Corners | VB2 | 94.2% | **96.4%** | 764/985 | 788/985 |
+| Icicle Solitaire | VB2 | 90.1% | **90.3%** | 137/270 | 140/270 |
+| Cyberspace Crossword | VB3 | 97.1% | **97.1%** | 7,793/9,125 | 7,811/9,125 |
+| Bogle | VB3 | 94.0% | **95.0%** | 679/1,025 | 740/1,025 |
+| Noisy Video Poker | VB3 | 90.2% | **91.9%** | 675/1,043 | 723/1,043 |
+| Game of the Amazons | VB3 | 92.2% | **92.3%** | 420/681 | 421/681 |
+| Accordion Solitaire | VB3 | 86.9% | **87.7%** | 137/257 | 149/257 |
+| SWATM | VB3 | 93.5% | **94.8%** | 1,104/1,443 | 1,209/1,443 |
+| WinTriv | VB3 | 96.7% | **97.2%** | 187/228 | 193/228 |
+| BCRYP | VB3 | 99.5% | **99.5%** | 5,108/5,249 | 5,117/5,249 |
 
-合計 restored：VB2 4,917/6,949（70.8%）→ 5,278/6,949（75.9%）；VB3 14,799/19,051（77.7%）→ 16,103/19,051（84.5%）。含盲測 20 支 VB2 76.0%、VB3 84.3%，失步全 0。
+合計 restored（含盲測 20 支）：VB2 5,397/7,099（76.02%）→ 5,463/7,099（76.95%）；VB3 17,406/20,651（84.29%）→ 17,664/20,651（85.54%）。失步全 0。
 
 ## 誠實邊界（VB2/VB3 程序名 0%）
 

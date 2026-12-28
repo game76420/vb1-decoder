@@ -170,6 +170,35 @@ def overview_text(report):
                          f"失步 {t.get('desyncs', 0)}")
         lines.append(f"偽 Basic 敘述還原 {t.get('pseudo_restored', 0)}/"
                      f"{t.get('pseudo_statements', 0)}")
+        if ver == 1 and t.get("pseudo_statements"):
+            _n = t["pseudo_statements"]
+            lines.append(
+                f"VB1 三口徑（口徑變嚴非退步）：寬鬆（舊）"
+                f" {t.get('pseudo_restored', 0)}/{_n}"
+                f"（{t.get('pseudo_restored', 0) / _n:.1%}）；"
+                f"Strict-A 同分母 {t.get('pseudo_restored_strict', 0)}/{_n}"
+                f"（{t.get('pseudo_restored_strict', 0) / _n:.1%}）；"
+                f"Strict-A 可執行分母"
+                f" {t.get('pseudo_restored_strict_exec', 0)}"
+                f"/{t.get('pseudo_statements_exec', 0)}"
+                f"（{(t.get('pseudo_restored_strict_exec', 0) / t['pseudo_statements_exec'] if t.get('pseudo_statements_exec') else 0):.1%}）")
+            if report.get("completion_strict"):
+                lines.append(
+                    f"完成度 Strict-A 同分母"
+                    f" {report['completion_strict']['percent']:.1f}%；"
+                    f"可執行分母"
+                    f" {report['completion_strict_exec']['percent']:.1f}%"
+                    f"（寬鬆 {comp.get('percent', 0):.1f}%）")
+        if ver in (2, 3) and t.get("pseudo_statements"):
+            lines.append(
+                f"結構化 If {t.get('pseudo_structured_if', 0)}"
+                f"/{t.get('pseudo_if_goto_total', 0)} If…GoTo part；"
+                f"保留分支 {t.get('pseudo_retained_branch', 0)}、"
+                f"Label 定義 {t.get('pseudo_label_defs', 0)}、"
+                f"For 配對 {t.get('pseudo_for_paired', 0)}；"
+                f"間接呼叫 id2 模板命中"
+                f" {t.get('calls_indirect_resolved', 0)}"
+                f"/{t.get('calls_indirect', 0)}")
         if ver in (2, 3):
             lines.append(
                 f"表單 {t.get('forms', 0)} 個（caption "

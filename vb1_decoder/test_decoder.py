@@ -9,7 +9,8 @@ from vb1_decoder import (analyze, push_small_value, HandlerTable,
                          detect_vb_version, detect_vb_version_file,
                          find_runtime_for, vb23_token_semantics,
                          _vb23_classify_operand, _vb23_parse_declare_pool,
-                         VB3_CALL_TOKENS, VB23_ARRAY_TOKENS)
+                         VB3_CALL_TOKENS, VB23_ARRAY_TOKENS,
+                         classify_vb1_strict, _vb23_pseudo_proc)
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "..", "..", "work", "evidence", "orig")
@@ -460,6 +461,137 @@ if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
                           for line in lines)
     check("第八輪 SET_PROP operand 屬性不丟棄",
           ".prop_" in _pseudo3 and "variant_op" not in _pseudo3)
+
+# --- 第九輪迴歸：dispatch/Variant/Declare/method/間接/結構化/Strict-A ---
+check("第九輪 dispatch 字串族身分（Left/Right/String/LTrim/Len）",
+      vb23_token_semantics(3, 0x756A)[0] == "LEFT_FN"
+      and vb23_token_semantics(3, 0x75EF)[0] == "RIGHT_FN"
+      and vb23_token_semantics(2, 0x6820)[0] == "LEFT_FN"
+      and vb23_token_semantics(2, 0x68A5)[0] == "RIGHT_FN"
+      and vb23_token_semantics(3, 0x7696)[0] == "STRING_FN_STR"
+      and vb23_token_semantics(3, 0x7604)[0] == "SPACE_FN"
+      and vb23_token_semantics(3, 0x75F5)[0] == "LTRIM_FN"
+      and vb23_token_semantics(3, 0x7594)[0] == "LEN_FN"
+      and vb23_token_semantics(3, 0x760A)[0] == "STR_FN_GUESS")
+check("第九輪 Variant Or/比較與 4468/42C6 實為 =",
+      vb23_token_semantics(3, 0x4312)[0] == "VARIANT_OR"
+      and vb23_token_semantics(3, 0x4468)[0] == "VARIANT_EQ_CMP"
+      and vb23_token_semantics(2, 0x42C6)[0] == "VARIANT_EQ_CMP"
+      and vb23_token_semantics(3, 0x447A)[0] == "VARIANT_NE_CMP"
+      and vb23_token_semantics(3, 0x449E)[0] == "VARIANT_LT_CMP"
+      and vb23_token_semantics(3, 0x44C2)[0] == "VARIANT_GT_CMP"
+      and vb23_token_semantics(2, 0x4320)[0] == "VARIANT_GT_CMP")
+check("第九輪 Declare frame/ADJ_SP/method vtable30 標籤",
+      vb23_token_semantics(3, 0x6819)[0] == "ADJ_SP"
+      and vb23_token_semantics(3, 0x4A23)[0] == "CALL_METHOD_VT30"
+      and vb23_token_semantics(2, 0x4875)[0] == "CALL_METHOD_VT30"
+      and vb23_token_semantics(3, 0x4B61)[0] == "CALL_METHOD"
+      and vb23_token_semantics(2, 0x49B5)[0] == "CALL_METHOD")
+check("第九輪 VB1 Strict-A 分類（字串內 ?/推測不誤判）",
+      "placeholder_qmark" not in classify_vb1_strict(
+          'MsgBox "Ok to start new game?"')
+      and "explicit_guess" not in classify_vb1_strict(
+          'x = "推測"')
+      and "unquoted_const_string" in classify_vb1_strict(
+          "Const szNewGameC = Ok to start")
+      and "placeholder_method" in classify_vb1_strict(
+          "ctl.Method_3() ' 方法碼推測")
+      and "comment_only" in classify_vb1_strict("' PROCENTRY 參數描述子")
+      and "return_exit_ambiguity" in classify_vb1_strict("Return/Exit")
+      and "identity_name" in classify_vb1_strict("x = pieces(p).field_fe")
+      and "placeholder_qmark" in classify_vb1_strict("x = Left$?(s, 1)"))
+
+
+def _ins(off, tok, mn, ops=None, **kw):
+    d = {"off": off, "token": tok, "mnemonic": mn,
+         "operands": ops or [], "family": False}
+    d.update(kw)
+    return d
+
+
+# method 引數模型 + CALL_FRAME 不 pop method 回傳
+_lines, _st = _vb23_pseudo_proc(3, "P", [
+    _ins(0, 0x4919, "BOS"), _ins(2, 0x37E4, "PUSH_0"),
+    _ins(4, 0x4A54, "LOAD_DESC", [100]),
+    _ins(8, 0x4FC3, "DIM_LOCAL_C"), _ins(10, 0x3766, "TYPE_DESC_78"),
+    _ins(12, 0x3714, "PUSH_STRING_LIT", [0, 1], string="x"),
+    _ins(20, 0x6819, "ADJ_SP", [65534]),
+    _ins(24, 0x4B61, "CALL_METHOD", [76, 6, 19288, 2, 1]),
+    _ins(36, 0x4FFC, "CALL_FRAME", [1]),
+    _ins(40, 0x3763, "TYPE_DESC_69"),
+    _ins(42, 0x4919, "BOS"), _ins(44, 0x37E4, "PUSH_0"),
+    _ins(46, 0x4A54, "LOAD_DESC", [104]),
+    _ins(50, 0x4FC3, "DIM_LOCAL_C"), _ins(52, 0x3766, "TYPE_DESC_78"),
+    _ins(54, 0x4B61, "CALL_METHOD", [124, 0, 19288, 15, 0]),
+    _ins(66, 0x4FFC, "CALL_FRAME", [1]),
+], {}, seg_idx=4)
+_text = "\n".join(_lines)
+check("第九輪 method 引數模型（id/引數/省略槽/推定名註解）",
+      '.method_2("x")' in _text and ".method_15()" in _text
+      and "推定 Show" in _text and "frame cleanup" not in _text
+      and _st["restored"] == 2 and _st["method_modelled"] == 2, _text)
+# dispatch Left$ + Variant = 比較（4468 堆疊 pop2）
+_lines, _st = _vb23_pseudo_proc(3, "P", [
+    _ins(0, 0x4919, "BOS"),
+    _ins(2, 0x3714, "PUSH_STRING_LIT", [0, 3], string="abc"),
+    _ins(12, 0x37F0, "PUSH_2"), _ins(14, 0x756A, "LEFT_FN"),
+    _ins(16, 0x2E74, "STORE_DESC_WORD", [10]),
+    _ins(20, 0x4919, "BOS"), _ins(22, 0x4A54, "LOAD_DESC", [100]),
+    _ins(26, 0x4C09, "GET_PROP_DESC_B", [49156]),
+    _ins(30, 0x37E4, "PUSH_1"), _ins(32, 0x3896, "NEG_INT"),
+    _ins(34, 0xEB0, "PUSH_TYPE_8002"),
+    _ins(36, 0x4468, "VARIANT_EQ_CMP"),
+    _ins(38, 0x34AF, "BRANCH_TYPED", [42]),
+    _ins(42, 0x4919, "BOS"), _ins(44, 0x37E4, "PUSH_0"),
+    _ins(46, 0x2E74, "STORE_DESC_WORD", [12]),
+], {}, seg_idx=4)
+_text = "\n".join(_lines)
+check("第九輪 Left$ 渲染與 Variant = 條件（非 CBool）",
+      'Left$("abc", 2)' in _text and "CBool" not in _text
+      and "= (-1)" in _text and _st["variant_eq_cmp"] == 1, _text)
+# 結構化 If/Else + Label 保留
+_lines, _st = _vb23_pseudo_proc(3, "P", [
+    _ins(0, 0x4919, "BOS"), _ins(2, 0x37E4, "PUSH_1"),
+    _ins(4, 0x3500, "IF_FALSE_BRANCH", [22]),
+    _ins(8, 0x4919, "BOS"), _ins(10, 0x37E4, "PUSH_1"),
+    _ins(12, 0x2E74, "STORE_DESC_WORD", [10]),
+    _ins(16, 0x4919, "BOS"), _ins(18, 0x3600, "BRANCH", [28]),
+    _ins(22, 0x4919, "BOS"), _ins(24, 0x37E4, "PUSH_0"),
+    _ins(26, 0x2E74, "STORE_DESC_WORD", [10]),
+    _ins(28, 0x4919, "BOS"), _ins(30, 0x37E4, "PUSH_0"),
+    _ins(32, 0x2E74, "STORE_DESC_WORD", [12]),
+], {}, seg_idx=4)
+_text = "\n".join(_lines)
+check("第九輪結構化 If/Else/End If（restored 不灌水）",
+      "If (1) Then" in _text and "\n    Else" in _text
+      and "End If" in _text and _st["structured_if"] >= 1
+      and _st["statements"] == 5, _text)
+# 間接呼叫 id2 模板命中/未命中身分
+_lines, _st = _vb23_pseudo_proc(3, "P", [
+    _ins(0, 0x4919, "BOS"), _ins(2, 0x37E4, "PUSH_1"),
+    _ins(4, 0x62A7, "CALL_PROC_C", [1, 336]),
+    _ins(10, 0x4919, "BOS"), _ins(12, 0x37E4, "PUSH_1"),
+    _ins(14, 0x62A7, "CALL_PROC_C", [1, 999]),
+], {544: "BitBlt"}, seg_idx=6, indirect_map={(6, 336): 544})
+_text = "\n".join(_lines)
+check("第九輪間接呼叫模板命中真名/未命中 indirect 身分 partial",
+      "BitBlt(1)" in _text and "indirect_6_999(1)" in _text
+      and _st["indirect_resolved"] == 1
+      and _st["restored"] == 1 and _st["partial"] == 1, _text)
+# 索引屬性彈 index/obj、值保留
+_lines, _st = _vb23_pseudo_proc(2, "P", [
+    _ins(0, 0x4785, "BOS20"), _ins(2, 0x36A7, "PUSH_-1"),
+    _ins(4, 0xEB0, "TAG_INT"), _ins(6, 0x2C6A, "LOAD_LOCAL_INT_B", [86]),
+    _ins(10, 0xEB0, "TAG_INT"),
+    _ins(12, 0x48F3, "LOAD_GLOBAL_STRING", [110]),
+    _ins(16, 0x4CD9, "SET_PROP_IDX", [1, 32832]),
+    _ins(22, 0x4AC6, "SET_PROP_DISPATCH", [49160]),
+], {}, seg_idx=4, controls=[None] * 70)
+_text = "\n".join(_lines)
+check("第九輪 SET_PROP_IDX 彈索引/物件、值保留",
+      ".prop_08 = -1" in _text and "(local_0056)" in _text
+      and _st["restored"] == 1, _text)
+
 check("find_runtime_for 版本檔名",
       find_runtime_for("/nonexistent-dir-xyz/foo.exe", 2) is None)
 

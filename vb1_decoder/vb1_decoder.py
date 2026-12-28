@@ -1680,7 +1680,8 @@ def pseudo_basic_proc(mod, proc, insns, proc_names, scalar_values):
         header = (f"{kind} {name or 'proc_' + str(proc['desc'])}"
                   f"({', '.join(params)})  ' desc={proc['desc']}")
     lines = [header]
-    stats = {"statements": 0, "restored": 0, "partial": 0, "unknown_tokens": 0, "structured": 0}
+    stats = {"statements": 0, "restored": 0, "partial": 0,
+             "unknown_tokens": 0, "structured": 0}
     stack = []
     stmt = []
     stmt_off = None
@@ -1808,6 +1809,10 @@ def render_statement(mod, stmt, stack, proc_names, scalar_values, slot_expr, pro
             if insn["token"] in STORE_TOKENS and insn["operands"]:
                 slot = insn["operands"][0]
                 val = scalar_values.get(slot, stack[-1] if stack else "?")
+                if isinstance(val, str) and val and \
+                        not val.startswith('"') and not re.fullmatch(
+                            r'-?\d+(\.\d+)?#?|&H[0-9a-fA-F]+', val):
+                    val = '"' + val.replace('"', '""') + '"'
                 return f"Const {slot_expr(slot)} = {val}", True
     # 宣告
     if toks[0] in DECL_TOKENS and stmt[0]["operands"]:
@@ -2402,6 +2407,12 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
             "desyncs": len(desyncs),
             "pseudo_statements": pseudo_stats["statements"],
             "pseudo_restored": pseudo_stats["restored"],
+            "pseudo_restored_strict": pseudo_stats["restored_strict"],
+            "pseudo_statements_exec": pseudo_stats["statements_exec"],
+            "pseudo_restored_strict_exec":
+                pseudo_stats["restored_strict_exec"],
+            "pseudo_identity_name_stmts":
+                pseudo_stats["identity_name_stmts"],
         })
         module_reports.append({
             "rcdata_id": mod.id, "name": mod.name, "is_form": mod.is_form,
@@ -2450,6 +2461,21 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
     completion = sum(w * v for w, v in components.values())
     if not modules or total_stats["procs"] == 0:
         completion = 0.0
+
+    def _completion_with_pseudo(pseudo_ratio):
+        comps = dict(components)
+        comps["偽 Basic 還原"] = (0.15, pseudo_ratio)
+        return {"percent": round(
+                    sum(w * v for w, v in comps.values()) * 100, 1)
+                if modules and total_stats["procs"] else 0.0,
+                "components": {k: {"weight": w, "value": round(v, 4)}
+                               for k, (w, v) in comps.items()}}
+    completion_strict = _completion_with_pseudo(ratio(
+        total_stats["pseudo_restored_strict"],
+        total_stats["pseudo_statements"]))
+    completion_strict_exec = _completion_with_pseudo(ratio(
+        total_stats["pseudo_restored_strict_exec"],
+        total_stats["pseudo_statements_exec"]))
     return {
         "vb_version": 1,
         "vb_runtime_import": vb_runtime,
@@ -2466,6 +2492,8 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
         "completion": {"percent": round(completion * 100, 1),
                        "components": {k: {"weight": w, "value": round(v, 4)}
                                       for k, (w, v) in components.items()}},
+        "completion_strict": completion_strict,
+        "completion_strict_exec": completion_strict_exec,
     }
 
 
@@ -2541,6 +2569,38 @@ def render_text(report):
     lines.append(f"\n解碼器完成度: {comp['percent']}%（加權算法見 README）")
     for k, v in comp["components"].items():
         lines.append(f"  {k}: {v['value']:.1%}（權重 {v['weight']:.0%}）")
+    _t = report.get("totals") or {}
+    if ver == 1 and _t.get("pseudo_statements"):
+        _n = _t["pseudo_statements"]
+        lines.append(
+            f"VB1 偽 Basic 三口徑（口徑變嚴非退步，見 README 第九輪）: "
+            f"寬鬆（舊） {_t.get('pseudo_restored', 0)}/{_n} "
+            f"({_t.get('pseudo_restored', 0) / _n:.1%})；"
+            f"Strict-A 同分母 {_t.get('pseudo_restored_strict', 0)}/{_n} "
+            f"({_t.get('pseudo_restored_strict', 0) / _n:.1%})；"
+            f"Strict-A 可執行分母 "
+            f"{_t.get('pseudo_restored_strict_exec', 0)}/"
+            f"{_t.get('pseudo_statements_exec', 0)} "
+            f"({(_t.get('pseudo_restored_strict_exec', 0) / _t['pseudo_statements_exec'] if _t.get('pseudo_statements_exec') else 0):.1%})")
+        if report.get("completion_strict"):
+            lines.append(
+                f"完成度 Strict-A 同分母 "
+                f"{report['completion_strict']['percent']}%；"
+                f"可執行分母 "
+                f"{report['completion_strict_exec']['percent']}%"
+                f"（寬鬆 {comp['percent']}%）")
+    if ver in (2, 3) and _t.get("pseudo_statements"):
+        lines.append(
+            f"偽 Basic restored {_t.get('pseudo_restored', 0)}/"
+            f"{_t['pseudo_statements']}；結構化 If "
+            f"{_t.get('pseudo_structured_if', 0)}/"
+            f"{_t.get('pseudo_if_goto_total', 0)} If…GoTo part；"
+            f"保留分支 {_t.get('pseudo_retained_branch', 0)}、"
+            f"Label 定義 {_t.get('pseudo_label_defs', 0)}、"
+            f"For 配對 {_t.get('pseudo_for_paired', 0)}；"
+            f"間接呼叫 id2 模板命中 "
+            f"{_t.get('calls_indirect_resolved', 0)}/"
+            f"{_t.get('calls_indirect', 0)}")
     for m in report["modules"]:
         lines.append("")
         if m.get("segment") is not None:
@@ -2911,7 +2971,7 @@ FN1_TOKENS = {0x46CB: "Chr$", 0x4734: "Len", 0x473C: "Str$",
               0x2F93: "Sqr", 0x3B58: "Dir$",
               # 46f7 Len(Variant)、2d22 Abs(Integer)（Rattler 稽核）
               0x46F7: "Len", 0x2D22: "Abs", 0x2DF7: "Sgn",
-              0x46C5: "Asc",
+              0x46C5: "Asc", 0x2A98: "LOF",
               # 時鐘座標稽核：Sin/Cos 舊列 IDENTITY，偽 Basic 遺失函式，
               # Line 座標誤呈 ((-10)*(pi2-s))。handler fsin/fcos 定案。
               0x2F59: "Sin", 0x2F65: "Cos"}
@@ -3226,7 +3286,15 @@ def render_statement_v5(mod, stmt, stack, proc_names, scalar_values,
         return f"Resume {target(op)} ' 4a76（推測）", True
     if any(t in END_SELECT_TOKENS for t in toks):
         # End Select 清理（0b76/0b82 kind25；0b58/0b5b Double fcompp；
-        # 0b4c/0b4f Variant；0b85 Long/String add sp,4；皆推測命名）
+        # 0b4c/0b4f Variant；0b85 Long/String add sp,4；皆推測命名）。
+        # 含 Branch 者為 Select dispatch/Case 入口段（真 End Select
+        # 由 proc 層 end_select 覆寫），舊版誤呈 End Select 在 Case 前。
+        _br = next((i for i in stmt if i["token"] in BRANCH_TOKENS
+                    and i["operands"]), None)
+        if _br is not None:
+            return (f"' Select dispatch 清理/Case 入口"
+                    f"（Branch {target(_br['operands'][0])}，"
+                    f"非 End Select 本體）"), True
         return "End Select", True
     if 0x196B in toks:  # GOSUB：push si、mov si,operand 標籤
         insn = next(i for i in stmt if i["token"] == 0x196B)
@@ -3461,6 +3529,106 @@ def _split_v5(insns):
     return stmts
 
 
+# --- 第九輪 VB1 Strict-A 口徑（work_v9/vb1tighten/report.md §4.1）---
+# 寬鬆口徑（舊）保留：註解/推測/placeholder/Return-Exit 歧義皆計
+# restored。Strict-A 比照 VB2/VB3 Tier A：上述降級不計；身分名
+# （field_/prop_/slot_）操作證實、真名不在 exe，計 restored 僅追蹤。
+# 可執行分母排除註解標記+Return/Exit epilogue，與 VB2/VB3
+# meaningful 分母對齊。口徑變嚴非退步，三口徑並列。
+VB1_STRICT_FLAGS = ("comment_only", "explicit_guess", "placeholder_qmark",
+                    "placeholder_ellipsis", "placeholder_type_unknown",
+                    "placeholder_mode", "placeholder_method",
+                    "placeholder_runtime_fn", "placeholder_ambiguous",
+                    "unquoted_const_string", "bare_literal",
+                    "return_exit_ambiguity", "bare_exit_fallback")
+
+
+def _vb1_strip_strings(text):
+    out, i = [], 0
+    while i < len(text):
+        if text[i] == '"':
+            i += 1
+            while i < len(text):
+                if text[i] == '"':
+                    if i + 1 < len(text) and text[i + 1] == '"':
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+            out.append('""')
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def classify_vb1_strict(text):
+    """回傳旗標集合。text = 偽 Basic 敘述文字（不含尾端 ' @hex）。
+    先剝字串字面再切 code/comment，字串內 ?/.../推測不誤判。"""
+    stripped = _vb1_strip_strings(text)
+    if "'" in stripped:
+        code, comment = stripped.split("'", 1)
+        code, comment = code.rstrip(), comment.strip()
+    else:
+        code, comment = stripped.rstrip(), ""
+    flags = set()
+    body = code.strip()
+    if body.startswith(":"):
+        flags.add("colon_prefix")
+        body_nocolon = body[1:].strip()
+    else:
+        body_nocolon = body
+    if not body_nocolon:
+        flags.add("comment_only")
+    if "推測" in comment or "推測" in body:
+        flags.add("explicit_guess")
+    m = re.match(r"Const\s+\S+\s*=\s*(.+)$", body_nocolon)
+    unquoted_const = bool(m and not re.fullmatch(
+        r'-?\d+(\.\d+)?#?|""|&H[0-9a-fA-F]+|-?\d+(\.\d+)?[Ee][+-]?\d+',
+        m.group(1).strip()))
+    if unquoted_const:
+        flags.add("unquoted_const_string")
+    if not unquoted_const and (
+            re.search(r"(?<![\w$])\?(?![\w])", body)
+            or re.search(r"[A-Za-z_$][\w$]*\?\(", body)
+            or re.search(r"\?\.", body)):
+        flags.add("placeholder_qmark")
+    if "..." in body:
+        flags.add("placeholder_ellipsis")
+    if re.search(r"As Static/Currency|UDT（型別名未定）|UDT碼\d+|型別碼\d*",
+                 body):
+        flags.add("placeholder_type_unknown")
+    for seg in re.split(r": (?=Dim )", body_nocolon):
+        if seg.startswith("Dim ") and " As " not in seg:
+            flags.add("placeholder_type_unknown")
+    if re.search(r"\bFor mode\d+\b", body):
+        flags.add("placeholder_mode")
+    if re.search(r"\bMethod_\d+\b", body):
+        flags.add("placeholder_method")
+    if re.search(r"\bRuntimeFn_\d+\b", body):
+        flags.add("placeholder_runtime_fn")
+    if re.search(r"Show/SetFocus|Close/Input#|flag\d+|座標未全還原", body):
+        flags.add("placeholder_ambiguous")
+    if re.fullmatch(r'-?\d+(\.\d+)?#?|""', body_nocolon):
+        flags.add("bare_literal")
+    if body_nocolon == "Return/Exit":
+        flags.add("return_exit_ambiguity")
+    if re.search(r"(^|\bThen )Exit\s*$", body_nocolon) and \
+            "跳至" in comment:
+        flags.add("bare_exit_fallback")
+    if re.search(r"\b(?:prop|field|slot)_[0-9a-fA-F]+\b|\bvar@-\d+"
+                 r"|\bproc_desc\d+\b|\bdesc_[0-9a-fA-F]+\b", body):
+        flags.add("identity_name")
+    if re.search(r"\bGoTo @[0-9a-fA-F]+", body):
+        flags.add("goto_at")
+    if re.search(r"\bExit (?:Sub|Function|For|Do|While)\b", body):
+        flags.add("exit_inferred_unmarked")
+    if "未還原" in text:
+        flags.add("partial_marker")
+    return flags
+
+
 def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
     name, _src = proc_names.get(proc["desc"], (None, None)) \
         if proc["desc"] is not None else (None, None)
@@ -3475,6 +3643,8 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
                   f"({', '.join(params)})  ' desc={proc['desc']}")
     lines = [header]
     stats = {"statements": 0, "restored": 0, "partial": 0,
+             "restored_strict": 0, "statements_exec": 0,
+             "restored_strict_exec": 0, "identity_name_stmts": 0,
              "unknown_tokens": 0, "structured": 0,
              "select_groups": 0, "case_clauses": 0, "case_else": 0,
              "do_loops": 0, "while_loops": 0, "exit_for": 0,
@@ -3887,6 +4057,19 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
             stats["restored"] += 1
         else:
             stats["partial"] += 1
+        _flags = classify_vb1_strict(text)
+        for _f in _flags:
+            stats[f"strict_reason_{_f}"] = \
+                stats.get(f"strict_reason_{_f}", 0) + 1
+        _strict_bad = bool(_flags & set(VB1_STRICT_FLAGS))
+        if not _strict_bad:
+            stats["restored_strict"] += 1
+        if not _flags & {"comment_only", "return_exit_ambiguity"}:
+            stats["statements_exec"] += 1
+            if not _strict_bad:
+                stats["restored_strict_exec"] += 1
+        if "identity_name" in _flags:
+            stats["identity_name_stmts"] += 1
     if not proc["is_init"]:
         kind = "Function" if entry.get("is_function") else "Sub"
         lines.append(f"End {kind}")
@@ -4514,6 +4697,52 @@ VB3_SEMANTICS.update({
     0x4160: ('COERCE', 'VARIANT_MUL（Variant *，dx 表證實）'),
     0x40DF: ('COERCE', 'VARIANT_ADD（Variant +，dx 表證實）'),
     0x416A: ('COERCE', 'VARIANT_SUB（Variant -，dx 表證實）'),
+})
+# 第九輪 Tier A（work_v9/methods/report.md）：dispatch 字串族身分定案
+# （id19=Left$/24=Right$/38=String$(n,string)，與第八輪推定相反）、
+# Variant Or/比較族、4468/42C6 實為 Variant =（舊 BOOL_COERCE 誤名）、
+# Declare frame 整族 identity、method vtable30、ADJ_SP 6819。
+# Tier B：Str$ id45 身分推定、圖形 frame 語意推定，渲染明標不計 restored。
+VB2_LABELS.update({
+    0x6820: 'LEFT_FN', 0x68A5: 'RIGHT_FN', 0x68BA: 'SPACE_FN',
+    0x6946: 'STRING_FN_CODE', 0x694C: 'STRING_FN_STR',
+    0x6864: 'LTRIM_FN', 0x68AB: 'LTRIM_FN', 0x68B4: 'RTRIM_FN',
+    0x684A: 'LEN_FN', 0x68C0: 'STR_FN_GUESS',
+    0x4171: 'VARIANT_OR', 0x40F5: 'VARIANT_XOR',
+    0x4107: 'VARIANT_EQV', 0x4138: 'VARIANT_IMP',
+    0x42C6: 'VARIANT_EQ_CMP', 0x42D8: 'VARIANT_NE_CMP',
+    0x42EA: 'VARIANT_LE_CMP', 0x42FC: 'VARIANT_LT_CMP',
+    0x430E: 'VARIANT_GE_CMP', 0x4320: 'VARIANT_GT_CMP',
+    0x49B5: 'CALL_METHOD', 0x4875: 'CALL_METHOD_VT30',
+})
+VB3_SEMANTICS.update({
+    0x756A: ('STRING', 'LEFT_FN（Left$，dispatch id19 thunk 證實）'),
+    0x75EF: ('STRING', 'RIGHT_FN（Right$，dispatch id24 thunk 證實）'),
+    0x7604: ('STRING', 'SPACE_FN（Space$，dispatch id36 證實）'),
+    0x7690: ('STRING', 'STRING_FN_CODE（String$(n,code)，id37 證實）'),
+    0x7696: ('STRING', 'STRING_FN_STR（String$(n,string)，id38 證實）'),
+    0x75F5: ('STRING', 'LTRIM_FN（LTrim$，dispatch id21 證實）'),
+    0x75FE: ('STRING', 'RTRIM_FN（RTrim$，dispatch id30 證實）'),
+    0x7594: ('STRING', 'LEN_FN（Len，dispatch id9 證實）'),
+    0x760A: ('STRING', 'STR_FN_GUESS（Str$/CStr 推定，Tier B）'),
+    0x4312: ('COERCE', 'VARIANT_OR（Variant Or，handler or 入堆疊）'),
+    0x4293: ('COERCE', 'VARIANT_XOR（Variant Xor，樣本 occ 0）'),
+    0x42A6: ('COERCE', 'VARIANT_EQV（Variant Eqv，樣本 occ 0）'),
+    0x42E7: ('COERCE', 'VARIANT_IMP（Variant Imp，樣本 occ 0）'),
+    0x42D3: ('COERCE', 'VARIANT_NOT（Variant Not，樣本 occ 0）'),
+    0x4468: ('COERCE', 'VARIANT_EQ_CMP（Variant =，舊 BOOL_COERCE 誤名）'),
+    0x447A: ('COERCE', 'VARIANT_NE_CMP（Variant <>）'),
+    0x449E: ('COERCE', 'VARIANT_LT_CMP（Variant <）'),
+    0x44C2: ('COERCE', 'VARIANT_GT_CMP（Variant >）'),
+    0x6819: ('CALL', 'ADJ_SP（lods; add sp,ax，Declare 省略引數槽）'),
+    0x4A23: ('CALL', 'CALL_METHOD_VT30（vtable offset 0x30 method）'),
+    0x4B61: ('CALL', 'CALL_METHOD（operand 5 words，method 引數模型）'),
+    0x2328: ('CALL', 'GRAPHICS_COORD_B（座標對槽 0x32 型別變體，Tier B）'),
+    0x22F6: ('CALL', 'GRAPHICS_COORD_10_B（座標對槽 0x10 變體，Tier B）'),
+    0x2300: ('CALL', 'GRAPHICS_COORD_10_C（座標對槽 0x10 變體，Tier B）'),
+    0x230A: ('CALL', 'GRAPHICS_COORD_10_D（座標對槽 0x10 變體，Tier B）'),
+    0x231E: ('CALL', 'GRAPHICS_COORD_32_B（座標對槽 0x32 變體，Tier B）'),
+    0x2332: ('CALL', 'GRAPHICS_COORD_32_C（座標對槽 0x32 變體，Tier B）'),
 })
 # VB2 BOS 家族區（handler 區段分類，推定）與型別標記 token
 VB2_BOS_RANGE = (0x4700, 0x4827)
@@ -5305,10 +5534,16 @@ _VB23_BINOPS = {
     "FMUL_SINGLE": "*", "FDIV_SINGLE": "/", "FCMP_GT": ">",
     "FCMP_LT": "<", "VARIANT_ADD": "+", "VARIANT_SUB": "-",
     "VARIANT_MUL": "*",
+    # 第九輪：Variant 比較/邏輯族（handler jcc/or/xor 定案）
+    "VARIANT_EQ_CMP": "=", "VARIANT_NE_CMP": "<>",
+    "VARIANT_LE_CMP": "<=", "VARIANT_LT_CMP": "<",
+    "VARIANT_GE_CMP": ">=", "VARIANT_GT_CMP": ">",
+    "VARIANT_OR": "Or", "VARIANT_XOR": "Xor",
+    "VARIANT_EQV": "Eqv", "VARIANT_IMP": "Imp",
 }
 _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
                          "END_MARK", "MARK_", "NOP", "COERCE_DISPATCH",
-                         "BOOL_COERCE", "INT_TO_", "SINGLE_TO_",
+                         "INT_TO_", "SINGLE_TO_",
                          "VARIANT_DISPATCH", "STMT_MARK", "PROC_EPILOGUE",
                          "PROC_CLEANUP", "END_PROC", "LOCAL_CLEANUP",
                          "END_STMT", "BOS")
@@ -5330,6 +5565,8 @@ def _vb23_desc_expr(mnemonic, operand, seg_idx=None, controls=None,
         return "desc_????"
     if 0xC000 <= operand < 0xD000:
         return f"prop_{operand - 0xC000:02x}"
+    if 0x8000 <= operand < 0x9000 and version == 3:
+        return f"ctl_{operand - 0x8000}"   # 身分名，真名對應未證實
     if 0x8000 <= operand < 0x9000 and version == 2:
         idx = operand - 0x8000
         if idx == 0 and form_name:
@@ -5348,25 +5585,469 @@ def _vb23_desc_expr(mnemonic, operand, seg_idx=None, controls=None,
     return f"desc_{operand:04x}"
 
 
+# --- 第九輪結構化第一期（work_v9/structure/report.md §3）---
+# hammock If/Else/ElseIf + Label 保留 + For Integer 配對縮排。
+# 在 _vb23_pseudo_proc 內部以 kept 敘述/parts/分支 mnemonic 做，
+# 不做輸出文字後處理；restored 計數不因結構化改變（呈現層）。
+_VB23_IF_RE = re.compile(r"^If \((.*)\) = False Then GoTo @(0x[0-9a-fA-F]+)$")
+_VB23_GOTO_RE = re.compile(r"^GoTo @(0x[0-9a-fA-F]+)$")
+_VB23_FOR_RE = re.compile(r"^For (\S+) = (.+) To (.+)$")
+_VB23_NEXT_RE = re.compile(r"^Next(?: (\S+))?$")
+
+
+def _vb23_structure(records, statements, kept, stmt_index_by_off):
+    """records: [{parts,partial,off,notes,branch_mns}]（kept 順序）。
+    回傳 (lines, stats Counter)。證據不足保留 GoTo+Label 並標原因；
+    不推定 Exit/Select/Do（第一期範圍）。"""
+    import bisect as _bisect
+    stats = collections.Counter()
+    kept_id = {id(stmt): i for i, (_b, stmt) in enumerate(kept)}
+    ranges = []
+    for n, (bos, stmt) in enumerate(statements):
+        nxt = statements[n + 1][0] if n + 1 < len(statements) else None
+        start = bos if bos is not None else (stmt[0]["off"] if stmt else 0)
+        ranges.append((start, nxt, kept_id.get(id(stmt))))
+    max_off = max((r["off"] for r in records), default=0)
+
+    nodes = []
+    stmt_first = {}
+    for sidx, rec in enumerate(records):
+        stmt_first[sidx] = len(nodes)
+        bpos = 0
+        for pidx, part in enumerate(rec["parts"]):
+            node = {"stmt": sidx, "part": pidx, "text": part,
+                    "partial": rec["partial"], "off": rec["off"],
+                    "notes": rec["notes"] if pidx == 0 else [],
+                    "kind": "plain", "cond": None, "target_off": None,
+                    "mnemonic": None, "var": None}
+            m = _VB23_IF_RE.match(part)
+            if m:
+                node.update(kind="if_goto", cond=m.group(1),
+                            target_off=int(m.group(2), 16))
+            elif _VB23_GOTO_RE.match(part):
+                node.update(kind="goto",
+                            target_off=int(_VB23_GOTO_RE.match(part).group(1), 16))
+            elif _VB23_FOR_RE.match(part):
+                node.update(kind="for_line",
+                            var=_VB23_FOR_RE.match(part).group(1))
+            elif _VB23_NEXT_RE.match(part):
+                node.update(kind="next_line",
+                            var=_VB23_NEXT_RE.match(part).group(1))
+            elif part.startswith("Select Case "):
+                node["kind"] = "select_case"
+            elif part.startswith("' FOR") or part.startswith("' NEXT"):
+                node["kind"] = "for_comment"
+            if node["kind"] in ("if_goto", "goto", "select_case",
+                                "for_comment", "for_line", "next_line"):
+                if bpos < len(rec["branch_mns"]):
+                    node["mnemonic"] = rec["branch_mns"][bpos]
+                    bpos += 1
+            nodes.append(node)
+    n = len(nodes)
+
+    def resolve(tgt):
+        if tgt in stmt_index_by_off:
+            return stmt_first[stmt_index_by_off[tgt]], "stmt_start"
+        for start, nxt, kidx in ranges:
+            if start <= tgt and (nxt is None or tgt < nxt):
+                if kidx is None:
+                    after = [i for i, (b, _s) in enumerate(kept)
+                             if b is not None and b > tgt]
+                    if after:
+                        return stmt_first[after[0]], "dropped_stmt"
+                    return n, "end"
+                return stmt_first[kidx], "mid_stmt"
+        if tgt > max_off:
+            return n, "end"
+        return None, "unresolved"
+
+    for node in nodes:
+        if node["target_off"] is not None:
+            node["target"], node["target_kind"] = resolve(node["target_off"])
+        else:
+            node["target"], node["target_kind"] = None, None
+    incoming = collections.defaultdict(list)
+    for i, node in enumerate(nodes):
+        if node["target"] is not None and node["kind"] in ("if_goto", "goto"):
+            incoming[node["target"]].append(i)
+    # (target, src) 排序表供區間交叉檢查（避免 O(n^2) 全掃）
+    edges = sorted((t, s) for t, ss in incoming.items() for s in ss)
+    edge_targets = [t for t, _s in edges]
+
+    def crossing(src_lo, src_hi, tgt_lo, tgt_hi, allowed=()):
+        lo = _bisect.bisect_left(edge_targets, tgt_lo)
+        hi = _bisect.bisect_left(edge_targets, tgt_hi)
+        for t, s in edges[lo:hi]:
+            if src_lo <= s < src_hi and (s, t) not in allowed:
+                return True
+        return False
+
+    def external_entry(lo, hi, interior_lo, interior_hi, allowed):
+        lo_i = _bisect.bisect_left(edge_targets, interior_lo)
+        hi_i = _bisect.bisect_left(edge_targets, interior_hi)
+        for t, s in edges[lo_i:hi_i]:
+            if (s, t) in allowed:
+                continue
+            if not (lo <= s < hi):
+                return True
+        return False
+
+    unreachable_part = {i for i in range(1, n)
+                        if nodes[i]["stmt"] == nodes[i - 1]["stmt"]
+                        and nodes[i - 1]["kind"] == "goto"}
+    consumed, retained = set(), {}
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 20000))
+
+    def else_join(i, hi):
+        j = nodes[i]["target"]
+        if j is None or not (i + 1 < j <= hi) or j - 1 <= i:
+            return None
+        prev = nodes[j - 1]
+        if prev["kind"] != "goto" or prev["target"] is None:
+            return None
+        k = prev["target"]
+        return (j, k) if j < k <= hi else None
+
+    def check_region(i, j, k, hi):
+        if external_entry(i, k, i + 1, k, allowed={(i, j)}):
+            return "external_entry_into_body"
+        if crossing(i + 1, j - 1 if k > j else j, j, k):
+            return "crossing_then_to_else"
+        if k > j and crossing(j, k, i + 1, j - 1):
+            return "crossing_else_to_then"
+        if crossing(i + 1, k, i, i + 1):
+            return "branch_back_to_if_head"
+        return None
+
+    def goto_reason(i):
+        node = nodes[i]
+        if i in unreachable_part:
+            return "unreachable_part"
+        if node["target"] is None:
+            return "target_unresolved"
+        if node["target_kind"] == "mid_stmt":
+            return "target_mid_stmt"
+        if node["mnemonic"] in ("BRANCH_CLEANUP", "BRANCH_CLEAR_ERR",
+                                "BRANCH_DESC43"):
+            return "branch_semantics_unverified"
+        if node["partial"]:
+            return "partial_goto"
+        return "user_goto_or_exit_unknown"
+
+    def try_if(i, hi, depth):
+        node = nodes[i]
+        if i in unreachable_part:
+            return None, i, "unreachable_part"
+        if node["partial"]:
+            return None, i, "partial_if"
+        j = node["target"]
+        if j is None:
+            return None, i, "target_unresolved"
+        if node["target_kind"] == "mid_stmt":
+            return None, i, "target_mid_stmt"
+        if j <= i:
+            return None, i, "backward_if"
+        if j > hi:
+            return None, i, "target_outside_region"
+        if j == i + 1:
+            stats["structured_if_empty_then"] += 1
+            stats[f"structured_depth_{min(depth, 4)}"] += 1
+            return ("if", i, [], j), j, None
+        ej = else_join(i, hi)
+        if ej:
+            j, k = ej
+            bad = check_region(i, j, k, hi)
+            if bad:
+                return None, i, bad
+            links = [(i, j)]
+            else_start = j
+            while else_start < k and \
+                    nodes[else_start]["kind"] == "if_goto" and \
+                    not nodes[else_start]["partial"] and \
+                    else_start not in unreachable_part:
+                ej2 = else_join(else_start, hi)
+                if ej2 and ej2[1] == k:
+                    links.append((else_start, ej2[0]))
+                    consumed.add(ej2[0] - 1)
+                    else_start = ej2[0]
+                    continue
+                if nodes[else_start]["target"] == k:
+                    links.append((else_start, k))
+                    else_start = k
+                break
+            consumed.add(j - 1)
+            stats["structured_if_else"] += 1
+            stats["structured_elseif_links"] += len(links) - 1
+            stats[f"structured_depth_{min(depth, 4)}"] += 1
+            if any(nodes[x]["partial"] for x in range(i + 1, min(k, n))):
+                stats["structured_with_partial_body"] += 1
+            then_trees = []
+            for li_idx, (li, lj) in enumerate(links):
+                then_end = lj - 1 if lj < k or li_idx < len(links) - 1 else lj
+                if li_idx == len(links) - 1 and lj == k:
+                    then_end = k
+                then_trees.append((li, emit(li + 1, then_end, depth + 1),
+                                   then_end, k))
+            else_tree = emit(else_start, k, depth + 1) \
+                if else_start < k else None
+            return ("if_chain", then_trees, else_tree, k), k, None
+        bad = check_region(i, j, j, hi)
+        if bad:
+            return None, i, bad
+        stats["structured_if_then"] += 1
+        stats[f"structured_depth_{min(depth, 4)}"] += 1
+        if any(nodes[x]["partial"] for x in range(i + 1, min(j, n))):
+            stats["structured_with_partial_body"] += 1
+        return ("if", i, emit(i + 1, j, depth + 1), j), j, None
+
+    def emit(lo, hi, depth):
+        out, i = [], lo
+        while i < hi:
+            kind = nodes[i]["kind"]
+            if kind == "if_goto":
+                tree, nxt, reason = try_if(i, hi, depth)
+                if tree is not None:
+                    out.append(tree)
+                    i = nxt
+                    continue
+                retained[i] = reason
+                out.append(("retained", i))
+                i += 1
+                continue
+            if kind == "for_line":
+                m, d = None, 0
+                for x in range(i + 1, hi):
+                    if nodes[x]["kind"] == "for_line":
+                        d += 1
+                    elif nodes[x]["kind"] == "next_line":
+                        if d == 0:
+                            m = x
+                            break
+                        d -= 1
+                if m is not None:
+                    stats["for_paired"] += 1
+                    if nodes[m].get("var") and \
+                            nodes[m]["var"] != nodes[i].get("var"):
+                        stats["for_var_mismatch"] += 1
+                    out.append(("for", i, m, emit(i + 1, m, depth + 1)))
+                    i = m + 1
+                    continue
+                stats["for_unpaired"] += 1
+                out.append(("plain", i))
+                i += 1
+                continue
+            if kind == "goto":
+                if nodes[i]["target"] == i + 1 and \
+                        i not in unreachable_part:
+                    stats["goto_noop_consumed"] += 1
+                    consumed.add(i)
+                    i += 1
+                    continue
+                retained[i] = goto_reason(i)
+                out.append(("retained", i))
+                i += 1
+                continue
+            if kind == "select_case":
+                stats["select_retained"] += 1
+            out.append(("plain", i))
+            i += 1
+        return out
+
+    tree = emit(0, n, 0)
+    # 標籤需求：保留分支目標 + 空 Then 本體 GoTo join 目標
+    label_targets = set()
+    for i in retained:
+        t = nodes[i]["target"]
+        if t is not None and t not in consumed and \
+                nodes[i]["target_kind"] != "mid_stmt":
+            label_targets.add(t)
+
+    def collect_empty_join(items):
+        for item in items:
+            if item[0] == "if_chain":
+                for _li, body, _te, k in item[1]:
+                    if not body:
+                        label_targets.add(k)
+                    collect_empty_join(body)
+                if item[2]:
+                    collect_empty_join(item[2])
+            elif item[0] == "if":
+                collect_empty_join(item[2])
+            elif item[0] == "for":
+                collect_empty_join(item[3])
+    collect_empty_join(tree)
+
+    # 統計
+    for i, node in enumerate(nodes):
+        stats[f"node_{node['kind']}"] += 1
+        if node["kind"] == "if_goto":
+            stats["if_goto_total"] += 1
+            if not node["partial"]:
+                stats["if_goto_restored_stmt"] += 1
+        if node["kind"] == "goto":
+            stats["goto_total"] += 1
+    stats["structured_if"] = (stats["structured_if_then"] +
+                              stats["structured_if_else"] +
+                              stats["structured_elseif_links"] +
+                              stats["structured_if_empty_then"])
+    stats["retained_if"] = sum(1 for i in retained
+                               if nodes[i]["kind"] == "if_goto")
+    stats["retained_goto"] = sum(1 for i in retained
+                                 if nodes[i]["kind"] == "goto")
+    stats["retained_branch"] = len(retained)
+    stats["branch_total"] = stats["if_goto_total"] + stats["goto_total"]
+    for reason in retained.values():
+        stats[f"retained_reason_{reason}"] += 1
+    stats["label_defs"] = len(label_targets)
+    stats["select_structured"] = 0
+    # 樹遍歷驗證：每 node 恰出現一次或被消費，否則 fallback 平坦輸出
+    seen = []
+
+    def walk_seen(items):
+        for item in items:
+            if item[0] in ("plain", "retained"):
+                seen.append(item[1])
+            elif item[0] == "if":
+                seen.append(item[1])
+                walk_seen(item[2])
+            elif item[0] == "if_chain":
+                for li, body, _te, _k in item[1]:
+                    seen.append(li)
+                    walk_seen(body)
+                if item[2]:
+                    walk_seen(item[2])
+            elif item[0] == "for":
+                seen.extend([item[1], item[2]])
+                walk_seen(item[3])
+    walk_seen(tree)
+    stats["tree_nodes_emitted"] = len(seen)
+    stats["tree_nodes_duplicated"] = len(seen) - len(set(seen))
+    stats["tree_nodes_missing"] = n - len(set(seen) | consumed)
+    if stats["tree_nodes_duplicated"] or stats["tree_nodes_missing"]:
+        stats["structure_fallback"] = 1
+        lines = []
+        for rec in records:
+            rendered = " : ".join(rec["parts"])
+            off = rec["off"]
+            lines.append(f"    {rendered}  ' "
+                         f"{'partial ' if rec['partial'] else ''}@{off:#x}")
+        return lines, stats
+
+    def label_name(t):
+        return "Label_end" if t >= n else f"Label_{nodes[t]['off']:04x}"
+
+    lines = []
+
+    def suffix(node):
+        if node["part"] != 0:
+            return ""
+        note = ("；" + "；".join(node["notes"])) if node["notes"] else ""
+        return (f"  ' {'partial ' if node['partial'] else ''}"
+                f"@{node['off']:#x}{note}")
+
+    def emit_label(i, depth):
+        if i in label_targets:
+            lines.append(f"{'    ' * depth}{label_name(i)}:"
+                         f"  ' 保留標籤（結構化證據不足）")
+
+    def walk(items, depth):
+        pad = "    " * depth
+        for item in items:
+            kind = item[0]
+            if kind == "plain":
+                i = item[1]
+                emit_label(i, depth)
+                lines.append(f"{pad}{nodes[i]['text']}{suffix(nodes[i])}")
+            elif kind == "retained":
+                i = item[1]
+                emit_label(i, depth)
+                node, reason = nodes[i], retained[i]
+                t = node["target"]
+                if t is not None and t not in consumed and \
+                        node["target_kind"] != "mid_stmt":
+                    tgt = label_name(t)
+                else:
+                    tgt = f"@{node['target_off']:#x}"
+                if node["kind"] == "if_goto":
+                    text = f"If ({node['cond']}) = False Then GoTo {tgt}"
+                else:
+                    text = f"GoTo {tgt}"
+                extra = suffix(node)
+                extra = ("；" + extra.split("@", 1)[0].strip(" '")
+                         + "@" + extra.split("@", 1)[1]) if extra else ""
+                lines.append(f"{pad}{text}  ' 保留標籤：{reason}{extra}")
+            elif kind == "if":
+                _k, i, body, _j = item
+                emit_label(i, depth)
+                lines.append(f"{pad}If ({nodes[i]['cond']}) Then"
+                             f"{suffix(nodes[i])}")
+                walk(body, depth + 1)
+                lines.append(f"{pad}End If")
+            elif kind == "if_chain":
+                _k, links, else_tree, join = item
+                for li_idx, (li, body, _te, k) in enumerate(links):
+                    if li_idx == 0:
+                        emit_label(li, depth)
+                    word = "If" if li_idx == 0 else "ElseIf"
+                    lines.append(f"{pad}{word} ({nodes[li]['cond']}) Then"
+                                 f"{suffix(nodes[li])}")
+                    if body:
+                        walk(body, depth + 1)
+                    else:
+                        # 空 Then（僅 GoTo join）：呈 GoTo 本體，避免誤讀
+                        lines.append(f"{'    ' * (depth + 1)}"
+                                     f"GoTo {label_name(k)}"
+                                     f"  ' 空 Then 本體（原 GoTo join）")
+                if else_tree is not None:
+                    lines.append(f"{pad}Else")
+                    walk(else_tree, depth + 1)
+                lines.append(f"{pad}End If")
+            elif kind == "for":
+                _k, i, m, body = item
+                emit_label(i, depth)
+                lines.append(f"{pad}{nodes[i]['text']}{suffix(nodes[i])}")
+                walk(body, depth + 1)
+                lines.append(f"{pad}{nodes[m]['text']}{suffix(nodes[m])}")
+    walk(tree, 1)
+    if n in label_targets:
+        lines.append("    Label_end:  ' 保留標籤（程序尾/清理）")
+    return lines, stats
+
+
+# 第九輪 method 推定名（Tier B，只作註解不取代 method_<id> 身分名）
+_VB23_METHOD_GUESS = {2: "AddItem", 15: "Show", 16: "Hide",
+                      17: "PrintForm", 21: "Move"}
+# Declare frame 整族（VB3，handler 證實 identity/登記/清理）
+_VB23_DECLARE_FRAME = {"RUNTIME_CALL_FRAME", "ARRAY/FRAME_OP",
+                       "STRING_OP", "STRING_OP_B", "CALL_FRAME_PUSH"}
+_VB23_GRAPHICS_COORD = {"RUNTIME_OP_10", "RUNTIME_OP_32",
+                        "GRAPHICS_COORD_B", "GRAPHICS_COORD_10_B",
+                        "GRAPHICS_COORD_10_C", "GRAPHICS_COORD_10_D",
+                        "GRAPHICS_COORD_32_B", "GRAPHICS_COORD_32_C"}
+
+
 def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                       seg_idx=None, controls=None, form_name=None,
-                      name_source=None):
+                      name_source=None, indirect_map=None):
     """回傳 (lines, stats)。敘述以 BOS 切分（分母同第六輪）；
     程序層持久堆疊跨 BOS 延續，partial 敘述後回滾堆疊（resync），
     呼叫回傳未被下一敘述消費時丟棄。restored = 敘述內 token 全有
     handler 證實角色且無堆疊下溢/未對應呼叫；家族/未知/runtime
-    身分未定案者明標 partial，不計 restored。"""
+    身分未定案（Tier B）明標 partial，不計 restored。
+    第九輪：method 引數模型（width 追蹤）、dispatch 字串族、Variant
+    比較/Or、Declare frame identity、間接呼叫 id2 模板、圖形 frame
+    中性渲染（Tier B）、結構化第一期（呈現層，不改 restored）。"""
     bos_range = VB2_BOS_RANGE if version == 2 else VB3_BOS_RANGE
     bos_static = set(VB3_BOS_STATIC) if version == 3 else set()
     direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
     indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
+    indirect_map = indirect_map or {}
 
     def is_bos(insn):
         m = insn["mnemonic"] or ""
         return m.startswith("BOS") or insn["token"] in bos_static or \
             (version == 2 and bos_range[0] <= insn["token"] <= bos_range[1])
 
-    # 切敘述（保留 BOS offset 供分支目標對齊/Else 判定）
     statements, cur, cur_bos = [], [], None
     for insn in insns:
         if is_bos(insn):
@@ -5385,7 +6066,6 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                  "LOCAL_CLEANUP", "MARK_", "NOP", "END_MARK",
                  "EXPR_MARK", "STMT_MARK")))]
 
-    # 分支目標 -> 敘述索引（容忍目標落在 BOS 與首 token 之間）
     stmt_index_by_off = {}
     kept = []
     for bos_off, stmt in statements:
@@ -5399,7 +6079,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stmt_index_by_off[off] = idx
         stmt_index_by_off[start] = idx
 
-    # Else 型態：IF 假跳目標 j，且 j-1 敘述以 BRANCH 跳到 k>j
+    # Else 型態統計（口徑同第八輪；呈現改由結構化判定，見 README）
     else_before, endif_before = set(), set()
     for idx, (_bos, stmt) in enumerate(kept):
         for insn in stmt:
@@ -5418,15 +6098,29 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                             endif_before.add(k)
 
     src = name_source or "程序名推定，非原名"
-    lines = [f"' === {proc_name}（{src}） ==="]
     stats = collections.Counter()
     stats["else_markers"] = len(else_before)
-    stack, args = [], []
+    stack, widths, args = [], [], []
     reasons = collections.Counter()
+    stmt_notes = []
+    gfx = None          # 圖形 frame 狀態 {obj, coords:[(x,y)]}
+
+    def push(expr, width=None):
+        if width is None:
+            width = 2 if (expr.startswith('"') or expr.endswith("#")
+                          or expr.startswith("arg_ref")) else 1
+        stack.append(expr)
+        widths.append(width)
+
+    def pop_expr():
+        if widths:
+            widths.pop()
+        expr = stack.pop() if stack else "?"
+        return expr[5:] if expr.startswith("call:") else expr
 
     def pop(why):
         if stack:
-            return stack.pop()
+            return pop_expr()
         reasons[f"underflow:{why}"] += 1
         return "?"
 
@@ -5436,37 +6130,68 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
 
     def step(insn):
         """回傳渲染敘述字串或 None（堆疊效果已套用）。"""
+        nonlocal gfx
         tok, m, ops = insn["token"], insn["mnemonic"] or "", insn["operands"]
         if insn.get("family") or not m:
             reasons["family" if insn.get("family") else "unknown"] += 1
             return None
+        if m in _VB23_DECLARE_FRAME:
+            stats["declare_frame_identity"] += 1
+            return None
         if m.startswith(_VB23_IDENTITY_PREFIX):
-            if m == "BOOL_COERCE" and stack:
-                stack[-1] = f"CBool({stack[-1]})"
             return None
         # --- push ---
         if m == "PUSH_IMM16":
             v = ops[0] if ops else 0
-            stack.append(str(v - 65536 if v >= 32768 else v))
+            push(str(v - 65536 if v >= 32768 else v))
         elif m in ("PUSH_0B", "PUSH_0C"):
-            stack.append("0")          # handler: push 0（kind 差異）
+            push("0")
         elif m == "PUSH_-1B":
-            stack.append("-1")
+            push("-1")
         elif m.startswith("PUSH_") and m[5:].lstrip("-").isdigit():
-            stack.append(m[5:])
+            push(m[5:])
         elif m == "PUSH_SINGLE_1":
-            stack.append("1#")
+            push("1#", 2)
         elif m in ("PUSH_SINGLE_2", "PUSH_SINGLE_10"):
-            stack.append(m.rsplit("_", 1)[1] + "#")
+            push(m.rsplit("_", 1)[1] + "#", 2)
         elif m == "CHR_FN":
-            stack.append(f"Chr$({pop('chr')})")
+            push(f"Chr$({pop('chr')})", 2)
         elif m == "MID_FN":
-            ln, st, src = pop("mid"), pop("mid"), pop("mid")
-            stack.append(f"Mid$({src}, {st}, {ln})")
+            ln, st, src_s = pop("mid"), pop("mid"), pop("mid")
+            push(f"Mid$({src_s}, {st}, {ln})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m in ("LEFT_FN", "RIGHT_FN"):
+            num, src_s = pop("dispatch_fn"), pop("dispatch_fn")
+            fn = "Left$" if m == "LEFT_FN" else "Right$"
+            push(f"{fn}({src_s}, {num})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m == "SPACE_FN":
+            push(f"Space$({pop('dispatch_fn')})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m in ("STRING_FN_CODE", "STRING_FN_STR"):
+            second, num = pop("dispatch_fn"), pop("dispatch_fn")
+            push(f"String$({num}, {second})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m in ("LTRIM_FN", "RTRIM_FN"):
+            fn = "LTrim$" if m == "LTRIM_FN" else "RTrim$"
+            push(f"{fn}({pop('dispatch_fn')})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m == "LEN_FN":
+            push(f"Len({pop('dispatch_fn')})")
+            stats["dispatch_string_fn"] += 1
+        elif m == "STR_FN_GUESS":
+            # Tier B：身分推定，渲染明標、不計 restored
+            push(f"Str$({pop('str_guess')})", 2)
+            reasons["explicit:STR_FN_GUESS"] += 1
+            stmt_notes.append("Str$ 身分推定（Tier B）")
+            stats["str_fn_guess"] += 1
         elif m == "NOT_INT":
-            stack.append(f"(Not {pop('not')})")
+            push(f"(Not {pop('not')})")
+        elif m == "VARIANT_NOT":
+            push(f"(Not {pop('variant_not')})", 3)
         elif m == "STACK_CLEANUP2":
-            pop("cleanup"); pop("cleanup")
+            pop("cleanup")
+            pop("cleanup")
         elif m == "IF_BRANCH_DUP":
             cond = stack[-1] if stack else "?"
             if not stack:
@@ -5481,9 +6206,9 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             return f"Next {pop('next')}"
         elif m in ("PUSH_STRING_LIT", "PUSH_STRING_INLINE"):
             s = (insn.get("string") or "").replace('"', '""')
-            stack.append(f'"{s}"')
+            push(f'"{s}"', 2)
         elif m == "PUSH_FRAME_WORDS":
-            stack.append("frame_words")
+            push("frame_words")
         # --- 陣列存取（非呼叫；operand=[維度, 描述子]）---
         elif tok in _VB23_ARRAY_LOAD_TOKENS or m in (
                 "LOAD_ARRAY_ELEM_B", "LOAD_ARRAY_ELEM_C",
@@ -5494,8 +6219,9 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             dim = ops[0] if ops and ops[0] <= 8 else 1
             desc = ops[1] if len(ops) > 1 else None
             idx = [pop("array_idx") for _ in range(dim)]
-            stack.append(f"{desc_expr('ARRAY', desc)}"
-                         f"({', '.join(reversed(idx))})")
+            push(f"{desc_expr('ARRAY', desc)}"
+                 f"({', '.join(reversed(idx))})",
+                 3 if "VARIANT" in m else 1)
         elif tok in _VB23_ARRAY_STORE_TOKENS or m.startswith("STORE_ARRAY"):
             dim = ops[0] if ops and ops[0] <= 8 else 1
             desc = ops[1] if len(ops) > 1 else None
@@ -5503,10 +6229,19 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             val = pop("array_val")
             return (f"{desc_expr('ARRAY', desc)}"
                     f"({', '.join(reversed(idx))}) = {val}")
-        # --- 索引屬性參照（推 far 參照，非 store）---
+        # --- 索引屬性參照（第九輪修堆疊效果）---
+        # operand=[dim,desc]；desc 為控制項索引（0x8000+）時堆疊
+        # [.., index, obj]，彈 obj+index；desc 為 heap 描述子時
+        # 堆疊 [.., index]，只彈 index。值（set 時）在其下保留，
+        # 由後續 SET_PROP 彈 target+value。舊版不彈、值誤呈物件。
         elif m in ("GET_PROP_IDX", "SET_PROP_IDX", "LOAD_PROP_REF"):
+            dim = ops[0] if ops and 1 <= ops[0] <= 4 else 1
             operand = ops[1] if len(ops) > 1 else None
-            stack.append(desc_expr(m, operand))
+            if operand is not None and 0x8000 <= operand < 0x9000:
+                pop("prop_idx_obj")
+            idx = [pop("prop_idx") for _ in range(dim)]
+            push(f"{desc_expr(m, operand)}({', '.join(reversed(idx))})", 2)
+            stats["prop_idx_modelled"] += 1
         # --- 描述子參照/值載入 ---
         elif m.startswith(("LOAD_", "PUSH_LOCAL_ADDR", "PUSH_DESC")) \
                 or m == "LOAD":
@@ -5515,33 +6250,36 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
             if m == "LOAD_LOCAL_VARIANT_ADDR":
                 args.append(f"arg_ref_{ops[0] if ops else 0}")
-                stack.append(args[-1])
+                push(args[-1], 2)
             else:
-                stack.append(desc_expr(m, ops[0] if ops else None))
+                width = 3 if "VARIANT" in m else (
+                    2 if ("STRING" in m or "FAR" in m or "DESC" in m
+                          or m in ("LOAD", "LOAD_LOCAL_ADDR",
+                                   "LOAD_LOCAL_ADDR_B",
+                                   "LOAD_LOCAL_ADDR_C")) else 1)
+                push(desc_expr(m, ops[0] if ops else None), width)
         elif m.startswith("STORE_GLOBAL_STRING"):
             val = pop("string_store")
             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
         elif m in _VB23_PROP_RESOLVE:
             obj = pop("prop_resolve")
             prop = (ops[0] & 0xFF) if ops else 0
-            stack.append(f"{obj}.prop_{prop:02x}")
+            push(f"{obj}.prop_{prop:02x}", 2)
         elif m in _VB23_PROP_GET:
             obj = pop("prop_get")
             prop = (ops[0] & 0xFF) if ops else 0
-            stack.append(f"{obj}.prop_{prop:02x}")
+            push(f"{obj}.prop_{prop:02x}")
         elif m in _VB23_PROP_SET:
             target = pop("prop_set_target")
             val = pop("prop_set_val")
-            # operand=0xC000+屬性 id；target 已含 .prop_ 時不重複
             if ops and 0xC000 <= ops[0] < 0xD000 and ".prop_" not in target:
                 target = f"{target}.prop_{ops[0] - 0xC000:02x}"
             return f"{target} = {val}"
         elif m.startswith("STORE_"):
             if m == "STORE_LOCAL_ADDR":
-                # 引數框：值入 frame slot 並推 far 參照（CALL 不彈 nargs）
                 val = pop("arg_store")
                 args.append(val)
-                stack.append(f"arg_ref({val})")
+                push(f"arg_ref({val})", 2)
                 return None
             if m == "STORE_LOCAL_VARIANT" and len(ops) >= 2:
                 val = pop("store_variant")
@@ -5550,41 +6288,101 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
         elif m in _VB23_BINOPS:
             b, a = pop("binop"), pop("binop")
-            stack.append(f"({a} {_VB23_BINOPS[m]} {b})")
+            width = 3 if m.startswith("VARIANT_") and \
+                _VB23_BINOPS[m] in ("Or", "Xor", "Eqv", "Imp") else (
+                2 if m == "STR_CONCAT" else 1)
+            push(f"({a} {_VB23_BINOPS[m]} {b})", width)
+            if m == "VARIANT_EQ_CMP":
+                stats["variant_eq_cmp"] += 1
         elif m == "NEG_INT":
-            stack.append(f"(-{pop('neg')})")
+            push(f"(-{pop('neg')})")
         elif m == "ABS_INT":
-            stack.append(f"Abs({pop('abs')})")
+            push(f"Abs({pop('abs')})")
         elif m.startswith("BOOL_CMP"):
-            # 方向推定（handler jcc 證據，見報告）：44B0 >=、448C >
+            # 448C <=、44B0 >=（handler jcc 定案，第八輪修正方向）
             b, a = pop("bool_cmp"), pop("bool_cmp")
-            op = ">=" if tok == 0x44B0 else "<="  # 第八輪修正：448C ja 為假即真 = <=
-            stack.append(f"({a} {op} {b})")
+            op = ">=" if tok == 0x44B0 else "<="
+            push(f"({a} {op} {b})")
         elif m == "FSUBR_SINGLE":
             b, a = pop("fbinop"), pop("fbinop")
-            stack.append(f"({a} - {b})")
-        # --- 呼叫（真呼叫家族；operand=[nargs(推定), 描述子/slot]）---
+            push(f"({a} - {b})", 2)
+        # --- 圖形 frame（Tier B：堆疊證實、語意推定，中性渲染）---
+        elif m == "VARIANT_FRAME_OP":
+            obj = pop("graphics_obj")
+            gfx = {"obj": obj, "coords": []}
+            reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
+            stmt_notes.append("圖形敘述語意推定（Line/PSet 等，Tier B）")
+            stats["graphics_frame"] += 1
+        elif m in _VB23_GRAPHICS_COORD:
+            y, x = pop("graphics_coord"), pop("graphics_coord")
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
+            gfx["coords"].append((x, y))
+            stats["graphics_coord"] += 1
+        elif m == "RUNTIME_OP_DESC84":
+            color = pop("graphics_color")
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
+            coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
+            obj = gfx["obj"]
+            gfx = None
+            stats["graphics_stmt"] += 1
+            return (f"graphics_stmt({obj}"
+                    + (f", {coords}" if coords else "")
+                    + f", {color})")
+        # --- 呼叫（真呼叫家族；operand=[nargs, 描述子/slot]）---
         elif tok in direct_tokens or tok == indirect_token:
+            nargs = ops[0] if ops else 0
             desc = ops[1] if len(ops) > 1 else None
-            call_args = []
-            while stack and stack[-1].startswith("arg_ref"):
-                call_args.append(stack.pop())
-            call_args.reverse()
+            # 引數依 nargs 自堆疊頂收集（第九輪：不只收 arg_ref 前綴，
+            # LOAD_LOCAL_ADDR_B 等引數載入亦入列；arg_ref(x) 解包）
+            if nargs > 32:
+                reasons["call_nargs_unverified"] += 1
+                call_args = []
+                while stack and stack[-1].startswith("arg_ref"):
+                    call_args.append(pop_expr())
+                call_args.reverse()
+            elif len(stack) >= nargs:
+                call_args = [pop_expr() for _ in range(nargs)][::-1] \
+                    if nargs else []
+            else:
+                reasons["underflow:call_arg"] += 1
+                call_args = [pop_expr() for _ in range(len(stack))][::-1]
+            call_args = [a[8:-1] if a.startswith("arg_ref(")
+                         and a.endswith(")") else a for a in call_args]
             args.clear()
             if tok == indirect_token:
-                # 間接：operand 為模組資料區 slot，執行期填描述子位址，
-                # 靜態目標未對應，明標 partial
-                reasons["call_indirect_unresolved"] += 1
-                name = (f"indirect_call_slot_{desc:04x}"
-                        if desc is not None else "indirect_call")
+                resolved = indirect_map.get((seg_idx, desc))
+                if resolved is not None:
+                    # id2 模組資料模板命中：目標描述子證實，計 restored
+                    name = call_names.get(resolved,
+                                          f"ext_desc_{resolved:04x}")
+                    stats["indirect_resolved"] += 1
+                    stmt_notes.append(
+                        f"間接呼叫 id2 模板命中 desc={resolved:#x}")
+                else:
+                    reasons["call_indirect_unresolved"] += 1
+                    name = (f"indirect_{seg_idx}_{desc}"
+                            if desc is not None else "indirect_call")
+                    stats["indirect_unresolved"] += 1
             else:
                 name = call_names.get(desc)
                 if name is None:
                     reasons["call_unresolved"] += 1
                     name = (f"call_desc_{desc:04x}"
                             if desc is not None else "call")
-            stack.append(f"call:{name}({', '.join(call_args)})")
+            push(f"call:{name}({', '.join(call_args)})")
         # --- 分支 ---
+        elif m in ("IF_BRANCH2", "IF_BRANCH2_B") and len(ops) >= 2:
+            # Select dispatch 雙目標分支：真跳 Case 本體 ops[1]、
+            # 假跳下一 Case 測試 ops[0]（舊版只呈假跳且目標反了）
+            cond = pop("if_cond")
+            stats["select_dispatch_branch"] += 1
+            stmt_notes.append("Select dispatch 雙目標分支")
+            return (f"If ({cond}) Then GoTo @{ops[1]:#x} "
+                    f"Else GoTo @{ops[0]:#x}")
         elif m.startswith(("IF_FALSE", "IF_BRANCH", "CASE_BRANCH",
                            "BRANCH_TYPED")):
             cond = pop("if_cond")
@@ -5594,14 +6392,24 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m.startswith("BRANCH"):
             tgt = ops[0] if ops else None
             return f"GoTo @{tgt:#x}" if tgt is not None else "GoTo"
-        # --- Variant/Select/For/Dim/method（保守版）---
+        # --- Variant/Select/For/Dim/method ---
         elif m == "CMP_VARIANT_TEST":
-            # Select Case 測試：左值保留在堆疊下層
+            # Select Case 測試：左值保留在堆疊下層供下一 Case 測試；
+            # 左值為殘留字面（Select 運算式在 frame 槽、堆疊模型遺失）
+            # 時呈 select_expr 身分名，不呈假字面 0
             right = pop("case_test")
-            left = stack[-1] if stack else "?"
-            if not stack:
-                reasons["underflow:case_test"] += 1
-            stack.append(f"({left} = {right})")
+            if stack and stack[-1] not in ("0", "1", "frame_space", "?"):
+                left = stack[-1]
+            else:
+                left = "select_expr"
+                if stack:
+                    stack[-1] = left
+                else:
+                    push(left, 3)
+                stmt_notes.append("Select 左值 select_expr 身分名"
+                                  "（真運算式未還原）")
+                stats["select_test_left_identity"] += 1
+            push(f"({left} = {right})")
         elif m in ("VARIANT_CMP", "VARIANT_AND", "VARIANT_OP_TABLE",
                    "VARIANT_OP_TABLE_B", "VARIANT_TYPE_CHECK",
                    "VARIANT_TYPE_CHECK_B"):
@@ -5611,85 +6419,158 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             elif m == "VARIANT_CMP" and version == 2:
                 op = "="
             elif m in ("VARIANT_OP_TABLE", "VARIANT_TYPE_CHECK"):
-                op = "+"   # dx 核心表定案（第八輪）
+                op = "+"
             elif m in ("VARIANT_OP_TABLE_B", "VARIANT_TYPE_CHECK_B"):
                 op = "-"
             else:
-                op = "variant_op"  # 未定案者明標 placeholder
-            stack.append(f"({a} {op} {b})")
+                op = "variant_op"
+                reasons["explicit:VARIANT_OP_UNRESOLVED"] += 1
+            push(f"({a} {op} {b})", 3 if op == "And" else 1)
         elif m.startswith(("FOR", "NEXT")):
             if stack and re.fullmatch(r"[A-Za-z_][\w.]*", stack[-1]):
-                stack.pop()   # 迴圈變數參照（含控制項真名）
-            # FOR_NEXT_STORE operand=[slot,target,0x4775]，真目標 ops[1]
+                pop_expr()
             tgt = ops[1] if m == "FOR_NEXT_STORE" and len(ops) > 1 else \
                 (ops[-1] if ops else None)
-            return f"' {m}" + (f" @{tgt:#x}" if tgt is not None else "")
+            stats["for_next_comment"] += 1
+            return (f"' {m}" + (f" @{tgt:#x}" if tgt is not None else "")
+                    + f" operand={ops}（變數/界限未還原）")
         elif m.startswith("SELECT"):
             expr = stack[-1] if stack else "?"
+            stmt_notes.append(f"Case dispatch operand={ops}"
+                              "（Case 值/本體邊界未還原）")
+            stats["select_header"] += 1
             return f"Select Case {expr}"
         elif m.startswith(("DIM_", "ARRAY_BOUNDS", "INIT_LOCAL", "ADJ_SP")):
             if m == "ADJ_SP" and ops:
                 adj = ops[0] - 65536 if ops[0] >= 32768 else ops[0]
                 for _ in range(max(0, -adj // 2)):
-                    stack.append("frame_space")
+                    push("frame_space", 1)
                 for _ in range(max(0, adj // 2)):
                     pop("adj_sp")
+                stats["adj_sp"] += 1
             return None
-        elif m.startswith(("CALL_RECORD", "CALL_METHOD", "CALL_FRAME",
-                           "CALL_DESC")):
-            # method 呼叫：object 參照在堆疊，引數個數未定案（明標 ...）
+        elif m == "CALL_METHOD" and len(ops) >= 5:
+            # method 引數模型（第九輪證實）：ops[1]/2=引數區 word 數、
+            # ops[3]=method id（VB3 部分 0xC000+id）、ops[4]=供給引數數；
+            # 堆疊 [PUSH_0 return 槽, 物件 far ptr, 引數區...]
+            arg_words = ops[1] // 2
+            entries, got = [], 0
+            while got < arg_words:
+                if not stack:
+                    reasons["underflow:method_arg"] += 1
+                    break
+                w = widths[-1] if widths else 1
+                entries.append(pop_expr())
+                got += max(1, w)
+            entries.reverse()
+            actual = [e for e in entries if e != "frame_space"]
+            if len(actual) > ops[4]:
+                actual = actual[:ops[4]]
             obj = pop("method_obj")
-            if m.startswith("CALL_FRAME"):
-                return "' frame cleanup"
-            stack.append(f"{obj}.method_{ops[0] if ops else 0}(...)")
-        else:
-            # runtime/家族外精確 token 身分未定案：明標 partial
+            if stack and stack[-1] == "0":
+                pop_expr()      # PUSH_0 return/status 槽
+            mid = ops[3] & 0x3FFF
+            if ops[3] >= 0xC000:
+                stmt_notes.append(f"method id 原始編碼 {ops[3]:#x}")
+            guess = _VB23_METHOD_GUESS.get(mid)
+            if guess:
+                stmt_notes.append(f"method_{mid} 推定 {guess}（Tier B 名稱）")
+                stats["method_guess_name"] += 1
+            stats["method_modelled"] += 1
+            push(f"call:{obj}.method_{mid}({', '.join(actual)})")
+        elif m == "CALL_METHOD_VT30":
+            obj = pop("method_obj")
+            stats["method_vt30"] += 1
+            stmt_notes.append("vtable offset 0x30 method，名稱未定")
+            push(f"call:{obj}.method_vt30()")
+        elif m.startswith("CALL_FRAME"):
+            if stack and ".method_" in stack[-1]:
+                # method 後物件 temp 清理：不得 pop method 回傳表達式
+                stats["call_frame_after_method"] += 1
+                return None
+            pop("cleanup")
+            return "' frame cleanup"
+        elif m == "CALL_DESC":
+            # 間接呼叫前 arg frame 描述子（operand 與 ARRAY_BOUNDS
+            # 差 4，frame 大小推定）：identity，不彈引數
+            stats["call_desc_frame"] += 1
+            return None
+        elif m.startswith("CALL_RECORD"):
+            obj = pop("method_obj")
             reasons[f"explicit:{m}"] += 1
-            stack.append(f"{m.lower()}(...)")
+            push(f"{obj}.method_{ops[0] if ops else 0}(...)")
+        else:
+            reasons[f"explicit:{m}"] += 1
+            push(f"{m.lower()}(...)")
         return None
 
+    records = []
     prev_partial, prev_depth = False, 0
     for idx, (_bos_off, stmt) in enumerate(kept):
-        if idx in else_before:
-            lines.append("    Else  ' （假跳目標+前敘述 Branch 判定）")
-        if idx in endif_before:
-            lines.append("    End If  ' （Else 本體結束推定）")
         stats["statements"] += 1
         if prev_partial:
-            del stack[prev_depth:]       # resync：回滾不可信堆疊效果
+            del stack[prev_depth:]
+            del widths[prev_depth:]
+            gfx = None
         if stack and stack[-1].startswith("call:"):
-            nxt = meaningful(stmt)[0]["mnemonic"] or ""
+            nxt_insns = meaningful(stmt)
+            nxt = nxt_insns[0]["mnemonic"] or "" if nxt_insns else ""
             consuming = nxt in _VB23_BINOPS or nxt.startswith(
                 ("STORE_", "SET_PROP", "IF_", "CASE_", "BRANCH_TYPED",
                  "VARIANT", "CMP_", "GET_PROP", "RESOLVE_PROP",
-                 "LOAD_ARRAY",
-                 "STORE_ARRAY", "BOOL_", "NEG_", "ABS_"))
+                 "LOAD_ARRAY", "STORE_ARRAY", "BOOL_", "NEG_", "ABS_",
+                 "LEFT_", "RIGHT_", "SPACE_", "STRING_", "LTRIM",
+                 "RTRIM", "LEN_", "STR_", "CHR_", "MID_", "CALL_METHOD",
+                 "VARIANT_FRAME", "RUNTIME_OP", "GRAPHICS",
+                 "DIM_", "TYPE_", "TAG_", "PUSH_TYPE", "LOCAL_CLEANUP",
+                 "CALL_FRAME", "ADJ_SP", "SELECT", "FOR", "NEXT"))
             if not consuming:
-                stack.pop()              # Call 敘述回傳丟棄
+                pop_expr()
         prev_depth = len(stack)
         before = sum(reasons.values())
+        stmt_notes = []
         rendered_parts = []
         for insn in stmt:
             r = step(insn)
             if r is not None:
                 rendered_parts.append(r)
-        partial = sum(reasons.values()) > before
         if rendered_parts:
-            rendered = " : ".join(rendered_parts)
+            parts = rendered_parts
         elif stack:
             rendered = stack[-1]
+            if len(stack) > prev_depth + 1:
+                # 裸運算式堆疊殘留：多為跨 BOS 運算式延續（後續敘述
+                # 消費），少數為遺失（B §5 VB3-030）；無法在當下區分，
+                # 只計數+註記不標 partial，避免誤降（BCRYP 實測 205 句
+                # 多為 Select 字串值延續）
+                stats["bare_expr_residual"] += 1
+                stmt_notes.append(
+                    f"堆疊殘留 {len(stack) - prev_depth - 1} 個運算式"
+                    "（跨敘述延續或遺失未區分）")
             if rendered.startswith("call:"):
-                rendered = "Call " + rendered[5:]
+                rendered = rendered[5:] if ".method_" in rendered \
+                    else "Call " + rendered[5:]
+            parts = [rendered]
         else:
-            rendered = "' （無運算式/宣告清理）"
-        off = stmt[0]["off"]
+            parts = ["' （無運算式/宣告清理）"]
+        partial = sum(reasons.values()) > before
         if partial:
             stats["partial"] += 1
-            lines.append(f"    {rendered}  ' partial @{off:#x}")
         else:
             stats["restored"] += 1
-            lines.append(f"    {rendered}  ' @{off:#x}")
+        branch_mns = [i["mnemonic"] or "" for i in stmt
+                      if re.match(r"(IF_|CASE_BRANCH|BRANCH|FOR|NEXT|SELECT)",
+                                  i["mnemonic"] or "")]
+        records.append({"parts": parts, "partial": partial,
+                        "off": stmt[0]["off"], "notes": list(stmt_notes),
+                        "branch_mns": branch_mns})
         prev_partial = partial
+    for key, val in reasons.items():
+        stats[f"reason_{key}"] = val
+    struct_lines, struct_stats = _vb23_structure(
+        records, statements, kept, stmt_index_by_off)
+    stats.update(struct_stats)
+    lines = [f"' === {proc_name}（{src}） ==="] + struct_lines
     return lines, stats
 
 
@@ -5708,6 +6589,72 @@ def _vb23_is_descriptor_op(insn, version=None):
     return m.startswith(prefixes) and bool(insn["operands"])
 
 
+
+
+def _vb23_id2_indirect_map(ne, seg3info, seg_data, indirect_token):
+    """第九輪：RCDATA id2 模組資料模板記錄解析間接呼叫目標。
+    記錄 [30][module_desc_off][size][data] 與 [30][x][md][size][data]
+    兩型，data[0]=0、data[2]=30 為特徵；slot 為 data 內 offset，
+    初值即描述子位址（work_v9/methods/report.md §2，39/255 命中）。
+    只對實際出現的 (seg,slot) 查值且值 &~7 對到已知程序/外部
+    描述子才命中，避免模板資料巧合誤判。回傳 {(seg,slot): desc_off}。"""
+    blob = None
+    for res in ne.resources:
+        if res["type"] == "RCDATA" and res["id"] == 2:
+            blob = ne.resource_bytes(res)
+            break
+    if not blob:
+        return {}
+    mod_by_desc = {}
+    for seg, info in (seg3info.get("modules") or {}).items():
+        md = info.get("module_desc_off")
+        if md is not None:
+            mod_by_desc[md] = seg
+    known = set(seg3info.get("proc_records") or ()) | \
+        set(seg3info.get("ext_records") or ())
+    records = []
+    for o in range(0, len(blob) - 9, 2):
+        w = struct.unpack_from("<5H", blob, o)
+        cand = []
+        if w[0] == 30 and w[1] in mod_by_desc:
+            cand.append((mod_by_desc[w[1]], w[2], o + 6))
+        if w[0] == 30 and w[2] in mod_by_desc:
+            cand.append((mod_by_desc[w[2]], w[3], o + 8))
+        for seg, size, data_off in cand:
+            if not (0 < size <= 16384) or data_off + 4 > len(blob):
+                continue
+            d0, d2 = struct.unpack_from("<2H", blob, data_off)
+            if d0 == 0 and d2 == 30:
+                records.append((seg, size, data_off))
+    seen, uniq = set(), []
+    for rec in records:
+        if rec[2] not in seen:
+            seen.add(rec[2])
+            uniq.append(rec)
+    by_seg = collections.defaultdict(list)
+    for seg, size, data_off in uniq:
+        by_seg[seg].append((size, data_off))
+    result = {}
+    for d in seg_data:
+        seg_idx = d["seg"]["index"]
+        for insn in d["insns"]:
+            if insn["token"] != indirect_token or \
+                    len(insn["operands"]) < 2:
+                continue
+            slot = insn["operands"][1]
+            if (seg_idx, slot) in result:
+                continue
+            for size, data_off in by_seg.get(seg_idx, ()):
+                if slot + 2 > size:
+                    continue
+                o = data_off + slot
+                if o + 2 > len(blob):
+                    continue
+                val = struct.unpack_from("<H", blob, o)[0]
+                if val and (val & ~7) in known:
+                    result[(seg_idx, slot)] = val & ~7
+                    break
+    return result
 
 
 def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
@@ -5851,6 +6798,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
 
     direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
     indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
+    indirect_map = _vb23_id2_indirect_map(
+        ne, seg3info, seg_data, indirect_token)
     module_reports = []
     total = collections.Counter()
     for d in seg_data:
@@ -5871,7 +6820,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 version, label, proc["insns"], call_names,
                 seg_idx=seg_idx, controls=controls,
                 form_name=form["name"] if form else None,
-                name_source=proc_name_source[(seg_idx, i)])
+                name_source=proc_name_source[(seg_idx, i)],
+                indirect_map=indirect_map)
             pseudo[label] = lines
             pseudo_stats.update(pstats)
             for insn in proc["insns"]:
@@ -5911,6 +6861,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         # 真呼叫：直呼叫目標對到程序/外部描述子計對應；間接 slot
         # 執行期填入、靜態未對應。陣列家族另計，不入呼叫分母。
         calls_direct = calls_indirect = calls_resolved = 0
+        calls_indirect_resolved = 0
         calls_proc = calls_ext = calls_other = 0
         array_access = 0
         for insn in all_insns:
@@ -5929,6 +6880,9 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                     calls_other += 1
             elif tok == indirect_token and len(ops) >= 2:
                 calls_indirect += 1
+                if (seg_idx, ops[1]) in indirect_map:
+                    calls_indirect_resolved += 1
+                    calls_resolved += 1
         calls_total = calls_direct + calls_indirect
         # 描述子 operand：身分對應與真名對應分開計
         slot_ops = [i for i in all_insns
@@ -5975,6 +6929,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "call_named": calls_resolved,
             "calls_direct": calls_direct,
             "calls_indirect": calls_indirect,
+            "calls_indirect_resolved": calls_indirect_resolved,
             "calls_resolved": calls_resolved,
             "calls_proc_target": calls_proc,
             "calls_ext_target": calls_ext,
@@ -6003,6 +6958,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "calls": calls_total, "calls_named": calls_resolved,
             "calls_direct": calls_direct,
             "calls_indirect": calls_indirect,
+            "calls_indirect_resolved": calls_indirect_resolved,
             "calls_proc_target": calls_proc,
             "calls_ext_target": calls_ext,
             "calls_other_target": calls_other,
@@ -6013,7 +6969,13 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "desyncs": desync_count,
             "pseudo_statements": pseudo_stats["statements"],
             "pseudo_restored": pseudo_stats["restored"],
+            "pseudo_partial": pseudo_stats["partial"],
             "pseudo_else_markers": pseudo_stats["else_markers"],
+            "pseudo_structured_if": pseudo_stats["structured_if"],
+            "pseudo_if_goto_total": pseudo_stats["if_goto_total"],
+            "pseudo_retained_branch": pseudo_stats["retained_branch"],
+            "pseudo_label_defs": pseudo_stats["label_defs"],
+            "pseudo_for_paired": pseudo_stats["for_paired"],
         })
         mod_info = seg3info["modules"].get(seg_idx) or {}
         module_reports.append({

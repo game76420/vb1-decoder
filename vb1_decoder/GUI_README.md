@@ -4,7 +4,7 @@
 標準函式庫 tkinter/ttk，不依賴 pip 套件。介面全繁體中文。
 **只做靜態分析，絕不執行被解碼的 exe/dll。**
 
-> 本文件為 GUI 獨立說明，第七輪同步描述子身分/真呼叫/事件命名（見主 README 第七輪）。
+> 本文件為 GUI 獨立說明，第九輪同步 VB1 Strict-A 三口徑與 VB2/VB3 結構化/間接命中總覽（見主 README 第九輪）。
 
 ## 啟動方式
 
@@ -35,7 +35,9 @@ python3 vb1_gui.py <VB程式.exe>
   介面不卡住。
 - **總覽報告分頁**：VB 版本、完成度大字百分比、各元件（程序切分／
   token 對齊／語意命名／型別分類／描述子對應／呼叫 Declare／
-  偽 Basic）權重與覆蓋率進度條、模組清單與統計；VB2/VB3 另列
+  偽 Basic）權重與覆蓋率進度條、模組清單與統計；VB1 另列
+  Strict-A 同分母/可執行分母三口徑（口徑變嚴非退步）；VB2/VB3
+  另列結構化 If/保留分支/Label/For 配對、間接呼叫 id2 模板命中、
   表單/控制項名與程序名直接還原 0%（顯示名為模組+序號推定）。
 - **模組／程序樹**（左側）：點選程序自動切到「偽 Basic」分頁
   顯示該程序還原結果。
@@ -68,7 +70,8 @@ xvfb-run -a python3 test_gui.py     # 含 UI 建構與流程測試（Linux 虛�
 
 - 邏輯測試：runtime 自動尋找、rodent.exe 實測解碼（完成度、
   元件權重、常數表、符號表、偽 Basic、匯出三檔）、非支援判定與
-  modules fallback 回歸、VB2/VB3 總覽/程序樹/偽 Basic/符號表。
+  modules fallback 回歸、VB2/VB3 總覽/程序樹/偽 Basic/符號表、
+  第九輪 VB1 Strict-A 三口徑與 VB2/VB3 結構化/間接命中總覽。
 - UI 測試：分頁籤、預載 exe、完成度顯示、程序樹點選顯示
   偽 Basic、搜尋標記與清除。
 - GUI 截圖見 `gui_screenshots/`（01–03 rodent 總覽／偽 Basic／

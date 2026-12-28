@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""多樣本通用性回歸測試（第八輪）。
+"""多樣本通用性回歸測試（第九輪）。
 
 VB1 11 支（work_v3 + work_v5/newsamples，runtime vbrun100.dll）、
 VB2/VB3 各 8 支（work_v6/samples，runtime work_v6/runtime）、
 非 VB 四支正確拒絕。樣本/runtime 不存在時 SKIP 明示，不冒充驗證。
-完成度下限為第八輪實測值（只能升不能降，容許 0.2 浮點差）；
-第七輪口徑修正（描述子身分/真呼叫分母）見 README 第七輪。
+完成度下限為第九輪實測值（只能升不能降，容許 0.2 浮點差；
+唯一例外 CARDWAR2 95.8→95.7：第九輪堆疊修正使 2 句由 restored
+改 partial，量化見 work_v9/integrate_report.md）；VB1 另加 Strict-A
+同分母/可執行分母下限（第九輪實測，口徑變嚴非退步，見 README）；
+VB2/VB3 另加 restored 下限（第九輪實測）。
 """
 import glob
 import os
@@ -45,26 +48,31 @@ VB1_SAMPLES = [
     ("work_v5/newsamples/samples/WINWIS.EXE", 100.0),
 ]
 VB2_SAMPLES = [
-    ("work_v6/samples/vb2/hangem/HANGEM.EXE", 98.0),
-    ("work_v6/samples/vb2/ball-climber/BALLCLIM.EXE", 92.4),
+    ("work_v6/samples/vb2/hangem/HANGEM.EXE", 98.2),
+    ("work_v6/samples/vb2/ball-climber/BALLCLIM.EXE", 92.7),
     ("work_v6/samples/vb2/four-seasons/FS.EXE", 91.3),
-    ("work_v6/samples/vb2/double-match/DBLMATCH.EXE", 92.9),
-    ("work_v6/samples/vb2/neural-ned/NEDWORLD.EXE", 95.1),
-    ("work_v6/samples/vb2/zanti/ZANTI05.EXE", 96.3),
-    ("work_v6/samples/vb2/kings-corners/KINGCORN.EXE", 94.2),
-    ("work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE", 90.1),
+    ("work_v6/samples/vb2/double-match/DBLMATCH.EXE", 93.3),
+    ("work_v6/samples/vb2/neural-ned/NEDWORLD.EXE", 95.3),
+    ("work_v6/samples/vb2/zanti/ZANTI05.EXE", 96.5),
+    ("work_v6/samples/vb2/kings-corners/KINGCORN.EXE", 96.4),
+    ("work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE", 90.3),
 ]
 VB3_SAMPLES = [
     ("work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE", 97.1),
-    ("work_v6/samples/vb3/bogle/BOGLE.EXE", 94.0),
-    ("work_v6/samples/vb3/noisy-video-poker/NOISY.EXE", 90.2),
-    ("work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE", 92.2),
-    ("work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE", 86.9),
-    ("work_v6/samples/vb3/swatm/SWATM.EXE", 93.5),
-    ("work_v6/samples/vb3/wintriv/WINTRIV.EXE", 96.7),
+    ("work_v6/samples/vb3/bogle/BOGLE.EXE", 95.0),
+    ("work_v6/samples/vb3/noisy-video-poker/NOISY.EXE", 91.9),
+    ("work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE", 92.3),
+    ("work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE", 87.7),
+    ("work_v6/samples/vb3/swatm/SWATM.EXE", 94.8),
+    ("work_v6/samples/vb3/wintriv/WINTRIV.EXE", 97.2),
     ("work_v6/samples/vb3/bcryp/BCRYP.EXE", 99.5),
 ]
 NONVB = ["PIPE.EXE", "STONES.EXE", "WORDZAP.EXE", "TUTSTOMB.EXE"]
+
+
+# 第九輪下限：VB1 Strict-A（同分母%, 可執行分母%）；VB2/VB3 restored 句數
+VB1_STRICT_MIN = {'work_v3/orig/rodent.exe': (80.22, 95.55), 'work_v3/samples/jigsawed/JIGSAWED.EXE': (74.17, 93.99), 'work_v3/samples/rattler/RATTLER.EXE': (78.25, 96.34), 'work_v3/samples/filer/FILER.EXE': (67.27, 91.58), 'work_v3/samples/rockford/ROCKFORD.EXE': (73.63, 90.08), 'work_v5/newsamples/samples/BBRRW.EXE': (65.84, 89.19), 'work_v5/newsamples/samples/FONTER.EXE': (68.82, 85.71), 'work_v5/newsamples/samples/GAPS.EXE': (76.65, 90.43), 'work_v5/newsamples/samples/SOTCALC.EXE': (76.13, 97.59), 'work_v5/newsamples/samples/VBDIAL.EXE': (69.88, 90.49), 'work_v5/newsamples/samples/WINWIS.EXE': (70.28, 92.18)}
+VB23_RESTORED_MIN = {'work_v6/samples/vb2/hangem/HANGEM.EXE': 1052, 'work_v6/samples/vb2/ball-climber/BALLCLIM.EXE': 113, 'work_v6/samples/vb2/four-seasons/FS.EXE': 836, 'work_v6/samples/vb2/double-match/DBLMATCH.EXE': 586, 'work_v6/samples/vb2/neural-ned/NEDWORLD.EXE': 1373, 'work_v6/samples/vb2/zanti/ZANTI05.EXE': 455, 'work_v6/samples/vb2/kings-corners/KINGCORN.EXE': 788, 'work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE': 140, 'work_v7/blind/slgolf10/extracted/GOLF.EXE': 120, 'work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE': 7811, 'work_v6/samples/vb3/bogle/BOGLE.EXE': 740, 'work_v6/samples/vb3/noisy-video-poker/NOISY.EXE': 723, 'work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE': 421, 'work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE': 149, 'work_v6/samples/vb3/swatm/SWATM.EXE': 1209, 'work_v6/samples/vb3/wintriv/WINTRIV.EXE': 193, 'work_v6/samples/vb3/bcryp/BCRYP.EXE': 5117, 'work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE': 402, 'work_v7/blind/benware/extracted/KIDGAMES/CLOCKSOL.EXE': 465, 'work_v7/blind/benware/extracted/KIDGAMES/TTT.EXE': 434}
 
 
 def run_group(label, samples, runtime, version):
@@ -89,6 +97,23 @@ def run_group(label, samples, runtime, version):
         check(f"{base} 完成度 >= {min_pct - 0.2}",
               r["completion"]["percent"] >= min_pct - 0.2,
               str(r["completion"]["percent"]))
+        if version == 1 and rel in VB1_STRICT_MIN:
+            smin, emin = VB1_STRICT_MIN[rel]
+            spct = 100.0 * t["pseudo_restored_strict"] / t["pseudo_statements"]
+            epct = (100.0 * t["pseudo_restored_strict_exec"]
+                    / t["pseudo_statements_exec"])
+            check(f"{base} Strict-A 同分母 >= {smin - 0.2}",
+                  spct >= smin - 0.2, f"{spct:.2f}")
+            check(f"{base} Strict-A 可執行 >= {emin - 0.2}",
+                  epct >= emin - 0.2, f"{epct:.2f}")
+        if version in (2, 3) and rel in VB23_RESTORED_MIN:
+            check(f"{base} restored >= {VB23_RESTORED_MIN[rel]}",
+                  t["pseudo_restored"] >= VB23_RESTORED_MIN[rel],
+                  str(t["pseudo_restored"]))
+            check(f"{base} 結構化 stats 欄位",
+                  "pseudo_structured_if" in t
+                  and "pseudo_retained_branch" in t
+                  and "pseudo_label_defs" in t)
         if version in (2, 3):
             check(f"{base} 程序名直接還原 0%",
                   t.get("proc_name_direct") == 0
@@ -96,8 +121,8 @@ def run_group(label, samples, runtime, version):
 
 
 # 第七輪新盲測（work_v7/blind，樣本不在 repo 時 SKIP；hash 見 blind/report.md）
-VB2_BLIND = [("work_v7/blind/slgolf10/extracted/GOLF.EXE", 96.6)]
-VB3_BLIND = [("work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE", 95.8),
+VB2_BLIND = [("work_v7/blind/slgolf10/extracted/GOLF.EXE", 96.7)]
+VB3_BLIND = [("work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE", 95.7),
              ("work_v7/blind/benware/extracted/KIDGAMES/TTT.EXE", 95.4),
              ("work_v7/blind/benware/extracted/KIDGAMES/CLOCKSOL.EXE", 99.1)]
 
