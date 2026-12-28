@@ -1,8 +1,132 @@
-# VB1.0 萬用解碼器（Python 版，第五輪）
+# VB1/VB2/VB3 萬用解碼器（Python 版，第六輪）
 
-Visual Basic 1.0（VBRUN100）p-code 靜態解碼器／反編譯器，純 Python
-標準函式庫，不依賴 pip 套件。**只做靜態分析，絕不執行原版 exe/dll。**
+Visual Basic 1.0/2.0/3.0（VBRUN100/200/300）p-code 靜態解碼器／
+反編譯器，純 Python 標準函式庫，不依賴 pip 套件。
+**只做靜態分析，絕不執行原版 exe/dll。**
 
+## 第六輪（2026-12-28）：整合 VB2/VB3 支援
+
+研究證據：`work_v6/architecture.md`（架構/擴充點）、
+`work_v6/vb2_format.md`、`work_v6/vb3_format.md`（容器/描述子/
+p-code 格式與原型）、`work_v6/blind/report.md`（16 支真樣本盲測）。
+樣本與 runtime 只靜態分析、絕不執行；版本一律 NE import 實測。
+
+### 支援版本
+
+| 版本 | NE import | runtime | 容器 | 語意表 | 樣本實測 |
+|---|---|---|---|---|---|
+| VB1 | VBRUN100 | vbrun100.dll | 模組在 RCDATA、程序表頭鏈、符號池 | 517 條精確 | 11 支完成度全 100.0% |
+| VB2 | VBRUN200 | vbrun200.dll | seg3 描述子 + seg4 起 code segment；表單 RCDATA `FF CC 2B 00` id3 起成對 | 139 條精確 + 家族分類 | 8 支 69.8–73.4% |
+| VB3 | VBRUN300 | vbrun300.dll | 同 VB2 骨架；表單 RCDATA `FF CC 2C 00` id4 起成對（id 跳過 3、id0 幻影項） | 136 條精確（原型 127 + BOS/ENDPROC 定案） | 8 支 59.8–72.9% |
+
+版本偵測前移：先由 NE import 判定版本，再自動找 exe 同目錄對應
+runtime 並驗證其常駐名配對（配錯版不使用、報告明示；VB2/VB3 無
+runtime 時 token 層未解碼、完成度歸零，不冒充）。CLI 新增
+`--vb-version auto/1/2/3`（預設 auto）；`--module` 對 VB2/VB3 為
+segment 編號。報告新增 `vb_version`/`supported`/`runtime_warning`
+等鍵，`is_vb1` 保留相容。非 VBRUN100/200/300 短路回傳完成度 0。
+
+### 16 支樣本：盲測 0% → 第六輪完成度
+
+盲測為整合前現版解碼器（正確拒絕、模組辨識 0、完成度全 0.0%）。
+完成度七元件權重同 VB1（程序切分 .15／token 對齊 .20／語意命名
+.15／型別 BOS .10／描述子對應 .15／呼叫 Declare .10／偽 Basic
+.15），分母定義見下節；精確/家族語意分開統計。
+
+| 樣本 | 版 | 盲測 | 第六輪 | 程序 | token | 精確語意 | 家族 | 描述子對應 | 呼叫對應 | 偽 Basic |
+|---|---|---:|---:|---|---:|---:|---:|---|---|---|
+| Hangem | VB2 | 0.0% | **70.7%** | 28/28 | 5,947 | 95.3% | 251 | 0/884 | 0/0 | 77/1,176 |
+| Ball Climber | VB2 | 0.0% | **72.5%** | 10/10 | 1,532 | 85.5% | 178 | 0/269 | 10/10 | 41/210 |
+| Four Seasons | VB2 | 0.0% | **71.2%** | 84/84 | 7,334 | 91.2% | 533 | 0/2,061 | 130/197 | 390/1,188 |
+| Double Match | VB2 | 0.0% | **72.5%** | 89/89 | 5,451 | 87.7% | 627 | 0/1,390 | 129/144 | 225/910 |
+| Neural Ned | VB2 | 0.0% | **69.9%** | 73/73 | 9,503 | 96.0% | 355 | 0/2,959 | 46/60 | 245/1,640 |
+| Zanti! | VB2 | 0.0% | **73.4%** | 38/38 | 3,822 | 92.5% | 276 | 0/1,174 | 23/23 | 149/570 |
+| King's Corners | VB2 | 0.0% | **72.1%** | 61/61 | 5,297 | 93.2% | 344 | 0/1,386 | 86/110 | 294/985 |
+| Icicle Solitaire | VB2 | 0.0% | **69.8%** | 27/27 | 1,815 | 88.1% | 212 | 0/406 | 18/24 | 42/270 |
+| Cyberspace Crossword | VB3 | 0.0% | **60.6%** | 141/141 | 60,353 | 95.4% | 0 | 0/8,142 | 0/7,725 | 761/9,048 |
+| Bogle | VB3 | 0.0% | **60.4%** | 62/62 | 12,812 | 94.1% | 0 | 0/2,600 | 0/965 | 100/1,009 |
+| Noisy Video Poker | VB3 | 0.0% | **61.0%** | 63/63 | 7,801 | 92.0% | 0 | 0/1,242 | 0/134 | 150/1,010 |
+| Game of the Amazons | VB3 | 0.0% | **59.8%** | 32/32 | 4,402 | 84.4% | 0 | 0/809 | 0/201 | 95/664 |
+| Accordion Solitaire | VB3 | 0.0% | **59.9%** | 29/29 | 1,736 | 82.0% | 0 | 0/250 | 0/30 | 42/245 |
+| SWATM | VB3 | 0.0% | **63.8%** | 68/68 | 10,544 | 96.0% | 0 | 0/2,930 | 0/305 | 419/1,438 |
+| WinTriv | VB3 | 0.0% | **72.9%** | 27/27 | 1,240 | 95.5% | 0 | 0/398 | 0/0 | 52/219 |
+| BCRYP | VB3 | 0.0% | **64.6%** | 242/242 | 30,967 | 99.2% | 0 | 0/8,193 | 0/801 | 1,460/4,644 |
+
+合計：VB2 程序 410/410、token 40,701、精確語意 92.50%、含家族
+99.32%、失步 0、表單 44、控制項名 473/684（非空/含空名）；
+VB3 程序 664/664、token 129,855（含 ENDPROC 對，原型口徑
+128,527 不含）、精確語意 95.46%、失步 0、表單 44、控制項名
+817/838。**程序名直接還原 VB2 0/410、VB3 0/664（0%）**。
+
+### 完成度分母定義（VB2/VB3）
+
+1. **程序切分**：ENDPROC 對（`0E5E 0E5B`）對齊程序 / 全部程序。
+2. **token 對齊解碼**：失步 0 時 1.0，否則（程序−失步段）/程序。
+3. **token 語意命名**：已知（精確+家族）/ 全部 token；精確與家族
+   另分開報（VB3 無家族分類，已知=精確）。
+4. **型別/BOS 分類**：BOS 描述子區（VB2 `4700–4827`、VB3
+   `4800–49D0`）與型別標記 token 中，精確標籤者 / 該區 token。
+5. **描述子/符號對應**：LOAD/STORE/PROP 描述子 operand 已命名 /
+   該類 operand。VB2/VB3 無符號池、operand 無法對應變數名，
+   分子恆 0；表單/控制項名另列，不混入分母灌水。
+6. **呼叫/Declare**：呼叫目標已對應 / 呼叫 token（VB2 CALL_PROC
+   家族、VB3 CALL_DESC4 家族）。VB2 operand[1] 對到 seg3 程序
+   描述子者計「推定名對應」（442/568）；VB3 描述子未對應到程序
+   計 0（0/10,161）；Declare 記錄在 id2 未解析、只列字串不計分。
+   分母為 0 時該元件 1.0（同 VB1 `ratio` 口徑，Hangem/WinTriv）。
+7. **偽 Basic 還原**：restored / 敘述（BOS 切分，排除僅
+   epilogue/cleanup/mark 敘述）；含未知/家族 token、呼叫記錄、
+   屬性分派或堆疊不平衡者明標 `partial`，不計 restored。
+
+### 格式差異（VB1 → VB2/VB3）
+
+- 容器根本改變：VB1 模組全在 RCDATA（含符號池+程序表頭鏈）；
+  VB2/VB3 align_shift=8、seg1 stub/seg2 data/seg3 描述子/
+  seg4 起每模組一 code segment，表單定義與名稱清單在 RCDATA
+  成對出現（名稱清單總數=表單 count+1，88/88 表單驗證）。
+- seg3 程序描述子 56B/筆：VB2 以 w20=`0FFD` 掃描分組、w12=程序
+  起始；VB3 以 seg3 重定位定錨模組表、+16=程序起始。兩版程序
+  群組與 ENDPROC 切分逐一吻合（410/410、664/664）。
+- p-code 仍 direct-threaded（token=runtime interpreter handler
+  offset，NEXT `26 AD FF E0`），但 token 編號空間三版全不同，
+  語意表/operand override/BOS 集合必須分版；operand 長度以
+  handler SI 推進模擬推導（VB2 模擬器依原型、VB3 沿用 VB1
+  模擬器+override），inline 字串記錄 VB2 `3714`/VB3 `389A`。
+- 偽 Basic 以 token 角色映射共用堆疊渲染器（push/load/store/
+  二元運算/分支/呼叫），做不到的敘述明標 partial（VB2 restored
+  21.1%、VB3 16.8%），不套 VB1 集合、不假裝逐字原始碼。
+
+### 誠實邊界 / 未解（VB2/VB3）
+
+- **程序名/變數名本體不在 exe 內**（seg3 無字串、id2 無程序名），
+  直接還原 0%；顯示名為「模組標籤_Proc序號」推定，模組↔表單
+  僅在 code segment 數與表單數相等時依順序推定並明標，
+  事件名（`_Click` 等）未重建。
+- 描述子對應元件 0%（load/store operand 無名可對）；VB3 呼叫
+  對應 0%（CALL_DESC4 描述子→程序未解）；Declare 記錄格式
+  （id2）未解，只列 DLL/函數名字串。
+- 表單定義屬性/控制項記錄完整格式、id2 全域表欄位、模組↔表單
+  對應鍵（field9/module descriptor 欄位）未解；VB2 未知家族
+  token 與 VB3 語意表外 token（出現量約 4.5%）未逐一定案，
+  部分標籤為推定（格式報告逐項標明）。
+- 完成度約 60–73% 主要被描述子/呼叫命名（權重 .25）與偽 Basic
+  partial 拉低，是誠實口徑，不宣稱與 VB1 100.0% 同等還原。
+
+### 回歸與測試
+
+- VB1 11 樣本回歸守住全 100.0%：`work_audit/run11.py` 輸出與
+  `after11_rattler.json` 逐項相同（completion/token/精確語意/
+  slot/call/偽 Basic/失步）。
+- `test_samples.py` 登記 VB1 11 支（含第五輪新 6 支）+ VB2/VB3
+  16 支 + 非 VB 4 支，樣本不在 repo 時 SKIP 明示；
+  `test_decoder.py` 新增版本偵測/VB2/VB3/配錯 runtime 檢查；
+  `test_gui.py` 新增版本判定、modules fallback 回歸與
+  VB2/VB3 GUI 邏輯（Xvfb UI 全 PASS）。
+- GUI（`vb1_gui.py`）：選檔即判版本、自動找對應 runtime、總覽/
+  程序樹/偽 Basic/符號表對 VB2/VB3 可用；截圖見
+  `gui_screenshots/04_gui_vb2.png`、`05_gui_vb3.png`。
+
+---
 ## 稽核修正（2026-12-27，推磚到底檢驗案例）
 
 以《老鼠復仇記》獨立重製實測 bug（磚推到底應推不動、卻消失）稽核
@@ -24,6 +148,73 @@ Visual Basic 1.0（VBRUN100）p-code 靜態解碼器／反編譯器，純 Python
    （rodent 3 行）、`prop_`/`field_` 未定名、巢狀 If 本體敘述
    渲染不完整（如 FPushBlock HOLE 分支 FldDraw 未呈現），判讀
    邊界條件時須對照 token 層分支目標。
+
+## 稽核修正第三批（2026-12-27，Rattler Race 檢驗案例）
+
+Rattler 解碼完成度 100% 但偽 Basic 渲染多錯（token 對齊正確），
+逐類對照 vbrun100 handler/原始 bytes 定位根因並修正：
+
+1. **單行 If…Else 吞/錯置**：整句 `cond IF_FALSE then BRANCH else`
+   交通用渲染，兩分支運算元同堆疊，Else 賦值覆蓋 Then（WormSetLen
+   只呈 Else、MoveSnakeAtWorm 方向名反轉、NewApples ElseIf 鏈塌縮、
+   擦尾 ch 反轉）。改為敘述層解析 If/ElseIf/Else 鏈分段渲染。
+   kind49 IF token（2987/296c/2949）非 ElseIf 專屬，ElseIf 改以
+   敘述首 Branch 結構判定（SizeField `If visible Then fVis = 1`
+   不再誤呈 ElseIf 吞本體）。
+2. **守衛 If 遺失**：`cond IF_FALSE EXIT_BRANCH` 整句被 proc 層
+   「含 Exit token 即覆寫 Exit Do」吞掉條件。Exit 改依跳躍目標
+   判定種類（Return→Exit Sub/Function、跳出 For/While/Do→對應
+   Exit），整句覆寫只限單一 Exit token。鍵盤/滑鼠 mode 守衛、
+   出口 X 條件、Timer `Rnd < 0.4/0.1` 皆還原。標籤目標等於
+   BOS offset 時 stmt_at 差一敘述致 Else 漏標，一併修正
+   （容忍 BOS 與首 token 差 ≤4 bytes）。
+3. **賦值遺失**：Declare 呼叫清理 token（41d6/15d4）提前回傳
+   吞掉後接 STORE（GetPrivateProfileInt 賦值）；3977 為 Declare
+   控制項引數框標記非方法，舊提前回傳吞 FldGet 回傳賦值與
+   Recurse ch。皆移除提前回傳，交賦值/呼叫渲染。
+4. **runtime 函數呼叫（0ba3/0cd5）**：handler 以
+   `mask & 0xfff` 為函數 id、高 nibble 為回傳型別。舊版把回傳槽
+   呈運算元，MsgBox 呈比較式（`szAppCaptionC <> 2`）。改哨兵
+   消費 + id 對照（11 樣本上下文定案）：1 Beep、2 DoEvents、
+   3 InputBox、4 LoadPicture、5/6 MsgBox、8 SendKeys，
+   未知 id 呈 `RuntimeFn_<id>`。
+5. **Rnd/Sgn/Abs/Mod/Asc**：1652=Rnd 無參、1658=Rnd(arg)
+   （handler call 48f9 thunk；舊列 IDENTITY 致呈 `1#`）、
+   2df7=Sgn（pop/cdq/neg/adc dx,dx；舊呈 TO_BOOL/消失）、
+   2d22=Abs 一元（舊列二元 `-` 吞運算元，Form_Unload Movement
+   寫入引數遺失）、2d06/2cfa=Mod（舊呈 `-`/消失）、
+   2e2d=Long `*`、46f7=Len(Variant)、46c5=Asc。
+6. **Dim/For/2D 陣列**：Dim 敘述以跳過宣告的 Branch 開頭被誤標
+   `Else: Dim` 且只呈第一個宣告；改全宣告渲染（含 0805 全域
+   陣列 `2*維度`、372b+3742 型、型別碼取 372b）。For 標頭堆疊
+   `[變數,起,終(,步進)]` 舊呈 `For var@-22 = i To 0 To 3`，
+   改取變數名。陣列讀 operand[0]=維度數，2D 須彈兩索引；
+   01cf 為 2D 陣列存入左值（舊當讀取，左值遺失）。
+7. **限定控制項與引數順序**：37dd[Form] 37d2[field] =
+   `Form1.field`，舊版 field 另推一格，BitBlt/Line 引數錯位；
+   改 37d2 彈基底組成限定名。BitBlt/Outline Line 引數還原。
+8. **slot 定名與常數表**：描述子 type 0xc8（全域陣列）漏列，
+   mpdirdx/mpdirdy/mpdirCW/mpdirCCW/mpdirB 呈 `slot_`；補表。
+   常數表改取首次賦值（初始化），執行期賦值不覆寫：
+   mpmodetimer 由錯誤 `[90,0,0,90,20,4,10,90,5000]` 修正為
+   `[90,0,0,90,90,0,10,90,5000]`。
+9. **回歸量化**：11 樣本完成度/token/精確語意/slot/call/偽
+   Basic 計數與修正前基準逐項完全相同（全 100.0%、失步 0，
+   `work_audit/after11_rattler.json`）；`test_decoder.py` 新增
+   Rattler 迴歸檢查 19 項全 PASS（rodent Else/比較方向抽查
+   不回退，FPushBlock Else 本體出口改呈 Exit While，見殘餘）；
+   `test_samples.py`、GUI 邏輯測試（19 項）PASS；
+   `sample_output/` 以 rodent 重產。
+10. **殘餘風險（未修/歧義）**：①迴圈尾緊鄰 Return 時 Exit
+    While/Do 與 Exit Function/Sub 編譯目標相同不可區分
+    （rodent FPushBlock 全呈 Exit While，語意等價但原始碼
+    寫法未知）；使用者 GoTo 跳出迴圈與 Exit For/While 同形。
+    ②冒號續句（`: Exit Sub`）未歸組進單行 If，資訊保留但
+    需人工判讀；Else 本體縮排偶不齊。③Method_38（推測
+    SetFocus）、kind24 Show/SetFocus（Show/Hide 不可區分）、
+    `prop_`/`field_` 未定名維持。④限定名呈 `Form1.field`
+    （原碼可能只寫 field）。⑤偽 Basic 100% 為公式/樣本口徑，
+    不宣稱逐字原始碼還原；DECL Currency/Variant 推定同前。
 
 ## 第五輪（2026-12-27）：全 11 樣本完成度 100.0% + 繁中 GUI
 
@@ -147,15 +338,21 @@ Rockford/Filer 呼叫與 slot 命名落差、家族分類 token 精確語意。
 ## 用法
 
 ```bash
-python3 vb1_decoder.py <exe> [--runtime vbrun100.dll] \
+python3 vb1_decoder.py <exe> [--runtime vbrun100/200/300.dll] \
+                             [--vb-version auto/1/2/3] \
                              [--module N] [--proc 名稱] [--out 目錄]
-python3 test_decoder.py   # rodent 回歸測試（60 項）
-python3 test_samples.py   # 多樣本通用性測試（樣本在 work_v3/samples/ 時）
+python3 vb1_gui.py [VB程式.exe]  # 繁中 GUI（VB1/VB2/VB3）
+python3 test_decoder.py   # rodent + 版本偵測/VB2/VB3 回歸測試
+python3 test_samples.py   # VB1 11 + VB2/VB3 16 + 非 VB 4 樣本測試
+python3 test_gui.py       # GUI 邏輯測試（xvfb-run 含 UI）
 ```
 
-- `--runtime`：vbrun100.dll 路徑；未給時自動找 exe 同目錄的
-  vbrun100.dll。handler operand 長度由模擬器推導，需要 runtime；
-  找不到時以內建表解碼並在報告明示覆蓋率降低。
+- `--runtime`：對應版 runtime 路徑；未給時依 NE import 版本自動找
+  exe 同目錄的 vbrun100/200/300.dll，並驗證常駐名配對（配錯不使用）。
+  handler operand 長度由模擬器推導，需要 runtime；VB1 找不到時以
+  內建表解碼並明示覆蓋率降低，VB2/VB3 無 runtime 時 token 層
+  未解碼、完成度歸零。
+- `--module N`：VB1 為 RCDATA id，VB2/VB3 為 segment 編號。
 - `--out 目錄`：寫 `report.txt`、`report.json`（完整指令清單）、
   `pseudo_basic.txt`（全部程序偽 Basic 還原）。
 

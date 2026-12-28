@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VB1.0 萬用解碼器 — 繁體中文圖形介面（tkinter/ttk，純標準函式庫）
+VB1/VB2/VB3 萬用解碼器 — 繁體中文圖形介面（tkinter/ttk，純標準函式庫）
 
 用法：
     python3 vb1_gui.py                # 開啟 GUI
-    python3 vb1_gui.py <VB1程式.exe>  # 開啟 GUI 並預載該檔案
+    python3 vb1_gui.py <VB程式.exe>  # 開啟 GUI 並預載該檔案
 
 說明：
     - 本介面只做靜態分析，絕不執行被解碼的 exe/dll。
     - 解碼核心為同目錄的 vb1_decoder.py（import 呼叫，不修改核心）。
-    - vbrun100.dll 未指定時自動尋找 exe 同目錄下的檔案（不分大小寫）。
+    - 依 NE import 判定 VB1/VB2/VB3，自動尋找 exe 同目錄對應
+      vbrun100/200/300.dll（不分大小寫），配錯版 runtime 不使用。
 """
 
 import json
@@ -36,31 +37,41 @@ except Exception as exc:  # pragma: no cover - 環境問題時給友善訊息
 # 純邏輯函式（不依賴 tkinter，可獨立測試）
 # ---------------------------------------------------------------------------
 
-def find_runtime(exe_path):
-    """在 exe 同目錄自動尋找 vbrun100.dll（不分大小寫），找不到回 None。"""
+def find_runtime(exe_path, vb_version=None):
+    """依版本在 exe 同目錄自動尋找對應 runtime（不分大小寫）。
+    vb_version 未給時先輕量讀 NE import 判定 VB1/VB2/VB3；
+    非支援版本或找不到回 None。"""
     if not exe_path:
         return None
-    exe_dir = os.path.dirname(os.path.abspath(exe_path))
-    try:
-        for name in os.listdir(exe_dir):
-            if name.lower() == "vbrun100.dll":
-                return os.path.join(exe_dir, name)
-    except OSError:
+    if vb_version is None:
+        vb_version, _ = core.detect_vb_version_file(exe_path)
+    return core.find_runtime_for(exe_path, vb_version)
+
+
+def report_vb_version(report):
+    """報告的 VB 版本（1/2/3），非支援回 None。舊報告以 is_vb1 推斷。"""
+    if not report:
         return None
+    if report.get("vb_version") in (1, 2, 3):
+        return report["vb_version"]
+    if report.get("is_vb1"):
+        return 1
     return None
 
 
+def is_supported_report(report):
+    """是否為支援版本（VB1/VB2/VB3）。只看版本欄位，
+    不以「有 modules」fallback（VB2/VB3 也有 modules）。"""
+    return report_vb_version(report) in (1, 2, 3)
+
+
 def is_vb1_report(report):
-    """判斷解碼報告是否為 VB1 程式。"""
-    if not report:
-        return False
-    if report.get("is_vb1"):
-        return True
-    return bool(report.get("modules"))
+    """判斷解碼報告是否為 VB1 程式（嚴格看版本，不看 modules）。"""
+    return report_vb_version(report) == 1
 
 
 def non_vb1_message(exe_path, report=None):
-    """非 VB1 檔案的友善錯誤訊息。"""
+    """非支援版本檔案的友善錯誤訊息（函式名保留相容）。"""
     name = os.path.basename(exe_path or "（未命名檔案）")
     imported = ""
     if report:
@@ -70,9 +81,10 @@ def non_vb1_message(exe_path, report=None):
         if report.get("vb_runtime_import"):
             imported += "\n偵測到的 VB runtime：" + str(report["vb_runtime_import"])
     return (
-        f"「{name}」看起來不是 Visual Basic 1.0 程式。\n\n"
-        "本解碼器只支援匯入 VBRUN100 的 VB1 程式（Win3.1 時期）。\n"
-        "若這是 VB2/VB3 或原生碼程式，將無法解碼，這是正常現象，"
+        f"「{name}」看起來不是 Visual Basic 1.0/2.0/3.0 程式。\n\n"
+        "本解碼器支援匯入 VBRUN100/200/300 的 VB1/VB2/VB3 程式"
+        "（Win3.1 時期）。\n"
+        "若這是其他版本或原生碼程式，將無法解碼，這是正常現象，"
         "不代表檔案損壞。" + imported
     )
 
@@ -80,6 +92,8 @@ def non_vb1_message(exe_path, report=None):
 def module_display_name(mod, index=0):
     name = mod.get("name") or ("全域模組" if not mod.get("is_form") else "表單")
     kind = "表單" if mod.get("is_form") else "全域/BAS"
+    if mod.get("segment") is not None:
+        return f"{name}（{kind}，seg{mod.get('segment')}）"
     return f"{name}（{kind}，RCDATA id={mod.get('rcdata_id')}）"
 
 
@@ -101,12 +115,17 @@ def completion_rows(report):
 def overview_text(report):
     """總覽分頁的文字內容。"""
     if not report:
-        return "尚未解碼。請先開啟 VB1 程式（.exe），再按「開始解碼」。"
+        return "尚未解碼。請先開啟 VB1/VB2/VB3 程式（.exe），再按「開始解碼」。"
     lines = []
     ne = report.get("ne") or {}
     lines.append(f"檔案：{ne.get('file', '?')}（{ne.get('size', 0):,} bytes）")
+    ver = report_vb_version(report)
+    if ver:
+        lines.append(f"VB 版本：VB{ver}（匯入 {report.get('vb_runtime_import')}）")
     lines.append(f"常駐名：{ne.get('resident_name') or '（無）'}"
                  f"　匯入模組：{'、'.join(ne.get('imported_modules') or []) or '（無）'}")
+    if report.get("runtime_warning"):
+        lines.append(f"警告：{report['runtime_warning']}")
     proj = report.get("project") or {}
     if proj.get("files"):
         lines.append("專案檔案：" + "、".join(proj["files"]))
@@ -114,6 +133,9 @@ def overview_text(report):
     if rt:
         lines.append(f"Runtime：{rt.get('path')}（interpreter segment "
                      f"{rt.get('interpreter_segment')}）")
+    elif ver in (2, 3):
+        lines.append(f"Runtime：未找到 vbrun{ver}00.dll"
+                     "（VB2/VB3 token 層須 runtime 模擬，未解碼）")
     else:
         lines.append("Runtime：未找到 vbrun100.dll（以內建表解碼，覆蓋率可能降低）")
     lines.append("")
@@ -133,6 +155,13 @@ def overview_text(report):
                      f"失步 {t.get('desyncs', 0)}")
         lines.append(f"偽 Basic 敘述還原 {t.get('pseudo_restored', 0)}/"
                      f"{t.get('pseudo_statements', 0)}")
+        if ver in (2, 3):
+            lines.append(
+                f"表單 {t.get('forms', 0)} 個　控制項名 "
+                f"{t.get('controls_named', 0)}/{t.get('controls_total', 0)}"
+                "（非空/含空名）　程序名直接還原 "
+                f"{t.get('proc_name_direct', 0)}/{t.get('proc_name_total', 0)}"
+                "（0%，顯示名為模組+序號推定）")
     lines.append("")
     lines.append("模組清單：")
     for i, mod in enumerate(report.get("modules") or []):
@@ -194,13 +223,23 @@ def constants_text(report):
 
 
 def symbols_rows(report):
-    """符號表分頁列：(模組, 名稱, 偏移, hash, flag)。"""
+    """符號表分頁列：(模組, 名稱, 偏移, hash, flag)。
+    VB2/VB3 另列全部表單/控制項名（模組對應未定案者不遺漏）。"""
     rows = []
+    seen = set()
     for mod in (report or {}).get("modules") or []:
         mname = mod.get("name") or "（全域）"
         for sym in mod.get("symbols") or []:
-            rows.append((mname, sym.get("name", ""), sym.get("off"),
-                         sym.get("hash"), sym.get("flag")))
+            row = (mname, sym.get("name", ""), sym.get("off"),
+                   sym.get("hash"), sym.get("flag"))
+            rows.append(row)
+            seen.add((mname, sym.get("name", "")))
+    for form in (report or {}).get("forms") or []:
+        fname = form.get("name") or "（表單）"
+        for ctl in form.get("controls") or []:
+            if ctl and (fname, ctl) not in seen:
+                rows.append((fname, ctl, form.get("rcdata_id"),
+                             None, None))
     return rows
 
 
@@ -267,7 +306,7 @@ class Vb1GuiApp:
         self._search_pos = {}   # text widget -> 下一次搜尋起點
         self._json_loaded = False
 
-        root.title("VB1.0 萬用解碼器")
+        root.title("VB1/VB2/VB3 萬用解碼器")
         root.geometry("1180x760")
         root.minsize(900, 560)
 
@@ -278,7 +317,7 @@ class Vb1GuiApp:
         self._build_statusbar()
         self._build_main()
 
-        self.set_status("就緒：請開啟 VB1 程式（.exe）。本工具只做靜態分析，不執行目標程式。")
+        self.set_status("就緒：請開啟 VB1/VB2/VB3 程式（.exe）。本工具只做靜態分析，不執行目標程式。")
         if initial_exe:
             self.set_exe(initial_exe)
         root.after(120, self._poll_queue)
@@ -310,7 +349,7 @@ class Vb1GuiApp:
         bar = ttk.Frame(self.root, padding=(10, 8, 10, 2))
         bar.pack(side="top", fill="x")
 
-        ttk.Label(bar, text="VB1 程式：").grid(row=0, column=0, sticky="e")
+        ttk.Label(bar, text="VB 程式：").grid(row=0, column=0, sticky="e")
         self.exe_var = tk.StringVar()
         ttk.Entry(bar, textvariable=self.exe_var).grid(
             row=0, column=1, sticky="ew", padx=(2, 6))
@@ -328,10 +367,10 @@ class Vb1GuiApp:
         self.runtime_var = tk.StringVar()
         ttk.Entry(bar, textvariable=self.runtime_var).grid(
             row=1, column=1, sticky="ew", padx=(2, 6), pady=(6, 0))
-        ttk.Button(bar, text="指定 vbrun100.dll…",
+        ttk.Button(bar, text="指定 runtime dll…",
                    command=self.on_open_runtime).grid(
             row=1, column=2, padx=(0, 6), pady=(6, 0))
-        ttk.Label(bar, text="留空自動尋找 exe 同目錄的 vbrun100.dll",
+        ttk.Label(bar, text="留空自動尋找 exe 同目錄對應 vbrun100/200/300.dll",
                   style="Hint.TLabel").grid(
             row=1, column=3, columnspan=2, sticky="w", pady=(6, 0))
         bar.columnconfigure(1, weight=1)
@@ -464,29 +503,34 @@ class Vb1GuiApp:
     def set_exe(self, path):
         self.exe_path = path
         self.exe_var.set(path)
-        runtime = find_runtime(path)
+        ver, vb_runtime = core.detect_vb_version_file(path)
+        runtime = find_runtime(path, ver)
+        ver_text = f"VB{ver}（{vb_runtime}）" if ver else "非 VB1/VB2/VB3"
         if runtime:
             self.runtime_var.set(runtime)
-            self.set_status(f"已選擇 {os.path.basename(path)}，"
+            self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}），"
                             f"自動找到 runtime：{os.path.basename(runtime)}")
         else:
             self.runtime_var.set("")
-            self.set_status(f"已選擇 {os.path.basename(path)}；同目錄找不到 "
-                            "vbrun100.dll，可手動指定或直接解碼（覆蓋率可能降低）。")
+            need = core.VB_RUNTIME_FILES.get(ver, "vbrun100/200/300.dll")
+            self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}）；"
+                            f"同目錄找不到 {need}，可手動指定"
+                            + ("（VB2/VB3 無 runtime token 層未解碼）。"
+                               if ver in (2, 3) else "或直接解碼（覆蓋率可能降低）。"))
         self.decode_btn.configure(state="normal")
 
     # -- 事件 ------------------------------------------------------------
     def on_open_exe(self):
         path = self.filedialog.askopenfilename(
-            title="開啟 VB1 程式",
-            filetypes=[("VB1 程式 (*.exe)", "*.exe"), ("所有檔案", "*.*")])
+            title="開啟 VB1/VB2/VB3 程式",
+            filetypes=[("VB 程式 (*.exe)", "*.exe"), ("所有檔案", "*.*")])
         if path:
             self.set_exe(path)
 
     def on_open_runtime(self):
         path = self.filedialog.askopenfilename(
-            title="指定 vbrun100.dll",
-            filetypes=[("vbrun100.dll", "*.dll"), ("所有檔案", "*.*")])
+            title="指定 vbrun100/200/300.dll",
+            filetypes=[("runtime dll", "*.dll"), ("所有檔案", "*.*")])
         if path:
             self.runtime_var.set(path)
             self.set_status(f"Runtime 已指定：{path}")
@@ -495,13 +539,13 @@ class Vb1GuiApp:
         exe = self.exe_var.get().strip()
         if not exe or not os.path.isfile(exe):
             self.messagebox.showwarning(
-                "尚未選擇檔案", "請先按「開啟檔案…」選擇 VB1 程式（.exe）。")
+                "尚未選擇檔案", "請先按「開啟檔案…」選擇 VB1/VB2/VB3 程式（.exe）。")
             return
         runtime = self.runtime_var.get().strip() or None
         if runtime and not os.path.isfile(runtime):
             self.messagebox.showwarning(
                 "Runtime 不存在",
-                f"指定的 vbrun100.dll 不存在：\n{runtime}\n\n"
+                f"指定的 runtime dll 不存在：\n{runtime}\n\n"
                 "請重新指定，或清空欄位自動尋找。")
             return
         self.decode_btn.configure(state="disabled")
@@ -531,7 +575,7 @@ class Vb1GuiApp:
                     self.messagebox.showerror(
                         "解碼失敗",
                         f"無法解碼「{os.path.basename(exe)}」。\n\n"
-                        "可能原因：檔案不是 VB1 程式、檔案損壞，"
+                        "可能原因：檔案不是 VB1/VB2/VB3 程式、檔案損壞，"
                         "或不是 16-bit NE 格式。\n\n"
                         f"詳細錯誤：{payload}")
         except queue.Empty:
@@ -541,20 +585,23 @@ class Vb1GuiApp:
     def _on_decode_done(self, exe, report):
         self.report = report
         self._json_loaded = False
-        if not is_vb1_report(report):
+        if not is_supported_report(report):
             self.percent_label.configure(text="0%")
             self._render_components(report)
             self._set_text(self.overview_text, non_vb1_message(exe, report))
-            self._set_text(self.pseudo_text, "此檔案不是 VB1 程式，沒有偽 Basic 可顯示。")
-            self._set_text(self.constants_text_w, "此檔案不是 VB1 程式，沒有常數表。")
+            self._set_text(self.pseudo_text,
+                           "此檔案不是 VB1/VB2/VB3 程式，沒有偽 Basic 可顯示。")
+            self._set_text(self.constants_text_w,
+                           "此檔案不是 VB1/VB2/VB3 程式，沒有常數表。")
             self._set_text(self.json_text, json.dumps(report, ensure_ascii=False,
                                                       indent=1))
             self._json_loaded = True
             self._fill_tree(report)
             self._fill_symbols(report)
             self.export_btn.configure(state="disabled")
-            self.set_status("完成：此檔案不是 VB1 程式（完成度 0%）。")
-            self.messagebox.showinfo("不是 VB1 程式", non_vb1_message(exe, report))
+            self.set_status("完成：此檔案不是 VB1/VB2/VB3 程式（完成度 0%）。")
+            self.messagebox.showinfo("不是 VB1/VB2/VB3 程式",
+                                     non_vb1_message(exe, report))
             return
 
         percent = (report.get("completion") or {}).get("percent", 0)
@@ -569,8 +616,10 @@ class Vb1GuiApp:
         self._fill_symbols(report)
         self.export_btn.configure(state="normal")
         totals = report.get("totals") or {}
+        ver = report_vb_version(report)
         self.set_status(
-            f"解碼完成：{os.path.basename(exe)}　完成度 {percent:.1f}%　"
+            f"解碼完成：{os.path.basename(exe)}（VB{ver}）　"
+            f"完成度 {percent:.1f}%　"
             f"程序 {totals.get('procs', 0)}　token {totals.get('tokens', 0):,}　"
             f"失步 {totals.get('desyncs', 0)}")
 
@@ -721,7 +770,7 @@ def main(argv=None):
     tk, _ttk, _fd, _mb = _import_tk()
     if tk is None:
         print("此 Python 環境沒有 tkinter，無法開啟圖形介面。")
-        print("請改用命令列版：python3 vb1_decoder.py <VB1程式.exe> --out 報告目錄")
+        print("請改用命令列版：python3 vb1_decoder.py <VB程式.exe> --out 報告目錄")
         return 1
     root = tk.Tk()
     Vb1GuiApp(root, initial_exe=initial_exe)

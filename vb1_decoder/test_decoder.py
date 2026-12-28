@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""vb1_decoder 第二輪實測：以 rodent.exe 驗證解碼結果。"""
+"""vb1_decoder 實測：rodent.exe（VB1）+ 第六輪 VB2/VB3 版本偵測與解碼。"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from vb1_decoder import analyze, push_small_value, HandlerTable
+from vb1_decoder import (analyze, push_small_value, HandlerTable,
+                         detect_vb_version, detect_vb_version_file,
+                         find_runtime_for)
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "..", "..", "work", "evidence", "orig")
@@ -151,9 +153,11 @@ check("偽 Basic 還原率 >75%",
 # Else 本體必須輸出 Else 行：FPushBlock 其他 ch（牆等）Else -> Exit Do，
 # 不可看似落到 Wend。
 _fpush = pseudo.get("FPushBlock", [])
+# Else 本體出口：Wend 後直接 Return，Exit While 與 Exit Function
+# 編譯目標相同不可區分（Rattler 稽核），呈迴圈出口 Exit While。
 check("偽 Basic FPushBlock Else 分支",
       any(line.strip() == "Else" for line in _fpush)
-      and any("Exit Do" in line and "@4faa" in line for line in _fpush),
+      and any("Exit While" in line and "@4faa" in line for line in _fpush),
       " / ".join(l.strip() for l in _fpush[-6:]))
 # Integer 比較方向依 vbrun100 handler：vk>=33、vk<=40、lvlG>=3、cguyG<=0
 _all = [l for lines in pseudo.values() for l in lines]
@@ -200,9 +204,182 @@ check("偽 Basic Form_Paint 分數座標",
       and any("currenty = ((fld.top - Me.TextHeight(s)) \\ 2)" in l
               for l in pseudo.get("Form_Paint", [])))
 
+# --- 稽核修正迴歸（Rattler Race 檢驗案例，第三批）---
+_rattler = analyze(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                 "work_v3", "samples", "rattler", "RATTLER.EXE"),
+    os.path.join(BASE, "vbrun100.dll"))
+_rpseudo = {}
+for _m in _rattler["modules"]:
+    _rpseudo.update(_m["pseudo_basic"])
+_rall = [l for lines in _rpseudo.values() for l in lines]
+
+
+def _has(proc, frag):
+    return any(frag in l for l in _rpseudo.get(proc, []))
+
+
+check("Rattler 完成度 100% 且偽 Basic 全還原",
+      _rattler["completion"]["percent"] == 100.0
+      and _rattler["totals"]["pseudo_restored"]
+      == _rattler["totals"]["pseudo_statements"] == 1145,
+      str(_rattler["totals"]))
+# 單行 If…Else 不可吞/錯置 Then 分支
+check("Rattler WormSetLen If/Else",
+      _has("WormSetLen",
+           "If fDelta Then lenWormTarg(iw) = (lenWormTarg(iw) + lenT) "
+           "Else lenWormTarg(iw) = lenT"))
+check("Rattler MoveSnakeAtWorm 方向 Else",
+      _has("MoveSnakeAtWorm",
+           "If (dx > 0) Then MoveSnakeAtWorm = DIR_E "
+           "Else MoveSnakeAtWorm = DIR_W")
+      and _has("MoveSnakeAtWorm",
+               "If (dy > 0) Then MoveSnakeAtWorm = DIR_S "
+               "Else MoveSnakeAtWorm = DIR_N")
+      and _has("MoveSnakeAtWorm", "dx = Sgn((WormXHead(0)"))
+check("Rattler NewApples ElseIf 分支",
+      _has("NewApples", "Then max = (cAppleMaxC - cApple) "
+           "ElseIf (modeG <= MODE_DEMO1) Then max = 4")
+      and _has("NewApples", "Exit While"))
+check("Rattler 擦尾 ch If/Else 不反轉",
+      _has("Worm_ChDoMove", "Then t = 21 Else t = CHR_OPEN"))
+# 守衛 If 與機率條件不可遺失
+check("Rattler 鍵盤/滑鼠守衛",
+      _has("Field_KeyDown",
+           "((modeG < MODE_PLAY) Or (modeG > MODE_EXITING)) Or "
+           "(WormYHead(0) = cxyFieldCM1)) Then Exit Sub")
+      and _has("Form_MouseDown",
+               "If ((modeG < MODE_PLAY) Or (modeG > MODE_EXITING)) "
+               "Then Exit Sub"))
+check("Rattler 出口 X 條件",
+      _has("MoveWorm", "If (WormYHead(0) = 0) Then "
+           "If (WormXHead(0) = cxyFieldCD2) Then SetMode(MODE_EXITING)"))
+check("Rattler Timer Rnd 機率",
+      _has("Timer1_Timer", "(Rnd < 0.4)")
+      and _has("Timer1_Timer", "If (Rnd < 0.1) Then FldDraw")
+      and not any("1# <" in l for l in _rall))
+# 賦值/回傳不可遺失
+check("Rattler GetPrivateProfileInt 賦值",
+      _has("Form_Load", "sizeDef = GetPrivateProfileInt(")
+      and _has("Form_Load", "skillG = GetPrivateProfileInt("))
+check("Rattler 回傳 FldGet / Recurse ch / fVis",
+      _has("Worm_ChDoMove", "Worm_ChDoMove = FldGet(")
+      and _has("Recurse", "ch = mpchch(FldDirGet(")
+      and _has("SizeField", "If visible Then fVis = 1"))
+check("Rattler MsgBox 比較式",
+      _has("uStart_Click",
+           "If (MsgBox(szNewGameC, 1, szAppCaptionC) <> 2) Then")
+      and _has("Form_Load", "MsgBox((((s & Chr$(13))"))
+check("Rattler Movement 寫入引數（Abs）",
+      _has("Form_Unload",
+           "WritePrivateProfileString(szAppExeC, szKeyMovementC, "
+           "Str$(Abs(fRelativeG)), szIniC)"))
+# Exit/Dim/For/2D 陣列/引數順序/slot 定名/常數表
+check("Rattler Exit 種類",
+      _has("Recurse", "Exit Function")
+      and _has("BallNew", "Exit For")
+      and not any("Exit Do" in l for l in _rall))
+check("Rattler Dim 不誤標 Else",
+      not any("Else: Dim" in l for l in _rall)
+      and _has("MoveWorm", "Dim t As Integer: Dim i As Integer"))
+check("Rattler For 標頭",
+      _has("InitWorm", "For i = 0 To 128")
+      and not any("For var@" in l for l in _rall))
+check("Rattler 2D 陣列左值與引數",
+      _has("WormNew", "xTrail(iw, 2) = x")
+      and _has("WormErase",
+               "FldDraw(Form1.field, xTrail(iw, iTrailT(iw)), "
+               "yTrail(iw, iTrailT(iw)), CHR_OPEN)"))
+check("Rattler BitBlt/Line 引數",
+      _has("HScroll1_Change",
+           "BitBlt(map.hdc, 0, 0, 33, 33, form1.map.hdc, "
+           "((hscroll1.value \\ 10) * 33), "
+           "((hscroll1.value Mod 10) * 33), OP_SRCCOPY)")
+      and _has("Outline", "ctl.parent.Line ((ctl.left - d), "
+               "(ctl.top - d))-Step(")
+      and _has("SetMode", "t = ((levelG + 1) Mod 10)"))
+check("Rattler slot 定名與 Method_3977 歸零",
+      not any("slot_" in l or "Method_3977" in l for l in _rall)
+      and _has("WormInit", "mpdirdx(DIR_NE) = 1")
+      and _has("WormInit", "mpdirCCW(DIR_N) = DIR_W"))
+_rtables = {}
+for _m in _rattler["modules"]:
+    _rtables.update(_m["array_tables"])
+check("Rattler mpmodetimer 常數表",
+      _rtables.get("mpmodetimer", {}).get("values")
+      == [90, 0, 0, 90, 90, 0, 10, 90, 5000],
+      str(_rtables.get("mpmodetimer")))
+
 # --- 完成度 ---
 check("完成度 >=90%", report["completion"]["percent"] >= 90,
       str(report["completion"]["percent"]))
+check("rodent vb_version=1", report.get("vb_version") == 1
+      and report.get("is_vb1") is True)
+
+# --- 第六輪：版本偵測 / VB2 / VB3（樣本不在 repo 時 SKIP 明示）---
+check("版本偵測 VBRUN100/200/300",
+      detect_vb_version(["VBRUN100"]) == (1, "VBRUN100")
+      and detect_vb_version(["KERNEL", "VBRUN200"]) == (2, "VBRUN200")
+      and detect_vb_version(["VBRUN300"]) == (3, "VBRUN300")
+      and detect_vb_version(["KERNEL"]) == (None, None)
+      and detect_vb_version(["VBRUN400"]) == (None, "VBRUN400"))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_VB2_EXE = os.path.join(_HERE, "work_v6", "samples", "vb2",
+                        "ball-climber", "BALLCLIM.EXE")
+_VB2_RT = os.path.join(_HERE, "work_v6", "runtime", "VBRUN200.DLL")
+_VB3_EXE = os.path.join(_HERE, "work_v6", "samples", "vb3",
+                        "accordion-solitaire", "ACCORD.EXE")
+_VB3_RT = os.path.join(_HERE, "work_v6", "runtime", "VBRUN300.DLL")
+if os.path.exists(_VB2_EXE) and os.path.exists(_VB2_RT):
+    check("VB2 檔案版本偵測", detect_vb_version_file(_VB2_EXE) == (2, "VBRUN200"))
+    _r2 = analyze(_VB2_EXE, _VB2_RT)
+    _t2 = _r2["totals"]
+    check("VB2 Ball Climber 解碼",
+          _r2["vb_version"] == 2 and not _r2["is_vb1"]
+          and _t2["procs_ok"] == _t2["procs"] == 10
+          and _t2["desyncs"] == 0 and _t2["tokens"] == 1532,
+          f"{_r2['completion']['percent']}% {_t2}")
+    check("VB2 表單/控制項名",
+          _r2["forms"][0]["name"] == "Form1"
+          and _t2["controls_named"] == 9)
+    check("VB2 程序名直接還原 0%",
+          _t2["proc_name_direct"] == 0 and _t2["proc_name_total"] == 10
+          and all("推定" in p["name_source"]
+                  for m in _r2["modules"] for p in m["procs"]))
+    check("VB2 呼叫對應 seg3 描述子（推定名）",
+          _t2["calls_named"] == _t2["calls"] == 10)
+    check("VB2 偽 Basic partial 明標",
+          any("partial" in line
+              for m in _r2["modules"]
+              for lines in m["pseudo_basic"].values() for line in lines))
+    _bad = analyze(_VB2_EXE, _VB3_RT)
+    check("VB2 配錯 runtime 不使用、完成度 0",
+          _bad["completion"]["percent"] == 0.0
+          and "配對不符" in (_bad["runtime_warning"] or ""))
+else:
+    print("SKIP VB2 樣本/runtime 不存在（work_v6/samples/vb2、work_v6/runtime）")
+if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
+    check("VB3 檔案版本偵測", detect_vb_version_file(_VB3_EXE) == (3, "VBRUN300"))
+    _r3 = analyze(_VB3_EXE, _VB3_RT)
+    _t3 = _r3["totals"]
+    check("VB3 Accordion 解碼",
+          _r3["vb_version"] == 3 and not _r3["is_vb1"]
+          and _t3["procs_ok"] == _t3["procs"] == 29
+          and _t3["desyncs"] == 0,
+          f"{_r3['completion']['percent']}% {_t3}")
+    check("VB3 表單/控制項名",
+          [f["name"] for f in _r3["forms"]] ==
+          ["Form1", "Form3", "Lost", "WonForm"]
+          and _t3["controls_named"] == 22)
+    check("VB3 程序名直接還原 0%、呼叫未對應計 0",
+          _t3["proc_name_direct"] == 0 and _t3["calls_named"] == 0)
+    check("VB3 runtime 配對驗證",
+          _r3["runtime"]["matched"] is True
+          and _r3["runtime"]["resident_name"] == "VBRUN300")
+else:
+    print("SKIP VB3 樣本/runtime 不存在（work_v6/samples/vb3、work_v6/runtime）")
+check("find_runtime_for 版本檔名",
+      find_runtime_for("/nonexistent-dir-xyz/foo.exe", 2) is None)
 
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")
 sys.exit(1 if fails else 0)

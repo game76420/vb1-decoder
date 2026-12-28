@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""VB1 解碼器 GUI 測試：純邏輯 + (有顯示環境時) UI 建構與流程。
+"""VB1/VB2/VB3 解碼器 GUI 測試：純邏輯 + (有顯示環境時) UI 建構與流程。
 
 用法：
     python3 test_gui.py            # 邏輯測試（不需顯示）
@@ -81,13 +81,50 @@ def logic_tests():
               and all(os.path.isfile(p) for p in paths),
               ", ".join(os.path.basename(p) for p in paths))
 
-    # 非 VB1 友善訊息（用解碼器本身的 .py 當非 VB1 檔案走核心判定前邏輯）
+    # 非支援版本友善訊息 + modules fallback 回歸（有 modules 不是 VB1）
     fake = {"is_vb1": False, "modules": [],
             "ne": {"imported_modules": ["KERNEL32"]}}
-    check("非 VB1 判定", not gui.is_vb1_report(fake))
+    check("非支援判定", not gui.is_vb1_report(fake)
+          and not gui.is_supported_report(fake))
+    fake_mods = {"is_vb1": False, "vb_version": None,
+                 "modules": [{"name": "X"}],
+                 "ne": {"imported_modules": ["KERNEL"]}}
+    check("有 modules 不 fallback 成 VB1",
+          not gui.is_vb1_report(fake_mods)
+          and not gui.is_supported_report(fake_mods))
     msg = gui.non_vb1_message("foo.exe", fake)
-    check("非 VB1 訊息友善且繁中", "不是 Visual Basic 1.0" in msg
+    check("非支援訊息友善且繁中", "不是 Visual Basic 1.0/2.0/3.0" in msg
           and "KERNEL32" in msg)
+
+    # 第六輪：VB2/VB3 GUI 邏輯（樣本不在 repo 時 SKIP 明示）
+    for ver, rel, rt_rel, form_name in (
+            (2, "work_v6/samples/vb2/ball-climber/BALLCLIM.EXE",
+             "work_v6/runtime/VBRUN200.DLL", "Form1"),
+            (3, "work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE",
+             "work_v6/runtime/VBRUN300.DLL", "Form1")):
+        exe = os.path.join(HERE, rel)
+        rt = os.path.join(HERE, rt_rel)
+        if not (os.path.isfile(exe) and os.path.isfile(rt)):
+            print(f"SKIP VB{ver} GUI 樣本/runtime 不存在（{rel}）")
+            continue
+        check(f"VB{ver} find_runtime 版本參數",
+              gui.find_runtime(exe, ver) is None)  # exe 同目錄無 dll
+        rep = gui.decode_file(exe, rt)
+        check(f"VB{ver} 支援判定（非 VB1）",
+              gui.is_supported_report(rep) and not gui.is_vb1_report(rep)
+              and gui.report_vb_version(rep) == ver)
+        ov = gui.overview_text(rep)
+        check(f"VB{ver} 總覽含版本與程序名 0%",
+              f"VB 版本：VB{ver}" in ov and "程序名直接還原 0/" in ov)
+        check(f"VB{ver} 完成度元件 7 項",
+              len(gui.completion_rows(rep)) == 7)
+        check(f"VB{ver} 符號表含控制項", len(gui.symbols_rows(rep)) > 0,
+              f"{len(gui.symbols_rows(rep))} 列")
+        first_mod = rep["modules"][0]
+        first_proc = first_mod["procs"][0]["name"]
+        pseudo = gui.pseudo_for_proc(rep, 0, first_proc)
+        check(f"VB{ver} 程序樹偽 Basic 可用",
+              bool(pseudo) and "推定" in pseudo[0], first_proc)
     return rodent
 
 

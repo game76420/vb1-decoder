@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""多樣本通用性回歸測試（第五輪）。
+"""多樣本通用性回歸測試（第六輪）。
 
-樣本放在 work_v3/samples/<名稱>/*.EXE（公開來源下載，見 README 來源表），
-runtime 用 work_v3/orig/vbrun100.dll。樣本不存在時 SKIP，不冒充驗證。
-另含合成邊界測試：非 VB1 匯入、無模組、程序名錨點對齊。
+VB1 11 支（work_v3 + work_v5/newsamples，runtime vbrun100.dll）、
+VB2/VB3 各 8 支（work_v6/samples，runtime work_v6/runtime）、
+非 VB 四支正確拒絕。樣本/runtime 不存在時 SKIP 明示，不冒充驗證。
+完成度下限為第六輪實測值（只能升不能降，容許 0.2 浮點差）。
 """
 import glob
 import os
@@ -14,7 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vb1_decoder import analyze, build_proc_names
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUNTIME = os.path.join(HERE, "work_v3", "orig", "vbrun100.dll")
+RT1 = os.path.join(HERE, "work_v3", "orig", "vbrun100.dll")
+RT2 = os.path.join(HERE, "work_v6", "runtime", "VBRUN200.DLL")
+RT3 = os.path.join(HERE, "work_v6", "runtime", "VBRUN300.DLL")
 fails = []
 
 
@@ -25,51 +28,89 @@ def check(name, cond, detail=""):
         fails.append(name)
 
 
-# 期望值為第五輪實測下限（覆蓋率只能升不能降）
-EXPECTED = {
-    # 檔名: (is_vb1, 最低完成度, 最低程序切分率)
-    "RODENT.EXE": (True, 100.0, 1.0),
-    "JIGSAWED.EXE": (True, 100.0, 1.0),
-    "RATTLER.EXE": (True, 100.0, 1.0),
-    "FILER.EXE": (True, 100.0, 1.0),
-    "ROCKFORD.EXE": (True, 100.0, 1.0),
-    # 非 VB1（原生碼 WEP 遊戲）應正確拒絕、完成度 0
-    "PIPE.EXE": (False, 0.0, 0.0),
-    "STONES.EXE": (False, 0.0, 0.0),
-    "WORDZAP.EXE": (False, 0.0, 0.0),
-    "TUTSTOMB.EXE": (False, 0.0, 0.0),
-}
+# (相對路徑, runtime, 期望 vb_version, 最低完成度)
+VB1_SAMPLES = [
+    ("work_v3/orig/rodent.exe", 100.0),
+    ("work_v3/samples/jigsawed/JIGSAWED.EXE", 100.0),
+    ("work_v3/samples/rattler/RATTLER.EXE", 100.0),
+    ("work_v3/samples/filer/FILER.EXE", 100.0),
+    ("work_v3/samples/rockford/ROCKFORD.EXE", 100.0),
+    # 第五輪新增 6 支（第六輪補登記）
+    ("work_v5/newsamples/samples/BBRRW.EXE", 100.0),
+    ("work_v5/newsamples/samples/FONTER.EXE", 100.0),
+    ("work_v5/newsamples/samples/GAPS.EXE", 100.0),
+    ("work_v5/newsamples/samples/SOTCALC.EXE", 100.0),
+    ("work_v5/newsamples/samples/VBDIAL.EXE", 100.0),
+    ("work_v5/newsamples/samples/WINWIS.EXE", 100.0),
+]
+VB2_SAMPLES = [
+    ("work_v6/samples/vb2/hangem/HANGEM.EXE", 70.7),
+    ("work_v6/samples/vb2/ball-climber/BALLCLIM.EXE", 72.5),
+    ("work_v6/samples/vb2/four-seasons/FS.EXE", 71.2),
+    ("work_v6/samples/vb2/double-match/DBLMATCH.EXE", 72.5),
+    ("work_v6/samples/vb2/neural-ned/NEDWORLD.EXE", 69.9),
+    ("work_v6/samples/vb2/zanti/ZANTI05.EXE", 73.4),
+    ("work_v6/samples/vb2/kings-corners/KINGCORN.EXE", 72.1),
+    ("work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE", 69.8),
+]
+VB3_SAMPLES = [
+    ("work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE", 60.6),
+    ("work_v6/samples/vb3/bogle/BOGLE.EXE", 60.4),
+    ("work_v6/samples/vb3/noisy-video-poker/NOISY.EXE", 61.0),
+    ("work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE", 59.8),
+    ("work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE", 59.9),
+    ("work_v6/samples/vb3/swatm/SWATM.EXE", 63.8),
+    ("work_v6/samples/vb3/wintriv/WINTRIV.EXE", 72.9),
+    ("work_v6/samples/vb3/bcryp/BCRYP.EXE", 64.6),
+]
+NONVB = ["PIPE.EXE", "STONES.EXE", "WORDZAP.EXE", "TUTSTOMB.EXE"]
 
-samples = sorted(glob.glob(os.path.join(HERE, "work_v3", "samples", "*",
-                                        "*.EXE")) +
-                 glob.glob(os.path.join(HERE, "work_v3", "samples",
-                                        "_nonvb_checked", "*", "*.EXE")))
-rodent = os.path.join(HERE, "work_v3", "orig", "rodent.exe")
-if os.path.exists(rodent):
-    samples = [rodent] + samples
-if not samples or not os.path.exists(RUNTIME):
-    print("SKIP 樣本或 runtime 不存在（work_v3/samples、work_v3/orig）")
-else:
-    for exe in samples:
-        base = os.path.basename(exe).upper()
-        if base not in EXPECTED:
-            print(f"SKIP 未登記樣本 {base}")
+
+def run_group(label, samples, runtime, version):
+    if not os.path.exists(runtime):
+        print(f"SKIP {label} runtime 不存在（{os.path.relpath(runtime, HERE)}）")
+        return
+    for rel, min_pct in samples:
+        exe = os.path.join(HERE, rel)
+        base = os.path.basename(exe)
+        if not os.path.exists(exe):
+            print(f"SKIP {label} 樣本不存在 {rel}")
             continue
-        is_vb1, min_pct, min_split = EXPECTED[base]
-        r = analyze(exe, RUNTIME)
+        r = analyze(exe, runtime)
         t = r["totals"]
         split = (t.get("procs_ok", 0) / t["procs"]) if t.get("procs") else 0
-        check(f"{base} VB1 判定", r["is_vb1"] == is_vb1,
+        check(f"{base} VB{version} 判定", r.get("vb_version") == version
+              and r["is_vb1"] == (version == 1),
               f"imports={r['ne']['imported_modules']}")
-        if is_vb1:
-            check(f"{base} 程序切分 >= {min_split:.0%}", split >= min_split,
-                  f"{t.get('procs_ok')}/{t.get('procs')}")
-            check(f"{base} 完成度 >= {min_pct}",
-                  r["completion"]["percent"] >= min_pct,
-                  str(r["completion"]["percent"]))
-        else:
-            check(f"{base} 非 VB1 完成度 0",
-                  r["completion"]["percent"] == 0.0)
+        check(f"{base} 程序切分 100%", split == 1.0,
+              f"{t.get('procs_ok')}/{t.get('procs')}")
+        check(f"{base} 失步 0", t.get("desyncs") == 0)
+        check(f"{base} 完成度 >= {min_pct - 0.2}",
+              r["completion"]["percent"] >= min_pct - 0.2,
+              str(r["completion"]["percent"]))
+        if version in (2, 3):
+            check(f"{base} 程序名直接還原 0%",
+                  t.get("proc_name_direct") == 0
+                  and t.get("proc_name_total") == t.get("procs"))
+
+
+run_group("VB1", VB1_SAMPLES, RT1, 1)
+run_group("VB2", VB2_SAMPLES, RT2, 2)
+run_group("VB3", VB3_SAMPLES, RT3, 3)
+
+nonvb = sorted(glob.glob(os.path.join(
+    HERE, "work_v3", "samples", "_nonvb_checked", "*", "*.EXE")))
+if not nonvb:
+    print("SKIP 非 VB 樣本不存在（work_v3/samples/_nonvb_checked）")
+for exe in nonvb:
+    base = os.path.basename(exe).upper()
+    if base not in NONVB:
+        print(f"SKIP 未登記樣本 {base}")
+        continue
+    r = analyze(exe, RT1 if os.path.exists(RT1) else None)
+    check(f"{base} 非支援版本判定", r.get("vb_version") is None
+          and not r["is_vb1"] and not r.get("supported"))
+    check(f"{base} 非支援完成度 0", r["completion"]["percent"] == 0.0)
 
 # --- 合成邊界測試 ---
 check("空模組清單程序名為空", build_proc_names([]) == {})
