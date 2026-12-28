@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""多樣本通用性回歸測試（第六輪）。
+"""多樣本通用性回歸測試（第七輪）。
 
 VB1 11 支（work_v3 + work_v5/newsamples，runtime vbrun100.dll）、
 VB2/VB3 各 8 支（work_v6/samples，runtime work_v6/runtime）、
 非 VB 四支正確拒絕。樣本/runtime 不存在時 SKIP 明示，不冒充驗證。
-完成度下限為第六輪實測值（只能升不能降，容許 0.2 浮點差）。
+完成度下限為第七輪實測值（只能升不能降，容許 0.2 浮點差）；
+第七輪口徑修正（描述子身分/真呼叫分母）見 README 第七輪。
 """
 import glob
 import os
@@ -44,24 +45,24 @@ VB1_SAMPLES = [
     ("work_v5/newsamples/samples/WINWIS.EXE", 100.0),
 ]
 VB2_SAMPLES = [
-    ("work_v6/samples/vb2/hangem/HANGEM.EXE", 70.7),
-    ("work_v6/samples/vb2/ball-climber/BALLCLIM.EXE", 72.5),
-    ("work_v6/samples/vb2/four-seasons/FS.EXE", 71.2),
-    ("work_v6/samples/vb2/double-match/DBLMATCH.EXE", 72.5),
-    ("work_v6/samples/vb2/neural-ned/NEDWORLD.EXE", 69.9),
-    ("work_v6/samples/vb2/zanti/ZANTI05.EXE", 73.4),
-    ("work_v6/samples/vb2/kings-corners/KINGCORN.EXE", 72.1),
-    ("work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE", 69.8),
+    ("work_v6/samples/vb2/hangem/HANGEM.EXE", 97.1),
+    ("work_v6/samples/vb2/ball-climber/BALLCLIM.EXE", 92.0),
+    ("work_v6/samples/vb2/four-seasons/FS.EXE", 90.4),
+    ("work_v6/samples/vb2/double-match/DBLMATCH.EXE", 91.6),
+    ("work_v6/samples/vb2/neural-ned/NEDWORLD.EXE", 94.7),
+    ("work_v6/samples/vb2/zanti/ZANTI05.EXE", 95.3),
+    ("work_v6/samples/vb2/kings-corners/KINGCORN.EXE", 93.5),
+    ("work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE", 89.2),
 ]
 VB3_SAMPLES = [
-    ("work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE", 60.6),
-    ("work_v6/samples/vb3/bogle/BOGLE.EXE", 60.4),
-    ("work_v6/samples/vb3/noisy-video-poker/NOISY.EXE", 61.0),
-    ("work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE", 59.8),
-    ("work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE", 59.9),
-    ("work_v6/samples/vb3/swatm/SWATM.EXE", 63.8),
-    ("work_v6/samples/vb3/wintriv/WINTRIV.EXE", 72.9),
-    ("work_v6/samples/vb3/bcryp/BCRYP.EXE", 64.6),
+    ("work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE", 95.8),
+    ("work_v6/samples/vb3/bogle/BOGLE.EXE", 90.4),
+    ("work_v6/samples/vb3/noisy-video-poker/NOISY.EXE", 88.3),
+    ("work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE", 90.9),
+    ("work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE", 82.0),
+    ("work_v6/samples/vb3/swatm/SWATM.EXE", 93.3),
+    ("work_v6/samples/vb3/wintriv/WINTRIV.EXE", 96.3),
+    ("work_v6/samples/vb3/bcryp/BCRYP.EXE", 98.9),
 ]
 NONVB = ["PIPE.EXE", "STONES.EXE", "WORDZAP.EXE", "TUTSTOMB.EXE"]
 
@@ -94,9 +95,16 @@ def run_group(label, samples, runtime, version):
                   and t.get("proc_name_total") == t.get("procs"))
 
 
+# 第七輪新盲測（work_v7/blind，樣本不在 repo 時 SKIP；hash 見 blind/report.md）
+VB2_BLIND = [("work_v7/blind/slgolf10/extracted/GOLF.EXE", 96.5)]
+VB3_BLIND = [("work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE", 88.2),
+             ("work_v7/blind/benware/extracted/KIDGAMES/TTT.EXE", 91.1)]
+
 run_group("VB1", VB1_SAMPLES, RT1, 1)
 run_group("VB2", VB2_SAMPLES, RT2, 2)
 run_group("VB3", VB3_SAMPLES, RT3, 3)
+run_group("VB2盲測", VB2_BLIND, RT2, 2)
+run_group("VB3盲測", VB3_BLIND, RT3, 3)
 
 nonvb = sorted(glob.glob(os.path.join(
     HERE, "work_v3", "samples", "_nonvb_checked", "*", "*.EXE")))

@@ -125,6 +125,11 @@ def logic_tests():
         pseudo = gui.pseudo_for_proc(rep, 0, first_proc)
         check(f"VB{ver} 程序樹偽 Basic 可用",
               bool(pseudo) and "推定" in pseudo[0], first_proc)
+        ft = gui.forms_text(rep)
+        check(f"VB{ver} 表單/Declare 分頁（caption/事件/Declare）",
+              "caption" in ft and "事件參照" in ft and "Declare" in ft)
+        check(f"VB{ver} 總覽含身分/真名與真呼叫",
+              "描述子身分對應" in ov and "真呼叫對應" in ov)
     return rodent
 
 
@@ -143,7 +148,8 @@ def ui_tests(rodent):
     check("UI 建構完成", app.notebook is not None)
     tabs = [app.notebook.tab(t, "text") for t in app.notebook.tabs()]
     check("分頁籤齊全", tabs == ["總覽報告", "偽 Basic", "常數表",
-                                 "符號表", "原始 JSON"], str(tabs))
+                                 "表單/Declare", "符號表", "原始 JSON"],
+          str(tabs))
     if rodent:
         app.set_exe(rodent)
         check("預載 exe 後解碼鈕啟用",

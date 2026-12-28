@@ -1,0 +1,1827 @@
+[
+ {
+  "ver": 2,
+  "name": "hangem",
+  "exe": "HANGEM.EXE",
+  "procs": 28,
+  "proc_records_scan": 28,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 0,
+  "old_matched": 0,
+  "direct": {},
+  "direct_by_token": {},
+  "direct_total": 0,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 0,
+  "op0_w7hi_total": 0,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 2,
+  "name": "ball-climber",
+  "exe": "BALLCLIM.EXE",
+  "procs": 10,
+  "proc_records_scan": 10,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 10,
+  "old_matched": 10,
+  "direct": {
+   "proc_same": 10
+  },
+  "direct_by_token": {
+   "B": {
+    "proc_same": 10,
+    "total": 10
+   }
+  },
+  "direct_total": 10,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 10,
+  "op0_w7hi_total": 10,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 2,
+  "name": "four-seasons",
+  "exe": "FS.EXE",
+  "procs": 84,
+  "proc_records_scan": 84,
+  "ext_records": 9,
+  "ext_offsets": [
+   1824,
+   2056,
+   2112,
+   2168,
+   2224,
+   2280,
+   2336,
+   2392,
+   2448
+  ],
+  "ext_w6": {
+   "0x102": 9
+  },
+  "ext_w7hi": {
+   "0": 9
+  },
+  "old_denominator": 197,
+  "old_matched": 130,
+  "direct": {
+   "proc_same": 64,
+   "proc_cross": 66
+  },
+  "direct_by_token": {
+   "B": {
+    "proc_same": 63,
+    "total": 129,
+    "proc_cross": 66
+   },
+   "A": {
+    "proc_same": 1,
+    "total": 1
+   }
+  },
+  "direct_total": 130,
+  "indirect_total": 67,
+  "indirect_distinct_slots": 10,
+  "indirect_slots": {
+   "seg4:6": 1,
+   "seg4:8": 8,
+   "seg4:10": 6,
+   "seg4:12": 6,
+   "seg4:14": 4,
+   "seg5:6": 10,
+   "seg5:8": 7,
+   "seg5:18": 17,
+   "seg7:64": 2,
+   "seg7:96": 6
+  },
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 130,
+  "op0_w7hi_total": 130,
+  "declare_pool": {
+   "pool_start": 1243,
+   "dlls": [
+    "User.",
+    "Kernel."
+   ],
+   "functions": [
+    {
+     "dll": "User.",
+     "name": "WinHelp",
+     "off": 1252,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileInt",
+     "off": 1274,
+     "link": 189
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileString",
+     "off": 1298,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetProfileInt",
+     "off": 1325,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetProfileString",
+     "off": 1342,
+     "link": 231
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetSystemDirectory",
+     "off": 1362,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetWindowsDirectory",
+     "off": 1384,
+     "link": 283
+    },
+    {
+     "dll": "Kernel.",
+     "name": "WritePrivateProfileString",
+     "off": 1407,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "WriteProfileString",
+     "off": 1436,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 1243,
+     "name": "User.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 1252,
+     "name": "WinHelp",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1263,
+     "name": "Kernel.",
+     "link": 172,
+     "is_dll": true
+    },
+    {
+     "off": 1274,
+     "name": "GetPrivateProfileInt",
+     "link": 189,
+     "is_dll": false
+    },
+    {
+     "off": 1298,
+     "name": "GetPrivateProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1325,
+     "name": "GetProfileInt",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1342,
+     "name": "GetProfileString",
+     "link": 231,
+     "is_dll": false
+    },
+    {
+     "off": 1362,
+     "name": "GetSystemDirectory",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1384,
+     "name": "GetWindowsDirectory",
+     "link": 283,
+     "is_dll": false
+    },
+    {
+     "off": 1407,
+     "name": "WritePrivateProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1436,
+     "name": "WriteProfileString",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 4,
+  "link_match_ext_w23": 4
+ },
+ {
+  "ver": 2,
+  "name": "double-match",
+  "exe": "DBLMATCH.EXE",
+  "procs": 89,
+  "proc_records_scan": 89,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 144,
+  "old_matched": 129,
+  "direct": {
+   "proc_same": 71,
+   "proc_cross": 58
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 71,
+    "total": 129,
+    "proc_cross": 58
+   }
+  },
+  "direct_total": 129,
+  "indirect_total": 15,
+  "indirect_distinct_slots": 7,
+  "indirect_slots": {
+   "seg4:6": 1,
+   "seg5:6": 2,
+   "seg8:48": 1,
+   "seg9:26": 3,
+   "seg9:28": 3,
+   "seg9:30": 4,
+   "seg9:360": 1
+  },
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 117,
+  "op0_w7hi_total": 129,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 2,
+  "name": "neural-ned",
+  "exe": "NEDWORLD.EXE",
+  "procs": 73,
+  "proc_records_scan": 73,
+  "ext_records": 4,
+  "ext_offsets": [
+   200,
+   256,
+   312,
+   368
+  ],
+  "ext_w6": {
+   "0x102": 4
+  },
+  "ext_w7hi": {
+   "0": 4
+  },
+  "old_denominator": 60,
+  "old_matched": 46,
+  "direct": {
+   "proc_same": 16,
+   "proc_cross": 30
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 16,
+    "total": 46,
+    "proc_cross": 30
+   }
+  },
+  "direct_total": 46,
+  "indirect_total": 14,
+  "indirect_distinct_slots": 12,
+  "indirect_slots": {
+   "seg4:8": 1,
+   "seg4:10": 1,
+   "seg4:182": 1,
+   "seg4:222": 1,
+   "seg4:420": 1,
+   "seg4:422": 1,
+   "seg5:64": 2,
+   "seg5:154": 1,
+   "seg5:202": 1,
+   "seg5:224": 2,
+   "seg9:32": 1,
+   "seg10:42": 1
+  },
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 46,
+  "op0_w7hi_total": 46,
+  "declare_pool": {
+   "pool_start": 2983,
+   "dlls": [
+    "NEDCALC.DLL"
+   ],
+   "functions": [
+    {
+     "dll": "NEDCALC.DLL",
+     "name": "Get_Version",
+     "off": 2998,
+     "link": 132
+    },
+    {
+     "dll": "NEDCALC.DLL",
+     "name": "Init_NED",
+     "off": 3013,
+     "link": 0
+    },
+    {
+     "dll": "NEDCALC.DLL",
+     "name": "Stab_NED",
+     "off": 3025,
+     "link": 0
+    },
+    {
+     "dll": "NEDCALC.DLL",
+     "name": "Train_NED",
+     "off": 3037,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 2983,
+     "name": "NEDCALC.DLL",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 2998,
+     "name": "Get_Version",
+     "link": 132,
+     "is_dll": false
+    },
+    {
+     "off": 3013,
+     "name": "Init_NED",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 3025,
+     "name": "Stab_NED",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 3037,
+     "name": "Train_NED",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 1,
+  "link_match_ext_w23": 1
+ },
+ {
+  "ver": 2,
+  "name": "zanti",
+  "exe": "ZANTI05.EXE",
+  "procs": 38,
+  "proc_records_scan": 38,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 23,
+  "old_matched": 23,
+  "direct": {
+   "proc_same": 4,
+   "proc_cross": 19
+  },
+  "direct_by_token": {
+   "B": {
+    "proc_same": 4,
+    "total": 23,
+    "proc_cross": 19
+   }
+  },
+  "direct_total": 23,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 23,
+  "op0_w7hi_total": 23,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 2,
+  "name": "kings-corners",
+  "exe": "KINGCORN.EXE",
+  "procs": 61,
+  "proc_records_scan": 61,
+  "ext_records": 11,
+  "ext_offsets": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   768,
+   824
+  ],
+  "ext_w6": {
+   "0x102": 10,
+   "0x202": 1
+  },
+  "ext_w7hi": {
+   "0": 11
+  },
+  "old_denominator": 110,
+  "old_matched": 86,
+  "direct": {
+   "proc_same": 79,
+   "proc_cross": 7
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 79,
+    "total": 86,
+    "proc_cross": 7
+   }
+  },
+  "direct_total": 86,
+  "indirect_total": 24,
+  "indirect_distinct_slots": 10,
+  "indirect_slots": {
+   "seg4:12": 1,
+   "seg4:16": 2,
+   "seg4:26": 1,
+   "seg6:26": 1,
+   "seg6:336": 3,
+   "seg6:378": 1,
+   "seg6:458": 1,
+   "seg6:462": 1,
+   "seg6:554": 12,
+   "seg6:568": 1
+  },
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 86,
+  "op0_w7hi_total": 86,
+  "declare_pool": {
+   "pool_start": 573,
+   "dlls": [
+    "GDI.",
+    "user.",
+    "Kernel.",
+    "MMSYSTEM."
+   ],
+   "functions": [
+    {
+     "dll": "GDI.",
+     "name": "Bitblt",
+     "off": 581,
+     "link": 0
+    },
+    {
+     "dll": "user.",
+     "name": "GetActiveWindow",
+     "off": 600,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileString",
+     "off": 630,
+     "link": 210
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetSystemDirectory",
+     "off": 657,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetVersion",
+     "off": 679,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetWindowsDirectory",
+     "off": 693,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "IsWindow",
+     "off": 716,
+     "link": 0
+    },
+    {
+     "dll": "MMSYSTEM.",
+     "name": "mciGetErrorString",
+     "off": 741,
+     "link": 0
+    },
+    {
+     "dll": "MMSYSTEM.",
+     "name": "mciSendString",
+     "off": 762,
+     "link": 0
+    },
+    {
+     "dll": "MMSYSTEM.",
+     "name": "WinExec",
+     "off": 779,
+     "link": 0
+    },
+    {
+     "dll": "MMSYSTEM.",
+     "name": "WritePrivateProfileString",
+     "off": 790,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 573,
+     "name": "GDI.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 581,
+     "name": "Bitblt",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 591,
+     "name": "user.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 600,
+     "name": "GetActiveWindow",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 619,
+     "name": "Kernel.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 630,
+     "name": "GetPrivateProfileString",
+     "link": 210,
+     "is_dll": false
+    },
+    {
+     "off": 657,
+     "name": "GetSystemDirectory",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 679,
+     "name": "GetVersion",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 693,
+     "name": "GetWindowsDirectory",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 716,
+     "name": "IsWindow",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 728,
+     "name": "MMSYSTEM.",
+     "link": 279,
+     "is_dll": true
+    },
+    {
+     "off": 741,
+     "name": "mciGetErrorString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 762,
+     "name": "mciSendString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 779,
+     "name": "WinExec",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 790,
+     "name": "WritePrivateProfileString",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 2,
+  "link_match_ext_w23": 2
+ },
+ {
+  "ver": 2,
+  "name": "icicle-solitaire",
+  "exe": "ICICLE.EXE",
+  "procs": 27,
+  "proc_records_scan": 27,
+  "ext_records": 3,
+  "ext_offsets": [
+   200,
+   256,
+   312
+  ],
+  "ext_w6": {
+   "0x102": 3
+  },
+  "ext_w7hi": {
+   "0": 3
+  },
+  "old_denominator": 24,
+  "old_matched": 18,
+  "direct": {
+   "proc_same": 12,
+   "proc_cross": 6
+  },
+  "direct_by_token": {
+   "B": {
+    "proc_same": 12,
+    "total": 12
+   },
+   "A": {
+    "proc_cross": 6,
+    "total": 6
+   }
+  },
+  "direct_total": 18,
+  "indirect_total": 6,
+  "indirect_distinct_slots": 3,
+  "indirect_slots": {
+   "seg4:6": 2,
+   "seg4:8": 2,
+   "seg4:10": 2
+  },
+  "ext_direct_targets": {},
+  "array_family": {},
+  "array_op0": {},
+  "op0_eq_w7hi_half": 18,
+  "op0_w7hi_total": 18,
+  "declare_pool": {
+   "pool_start": 283,
+   "dlls": [
+    "GDI.",
+    "User."
+   ],
+   "functions": [
+    {
+     "dll": "GDI.",
+     "name": "CreateSolidBrush",
+     "off": 291,
+     "link": 0
+    },
+    {
+     "dll": "GDI.",
+     "name": "DeleteObject",
+     "off": 311,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "FillRect",
+     "off": 336,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 283,
+     "name": "GDI.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 291,
+     "name": "CreateSolidBrush",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 311,
+     "name": "DeleteObject",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 327,
+     "name": "User.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 336,
+     "name": "FillRect",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "cyberspace-crossword",
+  "exe": "3DXWD.EXE",
+  "procs": 141,
+  "proc_records_scan": 141,
+  "ext_records": 1,
+  "ext_offsets": [
+   200
+  ],
+  "ext_w6": {
+   "0x102": 1
+  },
+  "ext_w7hi": {
+   "0": 1
+  },
+  "old_denominator": 7725,
+  "old_matched": 0,
+  "direct": {
+   "proc_cross": 123,
+   "proc_same": 61
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_cross": 123,
+    "total": 184,
+    "proc_same": 61
+   }
+  },
+  "direct_total": 184,
+  "indirect_total": 5,
+  "indirect_distinct_slots": 2,
+  "indirect_slots": {
+   "seg8:1052": 1,
+   "seg8:1088": 4
+  },
+  "ext_direct_targets": {},
+  "array_family": {
+   "0x6a": 2998,
+   "0x7e": 33,
+   "0xcc": 4320,
+   "0xe0": 17,
+   "0x24a": 343,
+   "0x425": 21,
+   "0x481": 10
+  },
+  "array_op0": {
+   "1": 3990,
+   "2": 3752
+  },
+  "op0_eq_w7hi_half": 174,
+  "op0_w7hi_total": 184,
+  "declare_pool": {
+   "pool_start": 911,
+   "dlls": [
+    "GDI."
+   ],
+   "functions": [
+    {
+     "dll": "GDI.",
+     "name": "Polygon",
+     "off": 919,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 911,
+     "name": "GDI.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 919,
+     "name": "Polygon",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "bogle",
+  "exe": "BOGLE.EXE",
+  "procs": 62,
+  "proc_records_scan": 62,
+  "ext_records": 4,
+  "ext_offsets": [
+   368,
+   424,
+   480,
+   536
+  ],
+  "ext_w6": {
+   "0x102": 4
+  },
+  "ext_w7hi": {
+   "0": 4
+  },
+  "old_denominator": 965,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 18
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 18,
+    "total": 18
+   }
+  },
+  "direct_total": 18,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {
+   "0x6a": 47,
+   "0xcc": 14,
+   "0x425": 99,
+   "0x481": 214,
+   "0x50f": 591
+  },
+  "array_op0": {
+   "1": 326,
+   "2": 639
+  },
+  "op0_eq_w7hi_half": 18,
+  "op0_w7hi_total": 18,
+  "declare_pool": {
+   "pool_start": 715,
+   "dlls": [
+    "Kernel."
+   ],
+   "functions": [
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileInt",
+     "off": 726,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileString",
+     "off": 750,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetWindowsDirectory",
+     "off": 777,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "WritePrivateProfileString",
+     "off": 800,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 715,
+     "name": "Kernel.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 726,
+     "name": "GetPrivateProfileInt",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 750,
+     "name": "GetPrivateProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 777,
+     "name": "GetWindowsDirectory",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 800,
+     "name": "WritePrivateProfileString",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "noisy-video-poker",
+  "exe": "NOISY.EXE",
+  "procs": 63,
+  "proc_records_scan": 63,
+  "ext_records": 17,
+  "ext_offsets": [
+   200,
+   256,
+   312,
+   368,
+   424,
+   480,
+   536,
+   592,
+   648,
+   704,
+   760,
+   816,
+   872,
+   4608,
+   4664,
+   4720,
+   4776
+  ],
+  "ext_w6": {
+   "0x102": 9,
+   "0x1": 6,
+   "0x202": 2
+  },
+  "ext_w7hi": {
+   "0": 17
+  },
+  "old_denominator": 134,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 29,
+   "ext": 82,
+   "proc_cross": 10
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 29,
+    "total": 121,
+    "ext": 82,
+    "proc_cross": 10
+   }
+  },
+  "direct_total": 121,
+  "indirect_total": 69,
+  "indirect_distinct_slots": 13,
+  "indirect_slots": {
+   "seg5:82": 2,
+   "seg6:382": 4,
+   "seg6:386": 4,
+   "seg6:392": 33,
+   "seg6:472": 6,
+   "seg7:336": 13,
+   "seg7:426": 1,
+   "seg7:428": 1,
+   "seg7:430": 1,
+   "seg9:26": 1,
+   "seg9:28": 1,
+   "seg9:30": 1,
+   "seg9:32": 1
+  },
+  "ext_direct_targets": {
+   "256": 1,
+   "312": 3,
+   "368": 2,
+   "424": 34,
+   "480": 32,
+   "816": 10
+  },
+  "array_family": {
+   "0x6a": 25,
+   "0x7e": 86,
+   "0xcc": 23,
+   "0xe0": 21
+  },
+  "array_op0": {
+   "1": 57,
+   "2": 98
+  },
+  "op0_eq_w7hi_half": 39,
+  "op0_w7hi_total": 39,
+  "declare_pool": {
+   "pool_start": 355,
+   "dlls": [
+    "qcard.dll",
+    "MMSYSTEM.",
+    "Kernel.",
+    "User."
+   ],
+   "functions": [
+    {
+     "dll": "qcard.dll",
+     "name": "dealcard",
+     "off": 368,
+     "link": 176
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "drawsymbol",
+     "off": 380,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "getcardcolor",
+     "off": 394,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "getcardsuit",
+     "off": 410,
+     "link": 327
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "getcardvalue",
+     "off": 425,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "GetCardX",
+     "off": 441,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "GetCardY",
+     "off": 453,
+     "link": 378
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "InitializeDeck",
+     "off": 465,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "removecard",
+     "off": 483,
+     "link": 267
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "setcardstatus",
+     "off": 497,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "SetCurrentBack",
+     "off": 514,
+     "link": 0
+    },
+    {
+     "dll": "qcard.dll",
+     "name": "setdefaultvalues",
+     "off": 532,
+     "link": 0
+    },
+    {
+     "dll": "MMSYSTEM.",
+     "name": "sndplaysound",
+     "off": 565,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetFreeSpace",
+     "off": 592,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "GetFreeSystemResources",
+     "off": 617,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "GetVersion",
+     "off": 643,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "GetWinFlags",
+     "off": 657,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 355,
+     "name": "qcard.dll",
+     "link": 232,
+     "is_dll": true
+    },
+    {
+     "off": 368,
+     "name": "dealcard",
+     "link": 176,
+     "is_dll": false
+    },
+    {
+     "off": 380,
+     "name": "drawsymbol",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 394,
+     "name": "getcardcolor",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 410,
+     "name": "getcardsuit",
+     "link": 327,
+     "is_dll": false
+    },
+    {
+     "off": 425,
+     "name": "getcardvalue",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 441,
+     "name": "GetCardX",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 453,
+     "name": "GetCardY",
+     "link": 378,
+     "is_dll": false
+    },
+    {
+     "off": 465,
+     "name": "InitializeDeck",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 483,
+     "name": "removecard",
+     "link": 267,
+     "is_dll": false
+    },
+    {
+     "off": 497,
+     "name": "setcardstatus",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 514,
+     "name": "SetCurrentBack",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 532,
+     "name": "setdefaultvalues",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 552,
+     "name": "MMSYSTEM.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 565,
+     "name": "sndplaysound",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 581,
+     "name": "Kernel.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 592,
+     "name": "GetFreeSpace",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 608,
+     "name": "User.",
+     "link": 392,
+     "is_dll": true
+    },
+    {
+     "off": 617,
+     "name": "GetFreeSystemResources",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 643,
+     "name": "GetVersion",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 657,
+     "name": "GetWinFlags",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 6,
+  "link_match_ext_w23": 6
+ },
+ {
+  "ver": 3,
+  "name": "game-of-the-amazons",
+  "exe": "AMAZONS.EXE",
+  "procs": 32,
+  "proc_records_scan": 32,
+  "ext_records": 1,
+  "ext_offsets": [
+   2056
+  ],
+  "ext_w6": {
+   "0x102": 1
+  },
+  "ext_w7hi": {
+   "0": 1
+  },
+  "old_denominator": 201,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 33
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 33,
+    "total": 33
+   }
+  },
+  "direct_total": 33,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {
+   "0x6a": 111,
+   "0xcc": 90
+  },
+  "array_op0": {
+   "1": 166,
+   "2": 35
+  },
+  "op0_eq_w7hi_half": 33,
+  "op0_w7hi_total": 33,
+  "declare_pool": {
+   "pool_start": 571,
+   "dlls": [
+    "MMSYSTEM.DLL"
+   ],
+   "functions": [
+    {
+     "dll": "MMSYSTEM.DLL",
+     "name": "sndPlaySound",
+     "off": 587,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 571,
+     "name": "MMSYSTEM.DLL",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 587,
+     "name": "sndPlaySound",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "accordion-solitaire",
+  "exe": "ACCORD.EXE",
+  "procs": 29,
+  "proc_records_scan": 29,
+  "ext_records": 11,
+  "ext_offsets": [
+   264,
+   320,
+   376,
+   432,
+   488,
+   544,
+   600,
+   656,
+   712,
+   1616,
+   1672
+  ],
+  "ext_w6": {
+   "0x102": 10,
+   "0x1": 1
+  },
+  "ext_w7hi": {
+   "0": 11
+  },
+  "old_denominator": 30,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 5,
+   "ext": 5,
+   "proc_cross": 21
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 5,
+    "total": 31,
+    "ext": 5,
+    "proc_cross": 21
+   }
+  },
+  "direct_total": 31,
+  "indirect_total": 29,
+  "indirect_distinct_slots": 14,
+  "indirect_slots": {
+   "seg4:12": 2,
+   "seg4:16": 5,
+   "seg4:20": 1,
+   "seg4:22": 1,
+   "seg4:24": 1,
+   "seg4:28": 2,
+   "seg4:30": 5,
+   "seg5:6": 1,
+   "seg5:8": 1,
+   "seg6:54": 3,
+   "seg6:56": 2,
+   "seg6:64": 1,
+   "seg6:114": 1,
+   "seg6:128": 3
+  },
+  "ext_direct_targets": {
+   "320": 5
+  },
+  "array_family": {
+   "0x6a": 18,
+   "0xcc": 12
+  },
+  "array_op0": {
+   "1": 30
+  },
+  "op0_eq_w7hi_half": 23,
+  "op0_w7hi_total": 26,
+  "declare_pool": {
+   "pool_start": 415,
+   "dlls": [
+    "VBCards.DLL",
+    "Kernel.",
+    "User."
+   ],
+   "functions": [
+    {
+     "dll": "VBCards.DLL",
+     "name": "CardValue",
+     "off": 430,
+     "link": 0
+    },
+    {
+     "dll": "VBCards.DLL",
+     "name": "CardVersion",
+     "off": 443,
+     "link": 209
+    },
+    {
+     "dll": "VBCards.DLL",
+     "name": "GetCard",
+     "off": 458,
+     "link": 221
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetProfileInt",
+     "off": 480,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetProfileString",
+     "off": 497,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "SameCardValue",
+     "off": 517,
+     "link": 262
+    },
+    {
+     "dll": "Kernel.",
+     "name": "SameSuit",
+     "off": 534,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "SuitOf",
+     "off": 546,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "WriteProfileString",
+     "off": 556,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "GetClassWord",
+     "off": 587,
+     "link": 0
+    },
+    {
+     "dll": "User.",
+     "name": "GetModuleFileName",
+     "off": 603,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 415,
+     "name": "VBCards.DLL",
+     "link": 278,
+     "is_dll": true
+    },
+    {
+     "off": 430,
+     "name": "CardValue",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 443,
+     "name": "CardVersion",
+     "link": 209,
+     "is_dll": false
+    },
+    {
+     "off": 458,
+     "name": "GetCard",
+     "link": 221,
+     "is_dll": false
+    },
+    {
+     "off": 469,
+     "name": "Kernel.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 480,
+     "name": "GetProfileInt",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 497,
+     "name": "GetProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 517,
+     "name": "SameCardValue",
+     "link": 262,
+     "is_dll": false
+    },
+    {
+     "off": 534,
+     "name": "SameSuit",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 546,
+     "name": "SuitOf",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 556,
+     "name": "WriteProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 578,
+     "name": "User.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 587,
+     "name": "GetClassWord",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 603,
+     "name": "GetModuleFileName",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 4,
+  "link_match_ext_w23": 4
+ },
+ {
+  "ver": 3,
+  "name": "swatm",
+  "exe": "SWATM.EXE",
+  "procs": 68,
+  "proc_records_scan": 68,
+  "ext_records": 3,
+  "ext_offsets": [
+   200,
+   256,
+   312
+  ],
+  "ext_w6": {
+   "0x1": 1,
+   "0x102": 2
+  },
+  "ext_w7hi": {
+   "0": 3
+  },
+  "old_denominator": 305,
+  "old_matched": 0,
+  "direct": {
+   "ext": 76,
+   "proc_same": 5
+  },
+  "direct_by_token": {
+   "A": {
+    "ext": 76,
+    "total": 76
+   },
+   "B": {
+    "proc_same": 5,
+    "total": 5
+   }
+  },
+  "direct_total": 81,
+  "indirect_total": 26,
+  "indirect_distinct_slots": 2,
+  "indirect_slots": {
+   "seg4:108": 25,
+   "seg6:34": 1
+  },
+  "ext_direct_targets": {
+   "200": 76
+  },
+  "array_family": {
+   "0x425": 180,
+   "0x481": 125
+  },
+  "array_op0": {
+   "2": 305
+  },
+  "op0_eq_w7hi_half": 5,
+  "op0_w7hi_total": 5,
+  "declare_pool": {
+   "pool_start": 1025,
+   "dlls": [
+    "Kernel."
+   ],
+   "functions": [
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileInt",
+     "off": 1036,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "GetPrivateProfileString",
+     "off": 1060,
+     "link": 0
+    },
+    {
+     "dll": "Kernel.",
+     "name": "WritePrivateProfileString",
+     "off": 1087,
+     "link": 72
+    }
+   ],
+   "records": [
+    {
+     "off": 1025,
+     "name": "Kernel.",
+     "link": 0,
+     "is_dll": true
+    },
+    {
+     "off": 1036,
+     "name": "GetPrivateProfileInt",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1060,
+     "name": "GetPrivateProfileString",
+     "link": 0,
+     "is_dll": false
+    },
+    {
+     "off": 1087,
+     "name": "WritePrivateProfileString",
+     "link": 72,
+     "is_dll": false
+    }
+   ]
+  },
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "wintriv",
+  "exe": "WINTRIV.EXE",
+  "procs": 27,
+  "proc_records_scan": 27,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 0,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 9
+  },
+  "direct_by_token": {
+   "A": {
+    "proc_same": 9,
+    "total": 9
+   }
+  },
+  "direct_total": 9,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {
+   "0xe0": 4
+  },
+  "array_op0": {
+   "1": 4
+  },
+  "op0_eq_w7hi_half": 9,
+  "op0_w7hi_total": 9,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ },
+ {
+  "ver": 3,
+  "name": "bcryp",
+  "exe": "BCRYP.EXE",
+  "procs": 242,
+  "proc_records_scan": 242,
+  "ext_records": 0,
+  "ext_offsets": [],
+  "ext_w6": {},
+  "ext_w7hi": {},
+  "old_denominator": 801,
+  "old_matched": 0,
+  "direct": {
+   "proc_same": 604,
+   "proc_cross": 1
+  },
+  "direct_by_token": {
+   "B": {
+    "proc_same": 604,
+    "total": 605,
+    "proc_cross": 1
+   }
+  },
+  "direct_total": 605,
+  "indirect_total": 0,
+  "indirect_distinct_slots": 0,
+  "indirect_slots": {},
+  "ext_direct_targets": {},
+  "array_family": {
+   "0x609": 801
+  },
+  "array_op0": {
+   "1": 801
+  },
+  "op0_eq_w7hi_half": 605,
+  "op0_w7hi_total": 605,
+  "declare_pool": null,
+  "link_nonzero": 0,
+  "link_match_ext_w23": 0
+ }
+]

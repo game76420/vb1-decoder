@@ -1,0 +1,961 @@
+{
+ "vb2": {
+  "0": {
+   "restored": 1463,
+   "statements": 6949,
+   "pct": 21.05,
+   "partial": 5486,
+   "reasons": {},
+   "tail_residual_procs_gt2": 0,
+   "per_sample": {
+    "Hangem v1.0": [
+     77,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     41,
+     210
+    ],
+    "Four Seasons v1.02": [
+     390,
+     1188
+    ],
+    "Double Match v1.0": [
+     225,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     245,
+     1640
+    ],
+    "Zanti! v0.5": [
+     149,
+     570
+    ],
+    "King's Corners v1.2": [
+     294,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     42,
+     270
+    ]
+   }
+  },
+  "1": {
+   "restored": 3657,
+   "statements": 6949,
+   "pct": 52.63,
+   "partial": 3292,
+   "reasons": {
+    "family": 2657,
+    "residual_or_empty": 1702,
+    "underflow:binop": 373,
+    "explicit:CMP_VARIANT_TEST": 369,
+    "explicit:RUNTIME_CALL": 289,
+    "unknown": 275,
+    "explicit:DIM_LOCAL": 196,
+    "explicit:RUNTIME_FARCALL": 176,
+    "explicit:ARRAY_BOUNDS": 176,
+    "explicit:CALL_RECORD10": 175,
+    "explicit:FOR_NEXT_STORE": 138,
+    "call_unresolved": 126,
+    "explicit:VARIANT_TYPE_CHECK": 125,
+    "underflow:if_cond": 121,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:VARIANT_CMP": 86,
+    "explicit:INIT_LOCAL_DESC": 85,
+    "explicit:ARG_FRAME": 84,
+    "explicit:ADJ_SP": 83,
+    "explicit:FOR_NEXT_INT_B": 80,
+    "explicit:CALL_DESC": 73,
+    "explicit:VARIANT_TYPE_CHECK_B": 66,
+    "explicit:FOR_NEXT_INT": 58,
+    "explicit:RUNTIME_CALL_C": 51
+   },
+   "tail_residual_procs_gt2": 0,
+   "per_sample": {
+    "Hangem v1.0": [
+     593,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     63,
+     210
+    ],
+    "Four Seasons v1.02": [
+     552,
+     1188
+    ],
+    "Double Match v1.0": [
+     358,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1021,
+     1640
+    ],
+    "Zanti! v0.5": [
+     342,
+     570
+    ],
+    "King's Corners v1.2": [
+     673,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     55,
+     270
+    ]
+   }
+  },
+  "2": {
+   "restored": 4144,
+   "statements": 6949,
+   "pct": 59.63,
+   "partial": 2805,
+   "reasons": {
+    "family": 2657,
+    "explicit:CMP_VARIANT_TEST": 369,
+    "explicit:RUNTIME_CALL": 289,
+    "unknown": 275,
+    "explicit:DIM_LOCAL": 196,
+    "explicit:RUNTIME_FARCALL": 176,
+    "explicit:ARRAY_BOUNDS": 176,
+    "explicit:CALL_RECORD10": 175,
+    "explicit:FOR_NEXT_STORE": 138,
+    "call_unresolved": 126,
+    "explicit:VARIANT_TYPE_CHECK": 125,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:VARIANT_CMP": 86,
+    "explicit:INIT_LOCAL_DESC": 85,
+    "explicit:ARG_FRAME": 84,
+    "explicit:ADJ_SP": 83,
+    "explicit:FOR_NEXT_INT_B": 80,
+    "explicit:CALL_DESC": 73,
+    "explicit:VARIANT_TYPE_CHECK_B": 66,
+    "explicit:FOR_NEXT_INT": 58,
+    "explicit:RUNTIME_CALL_C": 51,
+    "explicit:FOR_VARIANT": 41,
+    "underflow:binop": 35,
+    "underflow:string_store": 25
+   },
+   "tail_residual_procs_gt2": 261,
+   "per_sample": {
+    "Hangem v1.0": [
+     595,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     63,
+     210
+    ],
+    "Four Seasons v1.02": [
+     675,
+     1188
+    ],
+    "Double Match v1.0": [
+     424,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1234,
+     1640
+    ],
+    "Zanti! v0.5": [
+     386,
+     570
+    ],
+    "King's Corners v1.2": [
+     684,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     83,
+     270
+    ]
+   }
+  },
+  "3": {
+   "restored": 4995,
+   "statements": 6949,
+   "pct": 71.88,
+   "partial": 1954,
+   "reasons": {
+    "family": 2657,
+    "explicit:RUNTIME_CALL": 289,
+    "unknown": 275,
+    "explicit:RUNTIME_FARCALL": 176,
+    "call_unresolved": 126,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:ARG_FRAME": 84,
+    "underflow:variant_op": 84,
+    "explicit:RUNTIME_CALL_C": 51,
+    "underflow:binop": 43,
+    "underflow:string_store": 26,
+    "underflow:store": 8,
+    "underflow:prop_set_val": 3
+   },
+   "tail_residual_procs_gt2": 243,
+   "per_sample": {
+    "Hangem v1.0": [
+     974,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     104,
+     210
+    ],
+    "Four Seasons v1.02": [
+     791,
+     1188
+    ],
+    "Double Match v1.0": [
+     505,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1350,
+     1640
+    ],
+    "Zanti! v0.5": [
+     417,
+     570
+    ],
+    "King's Corners v1.2": [
+     733,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     121,
+     270
+    ]
+   }
+  },
+  "3r": {
+   "restored": 4923,
+   "statements": 6949,
+   "pct": 70.84,
+   "partial": 2026,
+   "reasons": {
+    "family": 2657,
+    "explicit:RUNTIME_CALL": 289,
+    "unknown": 275,
+    "explicit:RUNTIME_FARCALL": 176,
+    "call_unresolved": 126,
+    "underflow:variant_op": 101,
+    "underflow:binop": 101,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:ARG_FRAME": 84,
+    "explicit:RUNTIME_CALL_C": 51,
+    "underflow:string_store": 28,
+    "underflow:store": 23,
+    "underflow:if_cond": 21,
+    "underflow:prop_set_val": 16,
+    "underflow:case_test": 8,
+    "underflow:array_idx": 1
+   },
+   "tail_residual_procs_gt2": 144,
+   "per_sample": {
+    "Hangem v1.0": [
+     968,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     104,
+     210
+    ],
+    "Four Seasons v1.02": [
+     766,
+     1188
+    ],
+    "Double Match v1.0": [
+     498,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1326,
+     1640
+    ],
+    "Zanti! v0.5": [
+     412,
+     570
+    ],
+    "King's Corners v1.2": [
+     728,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     121,
+     270
+    ]
+   }
+  },
+  "4": {
+   "restored": 5676,
+   "statements": 6949,
+   "pct": 81.68,
+   "partial": 1273,
+   "reasons": {
+    "family_unclassified": 991,
+    "explicit:RUNTIME_CALL": 289,
+    "family_runtime_dispatch": 264,
+    "explicit:RUNTIME_FARCALL": 176,
+    "call_unresolved": 126,
+    "family_array_access": 110,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:ARG_FRAME": 84,
+    "explicit:RUNTIME_CALL_C": 51,
+    "underflow:binop": 27,
+    "underflow:cleanup": 22,
+    "family_runtime_stmt": 6,
+    "underflow:variant_op": 1
+   },
+   "tail_residual_procs_gt2": 251,
+   "per_sample": {
+    "Hangem v1.0": [
+     1055,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     143,
+     210
+    ],
+    "Four Seasons v1.02": [
+     939,
+     1188
+    ],
+    "Double Match v1.0": [
+     620,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1400,
+     1640
+    ],
+    "Zanti! v0.5": [
+     504,
+     570
+    ],
+    "King's Corners v1.2": [
+     798,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     217,
+     270
+    ]
+   }
+  },
+  "4r": {
+   "restored": 5643,
+   "statements": 6949,
+   "pct": 81.21,
+   "partial": 1306,
+   "reasons": {
+    "family_unclassified": 991,
+    "explicit:RUNTIME_CALL": 289,
+    "family_runtime_dispatch": 264,
+    "explicit:RUNTIME_FARCALL": 176,
+    "call_unresolved": 126,
+    "family_array_access": 110,
+    "explicit:RUNTIME_CALL_B": 100,
+    "explicit:RUNTIME_STMT": 86,
+    "explicit:ARG_FRAME": 84,
+    "explicit:RUNTIME_CALL_C": 51,
+    "underflow:cleanup": 40,
+    "underflow:binop": 38,
+    "underflow:if_cond": 12,
+    "family_runtime_stmt": 6,
+    "underflow:array_idx": 4,
+    "underflow:variant_op": 3,
+    "underflow:case_test": 2,
+    "underflow:variant_binop": 1,
+    "underflow:cmp_int": 1
+   },
+   "tail_residual_procs_gt2": 177,
+   "per_sample": {
+    "Hangem v1.0": [
+     1055,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     143,
+     210
+    ],
+    "Four Seasons v1.02": [
+     924,
+     1188
+    ],
+    "Double Match v1.0": [
+     615,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1389,
+     1640
+    ],
+    "Zanti! v0.5": [
+     504,
+     570
+    ],
+    "King's Corners v1.2": [
+     796,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     217,
+     270
+    ]
+   }
+  },
+  "5": {
+   "restored": 5975,
+   "statements": 6949,
+   "pct": 85.98,
+   "partial": 974,
+   "reasons": {
+    "family_unclassified": 991,
+    "call_unresolved": 126,
+    "family_array_access": 110,
+    "underflow:binop": 27,
+    "underflow:cleanup": 22,
+    "underflow:runtime_arg": 5,
+    "underflow:variant_op": 1
+   },
+   "tail_residual_procs_gt2": 248,
+   "per_sample": {
+    "Hangem v1.0": [
+     1119,
+     1176
+    ],
+    "Ball Climber v1.0": [
+     149,
+     210
+    ],
+    "Four Seasons v1.02": [
+     988,
+     1188
+    ],
+    "Double Match v1.0": [
+     681,
+     910
+    ],
+    "Neural Ned in Ned's World v1.0": [
+     1447,
+     1640
+    ],
+    "Zanti! v0.5": [
+     513,
+     570
+    ],
+    "King's Corners v1.2": [
+     859,
+     985
+    ],
+    "Icicle Solitaire v2.0": [
+     219,
+     270
+    ]
+   }
+  }
+ },
+ "vb3": {
+  "0": {
+   "restored": 3079,
+   "statements": 18277,
+   "pct": 16.85,
+   "partial": 15198,
+   "reasons": {},
+   "tail_residual_procs_gt2": 0,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     761,
+     9048
+    ],
+    "Bogle v1.0": [
+     100,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     150,
+     1010
+    ],
+    "The Game of the Amazons": [
+     95,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     42,
+     245
+    ],
+    "SWATM v1.1": [
+     419,
+     1438
+    ],
+    "WinTriv v1.2": [
+     52,
+     219
+    ],
+    "BCRYP v1.1": [
+     1460,
+     4644
+    ]
+   }
+  },
+  "1": {
+   "restored": 12183,
+   "statements": 18277,
+   "pct": 66.66,
+   "partial": 6094,
+   "reasons": {
+    "unknown": 5898,
+    "residual_or_empty": 3559,
+    "explicit:VARIANT_OP_TABLE": 1119,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "underflow:binop": 716,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_CMP": 465,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:VARIANT_OP_TABLE_B": 339,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:CALL_FRAME_PUSH": 277,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:CALL_FRAME": 199,
+    "explicit:STRING_OP_B": 180,
+    "explicit:CALL_METHOD_DESC": 175,
+    "explicit:FOR": 145,
+    "underflow:array_val": 142,
+    "explicit:SELECT_CASE": 139,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:fbinop": 56
+   },
+   "tail_residual_procs_gt2": 0,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     6560,
+     9048
+    ],
+    "Bogle v1.0": [
+     183,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     331,
+     1010
+    ],
+    "The Game of the Amazons": [
+     243,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     64,
+     245
+    ],
+    "SWATM v1.1": [
+     941,
+     1438
+    ],
+    "WinTriv v1.2": [
+     167,
+     219
+    ],
+    "BCRYP v1.1": [
+     3694,
+     4644
+    ]
+   }
+  },
+  "2": {
+   "restored": 13122,
+   "statements": 18277,
+   "pct": 71.8,
+   "partial": 5155,
+   "reasons": {
+    "unknown": 5898,
+    "explicit:VARIANT_OP_TABLE": 1119,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_CMP": 465,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:VARIANT_OP_TABLE_B": 339,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:CALL_FRAME_PUSH": 277,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:CALL_FRAME": 199,
+    "explicit:STRING_OP_B": 180,
+    "explicit:CALL_METHOD_DESC": 175,
+    "explicit:FOR": 145,
+    "underflow:array_val": 139,
+    "explicit:SELECT_CASE": 139,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:fbinop": 21,
+    "underflow:binop": 17,
+    "underflow:prop_set_val": 14
+   },
+   "tail_residual_procs_gt2": 286,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     7101,
+     9048
+    ],
+    "Bogle v1.0": [
+     222,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     384,
+     1010
+    ],
+    "The Game of the Amazons": [
+     249,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     65,
+     245
+    ],
+    "SWATM v1.1": [
+     1036,
+     1438
+    ],
+    "WinTriv v1.2": [
+     168,
+     219
+    ],
+    "BCRYP v1.1": [
+     3897,
+     4644
+    ]
+   }
+  },
+  "3": {
+   "restored": 14080,
+   "statements": 18277,
+   "pct": 77.04,
+   "partial": 4197,
+   "reasons": {
+    "unknown": 5898,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:STRING_OP_B": 180,
+    "underflow:array_val": 139,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:prop_get": 22,
+    "underflow:fbinop": 21,
+    "underflow:binop": 17,
+    "underflow:prop_set_val": 15,
+    "underflow:variant_op": 6,
+    "underflow:store": 3,
+    "underflow:if_cond": 1,
+    "underflow:array_idx": 1
+   },
+   "tail_residual_procs_gt2": 240,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     7141,
+     9048
+    ],
+    "Bogle v1.0": [
+     427,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     530,
+     1010
+    ],
+    "The Game of the Amazons": [
+     359,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     70,
+     245
+    ],
+    "SWATM v1.1": [
+     1084,
+     1438
+    ],
+    "WinTriv v1.2": [
+     169,
+     219
+    ],
+    "BCRYP v1.1": [
+     4300,
+     4644
+    ]
+   }
+  },
+  "3r": {
+   "restored": 14033,
+   "statements": 18277,
+   "pct": 76.78,
+   "partial": 4244,
+   "reasons": {
+    "unknown": 5898,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:STRING_OP_B": 180,
+    "underflow:array_val": 139,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:binop": 105,
+    "underflow:fbinop": 54,
+    "underflow:prop_set_val": 33,
+    "underflow:prop_get": 26,
+    "underflow:variant_op": 18,
+    "underflow:method_obj": 18,
+    "underflow:store": 11,
+    "underflow:if_cond": 5,
+    "underflow:array_idx": 2
+   },
+   "tail_residual_procs_gt2": 119,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     7105,
+     9048
+    ],
+    "Bogle v1.0": [
+     425,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     526,
+     1010
+    ],
+    "The Game of the Amazons": [
+     358,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     70,
+     245
+    ],
+    "SWATM v1.1": [
+     1080,
+     1438
+    ],
+    "WinTriv v1.2": [
+     169,
+     219
+    ],
+    "BCRYP v1.1": [
+     4300,
+     4644
+    ]
+   }
+  },
+  "4": {
+   "restored": 15371,
+   "statements": 18277,
+   "pct": 84.1,
+   "partial": 2906,
+   "reasons": {
+    "family_unclassified": 2289,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "family_runtime_dispatch": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:STRING_OP_B": 180,
+    "family_array_access": 159,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:array_val": 103,
+    "family_runtime_stmt": 72,
+    "underflow:cleanup": 1,
+    "call_unresolved": 1,
+    "underflow:cmp_int": 1
+   },
+   "tail_residual_procs_gt2": 276,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     7683,
+     9048
+    ],
+    "Bogle v1.0": [
+     549,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     741,
+     1010
+    ],
+    "The Game of the Amazons": [
+     483,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     161,
+     245
+    ],
+    "SWATM v1.1": [
+     1187,
+     1438
+    ],
+    "WinTriv v1.2": [
+     194,
+     219
+    ],
+    "BCRYP v1.1": [
+     4373,
+     4644
+    ]
+   }
+  },
+  "4r": {
+   "restored": 15353,
+   "statements": 18277,
+   "pct": 84.0,
+   "partial": 2924,
+   "reasons": {
+    "family_unclassified": 2289,
+    "explicit:RUNTIME_CALL_793F": 1030,
+    "explicit:RUNTIME_CALL_FRAME": 506,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "explicit:VARIANT_FRAME_OP": 411,
+    "explicit:STRING_OP": 407,
+    "explicit:RUNTIME_THUNK": 304,
+    "explicit:RUNTIME_OP_10": 295,
+    "family_runtime_dispatch": 295,
+    "explicit:RUNTIME_OP_DESC84": 284,
+    "explicit:RUNTIME_OP_32": 269,
+    "explicit:RUNTIME_THUNK_B": 233,
+    "explicit:STRING_OP_B": 180,
+    "family_array_access": 159,
+    "explicit:RUNTIME_THUNK_C": 114,
+    "underflow:array_val": 103,
+    "family_runtime_stmt": 72,
+    "underflow:binop": 12,
+    "underflow:fpu_binop": 7,
+    "underflow:cleanup": 5,
+    "underflow:fbinop": 2,
+    "underflow:store": 2,
+    "call_unresolved": 1,
+    "underflow:variant_op": 1,
+    "underflow:cmp_int": 1
+   },
+   "tail_residual_procs_gt2": 238,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     7674,
+     9048
+    ],
+    "Bogle v1.0": [
+     548,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     737,
+     1010
+    ],
+    "The Game of the Amazons": [
+     483,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     157,
+     245
+    ],
+    "SWATM v1.1": [
+     1187,
+     1438
+    ],
+    "WinTriv v1.2": [
+     194,
+     219
+    ],
+    "BCRYP v1.1": [
+     4373,
+     4644
+    ]
+   }
+  },
+  "5": {
+   "restored": 16428,
+   "statements": 18277,
+   "pct": 89.88,
+   "partial": 1849,
+   "reasons": {
+    "family_unclassified": 2289,
+    "explicit:ARRAY/FRAME_OP": 506,
+    "family_array_access": 159,
+    "underflow:array_val": 103,
+    "underflow:runtime_arg": 5,
+    "underflow:cleanup": 1,
+    "call_unresolved": 1,
+    "underflow:cmp_int": 1
+   },
+   "tail_residual_procs_gt2": 269,
+   "per_sample": {
+    "Cyberspace Crossword v1.23": [
+     8143,
+     9048
+    ],
+    "Bogle v1.0": [
+     751,
+     1009
+    ],
+    "Noisy Video Poker and Blackjack v3.1": [
+     813,
+     1010
+    ],
+    "The Game of the Amazons": [
+     494,
+     664
+    ],
+    "Accordion Solitaire (acc200)": [
+     173,
+     245
+    ],
+    "SWATM v1.1": [
+     1274,
+     1438
+    ],
+    "WinTriv v1.2": [
+     201,
+     219
+    ],
+    "BCRYP v1.1": [
+     4579,
+     4644
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,25 @@
+
+=== VB2（8 支） ===
+sample                     procs   old分母   old分子   直A   直B    程序同    程序跨   外部   其他   間接   ext記錄   Declare函式
+hangem                        28       0       0    0    0      0      0    0    0    0       0           0
+ball-climber                  10      10      10    0   10     10      0    0    0    0       0           0
+four-seasons                  84     197     130    1  129     64     66    0    0   67       9           9
+double-match                  89     144     129  129    0     71     58    0    0   15       0           0
+neural-ned                    73      60      46   46    0     16     30    0    0   14       4           4
+zanti                         38      23      23    0   23      4     19    0    0    0       0           0
+kings-corners                 61     110      86   86    0     79      7    0    0   24      11          11
+icicle-solitaire              27      24      18    6   12     12      6    0    0    6       3           3
+合計: procs=410 程序記錄掃描=410 舊口徑 442/568 直呼叫=442（程序同模組=256 跨模組=186 外部=0 其他=0） 間接=126（相異slot=42） ext記錄=27 Declare函式=27 link非零=7 link=w23=7 op0=w7hi/2 430/442
+
+=== VB3（8 支） ===
+sample                     procs   old分母   old分子   直A   直B    程序同    程序跨   外部   其他   間接   ext記錄   Declare函式
+cyberspace-crossword         141    7725       0  184    0     61    123    0    0    5       1           1
+bogle                         62     965       0   18    0     18      0    0    0    0       4           4
+noisy-video-poker             63     134       0  121    0     29     10   82    0   69      17          17
+game-of-the-amazons           32     201       0   33    0     33      0    0    0    0       1           1
+accordion-solitaire           29      30       0   31    0      5     21    5    0   29      11          11
+swatm                         68     305       0   76    5      5      0   76    0   26       3           3
+wintriv                       27       0       0    9    0      9      0    0    0    0       0           0
+bcryp                        242     801       0    0  605    604      1    0    0    0       0           0
+合計: procs=664 程序記錄掃描=664 舊口徑 0/10161 直呼叫=1082（程序同模組=764 跨模組=155 外部=163 其他=0） 間接=129（相異slot=31） ext記錄=37 Declare函式=37 link非零=10 link=w23=10 op0=w7hi/2 906/919
+VB3 陣列家族 token 次數: 006A=3199, 007E=119, 00CC=4459, 00E0=42, 024A=343, 0425=300, 0481=349, 050F=591, 0609=801；operand0 分佈: {1: 5374, 2: 4829}

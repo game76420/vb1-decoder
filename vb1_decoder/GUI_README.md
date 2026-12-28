@@ -4,7 +4,7 @@
 標準函式庫 tkinter/ttk，不依賴 pip 套件。介面全繁體中文。
 **只做靜態分析，絕不執行被解碼的 exe/dll。**
 
-> 本文件為 GUI 獨立說明，第六輪同步 VB2/VB3 支援（見主 README 第六輪）。
+> 本文件為 GUI 獨立說明，第七輪同步描述子身分/真呼叫/事件命名（見主 README 第七輪）。
 
 ## 啟動方式
 
@@ -40,6 +40,9 @@ python3 vb1_gui.py <VB程式.exe>
 - **模組／程序樹**（左側）：點選程序自動切到「偽 Basic」分頁
   顯示該程序還原結果。
 - **偽 Basic 分頁**：逐程序還原的偽原始碼。
+- **表單/Declare 分頁**（VB2/VB3）：表單 caption/幾何、控制項記錄
+  （類別推定/caption/幾何/font）、事件參照（控制項_事件推定名）、
+  Declare 清單與外部描述子、各模組呼叫目標摘要。
 - **常數表分頁**：陣列常數表（含上界、已賦值索引、名稱來源）、
   純量常數賦值、Declare 外部函式簽名。
 - **符號表分頁**：表格列出全部模組符號（模組／名稱／偏移／
@@ -69,7 +72,8 @@ xvfb-run -a python3 test_gui.py     # 含 UI 建構與流程測試（Linux 虛�
 - UI 測試：分頁籤、預載 exe、完成度顯示、程序樹點選顯示
   偽 Basic、搜尋標記與清除。
 - GUI 截圖見 `gui_screenshots/`（01–03 rodent 總覽／偽 Basic／
-  常數表，04 VB2 Ball Climber、05 VB3 SWATM，虛擬顯示實跑截取）。
+  常數表，04 VB2 Ball Climber、05 VB3 SWATM、08 VB2 第七輪總覽、
+  09 VB3 第七輪表單/Declare，虛擬顯示實跑截取）。
 
 ## 未驗證事項
 

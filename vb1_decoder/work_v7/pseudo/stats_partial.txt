@@ -1,0 +1,112 @@
+VB2 Hangem v1.0: 77/1176 restored, partial 1099, 與解碼器計數一致=True
+VB2 Ball Climber v1.0: 41/210 restored, partial 169, 與解碼器計數一致=True
+VB2 Four Seasons v1.02: 390/1188 restored, partial 798, 與解碼器計數一致=True
+VB2 Double Match v1.0: 225/910 restored, partial 685, 與解碼器計數一致=True
+VB2 Neural Ned in Ned's World v1.0: 245/1640 restored, partial 1395, 與解碼器計數一致=True
+VB2 Zanti! v0.5: 149/570 restored, partial 421, 與解碼器計數一致=True
+VB2 King's Corners v1.2: 294/985 restored, partial 691, 與解碼器計數一致=True
+VB2 Icicle Solitaire v2.0: 42/270 restored, partial 228, 與解碼器計數一致=True
+VB3 Cyberspace Crossword v1.23: 761/9048 restored, partial 8287, 與解碼器計數一致=True
+VB3 Bogle v1.0: 100/1009 restored, partial 909, 與解碼器計數一致=True
+VB3 Noisy Video Poker and Blackjack v3.1: 150/1010 restored, partial 860, 與解碼器計數一致=True
+VB3 The Game of the Amazons: 95/664 restored, partial 569, 與解碼器計數一致=True
+VB3 Accordion Solitaire (acc200): 42/245 restored, partial 203, 與解碼器計數一致=True
+VB3 SWATM v1.1: 419/1438 restored, partial 1019, 與解碼器計數一致=True
+VB3 WinTriv v1.2: 52/219 restored, partial 167, 與解碼器計數一致=True
+VB3 BCRYP v1.1: 1460/4644 restored, partial 3184, 與解碼器計數一致=True
+
+vb2: restored 1463/6949 (21.05%), partial 5486
+  含根因敘述: {'stack_residual': 3157, 'explicit_partial': 2467, 'family_token': 1675, 'unhandled_precise': 1234, 'stack_underflow': 899, 'unknown_token': 240, 'empty_no_expr': 198, 'call_proc_unresolved': 126}
+  唯一根因敘述: {'stack_residual': 998, 'family_token': 394, 'explicit_partial': 393, 'stack_underflow': 216, 'unhandled_precise': 212, 'empty_no_expr': 23, 'unknown_token': 8, 'call_proc_unresolved': 8}
+  根因 token 次數: {'explicit_partial': 3685, 'family_token': 2657, 'unhandled_precise': 1327, 'stack_underflow': 965, 'unknown_token': 275, 'call_proc_unresolved': 126}
+  restored 風險: {'branch_not_last': 60, 'multi_branch': 31, 'branch_stack_leftover_ignored': 18, 'branch_and_store_same_stmt': 15, 'load_field_as_load': 9}
+  partial 風險: {'branch_not_last': 856, 'branch_stack_leftover_ignored': 625, 'multi_branch': 543, 'branch_and_store_same_stmt': 115, 'multi_store_overwrite': 104, 'load_field_as_load': 67, 'store_field_as_store': 63}
+  明細 top40 (reason, token, mnemonic, 次數):
+    ['explicit_partial', '19142', 'PROP_DISPATCH_C'] x1012
+    ['unhandled_precise', '13919', 'PUSH_0B'] x881
+    ['explicit_partial', '17011', 'CMP_VARIANT_TEST'] x369
+    ['explicit_partial', '19037', 'PROP_DISPATCH_8'] x344
+    ['unhandled_precise', '13916', 'PUSH_0C'] x310
+    ['explicit_partial', '15297', 'RUNTIME_CALL'] x289
+    ['explicit_partial', '19878', 'DIM_LOCAL'] x196
+    ['explicit_partial', '6488', 'RUNTIME_FARCALL'] x176
+    ['explicit_partial', '6531', 'ARRAY_BOUNDS'] x176
+    ['explicit_partial', '18869', 'CALL_RECORD10'] x175
+    ['stack_underflow', '11577', 'STORE_GLOBAL_INT'] x148
+    ['family_token', '10887', 'LOAD/STORE_FAMILY'] x144
+    ['explicit_partial', '6756', 'FOR_NEXT_STORE'] x138
+    ['family_token', '10881', 'LOAD/STORE_FAMILY'] x133
+    ['call_proc_unresolved', '21952', 'CALL_PROC_C'] x126
+    ['explicit_partial', '26509', 'RUNTIME_CALL_B'] x100
+    ['unhandled_precise', '14308', 'CMP_EQ_INT_B'] x96
+    ['explicit_partial', '21579', 'RUNTIME_STMT'] x86
+    ['explicit_partial', '15472', 'VARIANT_CMP'] x86
+    ['explicit_partial', '12787', 'INIT_LOCAL_DESC'] x85
+    ['explicit_partial', '23321', 'ADJ_SP'] x83
+    ['explicit_partial', '7277', 'FOR_NEXT_INT_B'] x80
+    ['stack_underflow', '13178', 'IF_FALSE'] x73
+    ['explicit_partial', '23274', 'CALL_DESC'] x73
+    ['stack_underflow', '14311', 'CMP_EQ_INT'] x72
+    ['explicit_partial', '18535', 'PUSH_FRAME_WORDS'] x67
+    ['stack_underflow', '22006', 'CALL_PROC'] x62
+    ['stack_underflow', '22009', 'CALL_PROC_B'] x61
+    ['stack_underflow', '14185', 'MUL_INT'] x60
+    ['explicit_partial', '7280', 'FOR_NEXT_INT'] x58
+    ['explicit_partial', '20510', 'RUNTIME_CALL_C'] x51
+    ['stack_underflow', '12060', 'STORE_LOCAL_INT_B'] x48
+    ['explicit_partial', '6941', 'FOR_VARIANT'] x41
+    ['unhandled_precise', '14014', 'PUSH_-1B'] x40
+    ['stack_underflow', '14842', 'FMUL'] x38
+    ['family_token', '13835', 'CONST/TYPE_DESC_FAMILY'] x37
+    ['stack_underflow', '14157', 'ADD_INT'] x37
+    ['family_token', '18549', 'PROP/CTL_FAMILY'] x36
+    ['family_token', '14916', 'ARITH/CMP_FAMILY'] x36
+    ['family_token', '14824', 'ARITH/CMP_FAMILY'] x36
+
+vb3: restored 3079/18277 (16.85%), partial 15198
+  含根因敘述: {'stack_residual': 11042, 'call_desc4_unresolved': 7385, 'explicit_partial': 3241, 'unknown_token': 3102, 'unhandled_precise': 1421, 'stack_underflow': 1160, 'empty_no_expr': 280}
+  唯一根因敘述: {'stack_residual': 3093, 'call_desc4_unresolved': 965, 'unknown_token': 812, 'explicit_partial': 436, 'stack_underflow': 426, 'unhandled_precise': 172, 'empty_no_expr': 1}
+  根因 token 次數: {'call_desc4_unresolved': 10161, 'explicit_partial': 8226, 'unknown_token': 5898, 'unhandled_precise': 2262, 'stack_underflow': 1305}
+  restored 風險: {'branch_and_store_same_stmt': 345, 'multi_store_overwrite': 317, 'branch_stack_leftover_ignored': 35, 'coerce_only_identity_skip': 10}
+  partial 風險: {'branch_stack_leftover_ignored': 1021, 'coerce_only_identity_skip': 389, 'multi_store_overwrite': 324, 'branch_and_store_same_stmt': 279, 'branch_not_last': 208, 'multi_branch': 78}
+  明細 top40 (reason, token, mnemonic, 次數):
+    ['call_desc4_unresolved', '204', 'CALL_DESC4_A'] x4459
+    ['call_desc4_unresolved', '106', 'CALL_DESC4_B'] x3199
+    ['explicit_partial', '16607', 'VARIANT_OP_TABLE'] x1119
+    ['explicit_partial', '15687', 'RUNTIME_CALL_793F'] x1030
+    ['call_desc4_unresolved', '1545', 'CALL_DESC4_C'] x801
+    ['explicit_partial', '14183', 'PUSH_浮點/描述字'] x611
+    ['call_desc4_unresolved', '1295', 'CALL_DESC4_D'] x591
+    ['explicit_partial', '6514', 'RUNTIME_CALL_FRAME'] x506
+    ['explicit_partial', '6557', 'ARRAY/FRAME_OP'] x506
+    ['explicit_partial', '17149', 'VARIANT_CMP'] x465
+    ['unhandled_precise', '8503', 'VARIANT_FRAME_OP'] x411
+    ['explicit_partial', '27235', 'STRING_OP'] x407
+    ['stack_underflow', '12852', 'LOAD_ARRAY_ELEM_B'] x380
+    ['call_desc4_unresolved', '1153', 'CALL_DESC4_E'] x349
+    ['call_desc4_unresolved', '586', 'CALL_DESC4_F'] x343
+    ['explicit_partial', '16746', 'VARIANT_OP_TABLE_B'] x339
+    ['unhandled_precise', '10958', 'LOAD'] x337
+    ['unhandled_precise', '10765', 'LOAD'] x334
+    ['stack_underflow', '12186', 'LOAD_ARRAY_ELEM'] x334
+    ['explicit_partial', '29897', 'RUNTIME_THUNK'] x304
+    ['call_desc4_unresolved', '1061', 'CALL_DESC4_G'] x300
+    ['explicit_partial', '8937', 'RUNTIME_OP_10'] x295
+    ['explicit_partial', '9921', 'RUNTIME_OP_DESC84'] x284
+    ['explicit_partial', '26602', 'CALL_FRAME_PUSH'] x277
+    ['stack_underflow', '14834', 'OR_INT'] x271
+    ['explicit_partial', '8980', 'RUNTIME_OP_32'] x269
+    ['explicit_partial', '30140', 'RUNTIME_THUNK_B'] x233
+    ['unknown_token', '20419', '?'] x226
+    ['unhandled_precise', '17584', 'BOOL_CMP'] x207
+    ['explicit_partial', '14225', 'PUSH_SINGLE_1'] x206
+    ['unhandled_precise', '17548', 'BOOL_CMP'] x205
+    ['explicit_partial', '20476', 'CALL_FRAME'] x199
+    ['unhandled_precise', '11918', 'LOAD'] x181
+    ['explicit_partial', '27250', 'STRING_OP_B'] x180
+    ['explicit_partial', '19297', 'CALL_METHOD_DESC'] x175
+    ['explicit_partial', '14189', 'PUSH_浮點變體'] x160
+    ['unhandled_precise', '12244', 'LOAD'] x158
+    ['unhandled_precise', '11695', 'LOAD'] x156
+    ['explicit_partial', '14186', 'PUSH_浮點變體'] x155
+    ['explicit_partial', '6967', 'FOR'] x145

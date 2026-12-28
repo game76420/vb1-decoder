@@ -1,0 +1,94 @@
+VB2: distinct=467 precise=139 fam/unk distinct=328 hits=3051
+  patterns(hits): {'call/jmp型': 1310, '其他': 869, 'mov_ax_imm;core': 671, 'handler同已知核心(前綴>=12)': 200, 'mov_ax_imm;NEXT (descriptor/type)': 1}
+  0x2a87 x144 LOAD/STORE_FAMILY desc=0x000b ops=1 head=26 ad 93 8b 1f 36 8e 1e 1a 1d ff 77 02 eb de 0b next@None common=11->[10858, 'LOAD_GLOBAL_INT_DEREF'] calljmp=None
+  0x2a81 x133 LOAD/STORE_FAMILY desc=0x1c0b ops=1 head=b8 0b 08 b8 0b 00 26 ad 93 8b 1f 36 8e 1e 1a 1d next@None common=2->[12824, 'LOAD_GLOBAL_ADDR'] calljmp=None
+  0x360b x37 CONST/TYPE_DESC_FAMILY desc=0x04e4 ops=0 head=9b d9 e8 26 ad ff e0 e4 08 bb ee 35 9b 2e df 07 next@3 common=1->[14842, 'FMUL'] calljmp=[[2, 'call', -7370]]
+  0x4875 x36 PROP/CTL_FAMILY desc=0x0100 ops=0 head=b8 30 00 eb 05 ff 00 b8 2c 00 5b 07 06 53 e8 44 next@17 common=1->[13793, 'TYPE_DESC_78'] calljmp=[[14, 'call', 18890]]
+  0x3a44 x36 ARITH/CMP_FAMILY desc=0x00bc ops=0 head=e8 c0 31 93 b6 00 e8 ba 31 91 f9 00 9b d9 e0 26 next@15 common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27655]]
+  0x39e8 x36 ARITH/CMP_FAMILY desc=0x00a3 ops=0 head=9b de c1 26 ad ff e0 f7 00 9b de e9 26 ad ff e0 next@3 common=2->[14842, 'FMUL'] calljmp=[[11, 'jmp', -6372]]
+  0x4759 x36 BOS_FAMILY desc=0x3400 ops=0 head=b8 00 30 36 ff 0e e6 01 78 04 26 ad ff e0 e9 ba next@10 common=2->[18331, 'BOS4'] calljmp=[[14, 'jmp', 31012]]
+  0x19db x35 BRANCH/FOR_FAMILY desc=0x00cd ops=0 head=e8 fc 51 18 ce 00 83 ec 04 8b dc 9b 36 d9 1f 90 next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27610]]
+  0x35d5 x35 CONST/TYPE_DESC_FAMILY desc=0x005b ops=0 head=e8 2f 36 4e 1c 01 b8 64 00 b8 65 00 b8 78 00 b8 next@21 common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27655]]
+  0x2108 x35 None desc=0x0077 ops=0 head=83 ec 4c 55 8b ec b0 80 eb 40 6a 00 b9 00 00 eb next@None common=2->[3961, 'SINGLE_TO_INT'] calljmp=None
+  0x5ef1 x33 CALL/LOCAL_FAMILY desc=0x0011 ops=1 head=26 ad 8c da 97 36 8e 1e 1a 1d 5b 03 5d 06 1f ff next@22 common=16->[24274, 'LOAD_FIELD'] calljmp=None
+  0x10b5 x32 BRANCH/FOR_FAMILY desc=0x006a ops=0 head=bf 1b 10 5b 03 db 2e ff a7 61 12 d9 0e f4 10 8b next@None common=9->[4194, 'VARIANT_DISPATCH'] calljmp=None
+  0x0729 x32 ARRAY_FAMILY desc=0x000e ops=2 head=26 ad 91 26 ad 93 8d 5f 06 e8 22 04 36 8e 1e 12 next@19 common=10->[224, 'STORE_ARRAY_ELEM'] calljmp=[[9, 'call', 2903]]
+  0x4cf0 x31 PROP/CTL_FAMILY desc=0x0013 ops=2 head=33 d2 e8 41 fb e8 1b 00 8e c1 e9 05 fd 14 24 ba next@None common=3->[19142, 'PROP_DISPATCH_C'] calljmp=[[2, 'call', 18486]]
+  0x5de2 x31 CALL/LOCAL_FAMILY desc=0x006c ops=2 head=e8 50 00 97 e8 6a 00 5a 5b 59 36 ff 36 3c 0e 50 next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 24117]]
+  0x5e1b x31 CALL/LOCAL_FAMILY desc=0x006b ops=1 head=e8 17 00 36 ff 36 3c 0e ff 33 33 c9 51 ff 73 04 next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 24117]]
+  0x68c0 x30 RUNTIME_DISPATCH_FAMILY desc=0x00d5 ops=0 head=e8 2b 03 2c d5 00 e8 25 03 2d d5 00 83 ec 04 8b next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27630]]
+  0x007b x30 ARRAY_FAMILY desc=0x040e ops=2 head=b8 0e 00 26 ad 91 26 ad 93 8d 5f 06 e8 cd 0a 8e next@24 common=1->[13793, 'TYPE_DESC_78'] calljmp=[[12, 'call', 2903]]
+  0x3659 x29 CONST/TYPE_DESC_FAMILY desc=0x00f2 ops=0 head=b8 2b 01 b8 e4 00 6a 00 26 ad ff e0 e4 04 b0 01 next@8 common=1->[13793, 'TYPE_DESC_78'] calljmp=None
+  0x4cd2 x29 PROP/CTL_FAMILY desc=0x2413 ops=2 head=ba 01 00 eb 04 13 00 33 d2 e8 58 fb e8 32 00 51 next@17 common=3->[18601, 'GET_PROP_DESC_B'] calljmp=[[9, 'call', 18486]]
+  0x0d09 x29 ARRAY_FAMILY desc=0x0056 ops=1 head=58 50 50 26 8b 34 26 ad ff e0 56 00 58 5b 59 5a next@6 common=1->[14444, 'OR_INT'] calljmp=None
+  0x0da1 x29 ARRAY_FAMILY desc=0x003a ops=0 head=b8 25 00 83 c4 04 26 ad ff e0 3a 00 b8 25 00 83 next@6 common=1->[13793, 'TYPE_DESC_78'] calljmp=[[18, 'call', 14123]]
+  0x3856 x27 ARITH/CMP_FAMILY desc=0x00f4 ops=0 head=8b dc 36 f7 17 26 ad ff e0 a4 00 58 59 23 c1 50 next@5 common=4->[14213, 'NEG_INT'] calljmp=None
+  0x0e35 x25 ARRAY_FAMILY desc=0x0037 ops=0 head=2b c0 36 38 06 e9 1c 74 08 40 36 39 06 cc 01 74 next@None common=1->[7984, 'BRANCH_CLEANUP'] calljmp=[[5, 'jmp', 33369]]
+  0x692d x25 None desc=0x00d5 ops=0 head=bf e4 68 5b 03 db 2e ff a7 19 69 d6 00 58 3c 07 next@None common=1->[13105, 'CASE_BRANCH'] calljmp=[[19, 'call', 4595]]
+  0x479e x25 BOS_FAMILY desc=0x0400 ops=0 head=b8 00 00 36 ff 0e e6 01 78 bf 26 ad ff e0 06 00 next@10 common=2->[18331, 'BOS4'] calljmp=None
+  0x321b x25 LOAD/STORE_FAMILY desc=0x000b ops=1 head=26 ad 93 8b 1f 03 5e ea 36 ff 36 3c 0e 53 26 ad next@14 common=5->[18683, 'LOAD_GLOBAL_STRING'] calljmp=None
+  0x3164 x25 LOAD/STORE_FAMILY desc=0x000b ops=1 head=26 ad 93 8b 1f 36 8e 1e 1a 1d 8b 0f e3 0d ff 77 next@23 common=13->[11743, 'LOAD_GLOBAL_STRING_VAR_B'] calljmp=None
+  0x4d06 x25 PROP/CTL_FAMILY desc=0x0014 ops=2 head=33 d2 e8 2b fb e8 05 00 8e c1 e9 60 fd 83 c6 04 next@None common=3->[19142, 'PROP_DISPATCH_C'] calljmp=[[2, 'call', 18486]]
+  0x1dee x24 BRANCH/FOR_FAMILY desc=0x004e ops=2 head=b8 4d 00 26 ad 97 8b 4b 10 8b d9 e3 12 03 db 2e next@None common=1->[13793, 'TYPE_DESC_78'] calljmp=None
+  0x3820 x24 ARITH/CMP_FAMILY desc=0x00de ops=0 head=59 58 33 db 3b c1 7c 01 4b 53 26 ad ff e0 2a 00 next@10 common=6->[14387, 'CMP_LE_INT'] calljmp=None
+  0x0f1c x24 ARRAY_FAMILY desc=0x006a ops=0 head=68 03 80 26 ad ff e0 ab 1c b8 6a 00 e8 c3 5c 45 next@3 common=1->[3760, 'TAG_INT'] calljmp=[[12, 'call', 27630]]
+  0x35b5 x23 CONST/TYPE_DESC_FAMILY desc=0x008e ops=1 head=6a ff b8 8f 00 26 ad 50 e8 47 36 6a 99 00 e8 41 next@None common=1->[23217, 'PUSH_0'] calljmp=[[8, 'call', 27655]]
+  0x34ab x23 BRANCH/END_FAMILY desc=0x007b ops=1 head=26 ad 50 e8 56 37 4f 6c 00 26 ad 36 a3 54 0e 36 next@29 common=3->[13998, 'PUSH_IMM16'] calljmp=[[3, 'call', 27655]]
+  0x6872 x22 RUNTIME_DISPATCH_FAMILY desc=0x00c7 ops=0 head=e8 79 03 09 9f 68 f4 10 97 68 9f 68 eb 12 eb 12 next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27630]]
+  0x350c x22 CONST/TYPE_DESC_FAMILY desc=0x0067 ops=0 head=e8 f8 36 50 82 00 e8 f2 36 7a 82 00 e8 ec 36 7b next@None common=1->[17094, 'VARIANT_EQ'] calljmp=[[0, 'call', 27655]]
+  0x3530 x22 CONST/TYPE_DESC_FAMILY desc=0x0082 ops=0 head=33 c0 50 b8 82 00 e8 ce 36 7e 82 00 5b 1f 1e 53 next@None common=1->[19142, 'PROP_DISPATCH_C'] calljmp=[[6, 'call', 27655]]
+  0x2d53 x22 LOAD/STORE_FAMILY desc=0x000c ops=1 head=26 ad 93 8b 1f 36 8e 1e 1a 1d 8f 07 8f 47 02 36 next@20 common=12->[11577, 'STORE_GLOBAL_INT'] calljmp=None
+  0x0055 x21 ARRAY_FAMILY desc=0x000e ops=2 head=26 ad 91 26 ad 93 8b 1f 03 dd 8c d0 8e d8 eb 22 next@None common=8->[1801, 'LOAD_ARRAY_ELEM_D'] calljmp=None
+  0x684a x20 RUNTIME_DISPATCH_FAMILY desc=0x00c2 ops=1 head=46 46 e8 cc 03 08 52 50 6a 03 36 8e 06 14 1d 36 next@20 common=2->[22009, 'CALL_PROC_B'] calljmp=[[2, 'call', 27675]]
+  0x3a03 x20 ARITH/CMP_FAMILY desc=0x00a5 ops=0 head=9b de f9 26 ad ff e0 f6 00 9b d9 c9 e8 f5 31 95 next@3 common=2->[14842, 'FMUL'] calljmp=[[12, 'call', 27655]]
+  0x5b23 x20 CALL/LOCAL_FAMILY desc=0x006a ops=0 head=83 ec 04 8b dc 9b 36 d9 1f 90 9b 26 ad ff e0 6a next@11 common=2->[3961, 'SINGLE_TO_INT'] calljmp=None
+  0x3792 x19 ARITH/CMP_FAMILY desc=0x00ef ops=0 head=59 58 99 f7 f9 52 26 ad ff e0 ef 00 58 5b 59 5a next@6 common=2->[14185, 'MUL_INT'] calljmp=None
+  0x5ff9 x19 CALL/LOCAL_FAMILY desc=0x0012 ops=1 head=26 ad 8c da 97 36 8e 1e 1a 1d 5b 03 5d 06 1f 8f next@22 common=17->[24541, 'STORE_FIELD'] calljmp=None
+  0x32d3 x19 LOAD/STORE_FAMILY desc=0x000c ops=1 head=26 ad 93 8b 47 fe 8b 1f 03 dd 16 53 50 e8 24 39 next@None common=5->[12787, 'INIT_LOCAL_DESC'] calljmp=[[13, 'call', 27655]]
+VB3: distinct=639 precise=137 fam/unk distinct=502 hits=5898
+  patterns(hits): {'call/jmp型': 2829, '其他': 2224, 'mov_ax_imm;core': 674, 'handler同已知核心(前綴>=12)': 170, 'mov_ax_imm;NEXT (descriptor/type)': 1}
+  0x4fc3 x226 None desc=0x006a ops=0 head=5b 07 06 53 8b 7e f2 83 c7 04 57 36 89 1d 8c c1 next@33 common=0->[None, None] calljmp=None
+  0x2f3b x98 None desc=0x000c ops=1 head=26 ad 93 8b 3f 8f 03 26 ad ff e0 0c 08 b8 0c 00 next@7 common=5->[11251, 'LOAD_LOCAL_FAR'] calljmp=None
+  0x4eb0 x93 None desc=0x0013 ops=2 head=33 d2 e8 2b fb e8 32 00 51 53 26 ad ff e0 13 24 next@10 common=3->[19465, 'STORE_DESC_B'] calljmp=[[2, 'call', 18912]]
+  0x1a7e x92 None desc=0x003e ops=2 head=26 ad 97 59 89 0b 58 5b 1f 26 8b 34 e9 09 02 3f next@None common=2->[14388, 'PUSH_IMM16'] calljmp=[[12, 'jmp', 7318]]
+  0x7604 x92 None desc=0x00d3 ops=0 head=e8 38 03 23 d5 00 e8 32 03 2c d5 00 e8 2c 03 2d next@None common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 31039]]
+  0x3c3d x89 None desc=0x00df ops=0 head=e8 c2 ff b8 ff ff 77 01 40 50 26 ad ff e0 2c 00 next@10 common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 15362]]
+  0x3b89 x88 None desc=0x00a5 ops=0 head=9b de f9 26 ad ff e0 f6 00 9b d9 c9 e8 c0 3d 95 next@3 common=2->[15223, '浮點運算變體'] calljmp=[[12, 'call', 31064]]
+  0x1c8a x87 None desc=0x004e ops=2 head=26 ad 97 8b 0b 5b 1f 8b 07 40 70 1d 89 07 3b c1 next@26 common=2->[14388, 'PUSH_IMM16'] calljmp=None
+  0x6823 x80 None desc=0x006a ops=0 head=83 ec 04 8b dc 9b 36 d9 1f 90 9b 26 ad ff e0 6a next@11 common=1->[18789, 'BOS_LABEL'] calljmp=None
+  0x4ca8 x80 None desc=0x000e ops=2 head=26 ad 50 26 ad 93 83 7f 02 00 74 34 c4 1f e8 3b next@19 common=5->[14388, 'PUSH_IMM16'] calljmp=[[14, 'call', 20212]]
+  0x379a x77 None desc=0x08e4 ops=0 head=bb 74 37 9b 2e df 07 26 ad ff e0 e4 0c bb 76 37 next@7 common=1->[14296, 'PUSH_浮點常數'] calljmp=None
+  0x2f74 x76 None desc=0x0c0c ops=1 head=b8 0c 00 26 ad 93 8b 3f 9b d9 1b 90 9b 26 ad ff next@13 common=8->[12088, 'STORE_LOCAL_INT'] calljmp=None
+  0x1060 x75 None desc=0x006a ops=0 head=bf 09 10 5b 03 db 2e ff a7 45 12 6a 00 bf 09 10 next@None common=9->[4176, 'COERCE_DISPATCH'] calljmp=None
+  0x3dc0 x74 None desc=0x0026 ops=0 head=e8 90 ff 74 3f eb 3e 2d 00 e8 87 ff 75 36 eb 35 next@None common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 15699]]
+  0x0d57 x74 None desc=0x006c ops=0 head=59 e3 a5 e8 54 2b eb f2 9b 0d 9b 0d a4 0d 9b 0d next@None common=2->[3405, 'BRANCH2'] calljmp=[[3, 'call', 14513]]
+  0x756a x73 None desc=0x00c1 ops=0 head=e8 d2 03 12 c2 00 83 c4 04 26 ad 33 d2 eb 21 26 next@18 common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 31039]]
+  0x6132 x71 None desc=0x0075 ops=0 head=b0 74 eb aa 6e 00 b0 61 e9 7c ff 6f 00 b0 62 e9 next@None common=1->[14317, 'PUSH_1'] calljmp=[[8, 'jmp', 24761]]
+  0x2cc4 x69 None desc=0x000b ops=1 head=26 ad 93 8b 3f ff 73 02 ff 33 26 ad ff e0 0b 14 next@10 common=6->[11429, 'LOAD_LOCAL_INT'] calljmp=None
+  0x2cf0 x68 None desc=0x000b ops=1 head=26 ad 93 8b 3f 9b d9 03 26 ad ff e0 0b 10 b8 0b next@8 common=5->[11251, 'LOAD_LOCAL_FAR'] calljmp=None
+  0x3b80 x67 None desc=0x00f0 ops=0 head=9b de c9 26 ad ff e0 a5 00 9b de f9 26 ad ff e0 next@3 common=2->[15223, '浮點運算變體'] calljmp=[[21, 'call', 31064]]
+  0x3c76 x66 None desc=0x00e3 ops=0 head=e8 89 ff b8 ff ff 72 01 40 50 26 ad ff e0 a3 00 next@10 common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 15362]]
+  0x77b8 x66 None desc=0x0132 ops=0 head=58 8b d8 32 ff 2e 8a 9f b1 3e 03 dc 36 3a 47 fe next@None common=2->[14547, 'ADD_INT'] calljmp=None
+  0x4a7f x65 None desc=0x000b ops=1 head=26 ad 93 8b 3f 8b 4b 02 e3 07 51 ff 33 26 ad ff next@13 common=6->[11251, 'LOAD_LOCAL_FAR'] calljmp=None
+  0x75f5 x64 None desc=0x0134 ops=0 head=e8 74 03 14 52 50 b8 cf 00 e8 3e 03 1d d3 00 e8 next@None common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 31084]]
+  0x4c14 x63 None desc=0x000c ops=1 head=26 ad 93 83 7f 02 00 74 39 c4 1f e8 e2 05 06 53 next@27 common=3->[10915, 'LOAD'] calljmp=[[11, 'call', 20996]]
+  0x31c2 x61 None desc=0x000b ops=1 head=26 ad 1e 50 26 ad ff e0 0b 1c b8 0b 00 26 ad 93 next@4 common=2->[14388, 'PUSH_IMM16'] calljmp=None
+  0x52f4 x58 None desc=0x0126 ops=0 head=e8 45 2e 9a 00 00 e4 52 eb 6d 6a 00 b8 ff ff 50 next@None common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 33084]]
+  0x10f1 x57 None desc=0x006a ops=0 head=68 04 80 26 ad ff e0 ab 18 6a 05 26 ad ff e0 6a next@3 common=1->[3760, 'PUSH_TYPE_8002'] calljmp=None
+  0x39b9 x57 None desc=0x00df ops=0 head=59 58 33 db 3b c1 7e 01 4b 53 26 ad ff e0 29 00 next@10 common=6->[14796, 'CMP_LT_INT'] calljmp=None
+  0x3503 x56 None desc=0x0045 ops=1 head=59 e3 e5 83 c6 02 26 ad ff e0 30 00 b8 4c 00 b8 next@6 common=2->[3405, 'BRANCH2'] calljmp=None
+  0x4160 x56 None desc=0x00f0 ops=0 head=ba dc 3e bf 48 3f eb 08 f7 00 ba e8 3e bf 08 3f next@None common=1->[16746, 'VARIANT_OP_TABLE_B'] calljmp=[[11, 'call', 172]]
+  0x32c8 x56 None desc=0x000c ops=1 head=26 ad 93 36 ff 36 fa 1c ff 37 ff 77 fe e8 80 46 next@None common=14->[12939, 'PUSH_DESC_FARREF'] calljmp=[[13, 'call', 31064]]
+  0x38ef x55 None desc=0x00f0 ops=0 head=59 58 f7 e9 70 05 50 26 ad ff e0 e9 af 05 e0 00 next@7 common=2->[14796, 'CMP_LT_INT'] calljmp=[[3, 'jmp', 15973]]
+  0x0709 x55 None desc=0x000e ops=2 head=26 ad 91 26 ad 93 8b 1f 36 8e 1e fa 1c eb 17 0e next@None common=14->[204, 'CALL_DESC4_A'] calljmp=None
+  0x315b x54 None desc=0x000b ops=1 head=b8 0b 14 b8 0b 10 b8 0b 08 b8 0b 0c b8 0b 04 b8 next@28 common=2->[11426, 'LOAD_LOCAL_INT'] calljmp=None
+  0x6819 x53 None desc=0x006b ops=1 head=26 ad 03 e0 26 ad ff e0 6a 00 83 ec 04 8b dc 9b next@4 common=2->[14388, 'PUSH_IMM16'] calljmp=None
+  0x76a2 x51 None desc=0x00dd ops=0 head=e8 8b 02 0a 6b 00 26 ad e9 47 03 89 00 59 5f 07 next@None common=1->[9921, 'RUNTIME_OP_DESC84'] calljmp=[[0, 'call', 31024]]
+  0x316d x51 None desc=0x000b ops=1 head=26 ad 93 36 ff 36 fa 1c ff 37 26 ad ff e0 0b 1c next@10 common=10->[12939, 'PUSH_DESC_FARREF'] calljmp=None
+  0x7677 x51 None desc=0x00d5 ops=0 head=bf 2e 76 5b 03 db 2e ff a7 63 76 d6 00 58 3c 07 next@None common=1->[4176, 'COERCE_DISPATCH'] calljmp=[[19, 'call', 4603]]
+  0x4a23 x49 None desc=0x0100 ops=0 head=b8 30 00 eb 05 ff 00 b8 2c 00 5b 07 06 53 e8 42 next@17 common=1->[18757, 'BOS'] calljmp=[[14, 'call', 19318]]
+  0x3662 x45 None desc=0x0081 ops=1 head=26 ad 83 f8 ff 74 01 50 e8 eb 42 64 94 00 26 ad next@None common=2->[14388, 'PUSH_IMM16'] calljmp=[[8, 'call', 31064]]
+  0x39dc x43 None desc=0x00f4 ops=0 head=8b dc 36 f7 17 26 ad ff e0 a4 00 58 59 23 c1 50 next@5 common=4->[14603, 'NEG_INT'] calljmp=None
+  0x3200 x43 None desc=0x000b ops=1 head=26 ad 93 8b 07 03 c5 16 50 26 ad ff e0 0b 00 26 next@9 common=5->[11201, 'LOAD_TYPED_DESC'] calljmp=None
+  0x00e0 x42 None desc=0x000f ops=2 head=26 ad 91 26 ad 93 8d 5f 06 e8 6b 0a 8e da 8f 07 next@21 common=10->[126, 'CALL_DESC4_H'] calljmp=[[9, 'call', 2903]]
+  0x48ea x41 None desc=0x4400 ops=0 head=b8 00 60 b8 00 40 36 ff 0e 78 02 78 1a 26 ad ff next@13 common=2->[18757, 'BOS'] calljmp=None

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""vb1_decoder 實測：rodent.exe（VB1）+ 第六輪 VB2/VB3 版本偵測與解碼。"""
+"""vb1_decoder 實測：rodent.exe（VB1）+ VB2/VB3 版本偵測/解碼（第六、七輪）。"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vb1_decoder import (analyze, push_small_value, HandlerTable,
                          detect_vb_version, detect_vb_version_file,
-                         find_runtime_for)
+                         find_runtime_for, vb23_token_semantics,
+                         _vb23_classify_operand, _vb23_parse_declare_pool,
+                         VB3_CALL_TOKENS, VB23_ARRAY_TOKENS)
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "..", "..", "work", "evidence", "orig")
@@ -371,13 +373,69 @@ if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
           [f["name"] for f in _r3["forms"]] ==
           ["Form1", "Form3", "Lost", "WonForm"]
           and _t3["controls_named"] == 22)
-    check("VB3 程序名直接還原 0%、呼叫未對應計 0",
-          _t3["proc_name_direct"] == 0 and _t3["calls_named"] == 0)
+    check("VB3 程序名直接還原 0%、真呼叫直呼叫全對應",
+          _t3["proc_name_direct"] == 0
+          and _t3["calls_named"] == _t3["calls_direct"] == 31
+          and _t3["calls"] == 60 and _t3["calls_indirect"] == 29)
     check("VB3 runtime 配對驗證",
           _r3["runtime"]["matched"] is True
           and _r3["runtime"]["resident_name"] == "VBRUN300")
 else:
     print("SKIP VB3 樣本/runtime 不存在（work_v6/samples/vb3、work_v6/runtime）")
+# --- 第七輪迴歸：陣列非呼叫/屬性方向/比較方向/事件命名/Declare/表單 ---
+check("VB3 陣列家族非呼叫分母",
+      VB3_CALL_TOKENS == {0x62DD, 0x62E0, 0x62A7}
+      and not (VB3_CALL_TOKENS & VB23_ARRAY_TOKENS)
+      and vb23_token_semantics(3, 0x00CC)[0] == "STORE_ARRAY_ELEM"
+      and vb23_token_semantics(3, 0x006A)[0] == "LOAD_ARRAY_ELEM_B"
+      and vb23_token_semantics(3, 0x62DD)[0] == "CALL_PROC"
+      and vb23_token_semantics(2, 0x00CC)[0] == "STORE_ARRAY_ELEM")
+check("屬性 get/set 方向（kind 定案）",
+      vb23_token_semantics(2, 0x4AC6)[0] == "SET_PROP_DISPATCH"
+      and vb23_token_semantics(2, 0x4A5D)[0] == "GET_PROP_DISPATCH"
+      and vb23_token_semantics(3, 0x4C72)[0] == "SET_PROP_DESC"
+      and vb23_token_semantics(3, 0x4C09)[0] == "GET_PROP_DESC_B"
+      and vb23_token_semantics(3, 0x4A63)[0] == "RESOLVE_PROP_DESC")
+check("VB2 比較方向修正（LE/GE 舊標籤實為 GT/LT）",
+      vb23_token_semantics(2, 0x3833)[0] == "CMP_GT_INT"
+      and vb23_token_semantics(2, 0x3846)[0] == "CMP_LT_INT_B")
+check("operand 分類（身分/真名分開）",
+      _vb23_classify_operand("LOAD_GLOBAL_INT", 0x00A0) == "heap_offset"
+      and _vb23_classify_operand("GET_PROP_DISPATCH", 0xC008) == "prop_id"
+      and _vb23_classify_operand("GET_PROP_IDX", 0x8003) == "control_index"
+      and _vb23_classify_operand("STORE_LOCAL_ADDR", 0xFFFE) == "special_ff")
+_pool = _vb23_parse_declare_pool(
+    b"\x05User.\x00\x00\x00\x08FillRect\x48\x00\x00")
+check("Declare 池格式（哨兵 link 0x48 不併入名尾）",
+      _pool is not None and _pool["dlls"] == ["User."]
+      and [f["name"] for f in _pool["functions"]] == ["FillRect"])
+if os.path.exists(_VB2_EXE) and os.path.exists(_VB2_RT):
+    _names2 = [p["name"] for m in _r2["modules"] for p in m["procs"]]
+    check("VB2 事件命名（控制項真名_事件推定名）",
+          _names2[:3] == ["Command1_Click", "Command2_Click",
+                          "Command3_Click"]
+          and "Timer1_Timer" in _names2
+          and _t2["events_named_control"] == _t2["events_total"] == 4)
+    check("VB2 表單 caption/幾何/控制項記錄",
+          _r2["forms"][0]["caption"] is not None
+          and _r2["forms"][0]["geometry"] is not None
+          and _t2["control_records"] == 9
+          and _t2["slot_identity"] == _t2["slot_ops"] == 269)
+    _pseudo2 = "\n".join(line for m in _r2["modules"]
+                          for lines in m["pseudo_basic"].values()
+                          for line in lines)
+    check("VB2 偽 Basic 陣列賦值方向（00CC store）",
+          " = " in _pseudo2 and "call_desc" not in _pseudo2)
+if os.path.exists(_VB3_EXE) and os.path.exists(_VB3_RT):
+    check("VB3 Declare 池/外部描述子數量相等",
+          _t3["declare_functions"] == _t3["ext_descriptors"] == 11
+          and _t3["declare_link_records_matched"]
+          == _t3["declare_link_records_nonzero"] == 4)
+    check("VB3 表單 caption/幾何",
+          _t3["form_caption"] == 4 and _t3["form_geometry"] == 3
+          and _t3["slot_identity"] == _t3["slot_ops"] == 250)
+    check("VB3 陣列存取另計不入呼叫",
+          _t3["array_access"] == 30 and _t3["calls"] == 60)
 check("find_runtime_for 版本檔名",
       find_runtime_for("/nonexistent-dir-xyz/foo.exe", 2) is None)
 

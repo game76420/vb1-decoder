@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VB1/VB2/VB3 萬用解碼器第六輪（Visual Basic 1.0/2.0/3.0 p-code
-disassembler / decompiler；VB2/VB3 支援見 README 第六輪）
+VB1/VB2/VB3 萬用解碼器第七輪（Visual Basic 1.0/2.0/3.0 p-code
+disassembler / decompiler；VB2/VB3 支援見 README 第六、七輪）
 
 純 Python 標準函式庫。只做靜態分析，絕不執行原版 exe/dll。
 
@@ -2491,13 +2491,38 @@ def render_text(report):
             f"表單 {t.get('forms', 0)} 個、控制項名 {t.get('controls_named', 0)}"
             f"/{t.get('controls_total', 0)}（非空/含空名）；"
             f"程序名直接還原 {t.get('proc_name_direct', 0)}"
-            f"/{t.get('proc_name_total', 0)}（0%：名稱本體不在 exe 內，"
-            "程序名為模組+序號推定，非原名）")
+            f"/{t.get('proc_name_total', 0)}（0%：名稱本體不在 exe 內；"
+            f"事件處理器真名_事件推定名 {t.get('events_named_control', 0)}"
+            f"/{t.get('events_total', 0)}，其餘模組+序號推定）")
+        lines.append(
+            f"描述子身分對應 {t.get('slot_identity', 0)}/{t.get('slot_ops', 0)}"
+            f"，真名對應 {t.get('slot_true_named', 0)}/{t.get('slot_ops', 0)}"
+            f"；真呼叫直 {t.get('calls_direct', 0)}"
+            f"（程序 {t.get('calls_proc_target', 0)}+外部 "
+            f"{t.get('calls_ext_target', 0)}）/間接 {t.get('calls_indirect', 0)}"
+            f"；陣列存取 {t.get('array_access', 0)}（非呼叫）")
+        lines.append(
+            f"表單 caption {t.get('form_caption', 0)}/{t.get('forms', 0)}"
+            f"、幾何 {t.get('form_geometry', 0)}/{t.get('forms', 0)}"
+            f"；控制項記錄 {t.get('control_records', 0)}"
+            f"/{t.get('control_count_total', 0)}"
+            f"；Declare 函式 {t.get('declare_functions', 0)}"
+            f"、外部描述子 {t.get('ext_descriptors', 0)}"
+            f"、link=w23 對應 池記錄 {t.get('declare_link_records_matched', 0)}"
+            f"/{t.get('declare_link_records_nonzero', 0)}"
+            f"（函式 {t.get('declare_link_matched', 0)}）")
         for form in report.get("forms") or []:
             ctls = [c for c in form.get("controls") or [] if c]
             lines.append(f"  表單 {form.get('name')}（RCDATA id"
-                         f"{form.get('rcdata_id')}，控制項 {len(ctls)}）: "
+                         f"{form.get('rcdata_id')}，控制項 {len(ctls)}"
+                         f"，caption={form.get('caption')!r}"
+                         f"，幾何={form.get('geometry')}）: "
                          + ", ".join(ctls[:20]))
+            for e in (form.get("events") or [])[:30]:
+                lines.append(
+                    f"    事件 seg{e['seg']} Proc{e['proc_index']} <- "
+                    f"{e.get('control') or '（選單/未對名）'}"
+                    f"_{e['event']}（推定，caption={e.get('caption')!r}）")
     if report.get("skipped_resources"):
         lines.append(f"略過非模組 RCDATA: {report['skipped_resources']}")
     if report.get("project"):
@@ -2538,9 +2563,12 @@ def render_text(report):
                      f"語意命名 {s['semantic_coverage']:.1%}，"
                      f"型別 token 分類 {s['type_classified']}/"
                      f"{s['type_token_count']}，失步 {s['desync_count']}")
-        lines.append(f"呼叫目標命名 {s['calls_named'] if 'calls_named' in s else s['call_named']}"
-                     f"/{s['call_count']}；slot 命名 {s['slot_named']}/"
-                     f"{s['slot_operand_count']}（{s['slot_coverage']:.1%}）")
+        lines.append(f"呼叫目標對應 {s['calls_named'] if 'calls_named' in s else s['call_named']}"
+                     f"/{s['call_count']}（直 {s.get('calls_direct', '?')}"
+                     f"/間接 {s.get('calls_indirect', '?')}）；"
+                     f"描述子身分對應 {s['slot_named']}/"
+                     f"{s['slot_operand_count']}（{s['slot_coverage']:.1%}），"
+                     f"真名 {s.get('slot_true_named', 0)}")
         ps = s["pseudo"]
         lines.append(f"偽 Basic: 敘述 {ps.get('statements', 0)}，"
                      f"還原 {ps.get('restored', 0)}，"
@@ -2580,8 +2608,9 @@ def render_pseudo(report):
              "' 還原不了的敘述逐行標 partial/token，不猜。"
              "offset 為模組/segment 內偏移。"]
     if ver in (2, 3):
-        lines.append("' 程序名為模組+序號推定（原名不在 exe 內，直接還原 0%）；"
-                     "desc_xxxx 為未命名描述子。")
+        lines.append("' 程序名：事件處理器為控制項真名_事件推定名，其餘"
+                     "模組+序號推定（原名不在 exe 內，直接還原 0%）；"
+                     "var_segN_xxxx/prop_nn 為描述子身分名，非原名。")
     lines.append("")
     for m in report["modules"]:
         where = (f"seg{m['segment']}" if m.get("segment") is not None
@@ -4081,7 +4110,7 @@ DESCRIPTOR_TYPES.update(DESCRIPTOR_TYPES_NEW)
 # --- VB2/VB3 語意/override 表（原型抽取，證據見格式報告）---
 VB2_LABELS = {106: 'LOAD_ARRAY_ELEM_B',
  126: 'LOAD_ARRAY_ELEM_C',
- 204: 'LOAD_ARRAY_ELEM',
+ 204: 'STORE_ARRAY_ELEM',
  224: 'STORE_ARRAY_ELEM',
  1801: 'LOAD_ARRAY_ELEM_D',
  3375: 'IF_BRANCH2',
@@ -4115,8 +4144,8 @@ VB2_LABELS = {106: 'LOAD_ARRAY_ELEM_B',
  11432: 'LOAD_LOCAL_LONG',
  11525: 'LOAD_LOCAL_VARIANT',
  11577: 'STORE_GLOBAL_INT',
- 11740: 'LOAD_GLOBAL_STRING_VAR',
- 11743: 'LOAD_GLOBAL_STRING_VAR_B',
+ 11740: 'STORE_GLOBAL_STRING',
+ 11743: 'STORE_GLOBAL_STRING_B',
  11785: 'STORE_GLOBAL_VARIANT_B',
  11952: 'STORE_INT_SLOT',
  12060: 'STORE_LOCAL_INT_B',
@@ -4161,8 +4190,8 @@ VB2_LABELS = {106: 'LOAD_ARRAY_ELEM_B',
  14308: 'CMP_EQ_INT_B',
  14311: 'CMP_EQ_INT',
  14330: 'CMP_NE_INT',
- 14387: 'CMP_LE_INT',
- 14406: 'CMP_GE_INT',
+ 14387: 'CMP_GT_INT',
+ 14406: 'CMP_LT_INT_B',
  14433: 'AND_INT',
  14444: 'OR_INT',
  14842: 'FMUL',
@@ -4190,14 +4219,14 @@ VB2_LABELS = {106: 'LOAD_ARRAY_ELEM_B',
  18363: 'BOS_LABEL4',
  18468: 'EXPR_MARK',
  18535: 'PUSH_FRAME_WORDS',
- 18601: 'GET_PROP_DESC_B',
- 18613: 'GET_PROP_DESC',
+ 18601: 'RESOLVE_PROP_DESC_B',
+ 18613: 'RESOLVE_PROP_DESC',
  18624: 'LOAD_LOCAL_STRING',
  18642: 'LOAD_LOCAL_STRING_B',
  18683: 'LOAD_GLOBAL_STRING',
  18869: 'CALL_RECORD10',
- 19037: 'PROP_DISPATCH_8',
- 19142: 'PROP_DISPATCH_C',
+ 19037: 'GET_PROP_DISPATCH',
+ 19142: 'SET_PROP_DISPATCH',
  19153: 'GET_PROP_IDX',
  19673: 'SET_PROP_IDX',
  19878: 'DIM_LOCAL',
@@ -4219,14 +4248,15 @@ VB2_LABELS = {106: 'LOAD_ARRAY_ELEM_B',
  26354: 'END_STMT',
  26509: 'RUNTIME_CALL_B'}
 VB2_OVERRIDE = {3375: 4, 3405: 4, 6941: 4, 7280: 4, 7662: 4, 7665: 4, 13102: 2, 13105: 2}
-VB3_SEMANTICS = {106: ('CALL', 'CALL_DESC4_B'),
- 126: ('CALL', 'CALL_DESC4_H（operand [0001][desc]，推定）'),
- 204: ('CALL', 'CALL_DESC4_A（operand [desc][desc]）'),
- 586: ('CALL', 'CALL_DESC4_F'),
- 1061: ('CALL', 'CALL_DESC4_G'),
- 1153: ('CALL', 'CALL_DESC4_E'),
- 1295: ('CALL', 'CALL_DESC4_D'),
- 1545: ('CALL', 'CALL_DESC4_C'),
+VB3_SEMANTICS = {224: ('STORE', 'STORE_ARRAY_ELEM_B（陣列元素 store）'),
+ 106: ('LOAD', 'LOAD_ARRAY_ELEM_B（全域陣列元素 load）'),
+ 126: ('LOAD', 'LOAD_ARRAY_ELEM_C（陣列元素 load）'),
+ 204: ('STORE', 'STORE_ARRAY_ELEM（全域陣列元素 store）'),
+ 586: ('STORE', 'STORE_ARRAY_SINGLE_ELEM（fstps [bx]）'),
+ 1061: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR（元素位址 far ptr）'),
+ 1153: ('LOAD', 'LOAD_ARRAY_ELEM_RT_B（字串/Variant 元素 load，型別未定案）'),
+ 1295: ('LOAD', 'LOAD_ARRAY_ELEM_RT（型別分派元素 load，型別未定案）'),
+ 1545: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（Variant 元素 load）'),
  3405: ('BRANCH', 'BRANCH2（雙標籤）'),
  3707: ('COERCE', 'INT_TO_LONG（cwd）'),
  3723: ('COERCE', 'INT_TO_SINGLE（fild）'),
@@ -4263,11 +4293,11 @@ VB3_SEMANTICS = {106: ('CALL', 'CALL_DESC4_B'),
  11918: ('LOAD', 'LOAD 變體（推定）'),
  11980: ('STORE', 'STORE_DESC_WORD'),
  12088: ('STORE', 'STORE_LOCAL_INT'),
- 12186: ('LOAD', 'LOAD_ARRAY_ELEM（desc，推定）'),
+ 12186: ('STORE', 'STORE_DESC_VAR（描述子字串/Variant 存入）'),
  12244: ('LOAD', 'LOAD 變體（推定）'),
  12797: ('LOAD', 'PUSH_LOCAL_ADDR（push ss:bp+slot）'),
  12815: ('LOAD', 'LOAD_DESC_INIT（推定）'),
- 12852: ('LOAD', 'LOAD_ARRAY_ELEM_B（推定）'),
+ 12852: ('LOAD', 'LOAD_DESC_REF（描述子參照載入）'),
  12939: ('LOAD', 'PUSH_DESC_FARREF'),
  12961: ('LOAD', 'PUSH_DESC_FARREF_B'),
  13022: ('LOAD', 'PUSH_DESC_FARREF_C'),
@@ -4275,9 +4305,9 @@ VB3_SEMANTICS = {106: ('CALL', 'CALL_DESC4_B'),
  13568: ('BRANCH', 'IF_FALSE_BRANCH'),
  13804: ('MARK', 'MARK_35（空敘述/標籤標記，推定）'),
  13822: ('BRANCH', 'BRANCH'),
- 14183: ('PUSH', 'PUSH_浮點/描述字 78/69/86（推定）'),
- 14186: ('PUSH', 'PUSH_浮點變體（推定）'),
- 14189: ('PUSH', 'PUSH_浮點變體（推定）'),
+ 14183: ('TYPE', 'TYPE_DESC_78（型別描述字 identity）'),
+ 14186: ('TYPE', 'TYPE_DESC_69（型別描述字 identity）'),
+ 14189: ('TYPE', 'TYPE_DESC_86（型別描述字 identity）'),
  14225: ('PUSH', 'PUSH_SINGLE_1（fld1）'),
  14296: ('PUSH', 'PUSH_浮點常數（表 3784，推定）'),
  14306: ('PUSH', 'PUSH_0（描述字 E4h 入口）'),
@@ -4305,11 +4335,11 @@ VB3_SEMANTICS = {106: ('CALL', 'CALL_DESC4_B'),
  14823: ('ARITH', 'AND_INT'),
  14834: ('ARITH', 'OR_INT'),
  15214: ('ARITH', 'FADD_SINGLE（faddp）'),
- 15223: ('ARITH', '浮點運算變體（推定）'),
+ 15223: ('ARITH', 'FSUBR_SINGLE（fsubrp）'),
  15687: ('CALL', 'RUNTIME_CALL_793F（推定）'),
  16607: ('COERCE', 'VARIANT_OP_TABLE（推定）'),
  16746: ('COERCE', 'VARIANT_OP_TABLE_B（推定）'),
- 17149: ('COERCE', 'VARIANT_CMP（推定）'),
+ 17149: ('COERCE', 'VARIANT_AND（Variant And）'),
  17512: ('COERCE', 'BOOL_COERCE'),
  17548: ('COERCE', 'BOOL_CMP 變體 B（推定）'),
  17584: ('COERCE', 'BOOL_CMP 變體（推定）'),
@@ -4328,16 +4358,16 @@ VB3_SEMANTICS = {106: ('CALL', 'CALL_DESC4_B'),
  18757: ('BOS', 'BOS（敘述邊界，描述字入口）'),
  18763: ('BOS', 'BOS（敘述邊界，描述字入口）'),
  18894: ('MARK', 'NOP（handler 即 NEXT）'),
- 19043: ('STORE', 'COERCE_ONLY（call 49EE 後 NEXT）'),
+ 19043: ('LOAD', 'RESOLVE_PROP_DESC（屬性參照解析，kind 0x11）'),
  19054: ('LOAD', 'LOAD_DESC（push [desc+2],[desc]）'),
  19111: ('LOAD', 'LOAD_GLOBAL_DESC（經 ss:1CFA 資料段）'),
  19297: ('CALL', 'CALL_METHOD_DESC（operand 5 words）'),
- 19465: ('STORE', 'STORE_DESC_B'),
- 19570: ('STORE', 'STORE_DESC（型別轉換後存入）'),
+ 19465: ('LOAD', 'GET_PROP_DESC_B（屬性取值，kind 0x11 dispatch 8）'),
+ 19570: ('STORE', 'SET_PROP_DESC（屬性設定，kind 0x12 dispatch 0x0C）'),
  20476: ('CALL', 'CALL_FRAME（operand 計數，推定）'),
- 25255: ('MARK', 'STMT_MARK_DESC_C（推定）'),
- 25309: ('MARK', 'STMT_MARK_DESC_B（描述字 23h，推定）'),
- 25312: ('MARK', 'STMT_MARK_DESC（operand [0][desc]，推定）'),
+ 25255: ('CALL', 'CALL_PROC_C（間接呼叫，operand=[nargs,slot]）'),
+ 25309: ('CALL', 'CALL_PROC（直呼叫 A，operand=[nargs,desc]）'),
+ 25312: ('CALL', 'CALL_PROC_B（直呼叫 B，operand=[nargs,desc]）'),
  26073: ('PROC', 'PROC_CLEANUP（ENDPROC 前恆出現）'),
  26545: ('PUSH', 'PUSH_0 變體'),
  26602: ('CALL', 'CALL_FRAME_PUSH（operand 計數）'),
@@ -4414,12 +4444,16 @@ VB3_BOS_STATIC = [18694,
 # interpreter segment 內 handler offset（direct-threaded），語意表、
 # operand override、BOS 集合分版，不套用 VB1 位址表。
 #
+# 第七輪整合（2026-12-28）：描述子身分/真名分開報、真呼叫分母修正
+# （第六輪 VB3 CALL_DESC4 實為陣列存取）、事件參照命名、Declare 池
+# 解析、偽 Basic handler 角色修正。證據 work_v7/{descriptor,calls,
+# pseudo}/report.md。
 # 誠實邊界：程序名/變數名本體不在 exe 內（seg3 無字串、id2 無程序名），
-# 直接還原率 0%；程序顯示名為「模組標籤_Proc序號」推定，模組↔表單
-# 對應僅在 code segment 數與表單數相等時依順序推定並明標。
-# 完成度七元件權重同 VB1，分母定義見 README 第六輪；描述子/呼叫
-# 元件只計真對應（VB2 CALL_PROC operand 對到 seg3 程序描述子者計
-# 「推定名對應」，程序名直接還原仍 0），不以推定名冒充原名。
+# 直接還原率 0%；事件處理器以「控制項真名_事件推定名」命名（參照
+# 證實、事件名推定），其餘程序為模組+序號推定；模組↔表單由事件
+# 參照投票證實，無票模組標全域/BAS 推定。完成度七元件權重同 VB1，
+# 分母定義見 README 第七輪；描述子元件計身分對應並另報真名率，
+# 不以身分名冒充原名。
 # ===========================================================================
 
 VB2_STRING_TOKEN = 0x3714
@@ -4447,9 +4481,9 @@ VB2_TYPE_TOKENS = {0x0EB0, 0x11D5, 0x35E1, 0x35E4, 0x35E7}
 VB3_TYPE_TOKENS = {0x0EB0, 0x11C3, 0x0F1C}
 # 描述子 operand 分母集合（LOAD/STORE/PROP 類，依語意標籤前綴判定，
 # 見 _vb23_is_descriptor_op）；呼叫分母集合：
-VB2_CALL_TOKENS = {0x55F6, 0x55F9, 0x55C0}   # CALL_PROC 家族
-VB3_CALL_TOKENS = {0x00CC, 0x006A, 0x0609, 0x050F, 0x0481, 0x024A,
-                   0x0425, 0x007E}            # CALL_DESC4 家族
+VB2_CALL_TOKENS = {0x55F6, 0x55F9, 0x55C0}   # 真呼叫（直A/直B/間接）
+VB3_CALL_TOKENS = {0x62DD, 0x62E0, 0x62A7}   # 真呼叫（第六輪誤把陣列
+# 家族 {00CC,006A,0609,050F,0481,024A,0425,007E} 當呼叫，本輪修正）
 
 
 def _unsupported_report(ne, vb_runtime, runtime_info, runtime_warning):
@@ -4739,50 +4773,122 @@ def _vb23_parse_forms(ne, version):
 
 
 def _vb23_declare_strings(global_blob):
-    """id2 全域表內的 Declare DLL/函數名字串（記錄格式未解，只列字串，
-    不冒充已解析 Declare 簽名）。"""
-    if not global_blob:
+    """id2 Declare 池內的 DLL/函式名（第七輪池格式定案，見
+    _vb23_parse_declare_pool）；無池回傳 []。保留相容介面。"""
+    pool = _vb23_parse_declare_pool(global_blob)
+    if not pool:
         return []
     out = []
-    for m in re.finditer(rb"[ -~]{4,}", global_blob):
-        s = m.group().decode("latin1")
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", s) and \
-                ("." in s or s[0].isupper()):
-            out.append(s)
-    # 去重保序，上限避免噪音
-    seen, uniq = set(), []
-    for s in out:
-        if s not in seen:
-            seen.add(s)
-            uniq.append(s)
-    return uniq[:60]
+    for r in pool["records"]:
+        if r["name"] not in out:
+            out.append(r["name"])
+    return out
+
+
+# --- 第七輪：seg3 描述子（重定位定錨，VB2/VB3 統一 56B 記錄）---
+# 證據：work_v7/descriptor/report.md、work_v7/calls/report.md。
+# seg3 = 8B header + 64B 全域/模組描述子 + 每模組 56B 程序描述子表；
+# NE 重定位 offset = 程序表首筆 + 38（w19 code segment selector 欄）。
+# 程序記錄判準 w11=self+1、w7 低 byte=0x34、w20=0x0FFD/0x0FFE；
+# 外部（Declare）記錄判準 w7 低 byte=0x0C、w27=0x0100、w11=w10、
+# w6 屬已知集合。第六輪 VB3 表起點比真記錄起點晚 36 bytes，本輪修正。
+
+_VB23_EXT_W6 = {1, 0x102, 0x202, 0x402, 0x602, 0x702, 0x801}
+# 陣列元素存取家族（handler 證實，非呼叫；VB2/VB3 共用低位址）
+VB23_ARRAY_TOKENS = {0x006A, 0x007E, 0x00CC, 0x00E0, 0x024A, 0x0425,
+                     0x0481, 0x050F, 0x0609}
+VB23_DIRECT_CALL_TOKENS = {2: {0x55F6, 0x55F9}, 3: {0x62DD, 0x62E0}}
+VB23_INDIRECT_CALL_TOKEN = {2: 0x55C0, 3: 0x62A7}
+
+
+def _vb23_scan_seg3_records(seg3, version):
+    """全掃描 seg3 程序/外部描述子記錄。回傳 (proc_recs, ext_recs)，
+    皆 {desc_off: words list}。"""
+    want20 = 0x0FFD if version == 2 else 0x0FFE
+    proc_recs, ext_recs = {}, {}
+    for off in range(0, len(seg3) - 55, 2):
+        w = struct.unpack_from("<28H", seg3, off)
+        if w[11] == off + 1 and (w[7] & 0xFF) == 0x34 and w[20] == want20:
+            proc_recs[off] = list(w)
+        elif (w[7] & 0xFF) == 0x0C and w[27] == 0x0100 \
+                and w[6] in _VB23_EXT_W6 and w[11] == w[10]:
+            ext_recs[off] = list(w)
+    return proc_recs, ext_recs
+
+
+def _vb23_parse_seg3(ne, version, proc_counts):
+    """回傳 dict：modules {seg: {table, module_desc_off, module_ok,
+    module_words, procs[{desc_off, code_off, next_code_off, words}]}},
+    desc_owner {desc_off: (seg, proc_index)}, proc_records, ext_records。
+    proc_counts: {segment: 程序數}。"""
+    seg3 = ne.segment_bytes(ne.segments[2]) if len(ne.segments) >= 3 else b""
+    proc_recs, ext_recs = _vb23_scan_seg3_records(seg3, version)
+    rel = {}
+    if len(ne.segments) >= 3:
+        for r in _vb23_relocations(ne, ne.segments[2]):
+            rel[r["target_seg"]] = r["off"] - 38
+    modules, desc_owner = {}, {}
+    for seg_idx, table in sorted(rel.items()):
+        cnt = proc_counts.get(seg_idx, 0)
+        procs = []
+        for i in range(cnt):
+            off = table + i * 56
+            if off + 56 > len(seg3):
+                break
+            w = struct.unpack_from("<28H", seg3, off)
+            procs.append({"desc_off": off, "words": list(w),
+                          "code_off": w[12], "next_code_off": w[18]})
+            desc_owner[off] = (seg_idx, i)
+        mod_off = table - 64
+        mod_words = (list(struct.unpack_from("<32H", seg3, mod_off))
+                     if 0 <= mod_off and mod_off + 64 <= len(seg3) else None)
+        # 模組描述子有效性：w0=0x16 且（w13=程序數或 w11 flags 型式）；
+        # 少數模組前有額外描述子插入（VBX/UDT/Declare 推定），明標異常。
+        mod_ok = bool(mod_words) and mod_words[0] == 0x16 and (
+            mod_words[13] == cnt or (mod_words[11] & 0x80) != 0)
+        modules[seg_idx] = {"table": table, "module_desc_off": mod_off,
+                            "module_words": mod_words, "module_ok": mod_ok,
+                            "procs": procs}
+    return {"seg3_len": len(seg3), "modules": modules,
+            "desc_owner": desc_owner, "proc_records": proc_recs,
+            "ext_records": ext_recs}
 
 
 def _vb23_seg3_vb2(seg3, proc_counts):
-    """VB2 seg3 程序描述子分組（proto_vb2.seg3_proc_groups）：
-    56B 記錄、w20=0x0FFD、w27=0、w12=程序 code 起始、w18=下一程序起始。
-    回傳每模組 [{desc_off, code_off, words}]，順序依 code segment。"""
-    recs = []
-    for off in range(0, len(seg3) - 55, 2):
-        w = struct.unpack_from("<28H", seg3, off)
-        if w[20] == 0x0FFD and w[27] == 0:
-            recs.append((off, w))
-    atomic = []
-    for off, w in recs:
-        if not atomic or w[12] == 0 or off - atomic[-1][-1][0] > 56:
-            atomic.append([(off, w)])
-        else:
-            atomic[-1].append((off, w))
-    groups, ai = [], 0
+    """相容介面（第六輪）：以程序記錄掃描分組。proc_counts 為各模組
+    程序數清單。第七輪主流程改用 _vb23_parse_seg3（重定位定錨）。"""
+    proc_recs, _ = _vb23_scan_seg3_records(seg3, 2)
+    offs = sorted(proc_recs)
+    groups, pos = [], 0
     for cnt in proc_counts:
         cur = []
-        while ai < len(atomic) and len(cur) < cnt:
-            cur += atomic[ai]
-            ai += 1
-        groups.append([{"desc_off": off, "code_off": w[12],
-                        "next_code_off": w[18], "words": list(w)}
-                       for off, w in cur])
+        for off in offs[pos:pos + cnt]:
+            w = proc_recs[off]
+            cur.append({"desc_off": off, "code_off": w[12],
+                        "next_code_off": w[18], "words": w})
+        pos += cnt
+        groups.append(cur)
     return groups
+
+
+def _vb23_seg3_vb3(ne):
+    """相容介面（第六輪簽名）：回傳 {code_segment: [程序描述子]}，
+    第七輪已修正記錄起點（第六輪晚 36 bytes）。"""
+    info = _vb23_parse_seg3(ne, 3, {})
+    seg3 = ne.segment_bytes(ne.segments[2]) if len(ne.segments) >= 3 else b""
+    out = {}
+    for seg_idx, mod in info["modules"].items():
+        descs = []
+        # 筆數未知時掃到判準不符為止（上限防呆）
+        for i in range(4096):
+            off = mod["table"] + i * 56
+            if off not in info["proc_records"]:
+                break
+            w = info["proc_records"][off]
+            descs.append({"desc_off": off, "code_off": w[12],
+                          "next_code_off": w[18], "words": w})
+        out[seg_idx] = descs
+    return out
 
 
 def _vb23_relocations(ne, seg):
@@ -4804,30 +4910,278 @@ def _vb23_relocations(ne, seg):
     return out
 
 
-def _vb23_seg3_vb3(ne):
-    """VB3 seg3：重定位定錨模組程序描述子表（proto_vb3.parse_seg3）。
-    回傳 {code_segment: [{desc_off, code_off(prev), next_code_off, words}]}"""
-    if len(ne.segments) < 3:
-        return {}
-    seg3_seg = ne.segments[2]
-    data = ne.segment_bytes(seg3_seg)
-    out = {}
-    for rel in _vb23_relocations(ne, seg3_seg):
-        table_start = rel["off"] - 2
-        descs = []
-        # 筆數由 code segment 程序數決定，呼叫端再截齊；先掃到表尾
-        # 以 mark_0ffe（+4=0x0FFE）連續性為界，上限 4096 筆防呆。
-        for i in range(4096):
-            o = table_start + i * 56
-            if o + 56 > len(data):
+# --- 第七輪：Declare 字串池（id2）---
+def _vb23_parse_declare_pool(blob):
+    """解析 id2 Declare 字串池：[len u8][name][link u16][00] 串列；
+    DLL 名以 '.' 結尾或含 .DLL，其後函式名歸屬該 DLL 直到下一個 DLL；
+    池尾哨兵 link=0x48。回傳 {pool_start, records, dlls, functions}
+    或 None。逐參數型別/Alias 欄位未解（不冒充）。"""
+    if not blob:
+        return None
+    best = None
+    for start in range(0, len(blob) - 8):
+        recs, pos = [], start
+        while pos + 1 <= len(blob):
+            ln = blob[pos]
+            if ln < 2 or ln > 40 or pos + 1 + ln + 3 > len(blob):
                 break
-            w = struct.unpack_from("<28H", data, o)
-            if w[2] != 0x0FFE:
+            name_b = blob[pos + 1:pos + 1 + ln]
+            if not all(32 <= b < 127 for b in name_b):
                 break
-            descs.append({"desc_off": o, "code_off": w[8],
-                          "next_code_off": w[0], "words": list(w)})
-        out[rel["target_seg"]] = descs
+            name = name_b.decode("latin1")
+            if not all(c.isalnum() or c in "._" for c in name):
+                break
+            link = struct.unpack_from("<H", blob, pos + 1 + ln)[0]
+            is_dll = name.endswith(".") or ".dll" in name.lower()
+            recs.append({"off": pos, "name": name, "link": link,
+                         "is_dll": is_dll})
+            pos += 1 + ln + 3
+            if link == 0x48:
+                break
+        if len(recs) >= 2 and recs[0]["is_dll"] and \
+                any(not r["is_dll"] for r in recs):
+            if best is None or len(recs) > len(best["records"]):
+                best = {"pool_start": start, "records": recs}
+    if best is None:
+        return None
+    dlls, funcs, cur = [], [], None
+    for r in best["records"]:
+        if r["is_dll"]:
+            cur = r["name"]
+            dlls.append(r["name"])
+        else:
+            funcs.append({"dll": cur, "name": r["name"],
+                          "off": r["off"], "link": r["link"]})
+    best["dlls"] = dlls
+    best["functions"] = funcs
+    return best
+
+
+# --- 第七輪：表單屬性/控制項記錄/事件參照 ---
+def _vb23_form_strings(stream):
+    out, i = [], 0
+    while i < len(stream) - 2:
+        if stream[i] == 0xFF and stream[i + 1] in (0, 3, 4, 9):
+            ln = stream[i + 2]
+            txt = stream[i + 3:i + 3 + ln]
+            if ln and len(txt) == ln and all(32 <= c < 127 for c in txt):
+                out.append((i, stream[i + 1], txt.decode("ascii")))
+                i += 3 + ln
+                continue
+        i += 1
     return out
+
+
+def _vb23_control_geometry(stream):
+    """幾何型式 [04|05] 後接 4×u16 twips（推定 Left/Top/Width/Height）。"""
+    for i in range(len(stream) - 9):
+        if stream[i] in (4, 5) and i + 9 <= len(stream):
+            vals = struct.unpack_from("<4H", stream, i + 1)
+            if all(0 <= v <= 30000 for v in vals) and vals[2] > 0 \
+                    and vals[3] > 0 and sum(1 for v in vals if v) >= 3:
+                if i == 0 or stream[i - 1] < 0x20 or stream[i - 1] == 0:
+                    return list(vals)
+    return None
+
+
+def _vb23_classify_control(stream):
+    """依串流型式推定控制項類別（推定，明標）。"""
+    strs = _vb23_form_strings(stream)
+    if strs and strs[0][1] == 9:
+        return "VBX:" + strs[0][2]
+    if strs and strs[0][1] == 4 and strs[0][0] <= 2:
+        return "VBX:" + strs[0][2]
+    if stream[:2] == b"\x04\xff" and 0x11 in stream:
+        return "CommandButton（推定）"
+    if stream[:2] == b"\x06\xff":
+        return "OptionButton（推定）"
+    if stream[:2] == b"\x01\xff":
+        return "Label（推定）"
+    if stream[:2] == b"\x0b\xff":
+        return "Timer（推定）"
+    if stream[:2] == b"\x00\xff":
+        return "PictureBox（推定）"
+    if stream[:2] == b"\x08\xff":
+        return "ListBox（推定）"
+    return "未知類別"
+
+
+def _vb23_event_name(cls, ff_byte, is_menu=False):
+    """事件名推定（caption/類別/行為證據）；參照到哪個程序是已證實，
+    事件名本身推定，明標。"""
+    if is_menu:
+        return "Click"
+    if cls.startswith("Timer"):
+        return "Timer"
+    if cls.startswith(("CommandButton", "OptionButton")):
+        return "Click"
+    return f"event_ff{ff_byte:02x}"
+
+
+def _vb23_parse_form_details(ne, version, forms, desc_owner):
+    """為 forms 補 caption/幾何/控制項記錄/事件參照（原地更新並回傳）。
+    控制項記錄鏈 [01|03][len][00 00 00][index][00][串流]，總長 len+1；
+    事件參照 = 串流中 ff<event_index> <proc_desc_off+1 u16>；
+    選單事件 ff01 同格式（caption 鄰近抽出，控制項名未對到）。"""
+    magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
+    by_id = {f["rcdata_id"]: f for f in forms}
+    for res in ne.resources:
+        if res["type"] != "RCDATA":
+            continue
+        blob = ne.resource_bytes(res)
+        if blob[:4] != magic or res["id"] not in by_id:
+            continue
+        form = by_id[res["id"]]
+        count = blob[4] if len(blob) > 4 else 0
+        actual = struct.unpack_from("<I", blob, 5)[0] + 5 \
+            if len(blob) >= 9 else len(blob)
+        actual = min(actual, len(blob))
+        form["field9"] = struct.unpack_from("<H", blob, 9)[0] \
+            if len(blob) >= 11 else None
+        head = blob[15:actual]
+        form["caption"] = next(
+            (t for _i, k, t in _vb23_form_strings(head[:400]) if k == 0),
+            None)
+        form_geom = None
+        m = re.search(rb"\x05(.{16})", head[:300], re.S)
+        if m:
+            vals = struct.unpack("<4I", m.group(1))
+            if all(v <= 60000 for v in vals) and vals[2] > 0:
+                form_geom = list(vals)
+        form["geometry"] = form_geom
+
+        def header_at(i):
+            return (i + 7 <= actual and blob[i] in (1, 3)
+                    and blob[i + 2:i + 5] == b"\0\0\0" and blob[i + 6] == 0
+                    and 0 < blob[i + 5] <= count and blob[i + 1] >= 8)
+
+        best = []
+        starts = [i for i in range(15, max(15, actual - 7)) if header_at(i)]
+        for s in starts[:300]:
+            recs, i = [], s
+            while i < actual - 7:
+                if header_at(i):
+                    ln = blob[i + 1]
+                    recs.append({"off": i, "mark": blob[i], "len": ln,
+                                 "index": blob[i + 5],
+                                 "stream": blob[i + 7:i + ln + 1]})
+                    i += ln + 1
+                else:
+                    j = i + 1
+                    while j < actual - 7 and not header_at(j):
+                        j += 1
+                    if j >= actual - 7:
+                        break
+                    i = j
+            if len(recs) > len(best):
+                best = recs
+        controls, events = [], []
+        for r in best:
+            idx = r["index"]
+            name = (form["controls"][idx - 1]
+                    if 1 <= idx <= len(form["controls"]) else None)
+            strs = _vb23_form_strings(r["stream"])
+            caption = next((t for _i, k, t in strs if k == 0), None)
+            font = None
+            for fm in re.finditer(rb"\x0c(.)([ -~]{3,40})\x00",
+                                  r["stream"], re.S):
+                if fm.group(1)[0] == len(fm.group(2)):
+                    font = fm.group(2).decode("ascii")
+                    break
+            cls = _vb23_classify_control(r["stream"])
+            controls.append({"index": idx, "name": name, "caption": caption,
+                             "class_guess": cls,
+                             "geometry": _vb23_control_geometry(r["stream"]),
+                             "font": font, "record_off": r["off"]})
+            for i in range(len(r["stream"]) - 3):
+                if r["stream"][i] == 0xFF:
+                    v = struct.unpack_from("<H", r["stream"], i + 2)[0]
+                    if v - 1 in desc_owner:
+                        seg_idx, proc_idx = desc_owner[v - 1]
+                        events.append({
+                            "form": form["name"], "control_index": idx,
+                            "control": name, "caption": caption,
+                            "class_guess": cls, "ff": r["stream"][i + 1],
+                            "event": _vb23_event_name(
+                                cls, r["stream"][i + 1]),
+                            "event_name_source": "推定（類別/caption/行為）",
+                            "desc_off": v - 1, "seg": seg_idx,
+                            "proc_index": proc_idx, "menu": False})
+        for i in range(15, actual - 3):
+            if blob[i] == 0xFF and blob[i + 1] == 1:
+                v = struct.unpack_from("<H", blob, i + 2)[0]
+                if v - 1 in desc_owner and not any(
+                        e["desc_off"] == v - 1 and not e["menu"]
+                        for e in events):
+                    seg_idx, proc_idx = desc_owner[v - 1]
+                    capm = None
+                    for j in range(max(15, i - 40), i):
+                        if blob[j] == 0x13 and blob[j + 1] == 0xFF \
+                                and blob[j + 2] == 3:
+                            ln = blob[j + 3]
+                            txt = blob[j + 4:j + 4 + ln]
+                            if len(txt) == ln and all(
+                                    32 <= c < 127 for c in txt):
+                                capm = txt.decode("ascii")
+                    if capm is None:
+                        continue
+                    events.append({
+                        "form": form["name"], "control_index": None,
+                        "control": None, "caption": capm,
+                        "class_guess": "Menu（推定）", "ff": 1,
+                        "event": "Click",
+                        "event_name_source": "推定（選單主事件）",
+                        "desc_off": v - 1, "seg": seg_idx,
+                        "proc_index": proc_idx, "menu": True})
+        form["control_records"] = controls
+        form["events"] = events
+    for form in forms:
+        form.setdefault("caption", None)
+        form.setdefault("geometry", None)
+        form.setdefault("control_records", [])
+        form.setdefault("events", [])
+        form.setdefault("field9", None)
+    return forms
+
+
+# --- 第七輪：描述子 operand 分類（身分對應 vs 真名對應分開報）---
+def _vb23_descriptor_operand(insn):
+    """描述子 operand 值（陣列/索引屬性取 operand[1]，其餘 operand[0]）。"""
+    m = insn["mnemonic"] or ""
+    ops = insn["operands"]
+    if not ops:
+        return None
+    if m.startswith(("LOAD_ARRAY", "STORE_ARRAY", "GET_PROP_IDX",
+                     "SET_PROP_IDX")) and len(ops) >= 2:
+        return ops[1]
+    return ops[0]
+
+
+def _vb23_classify_operand(mnemonic, value):
+    """operand 分類（handler 定址證據）：
+    heap_offset <0x8000 模組 descriptor heap byte offset（身分
+    (segment, offset, token 型別)，原變數名不在 exe）；
+    prop_id 0xC000+n 屬性/方法 ID（ID→名未定案）；
+    control_index 0x8000+index 控制項索引（VB2，可對真名）；
+    method_id_small 小整數方法 ID（推定）；special_ff 0xFFxx 未對應。"""
+    if value is None:
+        return "none"
+    if value >= 0xF000:
+        return "special_ff"
+    if 0xC000 <= value < 0xD000:
+        return "prop_id"
+    if 0x8000 <= value < 0x9000:
+        return "control_index"
+    if value < 0x8000:
+        if mnemonic in ("SET_PROP_DISPATCH", "GET_PROP_DISPATCH",
+                        "SET_PROP_DESC", "GET_PROP_DESC_B",
+                        "PROP_DISPATCH_C", "PROP_DISPATCH_8",
+                        "STORE_DESC", "STORE_DESC_B") and value < 0x100:
+            return "method_id_small"
+        return "heap_offset"
+    return "other_tag"
+
+
 
 
 def _vb23_decode_segment(code, handler, version):
@@ -4895,189 +5249,361 @@ def _vb23_split_procs(insns, code_len):
     return procs
 
 
-# --- 偽 Basic 渲染（token 角色映射，共用堆疊模擬；做不到明標 partial）---
+# --- 偽 Basic 渲染（第七輪：handler 角色修正 + 持久堆疊/引數框 +
+# Variant/For/Select/method 保守版，階段 3r；階段 4 家族/未知推定
+# 分類不計 restored，避免灌水。證據 work_v7/pseudo/report.md）---
 _VB23_BINOPS = {
     "ADD_INT": "+", "SUB_INT": "-", "MUL_INT": "*", "FMUL": "*",
     "FDIV": "/", "FADD_SINGLE": "+", "CMP_EQ_INT": "=", "CMP_EQ": "=",
-    "VARIANT_EQ": "=", "CMP_NE_INT": "<>", "CMP_LE_INT": "<=",
-    "CMP_GE_INT": ">=", "CMP_LT_INT": "<", "AND_INT": "And",
-    "OR_INT": "Or",
+    "CMP_EQ_INT_B": "=", "VARIANT_EQ": "=", "CMP_NE_INT": "<>",
+    "CMP_LT_INT": "<", "AND_INT": "And", "OR_INT": "Or",
+    # VB2 比較方向修正（handler 定案）：舊標籤 CMP_LE/CMP_GE 已更名
+    # CMP_GT_INT/CMP_LT_INT_B（見 VB2_LABELS），此處防舊名殘留
+    "CMP_LE_INT": ">", "CMP_GE_INT": "<", "CMP_GT_INT": ">",
+    "CMP_LT_INT_B": "<",
 }
 _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
-                         "END_MARK", "MARK_", "NOP", "COERCE", "BOOL_COERCE",
-                         "INT_TO_", "SINGLE_TO_", "VARIANT_DISPATCH",
-                         "VARIANT_TYPE_CHECK", "STMT_MARK", "PROC_EPILOGUE",
+                         "END_MARK", "MARK_", "NOP", "COERCE_DISPATCH",
+                         "BOOL_COERCE", "INT_TO_", "SINGLE_TO_",
+                         "VARIANT_DISPATCH", "STMT_MARK", "PROC_EPILOGUE",
                          "PROC_CLEANUP", "END_PROC", "LOCAL_CLEANUP",
-                         "ARG_FRAME", "END_STMT", "BOS")
+                         "END_STMT", "BOS")
+# 屬性 get/set/resolve（descriptor kind 定案）：
+# 設定 kind 0x12、取值 kind 0x11 dispatch 8、參照解析 kind 0x11
+_VB23_PROP_GET = {"GET_PROP_DISPATCH", "GET_PROP_DESC_B"}
+_VB23_PROP_SET = {"SET_PROP_DISPATCH", "SET_PROP_DESC"}
+_VB23_PROP_RESOLVE = {"RESOLVE_PROP_DESC", "RESOLVE_PROP_DESC_B"}
+_VB23_ARRAY_LOAD_TOKENS = {0x006A, 0x007E, 0x0609, 0x0425, 0x050F, 0x0481}
+_VB23_ARRAY_STORE_TOKENS = {0x00CC, 0x00E0, 0x024A}
 
 
-def _vb23_desc_expr(mnemonic, operand):
+def _vb23_desc_expr(mnemonic, operand, seg_idx=None, controls=None,
+                    form_name=None, version=None):
+    """描述子 operand 身分名：真名（控制項索引且表單已證實）>
+    身分名（var_segN_xxxx / prop_nn / ctl_idx / local_/global_）>
+    特殊標記。原變數名不在 exe，身分名不冒充原名。"""
     if operand is None:
         return "desc_????"
-    if operand >= 0xC000:
-        return f"prop_{operand:04x}"
+    if 0xC000 <= operand < 0xD000:
+        return f"prop_{operand - 0xC000:02x}"
+    if 0x8000 <= operand < 0x9000 and version == 2:
+        idx = operand - 0x8000
+        if idx == 0 and form_name:
+            return form_name
+        if controls and 1 <= idx <= len(controls) and controls[idx - 1]:
+            return controls[idx - 1]
+        return f"ctl_{idx}"
+    if operand >= 0xF000:
+        return f"special_{operand:04x}"
     if "LOCAL" in mnemonic:
         return f"local_{operand:04x}"
     if "GLOBAL" in mnemonic:
         return f"global_{operand:04x}"
+    if seg_idx is not None:
+        return f"var_seg{seg_idx}_{operand:04x}"
     return f"desc_{operand:04x}"
 
 
-def _vb23_pseudo_proc(version, proc_name, insns, call_names):
-    """回傳 (lines, stats)。敘述以 BOS 切分；restored = 無 partial 標記
-    且堆疊平衡的敘述；其餘 partial（未知/家族 token、呼叫記錄、
-    屬性分派、堆疊不平衡等），逐行明標，不灌水。"""
+def _vb23_pseudo_proc(version, proc_name, insns, call_names,
+                      seg_idx=None, controls=None, form_name=None,
+                      name_source=None):
+    """回傳 (lines, stats)。敘述以 BOS 切分（分母同第六輪）；
+    程序層持久堆疊跨 BOS 延續，partial 敘述後回滾堆疊（resync），
+    呼叫回傳未被下一敘述消費時丟棄。restored = 敘述內 token 全有
+    handler 證實角色且無堆疊下溢/未對應呼叫；家族/未知/runtime
+    身分未定案者明標 partial，不計 restored。"""
     bos_range = VB2_BOS_RANGE if version == 2 else VB3_BOS_RANGE
     bos_static = set(VB3_BOS_STATIC) if version == 3 else set()
+    direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
+    indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
 
     def is_bos(insn):
         m = insn["mnemonic"] or ""
         return m.startswith("BOS") or insn["token"] in bos_static or \
             (version == 2 and bos_range[0] <= insn["token"] <= bos_range[1])
 
-    statements, cur = [], []
+    # 切敘述（保留 BOS offset 供分支目標對齊/Else 判定）
+    statements, cur, cur_bos = [], [], None
     for insn in insns:
         if is_bos(insn):
             if cur:
-                statements.append(cur)
-            cur = []
+                statements.append((cur_bos, cur))
+            cur, cur_bos = [], insn["off"]
         else:
             cur.append(insn)
     if cur:
-        statements.append(cur)
+        statements.append((cur_bos, cur))
 
-    lines = [f"' === {proc_name}（程序名推定，非原名） ==="]
-    stats = collections.Counter()
-    for stmt in statements:
-        # 跳過只有 epilogue/cleanup/mark 的敘述（不計分母）
-        meaningful = [i for i in stmt if not (
+    def meaningful(stmt):
+        return [i for i in stmt if not (
             (i["mnemonic"] or "").startswith(
                 ("PROC_EPILOGUE", "PROC_CLEANUP", "END_PROC",
                  "LOCAL_CLEANUP", "MARK_", "NOP", "END_MARK",
                  "EXPR_MARK", "STMT_MARK")))]
-        if not meaningful:
+
+    # 分支目標 -> 敘述索引（容忍目標落在 BOS 與首 token 之間）
+    stmt_index_by_off = {}
+    kept = []
+    for bos_off, stmt in statements:
+        if not meaningful(stmt):
             continue
-        stats["statements"] += 1
-        stack, partial, rendered = [], False, None
+        idx = len(kept)
+        kept.append((bos_off, stmt))
+        start = stmt[0]["off"]
+        for off in range(bos_off if bos_off is not None else start,
+                         start + 1):
+            stmt_index_by_off[off] = idx
+        stmt_index_by_off[start] = idx
+
+    # Else 型態：IF 假跳目標 j，且 j-1 敘述以 BRANCH 跳到 k>j
+    else_before, endif_before = set(), set()
+    for idx, (_bos, stmt) in enumerate(kept):
         for insn in stmt:
-            tok, m = insn["token"], insn["mnemonic"] or ""
-            ops = insn["operands"]
-            if insn.get("family") or not m:
-                partial = True
-                continue
-            if m.startswith(_VB23_IDENTITY_PREFIX):
-                continue
-            if m == "PUSH_IMM16":
-                v = ops[0] if ops else 0
-                stack.append(str(v - 65536 if v >= 32768 else v))
-            elif m.startswith("PUSH_") and m[5:].lstrip("-").isdigit():
-                stack.append(m[5:])
-            elif m in ("PUSH_STRING_LIT", "PUSH_STRING_INLINE"):
-                s = (insn.get("string") or "").replace('"', '""')
-                stack.append(f'"{s}"')
-            elif m.startswith(("LOAD_ARRAY",)):
-                dim = ops[0] if ops else 1
-                desc = ops[1] if len(ops) > 1 else None
-                idx = [stack.pop() if stack else "?" for _ in range(dim)]
-                if "?" in idx:
-                    partial = True
-                stack.append(f"desc_{desc:04x}({', '.join(reversed(idx))})"
-                             if desc is not None else "desc_????(?)")
-            elif m.startswith("STORE_ARRAY"):
-                dim = ops[0] if ops else 1
-                desc = ops[1] if len(ops) > 1 else None
-                idx = [stack.pop() if stack else "?" for _ in range(dim)]
-                val = stack.pop() if stack else "?"
-                if "?" in idx or val == "?":
-                    partial = True
-                rendered = (f"desc_{desc:04x}({', '.join(reversed(idx))})"
-                            f" = {val}" if desc is not None
-                            else f"desc_???? = {val}")
-            elif m.startswith(("LOAD_", "GET_PROP", "PUSH_LOCAL_ADDR",
-                               "PUSH_DESC")):
-                stack.append(_vb23_desc_expr(m, ops[0] if ops else None))
-            elif m.startswith(("STORE_", "SET_PROP")):
-                val = stack.pop() if stack else "?"
-                if val == "?":
-                    partial = True
-                rendered = f"{_vb23_desc_expr(m, ops[0] if ops else None)} = {val}"
-            elif m in _VB23_BINOPS:
-                b = stack.pop() if stack else "?"
-                a = stack.pop() if stack else "?"
-                if "?" in (a, b):
-                    partial = True
-                stack.append(f"({a} {_VB23_BINOPS[m]} {b})")
-            elif m == "NEG_INT":
-                a = stack.pop() if stack else "?"
-                if a == "?":
-                    partial = True
-                stack.append(f"(-{a})")
-            elif m == "ABS_INT":
-                a = stack.pop() if stack else "?"
-                if a == "?":
-                    partial = True
-                stack.append(f"Abs({a})")
-            elif m.startswith("CALL_PROC"):
-                nargs = ops[0] if ops else 0
-                desc = ops[1] if len(ops) > 1 else None
-                args = [stack.pop() if stack else "?"
-                        for _ in range(min(nargs, 16))]
-                if "?" in args:
-                    partial = True
+            m = insn["mnemonic"] or ""
+            if m.startswith(("IF_FALSE", "IF_BRANCH")) and insn["operands"]:
+                j = stmt_index_by_off.get(insn["operands"][-1])
+                if j is None or j == 0 or j <= idx:
+                    continue
+                prev = kept[j - 1][1]
+                for pinsn in prev:
+                    pm = pinsn["mnemonic"] or ""
+                    if pm.startswith("BRANCH") and pinsn["operands"]:
+                        k = stmt_index_by_off.get(pinsn["operands"][0])
+                        if k is not None and k > j:
+                            else_before.add(j)
+                            endif_before.add(k)
+
+    src = name_source or "程序名推定，非原名"
+    lines = [f"' === {proc_name}（{src}） ==="]
+    stats = collections.Counter()
+    stats["else_markers"] = len(else_before)
+    stack, args = [], []
+    reasons = collections.Counter()
+
+    def pop(why):
+        if stack:
+            return stack.pop()
+        reasons[f"underflow:{why}"] += 1
+        return "?"
+
+    def desc_expr(mnemonic, operand):
+        return _vb23_desc_expr(mnemonic, operand, seg_idx, controls,
+                               form_name, version)
+
+    def step(insn):
+        """回傳渲染敘述字串或 None（堆疊效果已套用）。"""
+        tok, m, ops = insn["token"], insn["mnemonic"] or "", insn["operands"]
+        if insn.get("family") or not m:
+            reasons["family" if insn.get("family") else "unknown"] += 1
+            return None
+        if m.startswith(_VB23_IDENTITY_PREFIX):
+            if m == "BOOL_COERCE" and stack:
+                stack[-1] = f"CBool({stack[-1]})"
+            return None
+        # --- push ---
+        if m == "PUSH_IMM16":
+            v = ops[0] if ops else 0
+            stack.append(str(v - 65536 if v >= 32768 else v))
+        elif m in ("PUSH_0B", "PUSH_0C"):
+            stack.append("0")          # handler: push 0（kind 差異）
+        elif m == "PUSH_-1B":
+            stack.append("-1")
+        elif m.startswith("PUSH_") and m[5:].lstrip("-").isdigit():
+            stack.append(m[5:])
+        elif m == "PUSH_SINGLE_1":
+            stack.append("1#")
+        elif m in ("PUSH_STRING_LIT", "PUSH_STRING_INLINE"):
+            s = (insn.get("string") or "").replace('"', '""')
+            stack.append(f'"{s}"')
+        elif m == "PUSH_FRAME_WORDS":
+            stack.append("frame_words")
+        # --- 陣列存取（非呼叫；operand=[維度, 描述子]）---
+        elif tok in _VB23_ARRAY_LOAD_TOKENS or m in (
+                "LOAD_ARRAY_ELEM_B", "LOAD_ARRAY_ELEM_C",
+                "LOAD_ARRAY_ELEM_D", "LOAD_ARRAY_ELEM_VARIANT",
+                "LOAD_ARRAY_ELEM_ADDR", "LOAD_ARRAY_ELEM_RT",
+                "LOAD_ARRAY_ELEM_RT_B"):
+            dim = ops[0] if ops and ops[0] <= 8 else 1
+            desc = ops[1] if len(ops) > 1 else None
+            idx = [pop("array_idx") for _ in range(dim)]
+            stack.append(f"{desc_expr('ARRAY', desc)}"
+                         f"({', '.join(reversed(idx))})")
+        elif tok in _VB23_ARRAY_STORE_TOKENS or m.startswith("STORE_ARRAY"):
+            dim = ops[0] if ops and ops[0] <= 8 else 1
+            desc = ops[1] if len(ops) > 1 else None
+            idx = [pop("array_idx") for _ in range(dim)]
+            val = pop("array_val")
+            return (f"{desc_expr('ARRAY', desc)}"
+                    f"({', '.join(reversed(idx))}) = {val}")
+        # --- 索引屬性參照（推 far 參照，非 store）---
+        elif m in ("GET_PROP_IDX", "SET_PROP_IDX"):
+            operand = ops[1] if len(ops) > 1 else None
+            stack.append(desc_expr(m, operand))
+        # --- 描述子參照/值載入 ---
+        elif m.startswith(("LOAD_", "PUSH_LOCAL_ADDR", "PUSH_DESC")) \
+                or m == "LOAD":
+            if m in ("STORE_GLOBAL_STRING", "STORE_GLOBAL_STRING_B"):
+                val = pop("string_store")
+                return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+            if m == "LOAD_LOCAL_VARIANT_ADDR":
+                args.append(f"arg_ref_{ops[0] if ops else 0}")
+                stack.append(args[-1])
+            else:
+                stack.append(desc_expr(m, ops[0] if ops else None))
+        elif m.startswith("STORE_GLOBAL_STRING"):
+            val = pop("string_store")
+            return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m in _VB23_PROP_RESOLVE:
+            obj = pop("prop_resolve")
+            prop = (ops[0] & 0xFF) if ops else 0
+            stack.append(f"{obj}.prop_{prop:02x}")
+        elif m in _VB23_PROP_GET:
+            obj = pop("prop_get")
+            prop = (ops[0] & 0xFF) if ops else 0
+            stack.append(f"{obj}.prop_{prop:02x}")
+        elif m in _VB23_PROP_SET:
+            target = pop("prop_set_target")
+            val = pop("prop_set_val")
+            return f"{target} = {val}"
+        elif m.startswith("STORE_"):
+            if m == "STORE_LOCAL_ADDR":
+                # 引數框：值入 frame slot 並推 far 參照（CALL 不彈 nargs）
+                val = pop("arg_store")
+                args.append(val)
+                stack.append(f"arg_ref({val})")
+                return None
+            if m == "STORE_LOCAL_VARIANT" and len(ops) >= 2:
+                val = pop("store_variant")
+                return f"local_variant_{ops[0]} = {val}"
+            val = pop("store")
+            return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m in _VB23_BINOPS:
+            b, a = pop("binop"), pop("binop")
+            stack.append(f"({a} {_VB23_BINOPS[m]} {b})")
+        elif m == "NEG_INT":
+            stack.append(f"(-{pop('neg')})")
+        elif m == "ABS_INT":
+            stack.append(f"Abs({pop('abs')})")
+        elif m.startswith("BOOL_CMP"):
+            # 方向推定（handler jcc 證據，見報告）：44B0 >=、448C >
+            b, a = pop("bool_cmp"), pop("bool_cmp")
+            op = ">=" if tok == 0x44B0 else ">"
+            stack.append(f"({a} {op} {b})")
+        elif m == "FSUBR_SINGLE":
+            b, a = pop("fbinop"), pop("fbinop")
+            stack.append(f"({a} - {b})")
+        # --- 呼叫（真呼叫家族；operand=[nargs(推定), 描述子/slot]）---
+        elif tok in direct_tokens or tok == indirect_token:
+            desc = ops[1] if len(ops) > 1 else None
+            call_args = []
+            while stack and stack[-1].startswith("arg_ref"):
+                call_args.append(stack.pop())
+            call_args.reverse()
+            args.clear()
+            if tok == indirect_token:
+                # 間接：operand 為模組資料區 slot，執行期填描述子位址，
+                # 靜態目標未對應，明標 partial
+                reasons["call_indirect_unresolved"] += 1
+                name = (f"indirect_call_slot_{desc:04x}"
+                        if desc is not None else "indirect_call")
+            else:
                 name = call_names.get(desc)
                 if name is None:
-                    partial = True
-                    name = f"call_desc_{desc:04x}" if desc is not None \
-                        else "call_desc_????"
-                rendered = f"Call {name}({', '.join(reversed(args))})"
-                stack.append(rendered)
-                rendered = None
-            elif m.startswith("CALL_DESC4"):
-                nargs = ops[0] if ops else 0
-                desc = ops[1] if len(ops) > 1 else None
-                args = [stack.pop() if stack else "?"
-                        for _ in range(min(nargs, 16))]
-                partial = True       # 目標描述子未對應到程序（未解）
-                name = f"call_desc_{desc:04x}" if desc is not None \
-                    else "call_desc_????"
-                stack.append(f"{name}({', '.join(reversed(args))})")
-            elif m.startswith(("CALL_RECORD", "CALL_METHOD", "RUNTIME",
-                               "PROP_DISPATCH", "DIM_", "FOR", "NEXT",
-                               "SELECT", "ARRAY", "VARIANT_OP",
-                               "VARIANT_CMP", "CMP_VARIANT", "STRING_OP",
-                               "PUSH_浮點", "PUSH_SINGLE", "PUSH_FRAME",
-                               "INIT_LOCAL", "LOAD_FIELD", "STORE_FIELD",
-                               "ADJ_SP", "CALL_FRAME", "CALL_DESC")):
-                partial = True
-                stack.append(f"{m.lower()}(...)")
-            elif m.startswith(("IF_FALSE", "IF_BRANCH", "CASE_BRANCH",
-                               "BRANCH_TYPED")):
-                cond = stack.pop() if stack else "?"
-                if cond == "?":
-                    partial = True
-                tgt = ops[-1] if ops else None
-                rendered = (f"If ({cond}) = False Then GoTo @{tgt:#x}"
-                            if tgt is not None else f"If ({cond}) = False Then …")
-                if len(ops) > 1:
-                    rendered += f"  ' 另一目標 @{ops[0]:#x}"
-            elif m.startswith("BRANCH"):
-                tgt = ops[0] if ops else None
-                rendered = f"GoTo @{tgt:#x}" if tgt is not None else "GoTo …"
+                    reasons["call_unresolved"] += 1
+                    name = (f"call_desc_{desc:04x}"
+                            if desc is not None else "call")
+            stack.append(f"call:{name}({', '.join(call_args)})")
+        # --- 分支 ---
+        elif m.startswith(("IF_FALSE", "IF_BRANCH", "CASE_BRANCH",
+                           "BRANCH_TYPED")):
+            cond = pop("if_cond")
+            tgt = ops[-1] if ops else None
+            return (f"If ({cond}) = False Then GoTo @{tgt:#x}"
+                    if tgt is not None else "If ... Then")
+        elif m.startswith("BRANCH"):
+            tgt = ops[0] if ops else None
+            return f"GoTo @{tgt:#x}" if tgt is not None else "GoTo"
+        # --- Variant/Select/For/Dim/method（保守版）---
+        elif m == "CMP_VARIANT_TEST":
+            # Select Case 測試：左值保留在堆疊下層
+            right = pop("case_test")
+            left = stack[-1] if stack else "?"
+            if not stack:
+                reasons["underflow:case_test"] += 1
+            stack.append(f"({left} = {right})")
+        elif m in ("VARIANT_CMP", "VARIANT_AND", "VARIANT_OP_TABLE",
+                   "VARIANT_OP_TABLE_B", "VARIANT_TYPE_CHECK",
+                   "VARIANT_TYPE_CHECK_B"):
+            b, a = pop("variant_op"), pop("variant_op")
+            if m == "VARIANT_AND":
+                op = "And"
+            elif m == "VARIANT_CMP" and version == 2:
+                op = "="
             else:
-                partial = True
-        if rendered is None:
-            if len(stack) == 1:
-                rendered = stack[0]
-            elif stack:
-                rendered = " ".join(stack)
-                partial = True
-            else:
-                rendered = "' （無運算式）"
-                partial = True
-        elif stack and not rendered.startswith(("GoTo", "If ")):
-            # 賦值後堆疊仍有殘留：資訊保留但標 partial
-            if len(stack) > 1 or (stack and stack[0] != rendered):
-                partial = True
+                # 運算子對應未定案（dx 表），明標 placeholder
+                op = "variant_op"
+            stack.append(f"({a} {op} {b})")
+        elif m.startswith(("FOR", "NEXT")):
+            if stack and re.fullmatch(r"[A-Za-z_][\w.]*", stack[-1]):
+                stack.pop()   # 迴圈變數參照（含控制項真名）
+            return f"' {m}" + (f" @{ops[-1]:#x}" if ops else "")
+        elif m.startswith("SELECT"):
+            return "' Select Case"
+        elif m.startswith(("DIM_", "ARRAY_BOUNDS", "INIT_LOCAL", "ADJ_SP")):
+            if m == "ADJ_SP" and ops:
+                adj = ops[0] - 65536 if ops[0] >= 32768 else ops[0]
+                for _ in range(max(0, -adj // 2)):
+                    stack.append("frame_space")
+                for _ in range(max(0, adj // 2)):
+                    pop("adj_sp")
+            return None
+        elif m.startswith(("CALL_RECORD", "CALL_METHOD", "CALL_FRAME",
+                           "CALL_DESC")):
+            # method 呼叫：object 參照在堆疊，引數個數未定案（明標 ...）
+            obj = pop("method_obj")
+            if m.startswith("CALL_FRAME"):
+                return "' frame cleanup"
+            stack.append(f"{obj}.method_{ops[0] if ops else 0}(...)")
+        else:
+            # runtime/家族外精確 token 身分未定案：明標 partial
+            reasons[f"explicit:{m}"] += 1
+            stack.append(f"{m.lower()}(...)")
+        return None
+
+    prev_partial, prev_depth = False, 0
+    for idx, (_bos_off, stmt) in enumerate(kept):
+        if idx in else_before:
+            lines.append("    Else  ' （假跳目標+前敘述 Branch 判定）")
+        if idx in endif_before:
+            lines.append("    End If  ' （Else 本體結束推定）")
+        stats["statements"] += 1
+        if prev_partial:
+            del stack[prev_depth:]       # resync：回滾不可信堆疊效果
+        if stack and stack[-1].startswith("call:"):
+            nxt = meaningful(stmt)[0]["mnemonic"] or ""
+            consuming = nxt in _VB23_BINOPS or nxt.startswith(
+                ("STORE_", "SET_PROP", "IF_", "CASE_", "BRANCH_TYPED",
+                 "VARIANT", "CMP_", "GET_PROP", "RESOLVE_PROP",
+                 "LOAD_ARRAY",
+                 "STORE_ARRAY", "BOOL_", "NEG_", "ABS_"))
+            if not consuming:
+                stack.pop()              # Call 敘述回傳丟棄
+        prev_depth = len(stack)
+        before = sum(reasons.values())
+        rendered_parts = []
+        for insn in stmt:
+            r = step(insn)
+            if r is not None:
+                rendered_parts.append(r)
+        partial = sum(reasons.values()) > before
+        if rendered_parts:
+            rendered = " : ".join(rendered_parts)
+        elif stack:
+            rendered = stack[-1]
+            if rendered.startswith("call:"):
+                rendered = "Call " + rendered[5:]
+        else:
+            rendered = "' （無運算式/宣告清理）"
         off = stmt[0]["off"]
         if partial:
             stats["partial"] += 1
@@ -5085,26 +5611,42 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names):
         else:
             stats["restored"] += 1
             lines.append(f"    {rendered}  ' @{off:#x}")
+        prev_partial = partial
     return lines, stats
 
 
-def _vb23_is_descriptor_op(insn):
+def _vb23_is_descriptor_op(insn, version=None):
+    """描述子 operand 分母（口徑同第六輪/README 第五元件）：
+    LOAD/STORE/PROP 類 token 且有 operand；VB3 陣列家族第六輪
+    誤分類為呼叫、不在此分母，本輪維持同一分母以便對照
+    （陣列 operand 另列，不混入）。"""
+    if version == 3 and insn["token"] in VB23_ARRAY_TOKENS:
+        return False
     m = insn["mnemonic"] or ""
-    return m.startswith(("LOAD_", "STORE_", "GET_PROP", "SET_PROP",
-                         "PROP_DISPATCH")) and bool(insn["operands"])
+    prefixes = ("LOAD_", "STORE_", "GET_PROP", "SET_PROP", "PROP_DISPATCH")
+    if version == 2:
+        # VB2 屬性參照解析第六輪名 GET_PROP_DESC 計入分母，維持口徑
+        prefixes = prefixes + ("RESOLVE_PROP",)
+    return m.startswith(prefixes) and bool(insn["operands"])
+
+
 
 
 def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                  runtime_info, runtime_warning, module_filter=None,
                  proc_filter=None):
-    """VB2/VB3 主流程：segment 模組 + seg3 描述子 + RCDATA 表單/名稱。"""
+    """VB2/VB3 主流程（第七輪）：segment 模組 + seg3 描述子（重定位
+    定錨）+ RCDATA 表單/名稱/事件參照 + Declare 池/外部描述子。
+    完成度七元件權重同 VB1；描述子元件計身分對應（穩定 id 命名）
+    並另報真名率；呼叫分母為真呼叫家族（第六輪 VB3 分母誤分類
+    陣列存取，本輪修正，見 README 第七輪）。"""
     forms, project, global_blob, skipped = _vb23_parse_forms(ne, version)
+    declare_pool = _vb23_parse_declare_pool(global_blob)
     declare_strings = _vb23_declare_strings(global_blob)
     code_segs = [s for s in ne.segments if s["index"] >= 4]
     if module_filter is not None:
         code_segs = [s for s in code_segs if s["index"] == module_filter]
 
-    # 先解碼各 segment 並切程序（seg3 分組需要每段程序數）
     seg_data = []
     for seg in code_segs:
         code = ne.segment_bytes(seg)
@@ -5113,64 +5655,157 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         seg_data.append({"seg": seg, "code": code, "insns": insns,
                          "desync": desync, "procs": procs})
 
-    # seg3 描述子對應
+    # seg3 描述子（全部 code segment 程序數，module_filter 時仍全掃描
+    # 以維持 desc_owner/事件投票正確）
+    all_proc_counts = {}
+    for seg in [s for s in ne.segments if s["index"] >= 4]:
+        code = ne.segment_bytes(seg)
+        insns, _d = _vb23_decode_segment(code, handler, version)
+        all_proc_counts[seg["index"]] = len(_vb23_split_procs(insns,
+                                                              len(code)))
+    seg3info = _vb23_parse_seg3(ne, version, all_proc_counts)
     seg3 = ne.segment_bytes(ne.segments[2]) if len(ne.segments) >= 3 else b""
-    if version == 2:
-        groups = _vb23_seg3_vb2(seg3, [len(d["procs"]) for d in seg_data])
-        desc_by_seg = {d["seg"]["index"]: g
-                       for d, g in zip(seg_data, groups)}
-    else:
-        desc_by_seg = _vb23_seg3_vb3(ne)
+    forms = _vb23_parse_form_details(ne, version, forms,
+                                     seg3info["desc_owner"])
 
-    # 模組↔表單推定：僅段數與表單數相等時依順序對應（明標推定）
-    form_guess = {}
-    if len(seg_data) == len(forms):
-        for d, form in zip(seg_data, forms):
-            form_guess[d["seg"]["index"]] = form
+    # 模組↔表單：事件參照投票（證實級）；無票模組標全域/BAS 推定
+    votes = collections.defaultdict(collections.Counter)
+    for form in forms:
+        for e in form["events"]:
+            votes[e["seg"]][form["name"]] += 1
+    form_by_name = {f["name"]: f for f in forms}
+    seg_form = {}
+    for seg_idx, counter in votes.items():
+        fname = counter.most_common(1)[0][0]
+        seg_form[seg_idx] = {"form": form_by_name.get(fname),
+                             "votes": dict(counter),
+                             "source": "事件參照投票（證實）"}
 
-    # 程序推定名與 VB2 呼叫對應表（desc_off -> 推定名）
-    proc_label = {}
-    call_names = {}
+    # Declare：池函式 + 外部描述子；link=w23 對應（非零 link 全數吻合
+    # 已證實），其餘描述子→函式名對應未驗證，明標不冒充。
+    ext_recs = seg3info["ext_records"]
+    ext_by_w23 = {}
+    for off, w in ext_recs.items():
+        if w[23]:
+            ext_by_w23.setdefault(w[23], off)
+    declares = []
+    declare_name_by_desc = {}
+    link_matched = 0
+    if declare_pool:
+        for fn in declare_pool["functions"]:
+            desc_off = None
+            if fn["link"] not in (0, 0x48) and fn["link"] in ext_by_w23:
+                desc_off = ext_by_w23[fn["link"]]
+                declare_name_by_desc[desc_off] = fn["name"]
+                link_matched += 1
+            declares.append({
+                "name": fn["name"], "dll": fn["dll"], "link": fn["link"],
+                "desc_off": desc_off,
+                "signature": f"Declare Function/Sub {fn['name']} "
+                             f"Lib \"{fn['dll']}\""
+                             "（參數型別/Alias 未解）",
+                "name_confidence": (
+                    "池記錄定案；描述子對應 link=w23 證實"
+                    if desc_off is not None else
+                    "池記錄定案；描述子對應未驗證（link=0）"),
+                "is_function": False,
+            })
+    ext_descriptors = []
+    for off in sorted(ext_recs):
+        w = ext_recs[off]
+        ext_descriptors.append({
+            "desc_off": off, "w6": w[6], "w10_module_base": w[10],
+            "w12": w[12], "w20": w[20], "w23": w[23],
+            "return_type_code": (w[6] >> 8) if (w[6] & 0xFF) == 2 else None,
+            "name": declare_name_by_desc.get(off),
+            "name_source": ("link=w23 對應池函式名"
+                            if off in declare_name_by_desc else
+                            "未對應（函式名對應未驗證）"),
+        })
+
+    # 程序命名：事件參照且有控制項真名者「控制項_事件（推定）」；
+    # 其餘推定序號明標。名稱本體不在 exe 邊界維持（直接還原 0%）。
+    event_by_proc = {}
+    for form in forms:
+        for e in form["events"]:
+            event_by_proc.setdefault((e["seg"], e["proc_index"]), e)
+    proc_label, proc_name_source, call_names = {}, {}, {}
+    event_named_count = 0
     for d in seg_data:
         seg_idx = d["seg"]["index"]
-        form = form_guess.get(seg_idx)
+        finfo = seg_form.get(seg_idx)
+        form = finfo["form"] if finfo else None
         base = form["name"] if form and form["name"] else f"seg{seg_idx}"
-        descs = desc_by_seg.get(seg_idx) or []
+        descs = (seg3info["modules"].get(seg_idx) or {}).get("procs") or []
         desc_map = {x["code_off"]: x for x in descs}
         for i, proc in enumerate(d["procs"]):
-            label = f"{base}_Proc{i}"
+            ev = event_by_proc.get((seg_idx, i))
+            if ev and ev.get("control"):
+                label = f"{ev['control']}_{ev['event']}"
+                source = ("事件處理器：控制項真名（表單定義）+事件名推定"
+                          f"（{ev['class_guess']}，ff{ev['ff']:02x}）")
+                event_named_count += 1
+            elif ev and ev.get("menu"):
+                label = f"{base}_Proc{i}"
+                source = (f"推定序號（選單事件處理器，caption="
+                          f"{ev.get('caption')!r}，選單控制項名未對到）")
+            elif ev:
+                label = f"{base}_Proc{i}"
+                source = ("推定序號（事件處理器，控制項名未對到，"
+                          f"ff{ev['ff']:02x}）")
+            else:
+                label = f"{base}_Proc{i}"
+                source = "推定（模組+序號；原名不在 exe 內）"
+            # 同模組同名事件（控制項陣列同名）加序號避免 pseudo 鍵衝突
+            if label in {v for (sg, _i), v in proc_label.items()
+                         if sg == seg_idx}:
+                label = f"{label}_{i}"
+                source += "；同名加序號區分"
             proc_label[(seg_idx, i)] = label
+            proc_name_source[(seg_idx, i)] = source
             desc = desc_map.get(proc["start"])
             if desc is not None:
                 call_names[desc["desc_off"]] = label
+    # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
+    for off in ext_recs:
+        call_names[off] = declare_name_by_desc.get(
+            off, f"ext_desc_{off:04x}")
 
+    direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
+    indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
     module_reports = []
     total = collections.Counter()
     for d in seg_data:
         seg_idx = d["seg"]["index"]
-        form = form_guess.get(seg_idx)
+        finfo = seg_form.get(seg_idx)
+        form = finfo["form"] if finfo else None
         base = form["name"] if form and form["name"] else f"seg{seg_idx}"
-        descs = desc_by_seg.get(seg_idx) or []
+        controls = form["controls"] if form else []
+        descs = (seg3info["modules"].get(seg_idx) or {}).get("procs") or []
         desc_map = {x["code_off"]: x for x in descs}
-        proc_reports = []
-        pseudo = {}
+        proc_reports, pseudo = [], {}
         pseudo_stats = collections.Counter()
         strings = []
         for i, proc in enumerate(d["procs"]):
             label = proc_label[(seg_idx, i)]
             desc = desc_map.get(proc["start"])
             lines, pstats = _vb23_pseudo_proc(
-                version, label, proc["insns"], call_names)
+                version, label, proc["insns"], call_names,
+                seg_idx=seg_idx, controls=controls,
+                form_name=form["name"] if form else None,
+                name_source=proc_name_source[(seg_idx, i)])
             pseudo[label] = lines
             pseudo_stats.update(pstats)
             for insn in proc["insns"]:
                 if "string" in insn:
                     strings.append(insn["string"])
+            ev = event_by_proc.get((seg_idx, i))
             proc_reports.append({
                 "desc": desc["desc_off"] if desc else None,
                 "name": label,
-                "name_source": "推定（模組+序號；原名不在 exe 內）",
+                "name_source": proc_name_source[(seg_idx, i)],
                 "name_direct": None,
+                "event": ev,
                 "is_init": False, "f3": None, "ff": None,
                 "code_start": proc["start"], "code_end": proc["end"],
                 "code_len": proc["end"] - proc["start"],
@@ -5179,7 +5814,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 "desync_off": None, "instructions": proc["insns"],
                 "descriptor": ({"desc_off": desc["desc_off"],
                                 "code_off": desc["code_off"],
-                                "next_code_off": desc["next_code_off"]}
+                                "next_code_off": desc["next_code_off"],
+                                "words": desc["words"]}
                                if desc else None),
             })
         if d["desync"] is not None and proc_reports:
@@ -5194,18 +5830,45 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                      or i["token"] in type_tokens]
         type_classified = sum(1 for i in type_toks
                               if i["mnemonic"] and not i.get("family"))
-        call_tokens = VB2_CALL_TOKENS if version == 2 else VB3_CALL_TOKENS
-        calls = [i for i in all_insns if i["token"] in call_tokens
-                 and len(i["operands"]) >= 2]
-        # 呼叫對應：VB2 operand[1] 對到 seg3 程序描述子（推定名）才計；
-        # VB3 CALL_DESC4 描述子未對應到程序，計 0（未解，不灌水）。
-        calls_named = sum(1 for i in calls
-                          if version == 2
-                          and i["operands"][1] in call_names)
-        slot_ops = [i for i in all_insns if _vb23_is_descriptor_op(i)]
-        # 描述子命名：load/store/prop operand 無符號池可對應，計 0；
-        # 表單/控制項名另列 totals，不混入此分母。
-        slot_named = 0
+        # 真呼叫：直呼叫目標對到程序/外部描述子計對應；間接 slot
+        # 執行期填入、靜態未對應。陣列家族另計，不入呼叫分母。
+        calls_direct = calls_indirect = calls_resolved = 0
+        calls_proc = calls_ext = calls_other = 0
+        array_access = 0
+        for insn in all_insns:
+            tok, ops = insn["token"], insn["operands"]
+            if tok in VB23_ARRAY_TOKENS:
+                array_access += 1
+            if tok in direct_tokens and len(ops) >= 2:
+                calls_direct += 1
+                if ops[1] in seg3info["proc_records"]:
+                    calls_proc += 1
+                    calls_resolved += 1
+                elif ops[1] in ext_recs:
+                    calls_ext += 1
+                    calls_resolved += 1
+                else:
+                    calls_other += 1
+            elif tok == indirect_token and len(ops) >= 2:
+                calls_indirect += 1
+        calls_total = calls_direct + calls_indirect
+        # 描述子 operand：身分對應與真名對應分開計
+        slot_ops = [i for i in all_insns
+                    if _vb23_is_descriptor_op(i, version)]
+        slot_identity = slot_true_named = 0
+        operand_classes = collections.Counter()
+        for insn in slot_ops:
+            val = _vb23_descriptor_operand(insn)
+            cls = _vb23_classify_operand(insn["mnemonic"] or "", val)
+            operand_classes[cls] += 1
+            if cls in ("heap_offset", "prop_id", "control_index",
+                       "method_id_small"):
+                slot_identity += 1
+            if cls == "control_index" and form:
+                idx = val - 0x8000
+                if idx == 0 or (1 <= idx <= len(controls)
+                                and controls[idx - 1]):
+                    slot_true_named += 1
         desync_count = 1 if d["desync"] is not None else 0
         symbols = []
         if form:
@@ -5230,11 +5893,24 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "type_classified": type_classified,
             "type_coverage": round(type_classified / len(type_toks), 4)
             if type_toks else 1.0,
-            "call_count": len(calls),
-            "call_named": calls_named,
+            "call_count": calls_total,
+            "call_named": calls_resolved,
+            "calls_direct": calls_direct,
+            "calls_indirect": calls_indirect,
+            "calls_resolved": calls_resolved,
+            "calls_proc_target": calls_proc,
+            "calls_ext_target": calls_ext,
+            "calls_other_target": calls_other,
+            "array_access_count": array_access,
             "slot_operand_count": len(slot_ops),
-            "slot_named": slot_named,
-            "slot_coverage": 0.0 if slot_ops else 1.0,
+            "slot_named": slot_identity,
+            "slot_identity": slot_identity,
+            "slot_true_named": slot_true_named,
+            "slot_coverage": round(slot_identity / len(slot_ops), 4)
+            if slot_ops else 1.0,
+            "slot_true_name_coverage": round(
+                slot_true_named / len(slot_ops), 4) if slot_ops else 0.0,
+            "operand_classes": dict(operand_classes),
             "desync_count": desync_count,
             "pseudo": dict(pseudo_stats),
         }
@@ -5246,18 +5922,40 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "precise": known - family,
             "type_toks": len(type_toks),
             "type_classified": type_classified,
-            "calls": len(calls), "calls_named": calls_named,
-            "slot_ops": len(slot_ops), "slot_named": slot_named,
+            "calls": calls_total, "calls_named": calls_resolved,
+            "calls_direct": calls_direct,
+            "calls_indirect": calls_indirect,
+            "calls_proc_target": calls_proc,
+            "calls_ext_target": calls_ext,
+            "calls_other_target": calls_other,
+            "array_access": array_access,
+            "slot_ops": len(slot_ops), "slot_named": slot_identity,
+            "slot_identity": slot_identity,
+            "slot_true_named": slot_true_named,
             "desyncs": desync_count,
             "pseudo_statements": pseudo_stats["statements"],
             "pseudo_restored": pseudo_stats["restored"],
+            "pseudo_else_markers": pseudo_stats["else_markers"],
         })
+        mod_info = seg3info["modules"].get(seg_idx) or {}
         module_reports.append({
             "rcdata_id": form["rcdata_id"] if form else None,
             "segment": seg_idx,
             "name": base,
-            "name_source": ("推定（code segment 與表單依順序對應，未定案）"
-                            if form else "segment 標籤（未對應表單）"),
+            "name_source": (finfo["source"] if finfo else
+                            "全域/BAS 模組（無事件投票，推定）"),
+            "form_votes": finfo["votes"] if finfo else {},
+            "form_caption": form["caption"] if form else None,
+            "form_geometry": form["geometry"] if form else None,
+            "control_records": form["control_records"] if form else [],
+            "events": [e for e in (form["events"] if form else [])
+                       if e["seg"] == seg_idx],
+            "module_descriptor": {
+                "table": mod_info.get("table"),
+                "module_desc_off": mod_info.get("module_desc_off"),
+                "module_ok": mod_info.get("module_ok"),
+                "words": mod_info.get("module_words"),
+            },
             "is_form": bool(form),
             "size": len(d["code"]), "file_off": d["seg"]["file_off"],
             "symbol_count": len(symbols), "symbols": symbols,
@@ -5265,19 +5963,15 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "symbase_second_hits": 0, "code_start": 0,
             "global_chain": None, "slot_names": {}, "naming_v2": None,
             "form_strings": strings[:200],
-            "controls": form["controls"] if form else [],
+            "controls": controls,
             "procs": proc_reports,
             "array_tables": {}, "array_assignment_details": [],
             "scalar_assignments": [
-                {"name": f"Str_{j}", "value": s, "kind": "string（inline 字串常數）",
-                 "slot": None}
+                {"name": f"Str_{j}", "value": s,
+                 "kind": "string（inline 字串常數）", "slot": None}
                 for j, s in enumerate(strings[:100])],
-            "declares": [
-                {"name": s, "signature": f"（id2 字串，未解析 Declare 記錄）{s}",
-                 "name_confidence": "推定（僅字串存在，記錄格式未解）",
-                 "is_function": False}
-                for s in declare_strings[:20]] if seg_idx == (
-                    seg_data[0]["seg"]["index"] if seg_data else None) else [],
+            "declares": declares if seg_idx == (
+                seg_data[0]["seg"]["index"] if seg_data else None) else [],
             "pseudo_basic": pseudo,
             "stats": stats,
         })
@@ -5292,7 +5986,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         "token 語意命名": (0.15, ratio(total["known"], total["tokens"])),
         "型別/BOS 分類": (0.10, ratio(total["type_classified"],
                                        total["type_toks"])),
-        "描述子/符號對應": (0.15, ratio(total["slot_named"],
+        "描述子/符號對應": (0.15, ratio(total["slot_identity"],
                                          total["slot_ops"])),
         "呼叫/Declare": (0.10, ratio(total["calls_named"], total["calls"])),
         "偽 Basic 還原": (0.15, ratio(total["pseudo_restored"],
@@ -5300,8 +5994,6 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     }
     completion = sum(w * v for w, v in components.values())
     if not module_reports or total["procs"] == 0 or handler is None:
-        # 無 runtime 時 token 層未解碼，完成度只計切分/表單層會誤導，
-        # 明示歸零並在 runtime_warning 說明（見 render_text）。
         if handler is None:
             completion = 0.0
             if not runtime_warning:
@@ -5311,12 +6003,27 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         elif not module_reports or total["procs"] == 0:
             completion = 0.0
     total["forms"] = len(forms)
+    total["form_caption"] = sum(1 for f in forms if f["caption"])
+    total["form_geometry"] = sum(1 for f in forms if f["geometry"])
+    total["control_records"] = sum(len(f["control_records"]) for f in forms)
+    total["control_count_total"] = sum(f["count_byte"] or 0 for f in forms)
     total["controls_total"] = sum(len(f["controls"]) for f in forms)
     total["controls_named"] = sum(
         sum(1 for c in f["controls"] if c) for f in forms)
+    total["events_total"] = sum(len(f["events"]) for f in forms)
+    total["events_named_control"] = event_named_count
     total["proc_name_direct"] = 0
     total["proc_name_total"] = total["procs"]
     total["declare_strings"] = len(declare_strings)
+    total["declare_functions"] = len(declares)
+    total["ext_descriptors"] = len(ext_descriptors)
+    total["declare_link_matched"] = link_matched
+    # 池記錄 link 非零（含 DLL 記錄）與外部描述子 w23 對照
+    _pool_recs = declare_pool["records"] if declare_pool else []
+    _link_nz = [r for r in _pool_recs if r["link"] not in (0, 0x48)]
+    total["declare_link_records_nonzero"] = len(_link_nz)
+    total["declare_link_records_matched"] = sum(
+        1 for r in _link_nz if r["link"] in ext_by_w23)
     return {
         "vb_version": version,
         "vb_runtime_import": vb_runtime,
@@ -5327,11 +6034,14 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         "skipped_resources": skipped,
         "modules": module_reports,
         "forms": forms,
+        "declares": declares,
+        "declare_pool": declare_pool,
+        "ext_descriptors": ext_descriptors,
         "declare_strings": declare_strings,
-        "seg3_length": len(seg3),
+        "seg3_length": seg3info["seg3_len"],
         "naming": None,
         "proc_names": {str(k): {"name": v,
-                                "source": "推定（模組+序號，非原名）"}
+                                "source": "直呼叫描述子對應（程序/外部）"}
                        for k, v in sorted(call_names.items())},
         "totals": dict(total),
         "completion": {"percent": round(completion * 100, 1),

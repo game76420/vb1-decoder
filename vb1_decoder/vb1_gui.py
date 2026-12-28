@@ -131,7 +131,8 @@ def overview_text(report):
         lines.append("專案檔案：" + "、".join(proj["files"]))
     rt = report.get("runtime")
     if rt:
-        lines.append(f"Runtime：{rt.get('path')}（interpreter segment "
+        lines.append(f"Runtime：{os.path.basename(rt.get('path') or '')}"
+                     "（interpreter segment "
                      f"{rt.get('interpreter_segment')}）")
     elif ver in (2, 3):
         lines.append(f"Runtime：未找到 vbrun{ver}00.dll"
@@ -150,18 +151,44 @@ def overview_text(report):
                      f"程序 {t.get('procs_ok', 0)}/{t.get('procs', 0)} 切分對齊　"
                      f"token {t.get('tokens', 0):,}（精確語意 {t.get('precise', 0):,}／"
                      f"家族 {t.get('family', 0):,}／generic {t.get('generic', 0):,}）")
-        lines.append(f"呼叫命名 {t.get('calls_named', 0)}/{t.get('calls', 0)}　"
-                     f"slot 命名 {t.get('slot_named', 0)}/{t.get('slot_ops', 0)}　"
-                     f"失步 {t.get('desyncs', 0)}")
+        if ver in (2, 3):
+            lines.append(
+                f"真呼叫對應 {t.get('calls_named', 0)}/{t.get('calls', 0)}"
+                f"（直 {t.get('calls_direct', 0)}＝程序 "
+                f"{t.get('calls_proc_target', 0)}＋外部 "
+                f"{t.get('calls_ext_target', 0)}；間接 "
+                f"{t.get('calls_indirect', 0)} 未對應）　"
+                f"陣列存取 {t.get('array_access', 0)}（非呼叫）")
+            lines.append(
+                f"描述子身分對應 {t.get('slot_identity', 0)}"
+                f"/{t.get('slot_ops', 0)}　真名對應 "
+                f"{t.get('slot_true_named', 0)}/{t.get('slot_ops', 0)}　"
+                f"失步 {t.get('desyncs', 0)}")
+        else:
+            lines.append(f"呼叫命名 {t.get('calls_named', 0)}/{t.get('calls', 0)}　"
+                         f"slot 命名 {t.get('slot_named', 0)}/{t.get('slot_ops', 0)}　"
+                         f"失步 {t.get('desyncs', 0)}")
         lines.append(f"偽 Basic 敘述還原 {t.get('pseudo_restored', 0)}/"
                      f"{t.get('pseudo_statements', 0)}")
         if ver in (2, 3):
             lines.append(
-                f"表單 {t.get('forms', 0)} 個　控制項名 "
-                f"{t.get('controls_named', 0)}/{t.get('controls_total', 0)}"
-                "（非空/含空名）　程序名直接還原 "
-                f"{t.get('proc_name_direct', 0)}/{t.get('proc_name_total', 0)}"
-                "（0%，顯示名為模組+序號推定）")
+                f"表單 {t.get('forms', 0)} 個（caption "
+                f"{t.get('form_caption', 0)}、幾何 {t.get('form_geometry', 0)}）　"
+                f"控制項名 {t.get('controls_named', 0)}"
+                f"/{t.get('controls_total', 0)}（非空/含空名）　"
+                f"控制項記錄 {t.get('control_records', 0)}"
+                f"/{t.get('control_count_total', 0)}")
+            lines.append(
+                f"事件參照 {t.get('events_total', 0)} 筆，"
+                f"控制項真名_事件推定名 {t.get('events_named_control', 0)} 筆　"
+                f"程序名直接還原 {t.get('proc_name_direct', 0)}"
+                f"/{t.get('proc_name_total', 0)}（0%，名稱本體不在 exe 內）")
+            lines.append(
+                f"Declare 函式 {t.get('declare_functions', 0)}　"
+                f"外部描述子 {t.get('ext_descriptors', 0)}　"
+                f"link=w23 對應 池記錄 "
+                f"{t.get('declare_link_records_matched', 0)}"
+                f"/{t.get('declare_link_records_nonzero', 0)}")
     lines.append("")
     lines.append("模組清單：")
     for i, mod in enumerate(report.get("modules") or []):
@@ -220,6 +247,70 @@ def constants_text(report):
                     lines.append(f"    名稱信心：{d['name_confidence']}")
         lines.append("")
     return "\n".join(lines) if lines else "此程式沒有解出的常數表。"
+
+
+def forms_text(report):
+    """表單/Declare 分頁：表單 caption/幾何/控制項記錄/事件參照、
+    Declare 清單與呼叫目標摘要（VB2/VB3 第七輪）。"""
+    if not report:
+        return "尚未解碼。"
+    ver = report_vb_version(report)
+    if ver not in (2, 3):
+        return "VB1 表單/控制項資訊見總覽與符號表分頁。"
+    lines = []
+    for form in report.get("forms") or []:
+        lines.append(f"=== 表單 {form.get('name')}（RCDATA id"
+                     f"{form.get('rcdata_id')}） ===")
+        lines.append(f"caption：{form.get('caption')!r}　"
+                     f"幾何（Left/Top/Width/Height twips，推定）："
+                     f"{form.get('geometry')}")
+        recs = form.get("control_records") or []
+        lines.append(f"控制項記錄 {len(recs)}/{form.get('count_byte')}：")
+        for r in recs:
+            lines.append(
+                f"  [{r.get('index')}] {r.get('name') or '（未命名）'}"
+                f"　{r.get('class_guess')}　caption={r.get('caption')!r}"
+                f"　幾何={r.get('geometry')}　font={r.get('font')}")
+        events = form.get("events") or []
+        if events:
+            lines.append("事件參照（參照證實，事件名推定）：")
+            for e in events:
+                lines.append(
+                    f"  seg{e.get('seg')} Proc{e.get('proc_index')} <- "
+                    f"{e.get('control') or '（選單/未對名）'}_{e.get('event')}"
+                    f"（{e.get('class_guess')}，caption={e.get('caption')!r}）")
+        lines.append("")
+    declares = report.get("declares") or []
+    lines.append(f"=== Declare 清單（{len(declares)} 函式） ===")
+    if declares:
+        for d in declares:
+            lines.append(f"{d.get('signature')}")
+            lines.append(f"    {d.get('name_confidence')}"
+                         f"　desc_off={d.get('desc_off')}")
+    else:
+        lines.append("（無 Declare 池記錄）")
+    ext = report.get("ext_descriptors") or []
+    if ext:
+        lines.append("")
+        lines.append(f"外部（Declare）描述子 {len(ext)} 筆：")
+        for e in ext:
+            lines.append(
+                f"  desc {e.get('desc_off')}　w6={e.get('w6'):#x}　"
+                f"回傳型別碼={e.get('return_type_code')}　"
+                f"名稱={e.get('name') or '（未對應）'}（{e.get('name_source')}）")
+    lines.append("")
+    lines.append("=== 呼叫目標摘要（各模組） ===")
+    for mod in report.get("modules") or []:
+        st = mod.get("stats") or {}
+        lines.append(
+            f"{module_display_name(mod)}：真呼叫 {st.get('calls_named', 0)}"
+            f"/{st.get('call_count', 0)}（直 {st.get('calls_direct', 0)}"
+            f"＝程序 {st.get('calls_proc_target', 0)}＋外部 "
+            f"{st.get('calls_ext_target', 0)}＋其他 "
+            f"{st.get('calls_other_target', 0)}；間接 "
+            f"{st.get('calls_indirect', 0)}）　陣列存取 "
+            f"{st.get('array_access_count', 0)}")
+    return "\n".join(lines)
 
 
 def symbols_rows(report):
@@ -433,6 +524,7 @@ class Vb1GuiApp:
         self.pseudo_text = self._add_text_tab("偽 Basic",
                                               "解碼後點選左側程序，這裡顯示還原的偽 Basic。")
         self.constants_text_w = self._add_text_tab("常數表", "尚未解碼。")
+        self.forms_text_w = self._add_text_tab("表單/Declare", "尚未解碼。")
 
         # 符號表分頁：表格
         symbols_tab = ttk.Frame(self.notebook, padding=6)
@@ -593,6 +685,8 @@ class Vb1GuiApp:
                            "此檔案不是 VB1/VB2/VB3 程式，沒有偽 Basic 可顯示。")
             self._set_text(self.constants_text_w,
                            "此檔案不是 VB1/VB2/VB3 程式，沒有常數表。")
+            self._set_text(self.forms_text_w,
+                           "此檔案不是 VB1/VB2/VB3 程式，沒有表單資訊。")
             self._set_text(self.json_text, json.dumps(report, ensure_ascii=False,
                                                       indent=1))
             self._json_loaded = True
@@ -609,6 +703,7 @@ class Vb1GuiApp:
         self._render_components(report)
         self._set_text(self.overview_text, overview_text(report))
         self._set_text(self.constants_text_w, constants_text(report))
+        self._set_text(self.forms_text_w, forms_text(report))
         self._set_text(self.pseudo_text,
                        "請點選左側模組下的程序，這裡顯示還原的偽 Basic。")
         self._set_text(self.json_text, "切換到此分頁時載入完整 JSON 報告…")
@@ -708,6 +803,7 @@ class Vb1GuiApp:
             "總覽報告": self.overview_text,
             "偽 Basic": self.pseudo_text,
             "常數表": self.constants_text_w,
+            "表單/Declare": self.forms_text_w,
             "原始 JSON": self.json_text,
         }.get(current)
 
@@ -740,7 +836,8 @@ class Vb1GuiApp:
 
     def on_clear_search(self):
         for widget in (self.overview_text, self.pseudo_text,
-                       self.constants_text_w, self.json_text):
+                       self.constants_text_w, self.forms_text_w,
+                       self.json_text):
             widget.tag_remove("search_hit", "1.0", "end")
             self._search_pos[widget] = "1.0"
         self.search_info.configure(text="")
