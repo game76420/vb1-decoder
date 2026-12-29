@@ -1,0 +1,467 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -15705,7 +15705,7 @@
+     # 第二十六輪 B：Len() 回 Long，傳入 Integer Declare 引數
+     # 時隱含轉換寬 2（GetModuleFileName frame8=2+4+2、
+     # GetProfileString frame18=4*4+2 對照），寬度由 frame 定。
+-    "len": {2, 4},
++    "len": {2, 4}, "cint": {2, 4},
+     "unknown": {2, 4, 8}, "callresult": {2, 4, 8}, "return": set(),
+ }
+ 
+@@ -15822,6 +15822,24 @@
+             after_bos = False
+             continue
+         after_bos = False
++        # 第二十七輪 B：COERCE_VARIANT_LONG/INT/DOUBLE handler
++        # 證實 Variant->Long/Integer/Double（舊 tracker 只認
++        # TO_LONG/TO_INT 而漏接，GetNearestColor 多解根因）。
++        if "COERCE_VARIANT_LONG" in m:
++            if stack:
++                stack[-1] = "long"
++            continue
++        if "COERCE_VARIANT_INT" in m:
++            # 值為 Integer，但傳入 Long 引數時槽寬 4
++            # （SimpleLauncher SetWindowLong frame8=2+2+4
++            # 對照），kind cint 寬 {2,4} 由 frame 定案。
++            if stack:
++                stack[-1] = "cint"
++            continue
++        if "COERCE_VARIANT_DOUBLE" in m:
++            if stack:
++                stack[-1] = "double"
++            continue
+         if "INT_TO_LONG" in m or "TO_LONG" in m:
+             if stack:
+                 stack[-1] = "long"
+@@ -16174,92 +16192,263 @@
+     return out, stats
+ 
+ 
+-# --- 第二十六輪 B：跨樣本同名同 DLL 型別轉移（推定層）---
+-# 表由 99 支 VB2/VB3 語料靜態證據彙整：同 (DLL 正規化, 函式名
+-# 小寫, nargs) 在 >=2 支不同樣本以呼叫端 frame/fixup/push
+-# 證據解出唯一逐引數型別簽名、且無任何衝突簽名者入表
+-# （98 條）。套用於本樣本無唯一解證據的 Declare 時計推定，
+-# 與本樣本證據 typed_complete 分開計數（signature_typed_
+-# complete 不變，另設 _transfer 欄位）；受贈者本身未解故
+-# 必非 donor（leave-one-out 性質）。守衛：nargs 相符、frame
+-# 已知時寬度和相符、本樣本部分型別/字串位置不衝突、有呼叫
+-# 點但無 frame/部分證據可核對者不套用。型別碼 I=Integer
+-# L=Long S=String A=Any(ByRef) F=Single D=Double C=Currency，
+-# 後綴數字為 frame 寬度；值第二項為 donor 樣本數。
++# --- 第二十六/二十七輪 B：跨樣本同名同 DLL 型別轉移（推定層）---
++# 四層來源（皆推定，與本樣本證據 typed_complete 分開計數，
++# signature_typed_complete 不變，另設 _transfer 欄位）：
++# A=VB2/VB3 語料 >=2 donor 樣本呼叫端 frame/fixup/push 證據
++#   唯一簽名（98 條）；B=同法單 donor（86 條）；
++# C=VB1 語料 Declare 記錄真型別（alias/匯出名鍵、唯一簽名，
++#   249 條，VB1 記錄含逐引數型別碼/ByVal flag）；
++# D=Win16 API 標準 VB 宣告（API Viewer 慣例手寫表 45 條，
++#   未實測，宣告變體採標準形）。衝突鍵（同鍵多簽名 7 條，
++#   如 SendMessage lParam Long/Any/String 變體）不入 A/B/C，
++#   D 標準形補之並明標。守衛：nargs 相符（或 nargs 未知/
++#   w12 推定與表唯一 nargs 衝突時以表推定 nargs 並明標）、
++#   frame 已知時寬度和相符、本樣本部分型別/字串位置不衝突、
++#   有呼叫點但無 frame 且無部分證據可核對者不套用。
++# 型別碼 I=Integer L=Long S=String A=Any(ByRef) F=Single
++# D=Double C=Currency，小寫=ByRef，U:<名>=ByRef UDT，
++# 後綴數字為 frame 寬度；值=(spec, donor 樣本數, 來源層)。
+ _VB23_DECLARE_TRANSFER = {
+-    'gdi|abortdoc|1': ('I2', 2), 'gdi|bitblt|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 9), 'gdi|createcompatiblebitmap|3': ('I2,I2,I2', 3), 'gdi|createcompatibledc|1': ('I2', 7),
+-    'gdi|createfont|14': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4', 3), 'gdi|createpen|3': ('I2,I2,L4', 3), 'gdi|deletedc|1': ('I2', 7), 'gdi|deleteobject|1': ('I2', 6),
+-    'gdi|escape|5': ('I2,I2,I2,L4,L4', 2), 'gdi|getdevicecaps|2': ('I2,I2', 7), 'gdi|getstockobject|1': ('I2', 2), 'gdi|lineto|3': ('I2,I2,I2', 2),
+-    'gdi|moveto|3': ('I2,I2,I2', 2), 'gdi|restoredc|2': ('I2,I2', 3), 'gdi|savedc|1': ('I2', 3), 'gdi|selectobject|2': ('I2,I2', 13),
+-    'gdi|setmapmode|2': ('I2,I2', 2), 'gdi|settextalign|2': ('I2,I2', 2), 'gdi|stretchblt|11': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4', 8), 'gdi|textout|5': ('I2,I2,I2,S4,I2', 3),
+-    'kernel|freelibrary|1': ('I2', 3), 'kernel|getfreespace|1': ('I2', 13), 'kernel|getmodulefilename|3': ('I2,S4,I2', 3), 'kernel|getmodulehandle|1': ('S4', 6),
+-    'kernel|getmoduleusage|1': ('I2', 3), 'kernel|getprivateprofileint|4': ('S4,S4,I2,S4', 12), 'kernel|getprofileint|3': ('S4,S4,I2', 5), 'kernel|getsystemdirectory|2': ('S4,I2', 4),
+-    'kernel|getwindowsdirectory|2': ('S4,I2', 13), 'kernel|globalalloc|2': ('I2,L4', 4), 'kernel|globalfree|1': ('I2', 4), 'kernel|globallock|1': ('I2', 5),
+-    'kernel|globalunlock|1': ('I2', 5), 'kernel|hmemcpy|3': ('A4,A4,L4', 2), 'kernel|loadlibrary|1': ('S4', 3), 'kernel|lstrcpy|2': ('S4,S4', 3),
+-    'kernel|sethandlecount|1': ('I2', 2), 'kernel|winexec|2': ('S4,I2', 5), 'mmsystem|mcigeterrorstring|3': ('L4,S4,I2', 2), 'mmsystem|sndplaysound|2': ('S4,I2', 12),
+-    'pporient|pporient|2': ('I2,I2', 2), 'psetup|doprintersetup|4': ('I2,S4,S4,S4', 2), 'qcard|adjustcardblocked|2': ('I2,I2', 3), 'qcard|dealcard|4': ('I2,I2,I2,I2', 4),
+-    'qcard|dodrag|3': ('I2,I2,I2', 2), 'qcard|drawback|4': ('I2,I2,I2,I2', 2), 'qcard|drawcard|4': ('I2,I2,I2,I2', 3), 'qcard|drawsymbol|4': ('I2,I2,I2,I2', 4),
+-    'qcard|enddrag|3': ('I2,I2,I2', 2), 'qcard|getcardblocked|1': ('I2', 3), 'qcard|getcardsuit|1': ('I2', 2), 'qcard|getcardvalue|1': ('I2', 4),
+-    'qcard|getcardx|1': ('I2', 4), 'qcard|getcardy|1': ('I2', 4), 'qcard|getuser2|1': ('I2', 3), 'qcard|getuser3|1': ('I2', 3),
+-    'qcard|initdrag|3': ('I2,I2,I2', 3), 'qcard|initializedeck|1': ('I2', 4), 'qcard|iscardvisible|1': ('I2', 2), 'qcard|pointinfreecard|2': ('I2,I2', 2),
+-    'qcard|removecard|2': ('I2,I2', 4), 'qcard|returndrag|4': ('I2,I2,I2,I2', 2), 'qcard|setcarddisabled|2': ('I2,I2', 3), 'qcard|setcardvisible|2': ('I2,I2', 2),
+-    'qcard|setcurrentback|1': ('I2', 4), 'qcard|setuser2|2': ('I2,I2', 3), 'qcard|setuser3|2': ('I2,I2', 3), 'user|bringwindowtotop|1': ('I2', 2),
+-    'user|closecomm|1': ('I2', 2), 'user|exitwindows|2': ('L4,I2', 2), 'user|flushcomm|2': ('I2,I2', 2), 'user|getclassword|2': ('I2,I2', 2),
+-    'user|getcommeventmask|2': ('I2,I2', 2), 'user|getfreesystemresources|1': ('I2', 8), 'user|getnextwindow|2': ('I2,I2', 2), 'user|getsyscolor|1': ('I2', 3),
+-    'user|getsystemmenu|2': ('I2,I2', 4), 'user|getsystemmetrics|1': ('I2', 2), 'user|getwindowdc|1': ('I2', 3), 'user|getwindowlong|2': ('I2,I2', 4),
+-    'user|getwindowtextlength|1': ('I2', 2), 'user|getwindowtext|3': ('I2,S4,I2', 4), 'user|getwindow|2': ('I2,I2', 5), 'user|iswindow|1': ('I2', 3),
+-    'user|messagebeep|1': ('I2', 4), 'user|opencomm|3': ('S4,I2,I2', 2), 'user|postmessage|4': ('I2,I2,I2,S4', 2), 'user|readcomm|3': ('I2,S4,I2', 2),
+-    'user|releasedc|2': ('I2,I2', 4), 'user|removemenu|3': ('I2,I2,I2', 4), 'user|setcursorpos|2': ('I2,I2', 4), 'user|setwindowlong|3': ('I2,I2,L4', 4),
+-    'user|setwindowpos|7': ('I2,I2,I2,I2,I2,I2,I2', 6), 'user|setwindowword|3': ('I2,I2,I2', 2), 'user|showwindow|2': ('I2,I2', 5), 'user|writecomm|3': ('I2,S4,I2', 2),
+-    'vbisammx|vmxclose|1': ('L4', 2), 'vbisammx|vmxkill|1': ('A4', 2),
++    'ccfcurs|dwclipcursor|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'ccfcurs|dwcreatecursorfromicon|4': ('S4,S4,I2,I2', 1, 'C'), 'ccfcurs|dwdestroycursor|1': ('I2', 1, 'C'),
++    'ccfcurs|dwgetcursormodule|0': ('', 1, 'C'), 'ccfcurs|dwgetcursorposition|1': ('I2', 1, 'C'), 'ccfcurs|dwgethwndforcursor|0': ('', 1, 'C'),
++    'ccfcurs|dwgetinstance|0': ('', 1, 'C'), 'ccfcurs|dwloadcursorfile|1': ('S4', 1, 'C'), 'ccfcurs|dwsetcursorposition|3': ('I2,I2,I2', 1, 'C'),
++    'ccfcurs|dwsetcursor|3': ('A4,I2,I2', 1, 'C'), 'ccfcurs|dwsethwndcursor|3': ('I2,I2,I2', 1, 'C'), 'ccfcurs|dwxpixelstotwips|1': ('I2', 1, 'C'),
++    'ccfcurs|dwxtwipstopixels|1': ('L4', 1, 'C'), 'ccfcurs|dwypixelstotwips|1': ('I2', 1, 'C'), 'ccfcurs|dwytwipstopixels|1': ('L4', 1, 'C'),
++    'chess|acceptconnection|2': ('S4,I2', 1, 'B'), 'chess|acceptloop|1': ('I2', 1, 'B'), 'chess|recvdata|2': ('I2,S4', 1, 'B'),
++    'chess|requestconnection|2': ('I2,L4', 1, 'B'), 'chess|resolveaddr|1': ('S4', 1, 'B'), 'chess|senddata|2': ('I2,S4', 1, 'B'),
++    'chess|testforread|1': ('I2', 1, 'B'), 'commdlg|choosecolor|1': ('U:CHOOSECOLOR4', 0, 'D'), 'commdlg|getopenfilename|1': ('U:OPENFILENAME4', 0, 'D'),
++    'commdlg|getsavefilename|1': ('U:OPENFILENAME4', 0, 'D'), 'ctl3d|ctl3dautosubclass|1': ('I2', 1, 'B'), 'ctl3d|ctl3dregister|1': ('I2', 1, 'B'),
++    'ctl3d|ctl3dunregister|1': ('I2', 1, 'B'), 'ctlhwnd|controlhwnd|1': ('S4', 1, 'B'), 'diskstat|setfilehidden|2': ('S4,S4', 1, 'B'),
++    'diskstat|setfilesystem|2': ('S4,S4', 1, 'B'), 'fmanager|psetup|4': ('I2,S4,S4,S4', 1, 'C'), 'fmonst|fmaddfont|5': ('I2,S4,S4,S4,I2', 1, 'B'),
++    'fmonst|fmfontstatus|5': ('I2,S4,S4,S4,I2', 1, 'B'), 'fmonst|fmremovefont|3': ('I2,I2,S4', 1, 'B'), 'gdi|abortdoc|1': ('I2', 2, 'A'),
++    'gdi|addfontresource|1': ('S4', 1, 'B'), 'gdi|bitblt|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 9, 'A'), 'gdi|combinergn|4': ('I2,I2,I2,I2', 1, 'C'),
++    'gdi|createcompatiblebitmap|3': ('I2,I2,I2', 3, 'A'), 'gdi|createcompatibledc|1': ('I2', 7, 'A'), 'gdi|createfontindirect|1': ('U:LOGFONT4', 0, 'D'),
++    'gdi|createfont|14': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4', 3, 'A'), 'gdi|createpen|3': ('I2,I2,L4', 3, 'A'), 'gdi|createpolygonrgn|3': ('U:POINTAPI4,I2,I2', 0, 'D'),
++    'gdi|createrectrgn|4': ('I2,I2,I2,I2', 1, 'C'), 'gdi|createscalablefontresource|4': ('I2,S4,S4,L4', 1, 'B'), 'gdi|createsolidbrush|1': ('L4', 1, 'B'),
++    'gdi|deletedc|1': ('I2', 7, 'A'), 'gdi|deleteobject|1': ('I2', 6, 'A'), 'gdi|ellipse|5': ('I2,I2,I2,I2,I2', 1, 'C'),
++    'gdi|escape|5': ('I2,I2,I2,L4,L4', 2, 'A'), 'gdi|extfloodfill|5': ('I2,L4,I2,I2,I2', 1, 'B'), 'gdi|fillrgn|3': ('I2,I2,I2', 0, 'D'),
++    'gdi|floodfill|4': ('I2,I2,I2,L4', 1, 'C'), 'gdi|framergn|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'gdi|getbitmapbits|3': ('I2,L4,L4', 1, 'B'),
++    'gdi|getdevicecaps|2': ('I2,I2', 7, 'A'), 'gdi|getnearestcolor|2': ('I2,L4', 0, 'D'), 'gdi|getstockobject|1': ('I2', 2, 'A'),
++    'gdi|gettextalign|1': ('I2', 0, 'D'), 'gdi|gettextextent|3': ('I2,S4,I2', 1, 'B'), 'gdi|gettextmetrics|2': ('I2,U:TEXTMETRIC4', 0, 'D'),
++    'gdi|lineto|3': ('I2,I2,I2', 2, 'A'), 'gdi|moveto|3': ('I2,I2,I2', 2, 'A'), 'gdi|offsetrgn|3': ('I2,I2,I2', 1, 'C'),
++    'gdi|polygon|3': ('I2,U:POINTAPI4,I2', 0, 'D'), 'gdi|ptinregion|3': ('I2,I2,I2', 1, 'C'), 'gdi|rectangle|5': ('I2,I2,I2,I2,I2', 1, 'B'),
++    'gdi|removefontresource|1': ('S4', 1, 'B'), 'gdi|restoredc|2': ('I2,I2', 3, 'A'), 'gdi|savedc|1': ('I2', 3, 'A'),
++    'gdi|selectcliprgn|2': ('I2,I2', 1, 'C'), 'gdi|selectobject|2': ('I2,I2', 13, 'A'), 'gdi|setbitmapbits|3': ('I2,L4,L4', 1, 'B'),
++    'gdi|setbkcolor|2': ('I2,L4', 1, 'C'), 'gdi|setbkmode|2': ('I2,I2', 1, 'B'), 'gdi|setmapmode|2': ('I2,I2', 2, 'A'),
++    'gdi|setrectrgn|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'gdi|setrop2|2': ('I2,I2', 1, 'B'), 'gdi|settextalign|2': ('I2,I2', 2, 'A'),
++    'gdi|settextcolor|2': ('I2,L4', 1, 'B'), 'gdi|stretchblt|11': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4', 8, 'A'), 'gdi|textout|5': ('I2,I2,I2,S4,I2', 3, 'A'),
++    'hotkey|createhk|4': ('I2,I2,I2,I2', 1, 'B'), 'hotkey|killhk|1': ('L4', 1, 'B'), 'kernel|_hread|3': ('I2,L4,L4', 1, 'B'),
++    'kernel|_hwrite|3': ('I2,L4,L4', 1, 'B'), 'kernel|_lclose|1': ('I2', 1, 'B'), 'kernel|freelibrary|1': ('I2', 3, 'A'),
++    'kernel|getdosenvironment|0': ('', 0, 'D'), 'kernel|getdrivetype|1': ('I2', 1, 'B'), 'kernel|getfreespace|1': ('I2', 13, 'A'),
++    'kernel|getmodulefilename|3': ('I2,S4,I2', 3, 'A'), 'kernel|getmodulehandle|1': ('S4', 6, 'A'), 'kernel|getmoduleusage|1': ('I2', 3, 'A'),
++    'kernel|getnumtasks|0': ('', 0, 'D'), 'kernel|getprivateprofileint|4': ('S4,S4,I2,S4', 12, 'A'), 'kernel|getprivateprofilestring|6': ('S4,S4,S4,S4,I2,S4', 0, 'D'),
++    'kernel|getprofileint|3': ('S4,S4,I2', 5, 'A'), 'kernel|getprofilestring|5': ('S4,S4,S4,S4,I2', 0, 'D'), 'kernel|getsystemdirectory|2': ('S4,I2', 4, 'A'),
++    'kernel|getversion|0': ('', 6, 'C'), 'kernel|getwindowsdirectory|2': ('S4,I2', 13, 'A'), 'kernel|getwinflags|0': ('', 4, 'C'),
++    'kernel|globalalloc|2': ('I2,L4', 4, 'A'), 'kernel|globalcompact|1': ('L4', 1, 'B'), 'kernel|globaldosalloc|1': ('L4', 1, 'C'),
++    'kernel|globaldosfree|1': ('I2', 1, 'C'), 'kernel|globalfree|1': ('I2', 4, 'A'), 'kernel|globallock|1': ('I2', 5, 'A'),
++    'kernel|globalunlock|1': ('I2', 5, 'A'), 'kernel|hmemcpy|3': ('A4,A4,L4', 2, 'A'), 'kernel|isdbcsleadbyte|1': ('I2', 1, 'B'),
++    'kernel|loadlibrary|1': ('S4', 3, 'A'), 'kernel|lstrcmpi|2': ('S4,S4', 0, 'D'), 'kernel|lstrcpy|2': ('S4,S4', 3, 'A'),
++    'kernel|openfile|3': ('S4,U:OFSTRUCT4,I2', 0, 'D'), 'kernel|outputdebugstring|1': ('S4', 1, 'B'), 'kernel|sethandlecount|1': ('I2', 2, 'A'),
++    'kernel|winexec|2': ('S4,I2', 5, 'A'), 'kernel|winexec|4': ('I2,S4,I2,A4', 1, 'B'), 'kernel|writeprivateprofilestring|4': ('S4,S4,S4,S4', 8, 'C'),
++    'kernel|writeprofilestring|3': ('S4,S4,S4', 0, 'D'), 'keyboard|getkeyboardtype|1': ('I2', 2, 'C'), 'm4dll|a4format|3': ('S4,S4,S4', 1, 'C'),
++    'm4dll|a4init|3': ('S4,S4,S4', 1, 'C'), 'm4dll|d4append_start|2': ('L4,I2', 1, 'C'), 'm4dll|d4append|1': ('L4', 1, 'C'),
++    'm4dll|d4bottom|1': ('L4', 1, 'C'), 'm4dll|d4check|1': ('L4', 1, 'C'), 'm4dll|d4close_all|1': ('L4', 1, 'C'),
++    'm4dll|d4close|1': ('L4', 1, 'C'), 'm4dll|d4deleted|1': ('L4', 1, 'C'), 'm4dll|d4delete|1': ('L4', 1, 'C'),
++    'm4dll|d4eof|1': ('L4', 1, 'C'), 'm4dll|d4field|2': ('L4,S4', 1, 'C'), 'm4dll|d4flush_all|1': ('L4', 1, 'C'),
++    'm4dll|d4flush_record|1': ('L4', 1, 'C'), 'm4dll|d4go_eof|1': ('L4', 1, 'C'), 'm4dll|d4go|2': ('L4,L4', 1, 'C'),
++    'm4dll|d4index|2': ('L4,S4', 1, 'C'), 'm4dll|d4open|2': ('L4,S4', 1, 'C'), 'm4dll|d4pack|1': ('L4', 1, 'C'),
++    'm4dll|d4recall|1': ('L4', 1, 'C'), 'm4dll|d4recno|1': ('L4', 1, 'C'), 'm4dll|d4record|1': ('L4', 1, 'C'),
++    'm4dll|d4seek|2': ('L4,S4', 1, 'C'), 'm4dll|d4skip|2': ('L4,L4', 1, 'C'), 'm4dll|d4tag_default|1': ('L4', 1, 'C'),
++    'm4dll|d4tag_selected|1': ('L4', 1, 'C'), 'm4dll|d4tag_select|2': ('L4,A4', 1, 'C'), 'm4dll|d4tag|2': ('L4,S4', 1, 'C'),
++    'm4dll|d4top|1': ('L4', 1, 'C'), 'm4dll|d4zap_data|3': ('L4,L4,L4', 1, 'C'), 'm4dll|d4zap|3': ('L4,L4,L4', 1, 'C'),
++    'm4dll|e4free|1': ('L4', 1, 'C'), 'm4dll|e4parse|2': ('L4,S4', 1, 'C'), 'm4dll|e4true|1': ('L4', 1, 'C'),
++    'm4dll|f4assign_char|2': ('L4,I2', 1, 'C'), 'm4dll|f4assign_double|2': ('L4,D8', 1, 'C'), 'm4dll|f4assign_int|2': ('L4,I2', 1, 'C'),
++    'm4dll|f4assign_long|2': ('L4,L4', 1, 'C'), 'm4dll|f4assign_n|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4assign_ptr|1': ('L4', 1, 'C'),
++    'm4dll|f4assign|2': ('L4,S4', 1, 'C'), 'm4dll|f4blank|1': ('L4', 1, 'C'), 'm4dll|f4char|1': ('L4', 1, 'C'),
++    'm4dll|f4data|1': ('L4', 1, 'C'), 'm4dll|f4decimals|1': ('L4', 1, 'C'), 'm4dll|f4double|1': ('L4', 1, 'C'),
++    'm4dll|f4int|1': ('L4', 1, 'C'), 'm4dll|f4len|1': ('L4', 1, 'C'), 'm4dll|f4long|1': ('L4', 1, 'C'),
++    'm4dll|f4name|1': ('L4', 1, 'C'), 'm4dll|f4ncpy|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4ptr|1': ('L4', 1, 'C'),
++    'm4dll|f4str|1': ('L4', 1, 'C'), 'm4dll|f4true|1': ('L4', 1, 'C'), 'm4dll|f4type|1': ('L4', 1, 'C'),
++    'm4dll|i4close|1': ('L4', 1, 'C'), 'm4dll|i4lock|1': ('L4', 1, 'C'), 'm4dll|i4open|2': ('L4,S4', 1, 'C'),
++    'm4dll|i4reindex|1': ('L4', 1, 'C'), 'm4dll|i4tag|2': ('L4,S4', 1, 'C'), 'm4dll|i4unlock|1': ('L4', 1, 'C'),
++    'm4dll|u4commit|1': ('L4', 1, 'C'), 'm4dll|u4ncpy|3': ('S4,L4,I2', 1, 'C'), 'm4dll|v4auto_open|2': ('L4,I2', 1, 'C'),
++    'm4dll|v4create_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4cstringfree|1': ('L4', 1, 'C'), 'm4dll|v4cstring|1': ('S4', 1, 'C'),
++    'm4dll|v4date_format|2': ('L4,S4', 1, 'C'), 'm4dll|v4default_unique_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4error_code|2': ('L4,I2', 1, 'C'),
++    'm4dll|v4init_undo|1': ('L4', 1, 'C'), 'm4dll|v4init|1': ('I2', 1, 'C'), 'm4dll|v4open_error|2': ('L4,I2', 1, 'C'),
++    'm4dll|v4read_lock|2': ('L4,I2', 1, 'C'), 'm4dll|v4safety|2': ('L4,I2', 1, 'C'), 'm4dll|v4tag_name_error|2': ('L4,I2', 1, 'C'),
++    'm4dll|v4wait|2': ('L4,I2', 1, 'C'), 'mhen200|cvc|1': ('S4', 1, 'C'), 'mhen200|cvdmbf|1': ('s4', 1, 'C'),
++    'mhen200|cvd|1': ('S4', 1, 'C'), 'mhen200|cvi|1': ('S4', 1, 'C'), 'mhen200|cvl|1': ('S4', 1, 'C'),
++    'mhen200|cvsmbf|1': ('s4', 1, 'C'), 'mhen200|cvs|1': ('S4', 1, 'C'), 'mhen200|mhchoosecolor|4': ('I2,L4,l4,L4', 1, 'C'),
++    'mhen200|mhdefaultdrive|0': ('', 1, 'C'), 'mhen200|mhdirectoryexists|1': ('S4', 1, 'C'), 'mhen200|mhecode|0': ('', 1, 'C'),
++    'mhen200|mhexename|1': ('I2', 1, 'C'), 'mhen200|mhexepath|1': ('I2', 1, 'C'), 'mhen200|mhfiledatecompare|2': ('S4,S4', 1, 'C'),
++    'mhen200|mhfileexists|1': ('S4', 1, 'C'), 'mhen200|mhfindtext|4': ('I2,I2,l4,s4', 1, 'C'), 'mhen200|mhgetfiletitle|1': ('S4', 1, 'C'),
++    'mhen200|mhgettextdialog|3': ('s4,l4,s4', 1, 'C'), 'mhen200|mhkilldialog|0': ('', 1, 'C'), 'mhen200|mhkillfiles|2': ('I2,S4', 1, 'C'),
++    'mhen200|mhloadcommdlg|0': ('', 1, 'C'), 'mhen200|mhreplacetext|5': ('s4,I2,I2,l4,s4', 1, 'C'), 'mhen200|mhscrmono|4': ('S4,I2,I2,I2', 1, 'C'),
++    'mhen200|mhsetdefaultdrive|1': ('I2', 1, 'C'), 'mhen200|mhsystemdir|0': ('', 1, 'C'), 'mhen200|mhwindir|0': ('', 1, 'C'),
++    'mhen200|mhwinversion|2': ('i2,i2', 1, 'C'), 'mhen200|mkc|1': ('c8', 1, 'C'), 'mhen200|mkdmbf|1': ('d8', 1, 'C'),
++    'mhen200|mkd|1': ('d8', 1, 'C'), 'mhen200|mki|1': ('I2', 1, 'C'), 'mhen200|mkl|1': ('L4', 1, 'C'),
++    'mhen200|mksmbf|1': ('f4', 1, 'C'), 'mhen200|mks|1': ('f4', 1, 'C'), 'mmsystem|mciexecute|1': ('S4', 1, 'B'),
++    'mmsystem|mcigeterrorstring|3': ('L4,S4,I2', 2, 'A'), 'mmsystem|mcisendstring|4': ('S4,S4,I2,I2', 1, 'B'), 'mmsystem|sndplaysound|2': ('S4,I2', 12, 'A'),
++    'mmsystem|waveoutgetnumdevs|0': ('', 0, 'D'), 'nddeapi|nddegetnodename|2': ('S4,L4', 1, 'B'), 'nddeapi|nddesharedel|3': ('L4,S4,I2', 1, 'B'),
++    'nedcalc|get_version|1': ('S4', 1, 'B'), 'nedcalc|init_ned|1': ('S4', 1, 'B'), 'netdlg|mywnetserverbrowsedialog|3': ('I2,S4,S4', 1, 'B'),
++    'pdqcomm|adjustrecbuffer|3': ('I2,I2,I2', 1, 'C'), 'pdqcomm|checksum|1': ('s4', 1, 'C'), 'pdqcomm|closecom|0': ('', 1, 'C'),
++    'pdqcomm|comeof|0': ('', 1, 'C'), 'pdqcomm|comerr|0': ('', 1, 'C'), 'pdqcomm|cominput|1': ('I2', 1, 'C'),
++    'pdqcomm|comloc|0': ('', 1, 'C'), 'pdqcomm|comprint|1': ('s4', 1, 'C'), 'pdqcomm|computback|1': ('s4', 1, 'C'),
++    'pdqcomm|crc16|1': ('s4', 1, 'C'), 'pdqcomm|dtr|1': ('I2', 1, 'C'), 'pdqcomm|endbreak|0': ('', 1, 'C'),
++    'pdqcomm|flushbuffer|0': ('', 1, 'C'), 'pdqcomm|flushsendbuffer|0': ('', 1, 'C'), 'pdqcomm|getlinestatus|1': ('A4', 1, 'C'),
++    'pdqcomm|getportconfig|2': ('I2,A4', 1, 'C'), 'pdqcomm|opencom|1': ('s4', 1, 'C'), 'pdqcomm|overrun|0': ('', 1, 'C'),
++    'pdqcomm|pdqexist|1': ('s4', 1, 'C'), 'pdqcomm|pdqtimer|0': ('', 1, 'C'), 'pdqcomm|rts|1': ('I2', 1, 'C'),
++    'pdqcomm|scancodes|2': ('I2,s4', 1, 'C'), 'pdqcomm|setactiveport|1': ('I2', 1, 'C'), 'pdqcomm|setcomerr|1': ('I2', 1, 'C'),
++    'pdqcomm|setcom|1': ('A4', 1, 'C'), 'pdqcomm|sethandshaking|1': ('s4', 1, 'C'), 'pdqcomm|startbreak|0': ('', 1, 'C'),
++    'pdqcomm|xoff|0': ('', 1, 'C'), 'pporient|pporient|2': ('I2,I2', 2, 'A'), 'printenv|getsetprinter|4': ('I2,I2,I2,I2', 1, 'B'),
++    'psetup|doprintersetup|4': ('I2,S4,S4,S4', 2, 'A'), 'pvcsvmw|pvcscomputearchivename|3': ('S4,S4,I2', 1, 'B'), 'pvcsvmw|pvcsgeterrormessage|3': ('I2,S4,I2', 1, 'B'),
++    'pvcsvmw|pvcsgetrevision|10': ('I2,S4,S4,L4,L4,L4,S4,S4,L4,L4', 1, 'B'), 'pvcsvmw|pvcsqueryconfiguration|4': ('S4,S4,I2,L4', 1, 'B'), 'qcard|adjustcardblocked|2': ('I2,I2', 3, 'A'),
++    'qcard|dealcard|4': ('I2,I2,I2,I2', 4, 'A'), 'qcard|dodrag|3': ('I2,I2,I2', 2, 'A'), 'qcard|drawback|4': ('I2,I2,I2,I2', 2, 'A'),
++    'qcard|drawcard|4': ('I2,I2,I2,I2', 3, 'A'), 'qcard|drawsymbol|4': ('I2,I2,I2,I2', 4, 'A'), 'qcard|enddrag|3': ('I2,I2,I2', 2, 'A'),
++    'qcard|getcardblocked|1': ('I2', 3, 'A'), 'qcard|getcardcolor|1': ('I2', 1, 'B'), 'qcard|getcardsuit|1': ('I2', 2, 'A'),
++    'qcard|getcardvalue|1': ('I2', 4, 'A'), 'qcard|getcardx|1': ('I2', 4, 'A'), 'qcard|getcardy|1': ('I2', 4, 'A'),
++    'qcard|getuser2|1': ('I2', 3, 'A'), 'qcard|getuser3|1': ('I2', 3, 'A'), 'qcard|getuser4|1': ('I2', 1, 'B'),
++    'qcard|initdrag|3': ('I2,I2,I2', 3, 'A'), 'qcard|initializedeck|1': ('I2', 4, 'A'), 'qcard|iscarddisabled|1': ('I2', 1, 'B'),
++    'qcard|iscardvisible|1': ('I2', 2, 'A'), 'qcard|pointinfreecard|2': ('I2,I2', 2, 'A'), 'qcard|removecard|2': ('I2,I2', 4, 'A'),
++    'qcard|returndrag|4': ('I2,I2,I2,I2', 2, 'A'), 'qcard|setcarddisabled|2': ('I2,I2', 3, 'A'), 'qcard|setcardstatus|2': ('I2,I2', 1, 'B'),
++    'qcard|setcardvisible|2': ('I2,I2', 2, 'A'), 'qcard|setcurrentback|1': ('I2', 4, 'A'), 'qcard|setuser2|2': ('I2,I2', 3, 'A'),
++    'qcard|setuser3|2': ('I2,I2', 3, 'A'), 'qcard|setuser4|2': ('I2,I2', 1, 'B'), 'qpro200|lower|1': ('L4', 1, 'B'),
++    'qpro200|upper|1': ('L4', 1, 'B'), 'qpro|dosver|0': ('', 1, 'C'), 'qpro|getsystemresources|0': ('', 1, 'C'),
++    'qpro|winver|0': ('', 1, 'C'), 'qsearch|findfile|3': ('S4,S4,I2', 1, 'B'), 'shell|dragacceptfiles|2': ('I2,I2', 1, 'B'),
++    'shell|dragfinish|1': ('I2', 1, 'B'), 'shell|dragqueryfile|4': ('I2,I2,S4,I2', 1, 'B'), 'shell|extracticon|3': ('I2,S4,I2', 1, 'B'),
++    'shell|shellabout|4': ('I2,S4,S4,I2', 1, 'B'), 'shell|shellexecute|6': ('I2,L4,S4,L4,S4,I2', 1, 'B'), 'soundll|playnote|3': ('I2,I2,I2', 1, 'C'),
++    'sound|closesound|0': ('', 2, 'C'), 'sound|opensound|0': ('', 2, 'C'), 'sound|scrlf|0': ('', 1, 'C'),
++    'sound|scrlf|2': ('I2,I2', 1, 'C'), 'sound|scrlf|3': ('I2,L4,I2', 1, 'C'), 'sound|setvoicesound|3': ('I2,L4,I2', 2, 'C'),
++    'sound|startsound|0': ('', 2, 'C'), 'sound|voicequeuesize|2': ('I2,I2', 1, 'C'), 'sound|waitsoundstate|1': ('I2', 2, 'C'),
++    'toolhelp|classfirst|1': ('A4', 1, 'C'), 'toolhelp|classnext|1': ('A4', 1, 'C'), 'toolhelp|globalfirst|2': ('A4,I2', 2, 'C'),
++    'toolhelp|globalnext|2': ('A4,I2', 2, 'C'), 'toolhelp|localfirst|2': ('A4,I2', 2, 'C'), 'toolhelp|localinfo|2': ('A4,I2', 2, 'C'),
++    'toolhelp|localnext|1': ('A4', 2, 'C'), 'toolhelp|memmaninfo|1': ('A4', 1, 'C'), 'toolhelp|modulefirst|1': ('A4', 1, 'C'),
++    'toolhelp|modulenext|1': ('A4', 1, 'C'), 'toolhelp|systemheapinfo|1': ('A4', 1, 'C'), 'toolhelp|taskfirst|1': ('A4', 1, 'C'),
++    'toolhelp|tasknext|1': ('A4', 1, 'C'), 'user|adjustwindowrect|3': ('U:RECT4,L4,I2', 0, 'D'), 'user|ansinext|1': ('S4', 0, 'D'),
++    'user|appendmenu|4': ('I2,I2,I2,A4', 1, 'C'), 'user|bringwindowtotop|1': ('I2', 2, 'A'), 'user|buildcommdcb|2': ('S4,U:DCB4', 0, 'D'),
++    'user|closecomm|1': ('I2', 2, 'A'), 'user|copyrect|2': ('U:RECT4,U:RECT4', 0, 'D'), 'user|deletemenu|3': ('I2,I2,I2', 1, 'C'),
++    'user|destroycursor|1': ('I2', 1, 'C'), 'user|drawfocusrect|2': ('I2,U:RECT4', 0, 'D'), 'user|drawicon|4': ('I2,I2,I2,I2', 1, 'B'),
++    'user|drawmenubar|1': ('I2', 1, 'C'), 'user|enablecommnotification|4': ('I2,I2,I2,I2', 0, 'D'), 'user|equalrect|2': ('U:RECT4,U:RECT4', 0, 'D'),
++    'user|exitwindowsexec|2': ('S4,S4', 1, 'B'), 'user|exitwindows|2': ('L4,I2', 2, 'A'), 'user|fillrect|3': ('I2,U:RECT4,I2', 0, 'D'),
++    'user|findwindow|2': ('L4,L4', 1, 'C'), 'user|flashwindow|2': ('I2,I2', 1, 'C'), 'user|flushcomm|2': ('I2,I2', 2, 'A'),
++    'user|getactivewindow|0': ('', 1, 'C'), 'user|getclassword|2': ('I2,I2', 2, 'A'), 'user|getcommerror|2': ('I2,U:COMSTAT4', 0, 'D'),
++    'user|getcommeventmask|2': ('I2,I2', 2, 'A'), 'user|getcommstate|2': ('I2,U:DCB4', 0, 'D'), 'user|getcursorpos|1': ('l4', 1, 'C'),
++    'user|getdc|1': ('I2', 1, 'B'), 'user|getdesktopwindow|0': ('', 1, 'C'), 'user|getdoubleclicktime|0': ('', 1, 'C'),
++    'user|getfocus|0': ('', 8, 'C'), 'user|getfreesystemresources|1': ('I2', 8, 'A'), 'user|getkeystate|1': ('I2', 1, 'C'),
++    'user|getmenuitemcount|1': ('I2', 1, 'C'), 'user|getmenuitemid|2': ('I2,I2', 1, 'C'), 'user|getmenustate|3': ('I2,I2,I2', 1, 'C'),
++    'user|getmenustring|5': ('I2,I2,S4,I2,I2', 1, 'C'), 'user|getmenu|1': ('I2', 1, 'B'), 'user|getmessage|4': ('U:MSG4,I2,I2,I2', 0, 'D'),
++    'user|getnextwindow|2': ('I2,I2', 2, 'A'), 'user|getparent|1': ('I2', 2, 'C'), 'user|getsubmenu|2': ('I2,I2', 1, 'B'),
++    'user|getsyscolor|1': ('I2', 3, 'A'), 'user|getsystemmenu|2': ('I2,I2', 4, 'A'), 'user|getsystemmetrics|1': ('I2', 2, 'A'),
++    'user|gettickcount|0': ('', 0, 'D'), 'user|getwindowdc|1': ('I2', 3, 'A'), 'user|getwindowlong|2': ('I2,I2', 4, 'A'),
++    'user|getwindowtask|1': ('I2', 1, 'B'), 'user|getwindowtextlength|1': ('I2', 2, 'A'), 'user|getwindowtext|3': ('I2,S4,I2', 4, 'A'),
++    'user|getwindowword|2': ('I2,I2', 1, 'B'), 'user|getwindow|2': ('I2,I2', 5, 'A'), 'user|hidecaret|1': ('I2', 0, 'D'),
++    'user|hilitemenuitem|4': ('I2,I2,I2,I2', 1, 'C'), 'user|inflaterect|3': ('U:RECT4,I2,I2', 0, 'D'), 'user|insertmenu|5': ('I2,I2,I2,I2,A4', 1, 'C'),
++    'user|intersectrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'), 'user|invertrect|2': ('I2,U:RECT4', 0, 'D'), 'user|isrectempty|1': ('U:RECT4', 0, 'D'),
++    'user|iswindow|1': ('I2', 3, 'A'), 'user|loadbitmap|2': ('I2,S4', 1, 'B'), 'user|loadmenu|2': ('I2,S4', 1, 'C'),
++    'user|messagebeep|1': ('I2', 4, 'A'), 'user|messagebox|4': ('I2,S4,S4,I2', 1, 'C'), 'user|modifymenu|5': ('I2,I2,I2,I2,A4', 1, 'C'),
++    'user|offsetrect|3': ('U:RECT4,I2,I2', 0, 'D'), 'user|opencomm|3': ('S4,I2,I2', 2, 'A'), 'user|postmessage|4': ('I2,I2,I2,S4', 2, 'A'),
++    'user|postquitmessage|1': ('I2', 0, 'D'), 'user|readcomm|3': ('I2,S4,I2', 2, 'A'), 'user|releasecapture|0': ('', 1, 'C'),
++    'user|releasedc|2': ('I2,I2', 4, 'A'), 'user|removemenu|3': ('I2,I2,I2', 4, 'A'), 'user|sendmessage|4': ('I2,I2,I2,L4', 0, 'D'),
++    'user|setactivewindow|1': ('I2', 2, 'C'), 'user|setcapture|1': ('I2', 1, 'C'), 'user|setcommbreak|1': ('I2', 0, 'D'),
++    'user|setcommeventmask|2': ('I2,I2', 1, 'B'), 'user|setcommstate|1': ('U:DCB4', 0, 'D'), 'user|setcursorpos|2': ('I2,I2', 4, 'A'),
++    'user|setfocus|1': ('I2', 1, 'B'), 'user|setmenu|2': ('I2,I2', 1, 'C'), 'user|setparent|2': ('I2,I2', 1, 'C'),
++    'user|setrect|5': ('U:RECT4,I2,I2,I2,I2', 0, 'D'), 'user|setsyscolors|3': ('I2,i2,l4', 1, 'C'), 'user|setwindowlong|3': ('I2,I2,L4', 4, 'A'),
++    'user|setwindowpos|4': ('I2,I2,I2,A4', 1, 'B'), 'user|setwindowpos|7': ('I2,I2,I2,I2,I2,I2,I2', 6, 'A'), 'user|setwindowtext|2': ('I2,S4', 1, 'B'),
++    'user|setwindowword|3': ('I2,I2,I2', 2, 'A'), 'user|showcaret|1': ('I2', 0, 'D'), 'user|showcursor|1': ('I2', 2, 'C'),
++    'user|showwindow|2': ('I2,I2', 5, 'A'), 'user|showwindow|4': ('I2,I2,S4,I2', 1, 'B'), 'user|systemparametersinfo|4': ('I2,L4,A4,I2', 0, 'D'),
++    'user|trackpopupmenu|7': ('I2,I2,I2,I2,I2,I2,L4', 1, 'B'), 'user|unionrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'), 'user|winhelp|3': ('S4,S4,S4', 1, 'B'),
++    'user|winhelp|4': ('I2,S4,I2,L4', 0, 'D'), 'user|writecomm|3': ('I2,S4,I2', 2, 'A'), 'vbcards|getcard|1': ('I2', 1, 'B'),
++    'vbcards|samecardvalue|2': ('I2,I2', 1, 'B'), 'vbcards|samesuit|2': ('I2,I2', 1, 'B'), 'vbisammx|vmxbof|2': ('i2,i2', 1, 'C'),
++    'vbisammx|vmxclose|1': ('L4', 2, 'A'), 'vbisammx|vmxcreate|6': ('s4,i2,l4,i2,i2,s4', 1, 'C'), 'vbisammx|vmxdecode|3': ('s4,s4,A4', 1, 'C'),
++    'vbisammx|vmxdelete|2': ('i2,s4', 1, 'C'), 'vbisammx|vmxencode|3': ('A4,s4,s4', 1, 'C'), 'vbisammx|vmxeof|2': ('i2,i2', 1, 'C'),
++    'vbisammx|vmxflush|1': ('i2', 1, 'C'), 'vbisammx|vmxget|7': ('i2,i2,i2,s4,s4,s4,A4', 1, 'C'), 'vbisammx|vmxkill|1': ('A4', 2, 'A'),
++    'vbisammx|vmxopen|4': ('s4,i2,i2,i2', 1, 'C'), 'vbisammx|vmxput|4': ('i2,s4,A4,i2', 1, 'C'), 'vbisammx|vmxreadnote|3': ('i2,s4,s4', 1, 'C'),
++    'vbisammx|vmxreturncode|1': ('i2', 1, 'C'), 'vbisammx|vmxwritenote|3': ('i2,s4,s4', 1, 'C'), 'vbprint|printername|1': ('S4', 1, 'B'),
++    'ver|getfileversioninfo|4': ('S4,L4,L4,S4', 1, 'B'), 'wep4util|fchkwepvers|1': ('I2', 1, 'C'), 'wep4util|wepabout3|6': ('I2,I2,S4,S4,S4,S4', 1, 'C'),
++    'wep4util|wepabout|5': ('I2,I2,S4,S4,S4', 1, 'C'), 'wep4util|wepfame|2': ('I2,S4', 1, 'C'), 'wep4util|wepscore|3': ('I2,S4,L4', 1, 'C'),
++    'weputil|centerhwnd|1': ('I2', 3, 'C'), 'weputil|fchkwepvers|1': ('I2', 2, 'C'), 'weputil|wepabout|5': ('I2,I2,S4,S4,S4', 3, 'C'),
++    'weputil|wepfame|2': ('I2,S4', 2, 'C'), 'weputil|wepscore|3': ('I2,S4,L4', 2, 'C'), 'winglib|diskfreespace|1': ('I2', 1, 'B'),
++    'winsock|closesocket|1': ('I2', 1, 'B'),
+ }
+ _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
+                         "A": "Any", "F": "Single", "D": "Double",
+                         "C": "Currency"}
++_VB23_TRANSFER_SOURCE = {
++    "A": "VB2/VB3 語料多 donor 呼叫端證據轉移",
++    "B": "VB2/VB3 語料單 donor 呼叫端證據轉移",
++    "C": "VB1 語料 Declare 記錄真型別轉移",
++    "D": "Win16 API 標準 VB 宣告對照（API Viewer 慣例，未實測）",
++}
+ 
+ 
+-def _vb23_declare_transfer(name, dll, nargs, frame, arg_types,
+-                           call_sites):
+-    """回 (transfer_arg_types, donors) 或 (None, 0)。"""
+-    if not name or not nargs:
+-        return None, 0
++def _vb23_declare_norm_dll(dll):
+     d = (dll or "").lower()
+-    for suf in (".exe", ".dll", "."):
++    for suf in (".exe", ".dll", ".drv", ".vbx", "."):
+         if d.endswith(suf):
+             d = d[:-len(suf)]
+             break
+-    hit = _VB23_DECLARE_TRANSFER.get(f"{d}|{name.lower()}|{nargs}")
+-    if not hit:
+-        return None, 0
+-    spec, donors = hit
+-    parts = spec.split(",")
++    return d
++
++
++def _vb23_declare_transfer(name, dll, nargs, frame, arg_types,
++                           call_sites):
++    """回 (transfer_arg_types, donors, source, nargs_used) 或
++    (None, 0, None, None)。nargs=None 或與表唯一 nargs 衝突
++    （w12 推定）時以表推定 nargs（呼叫端須明標推定）。"""
++    if not name:
++        return None, 0, None, None
++    d = _vb23_declare_norm_dll(dll)
++    hit = None
++    if nargs is not None:
++        hit = _VB23_DECLARE_TRANSFER.get(f"{d}|{name.lower()}|{nargs}")
++    if hit is None:
++        # 以 (DLL, 名) 查唯一 nargs 條目（nargs 未知/w12 誤判）
++        cands = [(k, v) for k, v in _VB23_DECLARE_TRANSFER.items()
++                 if k.rsplit("|", 1)[0] == f"{d}|{name.lower()}"]
++        if len(cands) != 1:
++            return None, 0, None, None
++        k, hit = cands[0]
++        table_nargs = int(k.rsplit("|", 1)[1])
++        if call_sites and nargs is not None:
++            # 有呼叫點證實 nargs 與表衝突：不套用（宣告變體）
++            return None, 0, None, None
++        nargs = table_nargs
++    spec, donors, source = hit
++    parts = spec.split(",") if spec else []
+     if len(parts) != nargs:
+-        return None, 0
+-    widths = [int(x[1:]) for x in parts]
++        return None, 0, None, None
++    widths = [int(x.rsplit(":", 1)[-1][-1]) if x.startswith("U:")
++              else int(x[1:]) for x in parts]
+     if frame is not None and sum(widths) != frame:
+-        return None, 0
++        return None, 0, None, None
+     # 本樣本部分證據一致性：已知寬度/恆字串位置不得衝突
+     for i, a in enumerate(arg_types or []):
++        if i >= nargs:
++            return None, 0, None, None
+         if a.get("width") and a["width"] != widths[i]:
+-            return None, 0
++            return None, 0, None, None
+         if a.get("string_actual") is True and parts[i][0] != "S":
+-            return None, 0
++            return None, 0, None, None
+         if a.get("string_actual") is False and parts[i][0] == "S":
+-            return None, 0
++            return None, 0, None, None
+     # 有呼叫點但無 frame 且無部分型別可核對：不套用
+-    if call_sites and frame is None and not arg_types:
+-        return None, 0
++    if call_sites and frame is None and not arg_types and nargs:
++        return None, 0, None, None
+     out = []
+     for i, x in enumerate(parts):
+-        t = _VB23_TRANSFER_TYPES[x[0]]
++        if x.startswith("U:"):
++            t, byval = x[2:-1], False
++        else:
++            t = _VB23_TRANSFER_TYPES[x[0].upper()]
++            byval = x[0].isupper() and t != "Any"
+         out.append({"index": i + 1, "width": widths[i], "type": t,
+-                    "byval": t != "Any", "grade": "推定",
++                    "byval": byval, "grade": "推定",
+                     "kinds": [], "string_actual": t == "String",
+-                    "evidence": (f"跨樣本同名同 DLL 轉移"
+-                                 f"（{donors} 支 donor 樣本呼叫端"
+-                                 f"證據唯一簽名、無衝突；本樣本"
++                    "evidence": (f"{_VB23_TRANSFER_SOURCE[source]}"
++                                 f"（donor {donors} 支；本樣本"
+                                  f"未獨立證實，推定）")})
+-    return out, donors
++    return out, donors, source, nargs
+ 
+ 
+ 
+@@ -16467,12 +16656,22 @@
+                 arg_types, arg_stats = _vb23_declare_classify_args(
+                     nargs, _solved_calls)
+             _transfer_types, _transfer_donors = (None, 0)
+-            if nargs is not None and \
+-                    not arg_stats["typed_complete"]:
+-                _transfer_types, _transfer_donors = \
++            _transfer_source, _nargs_inferred = None, None
++            if not arg_stats["typed_complete"] and not (
++                    nargs == 0 and call_sites):
++                (_transfer_types, _transfer_donors,
++                 _transfer_source, _tn) = \
+                     _vb23_declare_transfer(
+                         fn["name"], dll_name, nargs, frame,
+                         arg_types, call_sites)
++                if _transfer_types is not None and _tn != nargs:
++                    # nargs 未知或 w12 推定與表衝突：表推定
++                    # nargs（推定明標，nargs 本欄不改寫）
++                    _nargs_inferred = _tn
++                    nargs = _tn
++                    nargs_src = (
++                        "轉移表唯一 nargs 推定"
++                        f"（來源層 {_transfer_source}，推定）")
+             arg_types_evidence = (
+                 f"呼叫點 {call_sites} 處、寬度唯一解 "
+                 f"{len(_solved_calls)} 處（frame/fixup/push "
+@@ -16511,11 +16710,13 @@
+                     f"逐引數型別：{arg_types_evidence}；"
+                     "引數名生成 argN（原名未存）；"
+                     "池名為匯出名（單一名儲存+runtime 匯出解析"
+-                    "必要，強推定），Alias 的 VB 端名未存、未解"
+-                    + (f"；逐引數型別跨樣本轉移推定"
+-                       f"（{_transfer_donors} 支 donor，"
++                    "必要，強推定），Alias VB 端名格式未存"
++                    "（池/ext 無第二名欄，證實未存）"
++                    + (f"；逐引數型別轉移推定"
++                       f"（來源層 {_transfer_source}、"
++                       f"donor {_transfer_donors} 支，"
+                        f"本樣本未獨立證實）"
+-                       if _transfer_types else "")
++                       if _transfer_types is not None else "")
+                     + (f"；frame={frame}B" if frame is not None else "")
+                     + (f"；描述子 {len(desc_offs)} 筆合併"
+                        if len(desc_offs) > 1 else ""))
+@@ -16558,18 +16759,37 @@
+                 "arg_byref_any_positions":
+                     arg_stats["byref_any_positions"],
+                 "signature_typed_complete":
+-                    bool(complete and arg_stats["typed_complete"]),
++                    bool(complete and (arg_stats["typed_complete"]
++                                       or nargs == 0)),
+                 "signature_typed_complete_strict":
+                     bool(complete
+-                         and arg_stats["typed_complete_strict"]),
+-                # 第二十六輪 B：跨樣本轉移推定（分開計數）
++                         and (arg_stats["typed_complete_strict"]
++                              or nargs == 0)),
++                "signature_typed_complete_zeroarg":
++                    bool(complete and nargs == 0),
++                # 第二十六/二十七輪 B：轉移推定（分開計數）
+                 "arg_types_transfer": _transfer_types or [],
+                 "signature_typed_complete_transfer":
+-                    bool(_transfer_types),
++                    _transfer_types is not None,
+                 "transfer_donors": _transfer_donors,
++                "transfer_source": _transfer_source,
++                "nargs_inferred_transfer": _nargs_inferred,
++                # 第二十七輪 B Alias 證據：池記錄格式
++                # [len][name][link u16][00] 全語料 75 支
++                # 1,707 記錄連續無間隙、非末筆尾 byte 恆 0
++                # （1,632/1,632），無第二名字串欄；ext 28
++                # word 中 w20/w23 為 DLL/匯出名符號偏移、
++                # 其餘為常數/模組/區塊偏移，無 Alias 指標
++                # 欄。池名含 _lclose 等匯出式拼法 10 筆佐證
++                # 池名即匯出名。VB 端 Alias 名未存，屬格式
++                # 未存（證實未存），不捏造 Alias 子句。
++                "alias_stored": False,
+                 "alias_evidence": (
+-                    "池名為匯出名（強推定）；Alias VB 端名"
+-                    "未存於池/ext，屬未解，不捏造 Alias 子句"),
++                    "池名為匯出名（強推定，_lclose 等匯出式"
++                    "拼法佐證）；池記錄 [len][name][link][00] "
++                    "連續無第二名欄、ext 無 Alias 指標欄，"
++                    "Alias VB 端名格式未存（證實未存），"
++                    "不捏造 Alias 子句"),
+             })
+     ext_descriptors = []
+     for off in sorted(ext_recs):
+@@ -16987,6 +17207,16 @@
+         1 for d in declares
+         if d.get("signature_typed_complete")
+         or d.get("signature_typed_complete_transfer"))
++    total["declare_typed_complete_zeroarg"] = sum(
++        1 for d in declares
++        if d.get("signature_typed_complete_zeroarg"))
++    for _src in ("a", "b", "c", "d"):
++        total[f"declare_transfer_{_src}"] = sum(
++            1 for d in declares
++            if d.get("transfer_source") == _src.upper())
++    total["declare_nargs_inferred_transfer"] = sum(
++        1 for d in declares
++        if d.get("nargs_inferred_transfer") is not None)
+     total["declare_partially_typed"] = sum(
+         1 for d in declares
+         if d.get("arg_typed_positions")

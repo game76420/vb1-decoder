@@ -1112,8 +1112,8 @@ check("第十四輪 D 選單 Shortcut Ctrl+X",
 _m = _fp_parse_menu_stream(b"\x13\xff\x03\x06&Index\x08\x1b\x00\xff\x01\x00\x00")
 check("第十四輪 D 選單 Shortcut F1", _m["shortcut"] == "F1", str(_m))
 check("第十四輪 D Shortcut 表（Ctrl/Shift+F）",
-      _fp_shortcut_name(39) == "Ctrl+F1"
-      and _fp_shortcut_name(51) == "Shift+F1"
+      _fp_shortcut_name(39) == "Ctrl+F2"
+      and _fp_shortcut_name(51) == "Shift+F3"
       and _fp_shortcut_name(12) == "Ctrl+L")
 _m = _fp_parse_menu_stream(b"\x13\xff\x03\x04Undo\x05\x00\xff\x01\x00\x00")
 check("第十五輪 C 選單 prop05 Enabled=False 證實",
@@ -1212,7 +1212,7 @@ check("第十五輪 A SSCommand prop22 caption（新版 THREED）",
 _m = _fp_parse_menu_stream(bytes.fromhex("13ff082700ff01212b"))
 check("第十五輪 A 選單 ff08 Shortcut + caption 缺席空推定",
       _m["caption"] == "" and _m["caption_absent"] is True
-      and _m["shortcut"] == "Ctrl+F1", str(_m))
+      and _m["shortcut"] == "Ctrl+F2", str(_m))
 _r = _pcs15(bytes.fromhex(
     "ff084d685468726565642002220125ffff026801f0006411741012"
     "c0ffff0013c0ffff00158080800016ffffff0017c0c0c00018c0c0"

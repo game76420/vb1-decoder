@@ -1,0 +1,479 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -11041,24 +11041,49 @@
+ # 31 支驗證 level 不為負、父選單後必有子項、尾 pop=level+1。
+ # Visible 無證據欄位（語料無對應屬性尾段），回 None 不假裝。
+ def _fp_shortcut_name(code):
+-    """Shortcut code → 名稱（推定表；語料實測 code 見 report）。"""
++    """Shortcut code → 名稱。代碼表依公開 MenuAccelConstants
++    （vbMenuAccelCtrlA=1..CtrlZ=26、F1=27..F9=35、F11=36、
++    F12=37、Ctrl+F1=38..Ctrl+F12=48、Shift+F1=49..59、
++    Shift+Ctrl+F1=60..70、Ctrl+Ins=71、Shift+Ins=72、Del=73、
++    Shift+Del=74、Alt+Bksp=75；F10 系列不存在）。
++    第二十七輪 C 更正：舊表誤含 F10（F12=38、Shift+F1=51、
++    最大 79），36 以上標籤全數偏移。串流碼與此表一致為推定
++    （27..35 有 rodent F1/F2/F3 等語料子集支持）。"""
+     if not code:
+         return None
+     if 1 <= code <= 26:
+         return "Ctrl+" + chr(ord("A") + code - 1)
+-    if 27 <= code <= 38:
+-        return f"F{code - 26}"
+-    if 39 <= code <= 50:
+-        return f"Ctrl+F{code - 38}"
+-    if 51 <= code <= 62:
+-        return f"Shift+F{code - 50}"
+-    if 63 <= code <= 74:
+-        return f"Shift+Ctrl+F{code - 62}"
+-    return {75: "Ctrl+Ins", 76: "Shift+Ins", 77: "Del",
+-            78: "Shift+Del", 79: "Alt+Bksp"}.get(
++    fkeys = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12)
++    for base, prefix in ((27, ""), (38, "Ctrl+"), (49, "Shift+"),
++                         (60, "Shift+Ctrl+")):
++        if base <= code < base + 11:
++            return f"{prefix}F{fkeys[code - base]}"
++    return {71: "Ctrl+Ins", 72: "Shift+Ins", 73: "Del",
++            74: "Shift+Del", 75: "Alt+Bksp"}.get(
+                 code, f"code{code}（未解）")
+ 
+ 
++def _exp_shortcut_token(code):
++    """Shortcut code → 文字 FRM 正規 token（公開 FRM 範例：
++    Ctrl+字母 ^X、F 鍵 {F3}、Ctrl+F ^{F3}、Shift+F +{F3}、
++    Shift+Ctrl+F +^{F3}、Ctrl+Ins ^{INSERT}、Shift+Ins
++    +{INSERT}、Del {DEL}、Shift+Del +{DEL}、Alt+Bksp
++    %{BKSP}）。未知碼回 None（不捏造設計屬性行）。
++    第二十七輪 C：舊版誤寫數值 Shortcut = 28，FRM 格式
++    無此表示（IDE 實開未測，僅格式層級更正）。"""
++    if not code or not isinstance(code, int):
++        return None
++    if 1 <= code <= 26:
++        return "^" + chr(ord("A") + code - 1)
++    fkeys = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12)
++    for base, prefix in ((27, ""), (38, "^"), (49, "+"),
++                         (60, "+^")):
++        if base <= code < base + 11:
++            return "%s{F%d}" % (prefix, fkeys[code - base])
++    return {71: "^{INSERT}", 72: "+{INSERT}", 73: "{DEL}",
++            74: "+{DEL}", 75: "%{BKSP}"}.get(code)
++
++
+ def _fp_parse_menu_stream(stream):
+     """Menu 控制項串流 → menu dict（非 Menu/解析失敗回 None）。
+ 
+@@ -17252,12 +17277,22 @@
+     return '"' + s.replace('"', '""') + '"'
+ 
+ 
++def _exp_fmt_num(v):
++    """數值格式化：整數值浮點寫整數（設計器 Size = 12，
++    非 12.0）；其餘 repr。"""
++    if isinstance(v, float) and v == int(v) and abs(v) < 1e15:
++        return str(int(v))
++    return repr(v)
++
++
+ def _exp_fmt_value(version, cls, pid, name, val):
+     """回 (文字值, 類別)；類別 named/comment。"""
+     typ = _FP_PROP_TYPES.get((cls, pid))
+     if isinstance(val, str):
+         return _exp_fmt_str(val), "named"
+     if isinstance(val, float):
++        if val != val or val in (float("inf"), float("-inf")):
++            return None, "comment"  # 非有限值無 VB 數值表示
+         return repr(val), "named"
+     if isinstance(val, int):
+         if typ == "color" or (name or "").endswith("Color"):
+@@ -17293,6 +17328,7 @@
+         self.procs_exported = 0
+         self.declares = 0
+         self.declares_comment = 0
++        self.vbx_invalid_dropped = 0  # v27-C 非法 VBX 檔名行丟棄數
+         self.forms = 0
+         self.modules_bas = 0
+         self.frx_entries = []
+@@ -17624,10 +17660,16 @@
+                           "(Shortcut code, encoded as Shortcut "
+                           "line below)")
+             else:
+-                lines.append(f"Shortcut = {val}   "
+-                             "' [inferred: Menu prop8 Shortcut "
+-                             "code]")
+-                stats.exported_named += 1
++                _tok = _exp_shortcut_token(val)
++                if _tok:
++                    lines.append(f"Shortcut = {_tok}   "
++                                 "' [inferred: Menu prop8 "
++                                 "Shortcut code]")
++                    stats.exported_named += 1
++                else:
++                    stats.exported_comment += 1
++                    lines.append(f"' [unresolved] Shortcut code "
++                                 f"{val} (no FRM token)")
+             continue
+         if cls == "Menu" and pid in (6, 7) and val == 255:
+             # prop6=Separator 旗標（Caption="-" 已編碼）、
+@@ -17700,7 +17742,7 @@
+                     + (" {0BE35203-8F91-11CE-9DE3-00AA004BB851}"
+                        if cls.startswith("VBX:") else ""))
+                 lines.append(f"   Name = {_exp_fmt_str(fname)}")
+-                lines.append(f"   Size = {fsize!r}")
++                lines.append("   Size = %s" % _exp_fmt_num(fsize))
+                 lines.append("   Charset = 0   ' [generated]")
+                 lines.append("   Weight = %d   ' [inferred from flag]"
+                              % (700 if flag & 1 else 400))
+@@ -17713,7 +17755,8 @@
+             else:
+                 _emit("FontName",
+                       f"FontName = {_exp_fmt_str(fname)}")
+-                _emit("FontSize", f"FontSize = {fsize!r}")
++                _emit("FontSize",
++                      f"FontSize = {_exp_fmt_num(fsize)}")
+                 _emit("FontBold",
+                       "FontBold = %d" % (-1 if flag & 1 else 0))
+                 _emit("FontItalic", "FontItalic = %d"
+@@ -17911,14 +17954,20 @@
+                 stats.parsed_props += 1
+                 stats.exported_named += 1
+         if menu.get("shortcut_code") and "Shortcut" not in emitted:
+-            # 第二十五輪 B：Shortcut 數值即 FRM 正規表示
+-            # （代碼對映 1=Ctrl+A..26=Ctrl+Z、27=F1..），
+-            # 計具名匯出不再計註解。
+-            _emit("Shortcut",
+-                  f"Shortcut = {menu['shortcut_code']}"
+-                  f"   ' [{menu.get('shortcut')}]")
++            # 第二十七輪 C 更正：FRM Shortcut 為文字 token
++            # （^X/{F3}/+{F3} 等），非數值；代碼表依公開
++            # MenuAccelConstants（F10 不存在，最大 75）。
++            _tok = _exp_shortcut_token(menu["shortcut_code"])
+             stats.parsed_props += 1
+-            stats.exported_named += 1
++            if _tok and _emit("Shortcut",
++                              f"Shortcut = {_tok}"
++                              f"   ' [{menu.get('shortcut')}]"):
++                stats.exported_named += 1
++            elif not _tok:
++                stats.exported_comment += 1
++                lines.append(
++                    f"' [unresolved] Shortcut code "
++                    f"{menu['shortcut_code']} (no FRM token)")
+     # caption 掃描值（props 無 Caption 槽時）
+     if not caption_done and ctl.get("caption") is not None \
+             and cls in ("Label", "CommandButton", "CheckBox",
+@@ -18115,9 +18164,13 @@
+         self.data = bytearray()
+         self.entries = []
+ 
+-    def _ref(self, off):
++    def _ref(self, off, dollar=False):
+         if self.target_vb6:
+-            return '"%s":%04X' % (self.filename, off)
++            # 第二十七輪 C：VB6 字串型 FRX 參照帶 $ 前綴
++            # （Caption/ToolTipText = $"Form1.frx":0000，
++            # 公開 FRM 範例）；圖片/Text/List/ItemData 不帶。
++            return '%s"%s":%04X' % ("$" if dollar else "",
++                                    self.filename, off)
+         return "%s:%04X" % (self.filename, off)
+ 
+     def _add_record(self, record, kind, cls, prop_name, fmt,
+@@ -18128,7 +18181,7 @@
+                              "record_bytes": len(record),
+                              "record_kind": kind, "class": cls,
+                              "property": prop_name, "format": fmt})
+-        return self._ref(off)
++        return self._ref(off, dollar=(kind == "caption-string"))
+ 
+     def add(self, payload, cls, prop_name, fmt, custom=False):
+         record, kind = _exp_frx_record_picture(
+@@ -18306,6 +18359,36 @@
+     return forms
+ 
+ 
++def _exp_sanitize_code_line(line):
++    """偽 Basic 行控制位元組處理（v27-C）：字串字面值內的
++    控制字元改 Chr$(n) 串接（語意保留），字串外改空白；
++    tab 保留。FRM/BAS 為文字檔，控制位元組會破壞載入。"""
++    if not any(ord(c) < 32 and c != "\t" or ord(c) == 127
++               for c in line):
++        return line
++    out = []
++    in_str = False
++    i = 0
++    while i < len(line):
++        c = line[i]
++        if c == '"':
++            if in_str and i + 1 < len(line) and line[i + 1] == '"':
++                out.append('""')
++                i += 2
++                continue
++            in_str = not in_str
++            out.append(c)
++        elif (ord(c) < 32 and c != "\t") or ord(c) == 127:
++            if in_str:
++                out.append('" & Chr$(%d) & "' % ord(c))
++            else:
++                out.append(" ")
++        else:
++            out.append(c)
++        i += 1
++    return "".join(out)
++
++
+ def _exp_code_lines(module, stats, declares_first=True):
+     """模組偽 Basic -> 可匯出行。VB23 程序無 Sub 包裝者補生成包裝
+     並明標；(init) 宣告段原樣保留加註解；Declare 簽名原樣/
+@@ -18359,7 +18442,7 @@
+                              else "End Sub")
+         lines.append("")
+         stats.procs_exported += 1
+-    return lines
++    return [_exp_sanitize_code_line(ln) for ln in lines]
+ 
+ 
+ def _exp_render_form(version, form, module, stats, target_vb6,
+@@ -18572,14 +18655,18 @@
+             fname = f"{base}{n}" + (".bas" if target_vb6 else ".BAS")
+             n += 1
+         used_names.add(fname.lower())
+-        lines = ["' [exported by vb1_decoder v22-E: pseudo-Basic,"
+-                 " not original source]"]
++        # 第二十七輪 C：VB6 .bas 以 Attribute VB_Name 為首行
++        # （公開格式：標準模組首行即 Attribute，註解在其後）；
++        # 舊版註解在 Attribute 之前，與設計器寫出形狀不符。
++        lines = []
++        if target_vb6:
++            lines.append(f'Attribute VB_Name = "{base}"')
++        lines.append("' [exported by vb1_decoder v22-E: pseudo-Basic,"
++                     " not original source]")
+         if generated:
+             lines.append("' [generated-name] module name not recovered"
+                          f" (segment/rcdata {m.get('segment')}"
+                          f"/{m.get('rcdata_id')})")
+-        if target_vb6:
+-            lines.append(f'Attribute VB_Name = "{base}"')
+         lines.append("")
+         # VB23 Declare 在 report 頂層，未在任何模組出現者掛第一個 BAS
+         mod_for_code = m
+@@ -18617,7 +18704,13 @@
+     for f in original_files:
+         base_f = os.path.basename(str(f)).upper()
+         if base_f.endswith(".VBX") and base_f not in vbx_files:
+-            vbx_files.append(base_f)
++            # 第二十七輪 C：垃圾前綴項（#GGRID.VBX 等清單偏移
++            # 重複）不是合法檔名，寫入 MAK 只會讓 IDE 找不到
++            # 檔案；丟棄並計數，真 VBX 由另列項/類別推定涵蓋。
++            if re.fullmatch(r"[A-Z0-9_][A-Z0-9_ -]*\.VBX", base_f):
++                vbx_files.append(base_f)
++            else:
++                stats.vbx_invalid_dropped += 1
+     vbx_classes = sorted({ctl.get("class_name")
+                           for form in forms
+                           for ctl in form.get("controls") or []
+@@ -18650,11 +18743,25 @@
+         if first_form:
+             vbp += [f'IconForm="{first_form}"',
+                     f'Startup="{first_form}"']
++        # 第二十七輪 C：補齊 VB6 設計器常寫欄位與順序
++        # （Command32 在 ExeName32/Name 之間；其後
++        # ServerSupportFiles/編譯選項/StartMode 等與
++        # [MS Transaction Server] 區段，值皆設計器預設；
++        # 公開 VBP 範例對照，IDE 實開未測）。
+         vbp += ['HelpFile=""', f'Title="{proj}"',
+-                f'ExeName32="{exe_name}"', f'Name="{proj}"',
++                f'ExeName32="{exe_name}"', 'Command32=""',
++                f'Name="{proj}"',
+                 'HelpContextID="0"', 'CompatibleMode="0"',
+                 "MajorVer=1", "MinorVer=0", "RevisionVer=0",
+-                "AutoIncrementVer=0"]
++                "AutoIncrementVer=0", "ServerSupportFiles=0",
++                "CompilationType=0", "OptimizationType=0",
++                "FavorPentiumPro(tm)=0", "CodeViewDebugInfo=0",
++                "NoAliasing=0", "BoundsCheck=0",
++                "OverflowCheck=0", "FlPointCheck=0",
++                "FDIVCheck=0", "UnroundedFP=0", "StartMode=0",
++                "Unattended=0", "Retained=0",
++                "ThreadPerObject=0", "MaxNumberOfThreads=1",
++                "[MS Transaction Server]", "AutoRefresh=1"]
+         proj_file = proj + ".vbp"
+         with open(os.path.join(out_dir, proj_file), "wb") as fh:
+             fh.write(("\r\n".join(vbp) + "\r\n").encode("latin1"))
+@@ -18780,6 +18887,11 @@
+         "ProjWinShow/IconForm/Title/ExeName，ProjWinSize 生成預設）；"
+         "VBP 含 stdole Reference 與已對映 OCX 的 Object 行，未對映"
+         " VBX 不捏造 GUID。",
++        "- 第二十七輪 C 格式對照公開規格：Shortcut 寫文字 token"
++        "（^X/{F3}/+{F3}，代碼表依 MenuAccelConstants、F10 不存在，"
++        "串流碼一致為推定）；VB6 字串型 FRX 參照帶 $ 前綴、BAS "
++        "首行 Attribute VB_Name、VBP 補齊設計器欄位（值為預設）。"
++        "IDE 實開未測，不宣稱可直接開啟。",
+         "- FRM/MAK/VBP 以 latin1 寫出以保留原字串位元組，FRM 內偽"
+         " Basic 中文註解因此降為 '?'；BAS 為 UTF-8（含中文註解），"
+         "進 IDE 前可能需轉 ANSI。",
+@@ -18858,7 +18970,7 @@
+ 
+ # --- 匯出專案往返解析（v23-C）---------------------------------------
+ _EXP_FRX_REF_RE = re.compile(
+-    r'^\s*([A-Za-z_][\w]*)\s*=\s*(?:"([^"]+\.frx)":([0-9A-Fa-f]+)'
++    r'^\s*([A-Za-z_][\w]*)\s*=\s*(\$)?(?:"([^"]+\.frx)":([0-9A-Fa-f]+)'
+     r'|([^\s"]+\.FRX):([0-9A-Fa-f]+))', re.M | re.I)
+ _EXP_PIC_MAGIC = ((b"BM", "BMP"), (b"\x00\x00\x01\x00", "ICO"),
+                   (b"\x00\x00\x02\x00", "CUR"), (b"GIF8", "GIF"),
+@@ -18924,7 +19036,9 @@
+             if ln.startswith("Reference="):
+                 references.append(ln[10:])
+                 continue
+-            m = re.match(r"(\w+)=(.*)$", ln)
++            if ln.startswith("[") and ln.endswith("]"):
++                continue  # [MS Transaction Server] 區段標頭
++            m = re.match(r"([\w()]+)=(.*)$", ln)
+             if m:
+                 meta[m.group(1)] = m.group(2).strip().strip('"')
+         else:
+@@ -19017,6 +19131,46 @@
+                 chk("bas_attribute_name",
+                     _am.group(1).lower()
+                     == os.path.splitext(_f)[0].lower())
++    # 第二十七輪 C 檢查擴項（公開格式對照；IDE 實開未測）：
++    # VB6 BAS 首行 Attribute、VBP 設計器欄位齊全、
++    # MAK/VBP meta 引號形式（字串欄加引號、數值欄不加）
++    if is_vbp:
++        for _f in bas_files:
++            _bp = os.path.join(out_dir, _f)
++            if os.path.isfile(_bp):
++                _first = open(_bp, "rb").read().decode(
++                    "latin1").splitlines()
++                chk("bas_attribute_first_line", bool(_first) and
++                    bool(re.match(r'Attribute VB_Name = "[^"]+"$',
++                                  _first[0].strip())))
++        for _k in ("Type", "IconForm", "Startup", "HelpFile",
++                   "Title", "ExeName32", "Command32", "Name",
++                   "HelpContextID", "CompatibleMode", "MajorVer",
++                   "MinorVer", "RevisionVer", "AutoIncrementVer",
++                   "ServerSupportFiles", "CompilationType",
++                   "OptimizationType", "FavorPentiumPro(tm)",
++                   "CodeViewDebugInfo", "NoAliasing", "BoundsCheck",
++                   "OverflowCheck", "FlPointCheck", "FDIVCheck",
++                   "UnroundedFP", "StartMode", "Unattended",
++                   "Retained", "ThreadPerObject",
++                   "MaxNumberOfThreads", "AutoRefresh"):
++            chk("vbp_designer_field_" + _k, _k in meta)
++    _quoted_keys = (("IconForm", "Startup", "HelpFile", "Title",
++                     "ExeName32", "Command32", "Name",
++                     "HelpContextID", "CompatibleMode")
++                    if is_vbp else ("IconForm", "Title", "ExeName"))
++    for _ln in lines:
++        _km = re.match(r"([\w()]+)=(.*)$", _ln)
++        if _km and _km.group(1) in _quoted_keys:
++            chk("project_meta_quoting",
++                bool(re.fullmatch(r'"[^"]*"', _km.group(2).strip())))
++        elif _km and _km.group(1) in ("ProjWinSize", "ProjWinShow",
++                                       "MajorVer", "MinorVer",
++                                       "RevisionVer",
++                                       "AutoIncrementVer"):
++            chk("project_meta_quoting",
++                not _km.group(2).strip().startswith('"'))
++    _frm_object_guids = []
+     forms = []
+     for fname in form_files:
+         path = os.path.join(out_dir, fname)
+@@ -19065,6 +19219,59 @@
+                 "VB_Name", "VB_GlobalNameSpace", "VB_Creatable",
+                 "VB_PredeclaredId", "VB_Exposed", "VB_Description",
+                 "VB_HelpID", "VB_MemberFlags"))
++        # 第二十七輪 C：Shortcut token 形式（非數值）、
++        # TabIndex/Index 非負、Font Weight/Size 值域、
++        # VB6 Attribute 五欄順序、根類別與目標一致、
++        # 同名控制項 Index 有效（全有/唯一/同類別）
++        for _sm in re.finditer(r"(?m)^\s*Shortcut\s*=\s*(\S+)",
++                               ftext):
++            chk("frm_shortcut_token_format", bool(re.fullmatch(
++                r"(\^[A-Z]|\+?\^?\{(F([1-9]|1[12])|INSERT|DEL|BKSP)\}"
++                r"|%\{BKSP\})", _sm.group(1))))
++        for _tm in re.finditer(
++                r"(?m)^\s*(TabIndex|Index)\s*=\s*(-?\d+)", ftext):
++            chk("frm_" + _tm.group(1).lower() + "_nonnegative",
++                int(_tm.group(2)) >= 0)
++        for _wm in re.finditer(r"(?m)^\s*Weight\s*=\s*(\d+)",
++                               ftext):
++            chk("frm_font_weight_value",
++                100 <= int(_wm.group(1)) <= 900
++                and int(_wm.group(1)) % 100 == 0)
++        for _zm in re.finditer(
++                r"(?m)^\s*Size\s*=\s*([0-9.]+)", ftext):
++            chk("frm_font_size_positive", float(_zm.group(1)) > 0)
++        if is_vbp:
++            _attrs = re.findall(r"(?m)^Attribute (\w+)", ftext)
++            chk("frm_attribute_set_order", _attrs == [
++                "VB_Name", "VB_GlobalNameSpace", "VB_Creatable",
++                "VB_PredeclaredId", "VB_Exposed"])
++        if parsed["root"]:
++            chk("frm_root_class_target",
++                parsed["root"]["class"] in
++                (("VB.Form", "VB.MDIForm") if is_vbp
++                 else ("Form", "MDIForm")))
++            _nodes = []
++
++            def _walk(_n):
++                _nodes.append(_n)
++                for _ch in _n.get("children") or []:
++                    _walk(_ch)
++            _walk(parsed["root"])
++            _by_name = {}
++            for _n in _nodes[1:]:
++                if _n["class"] != "BeginProperty":
++                    _by_name.setdefault(
++                        _n["name"].lower(), []).append(_n)
++            for _nm, _ns in _by_name.items():
++                if len(_ns) > 1:
++                    _idx = [_n["props"].get("Index") for _n in _ns]
++                    chk("frm_dup_name_index_valid",
++                        all(_i is not None for _i in _idx)
++                        and len(set(_idx)) == len(_idx)
++                        and len({_n["class"] for _n in _ns}) == 1)
++        for _om in re.finditer(
++                r'(?m)^Object = "\{([0-9A-Fa-f-]{36})\}', ftext):
++            _frm_object_guids.append(_om.group(1).upper())
+         # 第二十五輪 D：同區塊重複設計屬性、控制字元、
+         # Font GUID（自訂類別應帶 StdFont GUID、內建不帶；
+         # 類別以 VB. 前綴或已知內建名判，VBX 裸類名視自訂）、
+@@ -19124,10 +19331,19 @@
+         spans = {}
+         for m in _EXP_FRX_REF_RE.finditer(ftext):
+             prop = m.group(1)
+-            frx_name = m.group(2) or m.group(4)
+-            offset = int(m.group(3) or m.group(5), 16)
+-            quoted = m.group(2) is not None
++            dollar = m.group(2) is not None
++            frx_name = m.group(3) or m.group(5)
++            offset = int(m.group(4) or m.group(6), 16)
++            quoted = m.group(3) is not None
+             chk("frx_ref_quoting", quoted == target_vb6)
++            # 第二十七輪 C：$ 前綴僅 VB6 字串型記錄
++            # （caption-string）；Text/圖片/List 不帶。
++            _is_str_kind = not (
++                prop in ("Picture", "Icon", "DragIcon")
++                or re.search(r"Picture|Icon|Bitmap|^Pic", prop)
++                or prop in ("Text", "List", "ItemData"))
++            chk("frx_string_dollar_prefix",
++                dollar == (target_vb6 and _is_str_kind))
+             frx_path = os.path.join(out_dir, frx_name)
+             if not chk("frx_file_exist", os.path.isfile(frx_path)):
+                 errors.append("%s: missing %s" % (fname, frx_name))
+@@ -19200,6 +19416,17 @@
+                 or meta["Startup"] in _roots)
+         if "IconForm" in meta:
+             chk("iconform_known_target", meta["IconForm"] in _roots)
++    # 第二十七輪 C：FRX 無孤兒（目錄內 .frx 皆被參照）、
++    # FRM Object GUID 皆列於 VBP Object 行
++    _referenced_frx = {r["frx"].lower() for f in forms
++                       for r in f.get("frx_refs") or []}
++    for _f in files:
++        if _f.lower().endswith(".frx"):
++            chk("frx_no_orphan", _f.lower() in _referenced_frx)
++    _vbp_guids = {g.upper() for o in objects
++                  for g in re.findall(r"\{([0-9A-Fa-f-]{36})\}", o)}
++    for _g in _frm_object_guids:
++        chk("frm_object_in_vbp", _g in _vbp_guids)
+     total = sum(c["total"] for c in checks.values())
+     ok = sum(c["ok"] for c in checks.values())
+     return {"project_file": proj_file,

@@ -1,0 +1,177 @@
+VB3 handler bytes 35428
+
+=== VB3 token 0x6c10 operand_len(sim)=2 sem=(None, None, False) override=None
+6c10: 	 lods   %es:(%si),%ax
+6c12: 	 mov    %ds,%dx
+6c14: 	 xchg   %ax,%di
+6c15: 	 mov    %ss:0x1cfa,%ds
+6c1a: 	 pop    %bx
+6c1b: 	 add    0x6(%di),%bx
+6c1e: 	 pop    %ds
+6c1f: 	 push   0x6(%bx)
+6c22: 	 push   0x4(%bx)
+6c25: 	 push   0x2(%bx)
+6c28: 	 push   (%bx)
+6c2a: 	 mov    %dx,%ds
+6c2c: 	 lods   %es:(%si),%ax
+6c2e: 	 jmp    *%ax
+6c30: 	 adc    %cx,(%si)
+6c32: 	 mov    $0x11,%ax
+6c35: 	 lods   %es:(%si),%ax
+6c37: 	 mov    %ds,%dx
+6c39: 	 xchg   %ax,%di
+6c3a: 	 mov    %ss:0x1cfa,%ds
+6c3f: 	 pop    %bx
+
+=== VB3 token 0x6d3b operand_len(sim)=2 sem=(None, None, False) override=None
+6d3b: 	 lods   %es:(%si),%ax
+6d3d: 	 mov    %ds,%dx
+6d3f: 	 xchg   %ax,%di
+6d40: 	 mov    %ss:0x1cfa,%ds
+6d45: 	 pop    %bx
+6d46: 	 add    0x6(%di),%bx
+6d49: 	 pop    %ds
+6d4a: 	 pop    (%bx)
+6d4c: 	 pop    0x2(%bx)
+6d4f: 	 pop    0x4(%bx)
+6d52: 	 pop    0x6(%bx)
+6d55: 	 mov    %dx,%ds
+6d57: 	 lods   %es:(%si),%ax
+6d59: 	 jmp    *%ax
+6d5b: 	 adc    (%si),%cl
+6d5d: 	 mov    $0x12,%ax
+6d60: 	 lods   %es:(%si),%ax
+6d62: 	 mov    %ds,%dx
+6d64: 	 xchg   %ax,%di
+6d65: 	 mov    %ss:0x1cfa,%ds
+6d6a: 	 pop    %bx
+
+=== VB3 token 0x773a operand_len(sim)=0 sem=(None, None, False) override=None
+773a: 	 pop    %ax
+773b: 	 pop    %bx
+773c: 	 pop    %cx
+773d: 	 pop    %dx
+773e: 	 pop    %di
+773f: 	 pop    %ss:0xe3c
+7744: 	 pop    %ss:0xe3e
+7749: 	 jmp    0x76fc
+774b: 	 fwait
+774c: 	 add    %ch,%al
+774e: 	 adc    %bp,%di
+7750: 	 mov    $0x9b,%ax
+7753: 	 xor    %ax,%ax
+7755: 	 push   %ax
+7756: 	 mov    $0x9b,%ax
+7759: 	 call   0x7958
+775c: 	 sbb    $0x5,%al
+775e: 	 add    %bp,0x0(%bp,%si)
+7761: 	 push   $0x0
+7763: 	 mov    $0x106,%ax
+7766: 	 pop    %cx
+7767: 	 pop    %ax
+7768: 	 pop    %bx
+7769: 	 cmp    $0x4,%bl
+
+=== VB3 token 0x763f operand_len(sim)=0 sem=(None, None, False) override=None
+763f: 	 call   0x793f
+7642: 	 xor    %ch,%al
+7644: 	 pop    %ax
+7645: 	 lahf
+7646: 	 jmp    0x764c
+7648: 	 add    %ch,%cl
+764a: 	 sub    $0x839d,%ax
+764d: 	 in     (%dx),%al
+764e: 	 or     %cl,-0x6424(%bp,%di)
+7652: 	 fstpl  %ss:(%bx)
+7655: 	 mov    $0x7,%bx
+7658: 	 push   %bx
+7659: 	 xor    %bx,%bx
+765b: 	 push   %bx
+765c: 	 push   %bx
+765d: 	 nop
+765e: 	 fwait
+765f: 	 call   0x793f
+7662: 	 xor    %dx,(%bx,%si)
+7664: 	 jbe    0x7648
+7666: 	 adc    %cl,(%bp,%si)
+7668: 	 jbe    0x767a
+766a: 	 jbe    0x7691
+766c: 	 jbe    0x769c
+766e: 	 jbe    0x76af
+VB2 handler bytes 31112
+
+=== VB2 token 0x6c10 operand_len(sim)=0 sem=(None, None, False) override=None
+6c10: 	 and    0x68f,%dh
+6c14: 	 or     (%bp,%si),%al
+6c16: 	 mov    $0x6c64,%cx
+6c19: 	 jmp    0x6c33
+6c1b: 	 mov    $0x6c64,%cx
+6c1e: 	 pop    %bx
+6c1f: 	 xor    %ax,%ax
+6c21: 	 mov    %cs:(%bx),%al
+6c24: 	 inc    %bx
+6c25: 	 inc    %ax
+6c26: 	 or     %al,%al
+6c28: 	 jne    0x6c2e
+6c2a: 	 mov    %cs:(%bx),%al
+6c2d: 	 inc    %bx
+6c2e: 	 mov    %bx,%ss:0x20a
+6c33: 	 push   %ss
+6c34: 	 pop    %ds
+6c35: 	 add    %ax,%ax
+6c37: 	 mov    %ax,%bx
+6c39: 	 push   %cs
+6c3a: 	 push   %cx
+6c3b: 	 mov    %si,0x1d2a
+6c3f: 	 cmp    $0x11e,%bx
+
+=== VB2 token 0x6d3b operand_len(sim)=0 sem=(None, None, False) override=None
+6d3b: 	 mov    0x1d14,%es
+6d3f: 	 mov    0x1d12,%ds
+6d43: 	 sub    %ax,%ax
+6d45: 	 xchg   %ax,0x2(%bp)
+6d48: 	 mov    %ax,%ss:0x236
+6d4c: 	 lods   %es:(%si),%ax
+6d4e: 	 jmp    *%ax
+6d50: 	 push   %cs
+6d51: 	 call   0x6d65
+6d54: 	 movw   $0x741e,0x1e8
+6d5a: 	 mov    0x236,%ax
+6d5d: 	 mov    %ax,0x1d2a
+6d60: 	 ljmp   $0x6d17,$0x698
+6d65: 	 mov    %es:0x6(%bx),%si
+6d69: 	 or     %si,%si
+
+=== VB2 token 0x773a operand_len(sim)=0 sem=(None, None, False) override=None
+773a: 	 neg    %di
+773c: 	 add    %bp,%di
+773e: 	 sub    %si,%di
+7740: 	 movw   $0x0,(%di)
+7744: 	 movw   $0x0,0x2(%di)
+7749: 	 mov    %di,-0xe(%bp)
+774c: 	 mov    0x1d2a,%si
+7750: 	 xor    %ax,%ax
+7752: 	 mov    %al,0x1d38
+7755: 	 mov    0x1d14,%es
+7759: 	 mov    0x1d12,%ds
+775d: 	 mov    %bp,%ss:0xde6
+7762: 	 lods   %es:(%si),%ax
+7764: 	 jmp    *%ax
+7766: 	 mov    $0x1c,%al
+7768: 	 call   0x6d8b
+
+=== VB2 token 0x763f operand_len(sim)=1 sem=(None, None, False) override=None
+763f: 	 divb   -0x39(%di)
+7642: 	 inc    %si
+7643: 	 add    (%bx,%si),%al
+7645: 	 add    %ah,0x1d22(%bx,%di)
+7649: 	 mov    %ax,0x1d6
+764c: 	 mov    0x1d14,%es
+7650: 	 mov    0x1d12,%ds
+7654: 	 jmp    0x58f2
+7657: 	 lcall  $0x763f,$0x5d2
+765c: 	 cmpw   $0x1,0x1cc
+7661: 	 mov    $0x8002,%ax
+7664: 	 jne    0x7676
+7666: 	 decw   0x1cc
+766a: 	 lcall  $0x765a,$0x645

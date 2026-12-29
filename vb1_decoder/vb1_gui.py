@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v26（第二十六輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v27（第二十七輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -4156,12 +4156,25 @@ def _fp_menu_evidence(controls):
                         "證實", "預設證實")
                     and _m.get("enabled_confidence") in (
                         "證實", "預設證實"))
+        _drop = bool((_c.get("menu_level") or 0) >= 1
+                     and _cap_stored
+                     and all(_m.get(_k) in ("證實", "預設證實")
+                             for _k in ("visible_confidence",
+                                        "enabled_confidence",
+                                        "checked_confidence",
+                                        "shortcut_confidence")))
         _c["menu_evidence"] = {
-            "confidence": "證實" if _bar else "推定",
+            "confidence": "證實" if (_bar or _drop) else "推定",
             "basis_band": ("menu_bar_level0_state_proven" if _bar
+                           else "menu_dropdown_state_proven"
+                           if _drop
                            else "menu_dropdown_hierarchy_inferred"),
             "basis": ("選單列 caption/Visible/Enabled 證實且繪於"
                       "選單列（第二十六輪 C）" if _bar else
+                      "下拉項 caption 已存且 Visible/Enabled/"
+                      "Checked/Shortcut 證實或預設證實，GUI "
+                      "下拉繪製使用（第二十七輪 D；chrome 度量"
+                      "仍近似）" if _drop else
                       "階層 pop 演算法/chrome 近似推定")}
     return controls
 
@@ -4191,6 +4204,22 @@ def _fp_zorder_evidence(controls):
                     and c.get("class_name") not in (
                         "Menu", "Timer", "VBX:CommonDialog"))
     _clean_drawn = [c for c in controls if _clean(c)]
+    # 第二十七輪 D：祖先鏈（parent_pos 上溯）。與 clean 集重疊
+    # 對象全為祖先/後代者，疊放由容器樹（子視窗恆在父面
+    # 之上）決定，z 序不影響繪製結果，計證實子帶
+    # ancestor_descendant_z_proven；含同層/跨樹重疊者維持推定。
+    _anc = []
+    for _i, _c in enumerate(controls):
+        _s = set()
+        _p = _c.get("parent_pos")
+        _seen = 0
+        while _p is not None and 0 <= _p < len(controls) \
+                and _seen < 64:
+            _s.add(_p)
+            _p = controls[_p].get("parent_pos")
+            _seen += 1
+        _anc.append(_s)
+    _pos_of = {id(_c): _i for _i, _c in enumerate(controls)}
     sibling_counter = {}
     for pos, ctl in enumerate(controls):
         geom = ctl.get("geometry_abs") or ctl.get("geometry")
@@ -4214,6 +4243,7 @@ def _fp_zorder_evidence(controls):
                     overlap += 1
         app = ctl.get("appearance") or {}
         _overlap_clean = 0
+        _ovl_others = []
         if geom and _clean(ctl):
             for other in _clean_drawn:
                 if other is ctl:
@@ -4224,8 +4254,15 @@ def _fp_zorder_evidence(controls):
                         min(geom[1] + geom[3], og[1] + og[3]) > \
                         max(geom[1], og[1]):
                     _overlap_clean += 1
-        _z_proven = bool(geom and _clean(ctl)
-                         and _overlap_clean == 0)
+                    _ovl_others.append(other)
+        _z_no_overlap = bool(geom and _clean(ctl)
+                             and _overlap_clean == 0)
+        _z_ancestor = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    for _o in _ovl_others))
+        _z_proven = _z_no_overlap or _z_ancestor
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -4240,10 +4277,17 @@ def _fp_zorder_evidence(controls):
             "overlap_count": overlap,
             "overlap_clean_count": _overlap_clean,
             "confidence": "證實" if _z_proven else "推定",
-            "basis_band": ("no_overlap_z_irrelevant" if _z_proven
+            "basis_band": ("no_overlap_z_irrelevant"
+                           if _z_no_overlap
+                           else "ancestor_descendant_z_proven"
+                           if _z_ancestor
                            else "record_order_inferred"),
             "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
-                      "結果無效應（第二十六輪 C）" if _z_proven
+                      "結果無效應（第二十六輪 C）" if _z_no_overlap
+                      else "重疊對象全為祖先/後代，子視窗恆在"
+                      "父面之上，疊放由容器樹深度優先序列化"
+                      "決定（第二十七輪 D）"
+                      if _z_ancestor
                       else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
@@ -4275,21 +4319,25 @@ def _fp_zorder_evidence(controls):
 # 31 支驗證 level 不為負、父選單後必有子項、尾 pop=level+1。
 # Visible 無證據欄位（語料無對應屬性尾段），回 None 不假裝。
 def _fp_shortcut_name(code):
-    """Shortcut code → 名稱（推定表；語料實測 code 見 report）。"""
+    """Shortcut code → 名稱。代碼表依公開 MenuAccelConstants
+    （vbMenuAccelCtrlA=1..CtrlZ=26、F1=27..F9=35、F11=36、
+    F12=37、Ctrl+F1=38..Ctrl+F12=48、Shift+F1=49..59、
+    Shift+Ctrl+F1=60..70、Ctrl+Ins=71、Shift+Ins=72、Del=73、
+    Shift+Del=74、Alt+Bksp=75；F10 系列不存在）。
+    第二十七輪 C 更正：舊表誤含 F10（F12=38、Shift+F1=51、
+    最大 79），36 以上標籤全數偏移。串流碼與此表一致為推定
+    （27..35 有 rodent F1/F2/F3 等語料子集支持）。"""
     if not code:
         return None
     if 1 <= code <= 26:
         return "Ctrl+" + chr(ord("A") + code - 1)
-    if 27 <= code <= 38:
-        return f"F{code - 26}"
-    if 39 <= code <= 50:
-        return f"Ctrl+F{code - 38}"
-    if 51 <= code <= 62:
-        return f"Shift+F{code - 50}"
-    if 63 <= code <= 74:
-        return f"Shift+Ctrl+F{code - 62}"
-    return {75: "Ctrl+Ins", 76: "Shift+Ins", 77: "Del",
-            78: "Shift+Del", 79: "Alt+Bksp"}.get(
+    fkeys = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12)
+    for base, prefix in ((27, ""), (38, "Ctrl+"), (49, "Shift+"),
+                         (60, "Shift+Ctrl+")):
+        if base <= code < base + 11:
+            return f"{prefix}F{fkeys[code - base]}"
+    return {71: "Ctrl+Ins", 72: "Shift+Ins", 73: "Del",
+            74: "Shift+Del", 75: "Alt+Bksp"}.get(
                 code, f"code{code}（未解）")
 
 
@@ -7094,9 +7142,14 @@ class Vb1GuiApp:
         x0, y0 = ox + left * scale, oy + top * scale
         x1, y1 = x0 + max(width * scale, 4), y0 + max(height * scale, 4)
         cls = ctl.get("class_name") or ""
-        caption = (ctl.get("caption") or "").replace("&", "")
+        _cap_raw = ctl.get("caption") or ""
+        # 第二十七輪 D：控制項 mnemonic（&X 底線、&& 字面 &），
+        # 舊版一律刪 & 不畫底線（選單第二十六輪 C 已修正）。
+        caption, _mn_under = self._mnemonic(_cap_raw)
         # 乾淨模式 caption 缺失畫空白（runtime 真值），不拿名稱冒充
         label = caption if clean else (caption or ctl["name"])
+        if label != caption:
+            _mn_under = None
         tag = f"ctl_{id(ctl)}"
         # 第十四輪 C2：依解析外觀屬性繪製（缺值才用舊近似色盤）。
         # 注意 D patch 合併點：VBX:SSPanel/SSFrame/SSCommand/SSCheck/
@@ -7140,10 +7193,14 @@ class Vb1GuiApp:
                                fill="#808080", tags=tag)
             canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
                                fill="#808080", tags=tag)
+            _btxt = self._clip_single(label, font, x1 - x0 - 6)
             canvas.create_text(
                 (x0 + x1) / 2, (y0 + y1) / 2,
-                text=self._clip_single(label, font, x1 - x0 - 6),
-                font=font, fill=fore, tags=tag)
+                text=_btxt,
+                font=font, fill=fore, tags=tag,
+                underline=_mn_under if (_mn_under is not None
+                                        and _mn_under < len(_btxt))
+                else -1)
         elif cls == "Line" and ctl.get("line_points"):
             lx1, ly1, lx2, ly2 = ctl["line_points"]
             _off = (left - ctl["geometry"][0],
@@ -7365,10 +7422,14 @@ class Vb1GuiApp:
                     x0 + 6, y0, x0 + 6 + _tw,
                     y0 + _fh * 2, fill=back or "#c0c0c0",
                     outline="", tags=tag)
+            _ftxt = self._clip_single(label, font, x1 - x0 - 16)
             canvas.create_text(x0 + 9, y0 + _fh, anchor="w",
-                               text=self._clip_single(
-                                   label, font, x1 - x0 - 16),
-                               font=font, fill=fore, tags=tag)
+                               text=_ftxt,
+                               font=font, fill=fore, tags=tag,
+                               underline=_mn_under
+                               if (_mn_under is not None
+                                   and _mn_under < len(_ftxt))
+                               else -1)
         elif cls in ("CheckBox", "OptionButton"):
             if back:
                 canvas.create_rectangle(x0, y0, x1, y1, fill=back,
@@ -7402,12 +7463,16 @@ class Vb1GuiApp:
                     canvas.create_oval(_bx + box * 0.3, _by + box * 0.3,
                                        _bx + box * 0.7, _by + box * 0.7,
                                        fill=fore, outline="", tags=tag)
+            _ctxt = self._clip_single(label, font,
+                                      x1 - x0 - box - 6)
             canvas.create_text(
                 (x0 if _al == 1 else x0 + box + 4), (y0 + y1) / 2,
                 anchor="w",
-                text=self._clip_single(label, font,
-                                       x1 - x0 - box - 6),
-                font=font, fill=fore, tags=tag)
+                text=_ctxt,
+                font=font, fill=fore, tags=tag,
+                underline=_mn_under if (_mn_under is not None
+                                        and _mn_under < len(_ctxt))
+                else -1)
         elif cls == "Shape":
             # v15：FillStyle=0 實心用 FillColor、BackStyle=1 不透明
             # 用 BackColor；缺值用 runtime 預設（Fill 黑/Back 白/
