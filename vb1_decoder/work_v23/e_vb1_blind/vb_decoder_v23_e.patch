@@ -1,0 +1,218 @@
+--- vb1_decoder_v22_baseline.py	2026-12-29 12:44:49.549078021 +0000
++++ vb1_decoder.py	2026-12-29 13:23:10.447665264 +0000
+@@ -2011,6 +2011,17 @@
+                 if _IDENT_RE.match(s2) or b"\\" in s2 or \
+                         s2.endswith((b".FRM", b".BAS", b".GLB")):
+                     ok = True
++            # 第二十三輪 E：路徑記錄後的單例變體（BBRRW
++            # TheLetter_Change、SOTCALC OfferResponse 實測）：
++            # [len][name][00 00 00] 後接 ff ff 或含空白的長度前綴
++            # 字串（Immediate Window），舊 next 檢查全拒。
++            if blob[off + 1 + ln:off + 1 + ln + 3] == b"\x00\x00\x00" \
++                    and (blob[nxt:nxt + 2] == b"\xff\xff"
++                         or (0 < ln2 <= 64
++                             and nxt + 1 + ln2 <= len(blob)
++                             and _fp_printable(
++                                 blob[nxt + 1:nxt + 1 + ln2]))):
++                ok = True
+         if ok:
+             recs[off] = name.decode()
+     return recs
+@@ -2060,6 +2071,20 @@
+             if best is None or score > best[0]:
+                 resolved = {d: sym_recs[f + base] for d, f in f40.items()
+                             if f + base in sym_recs}
++                # 第二十三輪 E：field40 錨定直解（符號記錄變體
++                # [len][ident][00 00 00] 未入池/單例掃描者，
++                # 指標本身即證據，不靠掃描啟發式）
++                for d, f in f40.items():
++                    if d in resolved:
++                        continue
++                    o = f + base
++                    if 0 <= o < len(m.blob):
++                        ln = m.blob[o]
++                        nm = m.blob[o + 1:o + 1 + ln]
++                        if 0 < ln <= 40 and _IDENT_RE.match(nm) and \
++                                m.blob[o + 1 + ln:o + 1 + ln + 3] == \
++                                b"\x00\x00\x00":
++                            resolved[d] = nm.decode()
+                 best = (score, m, k, base, resolved, self_ref)
+     if best is None:
+         return None
+@@ -11174,10 +11199,25 @@
+             _parent = _stack[-1] if _stack else None
+         _depth = (recs[_parent]["depth"] + 1
+                   if _parent is not None else 0)
++        # 第二十三輪 E（真散裝 .FRM 驗證，AllTheTime302 ATTABOUT/
++        # ATTSET 與同程式 exe blob 逐記錄對照）：header 末 byte 為
++        # 名稱長度，exe 內恆 0（名稱在名稱 RCDATA），散裝 IDE 存檔
++        # 為控制項真名長度、名稱緊接 header 後、串流在其後。
++        # hdr 7：+6=name_len；hdr 9（陣列）：+6=arr,+7=0,+8=name_len。
++        name_len = blob[i + hdr - 1] if i + hdr <= actual else 0
++        rec_name = None
++        stream_off = i + hdr
++        if name_len and stream_off + name_len <= i + total:
++            raw_name = blob[stream_off:stream_off + name_len]
++            if _fp_printable(raw_name):
++                rec_name = raw_name.decode("latin1")
++                stream_off += name_len
++            else:
++                name_len = 0
+         recs.append(dict(off=i, mark=mark, sub=sub, total=total, index=idx,
+                          flag=flag, array_index=arr, pops_before=_pops,
+-                         parent_pos=_parent, depth=_depth,
+-                         stream=blob[i + hdr:i + total]))
++                         parent_pos=_parent, depth=_depth, name=rec_name,
++                         stream=blob[stream_off:i + total]))
+         _prev = len(recs) - 1
+         _pops = 0
+         i += total
+@@ -14704,6 +14744,31 @@
+ # VB1 用 VB2 表（Form/CheckBox propmap 序號與 VB2 一致，
+ # work_v15/fontstate/probe_vb1_maps.txt），VB1 名稱分級推定。
+ _EXP_PROP_NAMES = {
++    # 第二十三輪 E：VB1 真 propmap，VBRUN100.DLL 類別表靜態解析
++    # （segment 106 header+10 陣列，probe_vb1_classes.py；17 類全數
++    # 命中）。舊版 VB1 借 VB2 表推定：名稱多同但 CtlName/FormName
++    # 與表長不同（VB1 無 HelpContextID/WordWrap/Data* 等後加屬性，
++    # Menu pid6=Separator）。Shape/Line/Image/MDIForm/Data 為
++    # VB2+ 類別，VBRUN100 無此類別字串，不列。
++    1: {
++        'Form': ('Caption', 'FormName', 'hWnd', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', 'Picture', 'BorderStyle', 'Icon', 'LinkTopic', 'LinkMode', 'MaxButton', 'MinButton', 'ControlBox', 'Image', ' ', ' ', ' ', ' ', 'Visible', 'Tag'),
++        'PictureBox': ('CtlName', 'BackColor', 'Index', 'Picture', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', ' ', 'AutoSize', 'BorderStyle', 'LinkTopic', 'LinkItem', 'LinkMode', 'Image', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'TabStop', 'Tag'),
++        'Label': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'BorderStyle', 'Alignment', 'LinkTopic', 'LinkItem', 'LinkMode', 'AutoSize', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'Tag'),
++        'Frame': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Parent', 'DragMode', 'DragIcon', 'Tag'),
++        'CommandButton': ('Caption', 'CtlName', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Value', 'Default', 'Cancel', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'CheckBox': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'TabIndex', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'OptionButton': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'ComboBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Text', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'TabIndex', 'ListCount', 'ListIndex', 'List', 'Sorted', 'SelStart', 'SelLength', 'SelText', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag', 'Style'),
++        'ListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'ListCount', 'ListIndex', 'List', 'Sorted', 'Text', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'TextBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Text', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'BorderStyle', 'LinkTopic', 'LinkItem', 'LinkMode', 'MultiLine', 'ScrollBars', 'SelStart', 'SelLength', 'SelText', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'TabStop', 'Tag'),
++        'HScrollBar': ('CtlName', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Min', 'Max', 'SmallChange', 'LargeChange', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'VScrollBar': ('CtlName', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Min', 'Max', 'SmallChange', 'LargeChange', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'Timer': ('CtlName', 'Index', 'Enabled', 'Interval', 'Parent', 'Tag', ' '),
++        'DriveListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Drive', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'DirListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Path', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'FileListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Path', 'Pattern', 'FileName', 'Normal', 'ReadOnly', 'Archive', 'Hidden', 'System', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
++        'Menu': ('CtlName', 'Index', 'Visible', 'Caption', 'Checked', 'Enabled', 'Separator', ' ', ' ', 'Parent', 'Tag'),
++    },
+     2: {
+         'Form': ('Caption', 'Name', 'hWnd', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', 'Picture', 'BorderStyle', 'Icon', 'LinkTopic', 'LinkMode', 'MaxButton', 'MinButton', 'ControlBox', 'Image', ' ', ' ', ' ', ' ', 'Visible', 'Tag', 'MDIChild', 'KeyPreview', 'ClipControls', 'HelpContextID', 'ActiveControl'),
+         'MDIForm': ('Caption', 'Name', 'hWnd', ' ', ' ', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'ScrollBars', 'ActiveForm', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'ScaleWidth', 'ScaleHeight', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'Icon', 'LinkTopic', 'LinkMode', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'Visible', 'Tag', ' ', ' ', ' ', 'HelpContextID', 'ActiveControl'),
+@@ -14765,7 +14830,8 @@
+ # "file.frx":OFFSET 參照，未實測 VB3/VB6 IDE 載入，不宣稱可開。
+ # ===========================================================================
+ 
+-_EXP_RUNTIME_ONLY = {"Name", "hWnd", "hDC", "Parent", "Image",
++_EXP_RUNTIME_ONLY = {"Name", "CtlName", "FormName", "hWnd", "hDC",
++                     "Parent", "Image",
+                      "ActiveControl", "ActiveForm", "ListCount",
+                      "SelCount", "NewIndex", "Database", "Recordset",
+                      "Fonts", "FontCount", "Index"}
+@@ -14786,7 +14852,7 @@
+ 
+ 
+ def _exp_prop_name(version, cls, pid):
+-    table = _EXP_PROP_NAMES.get(2 if version == 1 else version, {})
++    table = _EXP_PROP_NAMES.get(version, {})
+     names = table.get(cls)
+     if names and isinstance(pid, int) and 0 <= pid < len(names):
+         nm = names[pid].strip()
+@@ -14822,6 +14888,7 @@
+         self.lost_props = 0          # 無法匯出（圖片 payload 缺等）
+         self.inferred_lines = 0      # 非 props 來源的推定行（幾何掃描等）
+         self.inferred_prop_names = 0  # VBX 推定屬性名匯出數
++        self.name_known = 0  # 名稱已解析（含 runtime-only/哨兵註解保留）
+         self.tail_comments = 0
+         self.controls = 0
+         self.controls_generated_name = 0
+@@ -14846,6 +14913,9 @@
+         d["prop_named_ratio"] = (
+             round(self.exported_named / self.parsed_props, 4)
+             if self.parsed_props else None)
++        d["prop_name_known_ratio"] = (
++            round(self.name_known / self.parsed_props, 4)
++            if self.parsed_props else None)
+         return d
+ 
+ 
+@@ -14926,6 +14996,8 @@
+             name, _kind = _exp_vbx_prop_name(cls, pid)
+             vbx_inferred = name is not None
+         typ = _FP_PROP_TYPES.get((cls, pid))
++        if name is not None:
++            stats.name_known += 1
+         # 幾何四元組 -> Left/Top/Width/Height（或 X1..Y2 單值另走）
+         if typ in ("geom8", "geom16") and isinstance(val, (list, tuple)) \
+                 and len(val) == 4:
+@@ -15741,8 +15813,18 @@
+                 "rcdata_id": None, "source": "散裝二進位 FRM"}
+     else:
+         recs, _a, _s, _act, _e = _fp_parse_vb23_record_list(data)
+-        head_cap, head_geom = _fp_parse_form_head(data[15:])
+-        appearance = _fp_appearance(data[15:_s], "Form")
++        # 第二十三輪 E：表單名長度欄在 +14（exe 內 0、散裝檔為表單
++        # 真名，屬性串流在其後）；舊版固定 data[15:] 使真散裝檔
++        # 屬性全失（實測 0/0、控制項全 UnknownClass）。
++        _name_len = data[14] if len(data) > 14 else 0
++        _form_name = None
++        _head_off = 15
++        if _name_len and 15 + _name_len <= len(data) and \
++                _fp_printable(data[15:15 + _name_len]):
++            _form_name = data[15:15 + _name_len].decode("latin1")
++            _head_off = 15 + _name_len
++        head_cap, head_geom = _fp_parse_form_head(data[_head_off:])
++        appearance = _fp_appearance(data[_head_off:_s], "Form")
+         link_topic = (appearance.get("props") or {}).get("36")
+         controls = []
+         for rec in recs:
+@@ -15750,7 +15832,7 @@
+                 continue
+             info = _fp_parse_control_stream(rec["stream"], head_geom)
+             controls.append({
+-                "index": rec["index"], "name": None,
++                "index": rec["index"], "name": rec.get("name"),
+                 "array_index": rec.get("array_index"),
+                 "caption": info.get("caption"),
+                 "class_name": info.get("class_name"),
+@@ -15771,16 +15853,19 @@
+              "pops_before": c.get("pops_before") or 0} for c in _menus])
+         for c, lv in zip(_menus, _levels):
+             c["menu_level"] = lv
+-        form = {"name": link_topic if isinstance(link_topic, str)
+-                and link_topic else None,
++        form = {"name": _form_name or (link_topic
++                if isinstance(link_topic, str) and link_topic else None),
+                 "caption": head_cap, "geometry": head_geom,
+                 "appearance": appearance,
+                 "pictures": _exp_stream_pictures(
+-                    data[15:_s], "Form",
++                    data[_head_off:_s], "Form",
+                     [_fp_picture_meta(p, with_payload=True)
+-                     for p in _fp_parse_form_head_pictures(data[15:])]),
++                     for p in _fp_parse_form_head_pictures(data[_head_off:])]),
+                 "controls": controls, "rcdata_id": None,
+-                "source": "散裝二進位 FRM（無名稱清單，控制項名生成）"}
++                "code_tail_bytes": max(0, len(data) - _act),
++                "source": "散裝二進位 FRM（IDE 存檔，含表單/控制項真名）"
++                if _form_name else
++                "散裝二進位 FRM（無名稱清單，控制項名生成）"}
+     base = _exp_sanitize(form.get("name") or base_name, "Form")
+     fname = base + (".frm" if version == 1 else ".FRM")
+     text, frx_data = _exp_render_form(version, form, None, stats,
+@@ -15809,9 +15894,12 @@
+                  f"{result['exported_named']}、註解保留 "
+                  f"{result['exported_comment']}、遺失 "
+                  f"{result['lost_props']}\n"
+-                 "- 無程式碼段：表單 blob 僅設計資料，事件程序不在"
+-                 "散裝表單內。\n"
+-                 "- FRX 為原始 payload 串接，IDE 載入未實測。\n")
++                 + (("- 設計段後另有 %d bytes 模組段（程序/符號，"
++                     "本轉換未解碼、未遺失原檔）。\n"
++                     % form.get("code_tail_bytes", 0))
++                    if form.get("code_tail_bytes") else
++                    "- 無程式碼段：表單 blob 僅設計資料。\n")
++                 + "- FRX 為原始 payload 串接，IDE 載入未實測。\n")
+     return result
+ 
+ 

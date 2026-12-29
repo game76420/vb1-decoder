@@ -1,0 +1,3496 @@
+{
+ "exports": [
+  {
+   "label": "main31_VB1_rodent",
+   "vb_version": 1,
+   "forms": 3,
+   "bas": 1,
+   "controls": 38,
+   "controls_reread": 38,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 144,
+   "exported_named": 121,
+   "exported_comment": 23,
+   "lost_props": 0,
+   "prop_named_ratio": 0.8403,
+   "inferred_prop_names": 1,
+   "pictures": 6,
+   "picture_bytes": 13892,
+   "frx_refs_in_frm": 6,
+   "frx_refs_quoted": 6,
+   "project_file": "rodent.vbp",
+   "original_project_files": [
+    "FIELD100.DLL",
+    "RODENT.GLB",
+    "RODENT2.FRM",
+    "LEVEL.FRM",
+    "PIX.FRM"
+   ],
+   "vbx_files": [],
+   "roundtrip": {
+    "project_file": "rodent.vbp",
+    "target": "VB6",
+    "meta": {
+     "Type": "Exe",
+     "IconForm": "Form1",
+     "Startup": "Form1",
+     "HelpFile": "",
+     "Title": "rodent",
+     "ExeName32": "RODENT.EXE",
+     "Name": "rodent",
+     "HelpContextID": "0",
+     "CompatibleMode": "0",
+     "MajorVer": "1",
+     "MinorVer": "0",
+     "RevisionVer": "0",
+     "AutoIncrementVer": "0"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [
+     "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#StdOle2.tlb#OLE Automation"
+    ],
+    "forms": [
+     {
+      "file": "Form1.frm",
+      "root": "Form1",
+      "version": "5.00",
+      "controls": 30,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Form1.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1858,
+        "payload_bytes": 1846
+       },
+       {
+        "prop": "Picture",
+        "frx": "Form1.frx",
+        "offset": 1858,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 642,
+        "payload_bytes": 630
+       }
+      ]
+     },
+     {
+      "file": "Form2.frm",
+      "root": "Form2",
+      "version": "5.00",
+      "controls": 4,
+      "frx_refs": []
+     },
+     {
+      "file": "Form3.frm",
+      "root": "Form3",
+      "version": "5.00",
+      "controls": 4,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Form3.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 2146,
+        "payload_bytes": 2134
+       },
+       {
+        "prop": "Picture",
+        "frx": "Form3.frx",
+        "offset": 2146,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 2146,
+        "payload_bytes": 2134
+       },
+       {
+        "prop": "Picture",
+        "frx": "Form3.frx",
+        "offset": 4292,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 3586,
+        "payload_bytes": 3574
+       },
+       {
+        "prop": "Picture",
+        "frx": "Form3.frx",
+        "offset": 7878,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 3586,
+        "payload_bytes": 3574
+       }
+      ]
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 4,
+      "total": 4
+     },
+     "reference_line_format": {
+      "ok": 1,
+      "total": 1
+     },
+     "frm_blocks_closed": {
+      "ok": 3,
+      "total": 3
+     },
+     "frm_root_present": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_ref_quoting": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_file_exist": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_record_parse": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_payload_magic": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_records_no_overlap": {
+      "ok": 4,
+      "total": 4
+     },
+     "frx_records_within_file": {
+      "ok": 2,
+      "total": 2
+     },
+     "startup_is_first_form": {
+      "ok": 1,
+      "total": 1
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "VB.PictureBox",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     5
+    ],
+    [
+     [
+      "VB.Menu",
+      "unresolved prop id",
+      "6",
+      ""
+     ],
+     4
+    ],
+    [
+     [
+      "VB.Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     3
+    ],
+    [
+     [
+      "VB.Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "VB.Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "VB.Form",
+      "unresolved prop id",
+      "64",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "VB.PictureBox",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "ClfFld100",
+      "unresolved prop id",
+      "2",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "VB.Timer",
+      "unresolved prop id",
+      "6",
+      ""
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "label": "main31_VB2_Hangem",
+   "vb_version": 2,
+   "forms": 4,
+   "bas": 3,
+   "controls": 47,
+   "controls_reread": 47,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 191,
+   "exported_named": 171,
+   "exported_comment": 20,
+   "lost_props": 0,
+   "prop_named_ratio": 0.8953,
+   "inferred_prop_names": 0,
+   "pictures": 3,
+   "picture_bytes": 162930,
+   "frx_refs_in_frm": 3,
+   "frx_refs_quoted": 0,
+   "project_file": "HANGEM.MAK",
+   "original_project_files": [
+    "INTRO.FRM",
+    "HANGEM1.FRM",
+    "REGFORM.FRM",
+    "INSTRUCT.FRM"
+   ],
+   "vbx_files": [],
+   "roundtrip": {
+    "project_file": "HANGEM.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "Intro",
+     "Title": "HANGEM",
+     "ExeName": "HANGEM.EXE"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "Intro.FRM",
+      "root": "Intro",
+      "version": "2.00",
+      "controls": 0,
+      "frx_refs": []
+     },
+     {
+      "file": "Hangem1.FRM",
+      "root": "Hangem1",
+      "version": "2.00",
+      "controls": 47,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Hangem1.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "Hangem1.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "Hangem1.FRX",
+        "offset": 1540,
+        "kind": "vb23-picture",
+        "record_bytes": 161402,
+        "payload_bytes": 161398
+       }
+      ]
+     },
+     {
+      "file": "regform.FRM",
+      "root": "regform",
+      "version": "2.00",
+      "controls": 0,
+      "frx_refs": []
+     },
+     {
+      "file": "Instructions.FRM",
+      "root": "Instructions",
+      "version": "2.00",
+      "controls": 0,
+      "frx_refs": []
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 7,
+      "total": 7
+     },
+     "frm_blocks_closed": {
+      "ok": 4,
+      "total": 4
+     },
+     "frm_root_present": {
+      "ok": 4,
+      "total": 4
+     },
+     "frx_ref_quoting": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_file_exist": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_record_parse": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_payload_magic": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_records_no_overlap": {
+      "ok": 2,
+      "total": 2
+     },
+     "frx_records_within_file": {
+      "ok": 1,
+      "total": 1
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "PictureBox",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     7
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     6
+    ],
+    [
+     [
+      "Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     3
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "label": "main31_VB3_Bogle",
+   "vb_version": 3,
+   "forms": 13,
+   "bas": 1,
+   "controls": 132,
+   "controls_reread": 132,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 686,
+   "exported_named": 659,
+   "exported_comment": 27,
+   "lost_props": 0,
+   "prop_named_ratio": 0.9606,
+   "inferred_prop_names": 0,
+   "pictures": 6,
+   "picture_bytes": 4596,
+   "frx_refs_in_frm": 6,
+   "frx_refs_quoted": 0,
+   "project_file": "BOGLE.MAK",
+   "original_project_files": [
+    "FONTCHAN.FRM",
+    "BOGLEFRM.FRM",
+    "FINALFRM.FRM",
+    "FRMABOUT.FRM",
+    "INPUTTIM.FRM",
+    "STARTFRM.FRM",
+    "SHOWHIGH.FRM",
+    "ENTERNAM.FRM",
+    "RULESFRM.FRM",
+    "FRMDICT.FRM",
+    "DICEDIT.FRM",
+    "RIGHTWOR.FRM",
+    "FRMSHARE.FRM"
+   ],
+   "vbx_files": [],
+   "roundtrip": {
+    "project_file": "BOGLE.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "FontChange",
+     "Title": "BOGLE",
+     "ExeName": "BOGLE.EXE"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "FontChange.FRM",
+      "root": "FontChange",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": []
+     },
+     {
+      "file": "Boglefrm.FRM",
+      "root": "Boglefrm",
+      "version": "2.00",
+      "controls": 60,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Boglefrm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "Boglefrm.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "Finalfrm.FRM",
+      "root": "Finalfrm",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     },
+     {
+      "file": "frmAbout.FRM",
+      "root": "frmAbout",
+      "version": "2.00",
+      "controls": 9,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "frmAbout.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmAbout.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmAbout.FRX",
+        "offset": 1540,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "Inputtimfrm.FRM",
+      "root": "Inputtimfrm",
+      "version": "2.00",
+      "controls": 6,
+      "frx_refs": []
+     },
+     {
+      "file": "Startfrm.FRM",
+      "root": "Startfrm",
+      "version": "2.00",
+      "controls": 19,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Startfrm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "ShowHighScorefrm.FRM",
+      "root": "ShowHighScorefrm",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": []
+     },
+     {
+      "file": "enternamefrm.FRM",
+      "root": "enternamefrm",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     },
+     {
+      "file": "Rulesfrm.FRM",
+      "root": "Rulesfrm",
+      "version": "2.00",
+      "controls": 2,
+      "frx_refs": []
+     },
+     {
+      "file": "frmDict.FRM",
+      "root": "frmDict",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": []
+     },
+     {
+      "file": "Dicedit.FRM",
+      "root": "Dicedit",
+      "version": "2.00",
+      "controls": 9,
+      "frx_refs": []
+     },
+     {
+      "file": "Rightwords.FRM",
+      "root": "Rightwords",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     },
+     {
+      "file": "frmShareware.FRM",
+      "root": "frmShareware",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": []
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 14,
+      "total": 14
+     },
+     "frm_blocks_closed": {
+      "ok": 13,
+      "total": 13
+     },
+     "frm_root_present": {
+      "ok": 13,
+      "total": 13
+     },
+     "frx_ref_quoting": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_file_exist": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_record_parse": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_payload_magic": {
+      "ok": 6,
+      "total": 6
+     },
+     "frx_records_no_overlap": {
+      "ok": 3,
+      "total": 3
+     },
+     "frx_records_within_file": {
+      "ok": 3,
+      "total": 3
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     13
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     8
+    ],
+    [
+     [
+      "Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     4
+    ]
+   ]
+  },
+  {
+   "label": "blind_VB1_CodeBreaker",
+   "vb_version": 1,
+   "forms": 7,
+   "bas": 1,
+   "controls": 152,
+   "controls_reread": 152,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 1295,
+   "exported_named": 1152,
+   "exported_comment": 143,
+   "lost_props": 0,
+   "prop_named_ratio": 0.8896,
+   "inferred_prop_names": 201,
+   "pictures": 75,
+   "picture_bytes": 173854,
+   "frx_refs_in_frm": 89,
+   "frx_refs_quoted": 89,
+   "project_file": "CODEBRK.vbp",
+   "original_project_files": [
+    "3DLABEL.VBX",
+    "HMETER.VBX",
+    "VBDLG31.VBX",
+    "VBPICBTN.VBX",
+    "GLOBAL.BAS",
+    "CODEBRD.FRM",
+    "STARTUP.FRM",
+    "CODEABT.FRM",
+    "HLPFORM.FRM",
+    "HLPFORM2.FRM",
+    "AUTHOR.FRM",
+    "EXAMPLE.FRM"
+   ],
+   "vbx_files": [
+    "3DLABEL.VBX",
+    "HMETER.VBX",
+    "VBDLG31.VBX",
+    "VBPICBTN.VBX"
+   ],
+   "roundtrip": {
+    "project_file": "CODEBRK.vbp",
+    "target": "VB6",
+    "meta": {
+     "Type": "Exe",
+     "IconForm": "CodeBoard",
+     "Startup": "CodeBoard",
+     "HelpFile": "",
+     "Title": "CODEBRK",
+     "ExeName32": "CODEBRK.EXE",
+     "Name": "CODEBRK",
+     "HelpContextID": "0",
+     "CompatibleMode": "0",
+     "MajorVer": "1",
+     "MinorVer": "0",
+     "RevisionVer": "0",
+     "AutoIncrementVer": "0"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [
+     "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#StdOle2.tlb#OLE Automation"
+    ],
+    "forms": [
+     {
+      "file": "CodeBoard.frm",
+      "root": "CodeBoard",
+      "version": "5.00",
+      "controls": 102,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "CodeBoard.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 778,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 2690,
+        "payload_bytes": 2678
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 3468,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 530,
+        "payload_bytes": 518
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 3998,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 530,
+        "payload_bytes": 518
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 4528,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 530,
+        "payload_bytes": 518
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 5058,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 530,
+        "payload_bytes": 518
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 5588,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 6282,
+        "payload_bytes": 6270
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 11870,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 12648,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 12034,
+        "payload_bytes": 12022
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 24682,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 34354,
+        "payload_bytes": 34342
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 59036,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 60558,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 62080,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 63602,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 65124,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 66646,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 68168,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 69690,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 71212,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 72734,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 74256,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 75778,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 77300,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 78822,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 80344,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 81866,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 83388,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 84910,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 86432,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 87954,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 89476,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 90998,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 92520,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 94042,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 95564,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 97086,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 98608,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 100130,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 101652,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 103174,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 104696,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 106218,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 107740,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 109262,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 110784,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 112306,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 113828,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 115350,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 116872,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 118394,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 119916,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 10882,
+        "payload_bytes": 10870
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 130798,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 132288,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 133778,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 135268,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 136758,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 138248,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 139738,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 141228,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 142006,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 143496,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1522,
+        "payload_bytes": 1510
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 145018,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 530,
+        "payload_bytes": 518
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 145548,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 147038,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 147816,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 1490,
+        "payload_bytes": 1478
+       },
+       {
+        "prop": "Picture",
+        "frx": "CodeBoard.frx",
+        "offset": 149306,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "StartUp.frm",
+      "root": "StartUp",
+      "version": "5.00",
+      "controls": 10,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "StartUp.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Text",
+        "frx": "StartUp.frx",
+        "offset": 778,
+        "kind": "vb6-text",
+        "record_bytes": 23,
+        "payload_bytes": 22
+       },
+       {
+        "prop": "Text",
+        "frx": "StartUp.frx",
+        "offset": 801,
+        "kind": "vb6-text",
+        "record_bytes": 19,
+        "payload_bytes": 18
+       },
+       {
+        "prop": "Text",
+        "frx": "StartUp.frx",
+        "offset": 820,
+        "kind": "vb6-text",
+        "record_bytes": 24,
+        "payload_bytes": 23
+       }
+      ]
+     },
+     {
+      "file": "About.frm",
+      "root": "About",
+      "version": "5.00",
+      "controls": 9,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "About.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "About.frx",
+        "offset": 778,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Text",
+        "frx": "About.frx",
+        "offset": 1556,
+        "kind": "vb6-text",
+        "record_bytes": 23,
+        "payload_bytes": 22
+       },
+       {
+        "prop": "Text",
+        "frx": "About.frx",
+        "offset": 1579,
+        "kind": "vb6-text",
+        "record_bytes": 19,
+        "payload_bytes": 18
+       },
+       {
+        "prop": "Text",
+        "frx": "About.frx",
+        "offset": 1598,
+        "kind": "vb6-text",
+        "record_bytes": 24,
+        "payload_bytes": 23
+       },
+       {
+        "prop": "Picture",
+        "frx": "About.frx",
+        "offset": 1622,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "Hlpform.frm",
+      "root": "Hlpform",
+      "version": "5.00",
+      "controls": 5,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Hlpform.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Text",
+        "frx": "Hlpform.frx",
+        "offset": 778,
+        "kind": "vb6-text",
+        "record_bytes": 227,
+        "payload_bytes": 226
+       },
+       {
+        "prop": "Text",
+        "frx": "Hlpform.frx",
+        "offset": 1005,
+        "kind": "vb6-text",
+        "record_bytes": 255,
+        "payload_bytes": 254
+       },
+       {
+        "prop": "Text",
+        "frx": "Hlpform.frx",
+        "offset": 1260,
+        "kind": "vb6-text",
+        "record_bytes": 239,
+        "payload_bytes": 238
+       }
+      ]
+     },
+     {
+      "file": "HlpForm2.frm",
+      "root": "HlpForm2",
+      "version": "5.00",
+      "controls": 7,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "HlpForm2.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Text",
+        "frx": "HlpForm2.frx",
+        "offset": 778,
+        "kind": "vb6-text",
+        "record_bytes": 235,
+        "payload_bytes": 234
+       },
+       {
+        "prop": "Text",
+        "frx": "HlpForm2.frx",
+        "offset": 1013,
+        "kind": "vb6-text",
+        "record_bytes": 195,
+        "payload_bytes": 194
+       },
+       {
+        "prop": "Text",
+        "frx": "HlpForm2.frx",
+        "offset": 1208,
+        "kind": "vb6-text",
+        "record_bytes": 154,
+        "payload_bytes": 153
+       },
+       {
+        "prop": "Text",
+        "frx": "HlpForm2.frx",
+        "offset": 1362,
+        "kind": "vb6-text",
+        "record_bytes": 147,
+        "payload_bytes": 146
+       }
+      ]
+     },
+     {
+      "file": "Author.frm",
+      "root": "Author",
+      "version": "5.00",
+      "controls": 11,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Author.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 778,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "Example.frm",
+      "root": "Example",
+      "version": "5.00",
+      "controls": 8,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Example.frx",
+        "offset": 0,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 8306,
+        "payload_bytes": 8294
+       },
+       {
+        "prop": "Picture",
+        "frx": "Example.frx",
+        "offset": 8306,
+        "kind": "vb6-picture-lt",
+        "record_bytes": 10918,
+        "payload_bytes": 10906
+       },
+       {
+        "prop": "Text",
+        "frx": "Example.frx",
+        "offset": 19224,
+        "kind": "vb6-text",
+        "record_bytes": 252,
+        "payload_bytes": 251
+       }
+      ]
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 8,
+      "total": 8
+     },
+     "reference_line_format": {
+      "ok": 1,
+      "total": 1
+     },
+     "frm_blocks_closed": {
+      "ok": 7,
+      "total": 7
+     },
+     "frm_root_present": {
+      "ok": 7,
+      "total": 7
+     },
+     "frx_ref_quoting": {
+      "ok": 89,
+      "total": 89
+     },
+     "frx_file_exist": {
+      "ok": 89,
+      "total": 89
+     },
+     "frx_record_parse": {
+      "ok": 89,
+      "total": 89
+     },
+     "frx_payload_magic": {
+      "ok": 75,
+      "total": 75
+     },
+     "frx_records_no_overlap": {
+      "ok": 82,
+      "total": 82
+     },
+     "frx_records_within_file": {
+      "ok": 7,
+      "total": 7
+     },
+     "startup_is_first_form": {
+      "ok": 1,
+      "total": 1
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "VB.PictureBox",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     69
+    ],
+    [
+     [
+      "Label3D",
+      "unresolved",
+      "27",
+      "PictureUp"
+     ],
+     24
+    ],
+    [
+     [
+      "Label3D",
+      "unresolved",
+      "28",
+      "PictureDown"
+     ],
+     24
+    ],
+    [
+     [
+      "VB.PictureBox",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     11
+    ],
+    [
+     [
+      "VB.Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     7
+    ],
+    [
+     [
+      "VB.Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "VB.Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "VB.Form",
+      "unresolved prop id",
+      "44",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "VB.Form",
+      "unresolved prop id",
+      "45",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "VB.Timer",
+      "unresolved prop id",
+      "6",
+      ""
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "label": "blind_VB2_Nails",
+   "vb_version": 2,
+   "forms": 4,
+   "bas": 0,
+   "controls": 41,
+   "controls_reread": 41,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 263,
+   "exported_named": 230,
+   "exported_comment": 33,
+   "lost_props": 0,
+   "prop_named_ratio": 0.8745,
+   "inferred_prop_names": 0,
+   "pictures": 9,
+   "picture_bytes": 158146,
+   "frx_refs_in_frm": 9,
+   "frx_refs_quoted": 0,
+   "project_file": "NAILS.MAK",
+   "original_project_files": [
+    "NAILS.FRM",
+    "FRMABOUT.FRM",
+    "FRMHELP.FRM",
+    "FRMHELP1.FRM"
+   ],
+   "vbx_files": [],
+   "roundtrip": {
+    "project_file": "NAILS.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "formmain",
+     "Title": "NAILS",
+     "ExeName": "NAILS.EXE"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "formmain.FRM",
+      "root": "formmain",
+      "version": "2.00",
+      "controls": 33,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 111058,
+        "payload_bytes": 111054
+       },
+       {
+        "prop": "Icon",
+        "frx": "formmain.FRX",
+        "offset": 111058,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 111828,
+        "kind": "vb23-picture",
+        "record_bytes": 8298,
+        "payload_bytes": 8294
+       },
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 120126,
+        "kind": "vb23-picture",
+        "record_bytes": 19658,
+        "payload_bytes": 19654
+       },
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 139784,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 140554,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "DragIcon",
+        "frx": "formmain.FRX",
+        "offset": 141324,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "formmain.FRX",
+        "offset": 142094,
+        "kind": "vb23-picture",
+        "record_bytes": 10890,
+        "payload_bytes": 10886
+       }
+      ]
+     },
+     {
+      "file": "frmabout.FRM",
+      "root": "frmabout",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "frmabout.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 5198,
+        "payload_bytes": 5194
+       }
+      ]
+     },
+     {
+      "file": "Form1.FRM",
+      "root": "Form1",
+      "version": "2.00",
+      "controls": 0,
+      "frx_refs": []
+     },
+     {
+      "file": "frmhelp.FRM",
+      "root": "frmhelp",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 4,
+      "total": 4
+     },
+     "frm_blocks_closed": {
+      "ok": 4,
+      "total": 4
+     },
+     "frm_root_present": {
+      "ok": 4,
+      "total": 4
+     },
+     "frx_ref_quoting": {
+      "ok": 9,
+      "total": 9
+     },
+     "frx_file_exist": {
+      "ok": 9,
+      "total": 9
+     },
+     "frx_record_parse": {
+      "ok": 9,
+      "total": 9
+     },
+     "frx_payload_magic": {
+      "ok": 9,
+      "total": 9
+     },
+     "frx_records_no_overlap": {
+      "ok": 7,
+      "total": 7
+     },
+     "frx_records_within_file": {
+      "ok": 2,
+      "total": 2
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "PictureBox",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     23
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     4
+    ],
+    [
+     [
+      "Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     3
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "label": "blind_VB3_WordsearchMania",
+   "vb_version": 3,
+   "forms": 24,
+   "bas": 5,
+   "controls": 267,
+   "controls_reread": 267,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 1439,
+   "exported_named": 1347,
+   "exported_comment": 92,
+   "lost_props": 0,
+   "prop_named_ratio": 0.9361,
+   "inferred_prop_names": 316,
+   "pictures": 62,
+   "picture_bytes": 100780,
+   "frx_refs_in_frm": 62,
+   "frx_refs_quoted": 0,
+   "project_file": "WS.MAK",
+   "original_project_files": [
+    "THREED.VBX",
+    "ANIBUTON.VBX",
+    "PUZZLEFO.FRM",
+    "ABOUTFOR.FRM",
+    "CIRCLING.FRM",
+    "TIMERFOR.FRM",
+    "OPENING.FRM",
+    "MAIN.FRM",
+    " STATS.FRM",
+    "!FONTS.FRM",
+    "#PATHS.FRM",
+    "0`%OPENFORM.FRM",
+    "0 )REGISTER.FRM",
+    "0@*CLOSEPUZ.FRM",
+    "0`+BUILD.FRM",
+    "0@.YESNOFOR.FRM",
+    "/OKFORM.FRM",
+    "0PRINTFRM.FRM",
+    "2RANDOM.FRM",
+    "5RANDOMWA.FRM",
+    "6BUILDGRD.FRM",
+    ";INPUTFOR.FRM",
+    "0 =INPUTFM2.FRM",
+    "0x>GRIDRAND.FRM",
+    "?SOUNDFOR.FRM",
+    "0XCCLOCK2.FRM",
+    "ESHOWIT.FRM"
+   ],
+   "vbx_files": [
+    "THREED.VBX",
+    "ANIBUTON.VBX"
+   ],
+   "roundtrip": {
+    "project_file": "WS.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "AboutForm",
+     "Title": "WS",
+     "ExeName": "WS.EXE"
+    },
+    "vbx_files": [
+     "THREED.VBX",
+     "ANIBUTON.VBX"
+    ],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "AboutForm.FRM",
+      "root": "AboutForm",
+      "version": "2.00",
+      "controls": 14,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "AboutForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       },
+       {
+        "prop": "Picture",
+        "frx": "AboutForm.FRX",
+        "offset": 746,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "CirclingForm.FRM",
+      "root": "CirclingForm",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "CirclingForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "CirclingForm.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "TimerForm.FRM",
+      "root": "TimerForm",
+      "version": "2.00",
+      "controls": 16,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "TimerForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "TimerForm.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "TimerForm.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Opening.FRM",
+      "root": "Opening",
+      "version": "2.00",
+      "controls": 2,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Opening.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 50186,
+        "payload_bytes": 50182
+       }
+      ]
+     },
+     {
+      "file": "Mainform.FRM",
+      "root": "Mainform",
+      "version": "2.00",
+      "controls": 52,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Mainform.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 1156,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 1542,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 1928,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 2314,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 2700,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 3086,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 3472,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 3858,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 4244,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 4630,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       },
+       {
+        "prop": "Picture",
+        "frx": "Mainform.FRX",
+        "offset": 5016,
+        "kind": "vb23-picture",
+        "record_bytes": 386,
+        "payload_bytes": 382
+       }
+      ]
+     },
+     {
+      "file": "Stats.FRM",
+      "root": "Stats",
+      "version": "2.00",
+      "controls": 15,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Stats.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Fonts.FRM",
+      "root": "Fonts",
+      "version": "2.00",
+      "controls": 8,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Fonts.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "Fonts.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Paths.FRM",
+      "root": "Paths",
+      "version": "2.00",
+      "controls": 8,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Paths.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "Paths.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "OpenForm.FRM",
+      "root": "OpenForm",
+      "version": "2.00",
+      "controls": 14,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "OpenForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 1202,
+        "payload_bytes": 1198
+       },
+       {
+        "prop": "Picture",
+        "frx": "OpenForm.FRX",
+        "offset": 1202,
+        "kind": "vb23-picture",
+        "record_bytes": 1018,
+        "payload_bytes": 1014
+       },
+       {
+        "prop": "Picture",
+        "frx": "OpenForm.FRX",
+        "offset": 2220,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "OpenForm.FRX",
+        "offset": 3070,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Registerform.FRM",
+      "root": "Registerform",
+      "version": "2.00",
+      "controls": 16,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Registerform.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "Registerform.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       },
+       {
+        "prop": "Picture",
+        "frx": "Registerform.FRX",
+        "offset": 1588,
+        "kind": "vb23-picture",
+        "record_bytes": 7162,
+        "payload_bytes": 7158
+       }
+      ]
+     },
+     {
+      "file": "ClosePuzzle.FRM",
+      "root": "ClosePuzzle",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "ClosePuzzle.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "ClosePuzzle.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "BuildForm.FRM",
+      "root": "BuildForm",
+      "version": "2.00",
+      "controls": 15,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "BuildForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "BuildForm.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "BuildForm.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "YesNoForm.FRM",
+      "root": "YesNoForm",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "YesNoForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 906,
+        "payload_bytes": 902
+       },
+       {
+        "prop": "Picture",
+        "frx": "YesNoForm.FRX",
+        "offset": 906,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "YesNoForm.FRX",
+        "offset": 1756,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "OKForm.FRM",
+      "root": "OKForm",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "OKForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       },
+       {
+        "prop": "Picture",
+        "frx": "OKForm.FRX",
+        "offset": 746,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "PrinterForm.FRM",
+      "root": "PrinterForm",
+      "version": "2.00",
+      "controls": 9,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "PrinterForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "PrinterForm.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "PrinterForm.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "randomform.FRM",
+      "root": "randomform",
+      "version": "2.00",
+      "controls": 22,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "randomform.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "randomform.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "randomform.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "RandomBuild.FRM",
+      "root": "RandomBuild",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     },
+     {
+      "file": "BuildGrid.FRM",
+      "root": "BuildGrid",
+      "version": "2.00",
+      "controls": 16,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "BuildGrid.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "BuildGrid.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "BuildGrid.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "InputForm.FRM",
+      "root": "InputForm",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "InputForm.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "InputForm.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "InputForm2.FRM",
+      "root": "InputForm2",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "InputForm2.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "InputForm2.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "GridRandom.FRM",
+      "root": "GridRandom",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "GridRandom.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "GridRandom.FRX",
+        "offset": 850,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Soundform.FRM",
+      "root": "Soundform",
+      "version": "2.00",
+      "controls": 25,
+      "frx_refs": [
+       {
+        "prop": "Picture",
+        "frx": "Soundform.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 842,
+        "payload_bytes": 838
+       },
+       {
+        "prop": "Picture",
+        "frx": "Soundform.FRX",
+        "offset": 842,
+        "kind": "vb23-picture",
+        "record_bytes": 850,
+        "payload_bytes": 846
+       },
+       {
+        "prop": "Picture",
+        "frx": "Soundform.FRX",
+        "offset": 1692,
+        "kind": "vb23-picture",
+        "record_bytes": 746,
+        "payload_bytes": 742
+       }
+      ]
+     },
+     {
+      "file": "Clock2.FRM",
+      "root": "Clock2",
+      "version": "2.00",
+      "controls": 1,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "Clock2.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "ShowIt.FRM",
+      "root": "ShowIt",
+      "version": "2.00",
+      "controls": 1,
+      "frx_refs": []
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 29,
+      "total": 29
+     },
+     "mak_vbx_line_format": {
+      "ok": 2,
+      "total": 2
+     },
+     "frm_blocks_closed": {
+      "ok": 24,
+      "total": 24
+     },
+     "frm_root_present": {
+      "ok": 24,
+      "total": 24
+     },
+     "frx_ref_quoting": {
+      "ok": 62,
+      "total": 62
+     },
+     "frx_file_exist": {
+      "ok": 62,
+      "total": 62
+     },
+     "frx_record_parse": {
+      "ok": 62,
+      "total": 62
+     },
+     "frx_payload_magic": {
+      "ok": 62,
+      "total": 62
+     },
+     "frx_records_no_overlap": {
+      "ok": 40,
+      "total": 40
+     },
+     "frx_records_within_file": {
+      "ok": 22,
+      "total": 22
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     22
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     20
+    ],
+    [
+     [
+      "SSRibbon",
+      "unresolved",
+      "18",
+      "PictureDn"
+     ],
+     12
+    ],
+    [
+     [
+      "SSCommand",
+      "no-picture",
+      "Picture",
+      ""
+     ],
+     9
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     5
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     3
+    ],
+    [
+     [
+      "PictureBox",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "label": "blindold_VB2_PIM",
+   "vb_version": 2,
+   "forms": 1,
+   "bas": 1,
+   "controls": 50,
+   "controls_reread": 50,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 297,
+   "exported_named": 296,
+   "exported_comment": 1,
+   "lost_props": 0,
+   "prop_named_ratio": 0.9966,
+   "inferred_prop_names": 0,
+   "pictures": 2,
+   "picture_bytes": 1532,
+   "frx_refs_in_frm": 2,
+   "frx_refs_quoted": 0,
+   "project_file": "PIM.MAK",
+   "original_project_files": [
+    "PIM.FRM"
+   ],
+   "vbx_files": [],
+   "roundtrip": {
+    "project_file": "PIM.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "PIM",
+     "Title": "PIM",
+     "ExeName": "PIM.EXE"
+    },
+    "vbx_files": [],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "PIM.FRM",
+      "root": "PIM",
+      "version": "2.00",
+      "controls": 50,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "PIM.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "DragIcon",
+        "frx": "PIM.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 2,
+      "total": 2
+     },
+     "frm_blocks_closed": {
+      "ok": 1,
+      "total": 1
+     },
+     "frm_root_present": {
+      "ok": 1,
+      "total": 1
+     },
+     "frx_ref_quoting": {
+      "ok": 2,
+      "total": 2
+     },
+     "frx_file_exist": {
+      "ok": 2,
+      "total": 2
+     },
+     "frx_record_parse": {
+      "ok": 2,
+      "total": 2
+     },
+     "frx_payload_magic": {
+      "ok": 2,
+      "total": 2
+     },
+     "frx_records_no_overlap": {
+      "ok": 1,
+      "total": 1
+     },
+     "frx_records_within_file": {
+      "ok": 1,
+      "total": 1
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "label": "blindold_VB3_CalendarMaster",
+   "vb_version": 3,
+   "forms": 9,
+   "bas": 1,
+   "controls": 165,
+   "controls_reread": 165,
+   "controls_match": true,
+   "unclosed": 0,
+   "parsed_props": 929,
+   "exported_named": 873,
+   "exported_comment": 56,
+   "lost_props": 0,
+   "prop_named_ratio": 0.9397,
+   "inferred_prop_names": 1,
+   "pictures": 14,
+   "picture_bytes": 26216,
+   "frx_refs_in_frm": 14,
+   "frx_refs_quoted": 0,
+   "project_file": "CALMAST.MAK",
+   "original_project_files": [
+    "CMDIALOG.VBX",
+    "FRMSTART.FRM",
+    "FRMPRINT.FRM",
+    "FRMMAIN.FRM",
+    "FRMDAYED.FRM",
+    "FRMRECUR.FRM",
+    "FRMUTIL.FRM",
+    "FRMDELET.FRM",
+    "FRMABOUT.FRM",
+    "FRMDELRE.FRM"
+   ],
+   "vbx_files": [
+    "CMDIALOG.VBX"
+   ],
+   "roundtrip": {
+    "project_file": "CALMAST.MAK",
+    "target": "VB2/VB3",
+    "meta": {
+     "ProjWinSize": "100,373,248,215",
+     "ProjWinShow": "2",
+     "IconForm": "frmStartUp",
+     "Title": "CALMAST",
+     "ExeName": "CALMAST.EXE"
+    },
+    "vbx_files": [
+     "CMDIALOG.VBX"
+    ],
+    "objects": [],
+    "references": [],
+    "forms": [
+     {
+      "file": "frmStartUp.FRM",
+      "root": "frmStartUp",
+      "version": "2.00",
+      "controls": 4,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "frmStartUp.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmStartUp.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 16262,
+        "payload_bytes": 16258
+       }
+      ]
+     },
+     {
+      "file": "frmPrintStatus.FRM",
+      "root": "frmPrintStatus",
+      "version": "2.00",
+      "controls": 3,
+      "frx_refs": []
+     },
+     {
+      "file": "frmMain.FRM",
+      "root": "frmMain",
+      "version": "2.00",
+      "controls": 101,
+      "frx_refs": [
+       {
+        "prop": "Icon",
+        "frx": "frmMain.FRX",
+        "offset": 0,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 770,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 1540,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 2310,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 3080,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 3850,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 4620,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 5390,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 6160,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 6930,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 7700,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       },
+       {
+        "prop": "Picture",
+        "frx": "frmMain.FRX",
+        "offset": 8470,
+        "kind": "vb23-picture",
+        "record_bytes": 770,
+        "payload_bytes": 766
+       }
+      ]
+     },
+     {
+      "file": "frmDayEdit.FRM",
+      "root": "frmDayEdit",
+      "version": "2.00",
+      "controls": 15,
+      "frx_refs": []
+     },
+     {
+      "file": "frmRecur.FRM",
+      "root": "frmRecur",
+      "version": "2.00",
+      "controls": 18,
+      "frx_refs": []
+     },
+     {
+      "file": "frmUtil.FRM",
+      "root": "frmUtil",
+      "version": "2.00",
+      "controls": 2,
+      "frx_refs": []
+     },
+     {
+      "file": "frmDelete.FRM",
+      "root": "frmDelete",
+      "version": "2.00",
+      "controls": 8,
+      "frx_refs": []
+     },
+     {
+      "file": "frmAbout.FRM",
+      "root": "frmAbout",
+      "version": "2.00",
+      "controls": 5,
+      "frx_refs": []
+     },
+     {
+      "file": "frmDelRecur.FRM",
+      "root": "frmDelRecur",
+      "version": "2.00",
+      "controls": 9,
+      "frx_refs": []
+     }
+    ],
+    "checks": {
+     "project_files_exist": {
+      "ok": 10,
+      "total": 10
+     },
+     "mak_vbx_line_format": {
+      "ok": 1,
+      "total": 1
+     },
+     "frm_blocks_closed": {
+      "ok": 9,
+      "total": 9
+     },
+     "frm_root_present": {
+      "ok": 9,
+      "total": 9
+     },
+     "frx_ref_quoting": {
+      "ok": 14,
+      "total": 14
+     },
+     "frx_file_exist": {
+      "ok": 14,
+      "total": 14
+     },
+     "frx_record_parse": {
+      "ok": 14,
+      "total": 14
+     },
+     "frx_payload_magic": {
+      "ok": 14,
+      "total": 14
+     },
+     "frx_records_no_overlap": {
+      "ok": 12,
+      "total": 12
+     },
+     "frx_records_within_file": {
+      "ok": 2,
+      "total": 2
+     },
+     "iconform_is_first_form": {
+      "ok": 1,
+      "total": 1
+     }
+    },
+    "consistency": 1.0,
+    "errors": []
+   },
+   "comment_census": [
+    [
+     [
+      "PictureBox",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     37
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "66",
+      ""
+     ],
+     8
+    ],
+    [
+     [
+      "Form",
+      "no-picture",
+      "Icon",
+      ""
+     ],
+     7
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "6",
+      ""
+     ],
+     2
+    ],
+    [
+     [
+      "Form",
+      "unresolved prop id",
+      "98",
+      ""
+     ],
+     1
+    ],
+    [
+     [
+      "Menu",
+      "unresolved prop id",
+      "7",
+      ""
+     ],
+     1
+    ]
+   ]
+  }
+ ],
+ "agg": {
+  "parsed_props": 5244,
+  "exported_named": 4849,
+  "exported_comment": 395,
+  "lost_props": 0,
+  "controls": 892,
+  "pictures": 177,
+  "picture_bytes": 641946,
+  "frx_refs_in_frm": 191,
+  "inferred_prop_names": 519,
+  "prop_named_ratio": 0.9247,
+  "prop_export_ratio": 1.0
+ },
+ "comment_census_total": [
+  [
+   [
+    "VB.PictureBox",
+    "unresolved prop id",
+    "66",
+    ""
+   ],
+   74
+  ],
+  [
+   [
+    "PictureBox",
+    "unresolved prop id",
+    "66",
+    ""
+   ],
+   67
+  ],
+  [
+   [
+    "Form",
+    "unresolved prop id",
+    "66",
+    ""
+   ],
+   48
+  ],
+  [
+   [
+    "Form",
+    "no-picture",
+    "Icon",
+    ""
+   ],
+   39
+  ],
+  [
+   [
+    "Label3D",
+    "unresolved",
+    "27",
+    "PictureUp"
+   ],
+   24
+  ],
+  [
+   [
+    "Label3D",
+    "unresolved",
+    "28",
+    "PictureDown"
+   ],
+   24
+  ],
+  [
+   [
+    "Menu",
+    "unresolved prop id",
+    "7",
+    ""
+   ],
+   22
+  ],
+  [
+   [
+    "VB.PictureBox",
+    "unresolved prop id",
+    "98",
+    ""
+   ],
+   12
+  ],
+  [
+   [
+    "SSRibbon",
+    "unresolved",
+    "18",
+    "PictureDn"
+   ],
+   12
+  ],
+  [
+   [
+    "VB.Form",
+    "unresolved prop id",
+    "66",
+    ""
+   ],
+   9
+  ],
+  [
+   [
+    "SSCommand",
+    "no-picture",
+    "Picture",
+    ""
+   ],
+   9
+  ],
+  [
+   [
+    "Form",
+    "unresolved prop id",
+    "98",
+    ""
+   ],
+   6
+  ],
+  [
+   [
+    "VB.Menu",
+    "unresolved prop id",
+    "7",
+    ""
+   ],
+   5
+  ],
+  [
+   [
+    "VB.Menu",
+    "unresolved prop id",
+    "6",
+    ""
+   ],
+   4
+  ],
+  [
+   [
+    "VB.Form",
+    "no-picture",
+    "Icon",
+    ""
+   ],
+   4
+  ],
+  [
+   [
+    "VB.Timer",
+    "unresolved prop id",
+    "6",
+    ""
+   ],
+   2
+  ],
+  [
+   [
+    "PictureBox",
+    "unresolved prop id",
+    "98",
+    ""
+   ],
+   2
+  ],
+  [
+   [
+    "Menu",
+    "unresolved prop id",
+    "6",
+    ""
+   ],
+   2
+  ],
+  [
+   [
+    "VB.Form",
+    "unresolved prop id",
+    "64",
+    ""
+   ],
+   1
+  ],
+  [
+   [
+    "ClfFld100",
+    "unresolved prop id",
+    "2",
+    ""
+   ],
+   1
+  ],
+  [
+   [
+    "VB.Form",
+    "unresolved prop id",
+    "44",
+    ""
+   ],
+   1
+  ],
+  [
+   [
+    "VB.Form",
+    "unresolved prop id",
+    "45",
+    ""
+   ],
+   1
+  ]
+ ],
+ "roundtrip_totals": {
+  "project_files_exist_ok": 78,
+  "project_files_exist_total": 78,
+  "reference_line_format_ok": 2,
+  "reference_line_format_total": 2,
+  "frm_blocks_closed_ok": 65,
+  "frm_blocks_closed_total": 65,
+  "frm_root_present_ok": 65,
+  "frm_root_present_total": 65,
+  "frx_ref_quoting_ok": 191,
+  "frx_ref_quoting_total": 191,
+  "frx_file_exist_ok": 191,
+  "frx_file_exist_total": 191,
+  "frx_record_parse_ok": 191,
+  "frx_record_parse_total": 191,
+  "frx_payload_magic_ok": 177,
+  "frx_payload_magic_total": 177,
+  "frx_records_no_overlap_ok": 151,
+  "frx_records_no_overlap_total": 151,
+  "frx_records_within_file_ok": 40,
+  "frx_records_within_file_total": 40,
+  "startup_is_first_form_ok": 2,
+  "startup_is_first_form_total": 2,
+  "iconform_is_first_form_ok": 8,
+  "iconform_is_first_form_total": 8,
+  "mak_vbx_line_format_ok": 3,
+  "mak_vbx_line_format_total": 3
+ }
+}

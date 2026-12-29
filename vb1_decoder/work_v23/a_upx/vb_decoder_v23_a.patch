@@ -1,0 +1,1089 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -43,6 +43,7 @@
+ import re
+ import struct
+ import sys
++import zlib
+ 
+ # ---------------------------------------------------------------------------
+ # NE 解析
+@@ -15815,6 +15816,925 @@
+     return result
+ 
+ 
++# ===========================================================================
++# 第二十三輪 A：UPX 靜態解包（PE）＋常見 packer 偵測擴充。
++# 只學公開功能面（競品宣稱 UPX 自動解包），不拆競品核心、不執行樣本。
++# 格式證據：本機 UPX 4.2.2 封裝自寫 PE32/PE32+ 實測（PackHeader 佈局、
++# NRV2B/2D/2E、LZMA props、filter、尾部原表頭塊與 import/reloc 緊湊塊，
++# Adler-32 雙重驗證）＋公開格式文件對照（fileformats.org UPX 頁）。
++# 注意：l_info/p_info/b_info 是 UPX 的 ELF/DOS 佈局；Windows PE 用
++# 32-byte PackHeader（UPX! 魔數後），PE 解包不走 l_info/p_info。
++# ELF 的 l_info/p_info 僅在 --scan 解析報告，不解包 ELF。
++# ===========================================================================
++
++_UPX_METHODS = {2: ("NRV2B", 32), 3: ("NRV2B", 8), 4: ("NRV2B", 16),
++                5: ("NRV2D", 32), 6: ("NRV2D", 8), 7: ("NRV2D", 16),
++                8: ("NRV2E", 32), 9: ("NRV2E", 8), 10: ("NRV2E", 16),
++                14: ("LZMA", None)}
++_UPX_PE_FORMATS = {9: "win32/pe", 21: "wince/arm", 36: "win64/pe",
++                   43: "win64/arm64"}
++
++
++class _NrvReader:
++    """NRV 位元流：控制位元以 8/16/32-bit LE 字組、MSB 先讀，
++    literal/offset 位元組與位元字組交錯在同一串流（依序消費）。"""
++    __slots__ = ("data", "pos", "bits", "bb", "bc")
++
++    def __init__(self, data, bits):
++        self.data = data
++        self.pos = 0
++        self.bits = bits
++        self.bb = 0
++        self.bc = 0
++
++    def byte(self):
++        if self.pos >= len(self.data):
++            raise ValueError("NRV 串流截斷（讀 byte）")
++        v = self.data[self.pos]
++        self.pos += 1
++        return v
++
++    def bit(self):
++        if self.bc == 0:
++            n = self.bits // 8
++            chunk = self.data[self.pos:self.pos + n]
++            if len(chunk) < n:
++                chunk = chunk + b"\x00" * (n - len(chunk))
++            self.bb = int.from_bytes(chunk, "little")
++            self.pos += n
++            self.bc = self.bits
++        v = (self.bb >> (self.bits - 1)) & 1
++        self.bb = (self.bb << 1) & ((1 << self.bits) - 1)
++        self.bc -= 1
++        return v
++
++
++def _nrv_decompress(data, method, u_len):
++    """NRV2B/2D/2E 解壓（純標準庫）。method 為 UPX method 編號 2-10。
++    回 bytes（長度 u_len）；串流異常 raise ValueError。"""
++    name, bits = _UPX_METHODS[method]
++    r = _NrvReader(data, bits)
++    bit = r.bit
++    byte = r.byte
++    out = bytearray()
++    out_len = 0
++    last_off = 1
++    while out_len < u_len:
++        while bit():
++            out.append(byte())
++            out_len += 1
++            if out_len >= u_len:
++                break
++        if out_len >= u_len:
++            break
++        off = 2 + bit()
++        while not bit():
++            if name == "NRV2B":
++                off = 2 * off + bit()
++            else:
++                off = 2 * (off - 1) + bit()
++                off = 2 * off + bit()
++            if off > 0x1000000:
++                raise ValueError("NRV offset 異常過大")
++        if off == 2:
++            off = last_off
++            length = bit() if name != "NRV2B" else None
++        else:
++            off = (off - 3) * 0x100 + byte()
++            if off == 0xFFFFFFFF:
++                break  # 結束標記
++            if name == "NRV2B":
++                off += 1
++                last_off = off
++            else:
++                length = (off ^ 1) & 1
++                off = (off >> 1) + 1
++                last_off = off
++        if name == "NRV2E":
++            if length:
++                length = 1 + bit()
++            elif bit():
++                length = 3 + bit()
++            else:
++                length = 2 + bit()
++                while not bit():
++                    length = 2 * length + bit()
++                length += 3
++        else:
++            if name == "NRV2B":
++                length = bit()
++            length = 2 * length + bit()
++            if length == 0:
++                length = 2 + bit()
++                while not bit():
++                    length = 2 * length + bit()
++                length += 2
++        if off > (0xD00 if name == "NRV2B" else 0x500):
++            length += 1
++        length += 1
++        if off < 1 or off > out_len:
++            raise ValueError(f"NRV match offset {off} 超出已輸出 {out_len}")
++        if out_len + length > u_len:
++            length = u_len - out_len
++        if off >= length:
++            start = out_len - off
++            out += out[start:start + length]
++        elif off == 1:
++            out += bytes((out[-1],)) * length
++        else:
++            pat = bytes(out[out_len - off:])
++            out += (pat * (length // off + 1))[:length]
++        out_len += length
++    if len(out) != u_len:
++        raise ValueError(f"NRV 解壓長度 {len(out)} != 預期 {u_len}")
++    return bytes(out)
++
++
++def _upx_lzma_decompress(data, u_len):
++    """UPX LZMA（method 14）：前 2 bytes 為 props，其後 raw LZMA1。"""
++    if len(data) < 3:
++        raise ValueError("LZMA 串流太短")
++    try:
++        import lzma
++    except Exception as exc:
++        raise ValueError(f"本機 Python 無 lzma 模組，無法解 UPX LZMA：{exc}")
++    pb = data[0] & 7
++    lc = data[1] & 0x0F
++    lp = data[1] >> 4
++    if lc + lp > 4 or pb > 4:
++        raise ValueError(f"LZMA props 異常 lc={lc} lp={lp} pb={pb}")
++    filt = [{"id": lzma.FILTER_LZMA1, "dict_size": 1 << 26,
++             "lc": lc, "lp": lp, "pb": pb}]
++    dec = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=filt)
++    out = dec.decompress(data[2:], u_len)
++    if len(out) != u_len:
++        raise ValueError(f"LZMA 解壓長度 {len(out)} != 預期 {u_len}")
++    return out
++
++
++def _upx_decompress(data, method, u_len):
++    if method == 14:
++        return _upx_lzma_decompress(data, u_len)
++    if method in _UPX_METHODS:
++        return _nrv_decompress(data, method, u_len)
++    raise ValueError(f"UPX method {method} 未支援（僅 NRV2B/2D/2E、LZMA）")
++
++
++def _parse_upx_pack_header(data, off):
++    """解析 offset 處 32-byte PackHeader；不合格式回 None。
++    版面（實測 UPX 4.2.2 + 公開文件）：magic UPX!、version、format、
++    method、level、u_adler、c_adler、u_len、c_len、u_file_size、
++    filter、filter_cto、n_mru、header checksum（bytes4..30 和 %251）。"""
++    if off < 0 or off + 32 > len(data) or data[off:off + 4] != b"UPX!":
++        return None
++    version, fmt, method, level = data[off + 4:off + 8]
++    if not (10 <= version <= 14) or method not in _UPX_METHODS:
++        return None
++    if (level & 0x0F) > 10:
++        return None
++    u_adler, c_adler, u_len, c_len, u_file_size = struct.unpack_from(
++        "<IIIII", data, off + 8)
++    filt, cto, n_mru, hchk = data[off + 28:off + 32]
++    if sum(data[off + 4:off + 31]) % 251 != hchk:
++        return None
++    if u_len == 0 or u_len > 512 * 1024 * 1024 or c_len == 0:
++        return None
++    if off + 32 + c_len > len(data):
++        return None
++    # 版本字串（PackHeader 前的 "4.22\0" 之類，僅供報告）
++    ver_str = ""
++    p = off - 1
++    if p >= 0 and data[p] == 0:
++        q = p - 1
++        while q >= 0 and 0x20 <= data[q] < 0x7F and p - q <= 12:
++            q -= 1
++        cand = data[q + 1:p].decode("latin1", "replace")
++        if cand and cand[0].isdigit() and "." in cand:
++            ver_str = cand
++    return {"offset": off, "version": version, "format": fmt,
++            "format_name": _UPX_PE_FORMATS.get(fmt, f"format{fmt}"),
++            "method": method, "method_name": _UPX_METHODS[method][0],
++            "level": level & 0x0F, "u_adler": u_adler, "c_adler": c_adler,
++            "u_len": u_len, "c_len": c_len, "u_file_size": u_file_size,
++            "filter": filt, "filter_cto": cto, "n_mru": n_mru,
++            "upx_version_str": ver_str,
++            "c_adler_ok": zlib.adler32(
++                data[off + 32:off + 32 + c_len]) == c_adler}
++
++
++def find_upx_pack_header(data):
++    """找可信 PackHeader：全檔搜 UPX!，以 header checksum＋
++    壓縮資料 Adler-32 驗證（改名區段/魔數被改者不在此列）。
++    回 dict 或 None；c_adler 不合者僅在無全合者時回傳（標記）。"""
++    best = None
++    start = 0
++    while True:
++        j = data.find(b"UPX!", start)
++        if j < 0:
++            break
++        ph = _parse_upx_pack_header(data, j)
++        if ph is not None:
++            if ph["c_adler_ok"]:
++                return ph
++            if best is None:
++                best = ph
++        start = j + 1
++    return best
++
++
++def _upx_pe_info(data):
++    """PE 表頭/區段/資料目錄（靜態）。非 PE 回 None。"""
++    if len(data) < 0x40 or data[:2] != b"MZ":
++        return None
++    pe = struct.unpack_from("<I", data, 0x3C)[0]
++    if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\x00\x00":
++        return None
++    machine, nsec = struct.unpack_from("<HH", data, pe + 4)
++    opt_size = struct.unpack_from("<H", data, pe + 20)[0]
++    char = struct.unpack_from("<H", data, pe + 22)[0]
++    opt = pe + 24
++    if opt + opt_size > len(data) or nsec > 96:
++        return None
++    magic = struct.unpack_from("<H", data, opt)[0]
++    is64 = magic == 0x20B
++    if magic not in (0x10B, 0x20B):
++        return None
++    dd_base = opt + (112 if is64 else 96)
++    ndirs = 0
++    if dd_base - 4 >= opt:
++        ndirs = struct.unpack_from("<I", data, dd_base - 4)[0]
++    dirs = []
++    for i in range(16):
++        if i < ndirs and dd_base + i * 8 + 8 <= opt + opt_size:
++            dirs.append(struct.unpack_from("<II", data, dd_base + i * 8))
++        else:
++            dirs.append((0, 0))
++    sections = []
++    for i in range(nsec):
++        p = opt + opt_size + i * 40
++        if p + 40 > len(data):
++            break
++        name = data[p:p + 8].split(b"\x00")[0].decode("latin1", "replace")
++        vsize, vaddr, raw_size, raw_ptr = struct.unpack_from(
++            "<IIII", data, p + 8)
++        sections.append({"name": name, "vsize": vsize, "vaddr": vaddr,
++                         "raw_size": raw_size, "raw_ptr": raw_ptr,
++                         "char": struct.unpack_from("<I", data, p + 36)[0],
++                         "hdr_off": p})
++    return {"pe_off": pe, "machine": machine, "nsec": nsec,
++            "opt_off": opt, "opt_size": opt_size, "char": char,
++            "is64": is64, "is_dll": bool(char & 0x2000),
++            "entry": struct.unpack_from("<I", data, opt + 16)[0],
++            "size_of_code": struct.unpack_from("<I", data, opt + 4)[0],
++            "base_of_code": struct.unpack_from("<I", data, opt + 20)[0],
++            "image_base": struct.unpack_from(
++                "<Q" if is64 else "<I", data,
++                opt + (24 if is64 else 28))[0],
++            "size_of_image": struct.unpack_from("<I", data, opt + 56)[0],
++            "dirs": dirs, "sections": sections}
++
++
++def _upx_rva_to_off(sections, rva):
++    for s in sections:
++        if s["raw_size"] and s["vaddr"] <= rva < s["vaddr"] + max(
++                s["vsize"], s["raw_size"]):
++            return s["raw_ptr"] + (rva - s["vaddr"])
++    return None
++
++
++def _upx_undo_filter(img, filt, cto, code_off, code_size):
++    """還原 UPX call-trick filter（x86）。img 為 bytearray（解壓輸出，
++    座標以第一區段 RVA 為 0）。回還原處數；不支援 filter raise。"""
++    if filt == 0 or code_size < 6:
++        return 0
++    end = min(len(img), code_off + code_size)
++    if code_off < 0 or code_off >= end:
++        return 0
++    count = 0
++    if filt in (0x24, 0x25, 0x26, 0x36, 0x46, 0x49):
++        if code_size > 16 * 1024 * 1024:
++            return 0  # packer 對過大 code 不套 filter（公開文件）
++        ops = {0x24: (0xE8,), 0x25: (0xE9,)}.get(filt, (0xE8, 0xE9))
++        i = code_off
++        while i < end - 4:
++            op_len = 0
++            if img[i] in ops:
++                op_len = 1
++            elif filt == 0x49 and img[i] == 0x0F and \
++                    0x80 <= img[i + 1] <= 0x8F and i + 6 <= end:
++                op_len = 2
++            if op_len and i + op_len + 4 <= end:
++                p = i + op_len
++                val = struct.unpack_from(">I", img, p)[0]
++                if (val >> 24) == cto:
++                    disp = (val - (cto << 24) - p) & 0xFFFFFFFF
++                    struct.pack_into("<I", img, p, disp)
++                    count += 1
++                    i = p + 4
++                    continue
++            i += 1
++        return count
++    if 0x11 <= filt <= 0x19:  # CT32
++        ops = (0xE8,) if filt in (0x11, 0x14, 0x17) else \
++            (0xE9,) if filt in (0x12, 0x15, 0x18) else (0xE8, 0xE9)
++        i = code_off
++        while i < end - 4:
++            if img[i] in ops:
++                p = i + 1
++                if filt <= 0x13:
++                    val = struct.unpack_from("<I", img, p)[0]
++                else:
++                    val = struct.unpack_from(">I", img, p)[0]
++                struct.pack_into("<I", img, p, (val - p) & 0xFFFFFFFF)
++                count += 1
++                i = p + 4
++            else:
++                i += 1
++        return count
++    raise ValueError(f"UPX filter 0x{filt:02x} 未支援還原"
++                     "（ARM/ARM64/CTOJR 等；x86 CTO/CT32 已支援）")
++
++
++def _upx_cstr(data, off, limit=512):
++    if off is None or off < 0 or off >= len(data):
++        return None
++    end = data.find(b"\x00", off, min(len(data), off + limit))
++    if end < 0:
++        return None
++    return data[off:end].decode("latin1", "replace")
++
++
++def unpack_upx_pe(data):
++    """UPX PE 靜態解包：回 (解包後 PE bytes, info dict)。
++    原檔不動、不執行。失敗 raise ValueError（訊息明示卡點）。
++    重建：原表頭/節表、filter 還原、import 名稱/IAT/descriptor、
++    reloc 表與 fixup 值、export 表、保留資源回拷與資源目錄、
++    overlay 保留；checksum 與 IAT/bound-import 目錄清零（同 upx -d）。"""
++    packed = _upx_pe_info(data)
++    if packed is None:
++        raise ValueError("不是 PE 檔（UPX PE 解包僅支援 PE32/PE32+）")
++    ph = find_upx_pack_header(data)
++    if ph is None:
++        raise ValueError("找不到可信 UPX PackHeader（魔數/checksum 不合，"
++                         "可能被改名/竄改或非 UPX 封裝）")
++    if not ph["c_adler_ok"]:
++        raise ValueError("PackHeader 壓縮資料 Adler-32 不合，拒絕解包")
++    if ph["format"] not in _UPX_PE_FORMATS:
++        raise ValueError(f"UPX format {ph['format']} 非 Windows PE，"
++                         "本解包器不支援")
++    comp = data[ph["offset"] + 32:ph["offset"] + 32 + ph["c_len"]]
++    out = _upx_decompress(comp, ph["method"], ph["u_len"])
++    if zlib.adler32(out) != ph["u_adler"]:
++        raise ValueError("解壓輸出 Adler-32 與 PackHeader 不合")
++    img = bytearray(out)
++    warnings = []
++    # 尾部：最後 4 bytes = 原 PE 表頭塊在輸出中的 offset
++    if len(img) < 4:
++        raise ValueError("解壓輸出太短")
++    tail_off = struct.unpack_from("<I", img, len(img) - 4)[0]
++    if tail_off + 24 > len(img) or img[tail_off:tail_off + 4] != b"PE\x00\x00":
++        raise ValueError("尾部原 PE 表頭塊定位失敗")
++    blk = bytes(img[tail_off:])
++    o_nsec = struct.unpack_from("<H", blk, 6)[0]
++    o_opt_size = struct.unpack_from("<H", blk, 20)[0]
++    if o_nsec == 0 or o_nsec > 96:
++        raise ValueError(f"原區段數異常 {o_nsec}")
++    hdr_len = 24 + o_opt_size
++    sec_end = hdr_len + o_nsec * 40
++    if sec_end > len(blk):
++        raise ValueError("原表頭塊截斷")
++    orig_hdr = bytearray(blk[:hdr_len])
++    orig_secs_raw = blk[hdr_len:sec_end]
++    extra = blk[sec_end:-4]
++    # header v14：extra 尾 8 bytes 為 flags/gap（公開文件；本機無樣本）
++    v14_flags = None
++    if ph["version"] >= 14 and len(extra) >= 8:
++        v14_flags = extra[-8]
++        extra = extra[:-8]
++        warnings.append("PackHeader v14 flags/gap 依公開文件解析，未實測")
++    # 原表頭欄位（以 blk 為準，座標轉 img 座標系）
++    o_magic = struct.unpack_from("<H", blk, 24)[0]
++    o_is64 = o_magic == 0x20B
++    o_dd = 24 + (112 if o_is64 else 96)
++    o_ndirs = struct.unpack_from("<I", blk, o_dd - 4)[0] \
++        if o_dd - 4 + 4 <= hdr_len else 0
++    o_dirs = []
++    for i in range(16):
++        if i < o_ndirs and o_dd + i * 8 + 8 <= hdr_len:
++            o_dirs.append(struct.unpack_from("<II", blk, o_dd + i * 8))
++        else:
++            o_dirs.append((0, 0))
++    o_image_base = struct.unpack_from(
++        "<Q" if o_is64 else "<I", blk, 24 + (24 if o_is64 else 28))[0]
++    o_base_code = struct.unpack_from("<I", blk, 24 + 20)[0]
++    o_size_code = struct.unpack_from("<I", blk, 24 + 4)[0]
++    o_sections = []
++    for i in range(o_nsec):
++        p = hdr_len + i * 40
++        name = blk[p:p + 8].split(b"\x00")[0].decode("latin1", "replace")
++        vsize, vaddr, raw_size, raw_ptr = struct.unpack_from(
++            "<IIII", blk, p + 8)
++        o_sections.append({"name": name, "vsize": vsize, "vaddr": vaddr,
++                           "raw_size": raw_size, "raw_ptr": raw_ptr})
++    first_rva = o_sections[0]["vaddr"]
++    ptr_size = 8 if o_is64 else 4
++    top_bit = 1 << (63 if o_is64 else 31)
++
++    def img_off(rva):
++        return rva - first_rva
++
++    def img_ok(off, size=1):
++        return 0 <= off and off + size <= len(img)
++
++    # extra 條件式佈局（實測）：[import 8][reloc 5][icon 2] 的子集，
++    # 總長 0/2/5/7/8/10/13/15 唯一對應組合（reloc 目錄恰 8 bytes
++    # 的特殊情形無 reloc 塊，見下）。
++    imp_off = imp_aux = reloc_off = None
++    reloc_flag = 0
++    icon_count = 0
++    layout = {0: (), 2: ("icon",), 5: ("reloc",), 7: ("reloc", "icon"),
++              8: ("imp",), 10: ("imp", "icon"), 13: ("imp", "reloc"),
++              15: ("imp", "reloc", "icon")}.get(len(extra))
++    if layout is None:
++        raise ValueError(f"尾部 extra 塊長度 {len(extra)} 無法對應已知佈局")
++    pos = 0
++    for part in layout:
++        if part == "imp":
++            imp_off, imp_aux = struct.unpack_from("<II", extra, pos)
++            pos += 8
++        elif part == "reloc":
++            reloc_off = struct.unpack_from("<I", extra, pos)[0]
++            reloc_flag = extra[pos + 4]
++            pos += 5
++        else:
++            icon_count = struct.unpack_from("<H", extra, pos)[0]
++            pos += 2
++
++    # 1) filter 還原（code 區：base_of_code 起 size_of_code bytes）
++    code_rva = o_base_code or first_rva
++    n_filter = _upx_undo_filter(img, ph["filter"], ph["filter_cto"],
++                                img_off(code_rva), o_size_code)
++
++    # 2) import 重建
++    import_dlls = []
++    if imp_off is not None and o_dirs[1][0]:
++        if imp_aux:
++            warnings.append(f"import extra 第二欄位 {imp_aux:#x} 非零"
++                            "（疑 delay-import 塊，未重建）")
++        p_imp_base = _upx_rva_to_off(packed["sections"], packed["dirs"][1][0])
++        desc_base = img_off(o_dirs[1][0])
++        p = imp_off
++        dll_idx = 0
++        while img_ok(p, 8):
++            name_off, iat_off = struct.unpack_from("<II", img, p)
++            p += 8
++            if name_off == 0:
++                break
++            dll_name = None
++            if p_imp_base is not None:
++                dll_name = _upx_cstr(data, p_imp_base + name_off)
++            import_dlls.append(dll_name or f"?{name_off:#x}")
++            desc = desc_base + dll_idx * 20
++            if img_ok(desc, 20):
++                _oft, _ts, _fwd, name_rva, _ft = struct.unpack_from(
++                    "<IIIII", img, desc)
++                if dll_name and name_rva and img_ok(img_off(name_rva),
++                                                   len(dll_name) + 1):
++                    no = img_off(name_rva)
++                    img[no:no + len(dll_name) + 1] = \
++                        dll_name.encode("latin1", "replace") + b"\x00"
++                struct.pack_into("<I", img, desc + 16, iat_off + first_rva)
++            slot = iat_off
++            while img_ok(p, 1):
++                tag = img[p]
++                p += 1
++                if tag == 0:
++                    break
++                if tag == 1:  # 名稱 import
++                    end = img.find(b"\x00", p)
++                    if end < 0:
++                        raise ValueError("import 名稱未終止")
++                    fname = bytes(img[p:end])
++                    p = end + 1
++                    if img_ok(slot, ptr_size):
++                        cur = int.from_bytes(
++                            img[slot:slot + ptr_size], "little")
++                        # slot 現值通常即 hint/name RVA（名稱被清零待回寫）
++                        if cur and not (cur & top_bit) and \
++                                img_ok(img_off(cur) + 2, len(fname) + 1):
++                            no = img_off(cur) + 2
++                            img[no:no + len(fname) + 1] = fname + b"\x00"
++                        else:
++                            warnings.append(
++                                f"import {fname!r} 的 IAT slot 現值 "
++                                f"{cur:#x} 非 hint/name RVA，名稱未回寫")
++                elif tag == 0xFF:  # 序號 import
++                    if not img_ok(p, 2):
++                        raise ValueError("序號 import 截斷")
++                    ordinal = struct.unpack_from("<H", img, p)[0]
++                    p += 2
++                    if img_ok(slot, ptr_size):
++                        img[slot:slot + ptr_size] = (
++                            top_bit | ordinal).to_bytes(ptr_size, "little")
++                elif tag == 0xFE:  # 現成 IAT 值：u32 為 packed import
++                    # 資料內的 offset，該處存序號等現成值（實測 vb5 序號）
++                    if not img_ok(p, 4):
++                        raise ValueError("FE import 截斷")
++                    voff = struct.unpack_from("<I", img, p)[0]
++                    p += 4
++                    if img_ok(slot, ptr_size) and p_imp_base is not None \
++                            and p_imp_base + voff + ptr_size <= len(data):
++                        img[slot:slot + ptr_size] = data[
++                            p_imp_base + voff:
++                            p_imp_base + voff + ptr_size]
++                else:
++                    raise ValueError(f"import 塊未知 tag {tag:#x}")
++                slot += ptr_size
++            dll_idx += 1
++            if dll_idx > 512:
++                raise ValueError("import DLL 數異常")
++
++    # 3) reloc 重建（表＋fixup 值還原）
++    reloc_count = 0
++    if o_dirs[5][0] and o_dirs[5][1] == 8 and reloc_off is None:
++        ro = img_off(o_dirs[5][0])
++        if img_ok(ro, 8):
++            struct.pack_into("<II", img, ro, 0, 8)
++    elif reloc_off is not None and o_dirs[5][0]:
++        entries = []  # (rva, type)
++        p = reloc_off
++        cur = -4
++        while img_ok(p, 1):
++            b = img[p]
++            p += 1
++            if b == 0:
++                break
++            if b < 0xF0:
++                gap = b
++            else:
++                if not img_ok(p, 2):
++                    raise ValueError("reloc gap 截斷")
++                gap = ((b & 0x0F) << 16) | struct.unpack_from(
++                    "<H", img, p)[0]
++                p += 2
++                if gap == 0:
++                    if not img_ok(p, 4):
++                        raise ValueError("reloc gap32 截斷")
++                    gap = struct.unpack_from("<I", img, p)[0]
++                    p += 4
++            if gap < 4 and cur != -4:
++                warnings.append(f"reloc gap {gap} < 4（異常，照值處理）")
++            cur += gap
++            if not img_ok(cur, ptr_size):
++                raise ValueError(f"reloc fixup 位置 {cur:#x} 超出輸出")
++            stored = int.from_bytes(img[cur:cur + ptr_size], "big")
++            value = (stored + o_image_base + first_rva) & \
++                ((1 << (ptr_size * 8)) - 1)
++            img[cur:cur + ptr_size] = value.to_bytes(ptr_size, "little")
++            entries.append((cur + first_rva, 10 if o_is64 else 3))
++        for flag_bit, rtype in ((4, 2), (2, 1)):  # LOW 先、HIGH 後
++            if reloc_flag & flag_bit:
++                while img_ok(p, 4):
++                    v = struct.unpack_from("<I", img, p)[0]
++                    p += 4
++                    if v == 0:
++                        break
++                    entries.append((v + first_rva, rtype))
++        reloc_count = len(entries)
++        entries.sort(key=lambda e: (e[0], e[1]))
++        table = bytearray()
++        block_page = None
++        block = []
++        def flush_block():
++            if block_page is None:
++                return
++            body = b"".join(struct.pack("<H", (t << 12) | (a & 0xFFF))
++                            for a, t in block)
++            size = 8 + len(body)
++            if size % 4:
++                body += b"\x00" * (4 - size % 4)
++                size = 8 + len(body)
++            table.extend(struct.pack("<II", block_page, size) + body)
++        for addr, rtype in entries:
++            page = addr & ~0xFFF
++            if block_page is None or addr - block_page >= 0x1000:
++                flush_block()
++                block_page = page
++                block = []
++            block.append((addr, rtype))
++        flush_block()
++        ro = img_off(o_dirs[5][0])
++        if img_ok(ro, max(len(table), o_dirs[5][1])):
++            img[ro:ro + o_dirs[5][1]] = b"\x00" * o_dirs[5][1]
++            img[ro:ro + len(table)] = table
++            if len(table) != o_dirs[5][1]:
++                warnings.append(f"重建 reloc 表 {len(table)} B 與原目錄"
++                                f"大小 {o_dirs[5][1]} B 不同")
++
++    # 4) export 重建（UPX 把 export 表留在未壓縮區時）
++    export_rebuilt = False
++    if o_dirs[0][0] and packed["dirs"][0][0] and \
++            packed["dirs"][0][0] != o_dirs[0][0]:
++        s_off = _upx_rva_to_off(packed["sections"], packed["dirs"][0][0])
++        if s_off is not None and s_off + 40 <= len(data):
++            (_ch, _ts, _maj, _min, s_name, s_base, nfunc, nname,
++             s_funcs, s_names, s_ords) = struct.unpack_from(
++                "<IIHHIIIIIII", data, s_off)
++            s_rva = packed["dirs"][0][0]
++            s_end = s_rva + packed["dirs"][0][1]
++
++            def s_read(rva, size):
++                fo = _upx_rva_to_off(packed["sections"], rva)
++                if fo is None or fo + size > len(data):
++                    return None
++                return data[fo:fo + size]
++
++            def s_cstr(rva):
++                fo = _upx_rva_to_off(packed["sections"], rva)
++                return _upx_cstr(data, fo) if fo is not None else None
++
++            dll_name = s_cstr(s_name) or ""
++            func_vals = []
++            raw = s_read(s_funcs, nfunc * 4) or b""
++            for i in range(nfunc):
++                func_vals.append(struct.unpack_from("<I", raw, i * 4)[0]
++                                 if i * 4 + 4 <= len(raw) else 0)
++            name_ptrs = []
++            raw = s_read(s_names, nname * 4) or b""
++            for i in range(nname):
++                name_ptrs.append(struct.unpack_from("<I", raw, i * 4)[0]
++                                 if i * 4 + 4 <= len(raw) else 0)
++            ords = s_read(s_ords, nname * 2) or b"\x00" * (nname * 2)
++            fnames = [s_cstr(r) or "" for r in name_ptrs]
++            forwarders = {}
++            for i, v in enumerate(func_vals):
++                if s_rva <= v < s_end:
++                    forwarders[i] = s_cstr(v) or ""
++            # 新佈局：dir、funcs、name ptrs、ords、dll 名、函式名、forwarder
++            base_rva = o_dirs[0][0]
++            cur = 40
++            funcs_at = cur; cur += nfunc * 4
++            names_at = cur; cur += nname * 4
++            ords_at = cur; cur += nname * 2
++            dllname_at = cur; cur += len(dll_name) + 1
++            fname_at = []
++            for fn in fnames:
++                fname_at.append(cur); cur += len(fn) + 1
++            fwd_at = {}
++            for i in sorted(forwarders):
++                fwd_at[i] = cur; cur += len(forwarders[i]) + 1
++            total = (cur + 3) & ~3
++            eo = img_off(base_rva)
++            if img_ok(eo, total):
++                img[eo:eo + total] = b"\x00" * total
++                struct.pack_into(
++                    "<IIHHIIIIIII", img, eo, _ch, _ts, _maj, _min,
++                    base_rva + dllname_at, s_base, nfunc, nname,
++                    base_rva + funcs_at, base_rva + names_at,
++                    base_rva + ords_at)
++                for i, v in enumerate(func_vals):
++                    struct.pack_into(
++                        "<I", img, eo + funcs_at + i * 4,
++                        base_rva + fwd_at[i] if i in fwd_at else v)
++                for i in range(nname):
++                    struct.pack_into("<I", img, eo + names_at + i * 4,
++                                     base_rva + fname_at[i])
++                img[eo + ords_at:eo + ords_at + len(ords)] = ords
++                img[eo + dllname_at:eo + dllname_at + len(dll_name) + 1] = \
++                    dll_name.encode("latin1", "replace") + b"\x00"
++                for i, fn in enumerate(fnames):
++                    img[eo + fname_at[i]:eo + fname_at[i] + len(fn) + 1] = \
++                        fn.encode("latin1", "replace") + b"\x00"
++                for i, fw in forwarders.items():
++                    img[eo + fwd_at[i]:eo + fwd_at[i] + len(fw) + 1] = \
++                        fw.encode("latin1", "replace") + b"\x00"
++                export_rebuilt = True
++
++    # 5) 資源：保留資源回拷＋目錄重建＋icon group count
++    rsrc_copied = 0
++    if o_dirs[2][0] and packed["dirs"][2][0]:
++        p_rsrc_rva, p_rsrc_size = packed["dirs"][2]
++        p_base = _upx_rva_to_off(packed["sections"], p_rsrc_rva)
++        if p_base is not None:
++            data_entries = []  # (entry_off_in_dir, data_rva, size)
++            struct_end = [0]
++
++            def walk(off, depth):
++                if depth > 4 or p_base + off + 16 > len(data):
++                    return
++                named, ids = struct.unpack_from(
++                    "<HH", data, p_base + off + 12)
++                struct_end[0] = max(struct_end[0],
++                                    off + 16 + (named + ids) * 8)
++                for i in range(named + ids):
++                    eoff = off + 16 + i * 8
++                    if p_base + eoff + 8 > len(data):
++                        return
++                    name, val = struct.unpack_from(
++                        "<II", data, p_base + eoff)
++                    if name & 0x80000000:
++                        noff = name & 0x7FFFFFFF
++                        if p_base + noff + 2 <= len(data):
++                            ln = struct.unpack_from(
++                                "<H", data, p_base + noff)[0]
++                            struct_end[0] = max(struct_end[0],
++                                                noff + 2 + ln * 2)
++                    if val & 0x80000000:
++                        walk(val & 0x7FFFFFFF, depth + 1)
++                    else:
++                        if p_base + val + 16 <= len(data):
++                            drva, dsize = struct.unpack_from(
++                                "<II", data, p_base + val)
++                            data_entries.append((val, drva, dsize))
++                            struct_end[0] = max(struct_end[0], val + 16)
++            walk(0, 0)
++            # 回拷保留資源（data 在 packed 目錄之後、前 4 bytes=原 RVA）
++            patches = {}
++            for eoff, drva, dsize in data_entries:
++                if p_rsrc_rva <= drva < p_rsrc_rva + p_rsrc_size + 0x100000:
++                    fo = _upx_rva_to_off(packed["sections"], drva)
++                    if fo is None or fo < 4 or fo + dsize > len(data):
++                        continue
++                    if not (p_rsrc_rva <= drva <
++                            p_rsrc_rva + max(p_rsrc_size, struct_end[0])
++                            + dsize + 4):
++                        continue
++                    # 僅處理落在 packed 資源區內的 data（保留資源）
++                    last = packed["sections"][-1]
++                    if not (last["vaddr"] <= drva <
++                            last["vaddr"] + max(last["vsize"],
++                                                last["raw_size"])):
++                        continue
++                    orig_rva = struct.unpack_from("<I", data, fo - 4)[0]
++                    if orig_rva and img_ok(img_off(orig_rva), dsize):
++                        img[img_off(orig_rva):img_off(orig_rva) + dsize] = \
++                            data[fo:fo + dsize]
++                        patches[eoff] = orig_rva
++                        rsrc_copied += 1
++            # 目錄重建：原目錄已被清零（offset12 四 bytes 為 0）才寫回
++            ro = img_off(o_dirs[2][0])
++            if img_ok(ro, 16) and img[ro + 12:ro + 16] == b"\x00" * 4 \
++                    and struct_end[0] and img_ok(ro, struct_end[0]):
++                img[ro:ro + struct_end[0]] = \
++                    data[p_base:p_base + struct_end[0]]
++                for eoff, orig_rva in patches.items():
++                    struct.pack_into("<I", img, ro + eoff, orig_rva)
++            if icon_count:
++                # 找第一個 GROUP_ICON（type 14）data 還原 count
++                for eoff, drva, dsize in data_entries:
++                    orig_rva = patches.get(eoff, drva)
++                    go = img_off(orig_rva)
++                    if dsize >= 6 and img_ok(go, 6) and \
++                            img[go + 2:go + 4] == b"\x01\x00":
++                        # 無法由 data entry 反查 type，僅在 count 非零
++                        # 且形狀吻合時寫入並警告（未實測多 icon）
++                        struct.pack_into("<H", img, go + 4, icon_count)
++                        warnings.append("icon group count 還原未實測"
++                                        "（多 icon 樣本缺）")
++                        break
++
++    # 6) 組裝檔案：DOS stub（packed）＋原表頭/節表＋各區段 raw＋overlay
++    pe_off = packed["pe_off"]
++    sec_file_end = 0
++    for s in o_sections:
++        if s["raw_size"]:
++            sec_file_end = max(sec_file_end, s["raw_ptr"] + s["raw_size"])
++    file_size = ph["u_file_size"]
++    if file_size < sec_file_end or file_size > 512 * 1024 * 1024:
++        warnings.append(f"u_file_size {file_size} 異常，改用區段尾 "
++                        f"{sec_file_end}")
++        file_size = sec_file_end
++    result = bytearray(b"\x00" * file_size)
++    result[:min(pe_off, file_size)] = data[:min(pe_off, file_size)]
++    # checksum 清零、IAT/bound-import 目錄清零（同 upx -d 行為，實測）
++    if hdr_len >= 24 + 68:
++        struct.pack_into("<I", orig_hdr, 24 + 64, 0)
++    for idx in (11, 12):
++        if idx < o_ndirs and o_dd + idx * 8 + 8 <= hdr_len:
++            struct.pack_into("<II", orig_hdr, o_dd + idx * 8, 0, 0)
++    result[pe_off:pe_off + hdr_len] = orig_hdr
++    result[pe_off + hdr_len:pe_off + hdr_len + len(orig_secs_raw)] = \
++        orig_secs_raw
++    for s in o_sections:
++        if not s["raw_size"]:
++            continue
++        so = img_off(s["vaddr"])
++        chunk = bytes(img[so:so + s["raw_size"]]) if so >= 0 else b""
++        if len(chunk) < s["raw_size"]:
++            chunk += b"\x00" * (s["raw_size"] - len(chunk))
++            warnings.append(f"區段 {s['name']} 解壓資料不足，尾端補零")
++        result[s["raw_ptr"]:s["raw_ptr"] + s["raw_size"]] = chunk
++    # overlay：packed 區段尾之後的附加資料（憑證表除外，僅警告）
++    p_sec_end = 0
++    for s in packed["sections"]:
++        if s["raw_size"]:
++            p_sec_end = max(p_sec_end, s["raw_ptr"] + s["raw_size"])
++    overlay = data[p_sec_end:] if p_sec_end < len(data) else b""
++    if packed["dirs"][4][0]:
++        warnings.append("packed 檔含憑證表目錄，overlay 處理未驗證")
++    if overlay and file_size > sec_file_end:
++        ov_off = file_size - len(overlay)
++        if ov_off >= sec_file_end:
++            result[ov_off:ov_off + len(overlay)] = overlay
++        else:
++            warnings.append("overlay 與區段重疊，未保留")
++    elif file_size > sec_file_end:
++        warnings.append("原檔有 overlay 空間但 packed 無 overlay"
++                        "（可能 --overlay=strip），該區補零")
++    info = {"pack_header": ph, "filter_restored": n_filter,
++            "import_dlls": import_dlls, "reloc_count": reloc_count,
++            "export_rebuilt": export_rebuilt,
++            "rsrc_copied": rsrc_copied, "icon_count": icon_count,
++            "warnings": warnings, "unpacked_size": len(result),
++            "original_sections": [s["name"] for s in o_sections]}
++    return bytes(result), info
++
++
++# --- 常見 packer 偵測（簽名/節名；僅偵測，不解包）---------------------------
++# 節名表為公開已知 packer 指紋（pefile 社群表等）；DOS 簽名：
++# LZEXE "LZ90/LZ91" @0x1C、PKLITE 字串、EXEPACK "RB"＋
++# "Packed file is corrupt"、DIET "DIET" @0x1C。偵測是線索非定論：
++# 節名可改、字串可偽造，報告以證據形式呈現。
++_PACKER_SECTIONS = {
++    ".aspack": "ASPack", "aspack": "ASPack", ".adata": "ASPack/Armadillo",
++    "pec2": "PECompact", "pec1": "PECompact", "pec2to": "PECompact",
++    "pec2mo": "PECompact", ".pec": "PECompact",
++    "mew": "MEW", ".neolite": "NeoLite", ".neolit": "NeoLite",
++    ".petite": "Petite", ".mpress1": "MPRESS", ".mpress2": "MPRESS",
++    ".nsp0": "NsPack", ".nsp1": "NsPack", ".nsp2": "NsPack",
++    ".themida": "Themida", ".winlice": "WinLicense",
++    ".vmp0": "VMProtect", ".vmp1": "VMProtect", ".vmp2": "VMProtect",
++    ".enigma1": "Enigma", ".enigma2": "Enigma",
++    ".pklite": "PKLite32", ".shrink": "Shrinker",
++    ".y0da": "yoda", ".yp": "yoda", ".yc": "yoda",
++    ".telock": "tElock", ".pespin": "PESpin", ".rlpack": "RLPack",
++    ".packed": "RLPack/未知", ".upack": "UPack", ".sforce": "StarForce",
++}
++_PACKER_STRINGS = [
++    (b"FSG!", "FSG"), (b"PECompact2", "PECompact"),
++    (b"This file is packed with the UPX", "UPX"),
++    (b"PKLITE Copr", "PKLITE"), (b"PKLITE", "PKLITE"),
++    (b"Packed file is corrupt", "EXEPACK"),
++    (b"NeoLite", "NeoLite"), (b"ASPack", "ASPack"),
++]
++
++
++def detect_packers(data, sections=None):
++    """回 [{name, evidence}]；sections 為 PE 節名 list（可 None）。"""
++    found = {}
++
++    def add(name, evidence):
++        if name not in found:
++            found[name] = {"name": name, "evidence": evidence}
++
++    if data[:2] == b"MZ" and len(data) >= 0x20:
++        sig = data[0x1C:0x20]
++        if sig in (b"LZ90", b"LZ91"):
++            add("LZEXE", f"DOS 表頭 0x1C 簽名 {sig.decode()}")
++        elif sig == b"DIET":
++            add("DIET", "DOS 表頭 0x1C 簽名 DIET")
++        elif data[0x1C:0x1E] == b"RB":
++            add("EXEPACK", "DOS 表頭 0x1C 簽名 RB（Reuben Borman）")
++    if sections:
++        for s in sections:
++            key = s.lower()
++            if key.startswith("upx"):
++                add("UPX", f"區段名 {s}")
++            elif key in _PACKER_SECTIONS:
++                add(_PACKER_SECTIONS[key], f"區段名 {s}")
++    head = data[:65536]
++    for needle, name in _PACKER_STRINGS:
++        if needle in head:
++            add(name, f"簽名字串 {needle.decode('latin1')!r}")
++    if b"UPX!" in data[:4096]:
++        add("UPX", "UPX! 魔數（前 4KB）")
++    # ELF UPX：l_info/p_info（ELF 佈局，僅解析報告）
++    if data[:4] == b"\x7fELF":
++        j = data.find(b"UPX!")
++        if j >= 4:
++            add("UPX", f"ELF UPX! 魔數 @{j:#x}（l_info 佈局）")
++    return list(found.values())
++
++
++def parse_upx_elf_info(data):
++    """ELF UPX l_info/p_info 解析（僅報告，不解包 ELF）。
++    l_info: checksum(4) magic UPX!(4) l_lsize(2) l_version(1) l_format(1)
++    p_info: p_progid(4) p_filesize(4) p_blocksize(4)，其後 b_info 塊鏈。"""
++    if data[:4] != b"\x7fELF":
++        return None
++    j = data.find(b"UPX!")
++    if j < 4 or j + 8 + 12 > len(data):
++        return None
++    l_lsize, l_version, l_format = struct.unpack_from("<HBB", data, j + 4)
++    p_progid, p_filesize, p_blocksize = struct.unpack_from(
++        "<III", data, j + 8)
++    return {"l_info_off": j - 4, "l_lsize": l_lsize,
++            "l_version": l_version, "l_format": l_format,
++            "p_progid": p_progid, "p_filesize": p_filesize,
++            "p_blocksize": p_blocksize}
++
++
++
+ # --- 格式掃描器 -------------------------------------------------------------
+ def _scan_pe(data):
+     """PE 表頭/區段/import DLL 名（靜態）。回 dict 或 None。"""
+@@ -15872,7 +16792,7 @@
+             "imports": imports}
+ 
+ 
+-def scan_format_bytes(data, filename=""):
++def scan_format_bytes(data, filename="", _depth=0):
+     """格式掃描：VB 版本/p-code/native/非 VB/UPX/DLL-OCX-VBX（NE/PE）。
+     只靜態讀表頭/import/特徵，不執行。native/p-code 僅 VB1-3
+     （NE+VBRUN 架構即 p-code）與 VB5/6 import 層級判定；VB5/6
+@@ -15881,12 +16801,18 @@
+     out = {"file": filename, "size": len(data), "format": "unknown",
+            "vb_version": None, "code_kind": None, "is_dll": False,
+            "is_vbx": False, "is_ocx": False, "upx": False,
++           "packers": [], "upx_info": None, "upx_error": None,
++           "unpacked_scan": None,
+            "imports": [], "evidence": []}
+-    # UPX 特徵（PE/ELF 通用標記；UPX 不支援 NE/Win16 封裝）
+-    if b"UPX!" in data[:4096] or \
+-            b"This file is packed with the UPX" in data:
++    # packer 偵測（簽名/節名；UPX 不支援 NE/Win16 封裝）
++    _pe_info = _upx_pe_info(data)
++    out["packers"] = detect_packers(
++        data, [s["name"] for s in _pe_info["sections"]]
++        if _pe_info else None)
++    if any(p["name"] == "UPX" for p in out["packers"]):
+         out["upx"] = True
+-        out["evidence"].append("UPX 標記（UPX!/packed 字串）")
++    for _p in out["packers"]:
++        out["evidence"].append(f"packer 偵測 {_p['name']}（{_p['evidence']}）")
+     frm_ver = detect_binary_frm(data)
+     if frm_ver:
+         out.update(format="binary-frm", vb_version=frm_ver,
+@@ -15902,6 +16828,13 @@
+     if data[:4] == b"\x7fELF":
+         out["format"] = "ELF"
+         out["evidence"].append("ELF 魔數（非 VB）")
++        _elf = parse_upx_elf_info(data)
++        if _elf:
++            out["upx_info"] = {"elf_l_info": _elf}
++            out["evidence"].append(
++                f"UPX ELF l_info@{_elf['l_info_off']:#x} "
++                f"l_version={_elf['l_version']} l_format={_elf['l_format']} "
++                f"p_filesize={_elf['p_filesize']}（ELF 解包未實作）")
+         return out
+     if data[:2] != b"MZ":
+         out["evidence"].append("非 MZ/FRM/ELF（非 VB 或未知）")
+@@ -15927,6 +16860,35 @@
+         if ext == ".ocx":
+             out["is_ocx"] = True
+             out["evidence"].append("副檔名 .ocx（PE DLL）")
++        if out["upx"] and _depth < 3:
++            # UPX PE 自動靜態解包後再掃描（VB5/6 import 在封裝層不可見）
++            try:
++                _unpacked, _info = unpack_upx_pe(data)
++                _sub = scan_format_bytes(_unpacked, filename, _depth + 1)
++                out["unpacked_scan"] = _sub
++                _ph = _info["pack_header"]
++                out["upx_info"] = {
++                    "method": _ph["method_name"], "filter": _ph["filter"],
++                    "format": _ph["format_name"],
++                    "upx_version_str": _ph["upx_version_str"],
++                    "import_dlls": _info["import_dlls"],
++                    "reloc_count": _info["reloc_count"],
++                    "warnings": _info["warnings"]}
++                out["evidence"].append(
++                    f"UPX 已靜態解包（{_ph['method_name']} "
++                    f"filter=0x{_ph['filter']:02x}）後掃描")
++                if _sub["vb_version"] is not None:
++                    out["vb_version"] = _sub["vb_version"]
++                    out["code_kind"] = _sub["code_kind"]
++                    out["imports"] = _sub["imports"]
++                    out["evidence"].append(
++                        f"解包後 import {_sub['imports']} "
++                        f"-> VB{_sub['vb_version']}")
++                elif _sub["imports"]:
++                    out["imports"] = _sub["imports"]
++            except Exception as _exc:
++                out["upx_error"] = str(_exc)
++                out["evidence"].append(f"UPX 解包失敗：{_exc}")
+         if out["vb_version"] is None:
+             out["evidence"].append("PE 無 VB runtime import（非 VB）")
+         return out
+@@ -15959,6 +16921,10 @@
+         out["evidence"].append("VB runtime 本體（非使用者程式）")
+     if out["vb_version"] is None and not out["is_vbx"]:
+         out["evidence"].append("NE 無 VBRUN import（非 VB）")
++    if out["packers"]:
++        out["evidence"].append(
++            "NE/DOS packer 僅偵測未解包（PKLite 2.01+/WinLite/PackWin "
++            "支援 NE 封裝，無樣本驗證，見報告）")
+     return out
+ 
+ 
+@@ -15975,7 +16941,10 @@
+              + (" OCX" if scan["is_ocx"] else ""),
+              f"VB 版本：{scan['vb_version'] or '非 VB/未判定'}",
+              f"程式碼型態：{scan['code_kind'] or '—'}",
+-             f"UPX：{'是（偵測到特徵；靜態解包未實作，見報告）' if scan['upx'] else '否'}"]
++             f"UPX：{'是（已靜態解包後掃描）' if scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
++    if scan.get("packers"):
++        lines.append("packer：" + "、".join(
++            f"{p['name']}（{p['evidence']}）" for p in scan["packers"]))
+     if scan["imports"]:
+         lines.append("imports：" + ", ".join(scan["imports"][:20]))
+     lines.append("證據：" + "；".join(scan["evidence"]))
+@@ -15999,10 +16968,32 @@
+                     help="專案匯出目錄（VB2/VB3: .MAK+文字.FRM+.FRX+.BAS；"
+                          "VB1: VB6 .vbp/.frm/.frx/.bas；附復原報告.md）")
+     ap.add_argument("--scan", action="store_true",
+-                    help="格式掃描（VB版本/p-code/native/非VB/UPX/DLL-OCX-VBX）")
++                    help="格式掃描（VB版本/p-code/native/非VB/UPX自動解包/"
++                         "packer偵測/DLL-OCX-VBX）")
++    ap.add_argument("--unpack-upx", metavar="OUT",
++                    help="UPX PE 靜態解包輸出到 OUT（原檔不動、不執行）")
+     ap.add_argument("--frm-to-text", metavar="DIR",
+                     help="散裝二進位 .FRM（VB1-3）轉文字 .FRM 輸出目錄")
+     args = ap.parse_args(argv)
++    if args.unpack_upx:
++        with open(args.exe, "rb") as _fh:
++            _data = _fh.read()
++        try:
++            _unpacked, _info = unpack_upx_pe(_data)
++        except Exception as _exc:
++            print(f"UPX 解包失敗：{_exc}", file=sys.stderr)
++            return 2
++        with open(args.unpack_upx, "wb") as _fh:
++            _fh.write(_unpacked)
++        _ph = _info["pack_header"]
++        print(f"UPX 解包完成：{_ph['format_name']} {_ph['method_name']} "
++              f"filter=0x{_ph['filter']:02x} -> {args.unpack_upx}"
++              f"（{len(_unpacked)} B）")
++        print(render_scan(scan_format_bytes(
++            _unpacked, os.path.basename(args.unpack_upx))))
++        for _w in _info["warnings"]:
++            print(f"警告：{_w}", file=sys.stderr)
++        return 0
+     if args.scan:
+         print(render_scan(scan_format(args.exe)))
+         return 0
+@@ -16023,6 +17014,13 @@
+     if args.frm_to_text:
+         print("輸入不是 VB1-3 二進位表單，未轉換", file=sys.stderr)
+         return 2
++    if _upx_pe_info(_head) is not None:
++        # PE（VB4-6/非 VB）非 NE 解碼管線；UPX 封裝先自動解包再掃描
++        _scan = scan_format_bytes(_head, os.path.basename(args.exe))
++        print(render_scan(_scan))
++        print("（PE 檔不在 VB1-3 NE 解碼範圍；UPX 封裝可用 "
++              "--unpack-upx OUT 取出解包後檔案）")
++        return 0
+     vb_version = None if args.vb_version == "auto" else int(args.vb_version)
+     report = analyze(args.exe, args.runtime, args.module, args.proc,
+                      vb_version=vb_version)

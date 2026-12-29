@@ -1,0 +1,73 @@
+PASS unpack hello64_best.exe method=NRV2B vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_default.exe method=NRV2B vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_fast.exe method=NRV2B vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_lzma.exe method=LZMA vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_nrv2b.exe method=NRV2B vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_nrv2d.exe method=NRV2D vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_nrv2e.exe method=NRV2E vs原檔 249594/249689=99.9620% len 249689=249689 vs upx-d diff=0
+PASS unpack hello64_res0.exe method=NRV2E vs原檔 250612/250731=99.9525% len 250731=250731 vs upx-d diff=0
+PASS unpack hello64_res_upx.exe method=NRV2E vs原檔 250612/250731=99.9525% len 250731=250731 vs upx-d diff=0
+PASS unpack libtest64_exp0.dll method=NRV2E vs原檔 90905/90959=99.9406% len 90959=90959 vs upx-d diff=0
+PASS unpack libtest64_upx.dll method=NRV2E vs原檔 90905/90959=99.9406% len 90959=90959 vs upx-d diff=0
+PASS unpack noimp32_lzma.exe method=LZMA vs原檔 9143/9216=99.2079% len 9216=9216 vs upx-d diff=0
+PASS unpack noimp32_nrv2b.exe method=NRV2B vs原檔 9143/9216=99.2079% len 9216=9216 vs upx-d diff=0
+PASS unpack noimp32_nrv2d.exe method=NRV2D vs原檔 9143/9216=99.2079% len 9216=9216 vs upx-d diff=0
+PASS unpack noimp32_nrv2e.exe method=NRV2E vs原檔 9143/9216=99.2079% len 9216=9216 vs upx-d diff=0
+PASS unpack nostd64_upx.exe method=NRV2E vs原檔 9683/9686=99.9690% len 9686=9686 upx-d 本身失敗，改比原檔
+PASS unpack vb5ord1000_upx.dll method=NRV2E vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5ord4660_upx.dll method=NRV2E vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5ord7_upx.dll method=NRV2E vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5test_lzma.dll method=LZMA vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5test_nrv2b.dll method=NRV2B vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5test_nrv2d.dll method=NRV2D vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb5test_nrv2e.dll method=NRV2E vs原檔 10121/10240=98.8379% len 10240=10240 vs upx-d diff=0
+PASS unpack vb6_delay_upx.exe method=NRV2E vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+PASS unpack vb6_icon3_upx.exe method=NRV2E vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+PASS unpack vb6_noreloc_lzma.exe method=LZMA vs原檔 8618/8704=99.0119% len 8704=8704 vs upx-d diff=0
+PASS unpack vb6_noreloc_nrv2b.exe method=NRV2B vs原檔 8618/8704=99.0119% len 8704=8704 vs upx-d diff=0
+PASS unpack vb6_noreloc_nrv2d.exe method=NRV2D vs原檔 8618/8704=99.0119% len 8704=8704 vs upx-d diff=0
+PASS unpack vb6_noreloc_nrv2e.exe method=NRV2E vs原檔 8618/8704=99.0119% len 8704=8704 vs upx-d diff=0
+PASS unpack vb6_norsrc_lzma.exe method=LZMA vs原檔 8179/8192=99.8413% len 8192=8192 vs upx-d diff=0
+PASS unpack vb6_norsrc_nrv2b.exe method=NRV2B vs原檔 8179/8192=99.8413% len 8192=8192 vs upx-d diff=0
+PASS unpack vb6_norsrc_nrv2d.exe method=NRV2D vs原檔 8179/8192=99.8413% len 8192=8192 vs upx-d diff=0
+PASS unpack vb6_norsrc_nrv2e.exe method=NRV2E vs原檔 8179/8192=99.8413% len 8192=8192 vs upx-d diff=0
+PASS unpack vb6_overlay_upx.exe method=NRV2E vs原檔 9180/9266=99.0719% len 9266=9266 vs upx-d diff=0
+PASS unpack vb6like_lzma.exe method=LZMA vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+PASS unpack vb6like_nrv2b.exe method=NRV2B vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+PASS unpack vb6like_nrv2d.exe method=NRV2D vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+PASS unpack vb6like_nrv2e.exe method=NRV2E vs原檔 9130/9216=99.0668% len 9216=9216 vs upx-d diff=0
+
+量化：解包成功 38/38；與 upx -d 逐位元組相同 37/37（1 例 upx -d 本身失敗）；與封裝前原檔位元組一致率 2678442/2681579=99.8830%（差異為 checksum/IAT 目錄清零、descriptor OFT 清零與順序等 upx -d 既有行為）
+PASS scan vb6like_nrv2e.exe -> VB6 imports=['KERNEL32.DLL', 'MSVBVM60.DLL']
+PASS scan vb5test_lzma.dll -> VB5 imports=['KERNEL32.DLL', 'MSVBVM50.DLL']
+PASS scan vb6_noreloc_nrv2b.exe -> VB6 imports=['KERNEL32.DLL', 'MSVBVM60.DLL']
+PASS scan hello64 非 VB imports=['KERNEL32.DLL', 'msvcrt.dll']
+PASS scan ELF UPX l_info {'elf_l_info': {'l_info_off': 232, 'l_lsize': 2776, 'l_version': 14, 'l_format': 22, 'p_progid': 0, 'p_filesize': 15968, 'p_blocksize': 3664}}
+PASS 合成節名 .aspack -> ASPack ['ASPack']
+PASS 合成節名 PEC2 -> PECompact ['PECompact']
+PASS 合成節名 MEW -> MEW ['MEW']
+PASS 合成節名 .neolite -> NeoLite ['NeoLite']
+PASS 合成節名 .petite -> Petite ['Petite']
+PASS 合成節名 .MPRESS1 -> MPRESS ['MPRESS']
+PASS 合成節名 .nsp0 -> NsPack ['NsPack']
+PASS 合成節名 .themida -> Themida ['Themida']
+PASS 合成節名 .vmp0 -> VMProtect ['VMProtect']
+PASS 合成節名 .enigma1 -> Enigma ['Enigma']
+PASS 合成節名 .pklite -> PKLite32 ['PKLite32']
+PASS 合成 DOS 簽名 b'LZ91' -> LZEXE ['LZEXE']
+PASS 合成 DOS 簽名 b'LZ90' -> LZEXE ['LZEXE']
+PASS 合成 DOS 簽名 b'DIET' -> DIET ['DIET']
+PASS 合成 DOS 簽名 b'RB' -> EXEPACK ['EXEPACK']
+PASS 合成字串 b'PKLITE Copr. 1990-19' -> PKLITE ['PKLITE']
+PASS 合成字串 b'Packed file is corru' -> EXEPACK ['EXEPACK']
+PASS 合成字串 b'FSG!' -> FSG ['FSG']
+PASS 合成字串 b'PECompact2' -> PECompact ['PECompact']
+PASS 合成 NE+PKLITE 偵測 [{'name': 'PKLITE', 'evidence': "簽名字串 'PKLITE'"}]
+PASS 改名 UPX 區段仍解包 
+PASS 抹除 UPX! 魔數拒絕解包 找不到可信 UPX PackHeader（魔數/checksum 不合，可能被改名/竄改或非 UPX 封裝）
+PASS 竄改壓縮資料拒絕解包 PackHeader 壓縮資料 Adler-32 不合，拒絕解包
+PASS 抹魔數 scan 仍以節名偵測 UPX 且報解包失敗 找不到可信 UPX PackHeader（魔數/checksum 不合，可能被改名/竄改或非 UPX 封裝）
+PASS CLI --unpack-upx UPX 解包完成：win32/pe NRV2B filter=0x26 -> /tmp/upx_ref_2f_a02zi/cli_unpacked.exe（9216 B）
+PASS CLI --scan 程式碼型態：vb5/6 未判定 native/p-code（無樣本）
+
+總計 PASS 69 / FAIL 0

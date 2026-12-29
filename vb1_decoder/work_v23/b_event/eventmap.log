@@ -1,0 +1,1836 @@
+
+===== VB2 seg95 len=10068
+
+Form header@0x1b9c hdrwords=['0x1484', '0x6', '0x0', '0x1aec', '0x1b58', '0x600', '0x0', '0xfff3', '0xffff', '0xfffe'] winclass='' propmap@0x1aec eventmap@0x1b58
+ --propmap--
+   0 common -13
+   1 common -27
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 desc@0x1a9c 'WindowState' 08c2 4406 00c1 0000 0000 0000 116a 0002 046e 1804
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 desc@0x11b0 'hDC' 0628 5802 0000 0000 0564 4406 00c1 0000 000d 0000
+  19 desc@0x11a0 'CurrentX' 0534 4c07 0000 0000 053e 4c07 0000 0000 0628 5802
+  20 desc@0x11a8 'CurrentY' 053e 4c07 0000 0000 0628 5802 0000 0000 0564 4406
+  21 desc@0x1228 'ScaleLeft' 07b2 4407 1040 0000 0000 0000 07bc 2406 1042 0014
+  22 desc@0x1244 'ScaleTop' 07c6 4407 1040 0000 0000 0000 07d0 4407 1000 0000
+  23 desc@0x1250 'ScaleWidth' 07d0 4407 1000 0000 0882 5807 0000 0000 0892 5807
+  24 desc@0x1220 'ScaleHeight' 07a6 4407 1000 0000 07b2 4407 1040 0000 0000 0000
+  25 desc@0x1234 'ScaleMode' 07bc 2406 1042 0014 0001 0000 0dbe 0000 07c6 4407
+  26 desc@0x1200 'FontTransparent' 0600 4404 1040 0000 ffff ffff 066e 580c 0400 0000
+  27 desc@0x11c8 'DrawStyle' 056e 4406 00c1 0000 0000 0000 0b70 0006 0578 4402
+  28 desc@0x11d8 'DrawWidth' 0578 4402 00c1 0000 0001 0000 05a2 2405 00d1 002e
+  29 desc@0x11f0 'FillStyle' 05ac 4406 00c1 0000 0001 0000 0c28 0007 0600 4404
+  30 desc@0x11e4 'FillColor' 05a2 2405 00d1 002e 0000 0000 05ac 4406 00c1 0000
+  31 desc@0x11b8 'DrawMode' 0564 4406 00c1 0000 000d 0000 0a78 0000 056e 4406
+  32 desc@0x1194 'AutoRedraw' 04ac 4404 1040 0000 0000 0000 0534 4c07 0000 0000
+  33 desc@0x1214 'Picture' 0786 240c 04c1 0032 0000 0000 07a6 4407 1000 0000
+  34 desc@0x1a40 'BorderStyle' 04e2 3206 00e1 3736 0002 0000 09fc 0003 0528 3204
+  35 desc@0x1a5c 'Icon' 0668 a60c 00c1 0034 0000 0000 06b6 2406 00c1 1b36
+  36 desc@0x1a78 'LinkTopic' 06cc a401 00c1 0052 0d8a 14f4 06f4 3204 00e1 1536
+  37 desc@0x1a68 'LinkMode' 06b6 2406 00c1 1b36 0000 0000 0ce2 0001 06cc a401
+  38 desc@0x1a84 'MaxButton' 06f4 3204 00e1 1536 ffff ffff 0716 3204 00e1 1636
+  39 desc@0x1a90 'MinButton' 0716 3204 00e1 1636 ffff ffff 08c2 4406 00c1 0000
+  40 desc@0x1a50 'ControlBox' 0528 3204 00e1 1436 ffff ffff 0668 a60c 00c1 0034
+  41 desc@0x120c 'Image' 066e 580c 0400 0000 0786 240c 04c1 0032 0000 0000
+  42 desc@0x1aac ' ' 046e 1804 4001 0000 046e 1804 4001 0000 046e 1802
+  43 desc@0x1ab4 ' ' 046e 1804 4001 0000 046e 1802 4001 0000 046e 1802
+  44 desc@0x1abc ' ' 046e 1802 4001 0000 046e 1802 4001 0000 068e 2204
+  45 desc@0x1ac4 ' ' 046e 1802 4001 0000 068e 2204 00c1 1c36 0000 0000
+  46 common -11
+  47 common -26
+  48 desc@0x1ad8 'MDIChild' 0708 5404 00e1 0000 0000 0000 047a 5840 0000 0000
+  49 desc@0x1acc 'KeyPreview' 068e 2204 00c1 1c36 0000 0000 0708 5404 00e1 0000
+  50 common -30
+  51 common -32
+  52 desc@0x1ae4 'ActiveControl' 047a 5840 0000 0000 fff3 ffe5 fffd fffc fffb fffa
+  53 END
+ --eventmap--
+   0 common -3
+   1 common -4
+   2 desc@0x35c 'LinkClose' 01c4 0000 0000 0000 0000 0000 0000 01ce 0001 0002
+   3 desc@0x36a 'LinkError' 01ce 0001 0002 026a 0000 0000 0000 01e4 0001 0002
+   4 desc@0x420 'LinkExecute' 01d8 0002 0004 0270 0000 0000 0000 00ca 0000 0000
+   5 desc@0x378 'LinkOpen' 01e4 0001 0002 026a 0000 0000 0000 01ee 0000 0000
+   6 desc@0x394 'Load' 01fa 0000 0000 0000 0000 0000 0000 0200 0000 0000
+   7 desc@0x412 'Resize' 0252 0000 0000 0000 0000 0001 0000 01d8 0002 0004
+   8 desc@0x43c 'Unload' 0262 0001 0002 026a 0000 0000 0000 02d0 02de 02fa
+   9 desc@0x404 'QueryUnload' 0246 0002 0004 026c 0000 0000 0000 0252 0000 0000
+  10 desc@0x28a 'Activate' 0146 0000 0000 0000 0000 0000 0000 0160 0000 0000
+  11 desc@0x2ec 'Deactivate' 0178 0000 0000 0000 0000 0000 0000 0184 0003 0006
+  12 common -1
+  13 common -2
+  14 common -5
+  15 common -6
+  16 common -7
+  17 common -8
+  18 common -9
+  19 common -10
+  20 common -11
+  21 common -12
+  22 desc@0x3da 'Paint' 0226 0000 0000 0000 0000 0001 0000 022c 0000 0000
+  23 END
+
+CheckBox header@0x15c6 hdrwords=['0x1462', '0x12', '0x11e', '0x1566', '0x15a0', '0x0', '0x13', '0xffff', '0xfffe', '0x0'] winclass='Button' propmap@0x1566 eventmap@0x15a0
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -19
+  18 common -20
+  19 desc@0x1546 'Value' 08a2 4406 00c1 0000 0000 0000 1142 0002 049a 3406
+  20 common -21
+  21 common -22
+  22 common -23
+  23 common -25
+  24 common -26
+  25 desc@0x1556 'Alignment' 049a 3406 00e1 1000 0000 0000 0a36 0001 fff3 ffff
+  26 common -32
+  27 common -3
+  28 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 END
+
+ComboBox header@0x16de hdrwords=['0x1468', '0x26', '0x26', '0x1658', '0x16b2', '0xb', '0xb', '0x6d6', '0x5901', '0x0'] winclass='ComboBox' propmap@0x1658 eventmap@0x16b2
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -28
+  12 common -14
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -19
+  18 common -20
+  19 desc@0x1604 'ListCount' 06dc 5802 0000 0000 06e6 4c02 0000 0000 07fc 4c03
+  20 desc@0x160c 'ListIndex' 06e6 4c02 0000 0000 07fc 4c03 0000 0000 0806 4c03
+  21 desc@0x15fc 'List' 06d6 4d01 0000 0000 06dc 5802 0000 0000 06e6 4c02
+  22 desc@0x162c 'Sorted' 0834 3204 00e1 1200 0000 0000 0844 3406 00e1 3000
+  23 desc@0x161c 'SelStart' 0806 4c03 0000 0000 0810 4c01 0000 0000 0834 3204
+  24 desc@0x1614 'SelLength' 07fc 4c03 0000 0000 0806 4c03 0000 0000 0810 4c01
+  25 desc@0x1624 'SelText' 0810 4c01 0000 0000 0834 3204 00e1 1200 0000 0000
+  26 common -21
+  27 common -22
+  28 common -23
+  29 common -25
+  30 common -26
+  31 desc@0x1638 'Style' 0844 3406 00e1 3000 0000 0000 110a 0002 0684 4d03
+  32 common -3
+  33 desc@0x1648 'ItemData' 0684 4d03 0000 0000 074a 3802 0000 000a ffff fffe
+  34 desc@0x1650 'NewIndex' 074a 3802 0000 000a ffff fffe fffc fffb fffa fff9
+  35 common -32
+  36 common -40
+  37 END
+ --eventmap--
+   0 desc@0x298 'Change' 0160 0000 0000 0000 0000 0001 0000 0160 0000 0000
+   1 desc@0x16a4 'Click' 0168 0000 0000 0000 0000 0001 0000 0298 16a4 02de
+   2 desc@0x2de 'DblClick' 016e 0000 0000 0000 0000 0000 0000 0178 0000 0000
+   3 common -3
+   4 common -4
+   5 desc@0x316 'DropDown' 0198 0000 0000 0000 0000 0001 0000 01a2 0000 0000
+   6 common -5
+   7 common -6
+   8 common -7
+   9 common -8
+  10 common -9
+  11 END
+
+CommandButton header@0x2284 hdrwords=['0x14c6', '0x30', '0x11e', '0x2224', '0x225e', '0x0', '0x12', '0x488', '0x503f', '0x0'] winclass='Button' propmap@0x2224 eventmap@0x225e
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -14
+  12 common -19
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -20
+  18 desc@0x221c 'Value' 08a2 2c04 0000 1000 fff3 ffff fffe fffc fffa fff9
+  19 desc@0x2210 'Default' 0548 4404 04c1 0000 0000 0000 08a2 2c04 0000 1000
+  20 desc@0x2204 'Cancel' 04fa 4404 04c1 0000 0000 0000 0548 4404 04c1 0000
+  21 common -21
+  22 common -22
+  23 common -23
+  24 common -25
+  25 common -26
+  26 common -3
+  27 common -32
+  28 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 END
+
+DirListBox header@0x1778 hdrwords=['0x146e', '0x3e', '0x82', '0x170c', '0x174a', '0x0', '0xc', '0x582', '0x4c01', '0x0'] winclass='ListBox' propmap@0x170c eventmap@0x174a
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x1704 'Path' 0778 4c01 0000 0000 ffff fffe fffc fffb fffa fff9
+  13 desc@0x16f4 'ListCount' 06dc 5802 0000 0000 06e6 4c02 0000 0000 0778 4c01
+  14 desc@0x16fc 'ListIndex' 06e6 4c02 0000 0000 0778 4c01 0000 0000 ffff fffe
+  15 desc@0x16ec 'List' 06d6 5901 0000 0000 06dc 5802 0000 0000 06e6 4c02
+  16 common -14
+  17 common -19
+  18 common -15
+  19 common -16
+  20 common -17
+  21 common -18
+  22 common -21
+  23 common -22
+  24 common -23
+  25 common -25
+  26 common -26
+  27 common -3
+  28 common -32
+  29 common -40
+  30 END
+ --eventmap--
+   0 desc@0x2a6 'Change' 0160 0000 0000 0000 0000 0000 0000 0160 0000 0000
+   1 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 END
+
+DriveListBox header@0x1808 hdrwords=['0x1472', '0x4a', '0x26', '0x17a6', '0x17e2', '0x0', '0xc', '0x4e2', '0x3406', '0xe1'] winclass='ComboBox' propmap@0x17a6 eventmap@0x17e2
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x1786 'Drive' 0582 4c01 0000 0000 06d6 5901 0000 0000 06dc 5802
+  13 desc@0x1796 'ListCount' 06dc 5802 0000 0000 06e6 4c02 0000 0000 ffff fffe
+  14 desc@0x179e 'ListIndex' 06e6 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  15 desc@0x178e 'List' 06d6 5901 0000 0000 06dc 5802 0000 0000 06e6 4c02
+  16 common -14
+  17 common -19
+  18 common -15
+  19 common -16
+  20 common -17
+  21 common -18
+  22 common -21
+  23 common -22
+  24 common -23
+  25 common -25
+  26 common -26
+  27 common -3
+  28 common -32
+  29 END
+ --eventmap--
+   0 desc@0x2a6 'Change' 0160 0000 0000 0000 0000 0000 0000 0160 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 END
+
+FileListBox header@0x1a32 hdrwords=['0x147e', '0x58', '0x82', '0x19ae', '0x1a00', '0x0', '0xe', '0x4e2', '0x3206', '0xe1'] winclass='ListBox' propmap@0x19ae eventmap@0x1a00
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x1972 'Path' 0778 2c01 0000 0004 077e 2401 00c1 0008 0142 1864
+  13 desc@0x197a 'Pattern' 077e 2401 00c1 0008 0142 1864 079c 2404 00c1 1002
+  14 desc@0x192a 'FileName' 0598 4c01 0000 0000 064c 2404 00c1 1102 0000 0000
+  15 desc@0x1966 'Normal' 0754 2404 00c1 1f02 ffff ffff 0778 2c01 0000 0004
+  16 desc@0x1986 'ReadOnly' 079c 2404 00c1 1002 ffff ffff 07f2 4d04 0000 0000
+  17 desc@0x191e 'Archive' 04a4 2404 00c1 1502 ffff ffff 0598 4c01 0000 0000
+  18 desc@0x1932 'Hidden' 064c 2404 00c1 1102 0000 0000 06d6 5901 0000 0000
+  19 desc@0x199a 'System' 084a 2404 00c1 1202 0000 0000 0878 4c02 0000 0000
+  20 desc@0x1946 'ListCount' 06dc 5802 0000 0000 06e6 4c02 0000 0000 0738 3206
+  21 desc@0x194e 'ListIndex' 06e6 4c02 0000 0000 0738 3206 00e1 3100 0000 0000
+  22 desc@0x193e 'List' 06d6 5901 0000 0000 06dc 5802 0000 0000 06e6 4c02
+  23 common -14
+  24 common -19
+  25 common -15
+  26 common -16
+  27 common -17
+  28 common -18
+  29 common -21
+  30 common -22
+  31 common -23
+  32 common -25
+  33 common -26
+  34 common -3
+  35 common -32
+  36 desc@0x1956 'MultiSelect' 0738 3206 00e1 3100 0000 0000 0d9a 0002 0754 2404
+  37 desc@0x1992 'Selected' 07f2 4d04 0000 0000 084a 2404 00c1 1202 0000 0000
+  38 desc@0x19a6 'TopIndex' 0878 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  39 common -40
+  40 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 desc@0x2de 'DblClick' 016e 0000 0000 0000 0000 0000 0000 0178 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 desc@0x3e8 'PathChange' 022c 0000 0000 0000 0000 0000 0000 0238 0000 0000
+  13 desc@0x3f6 'PatternChange' 0238 0000 0000 0000 0000 0000 0000 0246 0002 0004
+  14 END
+
+Frame header@0x1bfa hdrwords=['0x148a', '0x64', '0x11e', '0x1baa', '0x1be0', '0x0', '0x0', '0x49a', '0x2286', '0x1c1'] winclass='Button' propmap@0x1baa eventmap@0x1be0
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 common -21
+  20 common -22
+  21 common -23
+  22 common -26
+  23 common -3
+  24 common -30
+  25 common -32
+  26 END
+ --eventmap--
+   0 common -3
+   1 common -4
+   2 END
+
+HScrollBar header@0x23b0 hdrwords=['0x14d6', '0x6a', '0x12c', '0x2338', '0x2366', '0x0', '0xe', '0x822', '0x2286', '0x1c1'] winclass='Scrollbar' propmap@0x2338 eventmap@0x2366
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -6
+   3 common -7
+   4 common -8
+   5 common -9
+   6 common -10
+   7 common -11
+   8 common -12
+   9 common -20
+  10 desc@0x2314 'Min' 0712 2402 00c1 0006 0000 0000 0828 2402 00c1 0008
+  11 desc@0x2308 'Max' 06f0 2402 00c1 0004 7fff 0000 0712 2402 00c1 0006
+  12 desc@0x2320 'SmallChange' 0828 2402 00c1 0008 0001 0000 08a2 2402 00c1 000a
+  13 desc@0x22fc 'LargeChange' 069a 2402 00c1 0002 0001 0000 06f0 2402 00c1 0004
+  14 desc@0x232c 'Value' 08a2 2402 00c1 000a 0000 0000 ffff fffe fffa fff9
+  15 common -21
+  16 common -22
+  17 common -23
+  18 common -25
+  19 common -26
+  20 common -3
+  21 common -32
+  22 END
+ --eventmap--
+   0 desc@0x2a6 'Change' 0160 0000 0000 0000 0000 0000 0000 0160 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 desc@0x2c2 'Scroll' 025a 0000 0000 0000 0000 0001 0000 0168 0000 0000
+   9 END
+
+Label header@0x1cc0 hdrwords=['0x1496', '0x76', '0x0', '0x1c50', '0x1c92', '0x100', '0x0', '0x4e2', '0x2406', '0xc1'] winclass='' propmap@0x1c50 eventmap@0x1c92
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x1c24 'BorderStyle' 04e2 2406 00c1 1500 0000 0000 09e0 0001 08ce 2404
+  20 desc@0x1c08 'Alignment' 049a 2286 01c1 3100 0000 0000 0992 0002 04b8 2604
+  21 common -35
+  22 common -34
+  23 common -33
+  24 desc@0x1c18 'AutoSize' 04b8 2604 00c1 1000 0000 0000 04e2 2406 00c1 1500
+  25 common -21
+  26 common -22
+  27 common -23
+  28 common -36
+  29 common -26
+  30 desc@0x1c34 'WordWrap' 08ce 2404 00c1 1300 0000 0000 04cc 2406 00c1 1400
+  31 desc@0x1c40 'BackStyle' 04cc 2406 00c1 1400 0001 0000 09c2 0001 fff3 ffff
+  32 END
+ --eventmap--
+   0 common -17
+   1 common -1
+   2 common -2
+   3 common -3
+   4 common -4
+   5 common -15
+   6 common -13
+   7 common -14
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -16
+  12 END
+
+Line header@0x1e9c hdrwords=['0x14a2', '0x7c', '0x0', '0x1e6c', '0x0', '0xc', '0x7', '0x7dc', '0x3204', '0xe1'] winclass='' propmap@0x1e6c eventmap@0x0
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x1e40 'BorderColor' 04d6 2285 81d1 0015 0008 8000 08d8 4408 0001 0000
+   3 desc@0x1e4c 'X1' 08d8 4408 0001 0000 08dc 4408 0001 0000 08e0 440a
+   4 desc@0x1e5c 'Y1' 08e0 440a 0001 0000 08e4 440a 0001 0000 ffff fffe
+   5 desc@0x1e54 'X2' 08dc 4408 0001 0000 08e0 440a 0001 0000 08e4 440a
+   6 desc@0x1e64 'Y2' 08e4 440a 0001 0000 ffff fffe 1e40 1e4c 1e5c 1e54
+   7 common -11
+   8 common -21
+   9 common -26
+  10 desc@0x11b8 'DrawMode' 0564 4406 00c1 0000 000d 0000 0a78 0000 056e 4406
+  11 desc@0x1e24 'BorderStyle' 04e2 2286 01c1 7000 0001 0000 0bcc 0006 04ee 2402
+  12 desc@0x1e34 'BorderWidth' 04ee 2402 00c1 0002 0001 0000 04d6 2285 81d1 0015
+  13 END
+event bad ptr
+
+ListBox header@0x1e16 hdrwords=['0x149c', '0x82', '0x82', '0x1d9a', '0x1de8', '0x0', '0x16', '0x4e2', '0x2286', '0x1c1'] winclass='ListBox' propmap@0x1d9a eventmap@0x1de8
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -14
+  12 common -19
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -20
+  18 desc@0x1946 'ListCount' 06dc 5802 0000 0000 06e6 4c02 0000 0000 0738 3206
+  19 desc@0x194e 'ListIndex' 06e6 4c02 0000 0000 0738 3206 00e1 3100 0000 0000
+  20 desc@0x1d4a 'List' 06d6 4d01 0000 0000 0834 3204 00e1 1000 0000 0000
+  21 desc@0x1d52 'Sorted' 0834 3204 00e1 1000 0000 0000 0868 5801 0000 0000
+  22 desc@0x1d5e 'Text' 0868 5801 0000 0000 0520 2402 00e1 0002 0000 0000
+  23 common -21
+  24 common -22
+  25 common -23
+  26 common -25
+  27 common -26
+  28 desc@0x1d66 'Columns' 0520 2402 00e1 0002 0000 0000 0738 3206 00e1 3300
+  29 desc@0x1d72 'MultiSelect' 0738 3206 00e1 3300 0000 0000 0d9a 0002 07e8 5802
+  30 desc@0x1992 'Selected' 07f2 4d04 0000 0000 084a 2404 00c1 1202 0000 0000
+  31 desc@0x1d82 'SelCount' 07e8 5802 0000 0000 0684 4d03 0000 0000 074a 3802
+  32 desc@0x19a6 'TopIndex' 0878 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  33 desc@0x1d8a 'ItemData' 0684 4d03 0000 0000 074a 3802 0000 0004 ffff fffe
+  34 desc@0x1d92 'NewIndex' 074a 3802 0000 0004 ffff fffe fffc fffb fffa fff9
+  35 common -32
+  36 common -3
+  37 common -40
+  38 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 desc@0x2de 'DblClick' 016e 0000 0000 0000 0000 0000 0000 0178 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 END
+
+Menu header@0x2012 hdrwords=['0x14b0', '0x92', '0x0', '0x1fde', '0x1ffa', '0x3', '0x5', '0x8a2', '0x4404', '0xc1'] winclass='' propmap@0x1fde eventmap@0x1ffa
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x1fc6 'Visible' 08a8 2404 00c1 1100 ffff ffff 08b6 3404 00c1 1500
+   3 desc@0x1f8a 'Caption' 0502 a601 0041 000a 0136 1984 050a 2404 00c1 1000
+   4 desc@0x1f96 'Checked' 050a 2404 00c1 1000 0000 0000 0588 2404 00c1 1200
+   5 desc@0x1fa2 'Enabled' 0588 2404 00c1 1200 ffff ffff 046e 3a04 00c1 1300
+   6 desc@0x1fba ' ' 046e 2c04 00c1 1400 0000 0000 08a8 2404 00c1 1100
+   7 desc@0x1fae ' ' 046e 3a04 00c1 1300 0000 0000 046e 2c04 00c1 1400
+   8 desc@0x1f7a 'Shortcut' 0470 b202 02c5 0012 0000 0000 0ea4 0000 0502 a601
+   9 common -21
+  10 common -26
+  11 desc@0x1fd2 'WindowList' 08b6 3404 00c1 1500 0000 0000 ffff fffe 1fc6 1f8a
+  12 common -32
+  13 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 END
+
+OptionButton header@0x209e hdrwords=['0x14b6', '0x98', '0x11e', '0x203c', '0x2076', '0x0', '0x13', '0x4b8', '0x2604', '0xc1'] winclass='Button' propmap@0x203c eventmap@0x2076
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x2020 'Value' 08a2 4404 00c1 0000 0000 0000 049a 3406 00e1 1100
+  20 common -21
+  21 common -22
+  22 common -23
+  23 common -25
+  24 common -26
+  25 desc@0x202c 'Alignment' 049a 3406 00e1 1100 0000 0000 0a36 0001 fff3 ffff
+  26 common -32
+  27 common -3
+  28 END
+ --eventmap--
+   0 desc@0x2d0 'Click' 0168 0000 0000 0000 0000 0000 0000 016e 0000 0000
+   1 desc@0x2de 'DblClick' 016e 0000 0000 0000 0000 0000 0000 0178 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 END
+
+PictureBox header@0x215e hdrwords=['0x14be', '0xa6', '0x0', '0x20b8', '0x2122', '0x103', '0x3', '0x5c0', '0x5002', '0x0'] winclass='' propmap@0x20b8 eventmap@0x2122
+ --propmap--
+   0 common -1
+   1 common -4
+   2 common -2
+   3 desc@0x1214 'Picture' 0786 240c 04c1 0032 0000 0000 07a6 4407 1000 0000
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x11b0 'hDC' 0628 5802 0000 0000 0564 4406 00c1 0000 000d 0000
+  20 desc@0x11a0 'CurrentX' 0534 4c07 0000 0000 053e 4c07 0000 0000 0628 5802
+  21 desc@0x11a8 'CurrentY' 053e 4c07 0000 0000 0628 5802 0000 0000 0564 4406
+  22 desc@0x1228 'ScaleLeft' 07b2 4407 1040 0000 0000 0000 07bc 2406 1042 0014
+  23 desc@0x1244 'ScaleTop' 07c6 4407 1040 0000 0000 0000 07d0 4407 1000 0000
+  24 desc@0x1250 'ScaleWidth' 07d0 4407 1000 0000 0882 5807 0000 0000 0892 5807
+  25 desc@0x1220 'ScaleHeight' 07a6 4407 1000 0000 07b2 4407 1040 0000 0000 0000
+  26 desc@0x1234 'ScaleMode' 07bc 2406 1042 0014 0001 0000 0dbe 0000 07c6 4407
+  27 desc@0x1200 'FontTransparent' 0600 4404 1040 0000 ffff ffff 066e 580c 0400 0000
+  28 desc@0x11c8 'DrawStyle' 056e 4406 00c1 0000 0000 0000 0b70 0006 0578 4402
+  29 desc@0x11d8 'DrawWidth' 0578 4402 00c1 0000 0001 0000 05a2 2405 00d1 002e
+  30 desc@0x11f0 'FillStyle' 05ac 4406 00c1 0000 0001 0000 0c28 0007 0600 4404
+  31 desc@0x11e4 'FillColor' 05a2 2405 00d1 002e 0000 0000 05ac 4406 00c1 0000
+  32 desc@0x11b8 'DrawMode' 0564 4406 00c1 0000 000d 0000 0a78 0000 056e 4406
+  33 desc@0x1194 'AutoRedraw' 04ac 4404 1040 0000 0000 0000 0534 4c07 0000 0000
+  34 common -31
+  35 desc@0x20ac 'AutoSize' 04b8 2604 00c1 1034 0000 0000 ffff fffc fffe 1214
+  36 common -29
+  37 common -35
+  38 common -34
+  39 common -33
+  40 desc@0x120c 'Image' 066e 580c 0400 0000 0786 240c 04c1 0032 0000 0000
+  41 common -21
+  42 common -22
+  43 common -23
+  44 common -36
+  45 common -25
+  46 common -26
+  47 common -3
+  48 common -30
+  49 common -32
+  50 common -39
+  51 common -40
+  52 END
+ --eventmap--
+   0 common -17
+   1 common -1
+   2 common -2
+   3 common -3
+   4 common -4
+   5 common -5
+   6 common -6
+   7 common -7
+   8 common -8
+   9 common -15
+  10 common -13
+  11 common -14
+  12 common -9
+  13 common -10
+  14 common -11
+  15 common -12
+  16 desc@0x3da 'Paint' 0226 0000 0000 0000 0000 0001 0000 022c 0000 0000
+  17 common -16
+  18 desc@0x412 'Resize' 0252 0000 0000 0000 0000 0001 0000 01d8 0002 0004
+  19 END
+
+TextBox header@0x1910 hdrwords=['0x1478', '0xc2', '0x126', '0x188e', '0x18e2', '0xb', '0xb', '0x4a4', '0x2404', '0xc1'] winclass='Edit' propmap@0x188e eventmap@0x18e2
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -28
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x1816 'BorderStyle' 04e2 3406 00e1 1000 0001 0000 09e0 0001 072e 3404
+  20 common -35
+  21 common -34
+  22 common -33
+  23 desc@0x1826 'MultiLine' 072e 3404 00e1 1300 0000 0000 07dc 3406 00e1 3400
+  24 desc@0x1832 'ScrollBars' 07dc 3406 00e1 3400 0000 0000 0e1c 0003 07fc 4c03
+  25 desc@0x184a 'SelStart' 0806 4c03 0000 0000 0810 4c01 0000 0000 076a 2401
+  26 desc@0x1842 'SelLength' 07fc 4c03 0000 0000 0806 4c03 0000 0000 0810 4c01
+  27 desc@0x1852 'SelText' 0810 4c01 0000 0000 076a 2401 00c9 0002 0136 ffff
+  28 common -21
+  29 common -22
+  30 common -23
+  31 common -36
+  32 common -25
+  33 common -26
+  34 desc@0x185a 'PasswordChar' 076a 2401 00c9 0002 0136 ffff 0654 3204 00e1 1800
+  35 desc@0x1866 'HideSelection' 0654 3204 00e1 1800 ffff ffff 049a 3406 00e1 3600
+  36 desc@0x1872 'Alignment' 049a 3406 00e1 3600 0000 0000 0992 0002 06fe 2403
+  37 desc@0x1882 'MaxLength' 06fe 2403 00c1 0006 0000 0000 ffff fffe fffc fffb
+  38 common -32
+  39 common -3
+  40 common -40
+  41 END
+ --eventmap--
+   0 common -17
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -15
+   8 common -13
+   9 common -14
+  10 common -9
+  11 common -16
+  12 END
+
+Timer header@0x24b6 hdrwords=['0x14e4', '0xca', '0x0', '0x248a', '0x249e', '0x3', '0x2', '0x8a2', '0x801', '0x0'] winclass='' propmap@0x248a eventmap@0x249e
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x246a 'Enabled' 0588 2604 00c1 1000 ffff ffff 067a 2403 00c1 0002
+   3 desc@0x2476 'Interval' 067a 2403 00c1 0002 0000 0000 046e 0803 4002 0000
+   4 common -21
+   5 common -26
+   6 desc@0x2482 ' ' 046e 0803 4002 0000 ffff fffe 246a 2476 ffeb ffe6
+   7 common -37
+   8 common -38
+   9 END
+ --eventmap--
+   0 desc@0x42e 'Timer' 00ca 0000 0000 0000 0000 0000 0000 0262 0001 0002
+   1 END
+
+VScrollBar header@0x238e hdrwords=['0x14ce', '0xd0', '0x12c', '0x2338', '0x2366', '0x0', '0xe', '0x200', '0x3', '0x200'] winclass='Scrollbar' propmap@0x2338 eventmap@0x2366
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -6
+   3 common -7
+   4 common -8
+   5 common -9
+   6 common -10
+   7 common -11
+   8 common -12
+   9 common -20
+  10 desc@0x2314 'Min' 0712 2402 00c1 0006 0000 0000 0828 2402 00c1 0008
+  11 desc@0x2308 'Max' 06f0 2402 00c1 0004 7fff 0000 0712 2402 00c1 0006
+  12 desc@0x2320 'SmallChange' 0828 2402 00c1 0008 0001 0000 08a2 2402 00c1 000a
+  13 desc@0x22fc 'LargeChange' 069a 2402 00c1 0002 0001 0000 06f0 2402 00c1 0004
+  14 desc@0x232c 'Value' 08a2 2402 00c1 000a 0000 0000 ffff fffe fffa fff9
+  15 common -21
+  16 common -22
+  17 common -23
+  18 common -25
+  19 common -26
+  20 common -3
+  21 common -32
+  22 END
+ --eventmap--
+   0 desc@0x2a6 'Change' 0160 0000 0000 0000 0000 0000 0000 0160 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 desc@0x2c2 'Scroll' 025a 0000 0000 0000 0000 0001 0000 0168 0000 0000
+   9 END
+Data (no class name)
+
+Image header@0x1d3c hdrwords=['0x1490', '0x66e', '0x0', '0x1cf6', '0x1d18', '0x2', '0x2', '0x6d6', '0x4d01', '0x0'] winclass='' propmap@0x1cf6 eventmap@0x1d18
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x1cea 'Picture' 0786 260c 04c1 0002 0000 0000 ffff fffe 1cea fffa
+   3 common -6
+   4 common -7
+   5 common -8
+   6 common -9
+   7 common -10
+   8 common -11
+   9 common -12
+  10 desc@0x1cde 'Stretch' 083c 2604 00c1 1000 0000 0000 0786 260c 04c1 0002
+  11 common -21
+  12 common -22
+  13 common -23
+  14 common -26
+  15 desc@0x1cce 'BorderStyle' 04e2 2406 00c1 1100 0000 0000 09e0 0001 083c 2604
+  16 END
+ --eventmap--
+   0 common -1
+   1 common -2
+   2 common -3
+   3 common -4
+   4 common -10
+   5 common -11
+   6 common -12
+   7 END
+
+Shape header@0x245c hdrwords=['0x14de', '0x822', '0x0', '0x2422', '0x0', '0xb', '0xb', '0x588', '0x2604', '0xc1'] winclass='' propmap@0x2422 eventmap@0x0
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 desc@0x2416 'BorderColor' 04d6 2285 81d1 0015 0008 8000 ffff fffe fffc 2416
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -11
+   9 common -21
+  10 common -26
+  11 desc@0x23be 'Shape' 0822 2286 01c1 7000 0000 0000 0e4c 0005 04cc 2286
+  12 desc@0x11b8 'DrawMode' 0564 4406 00c1 0000 000d 0000 0a78 0000 056e 4406
+  13 desc@0x23de 'BorderStyle' 04e2 2486 00c1 7300 0001 0000 0bcc 0006 04ee 2482
+  14 desc@0x23ee 'BorderWidth' 04ee 2482 00c1 0002 0001 0000 05a2 2485 00d1 0004
+  15 desc@0x23fa 'FillColor' 05a2 2485 00d1 0004 0000 0000 05ac 2286 01c1 7600
+  16 desc@0x23ce 'BackStyle' 04cc 2286 01c1 1900 0000 0000 09c2 0001 04e2 2486
+  17 desc@0x2406 'FillStyle' 05ac 2286 01c1 7600 0001 0000 0c28 0007 04d6 2285
+  18 END
+event bad ptr
+
+===== VB3 seg100 len=11654
+
+Form header@0x1e60 hdrwords=['0x16c8', '0x6', '0x0', '0x1da8', '0x1e1c', '0x600', '0x0', '0x0', '0xfff3', '0xffff'] winclass='' propmap@0x1da8 eventmap@0x1e1c
+ --propmap--
+   0 common -13
+   1 common -27
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 desc@0x1d18 'WindowState' 09f2 4406 00c1 0000 0000 0000 1380 0002 04e4 1804
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 desc@0x13c6 'hDC' 0724 5802 0000 0000 064c 4406 00c1 0000 000d 0000
+  19 desc@0x13b6 'CurrentX' 05e2 4c07 0000 0000 05ec 4c07 0000 0000 0724 5802
+  20 desc@0x13be 'CurrentY' 05ec 4c07 0000 0000 0724 5802 0000 0000 064c 4406
+  21 desc@0x143e 'ScaleLeft' 08d8 4407 1040 0000 0000 0000 08e2 2406 1042 0014
+  22 desc@0x145a 'ScaleTop' 08ec 4407 1040 0000 0000 0000 08f6 4407 1000 0000
+  23 desc@0x1466 'ScaleWidth' 08f6 4407 1000 0000 09a8 5807 0000 0000 09b8 5807
+  24 desc@0x1436 'ScaleHeight' 08cc 4407 1000 0000 08d8 4407 1040 0000 0000 0000
+  25 desc@0x144a 'ScaleMode' 08e2 2406 1042 0014 0001 0000 0fd4 0000 08ec 4407
+  26 desc@0x1416 'FontTransparent' 06fc 4404 1040 0000 ffff ffff 076a 580c 0400 0000
+  27 desc@0x13de 'DrawStyle' 0656 4406 00c1 0000 0000 0000 0d86 0006 0660 4402
+  28 desc@0x13ee 'DrawWidth' 0660 4402 00c1 0000 0001 0000 069e 2405 00d1 002e
+  29 desc@0x1406 'FillStyle' 06a8 4406 00c1 0000 0001 0000 0e3e 0007 06fc 4404
+  30 desc@0x13fa 'FillColor' 069e 2405 00d1 002e 0000 0000 06a8 4406 00c1 0000
+  31 desc@0x13ce 'DrawMode' 064c 4406 00c1 0000 000d 0000 0c8e 0000 0656 4406
+  32 desc@0x13aa 'AutoRedraw' 0522 4404 1040 0000 0000 0000 05e2 4c07 0000 0000
+  33 desc@0x142a 'Picture' 0894 240c 04c1 0032 0000 0000 08cc 4407 1000 0000
+  34 desc@0x1cbc 'BorderStyle' 0558 3206 00e1 3736 0002 0000 0c12 0003 05d6 3204
+  35 desc@0x1cd8 'Icon' 0764 a60c 00c1 0034 0000 0000 07b2 2406 00c1 1b36
+  36 desc@0x1cf4 'LinkTopic' 07c8 a401 00c1 0052 0da6 1744 07f0 3204 00e1 1536
+  37 desc@0x1ce4 'LinkMode' 07b2 2406 00c1 1b36 0000 0000 0ef8 0001 07c8 a401
+  38 desc@0x1d00 'MaxButton' 07f0 3204 00e1 1536 ffff ffff 0812 3204 00e1 1636
+  39 desc@0x1d0c 'MinButton' 0812 3204 00e1 1636 ffff ffff 09f2 4406 00c1 0000
+  40 desc@0x1ccc 'ControlBox' 05d6 3204 00e1 1436 ffff ffff 0764 a60c 00c1 0034
+  41 desc@0x1422 'Image' 076a 580c 0400 0000 0894 240c 04c1 0032 0000 0000
+  42 desc@0x1d28 ' ' 04e4 1804 4001 0000 04e4 1804 4001 0000 04e4 1802
+  43 desc@0x1d30 ' ' 04e4 1804 4001 0000 04e4 1802 4001 0000 04e4 1802
+  44 desc@0x1d38 ' ' 04e4 1802 4001 0000 04e4 1802 4001 0000 078a 2204
+  45 desc@0x1d40 ' ' 04e4 1802 4001 0000 078a 2204 00c1 1c36 0000 0000
+  46 common -11
+  47 common -26
+  48 desc@0x1d54 'MDIChild' 0804 5404 00e1 0000 0000 0000 04f0 5840 0000 0000
+  49 desc@0x1d48 'KeyPreview' 078a 2204 00c1 1c36 0000 0000 0804 5404 00e1 0000
+  50 common -30
+  51 common -32
+  52 desc@0x1d60 'ActiveControl' 04f0 5840 0000 0000 0588 5808 0201 0000 0000 0000
+  53 desc@0x1d68 'ClientLeft' 0588 5808 0201 0000 0000 0000 0000 0000 0594 580a
+  54 desc@0x1d78 'ClientTop' 0594 580a 0201 0000 0000 0000 0000 0000 059e 5808
+  55 desc@0x1d88 'ClientWidth' 059e 5808 0201 0000 0000 0000 0000 0000 05aa 580a
+  56 desc@0x1d98 'ClientHeight' 05aa 580a 0201 0000 0000 0000 0000 0000 fff3 ffe5
+  57 END
+ --eventmap--
+   0 common -3
+   1 common -4
+   2 desc@0x3b6 'LinkClose' 01fa 0000 0000 0000 0000 0000 0000 0204 0001 0002
+   3 desc@0x3c4 'LinkError' 0204 0001 0002 02b6 0000 0000 0000 021a 0001 0002
+   4 desc@0x488 'LinkExecute' 020e 0002 0004 02bc 0000 0000 0000 00d0 0000 0000
+   5 desc@0x3d2 'LinkOpen' 021a 0001 0002 02b6 0000 0000 0000 0224 0000 0000
+   6 desc@0x3ee 'Load' 0230 0000 0000 0000 0000 0000 0000 0236 0000 0000
+   7 desc@0x46c 'Resize' 0288 0000 0000 0000 0000 0001 0000 0290 0000 0000
+   8 desc@0x4a4 'Unload' 02a4 0001 0002 02b6 0000 0000 0000 02ac 0002 0004
+   9 desc@0x45e 'QueryUnload' 027c 0002 0004 02b8 0000 0000 0000 0288 0000 0000
+  10 desc@0x2d6 'Activate' 0176 0000 0000 0000 0000 0000 0000 0190 0000 0000
+  11 desc@0x338 'Deactivate' 01a8 0000 0000 0000 0000 0000 0000 01b4 0003 0006
+  12 common -1
+  13 common -2
+  14 common -5
+  15 common -6
+  16 common -7
+  17 common -8
+  18 common -9
+  19 common -10
+  20 common -11
+  21 common -12
+  22 desc@0x434 'Paint' 025c 0000 0000 0000 0000 0001 0000 0262 0000 0000
+  23 END
+
+CheckBox header@0x1824 hdrwords=['0x16a6', '0x12', '0x146', '0x17b8', '0x17f8', '0x0', '0x13', '0x0', '0xffff', '0xfffe'] winclass='Button' propmap@0x17b8 eventmap@0x17f8
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -19
+  18 common -20
+  19 desc@0x1798 'Value' 09d2 4406 00c1 0000 0000 0000 1358 0002 0510 3406
+  20 common -21
+  21 common -22
+  22 common -23
+  23 common -25
+  24 common -26
+  25 desc@0x17a8 'Alignment' 0510 3406 00e1 1000 0000 0000 0c4c 0001 fff3 ffff
+  26 common -32
+  27 common -3
+  28 common -41
+  29 common -42
+  30 common -43
+  31 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 END
+
+ComboBox header@0x1940 hdrwords=['0x16ac', '0x26', '0x26', '0x18ba', '0x1914', '0xb', '0xb', '0x0', '0x7d2', '0x5901'] winclass='ComboBox' propmap@0x18ba eventmap@0x1914
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -28
+  12 common -14
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -19
+  18 common -20
+  19 desc@0x1866 'ListCount' 07d8 5802 0000 0000 07e2 4c02 0000 0000 0922 4c03
+  20 desc@0x186e 'ListIndex' 07e2 4c02 0000 0000 0922 4c03 0000 0000 092c 4c03
+  21 desc@0x185e 'List' 07d2 4d01 0000 0000 07d8 5802 0000 0000 07e2 4c02
+  22 desc@0x188e 'Sorted' 095a 3204 00e1 1200 0000 0000 096a 3406 00e1 3000
+  23 desc@0x187e 'SelStart' 092c 4c03 0000 0000 0936 4c01 0000 0000 095a 3204
+  24 desc@0x1876 'SelLength' 0922 4c03 0000 0000 092c 4c03 0000 0000 0936 4c01
+  25 desc@0x1886 'SelText' 0936 4c01 0000 0000 095a 3204 00e1 1200 0000 0000
+  26 common -21
+  27 common -22
+  28 common -23
+  29 common -25
+  30 common -26
+  31 desc@0x189a 'Style' 096a 3406 00e1 3000 0000 0000 1320 0002 0780 4d03
+  32 common -3
+  33 desc@0x18aa 'ItemData' 0780 4d03 0000 0000 0846 3802 0000 000a ffff fffe
+  34 desc@0x18b2 'NewIndex' 0846 3802 0000 000a ffff fffe fffc fffb fffa fff9
+  35 common -32
+  36 common -40
+  37 END
+ --eventmap--
+   0 desc@0x2e4 'Change' 0190 0000 0000 0000 0000 0001 0000 0190 0000 0000
+   1 desc@0x1906 'Click' 0198 0000 0000 0000 0000 0001 0000 02e4 1906 032a
+   2 desc@0x32a 'DblClick' 019e 0000 0000 0000 0000 0000 0000 01a8 0000 0000
+   3 common -3
+   4 common -4
+   5 desc@0x362 'DropDown' 01c8 0000 0000 0000 0000 0001 0000 01d2 0002 0004
+   6 common -5
+   7 common -6
+   8 common -7
+   9 common -8
+  10 common -9
+  11 END
+
+CommandButton header@0x258e hdrwords=['0x1710', '0x30', '0x146', '0x2528', '0x2562', '0x0', '0x12', '0x0', '0x4e4', '0x1804'] winclass='Button' propmap@0x2528 eventmap@0x2562
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -14
+  12 common -19
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -20
+  18 desc@0x2520 'Value' 09d2 2c04 0000 1000 fff3 ffff fffe fffc fffa fff9
+  19 desc@0x2514 'Default' 0630 4404 04c1 0000 0000 0000 09d2 2c04 0000 1000
+  20 desc@0x2508 'Cancel' 0570 4404 04c1 0000 0000 0000 0630 4404 04c1 0000
+  21 common -21
+  22 common -22
+  23 common -23
+  24 common -25
+  25 common -26
+  26 common -3
+  27 common -32
+  28 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 END
+
+DirListBox header@0x19dc hdrwords=['0x16b2', '0x44', '0x88', '0x1970', '0x19ae', '0x0', '0xc', '0x0', '0x66a', '0x4c01'] winclass='ListBox' propmap@0x1970 eventmap@0x19ae
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x1968 'Path' 0886 4c01 0000 0000 ffff fffe fffc fffb fffa fff9
+  13 desc@0x1958 'ListCount' 07d8 5802 0000 0000 07e2 4c02 0000 0000 0886 4c01
+  14 desc@0x1960 'ListIndex' 07e2 4c02 0000 0000 0886 4c01 0000 0000 ffff fffe
+  15 desc@0x1950 'List' 07d2 5901 0000 0000 07d8 5802 0000 0000 07e2 4c02
+  16 common -14
+  17 common -19
+  18 common -15
+  19 common -16
+  20 common -17
+  21 common -18
+  22 common -21
+  23 common -22
+  24 common -23
+  25 common -25
+  26 common -26
+  27 common -3
+  28 common -32
+  29 common -40
+  30 END
+ --eventmap--
+   0 desc@0x2f2 'Change' 0190 0000 0000 0000 0000 0000 0000 0190 0000 0000
+   1 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 END
+
+DriveListBox header@0x1a6e hdrwords=['0x16b6', '0x50', '0x26', '0x1a0c', '0x1a48', '0x0', '0xc', '0x0', '0x558', '0x3406'] winclass='ComboBox' propmap@0x1a0c eventmap@0x1a48
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x19ec 'Drive' 066a 4c01 0000 0000 07d2 5901 0000 0000 07d8 5802
+  13 desc@0x19fc 'ListCount' 07d8 5802 0000 0000 07e2 4c02 0000 0000 ffff fffe
+  14 desc@0x1a04 'ListIndex' 07e2 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  15 desc@0x19f4 'List' 07d2 5901 0000 0000 07d8 5802 0000 0000 07e2 4c02
+  16 common -14
+  17 common -19
+  18 common -15
+  19 common -16
+  20 common -17
+  21 common -18
+  22 common -21
+  23 common -22
+  24 common -23
+  25 common -25
+  26 common -26
+  27 common -3
+  28 common -32
+  29 END
+ --eventmap--
+   0 desc@0x2f2 'Change' 0190 0000 0000 0000 0000 0000 0000 0190 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 END
+
+FileListBox header@0x1cac hdrwords=['0x16c2', '0x5e', '0x88', '0x1c28', '0x1c7a', '0x0', '0xe', '0x0', '0x558', '0x3206'] winclass='ListBox' propmap@0x1c28 eventmap@0x1c7a
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -20
+  12 desc@0x1bec 'Path' 0886 2c01 0000 0004 088c 2401 00c1 0008 0172 1acc
+  13 desc@0x1bf4 'Pattern' 088c 2401 00c1 0008 0172 1acc 08aa 2404 00c1 1002
+  14 desc@0x1ba4 'FileName' 0694 4c01 0000 0000 0748 2404 00c1 1102 0000 0000
+  15 desc@0x1be0 'Normal' 0850 2404 00c1 1f02 ffff ffff 0886 2c01 0000 0004
+  16 desc@0x1c00 'ReadOnly' 08aa 2404 00c1 1002 ffff ffff 0918 4d04 0000 0000
+  17 desc@0x1b98 'Archive' 051a 2404 00c1 1502 ffff ffff 0694 4c01 0000 0000
+  18 desc@0x1bac 'Hidden' 0748 2404 00c1 1102 0000 0000 07d2 5901 0000 0000
+  19 desc@0x1c14 'System' 0970 2404 00c1 1202 0000 0000 099e 4c02 0000 0000
+  20 desc@0x1bc0 'ListCount' 07d8 5802 0000 0000 07e2 4c02 0000 0000 0834 3206
+  21 desc@0x1bc8 'ListIndex' 07e2 4c02 0000 0000 0834 3206 00e1 3100 0000 0000
+  22 desc@0x1bb8 'List' 07d2 5901 0000 0000 07d8 5802 0000 0000 07e2 4c02
+  23 common -14
+  24 common -19
+  25 common -15
+  26 common -16
+  27 common -17
+  28 common -18
+  29 common -21
+  30 common -22
+  31 common -23
+  32 common -25
+  33 common -26
+  34 common -3
+  35 common -32
+  36 desc@0x1bd0 'MultiSelect' 0834 3206 00e1 3100 0000 0000 0fb0 0002 0850 2404
+  37 desc@0x1c0c 'Selected' 0918 4d04 0000 0000 0970 2404 00c1 1202 0000 0000
+  38 desc@0x1c20 'TopIndex' 099e 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  39 common -40
+  40 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 desc@0x32a 'DblClick' 019e 0000 0000 0000 0000 0000 0000 01a8 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 desc@0x442 'PathChange' 0262 0000 0000 0000 0000 0000 0000 026e 0000 0000
+  13 desc@0x450 'PatternChange' 026e 0000 0000 0000 0000 0000 0000 027c 0002 0004
+  14 END
+
+Frame header@0x1eca hdrwords=['0x16d4', '0x6a', '0x146', '0x1e70', '0x1ea6', '0x0', '0x0', '0x0', '0x510', '0x2286'] winclass='Button' propmap@0x1e70 eventmap@0x1ea6
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 common -21
+  20 common -22
+  21 common -23
+  22 common -26
+  23 common -3
+  24 common -30
+  25 common -32
+  26 END
+ --eventmap--
+   0 common -3
+   1 common -4
+   2 common -10
+   3 common -11
+   4 common -12
+   5 common -1
+   6 common -2
+   7 END
+
+HScrollBar header@0x2788 hdrwords=['0x1726', '0x70', '0x154', '0x270e', '0x273c', '0x0', '0xe', '0x0', '0x948', '0x2286'] winclass='Scrollbar' propmap@0x270e eventmap@0x273c
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -6
+   3 common -7
+   4 common -8
+   5 common -9
+   6 common -10
+   7 common -11
+   8 common -12
+   9 common -20
+  10 desc@0x26ea 'Min' 080e 2402 00c1 0006 0000 0000 094e 2402 00c1 0008
+  11 desc@0x26de 'Max' 07ec 2402 00c1 0004 7fff 0000 080e 2402 00c1 0006
+  12 desc@0x26f6 'SmallChange' 094e 2402 00c1 0008 0001 0000 09d2 2402 0041 000a
+  13 desc@0x26d2 'LargeChange' 0796 2402 00c1 0002 0001 0000 07ec 2402 00c1 0004
+  14 desc@0x2702 'Value' 09d2 2402 0041 000a 0000 0000 ffff fffe fffa fff9
+  15 common -21
+  16 common -22
+  17 common -23
+  18 common -25
+  19 common -26
+  20 common -3
+  21 common -32
+  22 END
+ --eventmap--
+   0 desc@0x2f2 'Change' 0190 0000 0000 0000 0000 0000 0000 0190 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 desc@0x30e 'Scroll' 029c 0000 0000 0000 0000 0001 0000 0198 0000 0000
+   9 END
+
+Label header@0x1f98 hdrwords=['0x16e0', '0x7c', '0x0', '0x1f22', '0x1f6a', '0x100', '0x0', '0x0', '0x558', '0x2406'] winclass='' propmap@0x1f22 eventmap@0x1f6a
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x1ef6 'BorderStyle' 0558 2406 00c1 1500 0000 0000 0bf6 0001 09fe 2404
+  20 desc@0x1eda 'Alignment' 0510 2286 01c1 3100 0000 0000 0ba8 0002 052e 2604
+  21 common -35
+  22 common -34
+  23 common -33
+  24 desc@0x1eea 'AutoSize' 052e 2604 00c1 1000 0000 0000 0558 2406 00c1 1500
+  25 common -21
+  26 common -22
+  27 common -23
+  28 common -36
+  29 common -26
+  30 desc@0x1f06 'WordWrap' 09fe 2404 00c1 1300 0000 0000 0542 2406 00c1 1400
+  31 desc@0x1f12 'BackStyle' 0542 2406 00c1 1400 0001 0000 0bd8 0001 fff3 ffff
+  32 common -41
+  33 common -42
+  34 common -43
+  35 END
+ --eventmap--
+   0 common -17
+   1 common -1
+   2 common -2
+   3 common -3
+   4 common -4
+   5 common -15
+   6 common -13
+   7 common -14
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -16
+  12 END
+
+Line header@0x2180 hdrwords=['0x16ec', '0x82', '0x0', '0x2150', '0x0', '0xc', '0x7', '0x0', '0x902', '0x3204'] winclass='' propmap@0x2150 eventmap@0x0
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x2124 'BorderColor' 054c 2285 81d1 0015 0008 8000 0a08 4408 0001 0000
+   3 desc@0x2130 'X1' 0a08 4408 0001 0000 0a0c 4408 0001 0000 0a10 440a
+   4 desc@0x2140 'Y1' 0a10 440a 0001 0000 0a14 440a 0001 0000 ffff fffe
+   5 desc@0x2138 'X2' 0a0c 4408 0001 0000 0a10 440a 0001 0000 0a14 440a
+   6 desc@0x2148 'Y2' 0a14 440a 0001 0000 ffff fffe 2124 2130 2140 2138
+   7 common -11
+   8 common -21
+   9 common -26
+  10 desc@0x13ce 'DrawMode' 064c 4406 00c1 0000 000d 0000 0c8e 0000 0656 4406
+  11 desc@0x2108 'BorderStyle' 0558 2286 01c1 7000 0001 0000 0de2 0006 0564 2402
+  12 desc@0x2118 'BorderWidth' 0564 2402 00c1 0002 0001 0000 054c 2285 81d1 0015
+  13 END
+event bad ptr
+
+ListBox header@0x20f8 hdrwords=['0x16e6', '0x88', '0x88', '0x207c', '0x20ca', '0x0', '0x16', '0x0', '0x558', '0x2286'] winclass='ListBox' propmap@0x207c eventmap@0x20ca
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -14
+  12 common -19
+  13 common -15
+  14 common -16
+  15 common -17
+  16 common -18
+  17 common -20
+  18 desc@0x1bc0 'ListCount' 07d8 5802 0000 0000 07e2 4c02 0000 0000 0834 3206
+  19 desc@0x1bc8 'ListIndex' 07e2 4c02 0000 0000 0834 3206 00e1 3100 0000 0000
+  20 desc@0x202c 'List' 07d2 4d01 0000 0000 095a 3204 00e1 1000 0000 0000
+  21 desc@0x2034 'Sorted' 095a 3204 00e1 1000 0000 0000 098e 5801 0000 0000
+  22 desc@0x2040 'Text' 098e 5801 0000 0000 05c6 2402 00e1 0002 0000 0000
+  23 common -21
+  24 common -22
+  25 common -23
+  26 common -25
+  27 common -26
+  28 desc@0x2048 'Columns' 05c6 2402 00e1 0002 0000 0000 0834 3206 00e1 3300
+  29 desc@0x2054 'MultiSelect' 0834 3206 00e1 3300 0000 0000 0fb0 0002 090e 5802
+  30 desc@0x1c0c 'Selected' 0918 4d04 0000 0000 0970 2404 00c1 1202 0000 0000
+  31 desc@0x2064 'SelCount' 090e 5802 0000 0000 0780 4d03 0000 0000 0846 3802
+  32 desc@0x1c20 'TopIndex' 099e 4c02 0000 0000 ffff fffe fffc fffb fffa fff9
+  33 desc@0x206c 'ItemData' 0780 4d03 0000 0000 0846 3802 0000 0004 ffff fffe
+  34 desc@0x2074 'NewIndex' 0846 3802 0000 0004 ffff fffe fffc fffb fffa fff9
+  35 common -32
+  36 common -3
+  37 common -40
+  38 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 desc@0x32a 'DblClick' 019e 0000 0000 0000 0000 0000 0000 01a8 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 END
+
+Menu header@0x2302 hdrwords=['0x16fa', '0x98', '0x0', '0x22ce', '0x22ea', '0x3', '0x5', '0x0', '0x9d2', '0x4404'] winclass='' propmap@0x22ce eventmap@0x22ea
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x22b6 'Visible' 09d8 2404 00c1 1100 ffff ffff 09e6 3404 00c1 1500
+   3 desc@0x227a 'Caption' 0578 a601 0041 000a 015e 1bfe 0580 2404 00c1 1000
+   4 desc@0x2286 'Checked' 0580 2404 00c1 1000 0000 0000 067a 2404 00c1 1200
+   5 desc@0x2292 'Enabled' 067a 2404 00c1 1200 ffff ffff 04e4 3a04 00c1 1300
+   6 desc@0x22aa ' ' 04e4 2c04 00c1 1400 0000 0000 09d8 2404 00c1 1100
+   7 desc@0x229e ' ' 04e4 3a04 00c1 1300 0000 0000 04e4 2c04 00c1 1400
+   8 desc@0x226a 'Shortcut' 04e6 b202 02c5 0012 0000 0000 10ba 0000 0578 a601
+   9 common -21
+  10 common -26
+  11 desc@0x22c2 'WindowList' 09e6 3404 00c1 1500 0000 0000 ffff fffe 22b6 227a
+  12 common -32
+  13 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 END
+
+OptionButton header@0x2396 hdrwords=['0x1700', '0x9e', '0x146', '0x232e', '0x2368', '0x0', '0x13', '0x0', '0x52e', '0x2604'] winclass='Button' propmap@0x232e eventmap@0x2368
+ --propmap--
+   0 common -13
+   1 common -1
+   2 common -2
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x2312 'Value' 09d2 4404 00c1 0000 0000 0000 0510 3406 00e1 1100
+  20 common -21
+  21 common -22
+  22 common -23
+  23 common -25
+  24 common -26
+  25 desc@0x231e 'Alignment' 0510 3406 00e1 1100 0000 0000 0c4c 0001 fff3 ffff
+  26 common -32
+  27 common -3
+  28 END
+ --eventmap--
+   0 desc@0x31c 'Click' 0198 0000 0000 0000 0000 0000 0000 019e 0000 0000
+   1 desc@0x32a 'DblClick' 019e 0000 0000 0000 0000 0000 0000 01a8 0000 0000
+   2 common -3
+   3 common -4
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 END
+
+PictureBox header@0x245e hdrwords=['0x1708', '0xac', '0x0', '0x23b2', '0x2422', '0x103', '0x3', '0x0', '0x6bc', '0x5002'] winclass='' propmap@0x23b2 eventmap@0x2422
+ --propmap--
+   0 common -1
+   1 common -4
+   2 common -2
+   3 desc@0x142a 'Picture' 0894 240c 04c1 0032 0000 0000 08cc 4407 1000 0000
+   4 common -5
+   5 common -6
+   6 common -7
+   7 common -8
+   8 common -9
+   9 common -10
+  10 common -11
+  11 common -12
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x13c6 'hDC' 0724 5802 0000 0000 064c 4406 00c1 0000 000d 0000
+  20 desc@0x13b6 'CurrentX' 05e2 4c07 0000 0000 05ec 4c07 0000 0000 0724 5802
+  21 desc@0x13be 'CurrentY' 05ec 4c07 0000 0000 0724 5802 0000 0000 064c 4406
+  22 desc@0x143e 'ScaleLeft' 08d8 4407 1040 0000 0000 0000 08e2 2406 1042 0014
+  23 desc@0x145a 'ScaleTop' 08ec 4407 1040 0000 0000 0000 08f6 4407 1000 0000
+  24 desc@0x1466 'ScaleWidth' 08f6 4407 1000 0000 09a8 5807 0000 0000 09b8 5807
+  25 desc@0x1436 'ScaleHeight' 08cc 4407 1000 0000 08d8 4407 1040 0000 0000 0000
+  26 desc@0x144a 'ScaleMode' 08e2 2406 1042 0014 0001 0000 0fd4 0000 08ec 4407
+  27 desc@0x1416 'FontTransparent' 06fc 4404 1040 0000 ffff ffff 076a 580c 0400 0000
+  28 desc@0x13de 'DrawStyle' 0656 4406 00c1 0000 0000 0000 0d86 0006 0660 4402
+  29 desc@0x13ee 'DrawWidth' 0660 4402 00c1 0000 0001 0000 069e 2405 00d1 002e
+  30 desc@0x1406 'FillStyle' 06a8 4406 00c1 0000 0001 0000 0e3e 0007 06fc 4404
+  31 desc@0x13fa 'FillColor' 069e 2405 00d1 002e 0000 0000 06a8 4406 00c1 0000
+  32 desc@0x13ce 'DrawMode' 064c 4406 00c1 0000 000d 0000 0c8e 0000 0656 4406
+  33 desc@0x13aa 'AutoRedraw' 0522 4404 1040 0000 0000 0000 05e2 4c07 0000 0000
+  34 common -31
+  35 desc@0x23a6 'AutoSize' 052e 2604 00c1 1034 0000 0000 ffff fffc fffe 142a
+  36 common -29
+  37 common -35
+  38 common -34
+  39 common -33
+  40 desc@0x1422 'Image' 076a 580c 0400 0000 0894 240c 04c1 0032 0000 0000
+  41 common -21
+  42 common -22
+  43 common -23
+  44 common -36
+  45 common -25
+  46 common -26
+  47 common -3
+  48 common -30
+  49 common -32
+  50 common -39
+  51 common -40
+  52 common -41
+  53 common -42
+  54 common -43
+  55 END
+ --eventmap--
+   0 common -17
+   1 common -1
+   2 common -2
+   3 common -3
+   4 common -4
+   5 common -5
+   6 common -6
+   7 common -7
+   8 common -8
+   9 common -15
+  10 common -13
+  11 common -14
+  12 common -9
+  13 common -10
+  14 common -11
+  15 common -12
+  16 desc@0x434 'Paint' 025c 0000 0000 0000 0000 0001 0000 0262 0000 0000
+  17 common -16
+  18 desc@0x46c 'Resize' 0288 0000 0000 0000 0000 0001 0000 0290 0000 0000
+  19 END
+
+TextBox header@0x1b88 hdrwords=['0x16bc', '0xc8', '0x14e', '0x1af6', '0x1b50', '0xb', '0xb', '0x0', '0x51a', '0x2404'] winclass='Edit' propmap@0x1af6 eventmap@0x1b50
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -10
+   9 common -11
+  10 common -12
+  11 common -28
+  12 common -14
+  13 common -19
+  14 common -15
+  15 common -16
+  16 common -17
+  17 common -18
+  18 common -20
+  19 desc@0x1a7e 'BorderStyle' 0558 3406 00e1 1000 0001 0000 0bf6 0001 082a 3404
+  20 common -35
+  21 common -34
+  22 common -33
+  23 desc@0x1a8e 'MultiLine' 082a 3404 00e1 1300 0000 0000 0902 3406 00e1 3400
+  24 desc@0x1a9a 'ScrollBars' 0902 3406 00e1 3400 0000 0000 1032 0003 0922 4c03
+  25 desc@0x1ab2 'SelStart' 092c 4c03 0000 0000 0936 4c01 0000 0000 0878 2401
+  26 desc@0x1aaa 'SelLength' 0922 4c03 0000 0000 092c 4c03 0000 0000 0936 4c01
+  27 desc@0x1aba 'SelText' 0936 4c01 0000 0000 0878 2401 00c9 0002 015e ffff
+  28 common -21
+  29 common -22
+  30 common -23
+  31 common -36
+  32 common -25
+  33 common -26
+  34 desc@0x1ac2 'PasswordChar' 0878 2401 00c9 0002 015e ffff 0750 3204 00e1 1800
+  35 desc@0x1ace 'HideSelection' 0750 3204 00e1 1800 ffff ffff 0510 3406 00e1 3600
+  36 desc@0x1ada 'Alignment' 0510 3406 00e1 3600 0000 0000 0ba8 0002 07fa 2403
+  37 desc@0x1aea 'MaxLength' 07fa 2403 00c1 0006 0000 0000 ffff fffe fffc fffb
+  38 common -32
+  39 common -3
+  40 common -40
+  41 common -41
+  42 common -42
+  43 common -43
+  44 END
+ --eventmap--
+   0 common -17
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -15
+   8 common -13
+   9 common -14
+  10 common -9
+  11 common -16
+  12 common -10
+  13 common -11
+  14 common -12
+  15 common -1
+  16 common -2
+  17 END
+
+Timer header@0x2892 hdrwords=['0x1734', '0xd0', '0x0', '0x2866', '0x287a', '0x3', '0x2', '0x0', '0x9d2', '0x801'] winclass='' propmap@0x2866 eventmap@0x287a
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x2846 'Enabled' 067a 2604 00c1 1000 ffff ffff 0776 2403 00c1 0002
+   3 desc@0x2852 'Interval' 0776 2403 00c1 0002 0000 0000 04e4 0803 4002 0000
+   4 common -21
+   5 common -26
+   6 desc@0x285e ' ' 04e4 0803 4002 0000 ffff fffe 2846 2852 ffeb ffe6
+   7 common -37
+   8 common -38
+   9 END
+ --eventmap--
+   0 desc@0x496 'Timer' 00d0 0000 0000 0000 0000 0000 0000 02a4 0001 0002
+   1 END
+
+VScrollBar header@0x2764 hdrwords=['0x171e', '0xd6', '0x154', '0x270e', '0x273c', '0x0', '0xe', '0x0', '0x300', '0x3'] winclass='Scrollbar' propmap@0x270e eventmap@0x273c
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -6
+   3 common -7
+   4 common -8
+   5 common -9
+   6 common -10
+   7 common -11
+   8 common -12
+   9 common -20
+  10 desc@0x26ea 'Min' 080e 2402 00c1 0006 0000 0000 094e 2402 00c1 0008
+  11 desc@0x26de 'Max' 07ec 2402 00c1 0004 7fff 0000 080e 2402 00c1 0006
+  12 desc@0x26f6 'SmallChange' 094e 2402 00c1 0008 0001 0000 09d2 2402 0041 000a
+  13 desc@0x26d2 'LargeChange' 0796 2402 00c1 0002 0001 0000 07ec 2402 00c1 0004
+  14 desc@0x2702 'Value' 09d2 2402 0041 000a 0000 0000 ffff fffe fffa fff9
+  15 common -21
+  16 common -22
+  17 common -23
+  18 common -25
+  19 common -26
+  20 common -3
+  21 common -32
+  22 END
+ --eventmap--
+   0 desc@0x2f2 'Change' 0190 0000 0000 0000 0000 0000 0000 0190 0000 0000
+   1 common -3
+   2 common -4
+   3 common -5
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 desc@0x30e 'Scroll' 029c 0000 0000 0000 0000 0001 0000 0198 0000 0000
+   9 END
+
+Data header@0x2656 hdrwords=['0x1718', '0x3e', '0x0', '0x25ee', '0x2630', '0x213', '0x19', '0x0', '0x4fe', '0x503f'] winclass='' propmap@0x25ee eventmap@0x2630
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -6
+   3 common -7
+   4 common -8
+   5 common -9
+   6 common -10
+   7 common -11
+   8 common -12
+   9 common -14
+  10 common -19
+  11 common -15
+  12 common -16
+  13 common -17
+  14 common -18
+  15 common -21
+  16 common -26
+  17 desc@0x259e ' ' 04e4 1804 4001 0000 05ce 260d 0001 0000 05f6 5c71
+  18 desc@0x25a6 'Connect' 05ce 260d 0001 0000 05f6 5c71 0000 0014 0600 260d
+  19 desc@0x25b6 'DatabaseName' 0600 260d 0011 0004 0670 3802 0000 342e 0682 2604
+  20 desc@0x25ae 'Database' 05f6 5c71 0000 0014 0600 260d 0011 0004 0670 3802
+  21 desc@0x25e6 'Recordset' 08b4 5c72 0000 0018 ffff fffe fffa fff9 fff8 fff7
+  22 desc@0x25c6 'Exclusive' 0682 2604 0001 112e 0858 2602 0001 0030 08aa 2604
+  23 desc@0x25d6 'ReadOnly' 08aa 2604 0001 122e 08be 260d 0011 000e 08b4 5c72
+  24 desc@0x25de 'RecordSource' 08be 260d 0011 000e 08b4 5c72 0000 0018 ffff fffe
+  25 common -13
+  26 desc@0x25be 'EditMode' 0670 3802 0000 342e 0682 2604 0001 112e 0858 2602
+  27 desc@0x25ce 'Options' 0858 2602 0001 0030 08aa 2604 0001 122e 08be 260d
+  28 common -4
+  29 common -5
+  30 common -22
+  31 common -23
+  32 END
+ --eventmap--
+   0 desc@0x370 'Error' 01d2 0002 0004 02b8 0000 0000 0000 01d8 0000 0000
+   1 desc@0x47a 'Reposition' 0290 0000 0000 0000 0000 0000 0000 020e 0002 0004
+   2 desc@0x4b2 'Validate' 02ac 0002 0004 02b8 0000 0000 0000 031c 032a 0346
+   3 common -3
+   4 common -4
+   5 common -10
+   6 common -11
+   7 common -12
+   8 END
+
+Image header@0x201c hdrwords=['0x16da', '0x76a', '0x0', '0x1fd0', '0x1ff8', '0x2', '0x2', '0x0', '0x7d2', '0x4d01'] winclass='' propmap@0x1fd0 eventmap@0x1ff8
+ --propmap--
+   0 common -1
+   1 common -2
+   2 desc@0x1fc4 'Picture' 0894 260c 04c1 0002 0000 0000 ffff fffe 1fc4 fffa
+   3 common -6
+   4 common -7
+   5 common -8
+   6 common -9
+   7 common -10
+   8 common -11
+   9 common -12
+  10 desc@0x1fb8 'Stretch' 0962 2604 00c1 1000 0000 0000 0894 260c 04c1 0002
+  11 common -21
+  12 common -22
+  13 common -23
+  14 common -26
+  15 desc@0x1fa8 'BorderStyle' 0558 2406 00c1 1100 0000 0000 0bf6 0001 0962 2604
+  16 common -41
+  17 common -42
+  18 common -43
+  19 END
+ --eventmap--
+   0 common -1
+   1 common -2
+   2 common -3
+   3 common -4
+   4 common -10
+   5 common -11
+   6 common -12
+   7 END
+
+Shape header@0x2836 hdrwords=['0x172e', '0x948', '0x0', '0x27fc', '0x0', '0xb', '0xb', '0x0', '0x67a', '0x2604'] winclass='' propmap@0x27fc eventmap@0x0
+ --propmap--
+   0 common -1
+   1 common -2
+   2 common -4
+   3 desc@0x27f0 'BorderColor' 054c 2285 81d1 0015 0008 8000 ffff fffe fffc 27f0
+   4 common -6
+   5 common -7
+   6 common -8
+   7 common -9
+   8 common -11
+   9 common -21
+  10 common -26
+  11 desc@0x2798 'Shape' 0948 2286 01c1 7000 0000 0000 1062 0005 0542 2286
+  12 desc@0x13ce 'DrawMode' 064c 4406 00c1 0000 000d 0000 0c8e 0000 0656 4406
+  13 desc@0x27b8 'BorderStyle' 0558 2486 00c1 7300 0001 0000 0de2 0006 0564 2482
+  14 desc@0x27c8 'BorderWidth' 0564 2482 00c1 0002 0001 0000 069e 2485 00d1 0004
+  15 desc@0x27d4 'FillColor' 069e 2485 00d1 0004 0000 0000 06a8 2286 01c1 7600
+  16 desc@0x27a8 'BackStyle' 0542 2286 01c1 1900 0000 0000 0bd8 0001 0558 2486
+  17 desc@0x27e0 'FillStyle' 06a8 2286 01c1 7600 0001 0000 0e3e 0007 054c 2285
+  18 END
+event bad ptr
+
+===== VB1 seg107 len=11379
+Line (no class name)
+MDIForm (no class name)
+Data (no class name)
+Image (no class name)
+Shape (no class name)

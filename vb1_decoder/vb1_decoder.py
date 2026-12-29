@@ -43,6 +43,7 @@ import os
 import re
 import struct
 import sys
+import zlib
 
 # ---------------------------------------------------------------------------
 # NE 解析
@@ -1378,27 +1379,65 @@ def parse_declare(insn, glb_symmap):
         zero = raw[p + 2]
         flag = raw[p + 3]
         typecode, extra = struct.unpack_from("<HH", raw, p + 4)
+        # 第二十三輪 D：arg flag bit4 = ByVal（清除=ByRef，推定強證據：
+        # 已知 API 對照 GetWindowRect lpRect flag0x80 ByRef、hWnd 0x90
+        # ByVal；rodent ByVal=0x12、PDQ/Vmx ByRef 預設=0x02）。
+        # type_code>8 為 UDT（型別名本體不在記錄內，明標未解）。
         args.append({"symoff": symoff, "name": glb_symmap.get(symoff),
                      "flag": flag, "type_code": typecode,
-                     "type": ARG_TYPES.get(typecode, f"type{typecode}"),
+                     "type": ARG_TYPES.get(
+                         typecode, f"UDT_{typecode}（型別名未解）"),
+                     "byval": bool(flag & 0x10),
                      "extra": extra})
         p += 8
     dll = None
+    alias = None
+    tail = b""
     if p < len(raw):
         ln = raw[p]
         if 0 < ln <= 40 and p + 1 + ln <= len(raw):
             dll = raw[p + 1:p + 1 + ln].decode("latin1", "replace")
+            tail = raw[p + 1 + ln:]
+        else:
+            # 第二十三輪 D：Alias 形式——入口名（無長度前綴的可印
+            # 字串）在前、dll len-prefixed 在後（全語料 36/36 復原：
+            # PutFocus Alias "SetFocus" Lib "user"、lclose Alias
+            # "_lclose" Lib "kernel"、CodeBase v4*/a4*/d4* 等）。
+            q = p
+            while q < len(raw) and 32 <= raw[q] < 127:
+                q += 1
+            if q > p and q < len(raw) and 1 <= raw[q] <= 40 and \
+                    q + 1 + raw[q] <= len(raw) and all(
+                        32 <= c < 127 for c in raw[q + 1:q + 1 + raw[q]]):
+                alias = raw[p:q].decode("latin1")
+                dll = raw[q + 1:q + 1 + raw[q]].decode("latin1")
+                tail = raw[q + 1 + raw[q]:]
+    # 第二十三輪 D：flags 低 nibble = 回傳型別碼（同 ARG_TYPES 編碼；
+    # 0=Sub、1=Integer、2=Long、6=String，rodent/VBDIAL/WINWIS 實測；
+    # 舊判準 flags==0x02A1 漏 0x2e1/0x2a6/0x2e2 等，誤呈 Sub）。
+    ret_code = flags & 0x0F
     return {"off": insn["off"], "desc": desc, "flags": flags,
-            "is_function": flags == 0x02A1, "nargs": nargs,
-            "args": args, "dll": dll, "total": total}
+            "is_function": ret_code != 0, "nargs": nargs,
+            "return_type_code": ret_code,
+            "return_type": ARG_TYPES.get(ret_code) if ret_code else None,
+            "args": args, "dll": dll, "alias": alias,
+            "tail_hex": tail.hex(), "total": total}
 
 
 def declare_signature(decl, name):
+    """完整 Declare 行（第二十三輪 D）：ByVal/ByRef + 回傳型別 + Alias。"""
     kind = "Function" if decl["is_function"] else "Sub"
-    arg_str = ", ".join(
-        f"{a['name'] or '?'} As {a['type']}" if a["type"] != "ctl"
-        else (a["name"] or "ctl") for a in decl["args"])
-    return f'Declare {kind} {name} Lib "{decl["dll"]}" ({arg_str})'
+    parts = []
+    for a in decl["args"]:
+        passing = "ByVal" if a.get("byval") else "ByRef"
+        if a["type"] == "ctl":
+            parts.append(f"{passing} {a['name'] or 'ctl'}")
+        else:
+            parts.append(f"{passing} {a['name'] or '?'} As {a['type']}")
+    alias = f' Alias "{decl["alias"]}"' if decl.get("alias") else ""
+    ret = f" As {decl['return_type']}" if decl.get("return_type") else ""
+    return (f'Declare {kind} {name} Lib "{decl["dll"]}"{alias} '
+            f'({", ".join(parts)}){ret}')
 
 
 # ---------------------------------------------------------------------------
@@ -2011,6 +2050,17 @@ def symbol_records(mod):
                 if _IDENT_RE.match(s2) or b"\\" in s2 or \
                         s2.endswith((b".FRM", b".BAS", b".GLB")):
                     ok = True
+            # 第二十三輪 E：路徑記錄後的單例變體（BBRRW
+            # TheLetter_Change、SOTCALC OfferResponse 實測）：
+            # [len][name][00 00 00] 後接 ff ff 或含空白的長度前綴
+            # 字串（Immediate Window），舊 next 檢查全拒。
+            if blob[off + 1 + ln:off + 1 + ln + 3] == b"\x00\x00\x00" \
+                    and (blob[nxt:nxt + 2] == b"\xff\xff"
+                         or (0 < ln2 <= 64
+                             and nxt + 1 + ln2 <= len(blob)
+                             and _fp_printable(
+                                 blob[nxt + 1:nxt + 1 + ln2]))):
+                ok = True
         if ok:
             recs[off] = name.decode()
     return recs
@@ -2060,6 +2110,20 @@ def discover_global_proc_table(modules, all_descs):
             if best is None or score > best[0]:
                 resolved = {d: sym_recs[f + base] for d, f in f40.items()
                             if f + base in sym_recs}
+                # 第二十三輪 E：field40 錨定直解（符號記錄變體
+                # [len][ident][00 00 00] 未入池/單例掃描者，
+                # 指標本身即證據，不靠掃描啟發式）
+                for d, f in f40.items():
+                    if d in resolved:
+                        continue
+                    o = f + base
+                    if 0 <= o < len(m.blob):
+                        ln = m.blob[o]
+                        nm = m.blob[o + 1:o + 1 + ln]
+                        if 0 < ln <= 40 and _IDENT_RE.match(nm) and \
+                                m.blob[o + 1 + ln:o + 1 + ln + 3] == \
+                                b"\x00\x00\x00":
+                            resolved[d] = nm.decode()
                 best = (score, m, k, base, resolved, self_ref)
     if best is None:
         return None
@@ -2334,6 +2398,17 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
                     decl["name"] = dname
                     decl["name_confidence"] = conf
                     decl["signature"] = declare_signature(decl, dname)
+                    # 第二十三輪 D：完整簽名分級（證實/推定分開）
+                    decl["signature_complete"] = bool(
+                        decl["dll"] and not dname.startswith("Declare_desc")
+                        and all(a["type_code"] <= 8 and a["name"]
+                                for a in decl["args"]))
+                    decl["signature_evidence"] = (
+                        "名稱/參數名符號表、型別碼/回傳碼記錄內；"
+                        "ByVal=arg flag bit4（推定強證據）；"
+                        "回傳型別=flags 低 nibble（推定強證據）"
+                        + ("；Alias 記錄尾字串" if decl.get("alias")
+                           else "；無 Alias 欄（推定無別名）"))
                     declares.append(decl)
         # 偽 Basic（全部程序；核心程序另標）
         pseudo = {}
@@ -2549,8 +2624,14 @@ def render_text(report):
             f"/{t.get('controls_total', 0)}（非空/含空名）；"
             f"程序名直接還原 {t.get('proc_name_direct', 0)}"
             f"/{t.get('proc_name_total', 0)}（0%：名稱本體不在 exe 內；"
-            f"事件處理器真名_事件推定名 {t.get('events_named_control', 0)}"
-            f"/{t.get('events_total', 0)}，其餘模組+序號推定）")
+            f"事件綁定 {t.get('events_total', 0)}（事件名證實 "
+            f"{t.get('events_named', 0)}，尾段 index+事件表；"
+            f"處理器命名 {t.get('events_named_control', 0)}），"
+            f"其餘模組+序號推定；簽名 kind 證實 "
+            f"{t.get('sig_kind_proven', 0)}/{t.get('sig_procs', 0)}、"
+            f"參數數證實 {t.get('sig_nparam_proven', 0)}、"
+            f"參數型別全證實 {t.get('sig_types_proven', 0)}、"
+            f"Function {t.get('sig_functions', 0)}）")
         lines.append(
             f"描述子身分對應 {t.get('slot_identity', 0)}/{t.get('slot_ops', 0)}"
             f"，真名對應 {t.get('slot_true_named', 0)}/{t.get('slot_ops', 0)}"
@@ -2712,6 +2793,12 @@ def render_pseudo(report):
         where = (f"seg{m['segment']}" if m.get("segment") is not None
                  else f"RCDATA id{m['rcdata_id']}")
         lines.append(f"' ===== 模組 {m['name'] or 'GLB'} ({where}) =====")
+        for decl in m.get("declares") or []:
+            lines.append(decl["signature"] + "  ' "
+                         + (decl.get("signature_evidence")
+                            or decl.get("name_confidence") or ""))
+        if m.get("declares"):
+            lines.append("")
         for key, proc_lines in m["pseudo_basic"].items():
             lines.extend(proc_lines)
             lines.append("")
@@ -11174,10 +11261,25 @@ def _fp_parse_vb23_record_list(blob):
             _parent = _stack[-1] if _stack else None
         _depth = (recs[_parent]["depth"] + 1
                   if _parent is not None else 0)
+        # 第二十三輪 E（真散裝 .FRM 驗證，AllTheTime302 ATTABOUT/
+        # ATTSET 與同程式 exe blob 逐記錄對照）：header 末 byte 為
+        # 名稱長度，exe 內恆 0（名稱在名稱 RCDATA），散裝 IDE 存檔
+        # 為控制項真名長度、名稱緊接 header 後、串流在其後。
+        # hdr 7：+6=name_len；hdr 9（陣列）：+6=arr,+7=0,+8=name_len。
+        name_len = blob[i + hdr - 1] if i + hdr <= actual else 0
+        rec_name = None
+        stream_off = i + hdr
+        if name_len and stream_off + name_len <= i + total:
+            raw_name = blob[stream_off:stream_off + name_len]
+            if _fp_printable(raw_name):
+                rec_name = raw_name.decode("latin1")
+                stream_off += name_len
+            else:
+                name_len = 0
         recs.append(dict(off=i, mark=mark, sub=sub, total=total, index=idx,
                          flag=flag, array_index=arr, pops_before=_pops,
-                         parent_pos=_parent, depth=_depth,
-                         stream=blob[i + hdr:i + total]))
+                         parent_pos=_parent, depth=_depth, name=rec_name,
+                         stream=blob[stream_off:i + total]))
         _prev = len(recs) - 1
         _pops = 0
         i += total
@@ -11248,9 +11350,313 @@ def _vb23_classify_control(stream):
     return "未知類別"
 
 
+
+# --- 第二十三輪 B：事件表 + 事件尾段 + 程序簽名 ---
+# 證據（work_v23/b_event/report.md）：VBRUN200/300 資料段類別 header
+# [16xx][類別名][winclass][propmap][eventmap]，eventmap 為 u16 陣列
+# 0 結尾，正值=事件描述子 [name][nparam][param_bytes][param_types]，
+# 負值=共通事件代碼（runtime 共通表指標陣列定案 -1 Click … -17
+# Change）；VBX MODEL pevents 同形（58+ 支 VBX 靜態抽取）。
+# 控制項/表單串流尾段 = ff<count> + count*u16 處理器描述子+1 陣列
+# （0=無處理器，序號=eventmap index；ff00=無事件），舊版把 count
+# 誤作事件索引且只掃到第一筆、圖片資料 ff 造成假事件，本輪更正。
+# 程序描述子 w6 低 byte 1=Sub/2=Function（高 byte=回傳型別碼，
+# ARG_TYPES；0x801 為 Sub 變體，高 byte 語意未解不作回傳型別）、
+# w7 高 byte=參數總位元組（每參數 2 bytes，事件描述子 param_bytes
+# 與呼叫 operand0 nargs 雙重驗證）。
+_VB23_EVENT_PARAM_TYPES = {
+    "Click": [], "DblClick": [], "DragDrop": [8, 3, 3],
+    "DragOver": [8, 3, 3, 1], "GotFocus": [], "KeyDown": [1, 1],
+    "KeyPress": [1], "KeyUp": [1, 1], "LostFocus": [],
+    "MouseDown": [1, 1, 3, 3], "MouseMove": [1, 1, 3, 3],
+    "MouseUp": [1, 1, 3, 3], "LinkError": [1], "LinkOpen": [1],
+    "LinkClose": [], "LinkNotify": [], "Change": [], "Load": [],
+    "Resize": [], "Unload": [1], "QueryUnload": [1, 1],
+    "Activate": [], "Deactivate": [], "Paint": [],
+    "LinkExecute": [6, 1], "DropDown": [], "Scroll": [],
+    "PathChange": [], "PatternChange": [], "Timer": [],
+    "Error": [1, 1], "Reposition": [], "Validate": [1, 1],
+}
+# 標準事件參數名/ByRef 為 VB 慣例（推定明標）；型別碼為描述子證實。
+_VB23_EVENT_PARAM_NAMES = {
+    "DragDrop": [("Source", True), ("X", False), ("Y", False)],
+    "DragOver": [("Source", True), ("X", False), ("Y", False),
+                 ("State", False)],
+    "KeyDown": [("KeyCode", True), ("Shift", False)],
+    "KeyPress": [("KeyAscii", True)],
+    "KeyUp": [("KeyCode", True), ("Shift", False)],
+    "MouseDown": [("Button", False), ("Shift", False), ("X", False),
+                  ("Y", False)],
+    "MouseMove": [("Button", False), ("Shift", False), ("X", False),
+                  ("Y", False)],
+    "MouseUp": [("Button", False), ("Shift", False), ("X", False),
+                ("Y", False)],
+    "LinkError": [("LinkErr", False)], "LinkOpen": [("Cancel", True)],
+    "LinkExecute": [("CmdStr", False), ("Cancel", True)],
+    "Unload": [("Cancel", True)],
+    "QueryUnload": [("Cancel", True), ("UnloadMode", False)],
+    "Error": [("DataError", False), ("Response", True)],
+    "Validate": [("Action", True), ("Save", True)],
+}
+_VB23_TYPE_NAMES = {0: "Any", 1: "Integer", 2: "Long", 3: "Single",
+                    4: "Double", 5: "Currency", 6: "String",
+                    7: "Variant", 8: "Object"}
+
+_VB23_STD_EVENTS = {
+ 2: {
+  'Form': ['DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkExecute', 'LinkOpen', 'Load', 'Resize', 'Unload', 'QueryUnload', 'Activate', 'Deactivate', 'Click', 'DblClick', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint'],
+  'CheckBox': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'ComboBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'CommandButton': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'DirListBox': ['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'DriveListBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'FileListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange'],
+  'Frame': ['DragDrop', 'DragOver'],
+  'HScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
+  'Label': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkOpen', 'MouseDown', 'MouseMove', 'MouseUp', 'LinkNotify'],
+  'ListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'Menu': ['Click'],
+  'OptionButton': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'PictureBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint', 'LinkNotify', 'Resize'],
+  'TextBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'LinkNotify'],
+  'Timer': ['Timer'],
+  'VScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
+  'Image': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
+ },
+ 3: {
+  'Form': ['DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkExecute', 'LinkOpen', 'Load', 'Resize', 'Unload', 'QueryUnload', 'Activate', 'Deactivate', 'Click', 'DblClick', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint'],
+  'CheckBox': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'ComboBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'CommandButton': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'DirListBox': ['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'DriveListBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
+  'FileListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange'],
+  'Frame': ['DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Click', 'DblClick'],
+  'HScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
+  'Label': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkOpen', 'MouseDown', 'MouseMove', 'MouseUp', 'LinkNotify'],
+  'ListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'Menu': ['Click'],
+  'OptionButton': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'PictureBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint', 'LinkNotify', 'Resize'],
+  'TextBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'LinkNotify', 'MouseDown', 'MouseMove', 'MouseUp', 'Click', 'DblClick'],
+  'Timer': ['Timer'],
+  'VScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
+  'Data': ['Error', 'Reposition', 'Validate', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
+  'Image': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
+ },
+}
+_VB23_VBX_EVENTS = {
+ 'BL3DPanel': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'KeyDown', 'KeyPress', 'KeyUp', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'BL3DPush': [['MouseMove', 'Click', 'ButtonDown', 'ButtonUp']],
+ 'BLCtl3D': [[]],
+ 'BLFormEx': [[('Msg', [1, 1, 2, 6, 1])]],
+ 'CGroupBox': [['Clicked', 'GotFocus', 'LostFocus']],
+ 'CSFORM': [['AppActivate', 'AppDeactivate', 'Move', 'TimeChange', ('WinIniChange', [6]), ('DevModeChange', [6]), 'FontChange', ('MaxInfo', [2, 2, 2, 2]), ('TrackInfo', [2, 2, 2, 2]), 'SysColorChange', ('PrintQueue', [1]), ('SysMenuClick', [1]), ('UserMsg', [1, 1, 2, 1, 2]), ('RegisteredMsg', [1, 1, 2, 1, 2]), ('MouseEnter', [1, 6, 6]), ('MenuBrowse', [6]), ('CtlNotify', [1, 1]), ('CtlColor', [1, 1, 1, 1, 1]), 'ClipBoardChange', 'PaintIcon', ('Compacting', [2]), 'Change', ('DropFiles', [1, 3, 3, 1]), ('PowerSuspend', [1]), 'PowerRestore', 'FMDragEnter', 'FMDragLeave', ('Moving', [2, 2, 1])]],
+ 'CSPict': [[('DropFiles', [1, 3, 3, 1]), ('UserMsg', [1, 1, 2, 1, 2]), ('RegisteredMsg', [1, 1, 2, 1, 2]), ('MouseEnter', [1, 6, 6]), ('CtlNotify', [1, 1]), ('CtlColor', [1, 1, 1, 1, 1]), 'ClipBoardChange', 'Change', 'FMDragEnter', 'FMDragLeave']],
+ 'CommDlg': [['Load']],
+ 'ContextHelp': [[('ControlClick', [2, 2])]],
+ 'Ctl3D': [[]],
+ 'DBPush': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseMove', 'MouseDown', 'MouseUp']],
+ 'DBTTip': [[('Popup', [6, 1, 1, 6, 3, 3])]],
+ 'DragDrop': [[('Drop', [2, 2])]],
+ 'Editor': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', ('KeyPress', [1]), 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('FindWordBreak', [2, 2, 2, 2]), ('SelChange', [2, 2, 2, 2, 1]), ('TopYChange', [2]), ('CaretChange', [2, 2]), 'Change', ('SearchReplaceConfirm', [1]), ('BeginMessage', [2, 1, 1, 1, 2, 1]), ('ProcessMessage', [2, 1, 1, 1, 2, 2]), ('EndMessage', [2, 1, 1, 1, 2]), ('CountChange', [2]), 'LinkError', 'LinkOpen', 'LinkClose', 'LinkNotify']],
+ 'GRAPH': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Gauge': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Graph': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Grid': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', ('KeyUp', [1, 1]), 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'RowColChange', 'SelChange']],
+ 'HMeter': [['DragDrop', 'DragOver']],
+ 'ImageMan': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', ('MouseDown', [1, 1, 3, 3]), ('MouseMove', [1, 1, 3, 3]), ('MouseUp', [1, 1, 3, 3]), 'Paint', ('Scroll', [3, 3]), ('Select', [3, 3, 3, 3]), ('Status', [3]), 'LinkClose', 'LinkError', 'LinkNotify', 'LinkOpen']],
+ 'Init': [[]],
+ 'Label3D': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseUp']],
+ 'MDIChild': [['Activate', 'Close', 'Deactivate', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Resize']],
+ 'MMControl': [[('BackClick', [1]), ('BackCompleted', [2]), 'BackGotFocus', 'BackLostFocus', ('Done', [1]), 'DragDrop', 'DragOver', ('EjectClick', [1]), ('EjectCompleted', [2]), 'EjectGotFocus', 'EjectLostFocus', ('NextClick', [1]), ('NextCompleted', [2]), 'NextGotFocus', 'NextLostFocus', ('PauseClick', [1]), ('PauseCompleted', [2]), 'PauseGotFocus', 'PauseLostFocus', ('PlayClick', [1]), ('PlayCompleted', [2]), 'PlayGotFocus', 'PlayLostFocus', ('PrevClick', [1]), ('PrevCompleted', [2]), 'PrevGotFocus', 'PrevLostFocus', ('RecordClick', [1]), ('RecordCompleted', [2]), 'RecordGotFocus', 'RecordLostFocus', 'StatusUpdate', ('StepClick', [1]), ('StepCompleted', [2]), 'StepGotFocus', 'StepLostFocus', ('StopClick', [1]), ('StopCompleted', [2]), 'StopGotFocus', 'StopLostFocus']],
+ 'MeterBar': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Mh3dButn': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Mh3dCalendar': [['Click', 'DayChange', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MonthChange', 'MouseDown', 'MouseMove', 'MouseUp', 'YearChange']],
+ 'Mh3dCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Mh3dLabel': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Mh3dMenu': [['Closed']],
+ 'MhCallBack': [[('GetMessageHook', [1, 1, 1, 2]), ('KeyboardHook', [1, 2]), ('MsgFilterHook', [1, 1, 1, 2]), ('SysMsgFilterHook', [1, 1, 1, 2])]],
+ 'MhCardDeck': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhFlip': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'MhGauge': [['Change', 'Click', 'Close', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Move', 'Resize']],
+ 'MhHScroll': [[('Change1', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'MhHistograph': [['Change', 'DragDrop', 'DragOver', 'GotFocus', 'LostFocus']],
+ 'MhInput': [[('AutoTerminate', [1]), 'Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', ('LinkError', [1]), ('LinkOpen', [1]), 'LostFocus']],
+ 'MhIntInput': [['Change', 'DragDrop', 'DragOver', 'GotFocus', 'InvalidEntry', ('InvalidSetText', [1, 6]), 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'LinkClose', 'LinkError', 'LinkNotify', 'LinkOpen', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhInvisible': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhMDI': [['Activate', 'Click', 'Close', 'DblClick', 'Deactivate', 'DragDrop', 'DragOver', 'GotFocus', 'HScrollChange', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Resize', 'VScrollChange']],
+ 'MhMultiple': [['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'MhState': [['Change', 'Click', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'MhStretch': [['LinkResize', 'MouseDown', 'MouseUp', 'Resize']],
+ 'MhTagBox': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'], ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'TopIndexChange']],
+ 'MhThreed': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhTimer': [['Timer']],
+ 'MhTool': [['Click', 'Close', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'MhVScroll': [[('Change1', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'MsgBlaster': [[('Message', [1, 1, 2, 2])]],
+ 'MsgHook': [[('Message', [1, 1, 2, 2])]],
+ 'OleClient': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('Updated', [1])]],
+ 'PicBtn': [[('Click', [6]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'PictureClip': [[]],
+ 'SSCheck': [[('Click', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], [('Click', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'SSCombo': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', ('KeyDown', [1, 1]), ('KeyPress', [1]), 'KeyUp', 'LostFocus']],
+ 'SSCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'SSDir': [['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('TopIndexChange', [1])]],
+ 'SSDrive': [['Change', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'SSFile': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange', ('TopIndexChange', [1])]],
+ 'SSFrame': [['DragDrop', 'DragOver'], ['DragDrop', 'DragOver', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'SSList': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), ('KeyPress', [1]), 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('TopIndexChange', [1])]],
+ 'SSMenu': [[('FunctionKeyPressed', [1, 6]), ('ItemSelected', [6])]],
+ 'SSOption': [[('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], [('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'SSPanel': [['DragDrop', 'DragOver'], ['DragDrop', 'DragOver', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'SSRadio': [[('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
+ 'SSRibbon': [[('Click', [1]), 'DragDrop', 'DragOver'], [('Click', [1]), 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'Spin': [['Change', 'DragDrop', 'DragOver']],
+ 'SpinButton': [['DragDrop', 'DragOver', 'SpinDown', 'SpinUp']],
+ 'ToolButton': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
+ 'VBAScroll': [['ScrollHorizontal', 'ScrollVertical']],
+ 'VBIO': [[]],
+ 'VBMailslots': [[]],
+ 'VBMsg': [[('WindowMessage', [1, 1, 1, 2, 2, 1]), ('WindowDestroyed', [1])]],
+ 'VideoSoftElastic': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'RealignFrame', 'ResizeChildren']],
+ 'VideoSoftIndexTab': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Scroll', ('Switch', [1, 1, 1])]],
+ 'ccMouseWatch': [[('WndDblClick', [1, 1]), ('WndMouseDown', [1, 1, 1, 1]), ('WndMouseMove', [1, 1, 1, 1]), ('WndMouseUp', [1, 1, 1, 1])]],
+ 'ctCHECK': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'LostFocus', 'MouseMove', 'MouseDown', 'MouseUp', 'KeyDown', 'KeyPress', 'KeyUp', ('ChangeValue', [1])]],
+ 'vsDraw': [['Click', 'DblClick', 'DragDrop', 'DragOver', ('MouseDown', [1, 1, 3, 3]), ('MouseMove', [1, 1, 3, 3]), ('MouseUp', [1, 1, 3, 3])]],
+ 'vsInForm': [[('ClickLButton', [1]), ('ClickRButton', [1]), ('DblClickLButton', [1]), ('DblClickRButton', [1]), 'DblClickCaption', 'NewClipboardData', 'DropFile', 'Move', 'Resize']],
+ 'vsPrinter': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'KeyDown', 'KeyPress', 'KeyUp', 'MouseDown', 'MouseMove', 'MouseUp', 'StartDoc', 'NewLine', 'NewColumn', 'NewPage', ('NewTableCell', [1, 1, 6]), 'EndPage', 'EndDoc', 'Error', 'ResetDC']],
+ 'vsViewPort': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Scroll']],
+}
+
+
+def _vb23_event_list(version, cls, count):
+    """(version, 類別, 尾段 count) -> [(事件名, 型別碼 list 或 None)]
+    或 None（無對照表）。標準類別依 runtime eventmap；VBX 依 MODEL
+    pevents 變體，以 count 選版（VB2/VB3 版事件數不同）。"""
+    if not cls:
+        return None
+    clean = cls.replace("（推定）", "").strip()
+    if clean.startswith("VBX:"):
+        variants = _VB23_VBX_EVENTS.get(clean[4:])
+        if not variants:
+            return None
+        chosen = None
+        for var in variants:
+            if len(var) == count:
+                chosen = var
+                break
+        if chosen is None:
+            return None
+        out = []
+        for item in chosen:
+            if isinstance(item, (list, tuple)):
+                out.append((item[0], list(item[1])))
+            else:
+                out.append((item, _VB23_EVENT_PARAM_TYPES.get(item)))
+        return out
+    ev = (_VB23_STD_EVENTS.get(version) or {}).get(clean)
+    if ev is None or len(ev) != count:
+        return None
+    return [(name, _VB23_EVENT_PARAM_TYPES.get(name)) for name in ev]
+
+
+def _vb23_tail_entries(stream):
+    """串流尾段 ff<count>+count*u16 -> (count, [vals]) 或 None。
+    ff00 結尾 = 無事件 (0, [])。候選須恰好收在串流尾。"""
+    if len(stream) >= 2 and stream[-2:] == b"\xff\x00":
+        return (0, [])
+    best = None
+    for i in range(max(0, len(stream) - 2 - 2 * 64), len(stream) - 1):
+        if stream[i] == 0xFF:
+            n = stream[i + 1]
+            if n and i + 2 + 2 * n == len(stream):
+                vals = [struct.unpack_from("<H", stream, i + 2 + 2 * k)[0]
+                        for k in range(n)]
+                best = (n, vals)  # 取最靠近尾端者
+    return best
+
+
+def _vb23_signature(words, event=None, call_nargs=None):
+    """程序描述子 words + 事件綁定 -> 簽名 dict。
+    kind/return/nparam 證實分級；事件參數型別描述子證實，非事件
+    參數型別未解（Variant 推定明標，不計證實）。"""
+    sig = {"kind": None, "return_type": None, "nparam": None,
+           "params": [], "kind_proven": False, "nparam_proven": False,
+           "types_proven": False, "source": ""}
+    if not words or len(words) < 8:
+        sig["source"] = "無程序描述子，簽名未解"
+        return sig
+    w6, w7hi = words[6], words[7] >> 8
+    if (w6 & 0xFF) == 2:
+        sig["kind"] = "Function"
+        sig["kind_proven"] = True
+        sig["return_type"] = _VB23_TYPE_NAMES.get(w6 >> 8)
+    elif (w6 & 0xFF) == 1:
+        sig["kind"] = "Sub"
+        sig["kind_proven"] = True
+    if w7hi % 2 == 0 and w7hi // 2 <= 32:
+        sig["nparam"] = w7hi // 2
+        sig["nparam_proven"] = True
+    elif call_nargs is not None:
+        sig["nparam"] = call_nargs
+    # 事件參數（型別證實；陣列 Index 前置）
+    if event is not None and event.get("param_types") is not None:
+        types = list(event["param_types"])
+        names = _VB23_EVENT_PARAM_NAMES.get(event.get("event"), [])
+        params = []
+        if event.get("is_array"):
+            params.append({"name": "Index", "type": "Integer",
+                           "byref": False, "proven": True})
+        for j, tc in enumerate(types):
+            nm, byref = (names[j] if j < len(names)
+                         else (f"arg{j + 1}", False))
+            params.append({"name": nm,
+                           "type": _VB23_TYPE_NAMES.get(tc),
+                           "byref": byref, "proven": True})
+        # 與 w7 參數位元組交叉驗證
+        if sig["nparam"] is not None and len(params) != sig["nparam"]:
+            sig["source"] = (f"事件參數 {len(params)} 與描述子參數數 "
+                             f"{sig['nparam']} 不符，型別降推定")
+            for p in params:
+                p["proven"] = False
+            sig["params"] = params
+            return sig
+        sig["params"] = params
+        sig["nparam"] = len(params)
+        sig["nparam_proven"] = True
+        sig["types_proven"] = all(p["type"] for p in params)
+        sig["source"] = "事件描述子（runtime/VBX MODEL）+程序描述子 w6/w7"
+        return sig
+    n = sig["nparam"] or 0
+    sig["params"] = [{"name": f"arg{j + 1}", "type": "Variant",
+                      "byref": None, "proven": False}
+                     for j in range(n)]
+    sig["types_proven"] = (n == 0)
+    sig["source"] = ("程序描述子 w6/w7（kind/回傳/參數數證實；"
+                     "參數型別/ByVal-ByRef 未解，Variant 推定）"
+                     if n else "程序描述子 w6/w7")
+    return sig
+
+
+def _vb23_signature_text(name, sig):
+    """簽名 dict -> 'Sub Name(Index As Integer, ...)' 文字。"""
+    if not sig or not sig.get("kind"):
+        return None
+    parts = []
+    for p in sig["params"]:
+        prefix = "ByVal " if p.get("byref") is False else ""
+        parts.append(f"{prefix}{p['name']} As {p['type'] or 'Variant'}")
+    text = f"{sig['kind']} {name}({', '.join(parts)})"
+    if sig["kind"] == "Function" and sig.get("return_type"):
+        text += f" As {sig['return_type']}"
+    return text
+
+
 def _vb23_event_name(cls, ff_byte, is_menu=False):
-    """事件名推定（caption/類別/行為證據）；參照到哪個程序是已證實，
-    事件名本身推定，明標。"""
+    """相容舊介面（第二十三輪 B 起事件名由尾段 index + 事件表定案，
+    見 _vb23_event_list；此函式僅供舊呼叫端 fallback）。"""
     if is_menu:
         return "Click"
     if cls.startswith("Timer"):
@@ -11263,8 +11669,9 @@ def _vb23_event_name(cls, ff_byte, is_menu=False):
 def _vb23_parse_form_details(ne, version, forms, desc_owner):
     """為 forms 補 caption/幾何/控制項記錄/事件參照（原地更新並回傳）。
     控制項記錄鏈 [01|03][len][00 00 00][index][00][串流]，總長 len+1；
-    事件參照 = 串流中 ff<event_index> <proc_desc_off+1 u16>；
-    選單事件 ff01 同格式（caption 鄰近抽出，控制項名未對到）。"""
+    事件參照 = 串流尾段 ff<count> + count*u16 處理器陣列
+    （index=eventmap 序號，值=proc_desc_off+1，0=無處理器；
+    第二十三輪 B 定案，含表單本體 ff17 尾段）。"""
     magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
     by_id = {f["rcdata_id"]: f for f in forms}
     for res in ne.resources:
@@ -11336,49 +11743,78 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
                 "appearance": info.get("appearance"),
                 "z_index": len(controls),
                 "record_off": r["off"]})
-            for i2 in range(len(r["stream"]) - 3):
-                if r["stream"][i2] == 0xFF:
-                    v = struct.unpack_from("<H", r["stream"], i2 + 2)[0]
-                    if v - 1 in desc_owner:
+            # 第二十三輪 B：事件尾段 ff<count>+處理器陣列（index=
+            # eventmap 序號）；舊 ff 掃描只抓第一筆且圖片資料假命中。
+            _tail = _vb23_tail_entries(r["stream"])
+            if _tail and _tail[0]:
+                _cnt, _vals = _tail
+                _evlist = _vb23_event_list(version, cls, _cnt)
+                _valid = all(v == 0 or v - 1 in desc_owner
+                             for v in _vals)
+                if _valid or _evlist is not None:
+                    for _ei, v in enumerate(_vals):
+                        if not v or v - 1 not in desc_owner:
+                            continue
                         seg_idx, proc_idx = desc_owner[v - 1]
+                        if _evlist is not None and _ei < len(_evlist):
+                            _ename, _ptypes = _evlist[_ei]
+                            _esrc = ("證實（尾段 index + runtime/VBX "
+                                     "MODEL 事件表）")
+                        else:
+                            _ename, _ptypes = f"event_idx{_ei}", None
+                            _esrc = "未解（類別事件表未對照，index 明標）"
                         events.append({
                             "form": form["name"], "control_index": idx,
                             "array_index": r["array_index"],
                             "control": name, "caption": info["caption"],
-                            "class_guess": cls, "ff": r["stream"][i2 + 1],
-                            "event": _vb23_event_name(
-                                cls, r["stream"][i2 + 1],
-                                is_menu=(info["class_name"] == "Menu")),
-                            "event_name_source": "推定（類別/caption/行為）",
+                            "class_guess": cls, "ff": _cnt,
+                            "event_index": _ei, "event": _ename,
+                            "param_types": _ptypes,
+                            "event_name_source": _esrc,
                             "desc_off": v - 1, "seg": seg_idx,
                             "proc_index": proc_idx,
-                            "menu": info["class_name"] == "Menu"})
-        for i in range(15, actual - 3):
-            if blob[i] == 0xFF and blob[i + 1] == 1:
-                v = struct.unpack_from("<H", blob, i + 2)[0]
-                if v - 1 in desc_owner and not any(
-                        e["desc_off"] == v - 1 for e in events):
-                    seg_idx, proc_idx = desc_owner[v - 1]
-                    capm = None
-                    for j2 in range(max(15, i - 40), i):
-                        if blob[j2] == 0x13 and blob[j2 + 1] == 0xFF \
-                                and blob[j2 + 2] == 3:
-                            ln = blob[j2 + 3]
-                            txt = blob[j2 + 4:j2 + 4 + ln]
-                            if len(txt) == ln and all(
-                                    32 <= c < 127 for c in txt):
-                                capm = txt.decode("ascii")
-                    if capm is None:
-                        continue
-                    events.append({
-                        "form": form["name"], "control_index": None,
-                        "array_index": None,
-                        "control": None, "caption": capm,
-                        "class_guess": "Menu（推定）", "ff": 1,
-                        "event": "Click",
-                        "event_name_source": "推定（選單主事件）",
-                        "desc_off": v - 1, "seg": seg_idx,
-                        "proc_index": proc_idx, "menu": True})
+                            "menu": info["class_name"] == "Menu",
+                            "is_form": False})
+        # 第二十三輪 B：表單本體事件尾段（head 尾 ff17+23 筆，
+        # 或 ff00 無事件）；舊版完全漏掉 Form_Load 等表單事件。
+        if _s >= 48 and blob[_s - 48:_s - 46] == b"\xff\x17":
+            _fvals = [struct.unpack_from("<H", blob, _s - 46 + 2 * k)[0]
+                      for k in range(23)]
+            _fev = _vb23_event_list(version, "Form", 23)
+            for _ei, v in enumerate(_fvals):
+                if not v or v - 1 not in desc_owner:
+                    continue
+                seg_idx, proc_idx = desc_owner[v - 1]
+                _ename, _ptypes = _fev[_ei]
+                events.append({
+                    "form": form["name"], "control_index": 0,
+                    "array_index": None, "control": form["name"],
+                    "caption": form.get("caption"),
+                    "class_guess": "Form", "ff": 23,
+                    "event_index": _ei, "event": _ename,
+                    "param_types": _ptypes,
+                    "event_name_source": ("證實（表單尾段 index + "
+                                          "runtime Form eventmap）"),
+                    "desc_off": v - 1, "seg": seg_idx,
+                    "proc_index": proc_idx, "menu": False,
+                    "is_form": True})
+        # 控制項陣列：同 index 多記錄共用處理器，去重綁定並標
+        # is_array（簽名首參數 Index As Integer）。
+        _idx_counts = {}
+        for _c in controls:
+            _idx_counts[_c["index"]] = _idx_counts.get(_c["index"], 0) + 1
+        _seen_ev, _dedup = set(), []
+        for _e in events:
+            _e["is_array"] = bool(
+                _e.get("array_index") is not None
+                or _idx_counts.get(_e.get("control_index"), 0) > 1)
+            _key = (_e.get("control_index"), _e.get("event_index"),
+                    _e["desc_off"])
+            if _key in _seen_ev:
+                continue
+            _seen_ev.add(_key)
+            _dedup.append(_e)
+        events = _dedup
         # 第十四輪 D：選單階層（pop 前綴 + has_children 演算法）
         _menus = [c for c in controls if c.get("menu")]
         _levels, _parents = _fp_menu_levels([
@@ -12590,7 +13026,8 @@ def _vb23_guard_reason_v13(parts):
 
 def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                       seg_idx=None, controls=None, form_name=None,
-                      name_source=None, indirect_map=None):
+                      name_source=None, indirect_map=None,
+                      signature=None):
     """回傳 (lines, stats)。敘述以 BOS 切分（分母同第六輪）；
     程序層持久堆疊跨 BOS 延續，partial 敘述後回滾堆疊（resync），
     呼叫回傳未被下一敘述消費時丟棄。restored = 敘述內 token 全有
@@ -14086,7 +14523,15 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
     struct_lines, struct_stats = _vb23_structure(
         records, statements, kept, stmt_index_by_off)
     stats.update(struct_stats)
-    lines = [f"' === {proc_name}（{src}） ==="] + struct_lines
+    if signature and signature.get("text"):
+        lines = [signature["text"] + f"  ' {src}",
+                 f"' 簽名：{signature.get('source', '')}"
+                 + ("；參數名/ByVal-ByRef 為標準慣例推定"
+                    if signature.get("types_proven")
+                    and signature.get("params") else "")
+                 ] + struct_lines + [f"End {signature['kind']}"]
+    else:
+        lines = [f"' === {proc_name}（{src}） ==="] + struct_lines
     return lines, stats
 
 
@@ -14165,26 +14610,35 @@ def _vb23_id2_indirect_map(ne, seg3info, seg_data, indirect_token):
     for d in seg_data:
         seg_idx = d["seg"]["index"]
         recs = templates.get(seg_md.get(seg_idx), [])
-        if len(recs) != 1:
+        if not recs:
             continue
-        size, data_off = recs[0]
+        # 第二十三輪 D：多模板投票——同一 (seg,slot) 在所有候選模板
+        # 中指向同一已知描述子（且 proc nargs 驗證通過）才定案；
+        # 單模板為其特例。模板間不一致者維持未解不猜。
+        votes = collections.defaultdict(collections.Counter)
         for insn in d["insns"]:
             if insn["token"] != indirect_token or \
                     len(insn["operands"]) < 2:
                 continue
             nargs, slot = insn["operands"][0], insn["operands"][1]
-            if (seg_idx, slot) in result or slot % 2 or \
-                    slot + 2 > size:
+            if slot % 2:
                 continue
-            val = struct.unpack_from("<H", blob, data_off + slot)[0]
-            if not val or (val & ~7) not in known:
-                continue
-            desc = val & ~7
-            if desc in proc_recs:
-                w7 = proc_recs[desc][7] if len(proc_recs[desc]) > 7 else 0
-                if (w7 >> 8) not in (nargs, 2 * nargs):
+            for size, data_off in recs:
+                if slot + 2 > size:
                     continue
-            result[(seg_idx, slot)] = desc
+                val = struct.unpack_from("<H", blob, data_off + slot)[0]
+                if not val or (val & ~7) not in known:
+                    continue
+                desc = val & ~7
+                if desc in proc_recs:
+                    w7 = proc_recs[desc][7] \
+                        if len(proc_recs[desc]) > 7 else 0
+                    if (w7 >> 8) not in (nargs, 2 * nargs):
+                        continue
+                votes[slot][desc] += 1
+        for slot, counter in votes.items():
+            if len(counter) == 1:
+                result[(seg_idx, slot)] = next(iter(counter))
     return result
 
 
@@ -14246,6 +14700,66 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     for off, w in ext_recs.items():
         if w[23]:
             ext_by_w23.setdefault(w[23], off)
+    # 第二十三輪 D：ext 描述子呼叫點蒐集（nargs/frame bytes）與
+    # w12 區塊差推定 nargs（NOISY 模組1 差=22+8*nargs 實測，推定）。
+    _ext_calls = collections.defaultdict(list)
+    _direct_toks = VB23_DIRECT_CALL_TOKENS[version]
+    _indirect_tok = VB23_INDIRECT_CALL_TOKEN[version]
+    indirect_map = _vb23_id2_indirect_map(
+        ne, seg3info, seg_data, _indirect_tok)
+    for _d in seg_data:
+        _insns = _d["insns"]
+        _seg_idx = _d["seg"]["index"]
+        for _i, _insn in enumerate(_insns):
+            _target = None
+            if _insn["token"] in _direct_toks and \
+                    len(_insn["operands"]) >= 2 and \
+                    _insn["operands"][1] in ext_recs:
+                _target = _insn["operands"][1]
+            elif _insn["token"] == _indirect_tok and \
+                    len(_insn["operands"]) >= 2:
+                _t = indirect_map.get((_seg_idx, _insn["operands"][1]))
+                if _t in ext_recs:
+                    _target = _t
+            if _target is not None:
+                _frame = None
+                for _j in range(_i - 1, max(_i - 6, -1), -1):
+                    if _insns[_j]["mnemonic"] == "CALL_FRAME_PUSH" and \
+                            _insns[_j]["operands"]:
+                        _frame = _insns[_j]["operands"][0]
+                        break
+                _ext_calls[_target].append(
+                    (_insn["operands"][0], _frame))
+    _ext_sig = {}
+    _by_module = collections.defaultdict(list)
+    for _off, _w in ext_recs.items():
+        _by_module[_w[10]].append(_off)
+    _w12_nargs = {}
+    for _offs in _by_module.values():
+        _offs.sort(key=lambda o: ext_recs[o][12])
+        for _a, _b in zip(_offs, _offs[1:]):
+            _diff = ext_recs[_b][12] - ext_recs[_a][12]
+            if _diff >= 22 and (_diff - 22) % 8 == 0:
+                _w12_nargs[_a] = (_diff - 22) // 8
+    for _off, _w in ext_recs.items():
+        _calls = _ext_calls.get(_off, [])
+        _nargs_set = {c[0] for c in _calls}
+        _frames = {c[1] for c in _calls if c[1] is not None}
+        _nargs = _nargs_set.pop() if len(_nargs_set) == 1 else None
+        _nargs_source = "呼叫點 operand（證實）" if _nargs is not None \
+            else None
+        # w12 區塊差公式全語料驗證 ok49/bad34（41% 錯誤），不採用；
+        # _w12_nargs 僅保留於 ext_descriptors 供對照，不入簽名。
+        _frame = _frames.pop() if len(_frames) == 1 else None
+        _ret_code = (_w[6] >> 8) if (_w[6] & 0xFF) == 2 else 0
+        _ext_sig[_off] = {
+            "is_function": (_w[6] & 0xFF) == 2,
+            "return_type_code": _ret_code,
+            "return_type": ARG_TYPES.get(_ret_code) if _ret_code else None,
+            "nargs": _nargs, "nargs_source": _nargs_source,
+            "frame_bytes": _frame, "call_sites": len(_calls),
+            "w6": _w[6],
+        }
     declares = []
     declare_name_by_desc = {}
     link_matched = 0
@@ -14256,17 +14770,64 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 desc_off = ext_by_w23[fn["link"]]
                 declare_name_by_desc[desc_off] = fn["name"]
                 link_matched += 1
+            sig_info = _ext_sig.get(desc_off) if desc_off else None
+            if sig_info and sig_info["nargs"] is not None:
+                kind = "Function" if sig_info["is_function"] else "Sub"
+                nargs = sig_info["nargs"]
+                frame = sig_info["frame_bytes"]
+                # 引數型別：frame bytes 僅給總寬度；2B/引數=窄型別，
+                # 超出部分為 4B 引數（Long/Single/ByVal String 等），
+                # 逐引數歸屬未解，型別以 Any 呈現並明標推定。
+                arg_str = ", ".join(f"arg{k + 1} As Any"
+                                    for k in range(nargs))
+                ret = (f" As {sig_info['return_type']}"
+                       if sig_info["return_type"] else "")
+                signature = (f"Declare {kind} {fn['name']} "
+                             f"Lib \"{fn['dll']}\" ({arg_str}){ret}")
+                # 第二十三輪 D 查證：link=w23 名稱↔描述子對應有反例
+                # （Spades27 BitBlt link 對到 1 引數 ext，真 BitBlt
+                # 9 引數 ext 無名），對應未驗證，故不計完整簽名；
+                # 簽名行僅呈現，證據明標。nargs 本身為呼叫點
+                # operand（ext480 BitBlt 9 引數/frame20B 驗證）。
+                complete = False
+                evidence = (
+                    "名稱/Lib 池記錄；Function/Sub+回傳型別 ext w6；"
+                    f"nargs {sig_info['nargs_source']}；"
+                    "引數名生成 argN、型別 Any（逐引數型別/ByVal "
+                    "未解，推定）；Alias 未解（池無別名欄證據）；"
+                    "名稱↔描述子 link=w23 對應未驗證（有誤配反例）"
+                    + (f"；frame={frame}B" if frame is not None else ""))
+            elif sig_info:
+                kind = "Function" if sig_info["is_function"] else "Sub"
+                ret = (f" As {sig_info['return_type']}"
+                       if sig_info["return_type"] else "")
+                signature = (f"Declare {kind} {fn['name']} "
+                             f"Lib \"{fn['dll']}\" (...){ret}"
+                             "（參數個數未解）")
+                complete = False
+                evidence = ("名稱/Lib 池記錄；Function/Sub+回傳型別 "
+                            "ext w6；nargs 無呼叫點/w12 證據，未解")
+            else:
+                signature = (f"Declare Function/Sub {fn['name']} "
+                             f"Lib \"{fn['dll']}\""
+                             "（參數型別/Alias 未解）")
+                complete = False
+                evidence = "名稱/Lib 池記錄；描述子對應未驗證"
             declares.append({
                 "name": fn["name"], "dll": fn["dll"], "link": fn["link"],
                 "desc_off": desc_off,
-                "signature": f"Declare Function/Sub {fn['name']} "
-                             f"Lib \"{fn['dll']}\""
-                             "（參數型別/Alias 未解）",
+                "signature": signature,
+                "signature_complete": complete,
+                "signature_evidence": evidence,
                 "name_confidence": (
                     "池記錄定案；描述子對應 link=w23 證實"
                     if desc_off is not None else
                     "池記錄定案；描述子對應未驗證（link=0）"),
-                "is_function": False,
+                "is_function": bool(sig_info and sig_info["is_function"]),
+                "return_type": sig_info["return_type"] if sig_info else None,
+                "nargs": sig_info["nargs"] if sig_info else None,
+                "frame_bytes": sig_info["frame_bytes"] if sig_info else None,
+                "call_sites": sig_info["call_sites"] if sig_info else 0,
             })
     ext_descriptors = []
     for off in sorted(ext_recs):
@@ -14275,6 +14836,11 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "desc_off": off, "w6": w[6], "w10_module_base": w[10],
             "w12": w[12], "w20": w[20], "w23": w[23],
             "return_type_code": (w[6] >> 8) if (w[6] & 0xFF) == 2 else None,
+            "nargs": _ext_sig[off]["nargs"],
+            "w12_nargs_guess": _w12_nargs.get(off),
+            "nargs_source": _ext_sig[off]["nargs_source"],
+            "frame_bytes": _ext_sig[off]["frame_bytes"],
+            "call_sites": _ext_sig[off]["call_sites"],
             "name": declare_name_by_desc.get(off),
             "name_source": ("link=w23 對應池函式名"
                             if off in declare_name_by_desc else
@@ -14284,10 +14850,22 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     # 程序命名：事件參照且有控制項真名者「控制項_事件（推定）」；
     # 其餘推定序號明標。名稱本體不在 exe 邊界維持（直接還原 0%）。
     event_by_proc = {}
+    events_by_proc = {}
     for form in forms:
         for e in form["events"]:
             event_by_proc.setdefault((e["seg"], e["proc_index"]), e)
+            events_by_proc.setdefault((e["seg"], e["proc_index"]),
+                                      []).append(e)
+    # 呼叫點 nargs（operand0）供簽名參數數交叉驗證
+    call_nargs_by_desc = {}
+    for d in seg_data:
+        for insn in d["insns"]:
+            if insn["token"] in VB23_DIRECT_CALL_TOKENS[version] \
+                    and len(insn["operands"]) >= 2:
+                call_nargs_by_desc.setdefault(
+                    insn["operands"][1], set()).add(insn["operands"][0])
     proc_label, proc_name_source, call_names = {}, {}, {}
+    proc_signature = {}
     event_named_count = 0
     for d in seg_data:
         seg_idx = d["seg"]["index"]
@@ -14298,19 +14876,24 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         desc_map = {x["code_off"]: x for x in descs}
         for i, proc in enumerate(d["procs"]):
             ev = event_by_proc.get((seg_idx, i))
-            if ev and ev.get("control"):
-                label = f"{ev['control']}_{ev['event']}"
-                source = ("事件處理器：控制項真名（表單定義）+事件名推定"
-                          f"（{ev['class_guess']}，ff{ev['ff']:02x}）")
+            if ev and ev.get("is_form"):
+                # VB 慣例表單處理器名為 Form_<事件>（與表單名無關）
+                label = f"Form_{ev['event']}"
+                source = ("事件處理器證實（表單尾段 index + runtime "
+                          "Form eventmap）；原名拼法 Form_ 為 VB 慣例"
+                          "推定")
                 event_named_count += 1
-            elif ev and ev.get("menu"):
-                label = f"{base}_Proc{i}"
-                source = (f"推定序號（選單事件處理器，caption="
-                          f"{ev.get('caption')!r}，選單控制項名未對到）")
+            elif ev and ev.get("control"):
+                label = f"{ev['control']}_{ev['event']}"
+                source = ("事件處理器證實：控制項真名（表單定義）+"
+                          "事件名（尾段 index + 事件表）；原名拼法"
+                          f"推定（{ev['class_guess']}，"
+                          f"index {ev.get('event_index')}）")
+                event_named_count += 1
             elif ev:
                 label = f"{base}_Proc{i}"
                 source = ("推定序號（事件處理器，控制項名未對到，"
-                          f"ff{ev['ff']:02x}）")
+                          f"index {ev.get('event_index')}）")
             else:
                 label = f"{base}_Proc{i}"
                 source = "推定（模組+序號；原名不在 exe 內）"
@@ -14324,6 +14907,22 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             desc = desc_map.get(proc["start"])
             if desc is not None:
                 call_names[desc["desc_off"]] = label
+            _nargs_set = (call_nargs_by_desc.get(desc["desc_off"])
+                          if desc else None)
+            _call_nargs = (next(iter(_nargs_set))
+                           if _nargs_set and len(_nargs_set) == 1
+                           else None)
+            _sig = _vb23_signature(
+                desc["words"] if desc else None, event=ev,
+                call_nargs=_call_nargs)
+            _sig["call_nargs"] = sorted(_nargs_set) if _nargs_set else []
+            _sig["nargs_consistent"] = bool(
+                _call_nargs is not None
+                and _sig.get("nparam") == _call_nargs)
+            _sig["event_bindings"] = len(
+                events_by_proc.get((seg_idx, i), []))
+            _sig["text"] = _vb23_signature_text(label, _sig)
+            proc_signature[(seg_idx, i)] = _sig
     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
     for off in ext_recs:
         call_names[off] = declare_name_by_desc.get(
@@ -14331,8 +14930,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
 
     direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
     indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
-    indirect_map = _vb23_id2_indirect_map(
-        ne, seg3info, seg_data, indirect_token)
+    # indirect_map 已於 Declare 段提前計算（第二十三輪 D）
     module_reports = []
     total = collections.Counter()
     for d in seg_data:
@@ -14354,7 +14952,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 seg_idx=seg_idx, controls=controls,
                 form_name=form["name"] if form else None,
                 name_source=proc_name_source[(seg_idx, i)],
-                indirect_map=indirect_map)
+                indirect_map=indirect_map,
+                signature=proc_signature.get((seg_idx, i)))
             pseudo[label] = lines
             pseudo_stats.update(pstats)
             for insn in proc["insns"]:
@@ -14367,6 +14966,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 "name_source": proc_name_source[(seg_idx, i)],
                 "name_direct": None,
                 "event": ev,
+                "signature": proc_signature.get((seg_idx, i)),
                 "is_init": False, "f3": None, "ff": None,
                 "code_start": proc["start"], "code_end": proc["end"],
                 "code_len": proc["end"] - proc["start"],
@@ -14592,13 +15192,36 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["controls_named"] = sum(
         sum(1 for c in f["controls"] if c) for f in forms)
     total["events_total"] = sum(len(f["events"]) for f in forms)
+    total["events_named"] = sum(
+        1 for f in forms for e in f["events"]
+        if not e["event"].startswith("event_idx"))
     total["events_named_control"] = event_named_count
+    _sigs = list(proc_signature.values())
+    total["sig_procs"] = len(_sigs)
+    total["sig_kind_proven"] = sum(1 for s in _sigs
+                                   if s.get("kind_proven"))
+    total["sig_nparam_proven"] = sum(1 for s in _sigs
+                                     if s.get("nparam_proven"))
+    total["sig_types_proven"] = sum(1 for s in _sigs
+                                    if s.get("types_proven"))
+    total["sig_full_proven"] = sum(
+        1 for s in _sigs if s.get("kind_proven")
+        and s.get("nparam_proven") and s.get("types_proven")
+        and (s.get("kind") == "Sub" or s.get("return_type")))
+    total["sig_functions"] = sum(1 for s in _sigs
+                                 if s.get("kind") == "Function")
+    total["sig_subs"] = sum(1 for s in _sigs
+                            if s.get("kind") == "Sub")
     total["proc_name_direct"] = 0
     total["proc_name_total"] = total["procs"]
     total["declare_strings"] = len(declare_strings)
     total["declare_functions"] = len(declares)
     total["ext_descriptors"] = len(ext_descriptors)
     total["declare_link_matched"] = link_matched
+    total["declare_signature_complete"] = sum(
+        1 for d in declares if d.get("signature_complete"))
+    total["ext_nargs_known"] = sum(
+        1 for s in _ext_sig.values() if s["nargs"] is not None)
     # 池記錄 link 非零（含 DLL 記錄）與外部描述子 w23 對照
     _pool_recs = declare_pool["records"] if declare_pool else []
     _link_nz = [r for r in _pool_recs if r["link"] not in (0, 0x48)]
@@ -14704,6 +15327,31 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
 # VB1 用 VB2 表（Form/CheckBox propmap 序號與 VB2 一致，
 # work_v15/fontstate/probe_vb1_maps.txt），VB1 名稱分級推定。
 _EXP_PROP_NAMES = {
+    # 第二十三輪 E：VB1 真 propmap，VBRUN100.DLL 類別表靜態解析
+    # （segment 106 header+10 陣列，probe_vb1_classes.py；17 類全數
+    # 命中）。舊版 VB1 借 VB2 表推定：名稱多同但 CtlName/FormName
+    # 與表長不同（VB1 無 HelpContextID/WordWrap/Data* 等後加屬性，
+    # Menu pid6=Separator）。Shape/Line/Image/MDIForm/Data 為
+    # VB2+ 類別，VBRUN100 無此類別字串，不列。
+    1: {
+        'Form': ('Caption', 'FormName', 'hWnd', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', 'Picture', 'BorderStyle', 'Icon', 'LinkTopic', 'LinkMode', 'MaxButton', 'MinButton', 'ControlBox', 'Image', ' ', ' ', ' ', ' ', 'Visible', 'Tag'),
+        'PictureBox': ('CtlName', 'BackColor', 'Index', 'Picture', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', ' ', 'AutoSize', 'BorderStyle', 'LinkTopic', 'LinkItem', 'LinkMode', 'Image', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'TabStop', 'Tag'),
+        'Label': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'BorderStyle', 'Alignment', 'LinkTopic', 'LinkItem', 'LinkMode', 'AutoSize', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'Tag'),
+        'Frame': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Parent', 'DragMode', 'DragIcon', 'Tag'),
+        'CommandButton': ('Caption', 'CtlName', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Value', 'Default', 'Cancel', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'CheckBox': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'TabIndex', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'OptionButton': ('Caption', 'CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'ComboBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Text', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'TabIndex', 'ListCount', 'ListIndex', 'List', 'Sorted', 'SelStart', 'SelLength', 'SelText', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag', 'Style'),
+        'ListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'ListCount', 'ListIndex', 'List', 'Sorted', 'Text', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'TextBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Text', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', 'BorderStyle', 'LinkTopic', 'LinkItem', 'LinkMode', 'MultiLine', 'ScrollBars', 'SelStart', 'SelLength', 'SelText', 'Parent', 'DragMode', 'DragIcon', 'LinkTimeout', 'TabStop', 'Tag'),
+        'HScrollBar': ('CtlName', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Min', 'Max', 'SmallChange', 'LargeChange', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'VScrollBar': ('CtlName', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Min', 'Max', 'SmallChange', 'LargeChange', 'Value', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'Timer': ('CtlName', 'Index', 'Enabled', 'Interval', 'Parent', 'Tag', ' '),
+        'DriveListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Drive', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'DirListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Path', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'FileListBox': ('CtlName', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Path', 'Pattern', 'FileName', 'Normal', 'ReadOnly', 'Archive', 'Hidden', 'System', 'ListCount', 'ListIndex', 'List', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'DragMode', 'DragIcon', 'TabStop', 'Tag'),
+        'Menu': ('CtlName', 'Index', 'Visible', 'Caption', 'Checked', 'Enabled', 'Separator', ' ', ' ', 'Parent', 'Tag'),
+    },
     2: {
         'Form': ('Caption', 'Name', 'hWnd', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'hDC', 'CurrentX', 'CurrentY', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'ScaleMode', 'FontTransparent', 'DrawStyle', 'DrawWidth', 'FillStyle', 'FillColor', 'DrawMode', 'AutoRedraw', 'Picture', 'BorderStyle', 'Icon', 'LinkTopic', 'LinkMode', 'MaxButton', 'MinButton', 'ControlBox', 'Image', ' ', ' ', ' ', ' ', 'Visible', 'Tag', 'MDIChild', 'KeyPreview', 'ClipControls', 'HelpContextID', 'ActiveControl'),
         'MDIForm': ('Caption', 'Name', 'hWnd', ' ', ' ', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'WindowState', 'MousePointer', 'ScrollBars', 'ActiveForm', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'ScaleWidth', 'ScaleHeight', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'Icon', 'LinkTopic', 'LinkMode', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'Visible', 'Tag', ' ', ' ', ' ', 'HelpContextID', 'ActiveControl'),
@@ -14761,15 +15409,24 @@ _EXP_PROP_NAMES = {
 # 屬性名依 runtime propmap（VB2/VB3 證實、VB1 借 VB2 表推定）；
 # 生成名/推定值/未解 prop 以 ASCII 註解明標（FRM 為 latin1 ANSI，
 # 中文註解會破壞原字串位元組，故 FRM/MAK/VBP 註解用英文標籤，
-# 中文說明在復原報告.md）。FRX 為原始圖片 payload 串接 +
-# "file.frx":OFFSET 參照，未實測 VB3/VB6 IDE 載入，不宣稱可開。
+# 中文說明在復原報告.md）。FRX 依目標序列化（v23-C）：
+# VB2/VB3 文字 FRM = u32 payload 長度 + payload、參照不加引號
+# （真專案 SCROLL-1.FRM/.FRX 對照）；VB6 內建圖片 =
+# u32(len+8)+'lt\0\0'+u32(len)+payload、參照加引號；VB6 自訂
+# 控制項圖片 = u32(16+len)+StdPicture CLSID+payload（PropertyBag
+# 形式，推定）；多行 Text/Caption/List/ItemData 記錄（部分推定）。
+# 未實測 VB3/VB6 IDE 載入，不宣稱可直接開啟。
 # ===========================================================================
 
-_EXP_RUNTIME_ONLY = {"Name", "hWnd", "hDC", "Parent", "Image",
+# Index 為設計時屬性（控制項陣列索引），不列 runtime-only（v23-C）。
+_EXP_RUNTIME_ONLY = {"Name", "CtlName", "FormName", "hWnd", "hDC",
+                     "Parent", "Image",
                      "ActiveControl", "ActiveForm", "ListCount",
                      "SelCount", "NewIndex", "Database", "Recordset",
-                     "Fonts", "FontCount", "Index"}
+                     "Fonts", "FontCount"}
 _EXP_BOOL_NAMES = {"Enabled", "Visible", "Checked", "Default",
+                   "FontBold", "FontItalic", "FontStrikethru",
+                   "FontUnderline",
                    "Cancel", "AutoRedraw", "AutoSize", "WordWrap",
                    "MultiLine", "Sorted", "Stretch", "MaxButton",
                    "MinButton", "ControlBox", "KeyPreview",
@@ -14786,7 +15443,7 @@ def _exp_sanitize(name, fallback):
 
 
 def _exp_prop_name(version, cls, pid):
-    table = _EXP_PROP_NAMES.get(2 if version == 1 else version, {})
+    table = _EXP_PROP_NAMES.get(version, {})
     names = table.get(cls)
     if names and isinstance(pid, int) and 0 <= pid < len(names):
         nm = names[pid].strip()
@@ -14822,6 +15479,7 @@ class _ExpStats:
         self.lost_props = 0          # 無法匯出（圖片 payload 缺等）
         self.inferred_lines = 0      # 非 props 來源的推定行（幾何掃描等）
         self.inferred_prop_names = 0  # VBX 推定屬性名匯出數
+        self.name_known = 0  # 名稱已解析（含 runtime-only/哨兵註解保留）
         self.tail_comments = 0
         self.controls = 0
         self.controls_generated_name = 0
@@ -14837,6 +15495,8 @@ class _ExpStats:
         self.forms = 0
         self.modules_bas = 0
         self.frx_entries = []
+        self.string_frx = 0     # 字串屬性寫入 FRX 記錄數
+        self.list_frx = 0       # List/ItemData 寫入 FRX 記錄數
 
     def as_dict(self):
         d = dict(self.__dict__)
@@ -14845,6 +15505,9 @@ class _ExpStats:
                   / self.parsed_props, 4) if self.parsed_props else None)
         d["prop_named_ratio"] = (
             round(self.exported_named / self.parsed_props, 4)
+            if self.parsed_props else None)
+        d["prop_name_known_ratio"] = (
+            round(self.name_known / self.parsed_props, 4)
             if self.parsed_props else None)
         return d
 
@@ -14861,6 +15524,167 @@ _EXP_VBX_TAB_PID = {"VBX:SSFrame": 20, "VBX:SSCheck": 20,
                     "VBX:SSCommand": 20, "VBX:MhCardDeck": 9,
                     "VBX:Grid": 16, "VBX:Label3D": 20,
                     "VBX:Mh3dButn": 20, "VBX:MMControl": 10}
+
+# v23-C：VBX MODEL pprops 屬性名表（67 類別，index=串流 prop id）。
+# 證據：work_v19/research_vbx_model.py 對 58 支唯一 VBX 靜態解析
+# MODEL pprops（work_v19/vbx_model.log）+ v22 盲測 MODEL
+# （work_v22/c_blind/vbx_models.json、b_form research log）；
+# 共通代碼 -1..-29 依 VBX 標準屬性序（-4 BackColor/-5 ForeColor/
+# -6..-9 Left/Top/Width/Height/-12 MousePointer/-21 Parent/
+# -22 DragMode/-23 DragIcon/-26 Tag/-29 BorderStyle，Label3D/
+# SSCommand/SSRibbon 串流值域交叉吻合）；變體衝突槽位留空不猜，
+# (About) 與含空白名留空。名稱分級：MODEL 證實、匯出行註明推定
+# （實際載入的 VBX 版本可能與盤點樣本不同）。
+_EXP_VBX_PROP_NAMES = {
+    'VBX:CGroupBox': ('Caption', 'Name', 'Index', 'Parent', 'BackColor', 'ForeColor', 'Left', 'Top', 'Enabled', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'Height', 'Width', 'Raised', 'Shadow', 'ShadowColor', 'Align'),
+    'VBX:CSFORM': ('Name', '', '', '', 'Parent', 'Tag', 'LockIcon', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', 'FormWidth', 'FormHeight', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', 'MainForm', 'hParent', 'SystemModal'),
+    'VBX:CSPict': ('Name', '', '', 'Parent', 'Tag', '', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', '', '', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', '', '', '', 'BorderEffect'),
+    'VBX:ContextHelp': ('Name', 'Index', '', '', 'Tag', 'Enabled', '', 'Parent'),
+    'VBX:DragDrop': ('Name', 'Index', 'Enabled', 'Left', 'Tag', 'Top', '', 'FileCount', 'FileName'),
+    'VBX:GRAPH': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'TabIndex', '', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'BorderStyle', 'NumSets', 'NumPoints', 'ThisSet', 'ThisPoint', 'GraphData', 'ColorData', 'DistanceData', 'LabelText', 'LegendText', 'PatternData', 'ExtraData', 'GraphType', 'LineStats', 'GraphStyle', 'SymbolData', 'GraphTitle', 'BottomTitle', 'LeftTitle', 'NWin', 'DrawMode', 'Background', 'RandomData', 'AutoInc', 'CtlVersion', 'Labels', 'LegendStyle', 'GridStyle', 'DataReset', 'ThickLines', 'PatternedLines', 'PrintStyle', 'GraphCaption', 'ImageFile', 'Picture', 'DrawStyle', 'SeeThru', 'Foreground', '(Help)', 'QuickData', '', 'NView', 'HWin', 'HCtlWin', 'SDKPaint', 'SDKMouse', 'NMView', 'XPosData', '(Next)', '(Prev)', '(This)', 'IndexStyle', 'Hot', 'YAxisStyle', 'YAxisTicks', 'YAxisMax', 'YAxisMin', 'CurveType', 'CurveOrder', 'CurveSteps', 'XAxisStyle', 'XAxisTicks', 'XAxisMax', 'XAxisMin', 'FontUse', 'FontFamily', 'FontStyle', 'FontSize', 'SDKInfo', 'Data', 'Color', 'Label', 'Legend', 'Pattern', 'XPos', 'Extra', 'Symbol', 'Ticks', 'LabelEvery', 'TickEvery', 'BackdropStyle', 'Backdrop', 'PrintInfo', 'XAxisPos', 'YAxisPos', 'Palette', 'hWnd', '', 'SymbolSize', 'MousePointer', 'FFamily', 'FStyle', 'FSize', 'AsciiData', 'AsciiColor', 'AsciiLabel', 'AsciiLegend', 'AsciiPattern', 'AsciiXPos', 'AsciiExtra', 'AsciiSymbol', 'AsciiFFamily', 'AsciiFStyle', 'AsciiFSize'),
+    'VBX:Gauge': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'DragMode', 'DragIcon', 'Tag', 'Parent', 'BackColor', 'ForeColor', 'InnerTop', 'InnerLeft', 'InnerRight', 'InnerBottom', 'Min', 'Max', 'Value', 'Style', 'Autosize', 'MousePointer', 'Picture', 'TabIndex', '', 'NeedleWidth'),
+    'VBX:Graph': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'TabIndex', '', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'BorderStyle', 'NumSets', 'NumPoints', 'ThisSet', 'ThisPoint', 'GraphData', 'ColorData', 'DistanceData', 'LabelText', 'LegendText', 'PatternData', 'ExtraData', 'GraphType', 'LineStats', 'GraphStyle', 'SymbolData', 'GraphTitle', 'BottomTitle', 'LeftTitle', 'NWin', 'DrawMode', 'Background', 'RandomData', 'AutoInc', 'CtlVersion', 'Labels', 'LegendStyle', 'GridStyle', 'DataReset', 'ThickLines', 'PatternedLines', 'PrintStyle', 'GraphCaption', 'ImageFile', 'Picture', 'DrawStyle', 'SeeThru', 'Foreground', '(Help)', 'QuickData', '', 'NView', 'HWin', 'HCtlWin', 'SDKPaint', 'SDKMouse', 'NMView', 'XPosData', '(Next)', '(Prev)', '(This)', 'IndexStyle', 'Hot', 'YAxisStyle', 'YAxisTicks', 'YAxisMax', 'YAxisMin', 'CurveType', 'CurveOrder', 'CurveSteps', 'XAxisStyle', 'XAxisTicks', 'XAxisMax', 'XAxisMin', 'FontUse', 'FontFamily', 'FontStyle', 'FontSize', 'SDKInfo', 'Data', 'Color', 'Label', 'Legend', 'Pattern', 'XPos', 'Extra', 'Symbol', 'Ticks', 'LabelEvery', 'TickEvery', 'BackdropStyle', 'Backdrop', 'PrintInfo', 'XAxisPos', 'YAxisPos', 'Palette', 'hWnd', 'HelpContextID', 'SymbolSize', 'MousePointer', 'FFamily', 'FStyle', 'FSize', 'AsciiData', 'AsciiColor', 'AsciiLabel', 'AsciiLegend', 'AsciiPattern', 'AsciiXPos', 'AsciiExtra', 'AsciiSymbol', 'AsciiFFamily', 'AsciiFStyle', 'AsciiFSize'),
+    'VBX:Grid': ('Name', 'Index', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'TabIndex', '', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'Text', 'Rows', 'Cols', 'FixedRows', 'FixedCols', 'Row', 'Col', 'ScrollBars', 'RowHeight', 'ColWidth', 'ColAlignment', 'CellSelected', 'Clip', 'SelStartRow', 'SelEndRow', 'SelStartCol', 'SelEndCol', 'Picture', 'GridLines', 'BorderStyle', 'FillStyle', 'TopRow', 'LeftCol', 'HighLight', 'FixedAlignment', '', '', 'RowIsVisible', 'ColIsVisible', 'RowPos', 'ColPos', 'hWnd'),
+    'VBX:HMeter': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'PartsInControl', 'PartsComplete'),
+    'VBX:ImageMan': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', '', '', '', '', '', 'Enabled', 'BorderStyle', '', 'MousePointer', 'TabIndex', 'hWnd', 'Picture', 'ImageWidth', 'ImageHeight', 'ImageColors', 'Extensions', 'ScaleLeft', 'ScaleTop', 'ScaleWidth', 'ScaleHeight', 'Scrollbars', 'Ext', 'Select', 'Magnification', 'GetFilename', 'DstLeft', 'DstTop', 'DstRight', 'DstBottom', 'SrcLeft', 'SrcTop', 'SrcRight', 'SrcBottom', 'DoPrint', 'PrnHdc', 'AutoDraw', 'ImageXRes', 'ImageYRes', 'hDC', '', 'hPalette', 'hDIB', 'SaveAs', 'ExtensionCount', 'ClipboardCommand', 'ErrCode', 'ErrString', 'SaveOptions', 'Brightness', 'PaletteEntries', 'Red', 'Green', 'Blue', 'Mirror', 'Rotate', 'Pages', 'PageNumber', 'ReduceTo', 'DitherMethod', 'hImage', 'AutoScale', 'ImageFlags', 'Gamma', 'UseDDB', 'Invert', 'Compression', 'Overwrite', 'AppendImage', 'Quality', 'IncreaseTo', 'BWThreshold', 'VBPicture', 'EmbedLength', 'EmbedOffset'),
+    'VBX:Init': ('Name', 'Index', 'Left', 'Height', 'Width', 'Top', 'Parent', 'Tag', 'DeleteApp', 'DeleteParm', 'Application', 'Parameter', 'Value', 'Filename'),
+    'VBX:Label3D': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'ForeColor', 'Alignment', 'BorderState', 'BorderThickness', 'PictureUp', 'PictureDown'),
+    'VBX:MDIChild': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Caption', 'Visible', 'Parent', 'Tag', 'Enabled', 'MousePointer', 'Icon', 'BorderStyle', 'MaxButton', 'MinButton', 'ControlBox', 'Active', 'IconBackground', 'hWnd', 'WindowState', 'CombineTitle', 'Arrange', 'ClientWidth', 'ClientHeight'),
+    'VBX:MMControl': ('Name', 'BorderStyle', 'DragIcon', 'DragMode', 'Enabled', 'Height', 'Index', 'Left', 'MousePointer', 'Parent', 'TabIndex', '', 'Tag', 'Top', 'Visible', 'Width', 'AutoEnable', 'UpdateInterval', 'Orientation', 'PlayVisible', 'PlayEnabled', 'PauseVisible', 'PauseEnabled', 'StopVisible', 'StopEnabled', 'BackVisible', 'BackEnabled', 'StepVisible', 'StepEnabled', 'EjectVisible', 'EjectEnabled', 'PrevVisible', 'PrevEnabled', 'NextVisible', 'NextEnabled', 'RecordVisible', 'RecordEnabled', 'Command', 'DeviceID', 'DeviceType', 'FileName', 'CanEject', 'CanPlay', 'CanRecord', 'CanStep', 'UsesWindows', 'Start', 'Length', 'Tracks', 'TimeFormat', 'Mode', 'Position', 'Silent', 'RecordMode', 'Notify', 'Wait', 'Shareable', 'From', 'To', 'Frames', 'Track', 'TrackLength', 'TrackPosition', 'Error', 'ErrorMessage', 'NotifyValue', 'NotifyMessage', '', '', '', 'hWnd'),
+    'VBX:Mh3dButn': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'PictureUp', 'PictureDown', 'Autosize', 'ForeColor', 'Alignment', 'FontTransParent', 'MultiLine', 'StateButton', 'Value', 'PictureTop', 'PictureLeft', 'PictureRight', 'PictureBottom', 'CaptionTop', 'CaptionLeft', 'CaptionRight', 'CaptionBottom', 'PictureUpFocus', 'PictureDownFocus', 'PicturePressed', 'BorderColor', 'LightColor', 'OuterFillColor', 'ShadowColor', 'Style', 'TextColor', 'TextFillColor', 'PictureDisabled'),
+    'VBX:Mh3dCalendar': ('Name', 'Index', 'BackColor', 'Caption', 'DragIcon', 'DragMode', 'Enabled', 'FontBold', 'FontItalic', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Left', 'MousePointer', 'Parent', 'TabIndex', '', 'Tag', 'Top', 'Visible', 'Width', 'AutoSize', 'BevelSize', 'BevelStyle', 'BorderColor', 'BorderStyle', 'FillColor', 'FontStyle', 'LightColor', 'ShadowColor', 'TextColor', 'WallPaper', 'Picture', 'BevelStyleDate', 'BevelSizeDate', 'Day', 'DayArr', 'Date', 'DateArr', 'DividerStyle', 'HighColor', 'Month', 'MonthArr', 'MonthText', 'MonthTextArr', 'MultiSelect', 'SelectedCount', 'CalendarStyle', 'DateFormat', 'WeekDay', 'WeekDayArr', 'WeekDayText', 'WeekDayTextArr', 'Year', 'YearArr', 'BevelStyleCap', 'BevelSizeCap', 'DaySel', 'MonthSel', 'YearSel', 'DateSelOn', 'FocusColor', 'hWnd', '', 'HighBackColor', 'MultiStatic', 'DayLeft', 'DayTop', 'DayWidth', 'DayHeight', 'CalStatic', '', '', '', 'MouseExpand', 'DayDropped', 'Alignment', 'VAlignment', 'DayMath'),
+    'VBX:Mh3dCommand': ('Name', 'Index', 'BackColor', 'Caption', 'DragIcon', 'DragMode', 'Enabled', 'FontBold', 'FontItalic', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Left', 'MousePointer', 'Parent', 'TabIndex', '', 'Tag', 'Top', 'Visible', 'Width', 'Alignment', 'AutoSize', 'BevelSize', 'BorderColor', 'BorderStyle', 'FillColor', 'FontStyle', 'FontTransparent', 'LightColor', 'Multiline', 'PictureDown', 'PicturePressed', 'PictureUp', 'ShadowColor', 'TextColor', 'WallPaper', 'StateButton', 'Value', 'Picture', 'BevelStyle', 'hWnd', '', '', 'DataMethod'),
+    'VBX:Mh3dLabel': ('Name', 'Index', 'BackColor', 'Caption', 'DragIcon', 'DragMode', 'Enabled', 'FontBold', 'FontItalic', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Left', 'MousePointer', 'Parent', 'TabIndex', 'Tag', 'Top', 'Visible', 'Width', 'Alignment', 'AutoSize', 'BevelSize', 'BevelStyle', 'BorderColor', 'BorderStyle', 'FillColor', 'FontStyle', 'FontTransparent', 'LightColor', 'ShadowColor', 'TextColor', 'WallPaper', 'Picture', 'BevelStyleInside', 'BevelSizeInside', 'Multiline', 'FontEscapement', 'FontOrientation', 'VAlignment', 'hWnd', '', 'NoPrefix', '', '', '', 'FormatString', 'GlobalMem', 'MyDataSource'),
+    'VBX:Mh3dMenu': ('Name', 'BackColor', 'FontBold', 'FontItalic', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Left', 'Parent', 'Top', 'Width', 'BevelSizeItem', 'BevelStyleItem', 'BevelSizeTop', 'BevelStyleTop', 'FillColor', 'FontStyle', 'FontTransparent', 'HighColor', 'Item', 'ItemAlignment', 'ItemMultiLine', 'ItemPicture', 'ItemTextColor', 'ItemWallPaper', 'LightColor', 'ShadowColor', 'TextColor', 'CheckHeight', 'CheckWidth', 'DividerStyle', 'ItemAutosize', 'PictureChecked', 'PictureUnChecked', 'ItemPictureChecked', 'ItemPictureUnChecked', 'BorderColor', 'BorderStyle', 'BevelStyleMenu', 'BevelSizeMenu', 'ItemWidth', 'MenuRefresh', 'SelCaption', 'PopupLeft', 'PopupTop', 'PopupAlignment', 'PopupVisible', 'PopupCreate', 'SystemCreate', 'Menu3d', 'Events', 'WhichEvent', 'LastKey', '', 'DisabledColor', 'SeparatorStyle'),
+    'VBX:MhCallBack': ('Name', 'Index', 'Parent', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Tag', 'Style'),
+    'VBX:MhCardDeck': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Autosize', 'CardBack', 'Value', 'Suit', 'DragIcon', 'DragMode', '', 'Tag', 'BackColor', 'Parent', 'hWnd'),
+    'VBX:MhCommand': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'PictureUp', 'PictureDown', 'Autosize', 'ForeColor', 'Alignment', 'FontTransParent', 'MultiLine', 'StateButton', 'Value', 'hWnd'),
+    'VBX:MhFlip': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'BorderColor', 'LightColor', 'ShadowColor', 'Style', 'Value', 'FillColor', 'Picture1Up', 'Picture1Down', 'Picture2Up', 'Picture2Down', 'AutoSize', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Alignment', 'Multiline', 'FontTransparent', 'Picture1Top', 'Picture1Left', 'Picture1Right', 'Picture1Bottom', 'Caption1Top', 'Caption1Left', 'Caption1Right', 'Caption1Bottom', 'Caption1', 'Caption2', 'Caption2Left', 'Caption2Right', 'Caption2Bottom', 'Caption2Top', 'Picture2Top', 'Picture2Left', 'Picture2Right', 'Picture2Bottom', 'TextColor', 'TextFillColor'),
+    'VBX:MhGauge': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'DragMode', 'DragIcon', 'Tag', 'Parent', 'BackColor', 'ForeColor', 'InnerTop', 'InnerLeft', 'InnerRight', 'InnerBottom', 'Min', 'Max', 'Value', 'Style', 'Autosize', 'MousePointer', 'Picture', 'TabIndex', '', 'NeedleWidth', '', 'ReverseFill', 'PictureFill', 'Hwnd', 'Sizeable', 'MDI', 'MinButton', 'ControlBox', 'Icon', 'WindowState', 'Caption', 'MaxButton', 'ScaleMode'),
+    'VBX:MhHScroll': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'LargeUp', 'LargeDown', 'Max', 'Min', 'SmallUp', 'SmallDown', 'Value', 'Parent'),
+    'VBX:MhHistograph': ('Name', 'Index', 'Parent', 'BackColor', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Picture', 'PicturePen', 'PictureMask', 'Min', 'Max', 'GraphPosition', 'PaperLength', 'XDivisions', 'YDivisions', 'Autosize', 'GraphClear', 'PaperStyle', 'FillColor', 'GridColor', 'Pen', 'Pens', 'ScaleMode', 'PenWidth', 'PenLineTo', 'PenMoveTo', 'PenColor', 'PenWidthArr', 'PenLineToArr', 'PenMoveToArr', 'PenColorArr'),
+    'VBX:MhInput': ('BackColor', 'BorderStyle', 'Name', 'DragIcon', 'DragMode', 'Enabled', 'FieldType', 'FontBold', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Index', 'Left', 'LinkItem', 'LinkMode', 'LinkTimeOut', 'LinkTopic', 'Mask', 'MousePointer', 'Parent', 'PassChar', 'Position', 'TabIndex', '', 'Tag', '', 'TextLen', 'Top', 'Undo', 'Visible', 'Width', 'ScrollBars', 'MultiLine', 'Alignment', 'CaretInsert', 'CaretOverStrike', 'WordWrap', 'TextRaw', 'SelStart', 'SelLength', 'SelText', 'FontItalic', 'Indent', 'hWnd'),
+    'VBX:MhIntInput': ('Name', 'Index', 'BackColor', 'DragIcon', 'DragMode', 'Enabled', 'FontBold', 'FontItalic', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Left', 'MousePointer', 'Parent', 'TabIndex', '', 'Tag', 'Top', 'Visible', 'Width', 'Alignment', 'BevelSize', 'BevelStyle', 'BorderColor', 'BorderStyle', 'FillColor', 'LightColor', 'ShadowColor', 'TextColor', 'SelLength', 'SelStart', 'SelText', 'Text', 'Max', 'Min', 'ReadOnly', 'Spin', 'SpinChange', 'Undo', 'Value', 'SpinDelay', 'SpinSpeed', 'Indent', 'AutoHScroll', 'FontStyle', 'CaretHeight', 'CaretWidth', 'CaretColor', 'CaretStyle', 'CaretVAlign', 'CaretInterval', 'CaretVisible', 'hWnd', '', '', '', '', '', '', '', '', 'VAlignment'),
+    'VBX:MhInvisible': ('Name', 'Index', 'Enabled', 'Tag', 'Parent', 'Left', 'Top', 'Width', 'Height', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'hWnd'),
+    'VBX:MhMDI': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Caption', 'BorderStyle', 'Icon', 'ArrangeIcons', 'Picture', 'WindowState', 'ControlBox', 'MinButton', 'MaxButton', 'RedrawMode', 'ForeColor', 'ScaleHeight', 'ScaleWidth', 'Active', 'ScrollBars', 'VScrollMin', 'VScrollMax', 'VScrollValue', 'VScrollSmallChange', 'VScrollLargeChange', 'HScrollMin', 'HScrollMax', 'HScrollValue', 'HScrollSmallChange', 'HScrollLargeChange', 'InstantScrollBars', 'ScrollChildren'),
+    'VBX:MhMultiple': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Value', 'TabIndex', 'Style', 'Autosize', 'AutoSwitch', 'Edges', 'BackColor', 'DragIcon', 'DragMode', 'Parent', 'Tag', '', 'hWnd'),
+    'VBX:MhState': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Value', 'TabIndex', 'Style', 'Autosize', 'TimerInterval', 'BackColor', 'Parent', 'Tag'),
+    'VBX:MhStretch': ('Name', 'Index', 'Parent', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', '', 'Tag', 'AutoLinkHwnd', 'Thickness', 'AutoCutoff', 'CornerWidth'),
+    'VBX:MhTagBox': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'BackColor', 'ForeColor', 'List', 'Tagged', 'ListCount', 'ListIndex', 'Sorted', 'FindString', 'FoundString', 'SelectedCount', 'TopIndex', 'ClearBox', 'ScreenUpdate', 'MultiColumn', 'SingleSelect', 'ExtendedSelect', 'HorizScroll', 'ColumnWidth', '', 'hWnd', '', 'LastAdded'),
+    'VBX:MhThreed': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'DragMode', 'DragIcon', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'BackColor', 'ForeColor', 'BorderColor', 'ShadowColor', 'LightColor', 'OuterFillColor', 'FillColor', 'InnerTop', 'InnerLeft', 'InnerRight', 'InnerBottom', 'Min', 'Max', 'Value', 'Alignment', 'Caption', 'Style', 'TextFillColor', 'TextColor', 'MultiLine', 'MousePointer', 'TabIndex', 'VerticalFill', 'ReverseFill', 'ScaleMode', 'hWnd'),
+    'VBX:MhTimer': ('Name', 'Index', 'Enabled', 'Interval', 'Tag', 'Parent', 'Left', 'Top', 'Width', 'Height'),
+    'VBX:MhTool': ('Name', 'Index', 'Parent', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Rows', 'Cols', 'PictureUpArr', 'PictureDownArr', 'SizingMode', 'StateToolArr', 'ToolFocus', 'BorderColor', 'ToolboxStyle', 'ValueArr', 'PictureDisabledArr', 'ToolEnabledArr', 'GroupArr', 'ToolWidth', 'ToolHeight', '', 'DblClickEnabled', 'PictureUp', 'PictureDown', 'PictureDisabled', 'ToolIndex', 'StateTool', 'ToolEnabled', 'Value', 'Group', 'BackColor', 'FillColor', 'MDI', 'MinButton', 'MaxButton', 'ControlBox', 'WindowState', 'BorderStyle', 'Caption', 'Icon'),
+    'VBX:MhVScroll': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'LargeUp', 'LargeDown', 'Max', 'Min', 'SmallUp', 'SmallDown', 'Value', 'Parent'),
+    'VBX:MsgBlaster': ('Name', 'Index', 'Parent', 'Tag', 'hWnd', 'hWndTarget', 'MsgList', 'MsgPassage'),
+    'VBX:PictureClip': ('Name', 'Index', 'Width', 'Height', 'Parent', 'Tag', 'Picture', 'Rows', 'Cols', 'GraphicCell', 'Clip', 'ClipX', 'ClipY', 'ClipWidth', 'ClipHeight', 'StretchX', 'StretchY', 'Location', 'CellWidth', 'CellHeight', 'CacheSize', 'FreeMem', '', 'hWnd'),
+    'VBX:Rotext': ('Name', 'Index', '', '', 'ForeColor', 'Left', 'Top', 'Width', 'Height', '', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'TabIndex', 'Parent', 'Tag', '', 'Angle'),
+    'VBX:SSCheck': ('Name', 'Index', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Alignment', 'Value', '', 'Font3D', 'hWnd'),
+    'VBX:SSCombo': ('Name', 'Index', 'AllowForPicture', '', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Sorted', 'List', 'ListIndex', 'ListCount', 'ShadowColor', 'Font3D', 'ScrollVertical', 'DividerStyle', 'EmptyList', 'Picture', 'WndStyle', 'FixedHeight', 'LastAdded', '(TabSettings)', 'TabScale', 'TabCharacter', 'Indent', 'TabPos', 'TabType', 'BackColor', 'ListStyle', 'FindFirst', 'FindNext', 'LastFound', 'LastReplaced', '', 'AutoHScroll', 'SelLength', 'SelStart', 'SelText', 'Style', 'TextLimit', 'MaxDropDnItems', 'Hwnd', 'Case', 'HoldFontH', '', 'FndFirst', 'FndNext'),
+    'VBX:SSCommand': ('Name', 'Index', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Picture', 'BevelWidth', 'RoundedCorners', 'Outline', 'AutoSize', '', 'Font3D', 'Value', 'hWnd'),
+    'VBX:SSDir': ('Name', 'Index', '', 'Parent', 'BorderStyle', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'List', 'ListIndex', 'ListCount', 'Selected', 'ShadowColor', 'Font3D', 'IntegralSize', 'ScrollVertical', 'ScrollHorizontal', 'DividerStyle', 'EmptyList', 'WndStyle', 'FixedHeight', 'BackColor', 'ListStyle', 'TopIndex', 'Path', 'Hwnd', 'FlagSubDirs', 'Caption', 'Case'),
+    'VBX:SSDrive': ('Name', 'Index', '', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'List', 'ListIndex', 'ListCount', 'ShadowColor', 'Font3D', 'ScrollVertical', 'DividerStyle', 'WndStyle', 'FixedHeight', 'BackColor', 'ListStyle', 'Drive', 'MaxDropDnItems', 'DriveRemovable', 'DriveFixed', 'DriveRemote', 'DriveRam', 'Hwnd', 'Case'),
+    'VBX:SSFile': ('Name', 'Index', '', 'Parent', 'BorderStyle', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'List', 'ListIndex', 'ListIndexMulti', 'ListCount', 'SelectCount', 'Selected', 'ShadowColor', 'Font3D', 'MultiColumn', 'SelectionType', 'IntegralSize', 'ColumnWidth', 'ScrollVertical', 'ScrollHorizontal', 'DividerStyle', 'EmptyList', 'WndStyle', 'FixedHeight', 'BackColor', 'ListStyle', 'FindFirst', 'FindNext', 'LastFound', 'TopIndex', 'Archive', 'FileName', 'Hidden', 'Normal', 'Path', 'Pattern', 'ReadOnly', 'System', 'FileTypePictures', 'Hwnd', 'Caption', 'Case', '', 'FndFirst', 'FndNext'),
+    'VBX:SSFrame': ('Name', 'Index', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', 'Tag', 'Alignment', '', 'ShadowColor', 'Font3D', 'ShadowStyle', 'hWnd'),
+    'VBX:SSList': ('Name', 'Index', 'AllowForPicture', '', 'Parent', 'BorderStyle', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Sorted', 'List', 'ListIndex', 'ListIndexMulti', 'ListCount', 'SelectCount', 'Selected', 'ShadowColor', 'Font3D', 'MultiColumn', 'SelectionType', 'IntegralSize', 'ColumnWidth', 'ScrollVertical', 'ScrollHorizontal', 'DividerStyle', 'ReFreshOnUpdate', 'EmptyList', 'Picture', 'WndStyle', 'FixedHeight', 'LastAdded', '(TabSettings)', 'TabScale', 'TabCharacter', 'Indent', 'TabPos', 'TabType', 'BackColor', 'ListStyle', 'FindFirst', 'FindNext', 'LastFound', 'LastReplaced', 'TopIndex', 'Text', 'Hwnd', 'Caption', 'Case', '', 'FndFirst', 'FndNext'),
+    'VBX:SSMenu': ('Name', 'Parent', 'Left', 'Top', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'BevelTopMenu', 'BevelDropdown', 'BevelSelection', '', 'ShadowColor', 'Font3D', 'DividerStyle', 'SelectionStyle', 'TopMenuStyle', 'TopPicAlignment', 'TopPicPicture', 'TopPicItemName', 'DropDownStyle'),
+    'VBX:SSOption': ('Name', 'Index', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Alignment', 'Value', '', 'Font3D', 'hWnd'),
+    'VBX:SSPanel': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', 'Tag', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'BevelWidth', 'BorderWidth', 'BevelOuter', 'BevelInner', 'RoundedCorners', 'Outline', '', 'FloodType', 'FloodColor', 'FloodPercent', 'ShadowColor', 'FloodShowPct', 'Font3D', 'Alignment', 'AutoSize', 'hWnd'),
+    'VBX:SSRadio': ('Name', 'Index', 'Parent', 'ForeColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'Alignment', 'Value', '', 'Font3D'),
+    'VBX:SSRibbon': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'Tag', 'Value', 'GroupNumber', 'GroupAllowAllUp', 'PictureUp', 'PictureDn', 'PictureDnChange', 'AutoSize', 'RoundedCorners', '', 'PictureDisabled', 'BevelWidth', 'Outline', 'hWnd'),
+    'VBX:Spin': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'Max', 'Min', 'Value', 'WrapAround', 'ChangeValue', 'BoundaryBeep'),
+    'VBX:ToolButton': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Parent', 'DragMode', 'DragIcon', 'Tag', '', 'ButtonSource', 'ButtonType', 'Picture', 'CustomCount', 'CustomButton', 'AutoSize', 'StandardButton', 'Value', '', 'HintMessage', 'Preserve'),
+    'VBX:VBAScroll': ('Name', '', '', '', 'Tag', 'HorizLargeChange', 'VirtualWidth', 'HorizSmallChange', 'HorizTracking', 'HorizValue', 'ScrollBars', 'VertLargeChange', 'VirtualHeight', 'VertSmallChange', 'VertTracking', 'VertValue', 'VirtualIsMax', 'SavedWidth', 'SavedHeight'),
+    'VBX:VBMailslots': ('Name', 'Left', 'Top', 'Enabled', 'Tag', 'Action', 'MailslotName', 'MessageSize', 'MailslotSize', 'Message', 'Priority', 'Timeout', 'NextSize', 'NextPriority'),
+    'VBX:VBMsg': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Parent', 'Tag', 'hWnd', '', '(MessageSelector)', 'MessageTypes', 'MessageList', 'MessageCount', 'AddMessage', 'RemoveMessage', 'ClearMessages', 'SubClasshWnd', 'SendMessage', 'PostMessage', 'ReturnVal', 'wParam', 'lParam', 'LoWord', 'HiWord', 'String', 'lParam2String', 'MessageText', 'PostDefault'),
+    'VBX:VideoSoftElastic': ('Name', 'BackColor', 'ForeColor', 'Index', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'TabIndex', '', 'Enabled', 'MousePointer', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', '', 'Align', 'AutoSizeChildren', 'BorderWidth', 'ChildSpacing', 'Splitter', 'BevelInner', 'BevelOuter', 'BevelInnerWidth', 'BevelOuterWidth', 'FloodDirection', 'FloodColor', 'FloodPercent', 'Caption', 'CaptionPos', 'hWnd', '', 'BevelChildren', 'AccessKey', 'WordWrap', 'MaxChildSize', 'MinChildSize', 'TagWidth', 'TagPosition', 'ShadowColor', 'Style', 'Version', 'IntBkg', 'QuickPaint', 'FreezeElastics', 'TagSplit', 'Picture', 'PicturePos', 'ButtonState', 'CornerColor', 'BevelOuterDir', 'Template', 'CaptionStyle', 'ForeColorDisabled', 'ConvInfo', 'ShowFocusRect', 'SetParent', 'ShowOutline'),
+    'VBX:VideoSoftIndexTab': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', '', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'Caption', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', '', 'TabIndex', '', 'Enabled', 'MousePointer', '', 'BackColor', 'ForeColor', 'FrontTabColor', 'BackTabColor', 'NumTabs', 'CurrTab', 'FirstTab', 'Style', 'Position', 'AutoSwitch', 'AutoScroll', 'ClientTop', 'ClientHeight', 'ClientLeft', 'ClientWidth', 'hWnd', '', 'ShowFocusRect', 'TabCaption', 'TabsPerPage', 'BackSheets', 'TabOutlineColor', 'BorderWidth', 'BoldCurrent', 'DogEars', 'MouseOver', 'FrontTabForeColor', 'MultiRow', 'TabColor', 'TabPicture', 'TabEnabled', 'Version', 'MultiRowOffset', 'Template', 'CaptionStyle', 'TabHeight', 'GetTab', 'ConvInfo', 'New3D', 'SetParent'),
+    'VBX:ccMouseWatch': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Tag', 'hWndParam'),
+    'VBX:vsDraw': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'DragMode', 'DragIcon', 'Tag', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'BorderStyle', 'Enabled', 'MousePointer', '', 'Version', '', 'Action', 'Draw', 'ScaleLeft', 'ScaleTop', 'ScaleHeight', 'ScaleWidth', 'x1', 'y1', 'x2', 'y2', 'PenColor', 'PenWidth', 'PenStyle', 'BrushColor', 'BrushStyle', 'BackColor', 'TextColor', 'TextAngle', 'TextAlign', 'BackStyle', 'TextOut', 'PolyLine', 'Polygon', 'Picture', 'ConvInfo'),
+    'VBX:vsInForm': ('Name', 'Index', '', '', 'hWnd', 'Parent', 'Tag', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'Caption', 'Version', '', 'OnTop', 'ClipMon', 'AcceptFiles', 'NumFiles', 'FileName', 'FreeMemory', 'FreeSystem', 'FreeGDI', 'FreeUser', 'CustomFrame', 'FrameStyle', 'FrameCorners', 'FrameWidth', 'FrameColor', 'FrameColorInactive', 'MinWidth', 'MaxWidth', 'MinHeight', 'MaxHeight', 'FrameSizing', 'BarStyle', 'BarHeight', 'BarColor', 'BarColorInactive', 'CapMultiLine', 'CapStyle', 'CapAlign', 'CapColor', 'CapColorInactive', 'ButtonsLeft', 'ButtonsRight', 'PictLeft0', 'PictLeft1', 'PictLeft2', 'PictRight0', 'PictRight1', 'PictRight2', 'ConvInfo', 'FrameButtons'),
+    'VBX:vsPrinter': ('Name', '', 'BorderStyle', 'BackColor', 'Index', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'Tag', 'Enabled', 'MousePointer', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontUnderline', 'HdrFontName', 'HdrFontSize', 'HdrFontBold', 'HdrFontItalic', 'HdrFontUnderline', 'Version', '', 'AbortWindow', 'AbortCaption', 'FileName', 'Action', 'Text', 'Paragraph', 'Table', 'TableSep', 'Error', 'CurrentPage', 'CurrentLine', 'CurrentColumn', 'Columns', 'PageBorder', 'TableBorder', 'Header', 'Footer', 'SpaceAfter', 'IndentFirst', 'IndentLeft', 'IndentRight', 'IndentTab', 'LineSpacing', 'TextAlign', 'TextAngle', 'MarginLeft', 'MarginRight', 'MarginTop', 'MarginBottom', 'PageWidth', 'PageHeight', 'CurrentX', 'CurrentY', 'X1', 'Y1', 'X2', 'Y2', 'Picture', 'hdc', 'Device', 'Driver', 'Port', 'Orientation', 'NDevices', 'Devices', 'DPI', 'Preview', 'PreviewPage', 'HdrColor', 'TextColor', 'TextWid', 'TextHei', 'Measure', 'Draw', 'PolyLine', 'Polygon', 'PenColor', 'PenWidth', 'PenStyle', 'BrushColor', 'BrushStyle', 'PhysicalPage', 'PreviewMode', 'ConvInfo', 'NPorts', 'Ports', 'hWnd', 'CalcText', 'CalcParagraph', 'CalcTable'),
+    'VBX:vsViewPort': ('Name', 'BackColor', 'BorderStyle', 'hWnd', 'Parent', 'Dummy', 'Index', 'Tag', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Version', '', 'VirtualWidth', 'VirtualLeft', 'LargeChangeHorz', 'SmallChangeHorz', 'VirtualHeight', 'VirtualTop', 'LargeChangeVert', 'SmallChangeVert', 'Track', 'AutoScroll', 'ConvInfo', 'Visible'),
+}
+_EXP_VBX_CLASS_FILES = {
+    'VBX:CGroupBox': ('VBGP.VBX',),
+    'VBX:CSFORM': ('CSFORM.VBX',),
+    'VBX:CSPict': ('CSPICT.VBX',),
+    'VBX:ContextHelp': ('TOOLBUTN.VBX',),
+    'VBX:DragDrop': ('DRAGDROP.VBX',),
+    'VBX:GRAPH': ('GRAPH.VBX',),
+    'VBX:Gauge': ('GAUGE.VBX',),
+    'VBX:Graph': ('GRAPH.VBX',),
+    'VBX:Grid': ('GRID.VBX',),
+    'VBX:HMeter': ('HMETER.VBX',),
+    'VBX:ImageMan': ('IMVB3.VBX',),
+    'VBX:Init': ('INICON2.VBX',),
+    'VBX:Label3D': ('3DLABEL.VBX',),
+    'VBX:MDIChild': ('MDICHILD.VBX',),
+    'VBX:MMControl': ('MCI.VBX',),
+    'VBX:Mh3dButn': ('LABSTAT2.VBX', 'MHEN200.VBX'),
+    'VBX:Mh3dCalendar': ('MHGCAL.VBX',),
+    'VBX:Mh3dCommand': ('MHGCMD.VBX',),
+    'VBX:Mh3dLabel': ('MHGLBL.VBX',),
+    'VBX:Mh3dMenu': ('MHGMEN.VBX',),
+    'VBX:MhCallBack': ('LABSTAT1.VBX',),
+    'VBX:MhCardDeck': ('MHCD200.VBX',),
+    'VBX:MhCommand': ('LABSTAT2.VBX', 'MHCM200.VBX', 'MHEN200.VBX'),
+    'VBX:MhFlip': ('LABSTAT2.VBX', 'MHEN200.VBX'),
+    'VBX:MhGauge': ('MHGA200.VBX',),
+    'VBX:MhHScroll': ('LABSTAT2.VBX', 'MHEN200.VBX'),
+    'VBX:MhHistograph': ('LABSTAT3.VBX',),
+    'VBX:MhInput': ('LABSTAT2.VBX', 'MHEN200.VBX', 'MHIN200.VBX'),
+    'VBX:MhIntInput': ('MHININT.VBX',),
+    'VBX:MhInvisible': ('MHIV200.VBX',),
+    'VBX:MhMDI': ('LABSTAT2.VBX', 'MHEN200.VBX'),
+    'VBX:MhMultiple': ('MHML200.VBX',),
+    'VBX:MhState': ('KEYSTAT.VBX',),
+    'VBX:MhStretch': ('LABSTAT1.VBX', 'MHAD200.VBX'),
+    'VBX:MhTagBox': ('LABSTAT2.VBX', 'MHEN200.VBX', 'MHTG200.VBX'),
+    'VBX:MhThreed': ('LABSTAT2.VBX', 'MH3D200.VBX', 'MHEN200.VBX'),
+    'VBX:MhTimer': ('MHTM200.VBX',),
+    'VBX:MhTool': ('LABSTAT1.VBX', 'MHAD200.VBX'),
+    'VBX:MhVScroll': ('LABSTAT2.VBX', 'MHEN200.VBX'),
+    'VBX:MsgBlaster': ('MSGBLAST.VBX',),
+    'VBX:PictureClip': ('PICCLIP.VBX',),
+    'VBX:Rotext': ('ROTEXT1.VBX',),
+    'VBX:SSCheck': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:SSCombo': ('SS3D2.VBX',),
+    'VBX:SSCommand': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:SSDir': ('SS3D2.VBX',),
+    'VBX:SSDrive': ('SS3D2.VBX',),
+    'VBX:SSFile': ('SS3D2.VBX',),
+    'VBX:SSFrame': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:SSList': ('SS3D2.VBX',),
+    'VBX:SSMenu': ('SS3D3.VBX',),
+    'VBX:SSOption': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:SSPanel': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:SSRadio': ('THREED.VBX',),
+    'VBX:SSRibbon': ('SS3D.VBX', 'THREED.VBX'),
+    'VBX:Spin': ('SPIN.VBX',),
+    'VBX:ToolButton': ('TOOLBUTN.VBX',),
+    'VBX:VBAScroll': ('VBASCROL.VBX',),
+    'VBX:VBMailslots': ('MSLOT1.VBX',),
+    'VBX:VBMsg': ('VBMSG.VBX',),
+    'VBX:VideoSoftElastic': ('GS.VBX',),
+    'VBX:VideoSoftIndexTab': ('GS.VBX',),
+    'VBX:ccMouseWatch': ('CCMOUSE.VBX',),
+    'VBX:vsDraw': ('GSV.VBX',),
+    'VBX:vsInForm': ('GSV.VBX',),
+    'VBX:vsPrinter': ('GSV.VBX',),
+    'VBX:vsViewPort': ('GSV.VBX',),
+}
+
+# VB6 OCX 對映（僅證據充分者）：VBX 類別 -> (VB6 類別, GUID, 版本,
+# OCX 檔)。CommonDialog/COMDLG32 GUID 見公開 .vbp 範例多處一致；
+# 其餘 VBX 無已知 OCX GUID，不捏造 Object 行，僅在報告列未解。
+_EXP_OCX_MAP = {
+    "VBX:CommonDialog": ("MSComDlg.CommonDialog",
+                         "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}",
+                         "1.2", "COMDLG32.OCX"),
+}
+_EXP_STDOLE_REFERENCE = (
+    "Reference=*\\G{00020430-0000-0000-C000-000000000046}"
+    "#2.0#0#StdOle2.tlb#OLE Automation")
 
 
 def _exp_vbx_prop_name(cls, pid):
@@ -14889,6 +15713,10 @@ def _exp_vbx_prop_name(cls, pid):
         return "TabIndex", None
     if _FP_PROP_TYPES.get((cls, pid)) == "pic":
         return "Picture", None
+    names = _EXP_VBX_PROP_NAMES.get(cls)
+    if names and isinstance(pid, int) and 0 <= pid < len(names) \
+            and names[pid]:
+        return names[pid], None
     return None, None
 
 
@@ -14917,6 +15745,7 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
         pic_queue.setdefault(p.get("prop"), []).append(p)
     geom_done = False
     caption_done = False
+    index_done = False
     for pid in sorted(props):
         val = props[pid]
         stats.parsed_props += 1
@@ -14926,6 +15755,8 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
             name, _kind = _exp_vbx_prop_name(cls, pid)
             vbx_inferred = name is not None
         typ = _FP_PROP_TYPES.get((cls, pid))
+        if name is not None:
+            stats.name_known += 1
         # 幾何四元組 -> Left/Top/Width/Height（或 X1..Y2 單值另走）
         if typ in ("geom8", "geom16") and isinstance(val, (list, tuple)) \
                 and len(val) == 4:
@@ -14992,7 +15823,8 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
                 continue
             if pic and pic.get("payload") and frx is not None and name:
                 ref = frx.add(pic["payload"], cls, name,
-                              pic.get("format"))
+                              pic.get("format"),
+                              custom=cls.startswith("VBX:"))
                 lines.append(f"{name} = {ref}")
                 stats.exported_named += 1
                 stats.pictures += 1
@@ -15009,6 +15841,51 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
                          f"{' (' + name + ')' if name else ''}"
                          f" = {val!r} (raw value preserved)")
             continue
+        # MODEL 圖片類名稱但值為整數（sentinel/長度）：不具名匯出，
+        # 避免 IDE 把整數當圖片設定；原始值註解保留。
+        if isinstance(val, int) and re.search(
+                r"Picture|Icon|Bitmap", name):
+            stats.exported_comment += 1
+            lines.append(f"' [unresolved] prop_{pid} ({name})"
+                         f" = {val!r} (picture-like name, integer"
+                         " value preserved)")
+            continue
+        # List/ItemData 清單值 -> FRX 記錄
+        if name in ("List", "ItemData") and isinstance(
+                val, (list, tuple)) and frx is not None:
+            if name == "List":
+                ref = frx.add_list(
+                    [str(i).encode("latin1", "replace") for i in val],
+                    cls, name)
+            else:
+                ref = frx.add_itemdata([int(i) for i in val], cls, name)
+            lines.append(f"{name} = {ref}   ' [frx-list]")
+            stats.exported_named += 1
+            stats.list_frx += 1
+            if vbx_inferred:
+                stats.inferred_prop_names += 1
+            continue
+        # 多行/控制字元字串（及 VB6 多行 Text）-> FRX 字串記錄，
+        # 避免換行破壞 FRM 行結構；格式見 _ExpFrx 註解。
+        if isinstance(val, str) and frx is not None:
+            multiline_text = target_vb6 and cls == "TextBox" \
+                and name == "Text" and bool(props.get(23))
+            needs_frx = multiline_text or any(
+                ord(c) < 32 and c not in "\t" for c in val)
+            if needs_frx:
+                kind = "text" if (target_vb6 and name == "Text") \
+                    else "caption"
+                ref = frx.add_string(
+                    val.encode("latin1", "replace"), cls, name, kind)
+                lines.append(f"{name} = {ref}   ' [frx-string:"
+                             f" {kind} record]")
+                stats.exported_named += 1
+                stats.string_frx += 1
+                if vbx_inferred:
+                    stats.inferred_prop_names += 1
+                if name == "Caption":
+                    caption_done = True
+                continue
         text, kind = _exp_fmt_value(version, cls, pid, name, val)
         if text is None:
             stats.exported_comment += 1
@@ -15023,16 +15900,20 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
             stats.inferred_prop_names += 1
         if name == "Caption":
             caption_done = True
+        if name == "Index":
+            index_done = True
     # 圖片在 pictures 清單但 props 無對應 pic 項（掃描找回者）
     for pid, queue in sorted(pic_queue.items(),
                              key=lambda kv: (kv[0] is None, kv[0])):
         for pic in queue:
             if pic.get("sentinel") or not pic.get("payload"):
                 continue
-            name = _exp_prop_name(version, cls, pid) if pid else None
+            name = (_exp_prop_name(version, cls, pid)
+                    or _exp_vbx_prop_name(cls, pid)[0]) if pid else None
             if name and frx is not None:
                 ref = frx.add(pic["payload"], cls, name,
-                              pic.get("format"))
+                              pic.get("format"),
+                              custom=cls.startswith("VBX:"))
                 lines.append(f"{name} = {ref}   ' [inferred: picture"
                              " recovered by scan, not in prop stream]")
                 stats.inferred_lines += 1
@@ -15085,28 +15966,208 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
                       f"Top = {int(g[1])}", f"Width = {int(g[2])}",
                       f"Height = {int(g[3])}"]
         stats.inferred_lines += 1
-    if ctl.get("array_index") is not None:
+    if ctl.get("array_index") is not None and not index_done:
         lines.append(f"Index = {int(ctl['array_index'])}")
         stats.inferred_lines += 1
     return lines
 
 
-class _ExpFrx:
-    """FRX 容器：原始 payload 串接，參照 "file.frx":OFFSET（hex）。
-    非 StdPicture 序列化，IDE 載入未實測（復原報告明標）。"""
+# --- FRX 記錄序列化 / 解析（v23-C）-----------------------------------
+# 格式證據（公開文件 + 語料真專案對照，見 report.md）：
+# - VB2/VB3 文字 FRM：u32 payload 長度 + payload，參照不加引號
+#   （SCROLL-1.FRM Icon = SCROLL-1.FRX:0000，FRX 首 u32=766=ICO
+#   長度、檔長 770）。
+# - VB6 內建 Picture/Icon/DragIcon：u32(len+8) + 'lt\0\0' +
+#   u32(len) + payload，參照加引號（OLE picture stream 形式，
+#   公開 FRX 結構討論多例一致：GIF/BMP 12-byte 表頭）。
+# - VB6 自訂控制項圖片（PropertyBag StdPicture）：u32(16+len) +
+#   StdPicture CLSID + payload（推定：長度語意未經 IDE 實測）。
+# - VB6 多行 TextBox.Text：u8 長度（>=255 時 0xFF + u16）+ 位元組。
+# - Caption 等長字串：u32 長度 + 位元組（VBLM VBCaption 形式）。
+# - ListBox/ComboBox List：u16 計數 + u16 最長項 + 逐項
+#   u16 長度 + 位元組（VBLM VBList 形式）。
+# - ItemData：u16 計數 + i32 逐項（推定，無公開證據、語料無值）。
+_EXP_STDPICTURE_CLSID = bytes.fromhex(
+    "0452e30b918fce119de300aa004bb851")  # {0BE35204-8F91-11CE-...}
 
-    def __init__(self, filename):
+
+def _exp_frx_record_picture(payload, target_vb6, custom=False):
+    """圖片 payload -> (記錄位元組, kind)。"""
+    payload = bytes(payload)
+    if not target_vb6:
+        return struct.pack("<I", len(payload)) + payload, "vb23-picture"
+    if custom:
+        return (struct.pack("<I", 16 + len(payload))
+                + _EXP_STDPICTURE_CLSID + payload), "vb6-stdpicture"
+    return (struct.pack("<III", len(payload) + 8, 0x746C,
+                        len(payload)) + payload), "vb6-picture-lt"
+
+
+def _exp_frx_record_string(data, kind):
+    """字串位元組 -> (記錄, kind)；kind=text/caption。"""
+    data = bytes(data)
+    if kind == "text":
+        if len(data) < 255:
+            return bytes([len(data)]) + data, "vb6-text"
+        return b"\xff" + struct.pack("<H", len(data)) + data, "vb6-text"
+    return struct.pack("<I", len(data)) + data, "caption-string"
+
+
+def _exp_frx_record_list(items):
+    """List 項目（bytes 清單）-> (記錄, kind)。"""
+    items = [bytes(i) for i in items]
+    out = [struct.pack("<HH", len(items),
+                       max((len(i) for i in items), default=0))]
+    for i in items:
+        out.append(struct.pack("<H", len(i)) + i)
+    return b"".join(out), "list"
+
+
+def _exp_frx_record_itemdata(values):
+    """ItemData（int 清單）-> (記錄, kind)；格式推定。"""
+    return (struct.pack("<H", len(values))
+            + b"".join(struct.pack("<i", int(v)) for v in values),
+            "itemdata")
+
+
+def parse_frx_record(data, offset, kind):
+    """解析單筆 FRX 記錄。回 {kind, offset, record_bytes,
+    payload_bytes, payload|value|items}；格式不符 raise ValueError。
+    kind: vb23-picture/vb6-picture-lt/vb6-stdpicture/vb6-text/
+    caption-string/list/itemdata。"""
+    if offset < 0 or offset >= len(data):
+        raise ValueError("FRX offset out of range: %d" % offset)
+    d = data[offset:]
+
+    def need(n):
+        if len(d) < n:
+            raise ValueError("FRX record truncated at %d" % offset)
+
+    if kind == "vb23-picture":
+        need(4)
+        ln = struct.unpack_from("<I", d, 0)[0]
+        need(4 + ln)
+        return {"kind": kind, "offset": offset,
+                "record_bytes": 4 + ln, "payload_bytes": ln,
+                "payload": bytes(d[4:4 + ln])}
+    if kind == "vb6-picture-lt":
+        need(12)
+        total, sig, ln = struct.unpack_from("<III", d, 0)
+        if sig != 0x746C:
+            raise ValueError("FRX lt signature mismatch at %d" % offset)
+        if total != ln + 8:
+            raise ValueError("FRX lt length mismatch at %d" % offset)
+        need(12 + ln)
+        return {"kind": kind, "offset": offset,
+                "record_bytes": 12 + ln, "payload_bytes": ln,
+                "payload": bytes(d[12:12 + ln])}
+    if kind == "vb6-stdpicture":
+        need(20)
+        total = struct.unpack_from("<I", d, 0)[0]
+        if d[4:20] != _EXP_STDPICTURE_CLSID:
+            raise ValueError("FRX StdPicture CLSID mismatch at %d"
+                             % offset)
+        if total < 16:
+            raise ValueError("FRX StdPicture length mismatch at %d"
+                             % offset)
+        ln = total - 16
+        need(4 + total)
+        return {"kind": kind, "offset": offset,
+                "record_bytes": 4 + total, "payload_bytes": ln,
+                "payload": bytes(d[20:20 + ln])}
+    if kind == "vb6-text":
+        need(1)
+        if d[0] == 0xFF:
+            need(3)
+            ln = struct.unpack_from("<H", d, 1)[0]
+            hdr = 3
+        else:
+            ln = d[0]
+            hdr = 1
+        need(hdr + ln)
+        return {"kind": kind, "offset": offset,
+                "record_bytes": hdr + ln, "payload_bytes": ln,
+                "value": bytes(d[hdr:hdr + ln])}
+    if kind == "caption-string":
+        need(4)
+        ln = struct.unpack_from("<I", d, 0)[0]
+        need(4 + ln)
+        return {"kind": kind, "offset": offset,
+                "record_bytes": 4 + ln, "payload_bytes": ln,
+                "value": bytes(d[4:4 + ln])}
+    if kind == "list":
+        need(4)
+        count, longest = struct.unpack_from("<HH", d, 0)
+        pos = 4
+        items = []
+        for _ in range(count):
+            need(pos + 2)
+            ln = struct.unpack_from("<H", d, pos)[0]
+            pos += 2
+            need(pos + ln)
+            items.append(bytes(d[pos:pos + ln]))
+            pos += ln
+        if items and max(len(i) for i in items) != longest:
+            raise ValueError("FRX list longest mismatch at %d" % offset)
+        return {"kind": kind, "offset": offset, "record_bytes": pos,
+                "payload_bytes": pos - 4, "items": items}
+    if kind == "itemdata":
+        need(2)
+        count = struct.unpack_from("<H", d, 0)[0]
+        need(2 + 4 * count)
+        vals = [struct.unpack_from("<i", d, 2 + 4 * i)[0]
+                for i in range(count)]
+        return {"kind": kind, "offset": offset,
+                "record_bytes": 2 + 4 * count,
+                "payload_bytes": 4 * count, "items": vals}
+    raise ValueError("unknown FRX record kind: %r" % (kind,))
+
+
+class _ExpFrx:
+    """FRX 容器：依目標版本序列化記錄，參照格式隨版本
+    （VB6 加引號、VB2/VB3 不加引號，offset 為 hex）。"""
+
+    def __init__(self, filename, target_vb6=False):
         self.filename = filename
+        self.target_vb6 = target_vb6
         self.data = bytearray()
         self.entries = []
 
-    def add(self, payload, cls, prop_name, fmt):
+    def _ref(self, off):
+        if self.target_vb6:
+            return '"%s":%04X' % (self.filename, off)
+        return "%s:%04X" % (self.filename, off)
+
+    def _add_record(self, record, kind, cls, prop_name, fmt,
+                    payload_bytes):
         off = len(self.data)
-        self.data += payload
-        self.entries.append({"offset": off, "bytes": len(payload),
-                             "class": cls, "property": prop_name,
-                             "format": fmt})
-        return f'"{self.filename}":%04X' % off
+        self.data += record
+        self.entries.append({"offset": off, "bytes": payload_bytes,
+                             "record_bytes": len(record),
+                             "record_kind": kind, "class": cls,
+                             "property": prop_name, "format": fmt})
+        return self._ref(off)
+
+    def add(self, payload, cls, prop_name, fmt, custom=False):
+        record, kind = _exp_frx_record_picture(
+            payload, self.target_vb6, custom)
+        return self._add_record(record, kind, cls, prop_name, fmt,
+                                len(payload))
+
+    def add_string(self, data, cls, prop_name, kind):
+        record, rkind = _exp_frx_record_string(data, kind)
+        return self._add_record(record, rkind, cls, prop_name,
+                                "string", len(data))
+
+    def add_list(self, items, cls, prop_name):
+        record, kind = _exp_frx_record_list(items)
+        return self._add_record(record, kind, cls, prop_name,
+                                "list", sum(len(i) for i in items))
+
+    def add_itemdata(self, values, cls, prop_name):
+        record, kind = _exp_frx_record_itemdata(values)
+        return self._add_record(record, kind, cls, prop_name,
+                                "itemdata", 4 * len(values))
 
 
 def _exp_stream_pictures(stream, cls, existing):
@@ -15264,9 +16325,14 @@ def _exp_code_lines(module, stats, declares_first=True):
         for decl in module.get("declares") or []:
             stats.declares += 1
             sig = decl.get("signature") or ""
-            if sig.startswith("Declare ") and "Function/Sub" not in sig \
-                    and "未解" not in sig:
+            if decl.get("signature_complete") or (
+                    "signature_complete" not in decl
+                    and sig.startswith("Declare ")
+                    and "Function/Sub" not in sig and "未解" not in sig):
                 lines.append(sig)
+                if decl.get("signature_evidence"):
+                    lines.append("' [declare evidence] "
+                                 + decl["signature_evidence"])
             else:
                 stats.declares_comment += 1
                 lines.append(f"' [declare unresolved] {sig}")
@@ -15311,15 +16377,24 @@ def _exp_render_form(version, form, module, stats, target_vb6,
     """回 (frm_text, frx_bytes_or_None)。"""
     frx_name = os.path.splitext(frm_filename)[0] + \
         (".frx" if target_vb6 else ".FRX")
-    frx = _ExpFrx(frx_name)
+    frx = _ExpFrx(frx_name, target_vb6)
     form_name = form.get("name")
     generated_form = not form_name
     if generated_form:
         form_name = f"Form{form.get('rcdata_id') or 1}"
     form_name = _exp_sanitize(form_name, "Form")
-    lines = ["VERSION 5.00" if target_vb6 else "VERSION 2.00",
-             "' [exported by vb1_decoder v22-E: pseudo-recovery,"
-             " not original source; see recovery report]"]
+    lines = ["VERSION 5.00" if target_vb6 else "VERSION 2.00"]
+    if target_vb6:
+        # 本表單用到的已對映 OCX：VB6 FRM 標頭 Object 行
+        seen_ocx = []
+        for ctl in form.get("controls") or []:
+            ocx = _EXP_OCX_MAP.get(ctl.get("class_name") or "")
+            if ocx and ocx not in seen_ocx:
+                seen_ocx.append(ocx)
+                lines.append('Object = "%s#%s#0"; "%s"'
+                             % (ocx[1], ocx[2], ocx[3]))
+    lines.append("' [exported by vb1_decoder v23-C: pseudo-recovery,"
+                 " not original source; see recovery report]")
     if generated_form:
         lines.append("' [generated-name] form name not recovered")
     begin_cls = "VB.Form" if target_vb6 else "Form"
@@ -15392,8 +16467,15 @@ def _exp_render_form(version, form, module, stats, target_vb6,
         name = _exp_sanitize(name, "ctl")
         for note in notes:
             lines.append(f"{ind}' {note}")
-        begin_cls = ("VB." + cls) if target_vb6 and \
-            not cls_raw.startswith("VBX:") and cls_raw else cls
+        if target_vb6 and cls_raw in _EXP_OCX_MAP:
+            begin_cls = _EXP_OCX_MAP[cls_raw][0]
+            notes.append("[mapped to VB6 OCX class %s]"
+                         % begin_cls)
+            for note in notes[-1:]:
+                lines.append(f"{ind}' {note}")
+        else:
+            begin_cls = ("VB." + cls) if target_vb6 and \
+                not cls_raw.startswith("VBX:") and cls_raw else cls
         lines.append(f"{ind}Begin {begin_cls} {name}")
         for ln in _exp_prop_lines(version, cls_raw or cls, ctl, frx,
                                   stats, target_vb6):
@@ -15463,14 +16545,16 @@ def export_project(exe_path, report, out_dir):
         text, frx_data = _exp_render_form(version, form, module, stats,
                                           target_vb6, fname)
         with open(os.path.join(out_dir, fname), "wb") as fh:
-            fh.write(text.encode("latin1", "replace"))
+            fh.write(text.replace("\n", "\r\n")
+                     .encode("latin1", "replace"))
         frx_file = None
         if frx_data:
             frx_file = os.path.splitext(fname)[0] + \
                 (".frx" if target_vb6 else ".FRX")
             with open(os.path.join(out_dir, frx_file), "wb") as fh:
                 fh.write(frx_data)
-        form_files.append({"form": form.get("name"), "file": fname,
+        form_files.append({"form": form.get("name"), "name": base,
+                           "file": fname,
                            "frx": frx_file, "source": form.get("source"),
                            "controls": len(form.get("controls") or []),
                            "module_matched": module is not None})
@@ -15514,9 +16598,9 @@ def export_project(exe_path, report, out_dir):
             mod_for_code["declares"] = list(m.get("declares") or []) + \
                 _extra_declares
         lines.extend(_exp_code_lines(mod_for_code, stats))
-        with open(os.path.join(out_dir, fname), "w",
-                  encoding="utf-8") as fh:
-            fh.write("\n".join(lines) + "\n")
+        with open(os.path.join(out_dir, fname), "wb") as fh:
+            fh.write(("\r\n".join(lines) + "\r\n")
+                     .encode("utf-8"))
         stats.modules_bas += 1
         bas_files.append({"module": raw_name, "file": fname,
                           "generated_name": bool(generated)})
@@ -15527,33 +16611,75 @@ def export_project(exe_path, report, out_dir):
                  ""]
         lines.extend(_exp_code_lines(
             {"declares": _extra_declares, "pseudo_basic": {}}, stats))
-        with open(os.path.join(out_dir, fname), "w",
-                  encoding="utf-8") as fh:
-            fh.write("\n".join(lines) + "\n")
+        with open(os.path.join(out_dir, fname), "wb") as fh:
+            fh.write(("\r\n".join(lines) + "\r\n")
+                     .encode("utf-8"))
         stats.modules_bas += 1
         bas_files.append({"module": None, "file": fname,
                           "generated_name": True})
     proj = _exp_sanitize(os.path.splitext(
-        os.path.basename(exe_path or "project"))[0], "Project")
+        re.split(r"[\\/]", exe_path or "project")[-1])[0],
+        "Project")
+    # VBX 引用：原專案檔案清單（exe RCDATA1）為證據；未涵蓋的
+    # VBX 類別以 MODEL 盤點的類別->檔對映推定補行並明標。
+    original_files = (report.get("project") or {}).get("files") or []
+    vbx_files = []
+    for f in original_files:
+        base_f = os.path.basename(str(f)).upper()
+        if base_f.endswith(".VBX") and base_f not in vbx_files:
+            vbx_files.append(base_f)
+    vbx_classes = sorted({ctl.get("class_name")
+                          for form in forms
+                          for ctl in form.get("controls") or []
+                          if (ctl.get("class_name") or "")
+                          .startswith("VBX:")})
+    vbx_inferred = []
+    for cls in vbx_classes:
+        candidates = _EXP_VBX_CLASS_FILES.get(cls) or ()
+        if candidates and not any(c in vbx_files for c in candidates):
+            vbx_files.append(candidates[0])
+            vbx_inferred.append({"class": cls, "file": candidates[0]})
+    ocx_objects = []
     if target_vb6:
-        vbp = ["Type=Exe"]
+        for cls in vbx_classes:
+            ocx = _EXP_OCX_MAP.get(cls)
+            if ocx and ocx not in ocx_objects:
+                ocx_objects.append(ocx)
+    first_form = form_files[0]["name"] if form_files else None
+    exe_name = (re.split(r"[\\/]", exe_path)[-1].upper()
+                if exe_path else proj.upper() + ".EXE")
+    if target_vb6:
+        # VB6 .vbp：Type/Reference/Object/Form/Module/IconForm/
+        # Startup/HelpFile/Title/ExeName32/Name/...（公開範例格式）
+        vbp = ["Type=Exe", _EXP_STDOLE_REFERENCE]
+        vbp += ["Object=%s#%s#0; %s" % (o[1], o[2], o[3])
+                for o in ocx_objects]
         vbp += [f"Form={f['file']}" for f in form_files]
         vbp += [f"Module={os.path.splitext(b['file'])[0]}; {b['file']}"
                 for b in bas_files]
-        if form_files:
-            vbp.append('Startup="%s"' % os.path.splitext(
-                form_files[0]["file"])[0])
-        vbp += [f'Name="{proj}"', 'HelpContextID="0"',
-                'CompatibleMode="0"', "MajorVer=1", "MinorVer=0",
-                "RevisionVer=0", "AutoIncrementVer=0"]
+        if first_form:
+            vbp += [f'IconForm="{first_form}"',
+                    f'Startup="{first_form}"']
+        vbp += ['HelpFile=""', f'Title="{proj}"',
+                f'ExeName32="{exe_name}"', f'Name="{proj}"',
+                'HelpContextID="0"', 'CompatibleMode="0"',
+                "MajorVer=1", "MinorVer=0", "RevisionVer=0",
+                "AutoIncrementVer=0"]
         proj_file = proj + ".vbp"
         with open(os.path.join(out_dir, proj_file), "wb") as fh:
             fh.write(("\r\n".join(vbp) + "\r\n").encode("latin1"))
     else:
+        # VB2/VB3 .MAK：檔案清單（表單/BAS/裸 .VBX 行，首行表單
+        # 為啟動表單）+ ProjWinSize/ProjWinShow/IconForm/Title/
+        # ExeName（真 MAK 對照：SCROLL-1.MAK、VISDATA.MAK 等；
+        # ProjWinSize 為生成預設值）。
         mak = [f["file"] for f in form_files]
         mak += [b["file"] for b in bas_files]
-        mak += [f'ExeName="{os.path.basename(exe_path or proj)}"',
-                f'Name="{proj}"']
+        mak += vbx_files
+        mak += ["ProjWinSize=100,373,248,215", "ProjWinShow=2"]
+        if first_form:
+            mak.append(f'IconForm="{first_form}"')
+        mak += [f'Title="{proj}"', f'ExeName="{exe_name}"']
         proj_file = proj + ".MAK"
         with open(os.path.join(out_dir, proj_file), "wb") as fh:
             fh.write(("\r\n".join(mak) + "\r\n").encode("latin1"))
@@ -15562,8 +16688,13 @@ def export_project(exe_path, report, out_dir):
                    else f"VB{version} text (VERSION 2.00)",
                    "project_file": proj_file, "form_files": form_files,
                    "bas_files": bas_files,
-                   "original_project_files":
-                       (report.get("project") or {}).get("files") or [],
+                   "original_project_files": original_files,
+                   "vbx_files": vbx_files,
+                   "vbx_classes": vbx_classes,
+                   "vbx_inferred": vbx_inferred,
+                   "ocx_objects": [list(o) for o in ocx_objects],
+                   "startup_form": first_form,
+                   "icon_form": first_form,
                    "runtime_warning": report.get("runtime_warning"),
                    "totals": {k: (report.get("totals") or {}).get(k)
                               for k in ("procs", "pseudo_statements",
@@ -15580,7 +16711,7 @@ def export_project(exe_path, report, out_dir):
 def _exp_recovery_report(exe_path, report, st):
     ver = st["vb_version"]
     lines = [
-        "# 復原報告（vb1_decoder v22-E 專案匯出）", "",
+        "# 復原報告（vb1_decoder v23-C 專案匯出）", "",
         f"- 來源：`{os.path.basename(exe_path or '')}`（VB{ver}，"
         "只靜態分析，未執行）",
         f"- 匯出目標：{st['target']}；專案檔 `{st['project_file']}`",
@@ -15609,10 +16740,18 @@ def _exp_recovery_report(exe_path, report, st):
         f"- 事件尾段註解 {st['tail_comments']}"
         "（ff<n> 事件參照原始位元組，非設計屬性）",
         f"- 圖片 {st['pictures']} 張 / {st['picture_bytes']} B 寫入 FRX"
-        f"（原始 payload 串接）；無圖哨兵 {st['picture_sentinel']}",
+        f"（依目標序列化記錄，見下）；無圖哨兵 {st['picture_sentinel']}",
+        f"- FRX 字串記錄 {st.get('string_frx', 0)}、List/ItemData"
+        f" 記錄 {st.get('list_frx', 0)}",
+        f"- VBX 引用 {st.get('vbx_files') or []}"
+        f"（推定補行 {st.get('vbx_inferred') or []}）；"
+        f"OCX Object {st.get('ocx_objects') or []}",
+        f"- 啟動/Icon 表單 {st.get('startup_form')}"
+        "（第一表單，推定：原啟動表單未證實）",
         f"- 程序 {st['procs_exported']}/{st['procs']} 匯出"
         "（偽 Basic；VB2/VB3 程序名除事件處理器外為生成名，"
-        "簽名/參數未還原，包裝 Sub 明標 generated）",
+        "簽名 kind/回傳/參數數由程序描述子還原、事件參數型別"
+        "由事件表還原，非事件參數型別推定明標）",
         f"- Declare {st['declares']}：其中註解保留 "
         f"{st['declares_comment']}（簽名未解）",
         f"- 偽 Basic 敘述 restored "
@@ -15638,14 +16777,19 @@ def _exp_recovery_report(exe_path, report, st):
         "標記；未標記者為解析值 + runtime propmap 屬性名"
         + ("（VB1 屬性名借 VB2 propmap，推定）。" if ver == 1
            else "（VB2/VB3 propmap 證實）。"),
-        "- FRX 為原始圖片 payload 串接 + `\"file.frx\":OFFSET` 參照，"
-        "非 StdPicture 序列化；未實測 VB3/VB6 IDE 載入，不宣稱可直接"
-        "開啟。VBX 控制項需原 .VBX" +
-        ("，VB6 無 VBX 對應，匯出僅保留類別名。" if ver == 1 else "。"),
+        "- FRX 依目標序列化：VB2/VB3 為 u32 長度+payload、參照"
+        "不加引號；VB6 內建圖片為 lt 形式 12-byte 表頭、參照加"
+        "引號，自訂控制項圖片為 StdPicture CLSID 形式（推定）；"
+        "多行 Text/Caption/List 亦為 FRX 記錄。未實測 VB3/VB6 IDE"
+        "載入，不宣稱可直接開啟。VBX 控制項需原 .VBX" +
+        ("，VB6 無 VBX 對應者僅保留類別名（已對映 OCX 者除外）。"
+         if ver == 1 else "（MAK 已列裸 .VBX 行）。"),
         "- 程序本體為偽 Basic（restored 口徑見上），非原原始碼；"
         "變數/屬性描述子名（var_segN/prop_nn 等）為身分名非原名。",
-        "- 專案檔未含 VBX/OCX Reference 行（格式未驗證，不捏造）；"
-        "原專案引用的 .VBX/.DLL 見上方原始檔案清單。",
+        "- MAK 為 VB2/VB3 格式（檔案清單+裸 .VBX 行+ProjWinSize/"
+        "ProjWinShow/IconForm/Title/ExeName，ProjWinSize 生成預設）；"
+        "VBP 含 stdole Reference 與已對映 OCX 的 Object 行，未對映"
+        " VBX 不捏造 GUID。",
         "- FRM/MAK/VBP 以 latin1 寫出以保留原字串位元組，FRM 內偽"
         " Basic 中文註解因此降為 '?'；BAS 為 UTF-8（含中文註解），"
         "進 IDE 前可能需轉 ANSI。",
@@ -15708,6 +16852,188 @@ def parse_text_frm(text):
             "unclosed": len(stack)}
 
 
+# --- 匯出專案往返解析（v23-C）---------------------------------------
+_EXP_FRX_REF_RE = re.compile(
+    r'^\s*([A-Za-z_][\w]*)\s*=\s*(?:"([^"]+\.frx)":([0-9A-Fa-f]+)'
+    r'|([^\s"]+\.FRX):([0-9A-Fa-f]+))', re.M | re.I)
+_EXP_PIC_MAGIC = ((b"BM", "BMP"), (b"\x00\x00\x01\x00", "ICO"),
+                  (b"\x00\x00\x02\x00", "CUR"), (b"GIF8", "GIF"),
+                  (b"\xff\xd8", "JPEG"), (b"\xd7\xcd\xc6\x9a", "WMF"))
+
+
+def _exp_pic_magic(payload):
+    for magic, name in _EXP_PIC_MAGIC:
+        if payload.startswith(magic):
+            return name
+    if len(payload) >= 4 and struct.unpack_from("<I", payload, 0)[0] \
+            in (12, 40, 108, 124):
+        return "DIB"
+    return None
+
+
+def parse_exported_project(out_dir):
+    """讀回匯出專案（.MAK/.vbp + .FRM/.FRX/.BAS）做往返驗證。
+    回 {project_file, target, forms, checks:{名稱:{ok,total}},
+    consistency, errors}。檢查：專案清單檔案存在、FRM 區塊閉合、
+    FRX 參照可解析（offset/長度/簽名/GUID）、圖片 payload 魔數、
+    記錄不重疊、Startup/IconForm 與第一表單一致、VBX/Object/
+    Reference 行格式。IDE 實開未測，本函式僅格式往返。"""
+    checks = {}
+
+    def chk(name, ok):
+        c = checks.setdefault(name, {"ok": 0, "total": 0})
+        c["total"] += 1
+        if ok:
+            c["ok"] += 1
+        return ok
+
+    errors = []
+    files = sorted(os.listdir(out_dir))
+    proj = [f for f in files if f.lower().endswith((".mak", ".vbp"))]
+    if not proj:
+        return {"project_file": None, "checks": checks,
+                "consistency": 0.0, "errors": ["no .MAK/.vbp"]}
+    proj_file = proj[0]
+    is_vbp = proj_file.lower().endswith(".vbp")
+    text = open(os.path.join(out_dir, proj_file), "rb").read() \
+        .decode("latin1")
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    form_files = []
+    bas_files = []
+    vbx_files = []
+    objects = []
+    references = []
+    meta = {}
+    for ln in lines:
+        if is_vbp:
+            m = re.match(r"(Form|MDIForm)=(.+)$", ln)
+            if m:
+                form_files.append(m.group(2).strip())
+                continue
+            m = re.match(r"Module=([^;]+);\s*(.+)$", ln)
+            if m:
+                bas_files.append(m.group(2).strip())
+                continue
+            if ln.startswith("Object="):
+                objects.append(ln[7:])
+                continue
+            if ln.startswith("Reference="):
+                references.append(ln[10:])
+                continue
+            m = re.match(r"(\w+)=(.*)$", ln)
+            if m:
+                meta[m.group(1)] = m.group(2).strip().strip('"')
+        else:
+            m = re.match(r"(\w+)=\"?([^\"]*)\"?$", ln)
+            if m and m.group(1) in ("ProjWinSize", "ProjWinShow",
+                                    "IconForm", "Title", "ExeName",
+                                    "HelpFile", "Name"):
+                meta[m.group(1)] = m.group(2)
+            elif re.search(r"\.FRM$", ln, re.I):
+                form_files.append(ln)
+            elif re.search(r"\.BAS$", ln, re.I):
+                bas_files.append(ln)
+            elif re.search(r"\.VBX$", ln, re.I):
+                vbx_files.append(ln)
+            else:
+                chk("mak_line_known", False)
+                errors.append("unknown MAK line: %s" % ln)
+    for f in form_files + bas_files:
+        chk("project_files_exist",
+            os.path.isfile(os.path.join(out_dir, f)))
+    for o in objects:
+        chk("object_line_format", bool(re.match(
+            r"\{[0-9A-Fa-f-]{36}\}#\d+\.\d+#\d+;\s*\S+\.OCX$", o, re.I)))
+    for r in references:
+        chk("reference_line_format", bool(re.match(
+            r"\*\\G\{[0-9A-Fa-f-]{36}\}#\d+\.\d+#\d+#.+#.+", r)))
+    for v in vbx_files:
+        chk("mak_vbx_line_format",
+            bool(re.fullmatch(r"[\w .\\:-]+\.VBX", v, re.I)))
+    forms = []
+    for fname in form_files:
+        path = os.path.join(out_dir, fname)
+        if not os.path.isfile(path):
+            continue
+        ftext = open(path, "rb").read().decode("latin1")
+        parsed = parse_text_frm(ftext)
+        chk("frm_blocks_closed", parsed["unclosed"] == 0)
+        chk("frm_root_present", parsed["root"] is not None)
+        target_vb6 = (parsed["version"] == "5.00")
+        root_name = parsed["root"]["name"] if parsed["root"] else None
+        refs = []
+        spans = {}
+        for m in _EXP_FRX_REF_RE.finditer(ftext):
+            prop = m.group(1)
+            frx_name = m.group(2) or m.group(4)
+            offset = int(m.group(3) or m.group(5), 16)
+            quoted = m.group(2) is not None
+            chk("frx_ref_quoting", quoted == target_vb6)
+            frx_path = os.path.join(out_dir, frx_name)
+            if not chk("frx_file_exist", os.path.isfile(frx_path)):
+                errors.append("%s: missing %s" % (fname, frx_name))
+                continue
+            data = open(frx_path, "rb").read()
+            # 記錄種類依屬性推定（與匯出端對應）
+            if prop in ("Picture", "Icon", "DragIcon") or \
+                    re.search(r"Picture|Icon|Bitmap", prop):
+                kinds = (["vb6-picture-lt", "vb6-stdpicture"]
+                         if target_vb6 else ["vb23-picture"])
+            elif prop == "Text" and target_vb6:
+                kinds = ["vb6-text"]
+            elif prop == "List":
+                kinds = ["list"]
+            elif prop == "ItemData":
+                kinds = ["itemdata"]
+            else:
+                kinds = ["caption-string"]
+            rec = None
+            for kind in kinds:
+                try:
+                    rec = parse_frx_record(data, offset, kind)
+                    break
+                except ValueError:
+                    continue
+            if not chk("frx_record_parse", rec is not None):
+                errors.append("%s %s @%04X unparseable"
+                              % (fname, prop, offset))
+                continue
+            if "payload" in rec:
+                chk("frx_payload_magic",
+                    _exp_pic_magic(rec["payload"]) is not None)
+            spans.setdefault(frx_name, []).append(
+                (offset, offset + rec["record_bytes"]))
+            refs.append({"prop": prop, "frx": frx_name,
+                         "offset": offset, "kind": rec["kind"],
+                         "record_bytes": rec["record_bytes"],
+                         "payload_bytes": rec["payload_bytes"]})
+        for frx_name, ivs in spans.items():
+            ivs.sort()
+            for (a0, a1), (b0, _b1) in zip(ivs, ivs[1:]):
+                chk("frx_records_no_overlap", a1 <= b0)
+            size = os.path.getsize(os.path.join(out_dir, frx_name))
+            chk("frx_records_within_file", ivs[-1][1] <= size)
+        forms.append({"file": fname, "root": root_name,
+                      "version": parsed["version"],
+                      "controls": parsed["controls"] - 1,
+                      "frx_refs": refs})
+    if forms:
+        first = forms[0]["root"]
+        if "Startup" in meta:
+            chk("startup_is_first_form", meta["Startup"] == first)
+        if "IconForm" in meta:
+            chk("iconform_is_first_form", meta["IconForm"] == first)
+    total = sum(c["total"] for c in checks.values())
+    ok = sum(c["ok"] for c in checks.values())
+    return {"project_file": proj_file,
+            "target": "VB6" if is_vbp else "VB2/VB3",
+            "meta": meta, "vbx_files": vbx_files,
+            "objects": objects, "references": references,
+            "forms": forms, "checks": checks,
+            "consistency": round(ok / total, 4) if total else None,
+            "errors": errors[:20]}
+
+
 def detect_binary_frm(data):
     """散裝二進位表單偵測：回 VB 版本 1/2/3 或 None。
     魔數與 exe 內表單資源相同（VB1 23cc、VB2 ffcc2b00、
@@ -15741,8 +17067,18 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
                 "rcdata_id": None, "source": "散裝二進位 FRM"}
     else:
         recs, _a, _s, _act, _e = _fp_parse_vb23_record_list(data)
-        head_cap, head_geom = _fp_parse_form_head(data[15:])
-        appearance = _fp_appearance(data[15:_s], "Form")
+        # 第二十三輪 E：表單名長度欄在 +14（exe 內 0、散裝檔為表單
+        # 真名，屬性串流在其後）；舊版固定 data[15:] 使真散裝檔
+        # 屬性全失（實測 0/0、控制項全 UnknownClass）。
+        _name_len = data[14] if len(data) > 14 else 0
+        _form_name = None
+        _head_off = 15
+        if _name_len and 15 + _name_len <= len(data) and \
+                _fp_printable(data[15:15 + _name_len]):
+            _form_name = data[15:15 + _name_len].decode("latin1")
+            _head_off = 15 + _name_len
+        head_cap, head_geom = _fp_parse_form_head(data[_head_off:])
+        appearance = _fp_appearance(data[_head_off:_s], "Form")
         link_topic = (appearance.get("props") or {}).get("36")
         controls = []
         for rec in recs:
@@ -15750,7 +17086,7 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
                 continue
             info = _fp_parse_control_stream(rec["stream"], head_geom)
             controls.append({
-                "index": rec["index"], "name": None,
+                "index": rec["index"], "name": rec.get("name"),
                 "array_index": rec.get("array_index"),
                 "caption": info.get("caption"),
                 "class_name": info.get("class_name"),
@@ -15771,22 +17107,26 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
              "pops_before": c.get("pops_before") or 0} for c in _menus])
         for c, lv in zip(_menus, _levels):
             c["menu_level"] = lv
-        form = {"name": link_topic if isinstance(link_topic, str)
-                and link_topic else None,
+        form = {"name": _form_name or (link_topic
+                if isinstance(link_topic, str) and link_topic else None),
                 "caption": head_cap, "geometry": head_geom,
                 "appearance": appearance,
                 "pictures": _exp_stream_pictures(
-                    data[15:_s], "Form",
+                    data[_head_off:_s], "Form",
                     [_fp_picture_meta(p, with_payload=True)
-                     for p in _fp_parse_form_head_pictures(data[15:])]),
+                     for p in _fp_parse_form_head_pictures(data[_head_off:])]),
                 "controls": controls, "rcdata_id": None,
-                "source": "散裝二進位 FRM（無名稱清單，控制項名生成）"}
+                "code_tail_bytes": max(0, len(data) - _act),
+                "source": "散裝二進位 FRM（IDE 存檔，含表單/控制項真名）"
+                if _form_name else
+                "散裝二進位 FRM（無名稱清單，控制項名生成）"}
     base = _exp_sanitize(form.get("name") or base_name, "Form")
     fname = base + (".frm" if version == 1 else ".FRM")
     text, frx_data = _exp_render_form(version, form, None, stats,
                                       version == 1, fname)
     with open(os.path.join(out_dir, fname), "wb") as fh:
-        fh.write(text.encode("latin1", "replace"))
+        fh.write(text.replace("\n", "\r\n")
+                 .encode("latin1", "replace"))
     frx_file = None
     if frx_data:
         frx_file = os.path.splitext(fname)[0] + \
@@ -15809,10 +17149,1634 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
                  f"{result['exported_named']}、註解保留 "
                  f"{result['exported_comment']}、遺失 "
                  f"{result['lost_props']}\n"
-                 "- 無程式碼段：表單 blob 僅設計資料，事件程序不在"
-                 "散裝表單內。\n"
-                 "- FRX 為原始 payload 串接，IDE 載入未實測。\n")
+                 + (("- 設計段後另有 %d bytes 模組段（程序/符號，"
+                     "本轉換未解碼、未遺失原檔）。\n"
+                     % form.get("code_tail_bytes", 0))
+                    if form.get("code_tail_bytes") else
+                    "- 無程式碼段：表單 blob 僅設計資料。\n")
+                 + "- FRX 依目標序列化記錄，IDE 載入未實測。\n")
     return result
+
+
+# ===========================================================================
+# 第二十三輪 D：VBX（NE 自訂控制項）/ OCX・DLL（PE ActiveX）靜態解碼輸入
+# 證據：work_v23/d_declare/report.md。樣本只靜態分析不執行。
+# VBX：VBGetModelInfo 匯出機器碼型式 -> MODELINFO/MODEL（34B）->
+#   pproplist（PROPINFO 16B / 標準屬性負 id）/ peventlist（EVENTINFO 14B）。
+#   無 VBGetModelInfo 者（VB1 世代，僅 VBInitCC）以資料段 MODEL 掃描
+#   fallback，明標推定。VBX 無獨立方法表：方法以屬性呈現（如
+#   MMControl.Command、Graph.DrawMode），不另造方法清單。
+# OCX/DLL：PE 匯出/匯入/資源 + MSFT type library（名稱表/型別數/
+#   匯入 TLB/GUID 掃描）；VB5/6 OCX 本體 p-code/native 解碼不在範圍，
+#   明標。NE DLL：匯出表 + MODEL 掃描（VBX 封裝於 .dll 者）。
+# ===========================================================================
+
+_VBX_STD_PROPS = {
+    -1: ("Name", "證實"), -2: ("Index", "證實"), -3: ("Tag", "推定"),
+    -4: ("BackColor", "推定"), -5: ("ForeColor", "證實"),
+    -6: ("Left", "證實（幾何槽）"), -7: ("Top", "推定"),
+    -8: ("Width", "推定"), -9: ("Height", "推定"),
+    -10: ("Enabled", "證實"), -11: ("Visible", "證實"),
+    -13: ("Caption", "證實"), -14: ("FontName", "推定"),
+    -15: ("FontBold", "推定"), -16: ("FontItalic", "推定"),
+    -17: ("FontStrikethru", "推定"), -18: ("FontUnderline", "推定"),
+    -19: ("FontSize", "推定"), -20: ("TabIndex", "證實"),
+    -29: ("BorderStyle", "證實"), -32: ("HelpContextID", "推定"),
+}
+_VBX_STD_EVENTS = {
+    -1: "Click", -2: "DblClick", -3: "DragDrop", -4: "DragOver",
+    -5: "GotFocus", -6: "KeyDown", -7: "KeyPress", -8: "KeyUp",
+    -9: "LostFocus", -10: "MouseDown", -11: "MouseMove", -12: "MouseUp",
+}
+_VBX_PROP_TYPES = {
+    1: "String", 2: "Integer", 3: "Long", 4: "Boolean", 5: "Color",
+    6: "Enum", 7: "Single（推定）", 12: "Picture",
+}
+_VBX_EVENT_PARAM_TYPES = {1: "Integer", 2: "Long", 3: "Single",
+                          4: "Double（推定）", 6: "String（推定）"}
+
+
+def _ne_exports(ne):
+    """NE 匯出表：resident/nonresident 名稱 + entry table bundles。
+    回 [{ordinal,name,segment,offset,flags}] 與 ordinal0 說明字串。"""
+    data = ne.data
+    nonres = struct.unpack_from("<I", data, ne.ne_off + 0x2C)[0]
+    names = {}
+    for base in (ne.ne_off + ne.resname_off, nonres):
+        p = base
+        while 0 < p < len(data) and data[p]:
+            ln = data[p]
+            if p + 1 + ln + 2 > len(data):
+                break
+            names[struct.unpack_from("<H", data, p + 1 + ln)[0]] = \
+                data[p + 1:p + 1 + ln].decode("latin1", "replace")
+            p += 1 + ln + 2
+    ents = {}
+    p = ne.ne_off + ne.entry_off
+    end = p + ne.entry_len
+    ordinal = 1
+    while p + 2 <= end and p + 2 <= len(data):
+        cnt, typ = data[p], data[p + 1]
+        p += 2
+        if not cnt:
+            break
+        if typ == 0:
+            ordinal += cnt
+            continue
+        for _ in range(cnt):
+            if typ == 0xFF:  # movable
+                if p + 6 > len(data):
+                    break
+                ents[ordinal] = (data[p + 3],
+                                 struct.unpack_from("<H", data, p + 4)[0],
+                                 data[p])
+                p += 6
+            else:  # fixed segment = typ
+                if p + 3 > len(data):
+                    break
+                ents[ordinal] = (typ,
+                                 struct.unpack_from("<H", data, p + 1)[0],
+                                 data[p])
+                p += 3
+            ordinal += 1
+    out = [{"ordinal": o, "name": names.get(o), "segment": s,
+            "offset": off, "flags": fl}
+           for o, (s, off, fl) in sorted(ents.items())]
+    return out, names.get(0)
+
+
+def _vbx_cstr(d, off):
+    if not off or off >= len(d):
+        return None
+    e = d.find(b"\x00", off)
+    if e < 0 or e - off > 80 or e == off:
+        return None
+    s = d[off:e]
+    if not all(32 <= c < 127 for c in s):
+        return None
+    return s.decode("latin1")
+
+
+def _vbx_follow_mov(code, pos):
+    for _ in range(16):
+        if pos >= len(code):
+            return None
+        op = code[pos]
+        if op == 0xB8 and pos + 2 < len(code):
+            return struct.unpack_from("<H", code, pos + 1)[0]
+        if op == 0xEB:
+            pos += 2 + struct.unpack_from("<b", code, pos + 1)[0]
+        elif op == 0xE9:
+            pos += 3 + struct.unpack_from("<h", code, pos + 1)[0]
+        elif op == 0x90:
+            pos += 1
+        else:
+            return None
+    return None
+
+
+def _vbx_modelinfo_offsets(code):
+    """VBGetModelInfo 機器碼 -> [(version門檻, 資料段offset)]。
+    型式：cmp [bp+6]/bx,imm16; jae/jb; mov ax,imm（可鏈 cmp 0x200/0x300）
+    或單一 mov ax,imm; mov dx,ds。逐版本值模擬分支（靜態）。"""
+    cmp_pats = (b"\x81\x7e\x06", b"\x81\xfb")
+    starts = [code.find(p) for p in cmp_pats]
+    starts = [s for s in starts if 0 <= s <= 40]
+    if not starts:
+        m = re.search(rb"\xb8(..)\x8c\xda", code[:64], re.S)
+        if m:
+            return [(0, struct.unpack_from("<H", m.group(1))[0])]
+        return []
+    out = []
+    for ver in (0x100, 0x200, 0x300):
+        p = min(starts)
+        pos = None
+        for _ in range(32):
+            if code[p:p + 3] == b"\x81\x7e\x06":
+                imm = struct.unpack_from("<H", code, p + 3)[0]
+                j = p + 5
+            elif code[p:p + 2] == b"\x81\xfb":
+                imm = struct.unpack_from("<H", code, p + 2)[0]
+                j = p + 4
+            elif p < len(code) and code[p] == 0xB8:
+                pos = struct.unpack_from("<H", code, p + 1)[0]
+                break
+            elif p < len(code) and code[p] == 0xEB:
+                p += 2 + struct.unpack_from("<b", code, p + 1)[0]
+                continue
+            elif p < len(code) and code[p] == 0xE9:
+                p += 3 + struct.unpack_from("<h", code, p + 1)[0]
+                continue
+            elif p < len(code) and code[p] == 0x90:
+                p += 1
+                continue
+            else:
+                break
+            if j < len(code) and code[j] in (0x72, 0x73):
+                rel = struct.unpack_from("<b", code, j + 1)[0]
+                taken = (ver >= imm) if code[j] == 0x73 else (ver < imm)
+                p = j + 2 + rel if taken else j + 2
+                continue
+            break
+        if pos is not None:
+            out.append((ver, pos))
+    return out
+
+
+def _vbx_parse_model(d, off):
+    """MODEL 34B：usVersion/fl/pctlproc/fsClassStyle/flWndStyle/cbCtlExtra/
+    idBmpPalette/cpszDefClsName/cpszDefCtlName/cpszDefParentName/
+    pproplist/peventlist/tail。far ptr segment 欄為 NE reloc chain，不用。"""
+    if off < 0 or off + 34 > len(d):
+        return None
+    w = struct.unpack_from("<17H", d, off)
+    cls, ctl = _vbx_cstr(d, w[10]), _vbx_cstr(d, w[11])
+    if not cls or not ctl:
+        return None
+    return {"off": off, "version": w[0], "fl": w[1] | (w[2] << 16),
+            "ctlproc_off": w[3], "class_style": w[5],
+            "wnd_style": w[6] | (w[7] << 16), "cb_extra": w[8],
+            "bmp_palette": w[9], "class_name": cls, "control_name": ctl,
+            "parent": _vbx_cstr(d, w[12]) if w[12] else None,
+            "proplist": w[13], "eventlist": w[14],
+            "tail": [w[15], w[16]]}
+
+
+def _vbx_models_at(d, off):
+    m = _vbx_parse_model(d, off)
+    if m and m["version"] in (0x100, 0x200, 0x300):
+        return [m], "MODEL"
+    if 0 <= off and off + 6 <= len(d):
+        ver, arr = struct.unpack_from("<HH", d, off)
+        if ver in (0x100, 0x200, 0x300) and arr and arr + 4 <= len(d):
+            models, p = [], arr
+            while p + 4 <= len(d) and len(models) < 64:
+                moff = struct.unpack_from("<H", d, p)[0]
+                p += 4
+                if moff == 0:
+                    break
+                mm = _vbx_parse_model(d, moff)
+                if not mm:
+                    break
+                models.append(mm)
+            if models:
+                return models, "MODELINFO"
+    return [], None
+
+
+def _vbx_parse_props(d, off):
+    """pproplist：near ptr 陣列 0 結尾；負值=標準屬性 id；正值=PROPINFO
+    16B [pszName][type|flags<<8][field4][ibData][default dword]
+    [enumListPtr][enumMax]。enum 清單為字串 ptr 陣列（推定格式）。"""
+    out = []
+    if not off:
+        return out
+    p, idx = off, 0
+    while p + 2 <= len(d) and idx < 512:
+        v = struct.unpack_from("<H", d, p)[0]
+        p += 2
+        if v == 0:
+            break
+        if v >= 0x8000:
+            std = v - 0x10000
+            name, tier = _VBX_STD_PROPS.get(std, (None, "未解"))
+            out.append({"index": idx, "std_id": std, "name": name,
+                        "name_tier": tier})
+        else:
+            if v + 16 > len(d):
+                break
+            rw = struct.unpack_from("<8H", d, v)
+            e = {"index": idx, "record_off": v,
+                 "name": _vbx_cstr(d, rw[0]), "name_tier": "證實",
+                 "type_code": rw[1] & 0xFF,
+                 "type": _VBX_PROP_TYPES.get(rw[1] & 0xFF,
+                                             f"type{rw[1] & 0xFF}"),
+                 "flags": rw[1] >> 8, "field4": rw[2], "ib_data": rw[3],
+                 "default": rw[4] | (rw[5] << 16),
+                 "enum_ptr": rw[6], "enum_max": rw[7]}
+            if e["type_code"] == 6 and rw[6]:
+                vals = []
+                for k in range(min(rw[7] + 1, 64)):
+                    if rw[6] + k * 2 + 2 > len(d):
+                        break
+                    sp = struct.unpack_from("<H", d, rw[6] + k * 2)[0]
+                    s = _vbx_cstr(d, sp)
+                    if s is None:
+                        break
+                    vals.append(s)
+                if vals:
+                    e["enum_values"] = vals
+            out.append(e)
+        idx += 1
+    return out
+
+
+def _vbx_parse_events(d, off):
+    """peventlist：near ptr 陣列 0 結尾；負值=標準事件 id；正值=
+    EVENTINFO 14B [pszName][cParams][cbParams][paramTypesPtr]
+    [paramNamesPtr][w5][w6]。paramNames 為 "Name As Type, ..." 字串。"""
+    out = []
+    if not off:
+        return out
+    p, idx = off, 0
+    while p + 2 <= len(d) and idx < 512:
+        v = struct.unpack_from("<H", d, p)[0]
+        p += 2
+        if v == 0:
+            break
+        if v >= 0x8000:
+            std = v - 0x10000
+            out.append({"index": idx, "std_id": std,
+                        "name": _VBX_STD_EVENTS.get(std),
+                        "name_tier": "推定（標準事件表）" if std in
+                        _VBX_STD_EVENTS else "未解"})
+        else:
+            if v + 14 > len(d):
+                break
+            rw = struct.unpack_from("<7H", d, v)
+            e = {"index": idx, "record_off": v,
+                 "name": _vbx_cstr(d, rw[0]), "name_tier": "證實",
+                 "n_params": rw[1],
+                 "param_names": _vbx_cstr(d, rw[4]) if rw[1] else None}
+            if rw[1] and rw[3]:
+                types = []
+                for k in range(min(rw[1], 16)):
+                    if rw[3] + k * 2 + 2 > len(d):
+                        break
+                    tc = struct.unpack_from("<H", d, rw[3] + k * 2)[0]
+                    types.append(_VBX_EVENT_PARAM_TYPES.get(
+                        tc, f"type{tc}"))
+                e["param_types"] = types
+            out.append(e)
+        idx += 1
+    return out
+
+
+def _vbx_scan_models(d):
+    """資料段 MODEL 掃描 fallback（無 VBGetModelInfo 匯出，推定）。"""
+    out, seen = [], set()
+    for off in range(0, len(d) - 34, 2):
+        m = _vbx_parse_model(d, off)
+        if not m or m["version"] not in (0x100, 0x200, 0x300):
+            continue
+        if m["cb_extra"] > 8192 or not m["proplist"]:
+            continue
+        props = _vbx_parse_props(d, m["proplist"])
+        if len(props) < 3 or not any(p.get("name") for p in props):
+            continue
+        if any("name" in p and p.get("record_off") is not None
+               and not p["name"] for p in props):
+            continue
+        key = (m["class_name"], m["control_name"], m["version"])
+        if key in seen:
+            continue
+        seen.add(key)
+        m["props"] = props
+        m["events"] = _vbx_parse_events(d, m["eventlist"]) \
+            if m["eventlist"] else []
+        m["via"] = "scan"
+        m["info_kind"] = "MODEL(scan)"
+        out.append(m)
+    return out
+
+
+def analyze_vbx_bytes(data, filename=""):
+    """VBX / NE DLL 自訂控制項靜態解碼。回 dict（models/exports/證據）。"""
+    ne = NEFile(data, filename)
+    exports, description = _ne_exports(ne)
+    d = b""
+    if 1 <= ne.autodata <= len(ne.segments):
+        d = ne.segment_bytes(ne.segments[ne.autodata - 1])
+    result = {"file": filename, "size": len(data), "format": "NE",
+              "is_dll": bool(ne.flags & 0x8000),
+              "resident_name": ne.resident_name,
+              "description": description,
+              "imports": list(ne.imported_modules),
+              "exports": exports, "models": [], "evidence": []}
+    for e in exports:
+        if e["name"] and e["name"].upper() == "VBGETMODELINFO" \
+                and 1 <= e["segment"] <= len(ne.segments):
+            seg = ne.segments[e["segment"] - 1]
+            code = ne.segment_bytes(seg)[e["offset"]:e["offset"] + 96]
+            offs = _vbx_modelinfo_offsets(code)
+            result["getmodelinfo"] = {"segment": e["segment"],
+                                      "offset": e["offset"],
+                                      "offsets": offs}
+            seen = set()
+            for ver, moff in offs:
+                if moff in seen:
+                    continue
+                seen.add(moff)
+                models, kind = _vbx_models_at(d, moff)
+                for m in models:
+                    m["via"] = f"VBGetModelInfo(>={ver:#x})"
+                    m["info_kind"] = kind
+                    m["props"] = _vbx_parse_props(d, m["proplist"])
+                    m["events"] = _vbx_parse_events(d, m["eventlist"])
+                    result["models"].append(m)
+            if result["models"]:
+                result["evidence"].append(
+                    "VBGetModelInfo 匯出機器碼型式 -> MODELINFO/MODEL"
+                    "（證實）")
+    if not result["models"] and d:
+        result["models"] = _vbx_scan_models(d)
+        if result["models"]:
+            result["evidence"].append(
+                "無 VBGetModelInfo 匯出（VB1 世代僅 VBInitCC）："
+                "資料段 MODEL 掃描（推定）")
+    result["unresolved"] = [
+        "標準屬性 id -12/-21/-22/-23/-25/-26/-39/-41/-42/-43 名稱未解"
+        "（只報 std id）",
+        "PROPINFO field4/flags 位元語意未全解（原值保留）",
+        "VBX 無獨立方法表：方法以屬性呈現，不另列方法清單",
+    ]
+    return result
+
+
+def render_vbx(result):
+    lines = [f"檔案：{result['file']}（{result['size']} B）NE"
+             f"{' DLL' if result['is_dll'] else ''} "
+             f"resident={result['resident_name']}"]
+    if result.get("description"):
+        lines.append(f"說明：{result['description']}")
+    if result["imports"]:
+        lines.append("imports：" + ", ".join(result["imports"]))
+    named = [e for e in result["exports"] if e["name"]]
+    if named:
+        lines.append("匯出：" + ", ".join(
+            f"{e['name']}@{e['ordinal']}" for e in named))
+    for ev in result["evidence"]:
+        lines.append("證據：" + ev)
+    if not result["models"]:
+        lines.append("未找到 MODEL（非 VBX 自訂控制項或格式未解）")
+    for m in result["models"]:
+        lines.append(
+            f"控制項 {m['control_name']}（class {m['class_name']}"
+            f"{' parent ' + m['parent'] if m['parent'] else ''}，"
+            f"MODEL v{m['version']:#x}，{m['info_kind']} via {m['via']}，"
+            f"cbCtlExtra={m['cb_extra']}，bmpPalette={m['bmp_palette']}）")
+        lines.append(f"  屬性 {len(m['props'])}：")
+        for p in m["props"]:
+            if "std_id" in p:
+                lines.append(f"    [{p['index']}] std{p['std_id']} "
+                             f"{p['name'] or '（名稱未解）'}"
+                             f"（{p['name_tier']}）")
+            else:
+                extra = ""
+                if p.get("enum_values"):
+                    extra = " enum=" + "/".join(p["enum_values"])
+                lines.append(f"    [{p['index']}] {p['name']} As "
+                             f"{p['type']}（default={p['default']}，"
+                             f"ibData={p['ib_data']}，flags={p['flags']:#x}"
+                             f"{extra}）")
+        lines.append(f"  事件 {len(m['events'])}：")
+        for e in m["events"]:
+            if "std_id" in e:
+                lines.append(f"    [{e['index']}] std{e['std_id']} "
+                             f"{e['name'] or '（名稱未解）'}"
+                             f"（{e['name_tier']}）")
+            else:
+                params = e.get("param_names") or ""
+                lines.append(f"    [{e['index']}] {e['name']}({params})")
+    for u in result.get("unresolved") or []:
+        lines.append("未解：" + u)
+    return "\n".join(lines)
+
+
+# --- PE DLL/OCX（ActiveX）進階報告 ---
+
+def _pe_parse(data):
+    """PE 表頭/區段/import/export/資源目錄（靜態）。回 dict 或 None。"""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None
+    off = struct.unpack_from("<I", data, 0x3C)[0]
+    if off + 24 > len(data) or data[off:off + 4] != b"PE\x00\x00":
+        return None
+    machine, nsec = struct.unpack_from("<HH", data, off + 4)
+    characteristics = struct.unpack_from("<H", data, off + 22)[0]
+    opt_size = struct.unpack_from("<H", data, off + 20)[0]
+    opt = off + 24
+    magic = struct.unpack_from("<H", data, opt)[0] if opt + 2 <= len(data) \
+        else 0
+    is64 = magic == 0x20B
+    dd_base = opt + (112 if is64 else 96)
+    sections = []
+    sec_off = opt + opt_size
+    for i in range(nsec):
+        p = sec_off + i * 40
+        if p + 40 > len(data):
+            break
+        name = data[p:p + 8].split(b"\x00")[0].decode("latin1", "replace")
+        vsize, vaddr, raw_size, raw_ptr = struct.unpack_from(
+            "<IIII", data, p + 8)
+        sections.append({"name": name, "vaddr": vaddr, "vsize": vsize,
+                         "raw_size": raw_size, "raw_ptr": raw_ptr})
+
+    def rva_to_off(rva):
+        for s in sections:
+            if s["vaddr"] <= rva < s["vaddr"] + max(s["vsize"],
+                                                    s["raw_size"]):
+                return s["raw_ptr"] + (rva - s["vaddr"])
+        return None
+
+    def cstr_at(rva):
+        p = rva_to_off(rva)
+        if p is None:
+            return None
+        end = data.find(b"\x00", p)
+        if end <= p or end - p > 512:
+            return None
+        return data[p:end].decode("latin1", "replace")
+
+    dirs = []
+    for i in range(16):
+        if dd_base + i * 8 + 8 <= len(data):
+            dirs.append(struct.unpack_from("<II", data, dd_base + i * 8))
+        else:
+            dirs.append((0, 0))
+    imports = []
+    p = rva_to_off(dirs[1][0]) if dirs[1][0] else None
+    guard = 0
+    while p is not None and p + 20 <= len(data) and guard < 256:
+        guard += 1
+        fields = struct.unpack_from("<IIIII", data, p)
+        if not any(fields):
+            break
+        nm = cstr_at(fields[3])
+        if nm:
+            imports.append(nm)
+        p += 20
+    exports = []
+    exp_name = None
+    p = rva_to_off(dirs[0][0]) if dirs[0][0] else None
+    if p is not None and p + 40 <= len(data):
+        (_c, _t, _maj, _min, name_rva, base, nfunc, nname,
+         _addr_func, addr_names, addr_ord) = struct.unpack_from(
+            "<IIHHIIIIIII", data, p)
+        exp_name = cstr_at(name_rva)
+        names_p = rva_to_off(addr_names)
+        ord_p = rva_to_off(addr_ord)
+        if names_p is not None and ord_p is not None:
+            for i in range(min(nname, 4096)):
+                if names_p + i * 4 + 4 > len(data) or \
+                        ord_p + i * 2 + 2 > len(data):
+                    break
+                nrva = struct.unpack_from("<I", data, names_p + i * 4)[0]
+                ordi = struct.unpack_from("<H", data, ord_p + i * 2)[0]
+                exports.append({"name": cstr_at(nrva),
+                                "ordinal": base + ordi})
+    resources = []
+
+    def walk_res(rva, depth, path):
+        p = rva_to_off(rva)
+        if p is None or p + 16 > len(data) or depth > 3:
+            return
+        _c, _t, _maj, _min, _named, count = struct.unpack_from(
+            "<IIHHHH", data, p)
+        for i in range(min(count, 512)):
+            ep = p + 16 + i * 8
+            if ep + 8 > len(data):
+                break
+            name_id, target = struct.unpack_from("<II", data, ep)
+            label = name_id & 0x7FFFFFFF
+            if name_id & 0x80000000:
+                sp = rva_to_off(dirs[2][0] + label)
+                if sp is not None and sp + 2 <= len(data):
+                    ln = struct.unpack_from("<H", data, sp)[0]
+                    label = data[sp + 2:sp + 2 + ln * 2].decode(
+                        "utf-16-le", "replace")
+            if target & 0x80000000:
+                walk_res(dirs[2][0] + (target & 0x7FFFFFFF), depth + 1,
+                         path + [label])
+            else:
+                dp = rva_to_off(dirs[2][0] + target)
+                if dp is not None and dp + 16 <= len(data):
+                    drva, dsize = struct.unpack_from("<II", data, dp)
+                    resources.append({"path": path + [label],
+                                      "rva": drva, "size": dsize,
+                                      "file_off": rva_to_off(drva)})
+    if dirs[2][0]:
+        walk_res(dirs[2][0], 0, [])
+    return {"machine": machine, "is_dll": bool(characteristics & 0x2000),
+            "is64": is64, "sections": sections, "imports": imports,
+            "exports": exports, "export_name": exp_name,
+            "resources": resources, "dirs": dirs}
+
+
+def _parse_typelib_msft(tl):
+    """MSFT type library：header/typeinfo 數/名稱表/字串表/匯入 TLB。
+    成員（func/var）記錄深層解析未實作，明標未解。"""
+    if len(tl) < 0x54 or tl[:4] != b"MSFT":
+        return None
+    hdr = [struct.unpack_from("<I", tl, i * 4)[0] for i in range(21)]
+    nr = hdr[8]
+    if nr > 100000:
+        return None
+    dir_off = 0x54 + nr * 4
+    segs = []
+    for s in range(15):
+        if dir_off + s * 16 + 16 > len(tl):
+            segs.append((0xFFFFFFFF, 0))
+            continue
+        off, length = struct.unpack_from("<II", tl, dir_off + s * 16)
+        segs.append((off, length))
+    names = []
+    # seg7 名稱表：8B ff 前綴 + [len][flags][hash][name pad4][dword][dword]
+    if segs[7][0] != 0xFFFFFFFF:
+        p = segs[7][0] + 8
+        end = min(segs[7][0] + segs[7][1], len(tl))
+        while p + 4 <= end and len(names) < 20000:
+            ln = tl[p]
+            if ln == 0 or p + 4 + ln > end:
+                break
+            name = tl[p + 4:p + 4 + ln].decode("latin1", "replace")
+            if not all(32 <= ord(c) < 127 for c in name):
+                break
+            names.append({"name": name, "flags": tl[p + 1],
+                          "is_typeinfo": tl[p + 1] == 0x38})
+            p += 4 + ((ln + 3) & ~3) + 8
+    strings = []
+    if segs[8][0] != 0xFFFFFFFF:
+        p = segs[8][0]
+        end = min(segs[8][0] + segs[8][1], len(tl))
+        while p + 2 <= end and len(strings) < 20000:
+            ln = struct.unpack_from("<H", tl, p)[0]
+            if ln == 0 or ln > 4096 or p + 2 + ln > end:
+                break
+            raw_s = tl[p + 2:p + 2 + ln]
+            if not all(32 <= c < 127 for c in raw_s):
+                break
+            strings.append(raw_s.decode("latin1"))
+            p += 2 + ((ln + 3) & ~3)
+    import_files = []
+    if segs[2][0] != 0xFFFFFFFF:
+        chunk = tl[segs[2][0]:segs[2][0] + segs[2][1]]
+        for m in re.finditer(rb"[ -~]{4,}\.(?:TLB|OLB|OCX|DLL)",
+                             chunk, re.I):
+            import_files.append(m.group().decode("latin1"))
+    return {"lcid": hdr[3], "version_word": hdr[5],
+            "typeinfo_count": nr, "name_count_header": hdr[12],
+            "names": names, "strings": strings,
+            "import_files": import_files,
+            "segments": [{"off": o, "length": l} for o, l in segs]}
+
+
+def analyze_pe_dll_bytes(data, filename=""):
+    """PE DLL/OCX 靜態進階報告：匯出/匯入/資源/type library/ActiveX
+    註冊匯出/VB runtime 判定。VB5/6 本體解碼不在範圍，明標。"""
+    pe = _pe_parse(data)
+    if pe is None:
+        return None
+    ext = os.path.splitext(filename)[1].lower()
+    upper_imports = [s.upper() for s in pe["imports"]]
+    vb_version = None
+    for dll, ver in (("MSVBVM60.DLL", 6), ("MSVBVM50.DLL", 5),
+                     ("VB40032.DLL", 4)):
+        if dll in upper_imports:
+            vb_version = ver
+            break
+    export_names = [e["name"] for e in pe["exports"] if e["name"]]
+    activex = [n for n in ("DllRegisterServer", "DllUnregisterServer",
+                           "DllGetClassObject", "DllCanUnloadNow",
+                           "DllInstall") if n in export_names]
+    typelib = None
+    typelib_source = None
+    # 資源中找 MSFT（TYPELIB 資源型別名或內容魔數）
+    for r in pe["resources"]:
+        if r["file_off"] is not None and \
+                data[r["file_off"]:r["file_off"] + 4] == b"MSFT":
+            typelib = _parse_typelib_msft(
+                data[r["file_off"]:r["file_off"] + r["size"]])
+            typelib_source = f"資源 {r['path']}"
+            break
+    if typelib is None:
+        idx = data.find(b"MSFT")
+        if idx >= 0:
+            typelib = _parse_typelib_msft(data[idx:])
+            typelib_source = "檔案內 MSFT 魔數掃描（推定）"
+    return {"file": filename, "size": len(data), "format": "PE",
+            "is_dll": pe["is_dll"], "is64": pe["is64"],
+            "is_ocx": ext == ".ocx", "vb_version": vb_version,
+            "sections": [s["name"] for s in pe["sections"]],
+            "imports": pe["imports"], "exports": pe["exports"],
+            "export_name": pe["export_name"],
+            "activex_exports": activex,
+            "resources": [{"path": r["path"], "size": r["size"]}
+                          for r in pe["resources"]],
+            "typelib": typelib, "typelib_source": typelib_source,
+            "unresolved": [
+                "VB5/6 OCX/DLL 本體（p-code/native）解碼不在本解碼器"
+                "範圍（VB1-3 NE 為主），僅靜態辨識與 type library 名稱層",
+                "type library 成員（func/var）記錄與類別歸屬深層解析"
+                "未實作：名稱表全列、歸屬未解",
+            ]}
+
+
+def render_pe_dll(result):
+    lines = [f"檔案：{result['file']}（{result['size']} B）PE"
+             f"{'64' if result['is64'] else '32'}"
+             f"{' DLL' if result['is_dll'] else ''}"
+             f"{' OCX' if result['is_ocx'] else ''}"]
+    if result["vb_version"]:
+        lines.append(f"VB 版本：VB{result['vb_version']}"
+                     "（runtime import 證實；本體解碼不在範圍）")
+    lines.append("區段：" + ", ".join(result["sections"]))
+    if result["imports"]:
+        lines.append("imports：" + ", ".join(result["imports"][:30]))
+    if result["exports"]:
+        lines.append(f"匯出 {len(result['exports'])}："
+                     + ", ".join(f"{e['name']}@{e['ordinal']}"
+                                 for e in result["exports"][:40]
+                                 if e["name"]))
+    if result["activex_exports"]:
+        lines.append("ActiveX 註冊匯出：" + ", ".join(
+            result["activex_exports"]))
+    if result["resources"]:
+        lines.append(f"資源 {len(result['resources'])} 項："
+                     + ", ".join(f"{r['path']}({r['size']}B)"
+                                 for r in result["resources"][:20]))
+    tl = result.get("typelib")
+    if tl:
+        lines.append(f"Type library（{result['typelib_source']}）："
+                     f"typeinfo {tl['typeinfo_count']}、名稱表 "
+                     f"{len(tl['names'])}（表頭計數 "
+                     f"{tl['name_count_header']}）、字串 {len(tl['strings'])}"
+                     f"、lcid={tl['lcid']:#x}")
+        if tl["import_files"]:
+            lines.append("  匯入 TLB：" + ", ".join(tl["import_files"]))
+        type_names = [n["name"] for n in tl["names"] if n["is_typeinfo"]]
+        if type_names:
+            lines.append("  型別名（flags=0x38，推定）：" + ", ".join(
+                type_names[:60]))
+        lines.append("  名稱表：" + ", ".join(
+            n["name"] for n in tl["names"][:80]))
+        if tl["strings"]:
+            lines.append("  字串表（前 20）：" + " | ".join(
+                tl["strings"][:20]))
+    else:
+        lines.append("Type library：未找到 MSFT（無或格式未解）")
+    for u in result.get("unresolved") or []:
+        lines.append("未解：" + u)
+    return "\n".join(lines)
+
+
+# ===========================================================================
+# 第二十三輪 A：UPX 靜態解包（PE）＋常見 packer 偵測擴充。
+# 只學公開功能面（競品宣稱 UPX 自動解包），不拆競品核心、不執行樣本。
+# 格式證據：本機 UPX 4.2.2 封裝自寫 PE32/PE32+ 實測（PackHeader 佈局、
+# NRV2B/2D/2E、LZMA props、filter、尾部原表頭塊與 import/reloc 緊湊塊，
+# Adler-32 雙重驗證）＋公開格式文件對照（fileformats.org UPX 頁）。
+# 注意：l_info/p_info/b_info 是 UPX 的 ELF/DOS 佈局；Windows PE 用
+# 32-byte PackHeader（UPX! 魔數後），PE 解包不走 l_info/p_info。
+# ELF 的 l_info/p_info 僅在 --scan 解析報告，不解包 ELF。
+# ===========================================================================
+
+_UPX_METHODS = {2: ("NRV2B", 32), 3: ("NRV2B", 8), 4: ("NRV2B", 16),
+                5: ("NRV2D", 32), 6: ("NRV2D", 8), 7: ("NRV2D", 16),
+                8: ("NRV2E", 32), 9: ("NRV2E", 8), 10: ("NRV2E", 16),
+                14: ("LZMA", None)}
+_UPX_PE_FORMATS = {9: "win32/pe", 21: "wince/arm", 36: "win64/pe",
+                   43: "win64/arm64"}
+
+
+class _NrvReader:
+    """NRV 位元流：控制位元以 8/16/32-bit LE 字組、MSB 先讀，
+    literal/offset 位元組與位元字組交錯在同一串流（依序消費）。"""
+    __slots__ = ("data", "pos", "bits", "bb", "bc")
+
+    def __init__(self, data, bits):
+        self.data = data
+        self.pos = 0
+        self.bits = bits
+        self.bb = 0
+        self.bc = 0
+
+    def byte(self):
+        if self.pos >= len(self.data):
+            raise ValueError("NRV 串流截斷（讀 byte）")
+        v = self.data[self.pos]
+        self.pos += 1
+        return v
+
+    def bit(self):
+        if self.bc == 0:
+            n = self.bits // 8
+            chunk = self.data[self.pos:self.pos + n]
+            if len(chunk) < n:
+                chunk = chunk + b"\x00" * (n - len(chunk))
+            self.bb = int.from_bytes(chunk, "little")
+            self.pos += n
+            self.bc = self.bits
+        v = (self.bb >> (self.bits - 1)) & 1
+        self.bb = (self.bb << 1) & ((1 << self.bits) - 1)
+        self.bc -= 1
+        return v
+
+
+def _nrv_decompress(data, method, u_len):
+    """NRV2B/2D/2E 解壓（純標準庫）。method 為 UPX method 編號 2-10。
+    回 bytes（長度 u_len）；串流異常 raise ValueError。"""
+    name, bits = _UPX_METHODS[method]
+    r = _NrvReader(data, bits)
+    bit = r.bit
+    byte = r.byte
+    out = bytearray()
+    out_len = 0
+    last_off = 1
+    while out_len < u_len:
+        while bit():
+            out.append(byte())
+            out_len += 1
+            if out_len >= u_len:
+                break
+        if out_len >= u_len:
+            break
+        off = 2 + bit()
+        while not bit():
+            if name == "NRV2B":
+                off = 2 * off + bit()
+            else:
+                off = 2 * (off - 1) + bit()
+                off = 2 * off + bit()
+            if off > 0x1000000:
+                raise ValueError("NRV offset 異常過大")
+        if off == 2:
+            off = last_off
+            length = bit() if name != "NRV2B" else None
+        else:
+            off = (off - 3) * 0x100 + byte()
+            if off == 0xFFFFFFFF:
+                break  # 結束標記
+            if name == "NRV2B":
+                off += 1
+                last_off = off
+            else:
+                length = (off ^ 1) & 1
+                off = (off >> 1) + 1
+                last_off = off
+        if name == "NRV2E":
+            if length:
+                length = 1 + bit()
+            elif bit():
+                length = 3 + bit()
+            else:
+                length = 2 + bit()
+                while not bit():
+                    length = 2 * length + bit()
+                length += 3
+        else:
+            if name == "NRV2B":
+                length = bit()
+            length = 2 * length + bit()
+            if length == 0:
+                length = 2 + bit()
+                while not bit():
+                    length = 2 * length + bit()
+                length += 2
+        if off > (0xD00 if name == "NRV2B" else 0x500):
+            length += 1
+        length += 1
+        if off < 1 or off > out_len:
+            raise ValueError(f"NRV match offset {off} 超出已輸出 {out_len}")
+        if out_len + length > u_len:
+            length = u_len - out_len
+        if off >= length:
+            start = out_len - off
+            out += out[start:start + length]
+        elif off == 1:
+            out += bytes((out[-1],)) * length
+        else:
+            pat = bytes(out[out_len - off:])
+            out += (pat * (length // off + 1))[:length]
+        out_len += length
+    if len(out) != u_len:
+        raise ValueError(f"NRV 解壓長度 {len(out)} != 預期 {u_len}")
+    return bytes(out)
+
+
+def _upx_lzma_decompress(data, u_len):
+    """UPX LZMA（method 14）：前 2 bytes 為 props，其後 raw LZMA1。"""
+    if len(data) < 3:
+        raise ValueError("LZMA 串流太短")
+    try:
+        import lzma
+    except Exception as exc:
+        raise ValueError(f"本機 Python 無 lzma 模組，無法解 UPX LZMA：{exc}")
+    pb = data[0] & 7
+    lc = data[1] & 0x0F
+    lp = data[1] >> 4
+    if lc + lp > 4 or pb > 4:
+        raise ValueError(f"LZMA props 異常 lc={lc} lp={lp} pb={pb}")
+    filt = [{"id": lzma.FILTER_LZMA1, "dict_size": 1 << 26,
+             "lc": lc, "lp": lp, "pb": pb}]
+    dec = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=filt)
+    out = dec.decompress(data[2:], u_len)
+    if len(out) != u_len:
+        raise ValueError(f"LZMA 解壓長度 {len(out)} != 預期 {u_len}")
+    return out
+
+
+def _upx_decompress(data, method, u_len):
+    if method == 14:
+        return _upx_lzma_decompress(data, u_len)
+    if method in _UPX_METHODS:
+        return _nrv_decompress(data, method, u_len)
+    raise ValueError(f"UPX method {method} 未支援（僅 NRV2B/2D/2E、LZMA）")
+
+
+def _parse_upx_pack_header(data, off):
+    """解析 offset 處 32-byte PackHeader；不合格式回 None。
+    版面（實測 UPX 4.2.2 + 公開文件）：magic UPX!、version、format、
+    method、level、u_adler、c_adler、u_len、c_len、u_file_size、
+    filter、filter_cto、n_mru、header checksum（bytes4..30 和 %251）。"""
+    if off < 0 or off + 32 > len(data) or data[off:off + 4] != b"UPX!":
+        return None
+    version, fmt, method, level = data[off + 4:off + 8]
+    if not (10 <= version <= 14) or method not in _UPX_METHODS:
+        return None
+    if (level & 0x0F) > 10:
+        return None
+    u_adler, c_adler, u_len, c_len, u_file_size = struct.unpack_from(
+        "<IIIII", data, off + 8)
+    filt, cto, n_mru, hchk = data[off + 28:off + 32]
+    if sum(data[off + 4:off + 31]) % 251 != hchk:
+        return None
+    if u_len == 0 or u_len > 512 * 1024 * 1024 or c_len == 0:
+        return None
+    if off + 32 + c_len > len(data):
+        return None
+    # 版本字串（PackHeader 前的 "4.22\0" 之類，僅供報告）
+    ver_str = ""
+    p = off - 1
+    if p >= 0 and data[p] == 0:
+        q = p - 1
+        while q >= 0 and 0x20 <= data[q] < 0x7F and p - q <= 12:
+            q -= 1
+        cand = data[q + 1:p].decode("latin1", "replace")
+        if cand and cand[0].isdigit() and "." in cand:
+            ver_str = cand
+    return {"offset": off, "version": version, "format": fmt,
+            "format_name": _UPX_PE_FORMATS.get(fmt, f"format{fmt}"),
+            "method": method, "method_name": _UPX_METHODS[method][0],
+            "level": level & 0x0F, "u_adler": u_adler, "c_adler": c_adler,
+            "u_len": u_len, "c_len": c_len, "u_file_size": u_file_size,
+            "filter": filt, "filter_cto": cto, "n_mru": n_mru,
+            "upx_version_str": ver_str,
+            "c_adler_ok": zlib.adler32(
+                data[off + 32:off + 32 + c_len]) == c_adler}
+
+
+def find_upx_pack_header(data):
+    """找可信 PackHeader：全檔搜 UPX!，以 header checksum＋
+    壓縮資料 Adler-32 驗證（改名區段/魔數被改者不在此列）。
+    回 dict 或 None；c_adler 不合者僅在無全合者時回傳（標記）。"""
+    best = None
+    start = 0
+    while True:
+        j = data.find(b"UPX!", start)
+        if j < 0:
+            break
+        ph = _parse_upx_pack_header(data, j)
+        if ph is not None:
+            if ph["c_adler_ok"]:
+                return ph
+            if best is None:
+                best = ph
+        start = j + 1
+    return best
+
+
+def _upx_pe_info(data):
+    """PE 表頭/區段/資料目錄（靜態）。非 PE 回 None。"""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\x00\x00":
+        return None
+    machine, nsec = struct.unpack_from("<HH", data, pe + 4)
+    opt_size = struct.unpack_from("<H", data, pe + 20)[0]
+    char = struct.unpack_from("<H", data, pe + 22)[0]
+    opt = pe + 24
+    if opt + opt_size > len(data) or nsec > 96:
+        return None
+    magic = struct.unpack_from("<H", data, opt)[0]
+    is64 = magic == 0x20B
+    if magic not in (0x10B, 0x20B):
+        return None
+    dd_base = opt + (112 if is64 else 96)
+    ndirs = 0
+    if dd_base - 4 >= opt:
+        ndirs = struct.unpack_from("<I", data, dd_base - 4)[0]
+    dirs = []
+    for i in range(16):
+        if i < ndirs and dd_base + i * 8 + 8 <= opt + opt_size:
+            dirs.append(struct.unpack_from("<II", data, dd_base + i * 8))
+        else:
+            dirs.append((0, 0))
+    sections = []
+    for i in range(nsec):
+        p = opt + opt_size + i * 40
+        if p + 40 > len(data):
+            break
+        name = data[p:p + 8].split(b"\x00")[0].decode("latin1", "replace")
+        vsize, vaddr, raw_size, raw_ptr = struct.unpack_from(
+            "<IIII", data, p + 8)
+        sections.append({"name": name, "vsize": vsize, "vaddr": vaddr,
+                         "raw_size": raw_size, "raw_ptr": raw_ptr,
+                         "char": struct.unpack_from("<I", data, p + 36)[0],
+                         "hdr_off": p})
+    return {"pe_off": pe, "machine": machine, "nsec": nsec,
+            "opt_off": opt, "opt_size": opt_size, "char": char,
+            "is64": is64, "is_dll": bool(char & 0x2000),
+            "entry": struct.unpack_from("<I", data, opt + 16)[0],
+            "size_of_code": struct.unpack_from("<I", data, opt + 4)[0],
+            "base_of_code": struct.unpack_from("<I", data, opt + 20)[0],
+            "image_base": struct.unpack_from(
+                "<Q" if is64 else "<I", data,
+                opt + (24 if is64 else 28))[0],
+            "size_of_image": struct.unpack_from("<I", data, opt + 56)[0],
+            "dirs": dirs, "sections": sections}
+
+
+def _upx_rva_to_off(sections, rva):
+    for s in sections:
+        if s["raw_size"] and s["vaddr"] <= rva < s["vaddr"] + max(
+                s["vsize"], s["raw_size"]):
+            return s["raw_ptr"] + (rva - s["vaddr"])
+    return None
+
+
+def _upx_undo_filter(img, filt, cto, code_off, code_size):
+    """還原 UPX call-trick filter（x86）。img 為 bytearray（解壓輸出，
+    座標以第一區段 RVA 為 0）。回還原處數；不支援 filter raise。"""
+    if filt == 0 or code_size < 6:
+        return 0
+    end = min(len(img), code_off + code_size)
+    if code_off < 0 or code_off >= end:
+        return 0
+    count = 0
+    if filt in (0x24, 0x25, 0x26, 0x36, 0x46, 0x49):
+        if code_size > 16 * 1024 * 1024:
+            return 0  # packer 對過大 code 不套 filter（公開文件）
+        ops = {0x24: (0xE8,), 0x25: (0xE9,)}.get(filt, (0xE8, 0xE9))
+        i = code_off
+        while i < end - 4:
+            op_len = 0
+            if img[i] in ops:
+                op_len = 1
+            elif filt == 0x49 and img[i] == 0x0F and \
+                    0x80 <= img[i + 1] <= 0x8F and i + 6 <= end:
+                op_len = 2
+            if op_len and i + op_len + 4 <= end:
+                p = i + op_len
+                val = struct.unpack_from(">I", img, p)[0]
+                if (val >> 24) == cto:
+                    disp = (val - (cto << 24) - p) & 0xFFFFFFFF
+                    struct.pack_into("<I", img, p, disp)
+                    count += 1
+                    i = p + 4
+                    continue
+            i += 1
+        return count
+    if 0x11 <= filt <= 0x19:  # CT32
+        ops = (0xE8,) if filt in (0x11, 0x14, 0x17) else \
+            (0xE9,) if filt in (0x12, 0x15, 0x18) else (0xE8, 0xE9)
+        i = code_off
+        while i < end - 4:
+            if img[i] in ops:
+                p = i + 1
+                if filt <= 0x13:
+                    val = struct.unpack_from("<I", img, p)[0]
+                else:
+                    val = struct.unpack_from(">I", img, p)[0]
+                struct.pack_into("<I", img, p, (val - p) & 0xFFFFFFFF)
+                count += 1
+                i = p + 4
+            else:
+                i += 1
+        return count
+    raise ValueError(f"UPX filter 0x{filt:02x} 未支援還原"
+                     "（ARM/ARM64/CTOJR 等；x86 CTO/CT32 已支援）")
+
+
+def _upx_cstr(data, off, limit=512):
+    if off is None or off < 0 or off >= len(data):
+        return None
+    end = data.find(b"\x00", off, min(len(data), off + limit))
+    if end < 0:
+        return None
+    return data[off:end].decode("latin1", "replace")
+
+
+def unpack_upx_pe(data):
+    """UPX PE 靜態解包：回 (解包後 PE bytes, info dict)。
+    原檔不動、不執行。失敗 raise ValueError（訊息明示卡點）。
+    重建：原表頭/節表、filter 還原、import 名稱/IAT/descriptor、
+    reloc 表與 fixup 值、export 表、保留資源回拷與資源目錄、
+    overlay 保留；checksum 與 IAT/bound-import 目錄清零（同 upx -d）。"""
+    packed = _upx_pe_info(data)
+    if packed is None:
+        raise ValueError("不是 PE 檔（UPX PE 解包僅支援 PE32/PE32+）")
+    ph = find_upx_pack_header(data)
+    if ph is None:
+        raise ValueError("找不到可信 UPX PackHeader（魔數/checksum 不合，"
+                         "可能被改名/竄改或非 UPX 封裝）")
+    if not ph["c_adler_ok"]:
+        raise ValueError("PackHeader 壓縮資料 Adler-32 不合，拒絕解包")
+    if ph["format"] not in _UPX_PE_FORMATS:
+        raise ValueError(f"UPX format {ph['format']} 非 Windows PE，"
+                         "本解包器不支援")
+    comp = data[ph["offset"] + 32:ph["offset"] + 32 + ph["c_len"]]
+    out = _upx_decompress(comp, ph["method"], ph["u_len"])
+    if zlib.adler32(out) != ph["u_adler"]:
+        raise ValueError("解壓輸出 Adler-32 與 PackHeader 不合")
+    img = bytearray(out)
+    warnings = []
+    # 尾部：最後 4 bytes = 原 PE 表頭塊在輸出中的 offset
+    if len(img) < 4:
+        raise ValueError("解壓輸出太短")
+    tail_off = struct.unpack_from("<I", img, len(img) - 4)[0]
+    if tail_off + 24 > len(img) or img[tail_off:tail_off + 4] != b"PE\x00\x00":
+        raise ValueError("尾部原 PE 表頭塊定位失敗")
+    blk = bytes(img[tail_off:])
+    o_nsec = struct.unpack_from("<H", blk, 6)[0]
+    o_opt_size = struct.unpack_from("<H", blk, 20)[0]
+    if o_nsec == 0 or o_nsec > 96:
+        raise ValueError(f"原區段數異常 {o_nsec}")
+    hdr_len = 24 + o_opt_size
+    sec_end = hdr_len + o_nsec * 40
+    if sec_end > len(blk):
+        raise ValueError("原表頭塊截斷")
+    orig_hdr = bytearray(blk[:hdr_len])
+    orig_secs_raw = blk[hdr_len:sec_end]
+    extra = blk[sec_end:-4]
+    # header v14：extra 尾 8 bytes 為 flags/gap（公開文件；本機無樣本）
+    v14_flags = None
+    if ph["version"] >= 14 and len(extra) >= 8:
+        v14_flags = extra[-8]
+        extra = extra[:-8]
+        warnings.append("PackHeader v14 flags/gap 依公開文件解析，未實測")
+    # 原表頭欄位（以 blk 為準，座標轉 img 座標系）
+    o_magic = struct.unpack_from("<H", blk, 24)[0]
+    o_is64 = o_magic == 0x20B
+    o_dd = 24 + (112 if o_is64 else 96)
+    o_ndirs = struct.unpack_from("<I", blk, o_dd - 4)[0] \
+        if o_dd - 4 + 4 <= hdr_len else 0
+    o_dirs = []
+    for i in range(16):
+        if i < o_ndirs and o_dd + i * 8 + 8 <= hdr_len:
+            o_dirs.append(struct.unpack_from("<II", blk, o_dd + i * 8))
+        else:
+            o_dirs.append((0, 0))
+    o_image_base = struct.unpack_from(
+        "<Q" if o_is64 else "<I", blk, 24 + (24 if o_is64 else 28))[0]
+    o_base_code = struct.unpack_from("<I", blk, 24 + 20)[0]
+    o_size_code = struct.unpack_from("<I", blk, 24 + 4)[0]
+    o_sections = []
+    for i in range(o_nsec):
+        p = hdr_len + i * 40
+        name = blk[p:p + 8].split(b"\x00")[0].decode("latin1", "replace")
+        vsize, vaddr, raw_size, raw_ptr = struct.unpack_from(
+            "<IIII", blk, p + 8)
+        o_sections.append({"name": name, "vsize": vsize, "vaddr": vaddr,
+                           "raw_size": raw_size, "raw_ptr": raw_ptr})
+    first_rva = o_sections[0]["vaddr"]
+    ptr_size = 8 if o_is64 else 4
+    top_bit = 1 << (63 if o_is64 else 31)
+
+    def img_off(rva):
+        return rva - first_rva
+
+    def img_ok(off, size=1):
+        return 0 <= off and off + size <= len(img)
+
+    # extra 條件式佈局（實測）：[import 8][reloc 5][icon 2] 的子集，
+    # 總長 0/2/5/7/8/10/13/15 唯一對應組合（reloc 目錄恰 8 bytes
+    # 的特殊情形無 reloc 塊，見下）。
+    imp_off = imp_aux = reloc_off = None
+    reloc_flag = 0
+    icon_count = 0
+    layout = {0: (), 2: ("icon",), 5: ("reloc",), 7: ("reloc", "icon"),
+              8: ("imp",), 10: ("imp", "icon"), 13: ("imp", "reloc"),
+              15: ("imp", "reloc", "icon")}.get(len(extra))
+    if layout is None:
+        raise ValueError(f"尾部 extra 塊長度 {len(extra)} 無法對應已知佈局")
+    pos = 0
+    for part in layout:
+        if part == "imp":
+            imp_off, imp_aux = struct.unpack_from("<II", extra, pos)
+            pos += 8
+        elif part == "reloc":
+            reloc_off = struct.unpack_from("<I", extra, pos)[0]
+            reloc_flag = extra[pos + 4]
+            pos += 5
+        else:
+            icon_count = struct.unpack_from("<H", extra, pos)[0]
+            pos += 2
+
+    # 1) filter 還原（code 區：base_of_code 起 size_of_code bytes）
+    code_rva = o_base_code or first_rva
+    n_filter = _upx_undo_filter(img, ph["filter"], ph["filter_cto"],
+                                img_off(code_rva), o_size_code)
+
+    # 2) import 重建
+    import_dlls = []
+    if imp_off is not None and o_dirs[1][0]:
+        if imp_aux:
+            warnings.append(f"import extra 第二欄位 {imp_aux:#x} 非零"
+                            "（疑 delay-import 塊，未重建）")
+        p_imp_base = _upx_rva_to_off(packed["sections"], packed["dirs"][1][0])
+        desc_base = img_off(o_dirs[1][0])
+        p = imp_off
+        dll_idx = 0
+        while img_ok(p, 8):
+            name_off, iat_off = struct.unpack_from("<II", img, p)
+            p += 8
+            if name_off == 0:
+                break
+            dll_name = None
+            if p_imp_base is not None:
+                dll_name = _upx_cstr(data, p_imp_base + name_off)
+            import_dlls.append(dll_name or f"?{name_off:#x}")
+            desc = desc_base + dll_idx * 20
+            if img_ok(desc, 20):
+                _oft, _ts, _fwd, name_rva, _ft = struct.unpack_from(
+                    "<IIIII", img, desc)
+                if dll_name and name_rva and img_ok(img_off(name_rva),
+                                                   len(dll_name) + 1):
+                    no = img_off(name_rva)
+                    img[no:no + len(dll_name) + 1] = \
+                        dll_name.encode("latin1", "replace") + b"\x00"
+                struct.pack_into("<I", img, desc + 16, iat_off + first_rva)
+            slot = iat_off
+            while img_ok(p, 1):
+                tag = img[p]
+                p += 1
+                if tag == 0:
+                    break
+                if tag == 1:  # 名稱 import
+                    end = img.find(b"\x00", p)
+                    if end < 0:
+                        raise ValueError("import 名稱未終止")
+                    fname = bytes(img[p:end])
+                    p = end + 1
+                    if img_ok(slot, ptr_size):
+                        cur = int.from_bytes(
+                            img[slot:slot + ptr_size], "little")
+                        # slot 現值通常即 hint/name RVA（名稱被清零待回寫）
+                        if cur and not (cur & top_bit) and \
+                                img_ok(img_off(cur) + 2, len(fname) + 1):
+                            no = img_off(cur) + 2
+                            img[no:no + len(fname) + 1] = fname + b"\x00"
+                        else:
+                            warnings.append(
+                                f"import {fname!r} 的 IAT slot 現值 "
+                                f"{cur:#x} 非 hint/name RVA，名稱未回寫")
+                elif tag == 0xFF:  # 序號 import
+                    if not img_ok(p, 2):
+                        raise ValueError("序號 import 截斷")
+                    ordinal = struct.unpack_from("<H", img, p)[0]
+                    p += 2
+                    if img_ok(slot, ptr_size):
+                        img[slot:slot + ptr_size] = (
+                            top_bit | ordinal).to_bytes(ptr_size, "little")
+                elif tag == 0xFE:  # 現成 IAT 值：u32 為 packed import
+                    # 資料內的 offset，該處存序號等現成值（實測 vb5 序號）
+                    if not img_ok(p, 4):
+                        raise ValueError("FE import 截斷")
+                    voff = struct.unpack_from("<I", img, p)[0]
+                    p += 4
+                    if img_ok(slot, ptr_size) and p_imp_base is not None \
+                            and p_imp_base + voff + ptr_size <= len(data):
+                        img[slot:slot + ptr_size] = data[
+                            p_imp_base + voff:
+                            p_imp_base + voff + ptr_size]
+                else:
+                    raise ValueError(f"import 塊未知 tag {tag:#x}")
+                slot += ptr_size
+            dll_idx += 1
+            if dll_idx > 512:
+                raise ValueError("import DLL 數異常")
+
+    # 3) reloc 重建（表＋fixup 值還原）
+    reloc_count = 0
+    if o_dirs[5][0] and o_dirs[5][1] == 8 and reloc_off is None:
+        ro = img_off(o_dirs[5][0])
+        if img_ok(ro, 8):
+            struct.pack_into("<II", img, ro, 0, 8)
+    elif reloc_off is not None and o_dirs[5][0]:
+        entries = []  # (rva, type)
+        p = reloc_off
+        cur = -4
+        while img_ok(p, 1):
+            b = img[p]
+            p += 1
+            if b == 0:
+                break
+            if b < 0xF0:
+                gap = b
+            else:
+                if not img_ok(p, 2):
+                    raise ValueError("reloc gap 截斷")
+                gap = ((b & 0x0F) << 16) | struct.unpack_from(
+                    "<H", img, p)[0]
+                p += 2
+                if gap == 0:
+                    if not img_ok(p, 4):
+                        raise ValueError("reloc gap32 截斷")
+                    gap = struct.unpack_from("<I", img, p)[0]
+                    p += 4
+            if gap < 4 and cur != -4:
+                warnings.append(f"reloc gap {gap} < 4（異常，照值處理）")
+            cur += gap
+            if not img_ok(cur, ptr_size):
+                raise ValueError(f"reloc fixup 位置 {cur:#x} 超出輸出")
+            stored = int.from_bytes(img[cur:cur + ptr_size], "big")
+            value = (stored + o_image_base + first_rva) & \
+                ((1 << (ptr_size * 8)) - 1)
+            img[cur:cur + ptr_size] = value.to_bytes(ptr_size, "little")
+            entries.append((cur + first_rva, 10 if o_is64 else 3))
+        for flag_bit, rtype in ((4, 2), (2, 1)):  # LOW 先、HIGH 後
+            if reloc_flag & flag_bit:
+                while img_ok(p, 4):
+                    v = struct.unpack_from("<I", img, p)[0]
+                    p += 4
+                    if v == 0:
+                        break
+                    entries.append((v + first_rva, rtype))
+        reloc_count = len(entries)
+        entries.sort(key=lambda e: (e[0], e[1]))
+        table = bytearray()
+        block_page = None
+        block = []
+        def flush_block():
+            if block_page is None:
+                return
+            body = b"".join(struct.pack("<H", (t << 12) | (a & 0xFFF))
+                            for a, t in block)
+            size = 8 + len(body)
+            if size % 4:
+                body += b"\x00" * (4 - size % 4)
+                size = 8 + len(body)
+            table.extend(struct.pack("<II", block_page, size) + body)
+        for addr, rtype in entries:
+            page = addr & ~0xFFF
+            if block_page is None or addr - block_page >= 0x1000:
+                flush_block()
+                block_page = page
+                block = []
+            block.append((addr, rtype))
+        flush_block()
+        ro = img_off(o_dirs[5][0])
+        if img_ok(ro, max(len(table), o_dirs[5][1])):
+            img[ro:ro + o_dirs[5][1]] = b"\x00" * o_dirs[5][1]
+            img[ro:ro + len(table)] = table
+            if len(table) != o_dirs[5][1]:
+                warnings.append(f"重建 reloc 表 {len(table)} B 與原目錄"
+                                f"大小 {o_dirs[5][1]} B 不同")
+
+    # 4) export 重建（UPX 把 export 表留在未壓縮區時）
+    export_rebuilt = False
+    if o_dirs[0][0] and packed["dirs"][0][0] and \
+            packed["dirs"][0][0] != o_dirs[0][0]:
+        s_off = _upx_rva_to_off(packed["sections"], packed["dirs"][0][0])
+        if s_off is not None and s_off + 40 <= len(data):
+            (_ch, _ts, _maj, _min, s_name, s_base, nfunc, nname,
+             s_funcs, s_names, s_ords) = struct.unpack_from(
+                "<IIHHIIIIIII", data, s_off)
+            s_rva = packed["dirs"][0][0]
+            s_end = s_rva + packed["dirs"][0][1]
+
+            def s_read(rva, size):
+                fo = _upx_rva_to_off(packed["sections"], rva)
+                if fo is None or fo + size > len(data):
+                    return None
+                return data[fo:fo + size]
+
+            def s_cstr(rva):
+                fo = _upx_rva_to_off(packed["sections"], rva)
+                return _upx_cstr(data, fo) if fo is not None else None
+
+            dll_name = s_cstr(s_name) or ""
+            func_vals = []
+            raw = s_read(s_funcs, nfunc * 4) or b""
+            for i in range(nfunc):
+                func_vals.append(struct.unpack_from("<I", raw, i * 4)[0]
+                                 if i * 4 + 4 <= len(raw) else 0)
+            name_ptrs = []
+            raw = s_read(s_names, nname * 4) or b""
+            for i in range(nname):
+                name_ptrs.append(struct.unpack_from("<I", raw, i * 4)[0]
+                                 if i * 4 + 4 <= len(raw) else 0)
+            ords = s_read(s_ords, nname * 2) or b"\x00" * (nname * 2)
+            fnames = [s_cstr(r) or "" for r in name_ptrs]
+            forwarders = {}
+            for i, v in enumerate(func_vals):
+                if s_rva <= v < s_end:
+                    forwarders[i] = s_cstr(v) or ""
+            # 新佈局：dir、funcs、name ptrs、ords、dll 名、函式名、forwarder
+            base_rva = o_dirs[0][0]
+            cur = 40
+            funcs_at = cur; cur += nfunc * 4
+            names_at = cur; cur += nname * 4
+            ords_at = cur; cur += nname * 2
+            dllname_at = cur; cur += len(dll_name) + 1
+            fname_at = []
+            for fn in fnames:
+                fname_at.append(cur); cur += len(fn) + 1
+            fwd_at = {}
+            for i in sorted(forwarders):
+                fwd_at[i] = cur; cur += len(forwarders[i]) + 1
+            total = (cur + 3) & ~3
+            eo = img_off(base_rva)
+            if img_ok(eo, total):
+                img[eo:eo + total] = b"\x00" * total
+                struct.pack_into(
+                    "<IIHHIIIIIII", img, eo, _ch, _ts, _maj, _min,
+                    base_rva + dllname_at, s_base, nfunc, nname,
+                    base_rva + funcs_at, base_rva + names_at,
+                    base_rva + ords_at)
+                for i, v in enumerate(func_vals):
+                    struct.pack_into(
+                        "<I", img, eo + funcs_at + i * 4,
+                        base_rva + fwd_at[i] if i in fwd_at else v)
+                for i in range(nname):
+                    struct.pack_into("<I", img, eo + names_at + i * 4,
+                                     base_rva + fname_at[i])
+                img[eo + ords_at:eo + ords_at + len(ords)] = ords
+                img[eo + dllname_at:eo + dllname_at + len(dll_name) + 1] = \
+                    dll_name.encode("latin1", "replace") + b"\x00"
+                for i, fn in enumerate(fnames):
+                    img[eo + fname_at[i]:eo + fname_at[i] + len(fn) + 1] = \
+                        fn.encode("latin1", "replace") + b"\x00"
+                for i, fw in forwarders.items():
+                    img[eo + fwd_at[i]:eo + fwd_at[i] + len(fw) + 1] = \
+                        fw.encode("latin1", "replace") + b"\x00"
+                export_rebuilt = True
+
+    # 5) 資源：保留資源回拷＋目錄重建＋icon group count
+    rsrc_copied = 0
+    if o_dirs[2][0] and packed["dirs"][2][0]:
+        p_rsrc_rva, p_rsrc_size = packed["dirs"][2]
+        p_base = _upx_rva_to_off(packed["sections"], p_rsrc_rva)
+        if p_base is not None:
+            data_entries = []  # (entry_off_in_dir, data_rva, size)
+            struct_end = [0]
+
+            def walk(off, depth):
+                if depth > 4 or p_base + off + 16 > len(data):
+                    return
+                named, ids = struct.unpack_from(
+                    "<HH", data, p_base + off + 12)
+                struct_end[0] = max(struct_end[0],
+                                    off + 16 + (named + ids) * 8)
+                for i in range(named + ids):
+                    eoff = off + 16 + i * 8
+                    if p_base + eoff + 8 > len(data):
+                        return
+                    name, val = struct.unpack_from(
+                        "<II", data, p_base + eoff)
+                    if name & 0x80000000:
+                        noff = name & 0x7FFFFFFF
+                        if p_base + noff + 2 <= len(data):
+                            ln = struct.unpack_from(
+                                "<H", data, p_base + noff)[0]
+                            struct_end[0] = max(struct_end[0],
+                                                noff + 2 + ln * 2)
+                    if val & 0x80000000:
+                        walk(val & 0x7FFFFFFF, depth + 1)
+                    else:
+                        if p_base + val + 16 <= len(data):
+                            drva, dsize = struct.unpack_from(
+                                "<II", data, p_base + val)
+                            data_entries.append((val, drva, dsize))
+                            struct_end[0] = max(struct_end[0], val + 16)
+            walk(0, 0)
+            # 回拷保留資源（data 在 packed 目錄之後、前 4 bytes=原 RVA）
+            patches = {}
+            for eoff, drva, dsize in data_entries:
+                if p_rsrc_rva <= drva < p_rsrc_rva + p_rsrc_size + 0x100000:
+                    fo = _upx_rva_to_off(packed["sections"], drva)
+                    if fo is None or fo < 4 or fo + dsize > len(data):
+                        continue
+                    if not (p_rsrc_rva <= drva <
+                            p_rsrc_rva + max(p_rsrc_size, struct_end[0])
+                            + dsize + 4):
+                        continue
+                    # 僅處理落在 packed 資源區內的 data（保留資源）
+                    last = packed["sections"][-1]
+                    if not (last["vaddr"] <= drva <
+                            last["vaddr"] + max(last["vsize"],
+                                                last["raw_size"])):
+                        continue
+                    orig_rva = struct.unpack_from("<I", data, fo - 4)[0]
+                    if orig_rva and img_ok(img_off(orig_rva), dsize):
+                        img[img_off(orig_rva):img_off(orig_rva) + dsize] = \
+                            data[fo:fo + dsize]
+                        patches[eoff] = orig_rva
+                        rsrc_copied += 1
+            # 目錄重建：原目錄已被清零（offset12 四 bytes 為 0）才寫回
+            ro = img_off(o_dirs[2][0])
+            if img_ok(ro, 16) and img[ro + 12:ro + 16] == b"\x00" * 4 \
+                    and struct_end[0] and img_ok(ro, struct_end[0]):
+                img[ro:ro + struct_end[0]] = \
+                    data[p_base:p_base + struct_end[0]]
+                for eoff, orig_rva in patches.items():
+                    struct.pack_into("<I", img, ro + eoff, orig_rva)
+            if icon_count:
+                # 找第一個 GROUP_ICON（type 14）data 還原 count
+                for eoff, drva, dsize in data_entries:
+                    orig_rva = patches.get(eoff, drva)
+                    go = img_off(orig_rva)
+                    if dsize >= 6 and img_ok(go, 6) and \
+                            img[go + 2:go + 4] == b"\x01\x00":
+                        # 無法由 data entry 反查 type，僅在 count 非零
+                        # 且形狀吻合時寫入並警告（未實測多 icon）
+                        struct.pack_into("<H", img, go + 4, icon_count)
+                        warnings.append("icon group count 還原未實測"
+                                        "（多 icon 樣本缺）")
+                        break
+
+    # 6) 組裝檔案：DOS stub（packed）＋原表頭/節表＋各區段 raw＋overlay
+    pe_off = packed["pe_off"]
+    sec_file_end = 0
+    for s in o_sections:
+        if s["raw_size"]:
+            sec_file_end = max(sec_file_end, s["raw_ptr"] + s["raw_size"])
+    file_size = ph["u_file_size"]
+    if file_size < sec_file_end or file_size > 512 * 1024 * 1024:
+        warnings.append(f"u_file_size {file_size} 異常，改用區段尾 "
+                        f"{sec_file_end}")
+        file_size = sec_file_end
+    result = bytearray(b"\x00" * file_size)
+    result[:min(pe_off, file_size)] = data[:min(pe_off, file_size)]
+    # checksum 清零、IAT/bound-import 目錄清零（同 upx -d 行為，實測）
+    if hdr_len >= 24 + 68:
+        struct.pack_into("<I", orig_hdr, 24 + 64, 0)
+    for idx in (11, 12):
+        if idx < o_ndirs and o_dd + idx * 8 + 8 <= hdr_len:
+            struct.pack_into("<II", orig_hdr, o_dd + idx * 8, 0, 0)
+    result[pe_off:pe_off + hdr_len] = orig_hdr
+    result[pe_off + hdr_len:pe_off + hdr_len + len(orig_secs_raw)] = \
+        orig_secs_raw
+    for s in o_sections:
+        if not s["raw_size"]:
+            continue
+        so = img_off(s["vaddr"])
+        chunk = bytes(img[so:so + s["raw_size"]]) if so >= 0 else b""
+        if len(chunk) < s["raw_size"]:
+            chunk += b"\x00" * (s["raw_size"] - len(chunk))
+            warnings.append(f"區段 {s['name']} 解壓資料不足，尾端補零")
+        result[s["raw_ptr"]:s["raw_ptr"] + s["raw_size"]] = chunk
+    # overlay：packed 區段尾之後的附加資料（憑證表除外，僅警告）
+    p_sec_end = 0
+    for s in packed["sections"]:
+        if s["raw_size"]:
+            p_sec_end = max(p_sec_end, s["raw_ptr"] + s["raw_size"])
+    overlay = data[p_sec_end:] if p_sec_end < len(data) else b""
+    if packed["dirs"][4][0]:
+        warnings.append("packed 檔含憑證表目錄，overlay 處理未驗證")
+    if overlay and file_size > sec_file_end:
+        ov_off = file_size - len(overlay)
+        if ov_off >= sec_file_end:
+            result[ov_off:ov_off + len(overlay)] = overlay
+        else:
+            warnings.append("overlay 與區段重疊，未保留")
+    elif file_size > sec_file_end:
+        warnings.append("原檔有 overlay 空間但 packed 無 overlay"
+                        "（可能 --overlay=strip），該區補零")
+    info = {"pack_header": ph, "filter_restored": n_filter,
+            "import_dlls": import_dlls, "reloc_count": reloc_count,
+            "export_rebuilt": export_rebuilt,
+            "rsrc_copied": rsrc_copied, "icon_count": icon_count,
+            "warnings": warnings, "unpacked_size": len(result),
+            "original_sections": [s["name"] for s in o_sections]}
+    return bytes(result), info
+
+
+# --- 常見 packer 偵測（簽名/節名；僅偵測，不解包）---------------------------
+# 節名表為公開已知 packer 指紋（pefile 社群表等）；DOS 簽名：
+# LZEXE "LZ90/LZ91" @0x1C、PKLITE 字串、EXEPACK "RB"＋
+# "Packed file is corrupt"、DIET "DIET" @0x1C。偵測是線索非定論：
+# 節名可改、字串可偽造，報告以證據形式呈現。
+_PACKER_SECTIONS = {
+    ".aspack": "ASPack", "aspack": "ASPack", ".adata": "ASPack/Armadillo",
+    "pec2": "PECompact", "pec1": "PECompact", "pec2to": "PECompact",
+    "pec2mo": "PECompact", ".pec": "PECompact",
+    "mew": "MEW", ".neolite": "NeoLite", ".neolit": "NeoLite",
+    ".petite": "Petite", ".mpress1": "MPRESS", ".mpress2": "MPRESS",
+    ".nsp0": "NsPack", ".nsp1": "NsPack", ".nsp2": "NsPack",
+    ".themida": "Themida", ".winlice": "WinLicense",
+    ".vmp0": "VMProtect", ".vmp1": "VMProtect", ".vmp2": "VMProtect",
+    ".enigma1": "Enigma", ".enigma2": "Enigma",
+    ".pklite": "PKLite32", ".shrink": "Shrinker",
+    ".y0da": "yoda", ".yp": "yoda", ".yc": "yoda",
+    ".telock": "tElock", ".pespin": "PESpin", ".rlpack": "RLPack",
+    ".packed": "RLPack/未知", ".upack": "UPack", ".sforce": "StarForce",
+}
+_PACKER_STRINGS = [
+    (b"FSG!", "FSG"), (b"PECompact2", "PECompact"),
+    (b"This file is packed with the UPX", "UPX"),
+    (b"PKLITE Copr", "PKLITE"), (b"PKLITE", "PKLITE"),
+    (b"Packed file is corrupt", "EXEPACK"),
+    (b"NeoLite", "NeoLite"), (b"ASPack", "ASPack"),
+]
+
+
+def detect_packers(data, sections=None):
+    """回 [{name, evidence}]；sections 為 PE 節名 list（可 None）。"""
+    found = {}
+
+    def add(name, evidence):
+        if name not in found:
+            found[name] = {"name": name, "evidence": evidence}
+
+    if data[:2] == b"MZ" and len(data) >= 0x20:
+        sig = data[0x1C:0x20]
+        if sig in (b"LZ90", b"LZ91"):
+            add("LZEXE", f"DOS 表頭 0x1C 簽名 {sig.decode()}")
+        elif sig == b"DIET":
+            add("DIET", "DOS 表頭 0x1C 簽名 DIET")
+        elif data[0x1C:0x1E] == b"RB":
+            add("EXEPACK", "DOS 表頭 0x1C 簽名 RB（Reuben Borman）")
+    if sections:
+        for s in sections:
+            key = s.lower()
+            if key.startswith("upx"):
+                add("UPX", f"區段名 {s}")
+            elif key in _PACKER_SECTIONS:
+                add(_PACKER_SECTIONS[key], f"區段名 {s}")
+    head = data[:65536]
+    for needle, name in _PACKER_STRINGS:
+        if needle in head:
+            add(name, f"簽名字串 {needle.decode('latin1')!r}")
+    if b"UPX!" in data[:4096]:
+        add("UPX", "UPX! 魔數（前 4KB）")
+    # ELF UPX：l_info/p_info（ELF 佈局，僅解析報告）
+    if data[:4] == b"\x7fELF":
+        j = data.find(b"UPX!")
+        if j >= 4:
+            add("UPX", f"ELF UPX! 魔數 @{j:#x}（l_info 佈局）")
+    return list(found.values())
+
+
+def parse_upx_elf_info(data):
+    """ELF UPX l_info/p_info 解析（僅報告，不解包 ELF）。
+    l_info: checksum(4) magic UPX!(4) l_lsize(2) l_version(1) l_format(1)
+    p_info: p_progid(4) p_filesize(4) p_blocksize(4)，其後 b_info 塊鏈。"""
+    if data[:4] != b"\x7fELF":
+        return None
+    j = data.find(b"UPX!")
+    if j < 4 or j + 8 + 12 > len(data):
+        return None
+    l_lsize, l_version, l_format = struct.unpack_from("<HBB", data, j + 4)
+    p_progid, p_filesize, p_blocksize = struct.unpack_from(
+        "<III", data, j + 8)
+    return {"l_info_off": j - 4, "l_lsize": l_lsize,
+            "l_version": l_version, "l_format": l_format,
+            "p_progid": p_progid, "p_filesize": p_filesize,
+            "p_blocksize": p_blocksize}
+
 
 
 # --- 格式掃描器 -------------------------------------------------------------
@@ -15872,7 +18836,7 @@ def _scan_pe(data):
             "imports": imports}
 
 
-def scan_format_bytes(data, filename=""):
+def scan_format_bytes(data, filename="", _depth=0):
     """格式掃描：VB 版本/p-code/native/非 VB/UPX/DLL-OCX-VBX（NE/PE）。
     只靜態讀表頭/import/特徵，不執行。native/p-code 僅 VB1-3
     （NE+VBRUN 架構即 p-code）與 VB5/6 import 層級判定；VB5/6
@@ -15881,12 +18845,18 @@ def scan_format_bytes(data, filename=""):
     out = {"file": filename, "size": len(data), "format": "unknown",
            "vb_version": None, "code_kind": None, "is_dll": False,
            "is_vbx": False, "is_ocx": False, "upx": False,
+           "packers": [], "upx_info": None, "upx_error": None,
+           "unpacked_scan": None,
            "imports": [], "evidence": []}
-    # UPX 特徵（PE/ELF 通用標記；UPX 不支援 NE/Win16 封裝）
-    if b"UPX!" in data[:4096] or \
-            b"This file is packed with the UPX" in data:
+    # packer 偵測（簽名/節名；UPX 不支援 NE/Win16 封裝）
+    _pe_info = _upx_pe_info(data)
+    out["packers"] = detect_packers(
+        data, [s["name"] for s in _pe_info["sections"]]
+        if _pe_info else None)
+    if any(p["name"] == "UPX" for p in out["packers"]):
         out["upx"] = True
-        out["evidence"].append("UPX 標記（UPX!/packed 字串）")
+    for _p in out["packers"]:
+        out["evidence"].append(f"packer 偵測 {_p['name']}（{_p['evidence']}）")
     frm_ver = detect_binary_frm(data)
     if frm_ver:
         out.update(format="binary-frm", vb_version=frm_ver,
@@ -15902,6 +18872,13 @@ def scan_format_bytes(data, filename=""):
     if data[:4] == b"\x7fELF":
         out["format"] = "ELF"
         out["evidence"].append("ELF 魔數（非 VB）")
+        _elf = parse_upx_elf_info(data)
+        if _elf:
+            out["upx_info"] = {"elf_l_info": _elf}
+            out["evidence"].append(
+                f"UPX ELF l_info@{_elf['l_info_off']:#x} "
+                f"l_version={_elf['l_version']} l_format={_elf['l_format']} "
+                f"p_filesize={_elf['p_filesize']}（ELF 解包未實作）")
         return out
     if data[:2] != b"MZ":
         out["evidence"].append("非 MZ/FRM/ELF（非 VB 或未知）")
@@ -15927,6 +18904,35 @@ def scan_format_bytes(data, filename=""):
         if ext == ".ocx":
             out["is_ocx"] = True
             out["evidence"].append("副檔名 .ocx（PE DLL）")
+        if out["upx"] and _depth < 3:
+            # UPX PE 自動靜態解包後再掃描（VB5/6 import 在封裝層不可見）
+            try:
+                _unpacked, _info = unpack_upx_pe(data)
+                _sub = scan_format_bytes(_unpacked, filename, _depth + 1)
+                out["unpacked_scan"] = _sub
+                _ph = _info["pack_header"]
+                out["upx_info"] = {
+                    "method": _ph["method_name"], "filter": _ph["filter"],
+                    "format": _ph["format_name"],
+                    "upx_version_str": _ph["upx_version_str"],
+                    "import_dlls": _info["import_dlls"],
+                    "reloc_count": _info["reloc_count"],
+                    "warnings": _info["warnings"]}
+                out["evidence"].append(
+                    f"UPX 已靜態解包（{_ph['method_name']} "
+                    f"filter=0x{_ph['filter']:02x}）後掃描")
+                if _sub["vb_version"] is not None:
+                    out["vb_version"] = _sub["vb_version"]
+                    out["code_kind"] = _sub["code_kind"]
+                    out["imports"] = _sub["imports"]
+                    out["evidence"].append(
+                        f"解包後 import {_sub['imports']} "
+                        f"-> VB{_sub['vb_version']}")
+                elif _sub["imports"]:
+                    out["imports"] = _sub["imports"]
+            except Exception as _exc:
+                out["upx_error"] = str(_exc)
+                out["evidence"].append(f"UPX 解包失敗：{_exc}")
         if out["vb_version"] is None:
             out["evidence"].append("PE 無 VB runtime import（非 VB）")
         return out
@@ -15959,6 +18965,10 @@ def scan_format_bytes(data, filename=""):
         out["evidence"].append("VB runtime 本體（非使用者程式）")
     if out["vb_version"] is None and not out["is_vbx"]:
         out["evidence"].append("NE 無 VBRUN import（非 VB）")
+    if out["packers"]:
+        out["evidence"].append(
+            "NE/DOS packer 僅偵測未解包（PKLite 2.01+/WinLite/PackWin "
+            "支援 NE 封裝，無樣本驗證，見報告）")
     return out
 
 
@@ -15975,7 +18985,10 @@ def render_scan(scan):
              + (" OCX" if scan["is_ocx"] else ""),
              f"VB 版本：{scan['vb_version'] or '非 VB/未判定'}",
              f"程式碼型態：{scan['code_kind'] or '—'}",
-             f"UPX：{'是（偵測到特徵；靜態解包未實作，見報告）' if scan['upx'] else '否'}"]
+             f"UPX：{'是（已靜態解包後掃描）' if scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
+    if scan.get("packers"):
+        lines.append("packer：" + "、".join(
+            f"{p['name']}（{p['evidence']}）" for p in scan["packers"]))
     if scan["imports"]:
         lines.append("imports：" + ", ".join(scan["imports"][:20]))
     lines.append("證據：" + "；".join(scan["evidence"]))
@@ -15999,15 +19012,54 @@ def main(argv=None):
                     help="專案匯出目錄（VB2/VB3: .MAK+文字.FRM+.FRX+.BAS；"
                          "VB1: VB6 .vbp/.frm/.frx/.bas；附復原報告.md）")
     ap.add_argument("--scan", action="store_true",
-                    help="格式掃描（VB版本/p-code/native/非VB/UPX/DLL-OCX-VBX）")
+                    help="格式掃描（VB版本/p-code/native/非VB/UPX自動解包/"
+                         "packer偵測/DLL-OCX-VBX）")
+    ap.add_argument("--unpack-upx", metavar="OUT",
+                    help="UPX PE 靜態解包輸出到 OUT（原檔不動、不執行）")
     ap.add_argument("--frm-to-text", metavar="DIR",
                     help="散裝二進位 .FRM（VB1-3）轉文字 .FRM 輸出目錄")
     args = ap.parse_args(argv)
+    if args.unpack_upx:
+        with open(args.exe, "rb") as _fh:
+            _data = _fh.read()
+        try:
+            _unpacked, _info = unpack_upx_pe(_data)
+        except Exception as _exc:
+            print(f"UPX 解包失敗：{_exc}", file=sys.stderr)
+            return 2
+        with open(args.unpack_upx, "wb") as _fh:
+            _fh.write(_unpacked)
+        _ph = _info["pack_header"]
+        print(f"UPX 解包完成：{_ph['format_name']} {_ph['method_name']} "
+              f"filter=0x{_ph['filter']:02x} -> {args.unpack_upx}"
+              f"（{len(_unpacked)} B）")
+        print(render_scan(scan_format_bytes(
+            _unpacked, os.path.basename(args.unpack_upx))))
+        for _w in _info["warnings"]:
+            print(f"警告：{_w}", file=sys.stderr)
+        return 0
     if args.scan:
         print(render_scan(scan_format(args.exe)))
         return 0
     with open(args.exe, "rb") as _fh:
         _head = _fh.read()
+    # 第二十三輪 D：.vbx/.ocx/.dll 直接餵入出控制項/ActiveX 報告
+    _ext = os.path.splitext(args.exe)[1].lower()
+    if _ext in (".vbx", ".ocx", ".dll"):
+        _base = os.path.basename(args.exe)
+        _pe = analyze_pe_dll_bytes(_head, _base)
+        if _pe is not None:
+            print(render_pe_dll(_pe))
+            return 0
+        try:
+            _vbx = analyze_vbx_bytes(_head, _base)
+        except Exception:
+            _vbx = None
+        if _vbx is not None:
+            print(render_vbx(_vbx))
+            return 0
+        print("無法辨識的 DLL/OCX/VBX 格式", file=sys.stderr)
+        return 2
     if detect_binary_frm(_head) is not None:
         _out = args.frm_to_text or args.export_project or "."
         _res = convert_binary_frm(
@@ -16023,6 +19075,13 @@ def main(argv=None):
     if args.frm_to_text:
         print("輸入不是 VB1-3 二進位表單，未轉換", file=sys.stderr)
         return 2
+    if _upx_pe_info(_head) is not None:
+        # PE（VB4-6/非 VB）非 NE 解碼管線；UPX 封裝先自動解包再掃描
+        _scan = scan_format_bytes(_head, os.path.basename(args.exe))
+        print(render_scan(_scan))
+        print("（PE 檔不在 VB1-3 NE 解碼範圍；UPX 封裝可用 "
+              "--unpack-upx OUT 取出解包後檔案）")
+        return 0
     vb_version = None if args.vb_version == "auto" else int(args.vb_version)
     report = analyze(args.exe, args.runtime, args.module, args.proc,
                      vb_version=vb_version)

@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v22（第二十二輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v23（第二十三輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -7467,10 +7467,22 @@ class Vb1GuiApp:
             self.messagebox.showerror("專案匯出失敗", f"無法匯出專案：\n{exc}")
             return
         self.set_status("專案已匯出至：" + out_dir)
+        # v23-C：顯示專案檔/FRX/VBX 引用統計，並明標 IDE 未實測
+        frx_n = len(stats.get("frx_entries") or [])
+        vbx = stats.get("vbx_files") or []
+        ocx = stats.get("ocx_objects") or []
         self.messagebox.showinfo(
             "專案匯出完成",
             "已匯出至：\n" + out_dir +
-            "\n（附 復原報告.md，生成名/推定/遺失逐項明標）")
+            "\n專案檔：" + str(stats.get("project_file") or "") +
+            "\n表單 %s、控制項 %s、圖片 %s、FRX 記錄 %s" % (
+                stats.get("forms"), stats.get("controls"),
+                stats.get("pictures"), frx_n) +
+            ("\nVBX 引用：" + "、".join(vbx) if vbx else "") +
+            ("\nOCX Object：" + "、".join(o[3] for o in ocx)
+             if ocx else "") +
+            "\n（附 復原報告.md，生成名/推定/遺失逐項明標；"
+            "VB3/VB6 IDE 實開未測，不保證可直接開啟）")
 
     def on_export(self):
         if not self.report:

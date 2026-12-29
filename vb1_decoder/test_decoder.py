@@ -108,9 +108,9 @@ check("GLB 字串 szEnterLvlC",
 decls = mods[3]["declares"]
 check("Declare 14 條", len(decls) == 14, str(len(decls)))
 sigs = {d["name"]: d["signature"] for d in decls}
-check("FldDraw 簽名", sigs.get("FldDraw") ==
-      'Declare Sub FldDraw Lib "field100" (ctl, x As Integer, '
-      'y As Integer, ch As Integer)', sigs.get("FldDraw"))
+check("FldDraw 簽名（v23 D：ByVal/ByRef 證實）", sigs.get("FldDraw") ==
+      'Declare Sub FldDraw Lib "field100" (ByRef ctl, ByVal x As Integer, '
+      'ByVal y As Integer, ByVal ch As Integer)', sigs.get("FldDraw"))
 check("WepScore 簽名含 Long", "score As Long" in sigs.get("WepScore", ""))
 check("WinHelp ulData As Any", "ulData As Any" in sigs.get("WinHelp", ""))
 check("FldGet 為 Function",
@@ -415,11 +415,12 @@ check("Declare 池格式（哨兵 link 0x48 不併入名尾）",
       and [f["name"] for f in _pool["functions"]] == ["FillRect"])
 if os.path.exists(_VB2_EXE) and os.path.exists(_VB2_RT):
     _names2 = [p["name"] for m in _r2["modules"] for p in m["procs"]]
-    check("VB2 事件命名（控制項真名_事件推定名）",
+    # v23 B：ff 為事件總數+描述子陣列，舊漏計 4，正確 7 全命名證實
+    check("VB2 事件命名（控制項真名_事件名證實，v23）",
           _names2[:3] == ["Command1_Click", "Command2_Click",
                           "Command3_Click"]
           and "Timer1_Timer" in _names2
-          and _t2["events_named_control"] == _t2["events_total"] == 4)
+          and _t2["events_named_control"] == _t2["events_total"] == 7)
     check("VB2 表單 caption/幾何/控制項記錄",
           _r2["forms"][0]["caption"] is not None
           and _r2["forms"][0]["geometry"] is not None

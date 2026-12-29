@@ -1,0 +1,623 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -2549,8 +2549,14 @@
+             f"/{t.get('controls_total', 0)}（非空/含空名）；"
+             f"程序名直接還原 {t.get('proc_name_direct', 0)}"
+             f"/{t.get('proc_name_total', 0)}（0%：名稱本體不在 exe 內；"
+-            f"事件處理器真名_事件推定名 {t.get('events_named_control', 0)}"
+-            f"/{t.get('events_total', 0)}，其餘模組+序號推定）")
++            f"事件綁定 {t.get('events_total', 0)}（事件名證實 "
++            f"{t.get('events_named', 0)}，尾段 index+事件表；"
++            f"處理器命名 {t.get('events_named_control', 0)}），"
++            f"其餘模組+序號推定；簽名 kind 證實 "
++            f"{t.get('sig_kind_proven', 0)}/{t.get('sig_procs', 0)}、"
++            f"參數數證實 {t.get('sig_nparam_proven', 0)}、"
++            f"參數型別全證實 {t.get('sig_types_proven', 0)}、"
++            f"Function {t.get('sig_functions', 0)}）")
+         lines.append(
+             f"描述子身分對應 {t.get('slot_identity', 0)}/{t.get('slot_ops', 0)}"
+             f"，真名對應 {t.get('slot_true_named', 0)}/{t.get('slot_ops', 0)}"
+@@ -11248,9 +11254,313 @@
+     return "未知類別"
+ 
+ 
++
++# --- 第二十三輪 B：事件表 + 事件尾段 + 程序簽名 ---
++# 證據（work_v23/b_event/report.md）：VBRUN200/300 資料段類別 header
++# [16xx][類別名][winclass][propmap][eventmap]，eventmap 為 u16 陣列
++# 0 結尾，正值=事件描述子 [name][nparam][param_bytes][param_types]，
++# 負值=共通事件代碼（runtime 共通表指標陣列定案 -1 Click … -17
++# Change）；VBX MODEL pevents 同形（58+ 支 VBX 靜態抽取）。
++# 控制項/表單串流尾段 = ff<count> + count*u16 處理器描述子+1 陣列
++# （0=無處理器，序號=eventmap index；ff00=無事件），舊版把 count
++# 誤作事件索引且只掃到第一筆、圖片資料 ff 造成假事件，本輪更正。
++# 程序描述子 w6 低 byte 1=Sub/2=Function（高 byte=回傳型別碼，
++# ARG_TYPES；0x801 為 Sub 變體，高 byte 語意未解不作回傳型別）、
++# w7 高 byte=參數總位元組（每參數 2 bytes，事件描述子 param_bytes
++# 與呼叫 operand0 nargs 雙重驗證）。
++_VB23_EVENT_PARAM_TYPES = {
++    "Click": [], "DblClick": [], "DragDrop": [8, 3, 3],
++    "DragOver": [8, 3, 3, 1], "GotFocus": [], "KeyDown": [1, 1],
++    "KeyPress": [1], "KeyUp": [1, 1], "LostFocus": [],
++    "MouseDown": [1, 1, 3, 3], "MouseMove": [1, 1, 3, 3],
++    "MouseUp": [1, 1, 3, 3], "LinkError": [1], "LinkOpen": [1],
++    "LinkClose": [], "LinkNotify": [], "Change": [], "Load": [],
++    "Resize": [], "Unload": [1], "QueryUnload": [1, 1],
++    "Activate": [], "Deactivate": [], "Paint": [],
++    "LinkExecute": [6, 1], "DropDown": [], "Scroll": [],
++    "PathChange": [], "PatternChange": [], "Timer": [],
++    "Error": [1, 1], "Reposition": [], "Validate": [1, 1],
++}
++# 標準事件參數名/ByRef 為 VB 慣例（推定明標）；型別碼為描述子證實。
++_VB23_EVENT_PARAM_NAMES = {
++    "DragDrop": [("Source", True), ("X", False), ("Y", False)],
++    "DragOver": [("Source", True), ("X", False), ("Y", False),
++                 ("State", False)],
++    "KeyDown": [("KeyCode", True), ("Shift", False)],
++    "KeyPress": [("KeyAscii", True)],
++    "KeyUp": [("KeyCode", True), ("Shift", False)],
++    "MouseDown": [("Button", False), ("Shift", False), ("X", False),
++                  ("Y", False)],
++    "MouseMove": [("Button", False), ("Shift", False), ("X", False),
++                  ("Y", False)],
++    "MouseUp": [("Button", False), ("Shift", False), ("X", False),
++                ("Y", False)],
++    "LinkError": [("LinkErr", False)], "LinkOpen": [("Cancel", True)],
++    "LinkExecute": [("CmdStr", False), ("Cancel", True)],
++    "Unload": [("Cancel", True)],
++    "QueryUnload": [("Cancel", True), ("UnloadMode", False)],
++    "Error": [("DataError", False), ("Response", True)],
++    "Validate": [("Action", True), ("Save", True)],
++}
++_VB23_TYPE_NAMES = {0: "Any", 1: "Integer", 2: "Long", 3: "Single",
++                    4: "Double", 5: "Currency", 6: "String",
++                    7: "Variant", 8: "Object"}
++
++_VB23_STD_EVENTS = {
++ 2: {
++  'Form': ['DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkExecute', 'LinkOpen', 'Load', 'Resize', 'Unload', 'QueryUnload', 'Activate', 'Deactivate', 'Click', 'DblClick', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint'],
++  'CheckBox': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'ComboBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'CommandButton': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'DirListBox': ['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'DriveListBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'FileListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange'],
++  'Frame': ['DragDrop', 'DragOver'],
++  'HScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
++  'Label': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkOpen', 'MouseDown', 'MouseMove', 'MouseUp', 'LinkNotify'],
++  'ListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'Menu': ['Click'],
++  'OptionButton': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'PictureBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint', 'LinkNotify', 'Resize'],
++  'TextBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'LinkNotify'],
++  'Timer': ['Timer'],
++  'VScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
++  'Image': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
++ },
++ 3: {
++  'Form': ['DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkExecute', 'LinkOpen', 'Load', 'Resize', 'Unload', 'QueryUnload', 'Activate', 'Deactivate', 'Click', 'DblClick', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint'],
++  'CheckBox': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'ComboBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'CommandButton': ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'DirListBox': ['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'DriveListBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'],
++  'FileListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange'],
++  'Frame': ['DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Click', 'DblClick'],
++  'HScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
++  'Label': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'LinkClose', 'LinkError', 'LinkOpen', 'MouseDown', 'MouseMove', 'MouseUp', 'LinkNotify'],
++  'ListBox': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'Menu': ['Click'],
++  'OptionButton': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'PictureBox': ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Paint', 'LinkNotify', 'Resize'],
++  'TextBox': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', 'LinkError', 'LinkOpen', 'LostFocus', 'LinkNotify', 'MouseDown', 'MouseMove', 'MouseUp', 'Click', 'DblClick'],
++  'Timer': ['Timer'],
++  'VScrollBar': ['Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'Scroll'],
++  'Data': ['Error', 'Reposition', 'Validate', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
++  'Image': ['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp'],
++ },
++}
++_VB23_VBX_EVENTS = {
++ 'BL3DPanel': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'KeyDown', 'KeyPress', 'KeyUp', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'BL3DPush': [['MouseMove', 'Click', 'ButtonDown', 'ButtonUp']],
++ 'BLCtl3D': [[]],
++ 'BLFormEx': [[('Msg', [1, 1, 2, 6, 1])]],
++ 'CGroupBox': [['Clicked', 'GotFocus', 'LostFocus']],
++ 'CSFORM': [['AppActivate', 'AppDeactivate', 'Move', 'TimeChange', ('WinIniChange', [6]), ('DevModeChange', [6]), 'FontChange', ('MaxInfo', [2, 2, 2, 2]), ('TrackInfo', [2, 2, 2, 2]), 'SysColorChange', ('PrintQueue', [1]), ('SysMenuClick', [1]), ('UserMsg', [1, 1, 2, 1, 2]), ('RegisteredMsg', [1, 1, 2, 1, 2]), ('MouseEnter', [1, 6, 6]), ('MenuBrowse', [6]), ('CtlNotify', [1, 1]), ('CtlColor', [1, 1, 1, 1, 1]), 'ClipBoardChange', 'PaintIcon', ('Compacting', [2]), 'Change', ('DropFiles', [1, 3, 3, 1]), ('PowerSuspend', [1]), 'PowerRestore', 'FMDragEnter', 'FMDragLeave', ('Moving', [2, 2, 1])]],
++ 'CSPict': [[('DropFiles', [1, 3, 3, 1]), ('UserMsg', [1, 1, 2, 1, 2]), ('RegisteredMsg', [1, 1, 2, 1, 2]), ('MouseEnter', [1, 6, 6]), ('CtlNotify', [1, 1]), ('CtlColor', [1, 1, 1, 1, 1]), 'ClipBoardChange', 'Change', 'FMDragEnter', 'FMDragLeave']],
++ 'CommDlg': [['Load']],
++ 'ContextHelp': [[('ControlClick', [2, 2])]],
++ 'Ctl3D': [[]],
++ 'DBPush': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseMove', 'MouseDown', 'MouseUp']],
++ 'DBTTip': [[('Popup', [6, 1, 1, 6, 3, 3])]],
++ 'DragDrop': [[('Drop', [2, 2])]],
++ 'Editor': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', ('KeyPress', [1]), 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('FindWordBreak', [2, 2, 2, 2]), ('SelChange', [2, 2, 2, 2, 1]), ('TopYChange', [2]), ('CaretChange', [2, 2]), 'Change', ('SearchReplaceConfirm', [1]), ('BeginMessage', [2, 1, 1, 1, 2, 1]), ('ProcessMessage', [2, 1, 1, 1, 2, 2]), ('EndMessage', [2, 1, 1, 1, 2]), ('CountChange', [2]), 'LinkError', 'LinkOpen', 'LinkClose', 'LinkNotify']],
++ 'GRAPH': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Gauge': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Graph': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Grid': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', ('KeyUp', [1, 1]), 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'RowColChange', 'SelChange']],
++ 'HMeter': [['DragDrop', 'DragOver']],
++ 'ImageMan': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', ('MouseDown', [1, 1, 3, 3]), ('MouseMove', [1, 1, 3, 3]), ('MouseUp', [1, 1, 3, 3]), 'Paint', ('Scroll', [3, 3]), ('Select', [3, 3, 3, 3]), ('Status', [3]), 'LinkClose', 'LinkError', 'LinkNotify', 'LinkOpen']],
++ 'Init': [[]],
++ 'Label3D': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseUp']],
++ 'MDIChild': [['Activate', 'Close', 'Deactivate', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Resize']],
++ 'MMControl': [[('BackClick', [1]), ('BackCompleted', [2]), 'BackGotFocus', 'BackLostFocus', ('Done', [1]), 'DragDrop', 'DragOver', ('EjectClick', [1]), ('EjectCompleted', [2]), 'EjectGotFocus', 'EjectLostFocus', ('NextClick', [1]), ('NextCompleted', [2]), 'NextGotFocus', 'NextLostFocus', ('PauseClick', [1]), ('PauseCompleted', [2]), 'PauseGotFocus', 'PauseLostFocus', ('PlayClick', [1]), ('PlayCompleted', [2]), 'PlayGotFocus', 'PlayLostFocus', ('PrevClick', [1]), ('PrevCompleted', [2]), 'PrevGotFocus', 'PrevLostFocus', ('RecordClick', [1]), ('RecordCompleted', [2]), 'RecordGotFocus', 'RecordLostFocus', 'StatusUpdate', ('StepClick', [1]), ('StepCompleted', [2]), 'StepGotFocus', 'StepLostFocus', ('StopClick', [1]), ('StopCompleted', [2]), 'StopGotFocus', 'StopLostFocus']],
++ 'MeterBar': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Mh3dButn': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Mh3dCalendar': [['Click', 'DayChange', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MonthChange', 'MouseDown', 'MouseMove', 'MouseUp', 'YearChange']],
++ 'Mh3dCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Mh3dLabel': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Mh3dMenu': [['Closed']],
++ 'MhCallBack': [[('GetMessageHook', [1, 1, 1, 2]), ('KeyboardHook', [1, 2]), ('MsgFilterHook', [1, 1, 1, 2]), ('SysMsgFilterHook', [1, 1, 1, 2])]],
++ 'MhCardDeck': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhFlip': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'MhGauge': [['Change', 'Click', 'Close', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Move', 'Resize']],
++ 'MhHScroll': [[('Change1', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'MhHistograph': [['Change', 'DragDrop', 'DragOver', 'GotFocus', 'LostFocus']],
++ 'MhInput': [[('AutoTerminate', [1]), 'Change', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LinkClose', ('LinkError', [1]), ('LinkOpen', [1]), 'LostFocus']],
++ 'MhIntInput': [['Change', 'DragDrop', 'DragOver', 'GotFocus', 'InvalidEntry', ('InvalidSetText', [1, 6]), 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'LinkClose', 'LinkError', 'LinkNotify', 'LinkOpen', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhInvisible': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhMDI': [['Activate', 'Click', 'Close', 'DblClick', 'Deactivate', 'DragDrop', 'DragOver', 'GotFocus', 'HScrollChange', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Resize', 'VScrollChange']],
++ 'MhMultiple': [['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'MhState': [['Change', 'Click', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'MhStretch': [['LinkResize', 'MouseDown', 'MouseUp', 'Resize']],
++ 'MhTagBox': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp'], ['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'TopIndexChange']],
++ 'MhThreed': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhTimer': [['Timer']],
++ 'MhTool': [['Click', 'Close', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'MhVScroll': [[('Change1', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'MsgBlaster': [[('Message', [1, 1, 2, 2])]],
++ 'MsgHook': [[('Message', [1, 1, 2, 2])]],
++ 'OleClient': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('Updated', [1])]],
++ 'PicBtn': [[('Click', [6]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'PictureClip': [[]],
++ 'SSCheck': [[('Click', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], [('Click', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'SSCombo': [['Change', 'Click', 'DblClick', 'DragDrop', 'DragOver', 'DropDown', 'GotFocus', ('KeyDown', [1, 1]), ('KeyPress', [1]), 'KeyUp', 'LostFocus']],
++ 'SSCommand': [['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], ['Click', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'SSDir': [['Change', 'Click', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('TopIndexChange', [1])]],
++ 'SSDrive': [['Change', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'SSFile': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'PathChange', 'PatternChange', ('TopIndexChange', [1])]],
++ 'SSFrame': [['DragDrop', 'DragOver'], ['DragDrop', 'DragOver', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'SSList': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', ('KeyDown', [1, 1]), ('KeyPress', [1]), 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', ('TopIndexChange', [1])]],
++ 'SSMenu': [[('FunctionKeyPressed', [1, 6]), ('ItemSelected', [6])]],
++ 'SSOption': [[('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus'], [('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'SSPanel': [['DragDrop', 'DragOver'], ['DragDrop', 'DragOver', 'Click', 'DblClick', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'SSRadio': [[('Click', [1]), ('DblClick', [1]), 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus']],
++ 'SSRibbon': [[('Click', [1]), 'DragDrop', 'DragOver'], [('Click', [1]), 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'Spin': [['Change', 'DragDrop', 'DragOver']],
++ 'SpinButton': [['DragDrop', 'DragOver', 'SpinDown', 'SpinUp']],
++ 'ToolButton': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp']],
++ 'VBAScroll': [['ScrollHorizontal', 'ScrollVertical']],
++ 'VBIO': [[]],
++ 'VBMailslots': [[]],
++ 'VBMsg': [[('WindowMessage', [1, 1, 1, 2, 2, 1]), ('WindowDestroyed', [1])]],
++ 'VideoSoftElastic': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'RealignFrame', 'ResizeChildren']],
++ 'VideoSoftIndexTab': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'Scroll', ('Switch', [1, 1, 1])]],
++ 'ccMouseWatch': [[('WndDblClick', [1, 1]), ('WndMouseDown', [1, 1, 1, 1]), ('WndMouseMove', [1, 1, 1, 1]), ('WndMouseUp', [1, 1, 1, 1])]],
++ 'ctCHECK': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'LostFocus', 'MouseMove', 'MouseDown', 'MouseUp', 'KeyDown', 'KeyPress', 'KeyUp', ('ChangeValue', [1])]],
++ 'vsDraw': [['Click', 'DblClick', 'DragDrop', 'DragOver', ('MouseDown', [1, 1, 3, 3]), ('MouseMove', [1, 1, 3, 3]), ('MouseUp', [1, 1, 3, 3])]],
++ 'vsInForm': [[('ClickLButton', [1]), ('ClickRButton', [1]), ('DblClickLButton', [1]), ('DblClickRButton', [1]), 'DblClickCaption', 'NewClipboardData', 'DropFile', 'Move', 'Resize']],
++ 'vsPrinter': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'KeyDown', 'KeyPress', 'KeyUp', 'MouseDown', 'MouseMove', 'MouseUp', 'StartDoc', 'NewLine', 'NewColumn', 'NewPage', ('NewTableCell', [1, 1, 6]), 'EndPage', 'EndDoc', 'Error', 'ResetDC']],
++ 'vsViewPort': [['Click', 'DblClick', 'DragDrop', 'DragOver', 'MouseDown', 'MouseMove', 'MouseUp', 'Scroll']],
++}
++
++
++def _vb23_event_list(version, cls, count):
++    """(version, 類別, 尾段 count) -> [(事件名, 型別碼 list 或 None)]
++    或 None（無對照表）。標準類別依 runtime eventmap；VBX 依 MODEL
++    pevents 變體，以 count 選版（VB2/VB3 版事件數不同）。"""
++    if not cls:
++        return None
++    clean = cls.replace("（推定）", "").strip()
++    if clean.startswith("VBX:"):
++        variants = _VB23_VBX_EVENTS.get(clean[4:])
++        if not variants:
++            return None
++        chosen = None
++        for var in variants:
++            if len(var) == count:
++                chosen = var
++                break
++        if chosen is None:
++            return None
++        out = []
++        for item in chosen:
++            if isinstance(item, (list, tuple)):
++                out.append((item[0], list(item[1])))
++            else:
++                out.append((item, _VB23_EVENT_PARAM_TYPES.get(item)))
++        return out
++    ev = (_VB23_STD_EVENTS.get(version) or {}).get(clean)
++    if ev is None or len(ev) != count:
++        return None
++    return [(name, _VB23_EVENT_PARAM_TYPES.get(name)) for name in ev]
++
++
++def _vb23_tail_entries(stream):
++    """串流尾段 ff<count>+count*u16 -> (count, [vals]) 或 None。
++    ff00 結尾 = 無事件 (0, [])。候選須恰好收在串流尾。"""
++    if len(stream) >= 2 and stream[-2:] == b"\xff\x00":
++        return (0, [])
++    best = None
++    for i in range(max(0, len(stream) - 2 - 2 * 64), len(stream) - 1):
++        if stream[i] == 0xFF:
++            n = stream[i + 1]
++            if n and i + 2 + 2 * n == len(stream):
++                vals = [struct.unpack_from("<H", stream, i + 2 + 2 * k)[0]
++                        for k in range(n)]
++                best = (n, vals)  # 取最靠近尾端者
++    return best
++
++
++def _vb23_signature(words, event=None, call_nargs=None):
++    """程序描述子 words + 事件綁定 -> 簽名 dict。
++    kind/return/nparam 證實分級；事件參數型別描述子證實，非事件
++    參數型別未解（Variant 推定明標，不計證實）。"""
++    sig = {"kind": None, "return_type": None, "nparam": None,
++           "params": [], "kind_proven": False, "nparam_proven": False,
++           "types_proven": False, "source": ""}
++    if not words or len(words) < 8:
++        sig["source"] = "無程序描述子，簽名未解"
++        return sig
++    w6, w7hi = words[6], words[7] >> 8
++    if (w6 & 0xFF) == 2:
++        sig["kind"] = "Function"
++        sig["kind_proven"] = True
++        sig["return_type"] = _VB23_TYPE_NAMES.get(w6 >> 8)
++    elif (w6 & 0xFF) == 1:
++        sig["kind"] = "Sub"
++        sig["kind_proven"] = True
++    if w7hi % 2 == 0 and w7hi // 2 <= 32:
++        sig["nparam"] = w7hi // 2
++        sig["nparam_proven"] = True
++    elif call_nargs is not None:
++        sig["nparam"] = call_nargs
++    # 事件參數（型別證實；陣列 Index 前置）
++    if event is not None and event.get("param_types") is not None:
++        types = list(event["param_types"])
++        names = _VB23_EVENT_PARAM_NAMES.get(event.get("event"), [])
++        params = []
++        if event.get("is_array"):
++            params.append({"name": "Index", "type": "Integer",
++                           "byref": False, "proven": True})
++        for j, tc in enumerate(types):
++            nm, byref = (names[j] if j < len(names)
++                         else (f"arg{j + 1}", False))
++            params.append({"name": nm,
++                           "type": _VB23_TYPE_NAMES.get(tc),
++                           "byref": byref, "proven": True})
++        # 與 w7 參數位元組交叉驗證
++        if sig["nparam"] is not None and len(params) != sig["nparam"]:
++            sig["source"] = (f"事件參數 {len(params)} 與描述子參數數 "
++                             f"{sig['nparam']} 不符，型別降推定")
++            for p in params:
++                p["proven"] = False
++            sig["params"] = params
++            return sig
++        sig["params"] = params
++        sig["nparam"] = len(params)
++        sig["nparam_proven"] = True
++        sig["types_proven"] = all(p["type"] for p in params)
++        sig["source"] = "事件描述子（runtime/VBX MODEL）+程序描述子 w6/w7"
++        return sig
++    n = sig["nparam"] or 0
++    sig["params"] = [{"name": f"arg{j + 1}", "type": "Variant",
++                      "byref": None, "proven": False}
++                     for j in range(n)]
++    sig["types_proven"] = (n == 0)
++    sig["source"] = ("程序描述子 w6/w7（kind/回傳/參數數證實；"
++                     "參數型別/ByVal-ByRef 未解，Variant 推定）"
++                     if n else "程序描述子 w6/w7")
++    return sig
++
++
++def _vb23_signature_text(name, sig):
++    """簽名 dict -> 'Sub Name(Index As Integer, ...)' 文字。"""
++    if not sig or not sig.get("kind"):
++        return None
++    parts = []
++    for p in sig["params"]:
++        prefix = "ByVal " if p.get("byref") is False else ""
++        parts.append(f"{prefix}{p['name']} As {p['type'] or 'Variant'}")
++    text = f"{sig['kind']} {name}({', '.join(parts)})"
++    if sig["kind"] == "Function" and sig.get("return_type"):
++        text += f" As {sig['return_type']}"
++    return text
++
++
+ def _vb23_event_name(cls, ff_byte, is_menu=False):
+-    """事件名推定（caption/類別/行為證據）；參照到哪個程序是已證實，
+-    事件名本身推定，明標。"""
++    """相容舊介面（第二十三輪 B 起事件名由尾段 index + 事件表定案，
++    見 _vb23_event_list；此函式僅供舊呼叫端 fallback）。"""
+     if is_menu:
+         return "Click"
+     if cls.startswith("Timer"):
+@@ -11263,8 +11573,9 @@
+ def _vb23_parse_form_details(ne, version, forms, desc_owner):
+     """為 forms 補 caption/幾何/控制項記錄/事件參照（原地更新並回傳）。
+     控制項記錄鏈 [01|03][len][00 00 00][index][00][串流]，總長 len+1；
+-    事件參照 = 串流中 ff<event_index> <proc_desc_off+1 u16>；
+-    選單事件 ff01 同格式（caption 鄰近抽出，控制項名未對到）。"""
++    事件參照 = 串流尾段 ff<count> + count*u16 處理器陣列
++    （index=eventmap 序號，值=proc_desc_off+1，0=無處理器；
++    第二十三輪 B 定案，含表單本體 ff17 尾段）。"""
+     magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
+     by_id = {f["rcdata_id"]: f for f in forms}
+     for res in ne.resources:
+@@ -11336,49 +11647,78 @@
+                 "appearance": info.get("appearance"),
+                 "z_index": len(controls),
+                 "record_off": r["off"]})
+-            for i2 in range(len(r["stream"]) - 3):
+-                if r["stream"][i2] == 0xFF:
+-                    v = struct.unpack_from("<H", r["stream"], i2 + 2)[0]
+-                    if v - 1 in desc_owner:
++            # 第二十三輪 B：事件尾段 ff<count>+處理器陣列（index=
++            # eventmap 序號）；舊 ff 掃描只抓第一筆且圖片資料假命中。
++            _tail = _vb23_tail_entries(r["stream"])
++            if _tail and _tail[0]:
++                _cnt, _vals = _tail
++                _evlist = _vb23_event_list(version, cls, _cnt)
++                _valid = all(v == 0 or v - 1 in desc_owner
++                             for v in _vals)
++                if _valid or _evlist is not None:
++                    for _ei, v in enumerate(_vals):
++                        if not v or v - 1 not in desc_owner:
++                            continue
+                         seg_idx, proc_idx = desc_owner[v - 1]
++                        if _evlist is not None and _ei < len(_evlist):
++                            _ename, _ptypes = _evlist[_ei]
++                            _esrc = ("證實（尾段 index + runtime/VBX "
++                                     "MODEL 事件表）")
++                        else:
++                            _ename, _ptypes = f"event_idx{_ei}", None
++                            _esrc = "未解（類別事件表未對照，index 明標）"
+                         events.append({
+                             "form": form["name"], "control_index": idx,
+                             "array_index": r["array_index"],
+                             "control": name, "caption": info["caption"],
+-                            "class_guess": cls, "ff": r["stream"][i2 + 1],
+-                            "event": _vb23_event_name(
+-                                cls, r["stream"][i2 + 1],
+-                                is_menu=(info["class_name"] == "Menu")),
+-                            "event_name_source": "推定（類別/caption/行為）",
++                            "class_guess": cls, "ff": _cnt,
++                            "event_index": _ei, "event": _ename,
++                            "param_types": _ptypes,
++                            "event_name_source": _esrc,
+                             "desc_off": v - 1, "seg": seg_idx,
+                             "proc_index": proc_idx,
+-                            "menu": info["class_name"] == "Menu"})
+-        for i in range(15, actual - 3):
+-            if blob[i] == 0xFF and blob[i + 1] == 1:
+-                v = struct.unpack_from("<H", blob, i + 2)[0]
+-                if v - 1 in desc_owner and not any(
+-                        e["desc_off"] == v - 1 for e in events):
+-                    seg_idx, proc_idx = desc_owner[v - 1]
+-                    capm = None
+-                    for j2 in range(max(15, i - 40), i):
+-                        if blob[j2] == 0x13 and blob[j2 + 1] == 0xFF \
+-                                and blob[j2 + 2] == 3:
+-                            ln = blob[j2 + 3]
+-                            txt = blob[j2 + 4:j2 + 4 + ln]
+-                            if len(txt) == ln and all(
+-                                    32 <= c < 127 for c in txt):
+-                                capm = txt.decode("ascii")
+-                    if capm is None:
+-                        continue
+-                    events.append({
+-                        "form": form["name"], "control_index": None,
+-                        "array_index": None,
+-                        "control": None, "caption": capm,
+-                        "class_guess": "Menu（推定）", "ff": 1,
+-                        "event": "Click",
+-                        "event_name_source": "推定（選單主事件）",
+-                        "desc_off": v - 1, "seg": seg_idx,
+-                        "proc_index": proc_idx, "menu": True})
++                            "menu": info["class_name"] == "Menu",
++                            "is_form": False})
++        # 第二十三輪 B：表單本體事件尾段（head 尾 ff17+23 筆，
++        # 或 ff00 無事件）；舊版完全漏掉 Form_Load 等表單事件。
++        if _s >= 48 and blob[_s - 48:_s - 46] == b"\xff\x17":
++            _fvals = [struct.unpack_from("<H", blob, _s - 46 + 2 * k)[0]
++                      for k in range(23)]
++            _fev = _vb23_event_list(version, "Form", 23)
++            for _ei, v in enumerate(_fvals):
++                if not v or v - 1 not in desc_owner:
++                    continue
++                seg_idx, proc_idx = desc_owner[v - 1]
++                _ename, _ptypes = _fev[_ei]
++                events.append({
++                    "form": form["name"], "control_index": 0,
++                    "array_index": None, "control": form["name"],
++                    "caption": form.get("caption"),
++                    "class_guess": "Form", "ff": 23,
++                    "event_index": _ei, "event": _ename,
++                    "param_types": _ptypes,
++                    "event_name_source": ("證實（表單尾段 index + "
++                                          "runtime Form eventmap）"),
++                    "desc_off": v - 1, "seg": seg_idx,
++                    "proc_index": proc_idx, "menu": False,
++                    "is_form": True})
++        # 控制項陣列：同 index 多記錄共用處理器，去重綁定並標
++        # is_array（簽名首參數 Index As Integer）。
++        _idx_counts = {}
++        for _c in controls:
++            _idx_counts[_c["index"]] = _idx_counts.get(_c["index"], 0) + 1
++        _seen_ev, _dedup = set(), []
++        for _e in events:
++            _e["is_array"] = bool(
++                _e.get("array_index") is not None
++                or _idx_counts.get(_e.get("control_index"), 0) > 1)
++            _key = (_e.get("control_index"), _e.get("event_index"),
++                    _e["desc_off"])
++            if _key in _seen_ev:
++                continue
++            _seen_ev.add(_key)
++            _dedup.append(_e)
++        events = _dedup
+         # 第十四輪 D：選單階層（pop 前綴 + has_children 演算法）
+         _menus = [c for c in controls if c.get("menu")]
+         _levels, _parents = _fp_menu_levels([
+@@ -12590,7 +12930,8 @@
+ 
+ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
+                       seg_idx=None, controls=None, form_name=None,
+-                      name_source=None, indirect_map=None):
++                      name_source=None, indirect_map=None,
++                      signature=None):
+     """回傳 (lines, stats)。敘述以 BOS 切分（分母同第六輪）；
+     程序層持久堆疊跨 BOS 延續，partial 敘述後回滾堆疊（resync），
+     呼叫回傳未被下一敘述消費時丟棄。restored = 敘述內 token 全有
+@@ -14086,7 +14427,15 @@
+     struct_lines, struct_stats = _vb23_structure(
+         records, statements, kept, stmt_index_by_off)
+     stats.update(struct_stats)
+-    lines = [f"' === {proc_name}（{src}） ==="] + struct_lines
++    if signature and signature.get("text"):
++        lines = [signature["text"] + f"  ' {src}",
++                 f"' 簽名：{signature.get('source', '')}"
++                 + ("；參數名/ByVal-ByRef 為標準慣例推定"
++                    if signature.get("types_proven")
++                    and signature.get("params") else "")
++                 ] + struct_lines + [f"End {signature['kind']}"]
++    else:
++        lines = [f"' === {proc_name}（{src}） ==="] + struct_lines
+     return lines, stats
+ 
+ 
+@@ -14284,10 +14633,22 @@
+     # 程序命名：事件參照且有控制項真名者「控制項_事件（推定）」；
+     # 其餘推定序號明標。名稱本體不在 exe 邊界維持（直接還原 0%）。
+     event_by_proc = {}
++    events_by_proc = {}
+     for form in forms:
+         for e in form["events"]:
+             event_by_proc.setdefault((e["seg"], e["proc_index"]), e)
++            events_by_proc.setdefault((e["seg"], e["proc_index"]),
++                                      []).append(e)
++    # 呼叫點 nargs（operand0）供簽名參數數交叉驗證
++    call_nargs_by_desc = {}
++    for d in seg_data:
++        for insn in d["insns"]:
++            if insn["token"] in VB23_DIRECT_CALL_TOKENS[version] \
++                    and len(insn["operands"]) >= 2:
++                call_nargs_by_desc.setdefault(
++                    insn["operands"][1], set()).add(insn["operands"][0])
+     proc_label, proc_name_source, call_names = {}, {}, {}
++    proc_signature = {}
+     event_named_count = 0
+     for d in seg_data:
+         seg_idx = d["seg"]["index"]
+@@ -14298,19 +14659,24 @@
+         desc_map = {x["code_off"]: x for x in descs}
+         for i, proc in enumerate(d["procs"]):
+             ev = event_by_proc.get((seg_idx, i))
+-            if ev and ev.get("control"):
++            if ev and ev.get("is_form"):
++                # VB 慣例表單處理器名為 Form_<事件>（與表單名無關）
++                label = f"Form_{ev['event']}"
++                source = ("事件處理器證實（表單尾段 index + runtime "
++                          "Form eventmap）；原名拼法 Form_ 為 VB 慣例"
++                          "推定")
++                event_named_count += 1
++            elif ev and ev.get("control"):
+                 label = f"{ev['control']}_{ev['event']}"
+-                source = ("事件處理器：控制項真名（表單定義）+事件名推定"
+-                          f"（{ev['class_guess']}，ff{ev['ff']:02x}）")
++                source = ("事件處理器證實：控制項真名（表單定義）+"
++                          "事件名（尾段 index + 事件表）；原名拼法"
++                          f"推定（{ev['class_guess']}，"
++                          f"index {ev.get('event_index')}）")
+                 event_named_count += 1
+-            elif ev and ev.get("menu"):
+-                label = f"{base}_Proc{i}"
+-                source = (f"推定序號（選單事件處理器，caption="
+-                          f"{ev.get('caption')!r}，選單控制項名未對到）")
+             elif ev:
+                 label = f"{base}_Proc{i}"
+                 source = ("推定序號（事件處理器，控制項名未對到，"
+-                          f"ff{ev['ff']:02x}）")
++                          f"index {ev.get('event_index')}）")
+             else:
+                 label = f"{base}_Proc{i}"
+                 source = "推定（模組+序號；原名不在 exe 內）"
+@@ -14324,6 +14690,22 @@
+             desc = desc_map.get(proc["start"])
+             if desc is not None:
+                 call_names[desc["desc_off"]] = label
++            _nargs_set = (call_nargs_by_desc.get(desc["desc_off"])
++                          if desc else None)
++            _call_nargs = (next(iter(_nargs_set))
++                           if _nargs_set and len(_nargs_set) == 1
++                           else None)
++            _sig = _vb23_signature(
++                desc["words"] if desc else None, event=ev,
++                call_nargs=_call_nargs)
++            _sig["call_nargs"] = sorted(_nargs_set) if _nargs_set else []
++            _sig["nargs_consistent"] = bool(
++                _call_nargs is not None
++                and _sig.get("nparam") == _call_nargs)
++            _sig["event_bindings"] = len(
++                events_by_proc.get((seg_idx, i), []))
++            _sig["text"] = _vb23_signature_text(label, _sig)
++            proc_signature[(seg_idx, i)] = _sig
+     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
+     for off in ext_recs:
+         call_names[off] = declare_name_by_desc.get(
+@@ -14354,7 +14736,8 @@
+                 seg_idx=seg_idx, controls=controls,
+                 form_name=form["name"] if form else None,
+                 name_source=proc_name_source[(seg_idx, i)],
+-                indirect_map=indirect_map)
++                indirect_map=indirect_map,
++                signature=proc_signature.get((seg_idx, i)))
+             pseudo[label] = lines
+             pseudo_stats.update(pstats)
+             for insn in proc["insns"]:
+@@ -14367,6 +14750,7 @@
+                 "name_source": proc_name_source[(seg_idx, i)],
+                 "name_direct": None,
+                 "event": ev,
++                "signature": proc_signature.get((seg_idx, i)),
+                 "is_init": False, "f3": None, "ff": None,
+                 "code_start": proc["start"], "code_end": proc["end"],
+                 "code_len": proc["end"] - proc["start"],
+@@ -14592,7 +14976,26 @@
+     total["controls_named"] = sum(
+         sum(1 for c in f["controls"] if c) for f in forms)
+     total["events_total"] = sum(len(f["events"]) for f in forms)
++    total["events_named"] = sum(
++        1 for f in forms for e in f["events"]
++        if not e["event"].startswith("event_idx"))
+     total["events_named_control"] = event_named_count
++    _sigs = list(proc_signature.values())
++    total["sig_procs"] = len(_sigs)
++    total["sig_kind_proven"] = sum(1 for s in _sigs
++                                   if s.get("kind_proven"))
++    total["sig_nparam_proven"] = sum(1 for s in _sigs
++                                     if s.get("nparam_proven"))
++    total["sig_types_proven"] = sum(1 for s in _sigs
++                                    if s.get("types_proven"))
++    total["sig_full_proven"] = sum(
++        1 for s in _sigs if s.get("kind_proven")
++        and s.get("nparam_proven") and s.get("types_proven")
++        and (s.get("kind") == "Sub" or s.get("return_type")))
++    total["sig_functions"] = sum(1 for s in _sigs
++                                 if s.get("kind") == "Function")
++    total["sig_subs"] = sum(1 for s in _sigs
++                            if s.get("kind") == "Sub")
+     total["proc_name_direct"] = 0
+     total["proc_name_total"] = total["procs"]
+     total["declare_strings"] = len(declare_strings)
+@@ -15612,7 +16015,8 @@
+         f"（原始 payload 串接）；無圖哨兵 {st['picture_sentinel']}",
+         f"- 程序 {st['procs_exported']}/{st['procs']} 匯出"
+         "（偽 Basic；VB2/VB3 程序名除事件處理器外為生成名，"
+-        "簽名/參數未還原，包裝 Sub 明標 generated）",
++        "簽名 kind/回傳/參數數由程序描述子還原、事件參數型別"
++        "由事件表還原，非事件參數型別推定明標）",
+         f"- Declare {st['declares']}：其中註解保留 "
+         f"{st['declares_comment']}（簽名未解）",
+         f"- 偽 Basic 敘述 restored "
