@@ -1,0 +1,96 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -6437,6 +6437,36 @@
+     0x3C2A: ('ARITH', 'FCMP_NE_B（原誤名 SGN_FN：jne push -1，Single <>）'),
+ })
+ 
++# --- 第二十五輪 E 新盲測（work_v25/e_blind）：handler 靜態
++# 反組譯（VBRUN300 handler segment，probe_handler.log）---
++# 0x1D63 NEXT_SINGLE：lods di 後 flds [bp+di]/fadds [bx]/
++# fsts/flds [bp+di+4]/fcompp，尾 mov si,es:[si] 消費分支
++# 目標字（同 0x1CBE 型態，模擬器未計）；operand 2->4，
++# PictureThis10 desync 1->0、段尾後續程序全數找回。
++# 比較族 kind 入口（mov ax,26/tag 前綴落入已知本體）：
++# 3967 CMP_EQ_INT_B（pop2 cmp je dec，本體同 3980 族）、
++# 397C CMP_NE_INT_B（本體 3980）、39A3 CMP_GE_INT_B
++# （ax=DE，本體 39A6）、39C9 CMP_LT_INT_B（ax=E3）、
++# 3C11 FCMP_EQ_B（ax=26/A6，本體 3C14）、3DBD STR_EQ
++# （ax=26，call 3D53 字串比較 je dec，本體 3DC0）。
++# 73FE STORE_ARRAY_STRING（ax=14 dispatch id20 定長字串
++# 存入，陣列元素位址語境，同 0586/05A8）；73EF ax=13
++# dispatch id19 載入形未證，LOAD_ARRAY_STRING_GUESS
++# Tier B；4DEA 物件描述子載入形未證 Tier B。
++VB3_OVERRIDE.update({0x1D63: 4})
++VB3_SEMANTICS.update({
++    0x1D63: ('LOOP', 'NEXT_SINGLE（Next Single 步進/比較/分支目標）'),
++    0x3967: ('ARITH', 'CMP_EQ_INT_B（Integer =，kind 入口）'),
++    0x397C: ('ARITH', 'CMP_NE_INT_B（Integer <>，kind 入口）'),
++    0x39A3: ('ARITH', 'CMP_GE_INT_B（Integer >=，kind 入口）'),
++    0x39C9: ('ARITH', 'CMP_LT_INT_B（Integer <，kind 入口）'),
++    0x3C11: ('ARITH', 'FCMP_EQ_B（Single =，kind 入口）'),
++    0x3DBD: ('ARITH', 'STR_EQ（字串 =，kind 入口）'),
++    0x73FE: ('STORE', 'STORE_ARRAY_STRING（dispatch id20 定長字串存入陣列元素）'),
++    0x73EF: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（dispatch id19 字串元素 load 推定 Tier B）'),
++    0x4DEA: ('LOAD', 'LOAD_DESC_OBJECT_GUESS（物件描述子載入推定 Tier B）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -9323,6 +9353,21 @@
+ _fp_pt(["VBX:PicBtn"], [12], "font")
+ _fp_pt(["VBX:PicBtn"], [19, 23, 24], "pic")
+ _fp_pt(["VBX:PicBtn"], [25], "bool")
++# 第二十五輪 E 新盲測 Vegas（VB1）: 隨包 STATUS.DLL MODEL
++# pprops 19 槽（0 Name/1 Index/2 common-4 BackColor/3-6
++# common-6..-9 Left..Height/7 Visible/8 common-21 Parent/
++# 9 common-26 Tag/10 Caption/11 FontName/12-16 FontBold..
++# FontSize/17 common-24 未解/18 Drawing Mode）；4 條串流
++# 整段走完定案（2 color/3 geom8/7 u8/10 str/18 u8），
++# 1 u16/9 str/11 font 為共通代碼語意（串流未儲存，明標）。
++# 17 型別未證不入表。修前 4/4 parse_error、修後 4/4
++# parse_ok（probe_vegas.log）。
++_fp_pt(["VBX:StatusBar"], [1], "u16")
++_fp_pt(["VBX:StatusBar"], [2], "color")
++_fp_pt(["VBX:StatusBar"], [3], "geom8")
++_fp_pt(["VBX:StatusBar"], [9, 10], "str")
++_fp_pt(["VBX:StatusBar"], [11], "font")
++_fp_pt(["VBX:StatusBar"], [18], "u8")
+ _fp_pt(["HScrollBar", "VScrollBar"], [8, 16], "u8")
+ _fp_pt(["HScrollBar", "VScrollBar"], [17], "pic")
+ _fp_pt(["VScrollBar"], [19], "str")
+@@ -9731,7 +9776,7 @@
+                  "VBX:SSDrive": 13,
+                  "VBX:VideoSoftIndexTab": 13,
+                  "VBX:SSList": 15,
+-                 "VBX:PicBtn": 12}  # PicBtn v24-E MODEL
++                 "VBX:PicBtn": 12, "VBX:StatusBar": 11}  # PicBtn v24-E/StatusBar v25-E MODEL
+ # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
+ # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
+ # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
+@@ -15826,7 +15871,8 @@
+                         "VBX:Mh3dButn": (11,), "VBX:CGroupBox": (0,),
+                         "VBX:MhThreed": (33,), "VBX:MDIChild": (7,),
+                         "VBX:vsInForm": (13,), "VBX:ctCHECK": (24,),
+-                        "VBX:BL3DPush": (12,), "VBX:PicBtn": (11,)}
++                        "VBX:BL3DPush": (12,), "VBX:PicBtn": (11,),
++                        "VBX:StatusBar": (10,)}
+ _EXP_VBX_TAB_PID = {"VBX:SSFrame": 20, "VBX:SSCheck": 20,
+                     "VBX:SSOption": 20, "VBX:SSPanel": 13,
+                     "VBX:SSCommand": 20, "VBX:MhCardDeck": 9,
+@@ -15845,6 +15891,7 @@
+ # （實際載入的 VBX 版本可能與盤點樣本不同）。
+ _EXP_VBX_PROP_NAMES = {
+     'VBX:PicBtn': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'PicUp', 'PicDown', 'Stretch'),
++    'VBX:StatusBar': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'Tag', 'Caption', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', '', ''),
+     'VBX:CGroupBox': ('Caption', 'Name', 'Index', 'Parent', 'BackColor', 'ForeColor', 'Left', 'Top', 'Enabled', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'Height', 'Width', 'Raised', 'Shadow', 'ShadowColor', 'Align'),
+     'VBX:CSFORM': ('Name', '', '', '', 'Parent', 'Tag', 'LockIcon', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', 'FormWidth', 'FormHeight', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', 'MainForm', 'hParent', 'SystemModal'),
+     'VBX:CSPict': ('Name', '', '', 'Parent', 'Tag', '', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', '', '', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', '', '', '', 'BorderEffect'),
+@@ -15915,6 +15962,7 @@
+ }
+ _EXP_VBX_CLASS_FILES = {
+     'VBX:PicBtn': ('VBPICBTN.VBX',),
++    'VBX:StatusBar': ('STATUS.DLL',),
+     'VBX:CGroupBox': ('VBGP.VBX',),
+     'VBX:CSFORM': ('CSFORM.VBX',),
+     'VBX:CSPict': ('CSPICT.VBX',),

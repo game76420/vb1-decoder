@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""v24A 量化：collect166 同口徑 + 簽名統計 + 描述子/參數存取普查。
+用法 quant_v24a.py <decoder> <scope:main_blind|all166> <out.json>"""
+import collections, hashlib, importlib.util, json, os, sys
+from multiprocessing import Pool
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "work_v19", "b"))
+sys.path.insert(0, os.path.join(ROOT, "work_v21"))
+sys.path.insert(0, os.path.join(ROOT, "work_v24"))
+import collect as C
+from collect185 import plan166
+DEC = None
+def init(p):
+    global DEC
+    s = importlib.util.spec_from_file_location("dec_mod", p)
+    DEC = importlib.util.module_from_spec(s); s.loader.exec_module(DEC)
+def one(item):
+    name, rel, ver, grp = item
+    try:
+        r = DEC.analyze(os.path.join(ROOT, rel),
+                        os.path.join(ROOT, C.RT[ver]))
+    except Exception as e:
+        return dict(name=name, rel=rel, ver=ver, group=grp, error=repr(e))
+    t = r["totals"]; reasons = collections.Counter()
+    for mod in r.get("modules", []):
+        ps = (mod.get("stats") or {}).get("pseudo") or {}
+        for k, v in ps.items():
+            if k.startswith("reason_"):
+                reasons[k[7:]] += v
+    sig = {k: t.get(k) for k in t if k.startswith("sig_")}
+    procs = []
+    if ver in (2, 3):
+        for mod in r.get("modules", []):
+            for pr in mod.get("procs", []):
+                sg = pr.get("signature") or {}
+                acc = collections.Counter()
+                for i in pr.get("instructions", []):
+                    m = i["mnemonic"] or ""
+                    if ("LOCAL" in m or m == "LOAD") and i["operands"]:
+                        acc[f"{m}@{i['operands'][0]}"] += 1
+                procs.append(dict(
+                    name=pr.get("name"), event=bool(pr.get("event")),
+                    event_name=(pr.get("event") or {}).get("event"),
+                    kind=sg.get("kind"), nparam=sg.get("nparam"),
+                    types=[p.get("type") for p in sg.get("params", [])],
+                    byref=[p.get("byref") for p in sg.get("params", [])],
+                    types_proven=sg.get("types_proven"),
+                    kind_proven=sg.get("kind_proven"),
+                    nparam_proven=sg.get("nparam_proven"),
+                    words=(pr.get("descriptor") or {}).get("words"),
+                    access=dict(acc)))
+    return dict(name=name, rel=rel, ver=ver, group=grp,
+                statements=t.get("pseudo_statements"),
+                restored=t.get("pseudo_restored"),
+                partial=t.get("pseudo_partial"), desyncs=t.get("desyncs"),
+                procs=t.get("procs"), reasons=dict(reasons), sig=sig,
+                proc_list=procs)
+def main():
+    dec = os.path.abspath(sys.argv[1]); scope = sys.argv[2]; out = sys.argv[3]
+    plan = plan166()
+    if scope == "main_blind":
+        plan = [p for p in plan if p[3] in ("main31", "v22blind21")]
+    with Pool(4, initializer=init, initargs=(dec,)) as pool:
+        samples = pool.map(one, plan)
+    agg = {}
+    def add(key, ss):
+        a = dict(samples=len(ss),
+                 statements=sum(s["statements"] or 0 for s in ss),
+                 restored=sum(s["restored"] or 0 for s in ss),
+                 desyncs=sum(s["desyncs"] or 0 for s in ss),
+                 procs=sum(s["procs"] or 0 for s in ss))
+        a["pct"] = round(100 * a["restored"] / a["statements"], 2) \
+            if a["statements"] else None
+        rc = collections.Counter()
+        for s in ss:
+            rc.update(s.get("reasons") or {})
+        a["reasons"] = dict(rc.most_common())
+        sg = collections.Counter()
+        for s in ss:
+            for k, v in (s.get("sig") or {}).items():
+                if isinstance(v, int):
+                    sg[k] += v
+        a["sig"] = dict(sg)
+        agg[key] = a
+    ok = [s for s in samples if "error" not in s]
+    for grp in sorted(set(s["group"] for s in ok)):
+        add(grp, [s for s in ok if s["group"] == grp])
+    for ver in (1, 2, 3):
+        add(f"main31_VB{ver}",
+            [s for s in ok if s["group"] == "main31" and s["ver"] == ver])
+        add(f"all_VB{ver}", [s for s in ok if s["ver"] == ver])
+    add("all", ok)
+    add("main_blind_vb23", [s for s in ok if s["ver"] in (2, 3)])
+    meta = dict(decoder=dec, scope=scope,
+                sha256=hashlib.sha256(open(dec, "rb").read()).hexdigest(),
+                n=len(samples),
+                errors=[s["name"] for s in samples if "error" in s])
+    json.dump(dict(meta=meta, agg=agg, samples=samples),
+              open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for k, a in agg.items():
+        print(k, a["samples"], f'{a["restored"]}/{a["statements"]}={a["pct"]}%',
+              "desync", a["desyncs"], list(a["reasons"].items())[:5],
+              a["sig"])
+if __name__ == "__main__":
+    main()

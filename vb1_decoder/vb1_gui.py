@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v24（第二十四輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v25（第二十五輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -2448,6 +2448,26 @@ _FP_PROP_TYPES[("CommandButton", 2)] = "u16"
 _fp_pt(["VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
         "VBX:SSCommand", "VBX:SSRibbon"], [3], "color")
 _fp_pt(["VBX:SSPanel"], [22], "color")
+# 第二十五輪 C：VBX MODEL common 顏色槽型別（probe_vbx_model_v25：
+# Label3D Back-4/Fore-5、Grid Back-4、Mh3dLabel Fore-5、
+# Spin/CGroupBox/HMeter/MDIChild Back-4；VideoSoftElastic/
+# IndexTab 為 custom PROPINFO 顏色槽，預設見 _FP_COLOR_DEFAULT_CUSTOM）
+_fp_pt(["VBX:Label3D"], [3, 23], "color")
+_fp_pt(["VBX:Grid", "VBX:Spin", "VBX:HMeter", "VBX:MDIChild"],
+       [2], "color")
+_fp_pt(["VBX:CGroupBox"], [4], "color")
+_fp_pt(["VBX:VideoSoftElastic"], [1, 2], "color")
+_fp_pt(["VBX:VideoSoftIndexTab"], [25, 26], "color")
+_fp_pt(["VBX:Mh3dLabel"], [13], "color")
+_fp_pt(["VBX:vsPrinter"], [3], "color")
+# 第二十五輪 C：VBX BorderStyle 槽型別（common -29：Grid41/
+# GRAPH14/ImageMan18/vsPrinter2；custom PROPINFO：MDIChild14/
+# MhInput1；MMControl1 既有 u16、Mh3dLabel28 既有 u8）
+_fp_pt(["VBX:Grid"], [41], "u8")
+_fp_pt(["VBX:GRAPH", "VBX:MDIChild"], [14], "u8")
+_fp_pt(["VBX:ImageMan"], [18], "u8")
+_fp_pt(["VBX:vsPrinter"], [2], "u8")
+_fp_pt(["VBX:MhInput"], [1], "u8")
 _fp_pt(["VBX:MhCardDeck"], [18], "color")
 _fp_pt(["Form"], [30], "color")
 _fp_pt(["Label", "Frame", "CheckBox", "OptionButton", "PictureBox"],
@@ -2800,6 +2820,33 @@ _fp_pt(["VBX:MhFileList"], [6, 7], "u8")
 _fp_pt(["VBX:MHChart"], [7, 21], "u8")
 _fp_pt(["VBX:csPicture"], [22, 25], "u8")
 _fp_pt(["VBX:VBMailslots"], [3], "u8")
+# 第二十五輪 B：VBX EV 未解串流整鏈走完定案（38 支子集串流
+# 逐類驗證，work_v25/b_declare/vbx_streams.json）。
+# SSRibbon16=GroupAllowAllUp（MODEL 序號，值 0/255，4/4 走完）；
+# SSPanel40/ctCHECK8（Visible 槽）單例整鏈走完、值域合理；
+# HMeter12/13=PartsInControl/PartsComplete（MODEL，100/0）；
+# MhState geom2+9..13、MDIChild13..16、StatusBar2/3/10/11/18
+# （2=BackColor、3=geom、11=font、18 尾槽）皆整鏈走完；
+# TxtWnd13 僅定寬度 u16（有號未解，EV 對映仍無 MODEL 不入表）。
+_fp_pt(["VBX:SSRibbon"], [16], "u8")
+_fp_pt(["VBX:SSPanel"], [40], "u8")
+_fp_pt(["VBX:ctCHECK"], [8], "u8")
+_fp_pt(["VBX:HMeter"], [12, 13], "u16")
+_fp_pt(["VBX:MhState"], [2], "geom8")
+_fp_pt(["VBX:MhState"], [9, 11], "u8")
+_fp_pt(["VBX:MhState"], [10], "u16")
+_fp_pt(["VBX:MhState"], [12], "bool")
+_fp_pt(["VBX:MhState"], [13], "i32")
+_fp_pt(["VBX:MDIChild"], [13], "i32")
+_fp_pt(["VBX:MDIChild"], [14, 15, 16], "u8")
+_fp_pt(["VBX:StatusBar"], [2], "color")
+_fp_pt(["VBX:StatusBar"], [3], "geom8")
+_fp_pt(["VBX:StatusBar"], [10, 18], "u8")
+_fp_pt(["VBX:StatusBar"], [11], "font")
+# 第二十五輪 E：StatusBar MODEL 19 槽整鏈走完（STATUS.DLL）
+_fp_pt(["VBX:StatusBar"], [1], "u16")
+_fp_pt(["VBX:StatusBar"], [9, 10], "str")
+_fp_pt(["VBX:TxtWnd"], [13], "u16")
 
 # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
 # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
@@ -3095,12 +3142,41 @@ _FP_PROP_VARIANTS = {
     # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
     # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
     # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
-    "VBX:Mh3dButn": [{k: "pic" for k in
-                      (32, 33, 34, 35, 40, 41, 42, 50)}],
-    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
-    "VBX:Grid": [{39: "pic", 41: "u8"}],
+    # 第二十五輪 B 更正：Mh3dButn 32-39 為 i16 偏移
+    # （PictureTop/Left/Right/Bottom、CaptionTop/Left/Right/
+    # Bottom，值如 -135/-15/45/990 twips 偏移），非 pic；
+    # 40/41/42/50 pic、43-46/48/49 顏色槽（MODEL 名）。
+    # LabStats 9/10 整鏈走完（餘 1 例 prop0 尾段未解）。
+    "VBX:Mh3dButn": [{**{k: "i16" for k in range(32, 40)},
+                      40: "pic", 41: "pic", 42: "pic", 50: "pic",
+                      43: "color", 44: "color", 45: "color",
+                      46: "color", 48: "color", 49: "color"}],
+    # MhCommand：3=BackColor、4=geom、20=u16、23/24=pic、
+    # 25/28=bool，Zipit 2/2 整鏈走完。
+    "VBX:MhCommand": [{3: "color", 4: "geom8", 20: "u16",
+                       23: "pic", 24: "pic", 25: "bool",
+                       28: "bool"}],
+    # Grid：5/7=u8（Top/Height 槽以 u8 存非預設值變體）、
+    # 48=u16（空白槽），子集 4 例由未解轉整鏈走完。
+    "VBX:Grid": [{39: "pic", 41: "u8", 5: "u8", 7: "u8",
+                  48: "u16"}],
     "VBX:GRAPH": [{48: "pic"}],
     "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
+    # CGroupBox5=ForeColor（MODEL 序號，color 值如 0x00FF0000）；
+    # 主表 u16 為另一變體，Register 3/3 以 color 整鏈走完。
+    "VBX:CGroupBox": [{5: "color"}],
+    # MhFileList：主表 27=geom8 為誤型（實為 u8 旗標列開頭）；
+    # 全鏈型別由 Zipit 3/3 整鏈走完定案（39=檔名字串、
+    # 46=i32、56/57=副檔名字串、72=欄名表字串、75=bool）。
+    "VBX:MhFileList": [{27: "u8", 35: "bool", 42: "u8", 43: "u8",
+                        44: "u8", 45: "u8", 47: "u16", 48: "bool",
+                        51: "u8", 52: "u8", 53: "u8", 54: "u8",
+                        55: "bool", 67: "u8", 68: "u8", 69: "u8",
+                        70: "u8", 73: "u16", 74: "u8", 76: "u8",
+                        2: "geom8", 11: "u16", 12: "u8", 14: "font",
+                        21: "color", 33: "bool", 39: "str",
+                        46: "i32", 49: "u8", 50: "u8", 56: "str",
+                        57: "str", 65: "u8", 72: "str", 75: "bool"}],
 }
 
 
@@ -3128,14 +3204,29 @@ _FP_COLOR_MAP = {
                     "ListBox": 2, "ComboBox": 2, "DriveListBox": 2,
                     "DirListBox": 2, "FileListBox": 2,
                     "PictureBox": 1, "CommandButton": 3, "Shape": 2,
-                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3}, "證實"),
+                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3,
+                    "VBX:PicBtn": 3,
+                    # 第二十五輪 C：VBX MODEL common -4 BackColor
+                    # （probe_vbx_model_v25）+ Elastic/IndexTab custom
+                    "VBX:Label3D": 3, "VBX:MhCardDeck": 18,
+                    "VBX:Grid": 2, "VBX:MhThreed": 18,
+                    "VBX:CGroupBox": 4, "VBX:Spin": 2,
+                    "VBX:VideoSoftElastic": 1, "VBX:HMeter": 2,
+                    "VBX:MDIChild": 2, "VBX:Mh3dLabel": 2,
+                    "VBX:vsPrinter": 3,
+                    "VBX:VideoSoftIndexTab": 25}, "證實"),
     "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
                     "OptionButton": 4, "Form": 4, "TextBox": 3,
                     "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
                     "DirListBox": 3, "FileListBox": 3,
                     "PictureBox": 4, "VBX:SSCommand": 3,
                     "VBX:SSFrame": 3, "VBX:SSCheck": 3,
-                    "VBX:SSOption": 3, "VBX:SSPanel": 22}, "證實"),
+                    "VBX:SSOption": 3, "VBX:SSPanel": 22,
+                    # 第二十五輪 C：VBX MODEL common -5 ForeColor
+                    "VBX:Label3D": 23, "VBX:Grid": 3,
+                    "VBX:MhThreed": 19, "VBX:Mh3dLabel": 13,
+                    "VBX:VideoSoftElastic": 2,
+                    "VBX:VideoSoftIndexTab": 26}, "證實"),
     "border_color": ({"Shape": 3, "Line": 2}, "證實"),
     "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
                    "證實"),
@@ -3159,6 +3250,33 @@ _FP_COLOR_APPLICABLE = {
     "CommandButton": ("back_color",),
     "Shape": ("back_color", "border_color", "fill_color"),
     "Line": ("border_color",),
+    # 第二十五輪 C：VBX common 顏色預設（MODEL common -4/-5 =
+    # runtime 描述子預設 Back 0x80000005/Fore 0x80000008）。
+    # 面板/按鈕類底色實際塗色可能被按鈕面覆寫（同 CommandButton
+    # 保留，v15 color 報告），只列 ForeColor 預設證實；
+    # 清單/格線/牌組/預覽面底色預設實際套繪，列 BackColor。
+    "VBX:SSPanel": ("fore_color",),
+    "VBX:SSCommand": ("fore_color",),
+    "VBX:SSFrame": ("fore_color",),
+    "VBX:SSCheck": ("fore_color",),
+    "VBX:SSOption": ("fore_color",),
+    "VBX:Label3D": ("fore_color",),
+    "VBX:MhThreed": ("fore_color",),
+    "VBX:Mh3dLabel": ("fore_color",),
+    "VBX:Grid": ("back_color", "fore_color"),
+    "VBX:MhCardDeck": ("back_color",),
+    "VBX:vsPrinter": ("back_color",),
+    # custom PROPINFO 預設（GS.VBX：Elastic Back 0xc0c0c0/Fore 0、
+    # IndexTab Back 0xc0c0c0/Fore 0，probe_vbx_model_v25）
+    "VBX:VideoSoftElastic": ("back_color", "fore_color"),
+    "VBX:VideoSoftIndexTab": ("back_color", "fore_color"),
+}
+# 第二十五輪 C：custom PROPINFO 顏色預設覆寫（非 common 描述子值）
+_FP_COLOR_DEFAULT_CUSTOM = {
+    ("VBX:VideoSoftElastic", "back_color"): (0xC0C0C0, "#c0c0c0"),
+    ("VBX:VideoSoftElastic", "fore_color"): (0, "#000000"),
+    ("VBX:VideoSoftIndexTab", "back_color"): (0xC0C0C0, "#c0c0c0"),
+    ("VBX:VideoSoftIndexTab", "fore_color"): (0, "#000000"),
 }
 # 設計預設（runtime 屬性描述子 default 欄，VB1/2/3 同值）：
 # 串流文法走完且槽位缺席 = 預設未儲存（稀疏序列化），非未解。
@@ -3189,7 +3307,7 @@ _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
                  "VBX:SSDrive": 13,
                  "VBX:VideoSoftIndexTab": 13,
                  "VBX:SSList": 15,
-                 "VBX:PicBtn": 12}  # PicBtn v24-E MODEL
+                 "VBX:PicBtn": 12, "VBX:StatusBar": 11}  # PicBtn v24-E/StatusBar v25-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
 # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
@@ -3203,6 +3321,14 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
     # 型別 u8 既有；語料儲存 Shape=0 透明、Line=3 點線，
     # 舊版未指派欄位、GUI 一律實線繪製）
     "Shape": (13, "證實"), "Line": (11, "證實"),
+    # 第二十五輪 C：VBX BorderStyle（MODEL common -29：
+    # Grid41/GRAPH14/MMControl1/ImageMan18/vsPrinter2；
+    # custom PROPINFO：MDIChild14/Mh3dLabel28/MhInput1，
+    # probe_vbx_model_v25）
+    "VBX:Grid": (41, "證實"), "VBX:GRAPH": (14, "證實"),
+    "VBX:MMControl": (1, "證實"), "VBX:ImageMan": (18, "證實"),
+    "VBX:vsPrinter": (2, "證實"), "VBX:MDIChild": (14, "證實"),
+    "VBX:Mh3dLabel": (28, "證實"), "VBX:MhInput": (1, "證實"),
 }
 # 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
 # 資料段描述子 default 欄＋類別屬性陣列引用反查，
@@ -3214,7 +3340,33 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
 # 同顏色分級）；文法未走完且缺席維持未解。
 _FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
                       "PictureBox": 1, "Image": 0,
-                      "Shape": 1, "Line": 1}
+                      "Shape": 1, "Line": 1,
+                      # 第二十五輪 C：common -29 預設 1（同
+                      # PictureBox 共通代碼，v15 定案）；custom
+                      # PROPINFO 預設 MDIChild2/Mh3dLabel0/MhInput0
+                      "VBX:Grid": 1, "VBX:GRAPH": 1,
+                      "VBX:MMControl": 1, "VBX:ImageMan": 1,
+                      "VBX:vsPrinter": 1, "VBX:MDIChild": 2,
+                      "VBX:Mh3dLabel": 0, "VBX:MhInput": 0}
+# 第二十五輪 C：VBX 斜邊/邊框狀態槽（MODEL PROPINFO 預設欄 +8，
+# probe_propinfo_v25/probe_vbx_model_v25；stored 值語料分布見
+# candidate_census_v25.log。SSPanel BevelOuter stored 0/1/2=
+# 115/239/25、缺存預設 2，舊 GUI 一律凸起斜邊為視覺缺陷）。
+# 欄位 -> (prop id, PROPINFO 預設)
+_FP_BEVEL_MAP = {
+    "VBX:SSPanel": {"bevel_outer": (25, 2), "bevel_inner": (26, 0),
+                    "bevel_width": (23, 1),
+                    "bevel_border_width": (24, 3),
+                    "outline": (28, 0)},
+    "VBX:SSCommand": {"bevel_width": (24, 2), "outline": (26, 1)},
+    "VBX:SSRibbon": {"bevel_width": (24, 2), "outline": (25, 1)},
+    "VBX:SSFrame": {"shadow_style": (26, 0)},
+    "VBX:Label3D": {"border_state": (25, 0),
+                    "border_thickness": (26, 1)},
+    "VBX:VideoSoftElastic": {"bevel_inner": (29, 3),
+                             "bevel_outer": (30, 2),
+                             "bevel_border_width": (26, 6)},
+}
 # 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
 # VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
 # Enabled、Timer 無 Visible）。描述子 default=-1（True），
@@ -3309,13 +3461,22 @@ _FP_RUNTIME_INVISIBLE = {
     "VBX:SSMenu", "VBX:VBMailslots", "VBX:VideoSoftAwk",
     "VBX:Ctl3D", "VBX:BLCtl3D", "VBX:BLFormEx",
     "VBX:vsInForm", "VBX:CSFORM"}
-_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定"),
-                 "VBX:SSCheck": (23, "證實"),
-                 "VBX:SSOption": (23, "證實"),
-                 "VBX:SSFrame": (22, "證實"),
-                 "VBX:SSPanel": (36, "證實"),
-                 "VBX:ctCHECK": (29, "證實"),
-                 "VBX:BL3DPush": (27, "證實")}
+_FP_ALIGN_MAP = {"Label": (20, "證實", 0),
+                 "TextBox": (36, "證實", 0),
+                 "CheckBox": (25, "證實", 0),
+                 "OptionButton": (25, "證實", 0),
+                 "VBX:SSCheck": (23, "證實", 0),
+                 "VBX:SSOption": (23, "證實", 0),
+                 "VBX:SSFrame": (22, "證實", 0),
+                 "VBX:SSPanel": (36, "證實", 7),
+                 "VBX:ctCHECK": (29, "證實", 0),
+                 "VBX:BL3DPush": (27, "證實", 0),
+                 "VBX:Label3D": (24, "證實", 0),
+                 "VBX:MhThreed": (32, "證實", 0)}
+# 第二十五輪 C：Alignment 預設（runtime 描述子 default=0，
+# Label/TextBox/Check/Option 四變體一致，probe_defaults_v25；
+# SSPanel PROPINFO 預設 7=中中，其餘 VBX PROPINFO 預設 0）。
+# TextBox Alignment36 由推定升證實（描述子+序號+stored 值 1/2）。
 
 
 def _fp_appearance(stream, class_name):
@@ -3344,7 +3505,11 @@ def _fp_appearance(stream, class_name):
             out[field + "_source"] = "stored"
         elif ok and field in applicable:
             # 文法走完 + 槽位缺席 + runtime 描述子預設 = 預設未儲存
-            draw, dhex, _dname = _FP_COLOR_DEFAULTS[field]
+            _cust = _FP_COLOR_DEFAULT_CUSTOM.get((cls, field))
+            if _cust is not None:
+                draw, dhex = _cust
+            else:
+                draw, dhex, _dname = _FP_COLOR_DEFAULTS[field]
             out[field + "_default"] = dhex
             out[field + "_default_raw"] = draw
             conf[field] = "預設證實"
@@ -3365,12 +3530,8 @@ def _fp_appearance(stream, class_name):
         out["color_classification"] = "vbx_unknown"
     else:
         out["color_classification"] = "no_color_property"
-    if cls == "VBX:MhCardDeck" and 18 in props:
-        out["back_color"] = _fp_color_hex(props[18])
-        out["back_color_raw"] = props[18]
-        conf["back_color"] = "推定"
-        out["back_color_source"] = "stored"
-        out["color_classification"] = "stored"
+    # 第二十五輪 C：MhCardDeck BackColor18 已入 _FP_COLOR_MAP
+    # （MODEL common -4），舊推定覆寫移除，stored 計證實。
     fpid = _FP_FONT_PROP.get(cls, 12)
     font = props.get(fpid)
     # 第二十四輪 C：字型值合理性守衛（名稱可印、大小 0-200pt）；
@@ -3422,6 +3583,24 @@ def _fp_appearance(stream, class_name):
         out["border_style_default"] = None
         out["border_style_source"] = "none"
         conf["border_style"] = "未解"
+    # 第二十五輪 C：VBX 斜邊/邊框狀態（PROPINFO 預設證實；
+        # stored+文法走完=證實、缺存+走完=預設證實、其餘推定/未解）
+    for _fld, (_pid, _dflt) in _FP_BEVEL_MAP.get(cls, {}).items():
+        if _pid in props:
+            out[_fld] = props[_pid]
+            out[_fld + "_default"] = None
+            out[_fld + "_source"] = "stored"
+            conf[_fld] = base
+        elif ok:
+            out[_fld] = None
+            out[_fld + "_default"] = _dflt
+            out[_fld + "_source"] = "default"
+            conf[_fld] = "預設證實"
+        else:
+            out[_fld] = None
+            out[_fld + "_default"] = None
+            out[_fld + "_source"] = "none"
+            conf[_fld] = "未解"
     # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
     # MultiLine=23（runtime propmap 序號）。stored 值證實
     # （文法走完）/推定（未走完）；缺存且文法走完判預設
@@ -3440,17 +3619,32 @@ def _fp_appearance(stream, class_name):
             out[_fld] = bool(props[_pid])
             conf[_fld] = base
         elif ok:
+            # 第二十五輪 C：描述子 default=0（probe_defaults_v25：
+            # WordWrap/AutoSize/MultiLine 三變體皆 0），預設證實
             out[_fld] = False
-            conf[_fld] = "推定"
+            conf[_fld] = "預設證實"
         else:
             out[_fld] = None
             conf[_fld] = "未解"
     if cls in _FP_ALIGN_MAP:
-        pid, tier = _FP_ALIGN_MAP[cls]
+        pid, tier, _adflt = _FP_ALIGN_MAP[cls]
         out["alignment"] = props.get(pid)
-        conf["alignment"] = tier if pid in props else "未解"
+        if pid in props:
+            out["alignment_default"] = None
+            out["alignment_source"] = "stored"
+            conf["alignment"] = tier if ok else "推定"
+        elif ok:
+            out["alignment_default"] = _adflt
+            out["alignment_source"] = "default"
+            conf["alignment"] = "預設證實"
+        else:
+            out["alignment_default"] = None
+            out["alignment_source"] = "none"
+            conf["alignment"] = "未解"
     else:
         out["alignment"] = None
+        out["alignment_default"] = None
+        out["alignment_source"] = "none"
         conf["alignment"] = "未解"
     # Enabled/Visible：第十五輪 C 依 runtime 屬性表指派；
     # 第十九輪 A VBX 依 MODEL pprops 指派（同分級）。
@@ -3486,8 +3680,10 @@ def _fp_appearance(stream, class_name):
                        if cls.startswith("VBX:")
                        else "（runtime 屬性表定案）"))
             elif ok:
+                # 第二十五輪 C：描述子 default=-1 證實（同邊框/
+                # 顏色預設分級，probe_defaults_v25），預設證實
                 out[_field] = True
-                conf[_field] = "推定"
+                conf[_field] = "預設證實"
                 out[_field + "_source"] = (
                     "未存（預設 True，runtime 描述子 default=-1）")
             else:
@@ -3522,10 +3718,27 @@ def _fp_appearance(stream, class_name):
     out["enabled_visible_candidates"] = {}
     # Label BackStyle=prop31（第十五輪 C 更正，prop10=Visible）；
     # Shape BackStyle=prop16（runtime 表吻合，維持）。
-    out["back_style"] = props.get(31) if cls == "Label" else \
-        (props.get(16) if cls == "Shape" else None)
-    conf["back_style"] = ("證實" if ok else "推定") \
-        if out["back_style"] is not None else "未解"
+    # 第二十五輪 C：BackStyle 描述子預設 Label=1（不透明）/
+    # Shape=0（透明），probe_defaults_v25；stored 全為非預設
+    # （Label 只存 0、Shape 只存 1，稀疏序列化吻合）
+    _bspid = 31 if cls == "Label" else (16 if cls == "Shape" else None)
+    out["back_style"] = props.get(_bspid) if _bspid else None
+    if _bspid is None:
+        out["back_style_default"] = None
+        out["back_style_source"] = "none"
+        conf["back_style"] = "未解"
+    elif _bspid in props:
+        out["back_style_default"] = None
+        out["back_style_source"] = "stored"
+        conf["back_style"] = base
+    elif ok:
+        out["back_style_default"] = 1 if cls == "Label" else 0
+        out["back_style_source"] = "default"
+        conf["back_style"] = "預設證實"
+    else:
+        out["back_style_default"] = None
+        out["back_style_source"] = "none"
+        conf["back_style"] = "未解"
     out["default"] = bool(props[19]) if cls == "CommandButton" \
         and 19 in props else None
     out["cancel"] = bool(props[20]) if cls == "CommandButton" \
@@ -3632,7 +3845,17 @@ def _fp_anchored_geometry(stream, class_name):
                            and fail_pos > max(ends))),
                 "unique_pid_table": True, "extension_class": False}
     pids = _fp_geom_pids(class_name)
-    present = [(p, props[p]) for p in pids if p in props]
+    # 第二十五輪 B：variant 幾何槽（MhFileList2/MhCommand4）
+    # 一併錨定；variant 把主表幾何槽改型別時（MhFileList27
+    # geom8->u8）值非四元組，過濾避免誤認/崩潰。
+    for _ov in _FP_PROP_VARIANTS.get(class_name, ()):
+        for _pid, _typ in _ov.items():
+            if _typ in ("geom8", "geom16") and _pid not in pids:
+                pids.append(_pid)
+    pids.sort()
+    present = [(p, props[p]) for p in pids
+               if isinstance(props.get(p), (list, tuple))
+               and len(props[p]) == 4]
     if not present:
         return None
     # 多 pid 同時有值（現語料無）：取首個並由 unique 旗標降級
@@ -3946,13 +4169,22 @@ def _fp_parse_menu_stream(stream):
         caption = ""
     return {"caption": caption, "checked": checked,
             "enabled": (True if prop05 is None else bool(prop05)),
-            "enabled_source": ("無 prop05（預設 True，推定）"
+            "enabled_source": ("無 prop05（預設 True，描述子 "
+                               "default=-1 預設證實）"
                                if prop05 is None else
                                f"prop05={prop05}"
                                "（Enabled stored 值，證實）"),
+            "enabled_confidence": ("預設證實" if prop05 is None
+                                   else "證實"),
+            "visible_confidence": ("預設證實" if prop02 is None
+                                   else "證實"),
+            "checked_confidence": "證實" if checked else "預設證實",
+            "shortcut_confidence": ("證實" if shortcut is not None
+                                    else "預設證實"),
             "prop05_raw": prop05,
             "visible": (True if prop02 is None else bool(prop02)),
-            "visible_source": ("無 prop02（預設 True，推定）"
+            "visible_source": ("無 prop02（預設 True，描述子 "
+                               "default=-1 預設證實）"
                                if prop02 is None else
                                f"prop02={prop02}"
                                "（Visible stored 值，證實）"),
@@ -6700,7 +6932,10 @@ class Vb1GuiApp:
             if _bs is None:
                 _bs = app.get("border_style_default")
             canvas.create_rectangle(
-                x0, y0, x1, y1, fill=back or "#e8e8e8",
+                x0, y0, x1, y1,
+                # 第二十五輪 C：Image 無 BackColor 屬性（runtime
+                # 類別表），底透明透出父背景，舊版誤填 #e8e8e8
+                fill=back or ("" if cls == "Image" else "#e8e8e8"),
                 # 第二十四輪 C：Image BorderStyle 預設 0（無框），
                 # 舊版缺存時誤畫黑框；PictureBox 預設 1 有框。
                 outline="" if _bs == 0 else "black",
@@ -6723,10 +6958,15 @@ class Vb1GuiApp:
                     mode = "crop"
                 drawn = self._draw_picture(
                     canvas, pic, x0, y0, x1, y1, mode, tag)
-                if cls == "VBX:SSRibbon":
+                _ribbon_outline = app.get("outline")
+                if _ribbon_outline is None:
+                    _ribbon_outline = app.get("outline_default")
+                if cls == "VBX:SSRibbon" and _ribbon_outline != 0:
                     # 第二十二輪 B：Ribbon 為切換按鈕（THREED MODEL
                     # Value prop14/PictureUp prop17），圖片外補斜邊；
-                    # Value 非 0 為按下態（內凹，推定）
+                    # Value 非 0 為按下態（內凹，推定）。
+                    # 第二十五輪 C：Outline=0（語料 stored 55 例）
+                    # 不畫斜邊，舊版一律畫。
                     _pressed = bool((app.get("props") or {}).get("14"))
                     _hi, _lo = (("#404040", "white") if _pressed
                                 else ("white", "#404040"))
@@ -6827,28 +7067,35 @@ class Vb1GuiApp:
             box = max(8, min(13, round(13 * scale * 15),
                               max(y1 - y0 - 2, 8)))
             _by = y0 + max(0, (y1 - y0 - box) / 2)
+            # 第二十五輪 C：Alignment=1 方框右置（runtime 描述子
+            # 序號 Check25/Option25，舊版一律左置）
+            _al = app.get("alignment")
+            if _al is None:
+                _al = app.get("alignment_default") or 0
+            _bx = x1 - box if _al == 1 else x0
             if cls == "CheckBox":
-                canvas.create_rectangle(x0, _by, x0 + box, _by + box,
+                canvas.create_rectangle(_bx, _by, _bx + box, _by + box,
                                         fill="white", outline="black",
                                         tags=tag)
             else:
-                canvas.create_oval(x0, _by, x0 + box, _by + box,
+                canvas.create_oval(_bx, _by, _bx + box, _by + box,
                                    fill="white", outline="black", tags=tag)
             if app.get("value"):
                 if cls == "CheckBox":
                     # Win3.1 勾選是對角 X，不是 ✓
-                    canvas.create_line(x0 + 2, _by + 2, x0 + box - 2,
+                    canvas.create_line(_bx + 2, _by + 2, _bx + box - 2,
                                        _by + box - 2, fill=fore,
                                        width=2, tags=tag)
-                    canvas.create_line(x0 + box - 2, _by + 2, x0 + 2,
+                    canvas.create_line(_bx + box - 2, _by + 2, _bx + 2,
                                        _by + box - 2, fill=fore,
                                        width=2, tags=tag)
                 else:
-                    canvas.create_oval(x0 + box * 0.3, _by + box * 0.3,
-                                       x0 + box * 0.7, _by + box * 0.7,
+                    canvas.create_oval(_bx + box * 0.3, _by + box * 0.3,
+                                       _bx + box * 0.7, _by + box * 0.7,
                                        fill=fore, outline="", tags=tag)
             canvas.create_text(
-                x0 + box + 4, (y0 + y1) / 2, anchor="w",
+                (x0 if _al == 1 else x0 + box + 4), (y0 + y1) / 2,
+                anchor="w",
                 text=self._clip_single(label, font,
                                        x1 - x0 - box - 6),
                 font=font, fill=fore, tags=tag)
@@ -6892,14 +7139,38 @@ class Vb1GuiApp:
                 or "#c0c0c0"
             canvas.create_rectangle(x0, y0, x1, y1, fill=fill,
                                     outline="#808080", tags=tag)
-            canvas.create_line(x0, y0, x1, y0, fill="white", tags=tag)
-            canvas.create_line(x0, y0, x0, y1, fill="white", tags=tag)
-            canvas.create_line(x0, y1, x1, y1, fill="#404040", tags=tag)
-            canvas.create_line(x1, y0, x1, y1, fill="#404040", tags=tag)
-            canvas.create_line(x0 + 2, y0 + 2, x1 - 2, y0 + 2,
-                               fill="#e8e8e8", tags=tag)
-            canvas.create_line(x0 + 2, y1 - 2, x1 - 2, y1 - 2,
-                               fill="#606060", tags=tag)
+            # 第二十五輪 C：BevelOuter 0=無/1=內凹/2=凸起、
+            # BevelInner 同（PROPINFO 預設 Outer2/Inner0）；
+            # 語料 stored Outer 0/1 共 354 例舊版誤畫凸起。
+            def _bev(_fld, _dflt):
+                _v = app.get(_fld)
+                return _dflt if _v is None else _v
+            _bo = _bev("bevel_outer", app.get("bevel_outer_default"))
+            _bi = _bev("bevel_inner", app.get("bevel_inner_default"))
+            if cls == "VBX:MhThreed":
+                _bo, _bi = 2, 0
+            def _bevel_rect(_rx0, _ry0, _rx1, _ry1, _style):
+                if _style == 2:      # 凸起：左上亮、右下暗
+                    _hi, _lo = "white", "#404040"
+                elif _style == 1:    # 內凹：左上暗、右下亮
+                    _hi, _lo = "#404040", "white"
+                else:
+                    return
+                canvas.create_line(_rx0, _ry0, _rx1, _ry0,
+                                   fill=_hi, tags=tag)
+                canvas.create_line(_rx0, _ry0, _rx0, _ry1,
+                                   fill=_hi, tags=tag)
+                canvas.create_line(_rx0, _ry1, _rx1, _ry1,
+                                   fill=_lo, tags=tag)
+                canvas.create_line(_rx1, _ry0, _rx1, _ry1,
+                                   fill=_lo, tags=tag)
+            _bevel_rect(x0, y0, x1, y1, _bo)
+            if _bi:
+                _bw2 = max(2, min(6, (_bev(
+                    "bevel_border_width",
+                    app.get("bevel_border_width_default")) or 3)))
+                _bevel_rect(x0 + _bw2, y0 + _bw2, x1 - _bw2,
+                            y1 - _bw2, _bi)
             if caption:
                 # 第二十二輪 B：SSPanel Alignment 九宮格（prop36，
                 # THREED.VBX 列舉：0-2 左上/中/下、3-5 右、6-8 中；
@@ -6924,11 +7195,18 @@ class Vb1GuiApp:
                                          max(y1 - y0 - 6, 1)),
                     font=font, fill=fore, justify=_just, tags=tag)
         elif cls == "VBX:SSFrame":
-            # SSFrame 近似：斜邊框 + 左上 caption（非置中面板）
+            # SSFrame 近似：斜邊框 + 左上 caption（非置中面板）。
+            # 第二十五輪 C：ShadowStyle stored 1=陰影雙框（50 例）、
+            # 缺存預設 0=單框（PROPINFO），舊版一律雙框。
+            _ss = app.get("shadow_style")
+            if _ss is None:
+                _ss = app.get("shadow_style_default") or 0
             canvas.create_rectangle(x0, y0 + 6, x1, y1, fill="",
                                     outline="#808080", tags=tag)
-            canvas.create_rectangle(x0 + 1, y0 + 7, x1 - 1, y1 - 1,
-                                    fill="", outline="white", tags=tag)
+            if _ss:
+                canvas.create_rectangle(x0 + 1, y0 + 7, x1 - 1, y1 - 1,
+                                        fill="", outline="white",
+                                        tags=tag)
             if caption:
                 # 第二十二輪 B：SSFrame Alignment（prop22，THREED
                 # 列舉 0左/1右/2中；儲存 2 者 50 例）
@@ -6945,9 +7223,14 @@ class Vb1GuiApp:
                     _bx + 4, y0 + 6, anchor="w", text=_txt,
                     font=font, fill=fore, tags=tag)
         elif cls == "VBX:SSCommand":
-            canvas.create_rectangle(x0, y0, x1, y1,
-                                    fill=back or "#c0c0c0",
-                                    outline="black", tags=tag)
+            # 第二十五輪 C：Outline 缺存預設 1（PROPINFO），
+            # stored 0 時不畫外框
+            _ol = app.get("outline")
+            if _ol is None:
+                _ol = app.get("outline_default")
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#c0c0c0",
+                outline="" if _ol == 0 else "black", tags=tag)
             canvas.create_line(x0, y0, x1, y0, fill="white", tags=tag)
             canvas.create_line(x0, y0, x0, y1, fill="white", tags=tag)
             canvas.create_line(x0, y1, x1, y1, fill="#404040", tags=tag)
@@ -7019,12 +7302,17 @@ class Vb1GuiApp:
                     fill="#c00000", tags=tag,
                     text=f"CardBack={back}")
             else:
+                # 第二十五輪 C：外框填 BackColor 有效值（stored
+                # 綠 14 例/缺存預設白），舊版一律白
+                _deck_back = app.get("back_color") or \
+                    app.get("back_color_default") or "white"
                 palette = ["#3050a0", "#a03030", "#308050", "#7050a0",
                            "#a07030", "#307080", "#803060", "#506030",
                            "#304070", "#906020", "#206050", "#602040",
                            "#405060"]
                 fill = palette[back % len(palette)]
-                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                canvas.create_rectangle(x0, y0, x1, y1,
+                                        fill=_deck_back,
                                         outline="black", tags=tag)
                 canvas.create_rectangle(x0 + 3, y0 + 3, x1 - 3, y1 - 3,
                                         fill=fill, outline="white",
@@ -7043,8 +7331,12 @@ class Vb1GuiApp:
                          f"（無 MHCARDS.DLL，近似）")
         elif cls == "VBX:MMControl":
             # 多媒體按鈕列近似：9 顆分段斜邊按鈕 + 符號
-            canvas.create_rectangle(x0, y0, x1, y1, fill="#c0c0c0",
-                                    outline="black", tags=tag)
+            _mbs = app.get("border_style")
+            if _mbs is None:
+                _mbs = app.get("border_style_default")
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill="#c0c0c0",
+                outline="" if _mbs == 0 else "black", tags=tag)
             glyphs = ["|◀", "◀◀", "▶", "❚❚", "■", "●", "▶▶", "▶|", "⏏"]
             bw = (x1 - x0) / len(glyphs)
             for k, glyph in enumerate(glyphs):
@@ -7060,8 +7352,14 @@ class Vb1GuiApp:
             vbx = ctl.get("vbx") or {}
             rows = vbx.get("grid_rows") or 6
             cols = vbx.get("grid_cols") or 6
-            canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                    outline="black", tags=tag)
+            # 第二十五輪 C：Grid BackColor 有效值填底（缺存預設
+            # 白）、BorderStyle=0 無框（common -29 預設 1）
+            _gbs = app.get("border_style")
+            if _gbs is None:
+                _gbs = app.get("border_style_default")
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "white",
+                outline="" if _gbs == 0 else "black", tags=tag)
             for k in range(1, cols):
                 gx = x0 + (x1 - x0) * k / cols
                 canvas.create_line(gx, y0, gx, y1, fill="#c0c0c0",
@@ -7078,10 +7376,14 @@ class Vb1GuiApp:
                 x0 + 3, y0 + 3, anchor="nw",
                 text=self._clip_single(f"{ctl['name']} {cls}", font,
                                        x1 - x0 - 6),
-                font=font, fill="#404040", tags=tag)
+                font=font, fill=fore, tags=tag)
         elif cls == "VBX:GRAPH":
-            canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                    outline="black", tags=tag)
+            _gbs = app.get("border_style")
+            if _gbs is None:
+                _gbs = app.get("border_style_default")
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill="white",
+                outline="" if _gbs == 0 else "black", tags=tag)
             ax, ay = x0 + 24, y1 - 18
             canvas.create_line(ax, y0 + 8, ax, ay, fill="black",
                                tags=tag)
@@ -7151,12 +7453,31 @@ class Vb1GuiApp:
             if back:
                 canvas.create_rectangle(x0, y0, x1, y1, fill=back,
                                         outline="", tags=tag)
+            # 第二十五輪 C：BorderState=1 畫邊框（stored 42 例，
+            # 舊版不畫）、Alignment 0左/1右/2中（stored 全數）
+            _bst = app.get("border_state")
+            if _bst is None:
+                _bst = app.get("border_state_default") or 0
+            if _bst:
+                _bth = app.get("border_thickness")
+                if _bth is None:
+                    _bth = app.get("border_thickness_default") or 1
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill="", outline="#808080",
+                    width=max(1, min(4, _bth)), tags=tag)
+            _al = app.get("alignment")
+            if _al is None:
+                _al = app.get("alignment_default") or 0
+            _tx, _anc, _just = ((x0 + 2, "nw", "left") if _al == 0
+                                else (x1 - 2, "ne", "right")
+                                if _al == 1 else
+                                ((x0 + x1) / 2, "n", "center"))
             canvas.create_text(
-                x0 + 2, y0 + 1, anchor="nw",
+                _tx, y0 + 1, anchor=_anc,
                 text=self._wrap_clip(label, font,
                                      max(x1 - x0 - 4, 10),
                                      max(y1 - y0 - 2, 8)),
-                font=font, fill=fore, tags=tag)
+                font=font, fill=fore, justify=_just, tags=tag)
         elif cls == "VBX:Mh3dButn":
             canvas.create_rectangle(x0, y0, x1, y1,
                                     fill=back or "#c0c0c0",
@@ -7179,6 +7500,29 @@ class Vb1GuiApp:
             canvas.create_rectangle(x0, y0, x1, y1,
                                     fill=back or "#c0c0c0",
                                     outline="#808080", tags=tag)
+            # 第二十五輪 C：BevelOuter/Inner 有效值斜邊
+            # （PROPINFO 預設 Outer2/Inner3；stored 0=無斜邊）
+            def _ebev(_fld):
+                _v = app.get(_fld)
+                return app.get(_fld + "_default") if _v is None else _v
+            for _style, _inset in ((_ebev("bevel_outer"), 0),
+                                   (_ebev("bevel_inner"), 3)):
+                if not _style:
+                    continue
+                _hi, _lo = (("white", "#404040") if _style == 2
+                            else ("#404040", "white"))
+                canvas.create_line(x0 + _inset, y0 + _inset,
+                                   x1 - _inset, y0 + _inset,
+                                   fill=_hi, tags=tag)
+                canvas.create_line(x0 + _inset, y0 + _inset,
+                                   x0 + _inset, y1 - _inset,
+                                   fill=_hi, tags=tag)
+                canvas.create_line(x0 + _inset, y1 - _inset,
+                                   x1 - _inset, y1 - _inset,
+                                   fill=_lo, tags=tag)
+                canvas.create_line(x1 - _inset, y0 + _inset,
+                                   x1 - _inset, y1 - _inset,
+                                   fill=_lo, tags=tag)
             if not clean:
                 canvas.create_rectangle(x0 + 2, y0 + 2, x1 - 2,
                                         y1 - 2, fill="",
@@ -7340,8 +7684,12 @@ class Vb1GuiApp:
             # 類別語意推定，幾何/顏色/caption 為解析值。
             if cls in ("VBX:MhFileList", "VBX:SSFile", "VBX:SSDir",
                        "VBX:Editor", "VBX:MhInput"):
-                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                        outline="black", tags=tag)
+                _ibs = app.get("border_style")
+                if _ibs is None:
+                    _ibs = app.get("border_style_default")
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill="white",
+                    outline="" if _ibs == 0 else "black", tags=tag)
                 _lh = max(12, self._text_measure(font, "Ag")[1])
                 _row = y0 + 2
                 while _row + _lh < y1 - 2:
@@ -7376,9 +7724,12 @@ class Vb1GuiApp:
                     x0, y0, x1, y0 + min(16, (y1 - y0) / 6),
                     fill="#c0c0c0", outline="", tags=tag)
             elif cls in ("VBX:csPicture", "VBX:ImageMan"):
-                canvas.create_rectangle(x0, y0, x1, y1,
-                                        fill=back or "#e8e8e8",
-                                        outline="black", tags=tag)
+                _ibs = app.get("border_style")
+                if _ibs is None:
+                    _ibs = app.get("border_style_default")
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#e8e8e8",
+                    outline="" if _ibs == 0 else "black", tags=tag)
                 canvas.create_line(x0, y0, x1, y1, fill="#a0a0a0",
                                    tags=tag)
                 canvas.create_line(x0, y1, x1, y0, fill="#a0a0a0",
@@ -7396,8 +7747,9 @@ class Vb1GuiApp:
                 canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
                                    fill="#404040", tags=tag)
             elif cls in ("VBX:HMeter", "VBX:Gauge"):
-                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                        outline="black", tags=tag)
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "white",
+                    outline="black", tags=tag)
                 if (x1 - x0) >= (y1 - y0):
                     canvas.create_rectangle(
                         x0 + 2, y0 + 2, x0 + (x1 - x0) / 2, y1 - 2,
@@ -7423,8 +7775,12 @@ class Vb1GuiApp:
                     x0, y1 - min(16, (y1 - y0) / 2), x1, y1,
                     fill="#c0c0c0", outline="black", tags=tag)
             elif cls == "VBX:vsPrinter":
-                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                        outline="black", tags=tag)
+                _vbs = app.get("border_style")
+                if _vbs is None:
+                    _vbs = app.get("border_style_default")
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "white",
+                    outline="" if _vbs == 0 else "black", tags=tag)
                 canvas.create_rectangle(x0 + 6, y0 + 6, x1 - 6, y1 - 6,
                                         fill="", outline="#c0c0c0",
                                         tags=tag)
@@ -7450,9 +7806,12 @@ class Vb1GuiApp:
                     font=("Microsoft JhengHei UI", -10),
                     fill="#606060", tags=tag)
         else:
+            _gbs = app.get("border_style")
+            if _gbs is None:
+                _gbs = app.get("border_style_default")
             canvas.create_rectangle(
                 x0, y0, x1, y1, fill=back or "#c0c0c0",
-                outline="#808080",
+                outline="" if _gbs == 0 else "#808080",
                 dash=() if clean else (4, 2), tags=tag)
             # 第十六輪：有 caption 顯示 caption（左上小標截斷，
             # 避免窄控制項名稱逐字直排）；無 caption 才顯示名稱

@@ -1,0 +1,299 @@
+
+== VB1 seg107 len=11379
+descriptor name census total 117 unique 85
+ FillStyle    @0x1376 type=0x4406 f3=193 f4=0 default=1 (0x00000001) refs=3
+    array@0x182a DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x1db0 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x217a DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+ BackColor    @0x13d2 type=0x2605 f3=32961 f4=22 default=-2147483643 (0x80000005) refs=1
+    array@0x1508 Index hWnd [BackColor] ForeColor Left
+ BorderStyle  @0x13de type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    array@0x1530 DragMode DragIcon [BorderStyle] TabStop Tag
+ Enabled      @0x143a type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    array@0x1514 Width Height [Enabled] Visible MousePointer
+ FontBold     @0x1446 type=0x4404 f3=36864 f4=0 default=1141116310 (0x44040d96) refs=1
+    array@0x151e Caption FontName [FontBold] FontItalic FontStrikethru
+ ForeColor    @0x1476 type=0x2605 f3=32961 f4=26 default=-2147483640 (0x80000008) refs=1
+    array@0x150a hWnd BackColor [ForeColor] Left Top
+ TabIndex     @0x14b6 type=0x4402 f3=32769 f4=59 default=0 (0x00000000) refs=1
+    array@0x1528 FontUnderline FontSize [TabIndex] Parent DragMode
+ Text         @0x14da type=0x4401 f3=32970 f4=0 default=52443702 (0x03203a36) refs=1
+    array@0x1538 Tag FormName [Text] BorderStyle 0
+ Visible      @0x14ee type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x1516 Height Enabled [Visible] MousePointer Caption
+ BorderStyle  @0x19b8 type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    array@0x1a56 -18 TabIndex [BorderStyle] LinkTopic LinkItem
+ MultiLine    @0x19fc type=0x3404 f3=225 f4=4864 default=0 (0x00000000) refs=1
+    array@0x1a5e LinkItem LinkMode [MultiLine] ScrollBars SelStart
+ ScrollBars   @0x1a08 type=0x3406 f3=225 f4=13312 default=0 (0x00000000) refs=1
+    array@0x1a60 LinkMode MultiLine [ScrollBars] SelStart SelLength
+ Text         @0x1aa2 type=0x09c2 f3=2532 f4=6704 default=6774 (0x00001a76) refs=0
+ Sorted       @0x1c10 type=0x3204 f3=225 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1c4e ListIndex List [Sorted] Text -21
+ Text         @0x1c1c type=0x5801 f3=0 f4=0 default=-65537 (0xfffeffff) refs=1
+    array@0x1c50 List Sorted [Text] -21 -22
+ Caption      @0x1ca4 type=0xa601 f3=65 f4=10 default=490604772 (0x1d3e08e4) refs=1
+    array@0x1cf2 -2 Visible [Caption] Checked Enabled
+ Checked      @0x1cb0 type=0x2404 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1cf4 Visible Caption [Checked] Enabled Separator
+ Enabled      @0x1cbc type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x1cf6 Caption Checked [Enabled] Separator +0x1cc8
+ Visible      @0x1ce0 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    array@0x1cf0 -1 -2 [Visible] Caption Checked
+ AutoSize     @0x1d28 type=0x2604 f3=193 f4=4144 default=0 (0x00000000) refs=1
+    array@0x1dba AutoRedraw +0x1d68 [AutoSize] BorderStyle? LinkTopic
+ Cancel       @0x1e18 type=0x4404 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x1e60 Value Default [Cancel] -21 -22
+ Default      @0x1e24 type=0x4404 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x1e5e TabIndex Value [Default] Cancel -21
+ Value        @0x1e30 type=0x2c04 f3=0 f4=4096 default=-13 (0xfffffff3) refs=1
+    array@0x1e5c -18 TabIndex [Value] Default Cancel
+ Value        @0x1ea0 type=0x4404 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x1ed2 -18 TabIndex [Value] -21 -22
+ Value        @0x1f44 type=0x2402 f3=193 f4=10 default=0 (0x00000000) refs=1
+    array@0x1f6c SmallChange LargeChange [Value] -21 -22
+ AutoSize     @0x200c type=0x2604 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x207c LinkItem LinkMode [AutoSize] -21 -22
+ Enabled      @0x20c2 type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    array@0x20e6 -1 -2 [Enabled] Interval -21
+ string b'Helv\x00' in seg at ['0x244c']
+ string b'System\x00' in seg at ['0xf76', '0x22e8']
+
+== VB2 seg95 len=10068
+descriptor name census total 321 unique 163
+ FillStyle    @0x11f0 type=0x4406 f3=193 f4=0 default=1 (0x00000001) refs=3
+    array@0x1b26 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x20f4 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x21d0 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+ BackColor    @0x1268 type=0x2605 f3=32977 f4=17 default=-2147483643 (0x80000005) refs=1
+    array@0x1416 Index hWnd [BackColor] ForeColor Left
+ BorderStyle  @0x1274 type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    array@0x143e DragMode DragIcon [BorderStyle] TabStop Tag
+ Caption      @0x1294 type=0x4401 f3=32970 f4=0 default=-62070 (0xffff0d8a) refs=1
+    array@0x1428 Visible MousePointer [Caption] FontName FontBold
+ Enabled      @0x12e0 type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    array@0x1422 Width Height [Enabled] Visible MousePointer
+ FontBold     @0x12ec type=0x4404 f3=36864 f4=0 default=1141114314 (0x440405ca) refs=1
+    array@0x142c Caption FontName [FontBold] FontItalic FontStrikethru
+ ForeColor    @0x131c type=0x2405 f3=32977 f4=21 default=-2147483640 (0x80000008) refs=1
+    array@0x1418 hWnd BackColor [ForeColor] Left Top
+ TabIndex     @0x1364 type=0x4402 f3=33793 f4=67 default=0 (0x00000000) refs=1
+    array@0x1436 FontUnderline FontSize [TabIndex] Parent DragMode
+ Text         @0x1388 type=0x4401 f3=32970 f4=0 default=331484554 (0x13c20d8a) refs=1
+    array@0x1446 Tag Name [Text] BorderStyle ClipControls
+ Visible      @0x13a4 type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x1424 Height Enabled [Visible] MousePointer Caption
+ Value        @0x1546 type=0x4406 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x158c -19 TabIndex [Value] -21 -22
+ Sorted       @0x162c type=0x3204 f3=225 f4=4608 default=0 (0x00000000) refs=1
+    array@0x1684 ListIndex List [Sorted] SelStart SelLength
+ Style        @0x1638 type=0x3406 f3=225 f4=12288 default=0 (0x00000000) refs=1
+    array@0x1696 -25 -26 [Style] -3 ItemData
+ BorderStyle  @0x1816 type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    array@0x18b4 -18 TabIndex [BorderStyle] -35 -34
+ MultiLine    @0x1826 type=0x3404 f3=225 f4=4864 default=0 (0x00000000) refs=1
+    array@0x18bc -34 -33 [MultiLine] ScrollBars SelStart
+ ScrollBars   @0x1832 type=0x3406 f3=225 f4=13312 default=0 (0x00000000) refs=1
+    array@0x18be -33 MultiLine [ScrollBars] SelStart SelLength
+ PasswordChar @0x185a type=0x2401 f3=201 f4=2 default=-65226 (0xffff0136) refs=1
+    array@0x18d2 -25 -26 [PasswordChar] HideSelection Alignment
+ Alignment    @0x1872 type=0x3406 f3=225 f4=13824 default=0 (0x00000000) refs=1
+    array@0x18d6 PasswordChar HideSelection [Alignment] MaxLength -32
+ BorderStyle  @0x1a40 type=0x3206 f3=225 f4=14134 default=2 (0x00000002) refs=1
+    array@0x1b30 AutoRedraw Picture [BorderStyle] Icon LinkTopic
+ Alignment    @0x1c08 type=0x2286 f3=449 f4=12544 default=0 (0x00000000) refs=1
+    array@0x1c78 TabIndex BorderStyle [Alignment] -35 -34
+ AutoSize     @0x1c18 type=0x2604 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1c80 -34 -33 [AutoSize] -21 -22
+ BorderStyle  @0x1c24 type=0x2406 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    array@0x1c76 -18 TabIndex [BorderStyle] Alignment -35
+ WordWrap     @0x1c34 type=0x2404 f3=193 f4=4864 default=0 (0x00000000) refs=1
+    array@0x1c8c -36 -26 [WordWrap] BackStyle 0
+ BackStyle    @0x1c40 type=0x2406 f3=193 f4=5120 default=1 (0x00000001) refs=1
+    array@0x1c8e -26 WordWrap [BackStyle] 0 -17
+ BorderStyle  @0x1cce type=0x2406 f3=193 f4=4352 default=0 (0x00000000) refs=1
+    array@0x1d14 -23 -26 [BorderStyle] 0 -1
+ Stretch      @0x1cde type=0x2604 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1d0a Visible -12 [Stretch] -21 -22
+ Sorted       @0x1d52 type=0x3204 f3=225 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1dc4 ListIndex List [Sorted] Text -21
+ Text         @0x1d5e type=0x5801 f3=0 f4=0 default=604112160 (0x24020520) refs=1
+    array@0x1dc6 List Sorted [Text] -21 -22
+ Columns      @0x1d66 type=0x2402 f3=225 f4=2 default=0 (0x00000000) refs=1
+    array@0x1dd2 -25 -26 [Columns] MultiSelect Selected
+ MultiSelect  @0x1d72 type=0x3206 f3=225 f4=13056 default=0 (0x00000000) refs=1
+    array@0x1dd4 -26 Columns [MultiSelect] Selected SelCount
+ BorderStyle  @0x1e24 type=0x2286 f3=449 f4=28672 default=1 (0x00000001) refs=1
+    array@0x1e82 -26 DrawMode [BorderStyle] BorderWidth 0
+ BorderWidth  @0x1e34 type=0x2402 f3=193 f4=2 default=1 (0x00000001) refs=1
+    array@0x1e84 DrawMode BorderStyle [BorderWidth] 0 +0x200
+ ScrollBars   @0x1eaa type=0x3204 f3=225 f4=4216 default=1 (0x00000001) refs=1
+    array@0x1eea WindowState -12 [ScrollBars] ActiveForm -31
+ Shortcut     @0x1f7a type=0xb202 f3=709 f4=18 default=0 (0x00000000) refs=1
+    array@0x1fee +0x1fba +0x1fae [Shortcut] -21 -26
+ Caption      @0x1f8a type=0xa601 f3=65 f4=10 default=428081462 (0x19840136) refs=1
+    array@0x1fe4 -2 Visible [Caption] Checked Enabled
+ Checked      @0x1f96 type=0x2404 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1fe6 Visible Caption [Checked] Enabled +0x1fba
+ Enabled      @0x1fa2 type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x1fe8 Caption Checked [Enabled] +0x1fba +0x1fae
+ Visible      @0x1fc6 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    array@0x1fe2 -1 -2 [Visible] Caption Checked
+ WindowList   @0x1fd2 type=0x3404 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    array@0x1ff4 -21 -26 [WindowList] -32 0
+ Value        @0x2020 type=0x4404 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x2062 -18 TabIndex [Value] -21 -22
+ Alignment    @0x202c type=0x3406 f3=225 f4=4352 default=0 (0x00000000) refs=1
+    array@0x206e -25 -26 [Alignment] -32 -3
+ AutoSize     @0x20ac type=0x2604 f3=193 f4=4148 default=0 (0x00000000) refs=1
+    array@0x20fe AutoRedraw -31 [AutoSize] BorderStyle? -35
+ Cancel       @0x2204 type=0x4404 f3=1217 f4=0 default=0 (0x00000000) refs=2
+    array@0x1ace 0 +0x68e [Cancel] +0xc1 +0x1c36
+    array@0x224c Value Default [Cancel] -21 -22
+ Default      @0x2210 type=0x4404 f3=1217 f4=0 default=0 (0x00000000) refs=1
+    array@0x224a TabIndex Value [Default] Cancel -21
+ Value        @0x221c type=0x2c04 f3=0 f4=4096 default=-13 (0xfffffff3) refs=1
+    array@0x2248 -18 TabIndex [Value] Default Cancel
+ Value        @0x232c type=0x2402 f3=193 f4=10 default=0 (0x00000000) refs=1
+    array@0x2354 SmallChange LargeChange [Value] -21 -22
+ Shape        @0x23be type=0x2286 f3=449 f4=28672 default=0 (0x00000000) refs=1
+    array@0x2438 -21 -26 [Shape] DrawMode BorderStyle
+ BackStyle    @0x23ce type=0x2286 f3=449 f4=6400 default=0 (0x00000000) refs=1
+    array@0x2442 BorderWidth FillColor [BackStyle] FillStyle 0
+ BorderStyle  @0x23de type=0x2486 f3=193 f4=29440 default=1 (0x00000001) refs=1
+    array@0x243c Shape DrawMode [BorderStyle] BorderWidth FillColor
+ BorderWidth  @0x23ee type=0x2482 f3=193 f4=2 default=1 (0x00000001) refs=1
+    array@0x243e DrawMode BorderStyle [BorderWidth] FillColor BackStyle
+ FillStyle    @0x2406 type=0x2286 f3=449 f4=30208 default=1 (0x00000001) refs=8
+    array@0x1236 0 +0x7bc [FillStyle] +0x1042 +0x14
+    array@0x12b6 0 +0x720 [FillStyle] -32575 -2816
+    array@0x1402 0 +0x494 [FillStyle] -32575 +0x3b00
+    array@0x1a6a 0 +0x6b6 [FillStyle] +0xc1 +0x1b36
+    array@0x1c26 0 +0x4e2 [FillStyle] +0xc1 +0x1500
+    array@0x1c42 0 +0x4cc [FillStyle] +0xc1 Align
+ Shape        @0x245e type=0x0000 f3=9250 f4=0 default=720907 (0x000b000b) refs=0
+ Enabled      @0x246a type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    array@0x248e -1 -2 [Enabled] Interval -21
+ Value        @0x24c4 type=0x0801 f3=0 f4=0 default=134285544 (0x080108e8) refs=1
+    array@0x24e4 0 0 [Value] Name Type
+ string b'System\x00' in seg at ['0x84a']
+
+== VB3 seg100 len=11654
+descriptor name census total 387 unique 185
+ DrawStyle    @0x13de type=0x4406 f3=193 f4=0 default=0 (0x00000000) refs=3
+    array@0x1dde ScaleMode FontTransparent [DrawStyle] DrawWidth FillStyle
+    array@0x23ea ScaleMode FontTransparent [DrawStyle] DrawWidth FillStyle
+    array@0x24ce ScaleMode FontTransparent [DrawStyle] DrawWidth FillStyle
+ FillStyle    @0x1406 type=0x4406 f3=193 f4=0 default=1 (0x00000001) refs=3
+    array@0x1de2 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x23ee DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+    array@0x24d2 DrawStyle DrawWidth [FillStyle] FillColor DrawMode
+ BackColor    @0x148e type=0x2605 f3=32977 f4=17 default=-2147483643 (0x80000005) refs=1
+    array@0x1654 Index hWnd [BackColor] ForeColor Left
+ BorderStyle  @0x149a type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    array@0x167c DragMode DragIcon [BorderStyle] TabStop Tag
+ Caption      @0x14ba type=0x4401 f3=32970 f4=0 default=350490022 (0x14e40da6) refs=1
+    array@0x1666 Visible MousePointer [Caption] FontName FontBold
+ Enabled      @0x154a type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    array@0x1660 Width Height [Enabled] Visible MousePointer
+ FontBold     @0x1556 type=0x4404 f3=36864 f4=0 default=1141114566 (0x440406c6) refs=1
+    array@0x166a Caption FontName [FontBold] FontItalic FontStrikethru
+ ForeColor    @0x1586 type=0x2405 f3=32977 f4=21 default=-2147483640 (0x80000008) refs=1
+    array@0x1656 hWnd BackColor [ForeColor] Left Top
+ TabIndex     @0x15fa type=0x4402 f3=33793 f4=67 default=0 (0x00000000) refs=1
+    array@0x1674 FontUnderline FontSize [TabIndex] Parent DragMode
+ Text         @0x161e type=0x4401 f3=32970 f4=0 default=355208614 (0x152c0da6) refs=1
+    array@0x1684 Tag Name [Text] BorderStyle ClipControls
+ Visible      @0x163a type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x1662 Height Enabled [Visible] MousePointer Caption
+ Alignment    @0x17a8 type=0x3406 f3=225 f4=4096 default=0 (0x00000000) refs=1
+    array@0x17ea -25 -26 [Alignment] -32 -3
+ Sorted       @0x188e type=0x3204 f3=225 f4=4608 default=0 (0x00000000) refs=1
+    array@0x18e6 ListIndex List [Sorted] SelStart SelLength
+ Style        @0x189a type=0x3406 f3=225 f4=12288 default=0 (0x00000000) refs=1
+    array@0x18f8 -25 -26 [Style] -3 ItemData
+ BorderStyle  @0x1a7e type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    array@0x1b1c -18 TabIndex [BorderStyle] -35 -34
+ MultiLine    @0x1a8e type=0x3404 f3=225 f4=4864 default=0 (0x00000000) refs=1
+    array@0x1b24 -34 -33 [MultiLine] ScrollBars SelStart
+ ScrollBars   @0x1a9a type=0x3406 f3=225 f4=13312 default=0 (0x00000000) refs=1
+    array@0x1b26 -33 MultiLine [ScrollBars] SelStart SelLength
+ PasswordChar @0x1ac2 type=0x2401 f3=201 f4=2 default=-65186 (0xffff015e) refs=1
+    array@0x1b3a -25 -26 [PasswordChar] HideSelection Alignment
+ Alignment    @0x1ada type=0x3406 f3=225 f4=13824 default=0 (0x00000000) refs=1
+    array@0x1b3e PasswordChar HideSelection [Alignment] MaxLength -32
+ BorderStyle  @0x1cbc type=0x3206 f3=225 f4=14134 default=2 (0x00000002) refs=1
+    array@0x1dec AutoRedraw Picture [BorderStyle] Icon LinkTopic
+ Alignment    @0x1eda type=0x2286 f3=449 f4=12544 default=0 (0x00000000) refs=1
+    array@0x1f4a TabIndex BorderStyle [Alignment] -35 -34
+ AutoSize     @0x1eea type=0x2604 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1f52 -34 -33 [AutoSize] -21 -22
+ BorderStyle  @0x1ef6 type=0x2406 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    array@0x1f48 -18 TabIndex [BorderStyle] Alignment -35
+ WordWrap     @0x1f06 type=0x2404 f3=193 f4=4864 default=0 (0x00000000) refs=1
+    array@0x1f5e -36 -26 [WordWrap] BackStyle -41
+ BackStyle    @0x1f12 type=0x2406 f3=193 f4=5120 default=1 (0x00000001) refs=1
+    array@0x1f60 -26 WordWrap [BackStyle] -41 -42
+ Stretch      @0x1fb8 type=0x2604 f3=193 f4=4096 default=0 (0x00000000) refs=1
+    array@0x1fe4 Visible -12 [Stretch] -21 -22
+ Sorted       @0x2034 type=0x3204 f3=225 f4=4096 default=0 (0x00000000) refs=5
+    array@0x0cc0 +0x6550 tBox [Sorted] fs +0x6f4e
+    array@0x0dae +0x6f44 +0x74 [Sorted] fs +0x6144
+    array@0x0e7e +0x6e69 +0x65 [Sorted] fs +0x7055
+    array@0x0ffa +0x6578 +0x6c [Sorted] fs +0x6843
+    array@0x20a6 ListIndex List [Sorted] Text -21
+ Text         @0x2040 type=0x5801 f3=0 f4=0 default=604112326 (0x240205c6) refs=1
+    array@0x20a8 List Sorted [Text] -21 -22
+ Columns      @0x2048 type=0x2402 f3=225 f4=2 default=0 (0x00000000) refs=1
+    array@0x20b4 -25 -26 [Columns] MultiSelect Selected
+ MultiSelect  @0x2054 type=0x3206 f3=225 f4=13056 default=0 (0x00000000) refs=1
+    array@0x20b6 -26 Columns [MultiSelect] Selected SelCount
+ BorderStyle  @0x2108 type=0x2286 f3=449 f4=28672 default=1 (0x00000001) refs=1
+    array@0x2166 -26 DrawMode [BorderStyle] BorderWidth 0
+ BorderWidth  @0x2118 type=0x2402 f3=193 f4=2 default=1 (0x00000001) refs=1
+    array@0x2168 DrawMode BorderStyle [BorderWidth] 0 Change
+ Caption      @0x227a type=0xa601 f3=65 f4=10 default=469631326 (0x1bfe015e) refs=1
+    array@0x22d4 -2 Visible [Caption] Checked Enabled
+ Checked      @0x2286 type=0x2404 f3=193 f4=4096 default=0 (0x00000000) refs=6
+    array@0x1edc 0 +0x510 [Checked] +0x1c1 +0x3100
+    array@0x210a 0 +0x558 [Checked] +0x1c1 +0x7000
+    array@0x22d6 Visible Caption [Checked] Enabled +0x22aa
+    array@0x279a 0 +0x948 [Checked] +0x1c1 +0x7000
+    array@0x27aa +0x5 +0x542 [Checked] +0x1c1 +0x1900
+    array@0x27e2 0 +0x6a8 [Checked] +0x1c1 +0x7600
+ Enabled      @0x2292 type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    array@0x22d8 Caption Checked [Enabled] +0x22aa +0x229e
+ Visible      @0x22b6 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    array@0x22d2 -1 -2 [Visible] Caption Checked
+ WindowList   @0x22c2 type=0x3404 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    array@0x22e4 -21 -26 [WindowList] -32 0
+ Value        @0x2312 type=0x4404 f3=193 f4=0 default=0 (0x00000000) refs=1
+    array@0x2354 -18 TabIndex [Value] -21 -22
+ Alignment    @0x231e type=0x3406 f3=225 f4=4352 default=0 (0x00000000) refs=1
+    array@0x2360 -25 -26 [Alignment] -32 -3
+ AutoSize     @0x23a6 type=0x2604 f3=193 f4=4148 default=0 (0x00000000) refs=1
+    array@0x23f8 AutoRedraw -31 [AutoSize] BorderStyle? -35
+ Cancel       @0x2508 type=0x4404 f3=1217 f4=0 default=0 (0x00000000) refs=1
+    array@0x2550 Value Default [Cancel] -21 -22
+ Default      @0x2514 type=0x4404 f3=1217 f4=0 default=0 (0x00000000) refs=1
+    array@0x254e TabIndex Value [Default] Cancel -21
+ Value        @0x2520 type=0x2c04 f3=0 f4=4096 default=-13 (0xfffffff3) refs=1
+    array@0x254c -18 TabIndex [Value] Default Cancel
+ Value        @0x2702 type=0x2402 f3=65 f4=10 default=0 (0x00000000) refs=1
+    array@0x272a SmallChange LargeChange [Value] -21 -22
+ Shape        @0x2798 type=0x2286 f3=449 f4=28672 default=0 (0x00000000) refs=1
+    array@0x2812 -21 -26 [Shape] DrawMode BorderStyle
+ BackStyle    @0x27a8 type=0x2286 f3=449 f4=6400 default=0 (0x00000000) refs=1
+    array@0x281c BorderWidth FillColor [BackStyle] FillStyle 0
+ BorderStyle  @0x27b8 type=0x2486 f3=193 f4=29440 default=1 (0x00000001) refs=1
+    array@0x2816 Shape DrawMode [BorderStyle] BorderWidth FillColor
+ BorderWidth  @0x27c8 type=0x2482 f3=193 f4=2 default=1 (0x00000001) refs=1
+    array@0x2818 DrawMode BorderStyle [BorderWidth] FillColor BackStyle
+ FillStyle    @0x27e0 type=0x2286 f3=449 f4=30208 default=1 (0x00000001) refs=1
+    array@0x281e FillColor BackStyle [FillStyle] 0 Change
+ Enabled      @0x2846 type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    array@0x286a -1 -2 [Enabled] Interval -21
+ string b'MS Sans Serif\x00' in seg at ['0x2cda']
+ string b'Helv\x00' in seg at ['0x2cd4']
+ string b'System\x00' in seg at ['0x970']
+ string b'MS Serif\x00' in seg at ['0x2cf0']

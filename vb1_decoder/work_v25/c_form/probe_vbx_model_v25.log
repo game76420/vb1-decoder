@@ -1,0 +1,286 @@
+
+== work_v6/samples/vb2/four-seasons/THREED.VBX
+-- SSCheck defname='Check3D' nprops=29
+     3 ForeColor        common -5
+    11 Caption          common -13
+    12 FontName         common -14
+    23 Alignment        custom @0x0140 type=0x2606 f2=0x41 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    24 Value            custom @0x0150 type=0x2604 f2=0x41 off=1 default=0 (0x00000000) enum=[]
+    26 Font3D           custom @0x0170 type=0x2606 f2=0x41 off=13 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+-- SSCommand defname='Command3D' nprops=33
+     3 ForeColor        common -5
+    11 Caption          common -13
+    12 FontName         common -14
+    24 BevelWidth       custom @0x03ba type=0xa202 f2=0x41 off=11 default=2 (0x00000002) enum=[]
+    25 RoundedCorners   custom @0x03ca type=0x2604 f2=0x41 off=15 default=1 (0x00000001) enum=[]
+    26 Outline          custom @0x03da type=0x2604 f2=0x41 off=13 default=1 (0x00000001) enum=[]
+    27 AutoSize         custom @0x039a type=0x2606 f2=0x41 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e']
+    29 Font3D           custom @0x03fa type=0x2606 f2=0x41 off=17 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    30 Value            custom @0x040a type=0x2e04 f2=0x40 off=18 default=0 (0x00000000) enum=[]
+-- SSFrame defname='Frame3D' nprops=29
+     3 ForeColor        common -5
+    11 Caption          common -13
+    12 FontName         common -14
+    22 Alignment        custom @0x026e type=0x2606 f2=0x41 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c']
+    24 ShadowColor      custom @0x028e type=0x2606 f2=0x41 off=7 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    25 Font3D           custom @0x029e type=0x2606 f2=0x41 off=8 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    26 ShadowStyle      custom @0x02c4 type=0x2606 f2=0x41 off=9 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+-- SSOption defname='Option3D' nprops=29
+     3 ForeColor        common -5
+    11 Caption          common -13
+    12 FontName         common -14
+    23 Alignment        custom @0x08c4 type=0x2606 f2=0x41 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    24 Value            custom @0x08d4 type=0x2604 f2=0x41 off=1 default=0 (0x00000000) enum=[]
+    26 Font3D           custom @0x08f4 type=0x2606 f2=0x41 off=13 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+-- SSPanel defname='Panel3D' nprops=41
+     3 BackColor        common -4
+    15 Caption          common -13
+    16 FontName         common -14
+    22 ForeColor        common -5
+    23 BevelWidth       custom @0x0516 type=0xa202 f2=0x41 off=0 default=1 (0x00000001) enum=[]
+    24 BorderWidth      custom @0x0526 type=0xa202 f2=0x41 off=2 default=3 (0x00000003) enum=[]
+    25 BevelOuter       custom @0x0556 type=0x2606 f2=0x41 off=4 default=2 (0x00000002) enum=['+0x2030', '+0x202d', '+0x6f4e']
+    26 BevelInner       custom @0x0566 type=0x2606 f2=0x41 off=5 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e']
+    27 RoundedCorners   custom @0x0576 type=0x2604 f2=0x41 off=9 default=1 (0x00000001) enum=[]
+    28 Outline          custom @0x0586 type=0x2604 f2=0x41 off=7 default=0 (0x00000000) enum=[]
+    33 ShadowColor      custom @0x063c type=0x2606 f2=0x41 off=6 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    35 Font3D           custom @0x065c type=0x2606 f2=0x41 off=26 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    36 Alignment        custom @0x0740 type=0x2606 f2=0x41 off=27 default=7 (0x00000007) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466', '+0x4a20', '+0x7375', '+0x6974', '+0x7966', '+0x2d20']
+    37 AutoSize         custom @0x07c0 type=0x2606 f2=0x41 off=28 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e']
+-- SSRibbon defname='GroupPush3D' nprops=28
+     3 BackColor        common -4
+    14 Value            custom @0x0a04 type=0xa004 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    20 AutoSize         custom @0x0ac6 type=0x2606 f2=0x41 off=2 default=2 (0x00000002) enum=['+0x2030', '+0x202d', '+0x6f4e']
+    21 RoundedCorners   custom @0x0ad6 type=0x2604 f2=0x41 off=9 default=1 (0x00000001) enum=[]
+    24 BevelWidth       custom @0x0b06 type=0xa602 f2=0x41 off=26 default=2 (0x00000002) enum=[]
+    25 Outline          custom @0x0b16 type=0x2604 f2=0x41 off=28 default=1 (0x00000001) enum=[]
+
+== work_v6/samples/vb2/neural-ned/GRID.VBX
+-- Grid defname='Grid' nprops=50
+     2 BackColor        common -4
+     3 ForeColor        common -5
+    10 FontName         common -14
+    41 BorderStyle?     common -29
+
+== work_v13/blind/samples/KBDOCK_ZIP/extracted/3DLABEL.VBX
+-- Label3D defname='Label3D' nprops=30
+     3 BackColor        common -4
+    11 Caption          common -13
+    12 FontName         common -14
+    23 ForeColor        common -5
+    24 Alignment        custom @0x00a6 type=0x2406 f2=0x1 off=6 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c']
+    25 BorderState      custom @0x00b6 type=0x2406 f2=0x1 off=7 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    26 BorderThickness  custom @0x00c6 type=0x2402 f2=0x1 off=8 default=1 (0x00000001) enum=[]
+
+== work_v7/blind/benware/extracted/KIDGAMES/MHCD200.VBX
+-- MhCardDeck defname='MhCardDeck' nprops=22
+    12 Value            custom @0x031a type=0x4406 f2=0x41 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6142', '+0x6b63', '+0x3100', '+0x2d20', '+0x4120', '+0x6563', '+0x3200', '+0x2d20', '+0x4420', '+0x6575', '+0x6563', '+0x3300', '+0x2d20']
+    18 BackColor        common -4
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/GS.VBX
+-- VideoSoftElastic defname='VSElastic' nprops=66
+     1 BackColor        custom @0x10c6 type=0x2605 f2=0x41 off=78 default=12632256 (0x00c0c0c0) enum=[]
+     2 ForeColor        custom @0x10e0 type=0x2605 f2=0x41 off=82 default=0 (0x00000000) enum=[]
+    17 FontName         common -14
+    26 BorderWidth      custom @0x0b28 type=0x2602 f2=0x41 off=4 default=6 (0x00000006) enum=[]
+    29 BevelInner       custom @0x0c2e type=0x2606 f2=0x41 off=8 default=3 (0x00000003) enum=[]
+    30 BevelOuter       custom @0x0cd8 type=0x2606 f2=0x41 off=10 default=2 (0x00000002) enum=[]
+    36 Caption          custom @0x0df6 type=0x2601 f2=0x49 off=88 default=0 (0x00000000) enum=[]
+    47 ShadowColor      custom @0x102e type=0x2605 f2=0x41 off=66 default=8421504 (0x00808080) enum=[]
+-- VideoSoftIndexTab defname='VSIndexTab' nprops=65
+    12 Caption          common -13
+    13 FontName         common -14
+    25 BackColor        custom @0x026a type=0x2605 f2=0x41 off=0 default=12632256 (0x00c0c0c0) enum=[]
+    26 ForeColor        custom @0x0284 type=0x2605 f2=0x41 off=4 default=0 (0x00000000) enum=[]
+    47 BorderWidth      custom @0x056c type=0x2602 f2=0x41 off=84 default=0 (0x00000000) enum=[]
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/GSV.VBX
+-- vsDraw defname='vsDraw' nprops=48
+    11 FontName         common -14
+    17 BorderStyle?     common -29
+    38 BackColor        custom @0x0510 type=0x2605 f2=0x41 off=16 default=16777215 (0x00ffffff) enum=[]
+-- vsInForm defname='vsInForm' nprops=55
+     7 FontName         common -14
+    13 Caption          common -13
+-- vsPrinter defname='vsPrinter' nprops=96
+     2 BorderStyle?     common -29
+     3 BackColor        common -4
+    14 FontName         custom @0x0b28 type=0x4401 f2=0x1 off=0 default=0 (0x00000000) enum=[]
+-- vsViewPort defname='vsViewPort' nprops=27
+     1 BackColor        common -4
+     2 BorderStyle?     common -29
+
+== work_v16/blind_vb1/samples/WNRG11_ZIP/extracted/VBGP.VBX
+-- CGroupBox defname='CGroupBox' nprops=21
+     0 Caption          common -13
+     4 BackColor        common -4
+     5 ForeColor        common -5
+     9 FontName         common -14
+    19 ShadowColor      custom @0x00ca type=0x4405 f2=0x1 off=8 default=0 (0x00000000) enum=[]
+
+== work_v15/blind/samples/GMW107_ZIP/extracted/SPIN.VBX
+-- Spin defname='Spin' nprops=18
+     2 BackColor        common -4
+    14 Value            custom @0x0074 type=0x2402 f2=0x1 off=2 default=0 (0x00000000) enum=[]
+
+== work_v7/blind/slgolf10/extracted/MH3D200.VBX
+-- MhThreed defname='MhThreed' nprops=45
+    11 FontName         common -14
+    18 BackColor        common -4
+    19 ForeColor        common -5
+    21 ShadowColor      custom @0x01d2 type=0x4405 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    31 Value            custom @0x02d2 type=0x4402 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    32 Alignment        custom @0x02a2 type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+    33 Caption          common -13
+
+== work_v16/blind_vb2/samples/ZIPIT21_ZIP/extracted/MHEN200.VBX
+-- Mh3dButn defname='Mh3dButn' nprops=51
+     3 BackColor        common -4
+    11 Caption          common -13
+    12 FontName         common -14
+    26 ForeColor        common -5
+    27 Alignment        custom @0x1968 type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+    31 Value            custom @0x1898 type=0x4404 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    46 ShadowColor      custom @0x1a18 type=0x4405 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+-- MhCommand defname='MhCommand' nprops=32
+     3 BackColor        common -4
+    11 Caption          common -13
+    12 FontName         common -14
+    26 ForeColor        common -5
+    27 Alignment        custom @0x17d4 type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+    31 Value            custom @0x17a4 type=0x4404 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+-- MhFlip defname='MhFlip' nprops=56
+     3 BackColor        common -4
+    18 ShadowColor      custom @0x2262 type=0xa205 f2=0x41 off=28 default=0 (0x00000000) enum=[]
+    20 Value            custom @0x22a2 type=0xa206 f2=0x1 off=10 default=0 (0x00000000) enum=['+0x2d30', '+0x6f42', '+0x7474']
+    26 AutoSize         custom @0x21e2 type=0xa204 f2=0x1 off=46 default=-1 (0xffffffff) enum=[]
+    27 FontName         common -14
+    33 Alignment        custom @0x21b2 type=0xa206 f2=0x41 off=52 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+-- MhHScroll defname='MhHScroll' nprops=22
+    20 Value            custom @0x0f92 type=0x4402 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+-- MhInput defname='MhInput' nprops=46
+     0 BackColor        common -4
+     1 BorderStyle      custom @0x13b2 type=0x4406 f2=0x21 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e']
+     8 FontName         common -14
+    12 ForeColor        common -5
+    36 Alignment        custom @0x1482 type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+-- MhMDI defname='MhMDI' nprops=42
+     3 BackColor        common -4
+    16 Caption          common -13
+    17 BorderStyle      custom @0x2430 type=0x2406 f2=0x1 off=6 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e']
+    26 ForeColor        common -5
+-- MhTagBox defname='MhTagBox' nprops=40
+    14 FontName         common -14
+    21 BackColor        common -4
+    22 ForeColor        common -5
+-- MhThreed defname='MhThreed' nprops=43
+    11 FontName         common -14
+    18 BackColor        common -4
+    19 ForeColor        common -5
+    21 ShadowColor      custom @0x15ac type=0x4405 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    31 Value            custom @0x16ac type=0x4402 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    32 Alignment        custom @0x167c type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+    33 Caption          common -13
+-- MhVScroll defname='MhVScroll' nprops=22
+    20 Value            custom @0x0eb4 type=0x4402 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+
+== work_v16/blind_vb2/samples/WINWAL_ZIP/extracted/MHCM200.VBX
+-- MhCommand defname='MhCommand' nprops=34
+     3 BackColor        common -4
+    11 Caption          common -13
+    12 FontName         common -14
+    26 ForeColor        common -5
+    27 Alignment        custom @0x01b4 type=0x4406 f2=0x61 off=0 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x654c', '+0x7466']
+    31 Value            custom @0x0184 type=0x4404 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+
+== work_v16/blind_vb1/samples/win3_lotowin/extracted/KEYSTAT.VBX
+-- MhState defname='KeyStat' nprops=19
+     9 Value            custom @0x00c8 type=0x4c04 f2=0x1 off=0 default=0 (0x00000000) enum=['+0x6146', '+0x736c', '+0x65']
+    14 BackColor        common -4
+
+== work_v16/blind_vb1/samples/go-figure/extracted/GAUGE.VBX
+-- Gauge defname='Gauge' nprops=29
+    12 BackColor        common -4
+    13 ForeColor        common -5
+    20 Value            custom @0x0166 type=0x4402 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+
+== work_v13/blind/samples/SL20_ZIP/extracted/HMETER.VBX
+-- HMeter defname='HMeter' nprops=14
+     2 BackColor        common -4
+
+== work_v22/c_blind/samples/GroceryManager202/extracted/TOOLBUTN.VBX
+-- ContextHelp defname='ContextHelp' nprops=9
+-- ToolButton defname='ToolButton' nprops=26
+     2 BackColor        common -4
+    20 AutoSize         custom @0x005e type=0x2404 f2=0xc1 off=4096 default=1 (0x00000001) enum=[]
+    22 Value            custom @0x01ca type=0x2406 f2=0xc1 off=30464 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x7055']
+
+== work_v6/samples/vb3/wintriv/GRAPH.VBX
+-- GRAPH defname='Graph' nprops=118
+    14 BorderStyle?     common -29
+-- Graph defname='Graph' nprops=118
+    14 BorderStyle?     common -29
+
+== work_v15/blind/samples/EHI10_ZIP/extracted/MDICHILD.VBX
+-- MDIChild defname='MDIChild' nprops=27
+     2 BackColor        common -4
+     7 Caption          common -13
+    14 BorderStyle      custom @0x0294 type=0x2606 f2=0x41 off=6 default=2 (0x00000002) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e']
+
+== work_v6/samples/vb2/double-match/MCI.VBX
+-- MMControl defname='MMControl' nprops=71
+     1 BorderStyle?     common -29
+
+== work_v16/blind_vb3/samples/FOTOLG10_ZIP/extracted/IMVB3.VBX
+-- ImageMan defname='ImageMan' nprops=90
+     2 BackColor        common -4
+    18 BorderStyle?     common -29
+
+== work_v22/c_blind/samples/Solitaire09/extracted/MHGLBL.VBX
+-- Mh3dLabel defname='Mh3dLabel' nprops=52
+     2 BackColor        common -4
+     3 Caption          custom @0x0194 type=0x4401 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+     9 FontName         common -14
+    13 ForeColor        common -5
+    23 Alignment        custom @0x01ae type=0xa206 f2=0x41 off=0 default=0 (0x00000000) enum=[]
+    24 AutoSize         custom @0x01c6 type=0xa204 f2=0x41 off=2 default=0 (0x00000000) enum=[]
+    28 BorderStyle      custom @0x0232 type=0xa206 f2=0x41 off=12 default=0 (0x00000000) enum=[]
+    33 ShadowColor      custom @0x02bc type=0xa205 f2=0x41 off=26 default=0 (0x00000000) enum=[]
+
+== work_v16/blind_vb2/samples/VES10_ZIP/extracted/SS3D2.VBX
+-- SSCombo defname='SSCombo' nprops=63
+     5 ForeColor        common -5
+    14 FontName         common -14
+    28 ShadowColor      custom @0x0640 type=0x2606 f2=0x1 off=61442 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    29 Font3D           custom @0x0660 type=0x2606 f2=0x21 off=64512 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    43 BackColor        common -4
+-- SSDir defname='SSDir' nprops=46
+     4 BorderStyle      custom @0x0790 type=0x3606 f2=0x21 off=61444 default=1 (0x00000001) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+     5 ForeColor        common -5
+    14 FontName         common -14
+    28 ShadowColor      custom @0x0640 type=0x2606 f2=0x1 off=61442 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    29 Font3D           custom @0x0660 type=0x2606 f2=0x21 off=64512 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    37 BackColor        common -4
+    43 Caption          common -13
+-- SSDrive defname='SSDrive' nprops=43
+     4 ForeColor        common -5
+    13 FontName         common -14
+    26 ShadowColor      custom @0x0640 type=0x2606 f2=0x1 off=61442 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    27 Font3D           custom @0x0660 type=0x2606 f2=0x21 off=64512 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    32 BackColor        common -4
+-- SSFile defname='SSFile' nprops=63
+     4 BorderStyle      custom @0x0790 type=0x3606 f2=0x21 off=61444 default=1 (0x00000001) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+     5 ForeColor        common -5
+    14 FontName         common -14
+    30 ShadowColor      custom @0x0640 type=0x2606 f2=0x1 off=61442 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    31 Font3D           custom @0x0660 type=0x2606 f2=0x21 off=64512 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    42 BackColor        common -4
+    58 Caption          common -13
+-- SSList defname='SSList' nprops=67
+     5 BorderStyle      custom @0x0790 type=0x3606 f2=0x21 off=61444 default=1 (0x00000001) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+     6 ForeColor        common -5
+    15 FontName         common -14
+    32 ShadowColor      custom @0x0640 type=0x2606 f2=0x1 off=61442 default=0 (0x00000000) enum=['+0x2030', '+0x202d']
+    33 Font3D           custom @0x0660 type=0x2606 f2=0x21 off=64512 default=0 (0x00000000) enum=['+0x2030', '+0x202d', '+0x6f4e', '+0x656e', '+0x3100']
+    53 BackColor        common -4
+    62 Caption          common -13

@@ -1,0 +1,47 @@
++ cd /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/
++ USE_CACHE=1
++ WORKERS=4
++ python3 work_v25/c_form/measure_v25.py --code-dir work_v25/c_form/pkg_before --out work_v25/c_form/preview_before_92.json --label 'v25C修前(v24基線+v25鏡像)'
++ echo MEASURE_BEFORE_EXIT:0
+MEASURE_BEFORE_EXIT:0
++ USE_CACHE=1
++ WORKERS=4
++ python3 work_v25/c_form/measure_v25.py --code-dir work_v25/c_form/pkg_after --out work_v25/c_form/preview_after_92.json --label $'v25C\344\277\256\345\276\214'
++ echo MEASURE_AFTER_EXIT:0
+MEASURE_AFTER_EXIT:0
++ python3 work_v25/c_form/collect_v25.py work_v25/c_form/pkg_after work_v25/c_form/rows_after.pkl
++ echo COLLECT_EXIT:0
+COLLECT_EXIT:0
++ cat work_v25/c_form/collect_after.log
+samples 166 errors 0 forms 1373 controls 30885
++ python3 work_v25/c_form/analyze_v25.py work_v25/c_form/rows_after.pkl after work_v25/c_form/analyze_after.json
++ echo ANALYZE_EXIT:0
+ANALYZE_EXIT:0
++ cat work_v25/c_form/analyze_after.log
+[after all92] n=92 counter={"forms": 760, "geom_controls": 11396, "clean_drawn_old": 10214, "clean_drawn_new": 9931, "overlap_parent_child_old": 3046, "overlap_parent_child_new": 2889, "text_shown_old": 6425, "text_shown_new": 6264, "visible_false_hidden": 966, "overlap_nonparent_old": 3156, "overlap_nonparent_new": 2062, "text_overflow_v17_old": 974, "text_overflow_v17_new": 951, "staging_hidden": 216, "text_overflow_wrap_old": 235, "text_overflow_wrap_new": 222, "vbx_visible_false_hidden": 146, "hidden_ancestor_hidden": 283}
+[after all92] overlap_cat={'B_container_contains': 370, 'E2_decor_overlap': 153, 'A_ancestor_descendant': 1209, 'C_same_rect_stacked': 48, 'E1_decor_contains': 221, 'F_interactive_candidate': 60, 'G_other': 1} sum=2062
+[after all92] overlap_sub={'B_container_contains': 330, 'E2_decor_overlap': 110, 'A_ancestor_descendant': 1209, 'C_same_rect_stacked': 13, 'E1_decor_contains': 151, 'I_line_shape_bbox': 86, 'F_interactive_candidate': 60, 'H_nonvisual_involved': 2, 'J_transparent_label': 101} sum=2062
+[after all92] overflow 222/6264 ov_cls=[('Label', 111), ('CheckBox', 83), ('OptionButton', 14), ('VBX:SSCommand', 10), ('VBX:SSPanel', 2), ('CommandButton', 2)]
+[after all92] font_missed={"('VBX:vsPrinter', (4,))": 1}
+[after all92] border_cls={"('Label', 'not_stored')": 3094, "('TextBox', 'not_stored')": 896, "('Label', 'parsed')": 693, "('Form', 'parsed')": 553, "('PictureBox', 'parsed')": 528, "('PictureBox', 'not_stored')": 508, "('Image', 'not_stored')": 474, "('TextBox', 'parsed')": 219, "('Form', 'not_stored')": 207, "('Line', 'not_stored')": 152, "('Image', 'parsed')": 136, "('Shape', 'not_stored')": 102, "('VBX:Grid', 'not_stored')": 29, "('VBX:MMControl', 'not_stored')": 10, "('Line', 'parsed')": 7, "('VBX:GRAPH', 'not_stored')": 3, "('Shape', 'parsed')": 2, "('VBX:MDIChild', 'not_stored')": 2, "('VBX:Grid', 'parsed')": 1, "('VBX:ImageMan', 'not_stored')": 1}
+[after all92] border_vals={"('Label', 1)": 693, "('PictureBox', 0)": 528, "('Form', 1)": 267, "('Form', 3)": 266, "('TextBox', 0)": 219, "('Image', 1)": 136, "('Form', 0)": 20, "('Line', 3)": 7, "('Shape', 0)": 2, "('VBX:Grid', 0)": 1}
+[after all92] zorder={"('confidence', '推定')": 16540, "('overlap>0', False)": 10089, "('parent', False)": 13010, "('overlap>0', True)": 6451, "('parent', True)": 3530}
+[after all126] n=126 counter={"forms": 1068, "geom_controls": 16739, "clean_drawn_old": 15209, "clean_drawn_new": 14863, "overlap_parent_child_old": 4544, "overlap_parent_child_new": 4387, "text_shown_old": 9742, "text_shown_new": 9540, "visible_false_hidden": 1251, "overlap_nonparent_old": 3990, "overlap_nonparent_new": 2892, "text_overflow_v17_old": 1289, "text_overflow_v17_new": 1253, "staging_hidden": 279, "text_overflow_wrap_old": 326, "text_overflow_wrap_new": 311, "vbx_visible_false_hidden": 226, "hidden_ancestor_hidden": 346}
+[after all126] overlap_cat={'B_container_contains': 697, 'E2_decor_overlap': 226, 'A_ancestor_descendant': 1485, 'C_same_rect_stacked': 67, 'E1_decor_contains': 299, 'F_interactive_candidate': 96, 'G_other': 22} sum=2892
+[after all126] overlap_sub={'B_container_contains': 657, 'E2_decor_overlap': 159, 'A_ancestor_descendant': 1485, 'C_same_rect_stacked': 31, 'E1_decor_contains': 183, 'I_line_shape_bbox': 135, 'F_interactive_candidate': 96, 'H_nonvisual_involved': 2, 'J_transparent_label': 123, 'G_other': 21} sum=2892
+[after all126] overflow 311/9540 ov_cls=[('Label', 156), ('CheckBox', 98), ('OptionButton', 23), ('VBX:SSCommand', 21), ('VBX:ctCHECK', 8), ('VBX:SSPanel', 2), ('CommandButton', 2), ('VBX:SSOption', 1)]
+[after all126] font_missed={"('VBX:vsPrinter', (4,))": 1}
+[after all126] border_cls={"('Label', 'not_stored')": 4625, "('TextBox', 'not_stored')": 1506, "('Label', 'parsed')": 1070, "('PictureBox', 'parsed')": 780, "('Form', 'parsed')": 750, "('PictureBox', 'not_stored')": 634, "('Image', 'not_stored')": 609, "('Form', 'not_stored')": 318, "('Line', 'not_stored')": 301, "('TextBox', 'parsed')": 264, "('Image', 'parsed')": 153, "('Shape', 'not_stored')": 127, "('VBX:Grid', 'not_stored')": 36, "('VBX:MMControl', 'not_stored')": 18, "('VBX:MMControl', 'parsed')": 11, "('Line', 'parsed')": 7, "('Shape', 'parsed')": 3, "('VBX:GRAPH', 'not_stored')": 3, "('VBX:Grid', 'parsed')": 3, "('VBX:MDIChild', 'not_stored')": 2, "('VBX:ImageMan', 'not_stored')": 1}
+[after all126] border_vals={"('Label', 1)": 1070, "('PictureBox', 0)": 780, "('Form', 3)": 410, "('Form', 1)": 317, "('TextBox', 0)": 264, "('Image', 1)": 153, "('Form', 0)": 23, "('VBX:MMControl', 0)": 11, "('Line', 3)": 7, "('VBX:Grid', 0)": 3, "('Shape', 0)": 2, "('Shape', 6)": 1}
+[after all126] zorder={"('confidence', '推定')": 23762, "('overlap>0', False)": 14547, "('parent', False)": 18503, "('overlap>0', True)": 9215, "('parent', True)": 5259}
+[after all166] n=166 counter={"forms": 1373, "geom_controls": 21487, "clean_drawn_old": 19601, "clean_drawn_new": 19147, "overlap_parent_child_old": 5889, "overlap_parent_child_new": 5732, "text_shown_old": 12665, "text_shown_new": 12383, "visible_false_hidden": 1577, "overlap_nonparent_old": 4984, "overlap_nonparent_new": 3874, "text_overflow_v17_old": 1538, "text_overflow_v17_new": 1489, "staging_hidden": 309, "text_overflow_wrap_old": 380, "text_overflow_wrap_new": 354, "vbx_visible_false_hidden": 231, "hidden_ancestor_hidden": 454}
+[after all166] overlap_cat={'B_container_contains': 1321, 'E2_decor_overlap': 305, 'A_ancestor_descendant': 1614, 'C_same_rect_stacked': 69, 'E1_decor_contains': 361, 'F_interactive_candidate': 181, 'G_other': 23} sum=3874
+[after all166] overlap_sub={'B_container_contains': 1281, 'E2_decor_overlap': 227, 'A_ancestor_descendant': 1614, 'C_same_rect_stacked': 33, 'E1_decor_contains': 230, 'I_line_shape_bbox': 155, 'F_interactive_candidate': 181, 'H_nonvisual_involved': 2, 'J_transparent_label': 129, 'G_other': 22} sum=3874
+[after all166] overflow 354/12383 ov_cls=[('Label', 184), ('CheckBox', 98), ('VBX:SSCommand', 27), ('OptionButton', 26), ('VBX:ctCHECK', 8), ('VBX:SSPanel', 3), ('Frame', 3), ('CommandButton', 2), ('VBX:FXLabel', 2), ('VBX:SSOption', 1)]
+[after all166] font_missed={"('VBX:vsPrinter', (4,))": 1, "('Form', (12,))": 1}
+[after all166] border_cls={"('Label', 'not_stored')": 6051, "('TextBox', 'not_stored')": 2082, "('Label', 'parsed')": 1172, "('Form', 'parsed')": 984, "('PictureBox', 'parsed')": 941, "('PictureBox', 'not_stored')": 779, "('Image', 'not_stored')": 763, "('Line', 'not_stored')": 433, "('Form', 'not_stored')": 389, "('TextBox', 'parsed')": 386, "('Image', 'parsed')": 158, "('Shape', 'not_stored')": 138, "('VBX:Grid', 'not_stored')": 40, "('VBX:MMControl', 'not_stored')": 21, "('Line', 'parsed')": 12, "('VBX:MMControl', 'parsed')": 11, "('VBX:Mh3dLabel', 'not_stored')": 9, "('VBX:GRAPH', 'not_stored')": 4, "('Shape', 'parsed')": 3, "('VBX:Grid', 'parsed')": 3, "('VBX:MDIChild', 'not_stored')": 2, "('VBX:ImageMan', 'not_stored')": 2, "('VBX:Mh3dLabel', 'parsed')": 1}
+[after all166] border_vals={"('Label', 1)": 1172, "('PictureBox', 0)": 941, "('Form', 3)": 558, "('Form', 1)": 387, "('TextBox', 0)": 386, "('Image', 1)": 158, "('Form', 0)": 39, "('VBX:MMControl', 0)": 11, "('Line', 3)": 7, "('VBX:Grid', 0)": 3, "('Line', 6)": 3, "('Shape', 0)": 2, "('Line', 2)": 2, "('Shape', 6)": 1, "('VBX:Mh3dLabel', 2)": 1}
+[after all166] zorder={"('confidence', '推定')": 30885, "('overlap>0', False)": 18959, "('parent', False)": 23995, "('overlap>0', True)": 11926, "('parent', True)": 6890}
+wrote work_v25/c_form/analyze_after.json
++ echo QUANT_DONE
+QUANT_DONE

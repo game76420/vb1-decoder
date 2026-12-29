@@ -1,0 +1,87 @@
+{
+ "2": {
+  "samples": 48,
+  "pool": 430,
+  "ext": 461,
+  "core": 303,
+  "typed": 218,
+  "strict": 126,
+  "partial": 9,
+  "positions": 1084,
+  "positions_typed": 624,
+  "byref_any": 30,
+  "calls": 1512,
+  "unique": 1128,
+  "multi": 65,
+  "none": 319
+ },
+ "3": {
+  "samples": 51,
+  "pool": 1064,
+  "ext": 1076,
+  "core": 416,
+  "typed": 306,
+  "strict": 182,
+  "partial": 14,
+  "positions": 2541,
+  "positions_typed": 850,
+  "byref_any": 27,
+  "calls": 1995,
+  "unique": 1844,
+  "multi": 29,
+  "none": 122
+ },
+ "total": {
+  "samples": 99,
+  "pool": 1494,
+  "ext": 1537,
+  "core": 719,
+  "typed": 524,
+  "strict": 308,
+  "partial": 23,
+  "positions": 3625,
+  "positions_typed": 1474,
+  "byref_any": 57,
+  "calls": 3507,
+  "unique": 2972,
+  "multi": 94,
+  "none": 441
+ },
+ "type_grade": {
+  "('String', '推定')": 437,
+  "('Integer', '強推定')": 903,
+  "('Long', '證實')": 72,
+  "('Any', '推定')": 90,
+  "('Long', '推定')": 29,
+  "(None, '未解')": 4
+ },
+ "grades": {
+  "推定": 556,
+  "強推定": 903,
+  "證實": 72,
+  "未解": 4
+ },
+ "width_conflicts": [
+  [
+   "QDialer",
+   "WinHelp",
+   "User."
+  ],
+  [
+   "QDialer",
+   "WinHelp",
+   "User."
+  ],
+  [
+   "WallpaperManager",
+   "SetWindowPos",
+   "User."
+  ],
+  [
+   "WallpaperManager",
+   "SetWindowPos",
+   "User."
+  ]
+ ],
+ "transfer_potential": 169
+}

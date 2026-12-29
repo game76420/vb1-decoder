@@ -1,0 +1,986 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -15753,7 +15753,12 @@
+ 
+ 
+ def _exp_fmt_str(v):
+-    return '"' + str(v).replace('"', '""') + '"'
++    # 第二十五輪 D：控制字元（NUL 等，誤解析 FontName 實見）不可
++    # 原樣進 FRM 引號字串，會破壞行結構；以 '?' 代替（tab 保留）。
++    # 串流字串屬性另有 FRX 字串記錄路徑保留原始位元組。
++    s = "".join(c if c == "\t" or ord(c) >= 32 else "?"
++                for c in str(v))
++    return '"' + s.replace('"', '""') + '"'
+ 
+ 
+ def _exp_fmt_value(version, cls, pid, name, val):
+@@ -16059,6 +16064,22 @@
+     geom_done = False
+     caption_done = False
+     index_done = False
++    # 第二十五輪 D：同一控制項重複設計屬性去重（Line 端點/選單
++    # 欄位/Shortcut 等串流與推定路徑重複輸出，v24 語料實測
++    # X1..Y2 各 104、Shortcut 101 次重複）。已輸出者再遇：
++    # 值相同靜默略過、不同以註解保留衝突值，不再輸出第二行
++    # 設計屬性（IDE 行為未實測，僅格式層級修復）。
++    emitted = {}
++
++    def _emit(name, line):
++        if name in emitted:
++            if emitted[name] != line:
++                lines.append(f"' [duplicate-suppressed] {line}"
++                             " (same property already emitted)")
++            return False
++        emitted[name] = line
++        lines.append(line)
++        return True
+     for pid in sorted(props):
+         val = props[pid]
+         stats.parsed_props += 1
+@@ -16112,10 +16133,10 @@
+                 _left -= 0x10000
+             if _top >= 0x8000:
+                 _top -= 0x10000
+-            lines.append(f"Left = {_left}   ' [inferred: VB1 Timer "
+-                         "prop6 packed Left/Top]")
+-            lines.append(f"Top = {_top}   ' [inferred: VB1 Timer "
+-                         "prop6 packed Left/Top]")
++            _emit("Left", f"Left = {_left}   ' [inferred: VB1 Timer "
++                  "prop6 packed Left/Top]")
++            _emit("Top", f"Top = {_top}   ' [inferred: VB1 Timer "
++                  "prop6 packed Left/Top]")
+             stats.exported_named += 1
+             continue
+         # 幾何四元組 -> Left/Top/Width/Height（或 X1..Y2 單值另走）
+@@ -16127,7 +16148,7 @@
+                 names4 = ["Left", "Top", "Width", "Height"]
+             if all(names4):
+                 for nm, vv in zip(names4, val):
+-                    lines.append(f"{nm} = {int(vv)}")
++                    _emit(nm, f"{nm} = {int(vv)}")
+                 stats.exported_named += 1
+                 if vbx_inferred:
+                     stats.inferred_prop_names += 1
+@@ -16136,14 +16157,26 @@
+         if typ == "scale4" and isinstance(val, (list, tuple)):
+             for nm, vv in zip(("ScaleLeft", "ScaleTop", "ScaleWidth",
+                                "ScaleHeight"), val):
+-                lines.append(f"{nm} = {vv!r}   ' [inferred mapping]")
++                _emit(nm, f"{nm} = {vv!r}   ' [inferred mapping]")
+             stats.exported_named += 1
+             continue
+         if typ == "font" and isinstance(val, (list, tuple)) \
+                 and len(val) == 3:
+             fname, fsize, flag = val
+             if target_vb6:
+-                lines.append("BeginProperty Font")
++                if "Font" in emitted:
++                    stats.exported_comment += 1
++                    lines.append("' [duplicate-suppressed] Font"
++                                 " (already emitted)")
++                    continue
++                emitted["Font"] = "BeginProperty Font"
++                # 第二十五輪 D：自訂（VBX 對映）控制項的 Font
++                # 區塊帶 StdFont CLSID GUID，內建控制項不帶
++                # （公開 FRM 範例/VBLM 文件對照；IDE 未實測）
++                lines.append(
++                    "BeginProperty Font"
++                    + (" {0BE35203-8F91-11CE-9DE3-00AA004BB851}"
++                       if cls.startswith("VBX:") else ""))
+                 lines.append(f"   Name = {_exp_fmt_str(fname)}")
+                 lines.append(f"   Size = {fsize!r}")
+                 lines.append("   Charset = 0   ' [generated]")
+@@ -16156,15 +16189,17 @@
+                              % (-1 if flag & 8 else 0))
+                 lines.append("EndProperty")
+             else:
+-                lines.append(f"FontName = {_exp_fmt_str(fname)}")
+-                lines.append(f"FontSize = {fsize!r}")
+-                lines.append("FontBold = %d" % (-1 if flag & 1 else 0))
+-                lines.append("FontItalic = %d"
+-                             % (-1 if flag & 2 else 0))
+-                lines.append("FontStrikethru = %d"
+-                             % (-1 if flag & 8 else 0))
+-                lines.append("FontUnderline = %d"
+-                             % (-1 if flag & 4 else 0))
++                _emit("FontName",
++                      f"FontName = {_exp_fmt_str(fname)}")
++                _emit("FontSize", f"FontSize = {fsize!r}")
++                _emit("FontBold",
++                      "FontBold = %d" % (-1 if flag & 1 else 0))
++                _emit("FontItalic", "FontItalic = %d"
++                      % (-1 if flag & 2 else 0))
++                _emit("FontStrikethru", "FontStrikethru = %d"
++                      % (-1 if flag & 8 else 0))
++                _emit("FontUnderline", "FontUnderline = %d"
++                      % (-1 if flag & 4 else 0))
+             stats.exported_named += 1
+             if vbx_inferred:
+                 stats.inferred_prop_names += 1
+@@ -16187,10 +16222,31 @@
+                              f" sentinel len={ln} (not set at design time)")
+                 continue
+             if pic and pic.get("payload") and frx is not None and name:
++                if name in emitted:
++                    # 第二十五輪 D：同名圖片屬性重複（如 PicBtn
++                    # 兩張圖皆名 Picture）改用 MODEL 未用圖片
++                    # 真名（PicUp/PicDown 等），無可用名才抑制
++                    _names = _EXP_VBX_PROP_NAMES.get(cls) or ()
++                    for _cand in _names:
++                        if _cand and _cand not in emitted and \
++                                _FP_PROP_TYPES.get(
++                                    (cls, _names.index(_cand))) \
++                                == "pic":
++                            name = _cand
++                            break
++                if name in emitted:
++                    # 無可用真名：不寫 FRX 記錄（避免孤兒記錄
++                    # 破壞 FRX 精確覆蓋），原始值註解保留
++                    stats.exported_comment += 1
++                    lines.append(
++                        f"' [duplicate-suppressed] {name} picture"
++                        f" len={len(pic['payload'])}"
++                        " (same property already emitted)")
++                    continue
+                 ref = frx.add(pic["payload"], cls, name,
+                               pic.get("format"),
+                               custom=cls.startswith("VBX:"))
+-                lines.append(f"{name} = {ref}")
++                _emit(name, f"{name} = {ref}")
+                 stats.exported_named += 1
+                 stats.pictures += 1
+                 stats.picture_bytes += len(pic["payload"])
+@@ -16229,7 +16285,7 @@
+                     cls, name)
+             else:
+                 ref = frx.add_itemdata([int(i) for i in val], cls, name)
+-            lines.append(f"{name} = {ref}   ' [frx-list]")
++            _emit(name, f"{name} = {ref}   ' [frx-list]")
+             stats.exported_named += 1
+             stats.list_frx += 1
+             if vbx_inferred:
+@@ -16247,8 +16303,8 @@
+                     else "caption"
+                 ref = frx.add_string(
+                     val.encode("latin1", "replace"), cls, name, kind)
+-                lines.append(f"{name} = {ref}   ' [frx-string:"
+-                             f" {kind} record]")
++                _emit(name, f"{name} = {ref}   ' [frx-string:"
++                      f" {kind} record]")
+                 stats.exported_named += 1
+                 stats.string_frx += 1
+                 if vbx_inferred:
+@@ -16262,9 +16318,15 @@
+             lines.append(f"' [unresolved] prop_{pid} ({name})"
+                          f" = {val!r} (raw value preserved)")
+             continue
+-        lines.append(f"{name} = {text}"
++        if not _emit(name, f"{name} = {text}"
+                      + ("   ' [inferred VBX prop name]"
+-                        if vbx_inferred else ""))
++                        if vbx_inferred else "")):
++            stats.exported_comment += 1
++            if name == "Caption":
++                caption_done = True
++            if name == "Index":
++                index_done = True
++            continue
+         stats.exported_named += 1
+         if vbx_inferred:
+             stats.inferred_prop_names += 1
+@@ -16280,12 +16342,19 @@
+                 continue
+             name = (_exp_prop_name(version, cls, pid)
+                     or _exp_vbx_prop_name(cls, pid)[0]) if pid else None
+-            if name and frx is not None:
++            if name and name in emitted:
++                _names = _EXP_VBX_PROP_NAMES.get(cls) or ()
++                for _i, _cand in enumerate(_names):
++                    if _cand and _cand not in emitted and \
++                            _FP_PROP_TYPES.get((cls, _i)) == "pic":
++                        name = _cand
++                        break
++            if name and name not in emitted and frx is not None:
+                 ref = frx.add(pic["payload"], cls, name,
+                               pic.get("format"),
+                               custom=cls.startswith("VBX:"))
+-                lines.append(f"{name} = {ref}   ' [inferred: picture"
+-                             " recovered by scan, not in prop stream]")
++                _emit(name, f"{name} = {ref}   ' [inferred: picture"
++                      " recovered by scan, not in prop stream]")
+                 stats.inferred_lines += 1
+                 stats.pictures += 1
+                 stats.picture_bytes += len(pic["payload"])
+@@ -16293,9 +16362,10 @@
+     menu = ctl.get("menu")
+     if cls == "Menu" and menu:
+         if menu.get("caption") is not None and not caption_done:
+-            lines.append(f"Caption = {_exp_fmt_str(menu['caption'])}")
+-            stats.parsed_props += 1
+-            stats.exported_named += 1
++            if _emit("Caption",
++                     f"Caption = {_exp_fmt_str(menu['caption'])}"):
++                stats.parsed_props += 1
++                stats.exported_named += 1
+             caption_done = True
+         for field, nm in (("checked", "Checked"), ("enabled", "Enabled"),
+                           ("visible", "Visible")):
+@@ -16303,13 +16373,14 @@
+                        "visible": "prop02_raw"}[field]
+             stored = (menu.get(raw_key) is not None) if raw_key \
+                 else bool(menu.get(field))
+-            if stored:
+-                lines.append(f"{nm} = {-1 if menu.get(field) else 0}")
++            if stored and nm not in emitted:
++                _emit(nm, f"{nm} = {-1 if menu.get(field) else 0}")
+                 stats.parsed_props += 1
+                 stats.exported_named += 1
+-        if menu.get("shortcut_code"):
+-            lines.append(f"Shortcut = {menu['shortcut_code']}"
+-                         f"   ' [inferred code: {menu.get('shortcut')}]")
++        if menu.get("shortcut_code") and "Shortcut" not in emitted:
++            _emit("Shortcut",
++                  f"Shortcut = {menu['shortcut_code']}"
++                  f"   ' [inferred code: {menu.get('shortcut')}]")
+             stats.parsed_props += 1
+             stats.exported_comment += 1
+     # caption 掃描值（props 無 Caption 槽時）
+@@ -16318,27 +16389,32 @@
+                         "OptionButton", "Frame", "Form") \
+             or (not caption_done and cls.startswith("VBX:")
+                 and ctl.get("caption")):
+-        lines.append(f"Caption = {_exp_fmt_str(ctl['caption'])}"
+-                     "   ' [inferred: caption from scan, prop slot"
+-                     " absent]")
+-        stats.inferred_lines += 1
++        if _emit("Caption",
++                 f"Caption = {_exp_fmt_str(ctl['caption'])}"
++                 "   ' [inferred: caption from scan, prop slot"
++                 " absent]"):
++            stats.inferred_lines += 1
+         caption_done = True
+     # 幾何掃描值（props 無幾何槽時）
+     if not geom_done and ctl.get("geometry") and cls != "Menu":
+         g = ctl["geometry"]
++        _geo = []
+         if cls == "Line" and ctl.get("line_points"):
+             x1, y1, x2, y2 = ctl["line_points"]
+-            lines += [f"X1 = {x1}   ' [inferred: line endpoints]",
+-                      f"Y1 = {y1}", f"X2 = {x2}", f"Y2 = {y2}"]
++            _geo = [("X1", f"X1 = {x1}   ' [inferred: line"
++                     " endpoints]"), ("Y1", f"Y1 = {y1}"),
++                    ("X2", f"X2 = {x2}"), ("Y2", f"Y2 = {y2}")]
+         elif len(g) == 4:
+-            lines += [f"Left = {int(g[0])}   ' [inferred: geometry"
+-                      " from scan, prop slot absent]",
+-                      f"Top = {int(g[1])}", f"Width = {int(g[2])}",
+-                      f"Height = {int(g[3])}"]
+-        stats.inferred_lines += 1
++            _geo = [("Left", f"Left = {int(g[0])}   ' [inferred:"
++                     " geometry from scan, prop slot absent]"),
++                    ("Top", f"Top = {int(g[1])}"),
++                    ("Width", f"Width = {int(g[2])}"),
++                    ("Height", f"Height = {int(g[3])}")]
++        if any([_emit(nm, ln) for nm, ln in _geo]):
++            stats.inferred_lines += 1
+     if ctl.get("array_index") is not None and not index_done:
+-        lines.append(f"Index = {int(ctl['array_index'])}")
+-        stats.inferred_lines += 1
++        if _emit("Index", f"Index = {int(ctl['array_index'])}"):
++            stats.inferred_lines += 1
+     return lines
+ 
+ 
+@@ -17186,6 +17262,8 @@
+     props_comment = 0
+     begin_property = 0
+     version = None
++    duplicates = []  # (class, name, prop) 同區塊重複設計屬性
++    font_blocks = []  # (parent class, has StdFont GUID)
+     for raw in text.splitlines():
+         line = raw.strip()
+         if line.startswith("VERSION"):
+@@ -17204,8 +17282,15 @@
+             continue
+         if line.startswith("BeginProperty"):
+             begin_property += 1
++            _parts = line.split()
++            _bp_name = _parts[1] if len(_parts) > 1 else ""
++            if _bp_name == "Font":
++                font_blocks.append((
++                    stack[-1]["class"] if stack else "",
++                    "{0BE35203-8F91-11CE-9DE3-00AA004BB851}"
++                    in line.upper()))
+             stack.append({"class": "BeginProperty",
+-                          "name": line.split()[-1], "props": {},
++                          "name": _bp_name, "props": {},
+                           "children": []})
+             continue
+         if line in ("End", "EndProperty"):
+@@ -17221,12 +17306,17 @@
+                 props_comment += 1
+             continue
+         m = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", line)
+-        if m and stack[-1]["class"] != "BeginProperty":
++        if m:
++            if m.group(1) in stack[-1]["props"]:
++                duplicates.append((stack[-1]["class"],
++                                   stack[-1]["name"], m.group(1)))
+             stack[-1]["props"][m.group(1)] = m.group(2)
+-            props_named += 1
++            if stack[-1]["class"] != "BeginProperty":
++                props_named += 1
+     return {"version": version, "root": root, "controls": controls,
+             "props_named": props_named, "props_comment": props_comment,
+             "begin_property": begin_property,
++            "duplicates": duplicates, "font_blocks": font_blocks,
+             "unclosed": len(stack)}
+ 
+ 
+@@ -17347,6 +17437,47 @@
+     for v in vbx_files:
+         chk("mak_vbx_line_format",
+             bool(re.fullmatch(r"[\w .\\:-]+\.VBX", v, re.I)))
++    # 第二十五輪 D 嚴格檢查擴項（公開 MAK/VBP 格式對照；
++    # IDE 實開未測，僅格式層級）：
++    # MAK ProjWinSize=左,上,寬,高；ProjWinShow 整數；
++    # ExeName 應為 .EXE；VBP Type/Name/ExeName32 欄位形式
++    if not is_vbp:
++        if "ProjWinSize" in meta:
++            chk("mak_projwinsize_format", bool(re.fullmatch(
++                r"-?\d+,-?\d+,-?\d+,-?\d+", meta["ProjWinSize"])))
++        if "ProjWinShow" in meta:
++            chk("mak_projwinshow_format",
++                meta["ProjWinShow"].isdigit())
++        if "ExeName" in meta:
++            chk("mak_exename_format",
++                meta["ExeName"].upper().endswith((".EXE", ".SCR")))
++    else:
++        if "Type" in meta:
++            chk("vbp_type_format",
++                meta["Type"] in ("Exe", "OleDll", "Control",
++                                 "OleExe"))
++        if "Name" in meta:
++            chk("vbp_name_identifier", bool(re.fullmatch(
++                r"[A-Za-z_]\w{0,39}", meta["Name"])))
++        if "ExeName32" in meta:
++            chk("vbp_exename32_format",
++                meta["ExeName32"].upper().endswith((".EXE", ".SCR")))
++        for _k in ("MajorVer", "MinorVer", "RevisionVer",
++                   "HelpContextID", "CompatibleMode"):
++            if _k in meta:
++                chk("vbp_numeric_field", bool(re.fullmatch(
++                    r"-?\d+", meta[_k])))
++    # BAS Attribute VB_Name 與檔案主名一致（VB6 模組慣例；
++    # VB2/VB3 BAS 無 Attribute 時不計）
++    for _f in bas_files:
++        _bp = os.path.join(out_dir, _f)
++        if os.path.isfile(_bp):
++            _bt = open(_bp, "rb").read().decode("latin1")
++            _am = re.search(r'Attribute VB_Name = "([^"]+)"', _bt)
++            if _am:
++                chk("bas_attribute_name",
++                    _am.group(1).lower()
++                    == os.path.splitext(_f)[0].lower())
+     forms = []
+     for fname in form_files:
+         path = os.path.join(out_dir, fname)
+@@ -17368,6 +17499,59 @@
+                 _am.group(1) == parsed["root"]["name"])
+         chk("frm_blocks_closed", parsed["unclosed"] == 0)
+         chk("frm_root_present", parsed["root"] is not None)
++        # 第二十五輪 D：同區塊重複設計屬性、控制字元、
++        # Font GUID（自訂類別應帶 StdFont GUID、內建不帶；
++        # 類別以 VB. 前綴或已知內建名判，VBX 裸類名視自訂）、
++        # Begin 識別字、屬性值詞彙（&H 色碼/引號平衡）
++        chk("frm_no_duplicate_props",
++            not parsed.get("duplicates"))
++        if parsed.get("duplicates"):
++            errors.append("%s duplicate props: %s"
++                          % (fname, parsed["duplicates"][:5]))
++        chk("frm_no_control_chars", not any(
++            ord(c) < 32 and c not in "\t\r\n" for c in ftext))
++        for _cls, _has_guid in parsed.get("font_blocks", []):
++            _builtin = _cls.startswith("VB.") or _cls in (
++                "Form", "MDIForm", "PictureBox", "Label", "Frame",
++                "CheckBox", "OptionButton", "ComboBox", "ListBox",
++                "TextBox", "CommandButton", "Timer", "DriveListBox",
++                "DirListBox", "FileListBox", "Shape", "Line",
++                "Image", "Data", "OLE", "Menu")
++            chk("frm_font_guid_rule", _has_guid != _builtin)
++        for _ln in ftext.splitlines():
++            _s = _ln.strip()
++            _bm = re.match(r"Begin\s+(\S+)\s+(\S+)$", _s)
++            if _bm:
++                chk("frm_begin_identifier", bool(re.fullmatch(
++                    r"[A-Za-z_]\w{0,39}", _bm.group(2))))
++                continue
++            _pm = re.match(r"([A-Za-z_]\w*)\s*=\s*(.*)$", _s)
++            if _s.startswith("Object ="):
++                chk("frm_object_line_format", bool(re.match(
++                    r'Object = "\{[0-9A-Fa-f-]{36}\}#\d+\.\d+#\d+"'
++                    r'; "[^"]+\.OCX"$', _s, re.I)))
++                continue
++            if _pm and not _s.startswith("'"):
++                _v = _pm.group(2).strip()
++                if _v.startswith("&H"):
++                    chk("frm_hex_value_format", bool(re.fullmatch(
++                        r"&H[0-9A-Fa-f]+&?(\s*'.*)?", _v)))
++                if _v.startswith('"'):
++                    _i = 1
++                    _closed = False
++                    while _i < len(_v):
++                        if _v[_i] == '"':
++                            if _v[_i + 1:_i + 2] == '"':
++                                _i += 2
++                                continue
++                            _closed = True
++                            _i += 1
++                            break
++                        _i += 1
++                    _rest = _v[_i:].strip() if _closed else "x"
++                    chk("frm_string_value_format", _closed and (
++                        not _rest or _rest.startswith("'")
++                        or _rest.startswith(":")))
+         target_vb6 = (parsed["version"] == "5.00")
+         root_name = parsed["root"]["name"] if parsed["root"] else None
+         refs = []
+@@ -17385,7 +17569,7 @@
+             data = open(frx_path, "rb").read()
+             # 記錄種類依屬性推定（與匯出端對應）
+             if prop in ("Picture", "Icon", "DragIcon") or \
+-                    re.search(r"Picture|Icon|Bitmap", prop):
++                    re.search(r"Picture|Icon|Bitmap|^Pic", prop):
+                 kinds = (["vb6-picture-lt", "vb6-stdpicture"]
+                          if target_vb6 else ["vb23-picture"])
+             elif prop == "Text" and target_vb6:
+@@ -19315,6 +19499,11 @@
+                 return {"name": "DIET", "variant": f"ep+{off}",
+                         "evidence": f"入口指紋@+{off}（CS=0/IP={mz['ip']}）",
+                         "unpackable": False}
++    # PackWin DOS（YRZLITE 簽名@30，真樣本 PACKWIN.EXE 自封裝
++    # 驗證；第二十五輪 D 實作解包）
++    if data[30:37] == b"YRZLITE":
++        return {"name": "PackWin", "variant": "DOS YRZLITE",
++                "evidence": "YRZLITE@30", "unpackable": True}
+     # Shrinker（DOS 證據：SHR3@48）
+     if data[48:52] == b"SHR3":
+         return {"name": "Shrinker", "variant": "SHR3",
+@@ -19343,57 +19532,465 @@
+     return None
+ 
+ 
+-def detect_ne_packer(data):
+-    """NE（Win16）packer 偵測。回 {name, evidence, unpackable:False}
+-    或 None。無公開完整格式，一律僅偵測、明標未解。
+-    PKLite NE 簽名為公開資料（@66 版權字串、TNT4@NE+8），
+-    本輪無真樣本驗證；WinLite 以 segment 結構異常＋字串推定。"""
++# --- PackWin LZ / NE packer（第二十五輪 D）--------------------------------
++# PackWin（Yellow Rose）DOS stub 靜態反組譯證實的 LZ 格式：
++# - 位元流 LSB-first，16-bit flag word 與資料交錯；關鍵時序：
++#   第 16 個 bit 消耗後、處理該 bit 的資料前，先載入下一個
++#   flag word（stub shr/dec/jne/lods 順序證實）。
++# - bit1：literal byte。
++# - bit0,0：短 match，2-bit 長度+2（2..5），1 byte 距離編碼
++#   （dist=256-byte，1..256）。
++# - bit0,1：長 match，u16：低 byte 距離低位、bit8-10 長度-2
++#   （3..9）、bit11-15 距離高位（dist=8192-((w>>11)<<8|(w&0xff))，
++#   1..8192）；長度欄 0 時再讀 1 byte：0=結束、1=segment 正規化
++#   （無輸出）、其他=長度 byte+1。
++# 真樣本：PACKWIN.EXE 本身（YRZLITE DOS 自封裝）解壓
++# 27,619B 串流 -> 103,840B 映像，字串/入口/reloc 皆合理。
++# NE 版（PackWin compress Windows）segment 佈局無真樣本，
++# 以自製封裝 fixture 驗證重建邏輯，明標合成。
++
++def decompress_packwin_lz(stream, expected_len=None,
++                          max_out=64 * 1024 * 1024):
++    """PackWin LZ 靜態解壓。回 (bytes, consumed, stats)。"""
++    pos = 0
++
++    def _word():
++        nonlocal pos
++        if pos + 2 > len(stream):
++            raise ValueError("PackWin LZ 串流截斷（flag word）")
++        v = struct.unpack_from("<H", stream, pos)[0]
++        pos += 2
++        return v
++
++    def _byte():
++        nonlocal pos
++        if pos >= len(stream):
++            raise ValueError("PackWin LZ 串流截斷（data byte）")
++        v = stream[pos]
++        pos += 1
++        return v
++
++    bp = _word()
++    nbits = 16
++    out = bytearray()
++    stats = {"literal": 0, "short": 0, "long": 0, "normalize": 0}
++
++    def _bit():
++        nonlocal bp, nbits
++        c = bp & 1
++        bp >>= 1
++        nbits -= 1
++        if nbits == 0:
++            # stub 時序：處理第 16 bit 資料前先載入下一個 flag
++            bp = _word()
++            nbits = 16
++        return c
++
++    while True:
++        if len(out) > max_out:
++            raise ValueError("PackWin LZ 輸出異常過大")
++        if expected_len is not None and len(out) >= expected_len:
++            break
++        if _bit() == 1:
++            out.append(_byte())
++            stats["literal"] += 1
++            continue
++        if _bit() == 0:
++            length = ((_bit() << 1) | _bit()) + 2
++            dist = 256 - _byte()
++            stats["short"] += 1
++        else:
++            w = _word()
++            dist = 8192 - (((w >> 11) & 0x1F) << 8 | (w & 0xFF))
++            len3 = (w >> 8) & 7
++            if len3:
++                length = len3 + 2
++            else:
++                b = _byte()
++                if b == 0:
++                    break
++                if b == 1:
++                    stats["normalize"] += 1
++                    continue
++                length = b + 1
++            stats["long"] += 1
++        if not 1 <= dist <= len(out):
++            raise ValueError(
++                f"PackWin LZ 距離 {dist} 超出已輸出 {len(out)}")
++        for _ in range(length):
++            out.append(out[-dist])
++    if expected_len is not None and len(out) != expected_len:
++        raise ValueError(
++            f"PackWin LZ 輸出 {len(out)} != 預期 {expected_len}")
++    return bytes(out), pos, stats
++
++
++def unpack_packwin_dos(data):
++    """PackWin DOS（YRZLITE）靜態解包。回 (bytes, info)。
++    stub 參數表（stub segment 起）：entry IP/CS、SP/SS、
++    壓縮長度（paragraph）、目的 paragraph、stub 長度、
++    reloc 表位移調整；reloc 為 delta 編碼（0 escape：
++    word 0=+0xFFF paragraph、1=delta0、0x65=結束、其他=delta）。"""
++    mz = _mz_fields(data)
++    if mz is None or data[30:37] != b"YRZLITE":
++        raise ValueError("不是 PackWin DOS 封裝檔（YRZLITE 簽名不符）")
++    stub_off = mz["start"] + mz["cs"] * 16
++    if stub_off + 0x180 > len(data):
++        raise ValueError("PackWin stub 超出檔案")
++    (g_ip, g_cs, g_sp, g_ss, comp_para, _dest_para,
++     _stub_len, reloc_adj) = struct.unpack_from(
++        "<HhHhHHHH", data, stub_off)
++    stream = data[mz["start"]:mz["start"] + comp_para * 16]
++    if len(stream) < comp_para * 16:
++        raise ValueError("PackWin 壓縮串流截斷")
++    image, consumed, stats = decompress_packwin_lz(stream)
++    # reloc delta 表 @stub+0x16F+reloc_adj
++    pos = stub_off + 0x16F + reloc_adj
++    relocs = []
++    seg_para = 0
++    di = 0
++    while True:
++        if pos >= len(data) or len(relocs) > 65535:
++            raise ValueError("PackWin reloc 表未正常結束")
++        b = data[pos]
++        pos += 1
++        if b == 0:
++            if pos + 2 > len(data):
++                raise ValueError("PackWin reloc 表截斷")
++            w = struct.unpack_from("<H", data, pos)[0]
++            pos += 2
++            if w == 0:
++                seg_para += 0xFFF
++                continue
++            if w == 0x65:
++                break
++            delta = 0 if w == 1 else w
++        else:
++            delta = b
++        di += delta
++        seg_para += di >> 4
++        di &= 0xF
++        relocs.append((seg_para, di))
++    # 重建 MZ（表頭欄位：入口/堆疊來自 stub 參數表證實；
++    # minmem 由 SS/SP 與映像大小推定，明標）
++    hdr_para = max(2, (28 + 4 * len(relocs) + 15) // 16)
++    total = hdr_para * 16 + len(image)
++    pages = (total + 511) // 512
++    last = total % 512
++    image_para = (len(image) + 15) // 16
++    minmem = max(0, g_ss + (g_sp + 15) // 16 - image_para)
++    hdr = bytearray(hdr_para * 16)
++    hdr[0:2] = b"MZ"
++    struct.pack_into("<HHHHHH", hdr, 2, last, pages, len(relocs),
++                     hdr_para, minmem, 0xFFFF)
++    struct.pack_into("<hHHHh", hdr, 14, g_ss, g_sp, 0, g_ip, g_cs)
++    struct.pack_into("<HH", hdr, 24, 28, 0)
++    for i, (seg, off) in enumerate(relocs):
++        struct.pack_into("<HH", hdr, 28 + i * 4, off, seg)
++    info = {"name": "PackWin", "variant": "DOS YRZLITE",
++            "image_bytes": len(image), "stream_consumed": consumed,
++            "stream_bytes": len(stream), "relocs": len(relocs),
++            "entry": f"{g_cs:#x}:{g_ip:#x}",
++            "stack": f"{g_ss:#x}:{g_sp:#x}",
++            "minmem_inferred": minmem, "lz_stats": stats}
++    return bytes(hdr) + image, info
++
++
++def _ne_parse(data):
++    """NE 表頭/segment 表解析；非 NE 回 None。"""
+     if len(data) < 0x40 or data[:2] != b"MZ":
+         return None
+     lf = struct.unpack_from("<I", data, 0x3C)[0]
+     if lf + 64 > len(data) or data[lf:lf + 2] != b"NE":
+         return None
++    u = lambda o: struct.unpack_from("<H", data, lf + o)[0]
++    nseg = u(0x1C)
++    segtab = lf + u(0x22)
++    align = u(0x32)
++    if segtab + nseg * 8 > len(data) or align > 16:
++        return None
++    segments = []
++    for i in range(nseg):
++        sector, length, flags, minalloc = struct.unpack_from(
++            "<HHHH", data, segtab + i * 8)
++        segments.append({
++            "index": i + 1, "sector": sector, "length": length,
++            "flags": flags, "minalloc": minalloc,
++            "offset": sector << align if sector else None})
++    return {"lf": lf, "flags": u(0x0C), "autodata": u(0x0E),
++            "entry_ip": u(0x14), "entry_cs": u(0x16),
++            "stack_sp": u(0x18), "stack_ss": u(0x1A),
++            "nseg": nseg, "segtab": segtab, "align": align,
++            "resource_tab": lf + u(0x24) if u(0x24) else None,
++            "nonresident_off": struct.unpack_from(
++                "<I", data, lf + 0x2C)[0],
++            "segments": segments}
++
++
++def _ne_segment_anomalies(data, ne):
++    """segment 檔案範圍異常清單（宣告超出 EOF/彼此重疊）。"""
++    ranges = []
++    anomaly = []
++    for seg in ne["segments"]:
++        if not seg["offset"] or not seg["length"]:
++            continue
++        ranges.append((seg["offset"],
++                       seg["offset"] + seg["length"], seg["index"]))
++        if seg["offset"] + seg["length"] > len(data):
++            anomaly.append(
++                f"seg{seg['index']} 宣告 {seg['length']}B 超出檔案")
++    ranges.sort()
++    for (a0, a1, ai), (b0, _b1, bi) in zip(ranges, ranges[1:]):
++        if b0 < a1:
++            anomaly.append(f"seg{ai}/seg{bi} 檔案範圍重疊")
++    return anomaly
++
++
++def _ne_selfload_info(data, ne):
++    """self-loading（flags 0x0800）segment1 SELFLOADHEADER 解析：
++    BootApp/LoadAppSeg/EntryAddrProc 由 segment1 reloc 表
++    （offset 4/8/0x14 的 internal reloc）證實。"""
++    if not ne["flags"] & 0x0800 or not ne["segments"]:
++        return None
++    seg1 = ne["segments"][0]
++    info = {"loader_segment": 1, "version_bytes": None,
++            "boot_app": None, "load_app_seg": None,
++            "entry_addr_proc": None}
++    if seg1["offset"] is None:
++        return info
++    off = seg1["offset"]
++    if off + 2 <= len(data):
++        info["version_bytes"] = data[off:off + 2].decode(
++            "latin1", "replace")
++    reloc_off = off + seg1["length"]
++    if seg1["flags"] & 0x0100 and reloc_off + 2 <= len(data):
++        count = struct.unpack_from("<H", data, reloc_off)[0]
++        names = {4: "boot_app", 8: "load_app_seg",
++                 0x14: "entry_addr_proc"}
++        for i in range(min(count, 4096)):
++            p = reloc_off + 2 + i * 8
++            if p + 8 > len(data):
++                break
++            _typ, _flg, roff, tseg, toff = struct.unpack_from(
++                "<BBHHH", data, p)
++            if roff in names and tseg == 1:
++                info[names[roff]] = toff
++    return info
++
++
++def unpack_ne_packed(data):
++    """NE packer 靜態解包（PackWin LZ segment 型式）。
++    逐 segment 嘗試 PackWin LZ 解壓，輸出長度恰等宣告長度
++    才接受；重建 NE（清除 self-loading 旗標、segment 依序
++    對齊排列、資源 sector 更新、loader segment 保留未用）。
++    WinLite/PKLite NE 格式未解：解壓不符即 raise 明標，
++    不宣稱成功。回 (bytes, info)。"""
++    ne = _ne_parse(data)
++    if ne is None:
++        raise ValueError("不是 NE 檔")
++    det = detect_ne_packer(data)
++    # 資源資料範圍（resource table 首筆 sector 起至 EOF 推定）
++    res_entries = []
++    res_data_off = None
++    if ne["resource_tab"]:
++        p = ne["resource_tab"]
++        if p + 2 <= len(data):
++            rshift = struct.unpack_from("<H", data, p)[0]
++            p += 2
++            while p + 8 <= len(data):
++                rtype, rcount = struct.unpack_from("<HH", data, p)
++                if rtype == 0:
++                    break
++                p += 8
++                for _ in range(rcount):
++                    if p + 12 > len(data):
++                        break
++                    sector = struct.unpack_from("<H", data, p)[0]
++                    res_entries.append((p, sector << rshift))
++                    if sector:
++                        res_data_off = min(
++                            res_data_off or 1 << 62, sector << rshift)
++                    p += 12
++    offsets = sorted({s["offset"] for s in ne["segments"]
++                      if s["offset"]} |
++                     ({res_data_off} if res_data_off else set()) |
++                     {len(data)})
++    seg_data = []
++    seg_info = []
++    for seg in ne["segments"]:
++        if not seg["offset"] or not seg["length"]:
++            seg_data.append(b"")
++            seg_info.append({"index": seg["index"], "stored": True,
++                             "bytes": 0})
++            continue
++        boundary = min([o for o in offsets if o > seg["offset"]]
++                       or [len(data)])
++        blob = data[seg["offset"]:boundary]
++        declared = seg["length"]
++        # 先試 PackWin LZ（宣告長度與檔案空間不符時優先；
++        # 相符時先 stored，避免誤判未壓縮 segment）
++        plain = None
++        method = "stored"
++        consumed = declared
++        if seg["offset"] + declared > boundary or \
++                (det and det["name"].startswith("PackWin")):
++            try:
++                plain, consumed, _st = decompress_packwin_lz(
++                    blob, expected_len=declared)
++                method = "packwin-lz"
++            except ValueError:
++                plain = None
++        if plain is None:
++            if seg["offset"] + declared <= len(data) and \
++                    seg["offset"] + declared <= boundary:
++                plain = data[seg["offset"]:seg["offset"] + declared]
++                method = "stored"
++                consumed = declared
++            else:
++                raise ValueError(
++                    f"seg{seg['index']} 無法解壓（宣告 {declared}B、"
++                    f"檔案空間 {boundary - seg['offset']}B；"
++                    f"{det['name'] if det else 'NE packer'} "
++                    "segment 格式未解，明標）")
++        # reloc 表（segment 資料後、boundary 前的剩餘位元組）
++        reloc = b""
++        if seg["flags"] & 0x0100:
++            tail = blob[consumed:]
++            if len(tail) >= 2:
++                count = struct.unpack_from("<H", tail, 0)[0]
++                if 2 + count * 8 <= len(tail):
++                    reloc = tail[:2 + count * 8]
++        seg_data.append(plain + reloc)
++        seg_info.append({"index": seg["index"], "method": method,
++                         "bytes": len(plain),
++                         "reloc_bytes": len(reloc)})
++    # 重建：prefix（表頭/各表）+ segments + 資源 + nonresident
++    first_off = min([s["offset"] for s in ne["segments"]
++                     if s["offset"]] or [len(data)])
++    prefix = bytearray(data[:first_off])
++    align = ne["align"]
++    unit = 1 << align
++    out = bytearray(prefix)
++    new_sectors = []
++    for seg, blob in zip(ne["segments"], seg_data):
++        if not blob:
++            new_sectors.append(0)
++            continue
++        while len(out) % unit:
++            out.append(0)
++        new_sectors.append(len(out) >> align)
++        out += blob
++    # 資源資料搬移 + sector 更新
++    res_moved = 0
++    delta = 0
++    if res_data_off and res_data_off < len(data):
++        res_blob = data[res_data_off:]
++        # nonresident names 若在資源區內，稍後另行處理
++        while len(out) % unit:
++            out.append(0)
++        delta = len(out) - res_data_off
++        out += res_blob
++        rshift = struct.unpack_from(
++            "<H", data, ne["resource_tab"])[0]
++        for entry_pos, old_off in res_entries:
++            if old_off:
++                struct.pack_into(
++                    "<H", out, entry_pos,
++                    (old_off + delta) >> rshift)
++                res_moved += 1
++    # nonresident names 表位置更新（原在 segment/資源區者，
++    # 其內容已隨資源搬移或需補搬）
++    nro = ne["nonresident_off"]
++    if nro and nro >= first_off:
++        if res_data_off and nro >= res_data_off:
++            struct.pack_into("<I", out, ne["lf"] + 0x2C,
++                             nro + delta)
++        else:
++            # 位於 segment 區：補搬至檔尾
++            end = nro
++            while end < len(data) and data[end]:
++                end += 1 + data[end] + 2
++            struct.pack_into("<I", out, ne["lf"] + 0x2C, len(out))
++            out += data[nro:end]
++    # segment 表 sector 更新 + 清除 self-loading 旗標
++    for i, sector in enumerate(new_sectors):
++        struct.pack_into("<H", out, ne["segtab"] + i * 8, sector)
++    flags = struct.unpack_from("<H", out, ne["lf"] + 0x0C)[0]
++    struct.pack_into("<H", out, ne["lf"] + 0x0C, flags & ~0x0800)
++    info = {"name": det["name"] if det else "NE（未偵測 packer）",
++            "segments": seg_info, "resources_moved": res_moved,
++            "self_loading_cleared": bool(flags & 0x0800),
++            "verified": "synthetic-fixture-only"
++            if det and det["name"].startswith("PackWin")
++            else "segment-length-exact"}
++    return bytes(out), info
++
++
++def detect_ne_packer(data):
++    """NE（Win16）packer 偵測。回 {name, evidence, unpackable,
++    self_loading, segments} 或 None。
++    - PackWin NE：STUBYellow Rose 簽名@28（公開格式文件；
++      /w 停用 winstub 壓縮時無此簽名）。LZ 格式由 DOS stub
++      反組譯證實，NE segment 佈局僅自製 fixture 驗證，
++      無真 NE 樣本，明標。
++    - PKLite NE：@66 版權字串/TNT4@NE+8（公開資料，無真樣本）。
++    - Shrinker NE：SHR3@48 為 DOS 證據，NE 識別未證實（推定）。
++    - WinLite/self-loading：flags 0x0800 + segment1
++      SELFLOADHEADER；僅有 Rosenthal/WinLite 字串才命名
++      WinLite（Word/Excel/Optloader 亦用 self-loading，
++      不可逕稱 WinLite）。WinLite segment LZ 格式未解，
++      僅偵測。"""
++    ne = _ne_parse(data)
++    if ne is None:
++        return None
++    lf = ne["lf"]
++    anomaly = _ne_segment_anomalies(data, ne)
++    selfload = _ne_selfload_info(data, ne)
++    base = {"self_loading": selfload, "anomalies": anomaly,
++            "segments": [{"index": s["index"],
++                          "length": s["length"],
++                          "offset": s["offset"],
++                          "flags": s["flags"]}
++                         for s in ne["segments"]]}
++    if data[28:28 + 32] == b"STUBYellow Rose Software Co. LEI":
++        return {"name": "PackWin NE",
++                "evidence": "STUBYellow Rose 簽名@28（公開格式；"
++                            "LZ 證實、NE 佈局合成驗證、無真樣本）",
++                "unpackable": True, "verified": False, **base}
+     if data[66:72] in (b"PKlite", b"Pklite", b"PKLITE"):
+         return {"name": "PKLite NE",
+                 "evidence": f"@66 版權字串 {data[66:72]!r}"
+                             "（公開資料，未真樣本驗證）",
+-                "unpackable": False}
++                "unpackable": False, **base}
+     if data[lf + 8:lf + 12] == b"TNT4":
+         return {"name": "PKLite NE",
+                 "evidence": "TNT4@NE+8（公開資料，未真樣本驗證）",
+-                "unpackable": False}
++                "unpackable": False, **base}
+     if data[48:52] == b"SHR3":
+         return {"name": "Shrinker NE（推定）",
+                 "evidence": "SHR3@48（DOS 證據，NE 版識別未證實）",
+-                "unpackable": False}
+-    # segment 結構異常：宣告長度超出檔案或與其他 segment 重疊
+-    try:
+-        nseg = struct.unpack_from("<H", data, lf + 0x1C)[0]
+-        segtab = lf + struct.unpack_from("<H", data, lf + 0x22)[0]
+-        align = struct.unpack_from("<H", data, lf + 0x32)[0]
+-        ranges = []
+-        anomaly = []
+-        for i in range(min(nseg, 256)):
+-            sector, length, _flags, _minalloc = struct.unpack_from(
+-                "<HHHH", data, segtab + i * 8)
+-            if sector == 0 or length == 0:
+-                continue
+-            off = sector << align
+-            ranges.append((off, off + length, i + 1))
+-            if off + length > len(data):
+-                anomaly.append(f"seg{i + 1} 宣告 {length}B 超出檔案")
+-        ranges.sort()
+-        for (a0, a1, ai), (b0, _b1, bi) in zip(ranges, ranges[1:]):
+-            if b0 < a1:
+-                anomaly.append(f"seg{ai}/seg{bi} 檔案範圍重疊")
+-    except Exception:
+-        anomaly = []
++                "unpackable": False, **base}
++    if selfload:
++        named = b"WinLite" in data or b"Rosenthal" in data
++        return {"name": "WinLite" if named
++                else "NE self-loading（推定 packer）",
++                "evidence": "flags 0x0800 self-loading"
++                            f"（seg1 版本位元組 "
++                            f"{selfload['version_bytes']!r}、"
++                            f"BootApp={selfload['boot_app']}、"
++                            f"LoadAppSeg={selfload['load_app_seg']}、"
++                            "EntryAddrProc="
++                            f"{selfload['entry_addr_proc']}）"
++                            + ("；segment 異常：" + "；".join(anomaly[:4])
++                               if anomaly else "")
++                            + "；segment LZ 格式未解，僅偵測",
++                "unpackable": False, **base}
+     if anomaly:
+         name = "WinLite（推定）" if b"WinLite" in data \
+             else "NE packer（推定）"
+         return {"name": name,
+                 "evidence": "segment 結構異常：" + "；".join(anomaly[:4]),
+-                "unpackable": False}
++                "unpackable": False, **base}
+     return None
+ 
+ 
+@@ -19953,8 +20550,10 @@
+     if det is None:
+         ne_det = detect_ne_packer(data)
+         if ne_det:
++            if ne_det.get("unpackable"):
++                return unpack_ne_packed(data)
+             raise ValueError(f"{ne_det['name']} 僅偵測未解包"
+-                             f"（{ne_det['evidence']}；無公開完整格式）")
++                             f"（{ne_det['evidence']}）")
+         raise ValueError("未偵測到 DOS packer（LZEXE/EXEPACK/PKLITE/"
+                          "DIET 等入口指紋皆不符）")
+     if det["name"] == "LZEXE":
+@@ -19963,6 +20562,8 @@
+         return unpack_exepack(data)
+     if det["name"] == "PKLITE":
+         return unpack_pklite(data)
++    if det["name"] == "PackWin":
++        return unpack_packwin_dos(data)
+     raise ValueError(f"{det['name']} 僅偵測未解包（{det['evidence']}；"
+                      "本輪未實作/無真樣本，明標）")
+ 

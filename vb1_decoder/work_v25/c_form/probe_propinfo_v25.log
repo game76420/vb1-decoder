@@ -1,0 +1,283 @@
+
+== work_v6/samples/vb2/four-seasons/THREED.VBX autodata len=6990 models=['SSCheck', 'SSFrame', 'SSCommand', 'SSPanel', 'SSOption', 'SSRibbon']
+-- SSCheck defname='Check3D' nprops=29
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 ForeColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 Caption          common
+   12 FontName         common
+   13 FontSize         common
+   14 FontBold         common
+   15 FontItalic       common
+   16 FontStrikethru   common
+   17 FontUnderline    common
+   18 DragMode         common
+   19 DragIcon         common
+   20 TabIndex         common
+   21 common-25        common
+   22 Tag              common
+   23 Alignment        @0x0140 raw=48 0c 06 26 41 00 00 00 00 00 00 00 10 00 01 00 words=['0xc48', '0x2606', '0x41', '0x0', '0x0', '0x0', '0x10', '0x1']
+   24 Value            @0x0150 raw=52 0c 04 26 41 00 01 00 00 00 00 00 00 00 00 00 words=['0xc52', '0x2604', '0x41', '0x1', '0x0', '0x0', '0x0', '0x0']
+   25 (About)          @0x0160 raw=58 0c 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xc58', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   26 Font3D           @0x0170 raw=60 0c 06 26 41 00 0d 00 00 00 00 00 64 00 04 00 words=['0xc60', '0x2606', '0x41', '0xd', '0x0', '0x0', '0x64', '0x4']
+   27 hWnd?            common
+   28 common-32        common
+-- SSFrame defname='Frame3D' nprops=29
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 ForeColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 Caption          common
+   12 FontName         common
+   13 FontSize         common
+   14 FontBold         common
+   15 FontItalic       common
+   16 FontStrikethru   common
+   17 FontUnderline    common
+   18 DragMode         common
+   19 DragIcon         common
+   20 TabIndex         common
+   21 Tag              common
+   22 Alignment        @0x026e raw=9e 0c 06 26 41 00 00 00 00 00 00 00 34 00 02 00 words=['0xc9e', '0x2606', '0x41', '0x0', '0x0', '0x0', '0x34', '0x2']
+   23 (About)          @0x027e raw=a8 0c 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xca8', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   24 ShadowColor      @0x028e raw=b0 0c 06 26 41 00 07 00 00 00 00 00 d8 00 01 00 words=['0xcb0', '0x2606', '0x41', '0x7', '0x0', '0x0', '0xd8', '0x1']
+   25 Font3D           @0x029e raw=bc 0c 06 26 41 00 08 00 00 00 00 00 64 00 04 00 words=['0xcbc', '0x2606', '0x41', '0x8', '0x0', '0x0', '0x64', '0x4']
+   26 ShadowStyle      @0x02c4 raw=c3 0c 06 26 41 00 09 00 00 00 00 00 ae 02 01 00 words=['0xcc3', '0x2606', '0x41', '0x9', '0x0', '0x0', '0x2ae', '0x1']
+   27 hWnd?            common
+   28 common-32        common
+-- SSCommand defname='Command3D' nprops=33
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 ForeColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 Caption          common
+   12 FontName         common
+   13 FontSize         common
+   14 FontBold         common
+   15 FontItalic       common
+   16 FontStrikethru   common
+   17 FontUnderline    common
+   18 DragMode         common
+   19 DragIcon         common
+   20 TabIndex         common
+   21 common-25        common
+   22 Tag              common
+   23 Picture          @0x03aa raw=f8 0c 0c a2 01 00 09 00 00 00 00 00 00 00 00 00 words=['0xcf8', '0xa20c', '0x1', '0x9', '0x0', '0x0', '0x0', '0x0']
+   24 BevelWidth       @0x03ba raw=00 0d 02 a2 41 00 0b 00 02 00 00 00 00 00 00 00 words=['0xd00', '0xa202', '0x41', '0xb', '0x2', '0x0', '0x0', '0x0']
+   25 RoundedCorners   @0x03ca raw=0b 0d 04 26 41 00 0f 00 01 00 00 00 00 00 00 00 words=['0xd0b', '0x2604', '0x41', '0xf', '0x1', '0x0', '0x0', '0x0']
+   26 Outline          @0x03da raw=1a 0d 04 26 41 00 0d 00 01 00 00 00 00 00 00 00 words=['0xd1a', '0x2604', '0x41', '0xd', '0x1', '0x0', '0x0', '0x0']
+   27 AutoSize         @0x039a raw=ef 0c 06 26 41 00 00 00 00 00 00 00 f2 00 02 00 words=['0xcef', '0x2606', '0x41', '0x0', '0x0', '0x0', '0xf2', '0x2']
+   28 (About)          @0x03ea raw=22 0d 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xd22', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   29 Font3D           @0x03fa raw=2a 0d 06 26 41 00 11 00 00 00 00 00 64 00 04 00 words=['0xd2a', '0x2606', '0x41', '0x11', '0x0', '0x0', '0x64', '0x4']
+   30 Value            @0x040a raw=31 0d 04 2e 40 00 12 00 00 00 00 00 00 00 00 00 words=['0xd31', '0x2e04', '0x40', '0x12', '0x0', '0x0', '0x0', '0x0']
+   31 hWnd?            common
+   32 common-32        common
+-- SSPanel defname='Panel3D' nprops=41
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 BackColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 DragMode         common
+   12 DragIcon         common
+   13 TabIndex         common
+   14 Tag              common
+   15 Caption          common
+   16 FontName         common
+   17 FontSize         common
+   18 FontBold         common
+   19 FontItalic       common
+   20 FontStrikethru   common
+   21 FontUnderline    common
+   22 ForeColor        common
+   23 BevelWidth       @0x0516 raw=73 0d 02 a2 41 00 00 00 01 00 00 00 00 00 00 00 words=['0xd73', '0xa202', '0x41', '0x0', '0x1', '0x0', '0x0', '0x0']
+   24 BorderWidth      @0x0526 raw=7e 0d 02 a2 41 00 02 00 03 00 00 00 00 00 00 00 words=['0xd7e', '0xa202', '0x41', '0x2', '0x3', '0x0', '0x0', '0x0']
+   25 BevelOuter       @0x0556 raw=8a 0d 06 26 41 00 04 00 02 00 00 00 36 05 02 00 words=['0xd8a', '0x2606', '0x41', '0x4', '0x2', '0x0', '0x536', '0x2']
+   26 BevelInner       @0x0566 raw=95 0d 06 26 41 00 05 00 00 00 00 00 36 05 02 00 words=['0xd95', '0x2606', '0x41', '0x5', '0x0', '0x0', '0x536', '0x2']
+   27 RoundedCorners   @0x0576 raw=a0 0d 04 26 41 00 09 00 01 00 00 00 00 00 00 00 words=['0xda0', '0x2604', '0x41', '0x9', '0x1', '0x0', '0x0', '0x0']
+   28 Outline          @0x0586 raw=af 0d 04 26 41 00 07 00 00 00 00 00 00 00 00 00 words=['0xdaf', '0x2604', '0x41', '0x7', '0x0', '0x0', '0x0', '0x0']
+   29 (About)          @0x0596 raw=b7 0d 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xdb7', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   30 FloodType        @0x060c raw=bf 0d 06 26 41 00 0b 00 00 00 00 00 a6 05 05 00 words=['0xdbf', '0x2606', '0x41', '0xb', '0x0', '0x0', '0x5a6', '0x5']
+   31 FloodColor       @0x061c raw=c9 0d 05 26 51 00 0c 00 00 00 ff 00 00 00 00 00 words=['0xdc9', '0x2605', '0x51', '0xc', '0x0', '0xff', '0x0', '0x0']
+   32 FloodPercent     @0x062c raw=d4 0d 02 ae 00 00 10 00 00 00 00 00 00 00 00 00 words=['0xdd4', '0xae02', '0x0', '0x10', '0x0', '0x0', '0x0', '0x0'] w3->str '0 - Left Justify'
+   33 ShadowColor      @0x063c raw=e1 0d 06 26 41 00 06 00 00 00 00 00 d8 00 01 00 words=['0xde1', '0x2606', '0x41', '0x6', '0x0', '0x0', '0xd8', '0x1']
+   34 FloodShowPct     @0x064c raw=ed 0d 04 26 41 00 12 00 01 00 00 00 00 00 00 00 words=['0xded', '0x2604', '0x41', '0x12', '0x1', '0x0', '0x0', '0x0']
+   35 Font3D           @0x065c raw=fa 0d 06 26 41 00 1a 00 00 00 00 00 64 00 04 00 words=['0xdfa', '0x2606', '0x41', '0x1a', '0x0', '0x0', '0x64', '0x4']
+   36 Alignment        @0x0740 raw=01 0e 06 26 41 00 1b 00 07 00 00 00 6c 06 08 00 words=['0xe01', '0x2606', '0x41', '0x1b', '0x7', '0x0', '0x66c', '0x8']
+   37 AutoSize         @0x07c0 raw=0b 0e 06 26 41 00 1c 00 00 00 00 00 50 07 03 00 words=['0xe0b', '0x2606', '0x41', '0x1c', '0x0', '0x0', '0x750', '0x3']
+   38 hWnd?            common
+   39 common-32        common
+   40 common-39        common
+-- SSOption defname='Option3D' nprops=29
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 ForeColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 Caption          common
+   12 FontName         common
+   13 FontSize         common
+   14 FontBold         common
+   15 FontItalic       common
+   16 FontStrikethru   common
+   17 FontUnderline    common
+   18 DragMode         common
+   19 DragIcon         common
+   20 TabIndex         common
+   21 common-25        common
+   22 Tag              common
+   23 Alignment        @0x08c4 raw=34 0e 06 26 41 00 00 00 00 00 00 00 10 00 01 00 words=['0xe34', '0x2606', '0x41', '0x0', '0x0', '0x0', '0x10', '0x1']
+   24 Value            @0x08d4 raw=3e 0e 04 26 41 00 01 00 00 00 00 00 00 00 00 00 words=['0xe3e', '0x2604', '0x41', '0x1', '0x0', '0x0', '0x0', '0x0']
+   25 (About)          @0x08e4 raw=44 0e 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xe44', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   26 Font3D           @0x08f4 raw=4c 0e 06 26 41 00 0d 00 00 00 00 00 64 00 04 00 words=['0xe4c', '0x2606', '0x41', '0xd', '0x0', '0x0', '0x64', '0x4']
+   27 hWnd?            common
+   28 common-32        common
+-- SSRibbon defname='GroupPush3D' nprops=28
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 BackColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 DragMode         common
+   12 DragIcon         common
+   13 Tag              common
+   14 Value            @0x0a04 raw=a8 0e 04 a0 41 00 00 00 00 00 00 00 00 00 00 00 words=['0xea8', '0xa004', '0x41', '0x0', '0x0', '0x0', '0x0', '0x0']
+   15 GroupNumber      @0x0a14 raw=ae 0e 02 a6 41 00 03 00 01 00 00 00 00 00 00 00 words=['0xeae', '0xa602', '0x41', '0x3', '0x1', '0x0', '0x0', '0x0']
+   16 GroupAllowAllUp  @0x0a24 raw=ba 0e 04 26 41 00 05 00 01 00 00 00 00 00 00 00 words=['0xeba', '0x2604', '0x41', '0x5', '0x1', '0x0', '0x0', '0x0']
+   17 PictureUp        @0x0a34 raw=ca 0e 0c a2 01 00 0c 00 00 00 00 00 00 00 00 00 words=['0xeca', '0xa20c', '0x1', '0xc', '0x0', '0x0', '0x0', '0x0']
+   18 PictureDn        @0x0a44 raw=d4 0e 0c a2 01 00 0e 00 00 00 00 00 00 00 00 00 words=['0xed4', '0xa20c', '0x1', '0xe', '0x0', '0x0', '0x0', '0x0']
+   19 PictureDnChange  @0x0ab6 raw=de 0e 06 26 41 00 0b 00 01 00 00 00 54 0a 02 00 words=['0xede', '0x2606', '0x41', '0xb', '0x1', '0x0', '0xa54', '0x2']
+   20 AutoSize         @0x0ac6 raw=ee 0e 06 26 41 00 02 00 02 00 00 00 f2 00 02 00 words=['0xeee', '0x2606', '0x41', '0x2', '0x2', '0x0', '0xf2', '0x2']
+   21 RoundedCorners   @0x0ad6 raw=f7 0e 04 26 41 00 09 00 01 00 00 00 00 00 00 00 words=['0xef7', '0x2604', '0x41', '0x9', '0x1', '0x0', '0x0', '0x0']
+   22 (About)          @0x0ae6 raw=06 0f 01 10 04 00 00 00 00 00 00 00 00 00 00 00 words=['0xf06', '0x1001', '0x4', '0x0', '0x0', '0x0', '0x0', '0x0']
+   23 PictureDisabled  @0x0af6 raw=0e 0f 0c a2 01 00 12 00 00 00 00 00 00 00 00 00 words=['0xf0e', '0xa20c', '0x1', '0x12', '0x0', '0x0', '0x0', '0x0']
+   24 BevelWidth       @0x0b06 raw=1e 0f 02 a6 41 00 1a 00 02 00 00 00 00 00 00 00 words=['0xf1e', '0xa602', '0x41', '0x1a', '0x2', '0x0', '0x0', '0x0']
+   25 Outline          @0x0b16 raw=29 0f 04 26 41 00 1c 00 01 00 00 00 00 00 00 00 words=['0xf29', '0x2604', '0x41', '0x1c', '0x1', '0x0', '0x0', '0x0']
+   26 hWnd?            common
+   27 common-32        common
+
+== work_v6/samples/vb2/neural-ned/GRID.VBX autodata len=2216 models=['Grid']
+-- Grid defname='Grid' nprops=50
+    0 Name             common
+    1 Index            common
+    2 BackColor        common
+    3 ForeColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 FontName         common
+   11 FontSize         common
+   12 FontBold         common
+   13 FontItalic       common
+   14 FontStrikethru   common
+   15 FontUnderline    common
+   16 TabIndex         common
+   17 common-25        common
+   18 Parent           common
+   19 DragMode         common
+   20 DragIcon         common
+   21 Tag              common
+   22 Text             @0x011c raw=10 00 01 4c 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x10', '0x4c01', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   23 Rows             @0x012c raw=15 00 02 24 c1 00 06 00 02 00 00 00 00 00 00 00 words=['0x15', '0x2402', '0xc1', '0x6', '0x2', '0x0', '0x0', '0x0']
+   24 Cols             @0x013c raw=1a 00 02 24 c1 00 08 00 02 00 00 00 00 00 00 00 words=['0x1a', '0x2402', '0xc1', '0x8', '0x2', '0x0', '0x0', '0x0']
+   25 FixedRows        @0x014c raw=1f 00 02 24 c1 00 0a 00 01 00 00 00 00 00 00 00 words=['0x1f', '0x2402', '0xc1', '0xa', '0x1', '0x0', '0x0', '0x0']
+   26 FixedCols        @0x015c raw=29 00 02 24 c1 00 0c 00 01 00 00 00 00 00 00 00 words=['0x29', '0x2402', '0xc1', '0xc', '0x1', '0x0', '0x0', '0x0']
+   27 Row              @0x016c raw=33 00 02 2c c0 00 02 00 00 00 00 00 00 00 00 00 words=['0x33', '0x2c02', '0xc0', '0x2', '0x0', '0x0', '0x0', '0x0']
+   28 Col              @0x017c raw=37 00 02 2c c0 00 04 00 00 00 00 00 00 00 00 00 words=['0x37', '0x2c02', '0xc0', '0x4', '0x0', '0x0', '0x0', '0x0']
+   29 ScrollBars       @0x01bc raw=3b 00 06 44 c1 00 00 00 03 00 00 00 8c 01 03 00 words=['0x3b', '0x4406', '0xc1', '0x0', '0x3', '0x0', '0x18c', '0x3']
+   30 RowHeight        @0x01cc raw=46 00 03 4d 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x46', '0x4d03', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   31 ColWidth         @0x01dc raw=50 00 03 4d 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x50', '0x4d03', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   32 ColAlignment     @0x01ec raw=59 00 02 4d 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x59', '0x4d02', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   33 CellSelected     @0x020c raw=75 00 04 5c 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x75', '0x5c04', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   34 Clip             @0x021c raw=82 00 01 4c 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x82', '0x4c01', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   35 SelStartRow      @0x022c raw=87 00 02 2c 00 00 22 00 00 00 00 00 00 00 00 00 words=['0x87', '0x2c02', '0x0', '0x22', '0x0', '0x0', '0x0', '0x0']
+   36 SelEndRow        @0x023c raw=93 00 02 2c 00 00 24 00 00 00 00 00 00 00 00 00 words=['0x93', '0x2c02', '0x0', '0x24', '0x0', '0x0', '0x0', '0x0']
+   37 SelStartCol      @0x024c raw=9d 00 02 2c 00 00 26 00 00 00 00 00 00 00 00 00 words=['0x9d', '0x2c02', '0x0', '0x26', '0x0', '0x0', '0x0', '0x0']
+   38 SelEndCol        @0x025c raw=a9 00 02 2c 00 00 28 00 00 00 00 00 00 00 00 00 words=['0xa9', '0x2c02', '0x0', '0x28', '0x0', '0x0', '0x0', '0x0']
+   39 Picture          @0x026c raw=b3 00 0c cc 00 00 00 00 00 00 00 00 00 00 00 00 words=['0xb3', '0xcc0c', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   40 GridLines        @0x027c raw=bb 00 04 26 c1 00 00 12 01 00 00 00 00 00 00 00 words=['0xbb', '0x2604', '0xc1', '0x1200', '0x1', '0x0', '0x0', '0x0']
+   41 BorderStyle?     common
+   42 FillStyle        @0x02a4 raw=c5 00 06 22 c1 00 00 30 00 00 00 00 8c 02 01 00 words=['0xc5', '0x2206', '0xc1', '0x3000', '0x0', '0x0', '0x28c', '0x1']
+   43 TopRow           @0x02b4 raw=cf 00 02 2c 00 00 0e 00 00 00 00 00 00 00 00 00 words=['0xcf', '0x2c02', '0x0', '0xe', '0x0', '0x0', '0x0', '0x0']
+   44 LeftCol          @0x02c4 raw=d6 00 02 2c 00 00 16 00 00 00 00 00 00 00 00 00 words=['0xd6', '0x2c02', '0x0', '0x16', '0x0', '0x0', '0x0', '0x0']
+   45 HighLight        @0x02d4 raw=de 00 04 26 c1 00 00 13 01 00 00 00 00 00 00 00 words=['0xde', '0x2604', '0xc1', '0x1300', '0x1', '0x0', '0x0', '0x0']
+   46 FixedAlignment   @0x01fc raw=66 00 02 4d 00 00 00 00 00 00 00 00 00 00 00 00 words=['0x66', '0x4d02', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   47 (About)          @0x02e4 raw=e8 00 01 40 00 00 00 00 00 00 00 00 00 00 00 00 words=['0xe8', '0x4001', '0x0', '0x0', '0x0', '0x0', '0x0', '0x0']
+   48 hWnd?            common
+   49 common-32        common
+
+== work_v13/blind/samples/KBDOCK_ZIP/extracted/3DLABEL.VBX autodata len=546 models=['Label3D']
+-- Label3D defname='Label3D' nprops=30
+    0 Name             common
+    1 Index            common
+    2 Parent           common
+    3 BackColor        common
+    4 common-6         common
+    5 common-7         common
+    6 common-8         common
+    7 common-9         common
+    8 Enabled          common
+    9 Visible          common
+   10 common-12        common
+   11 Caption          common
+   12 FontName         common
+   13 FontSize         common
+   14 FontBold         common
+   15 FontItalic       common
+   16 FontStrikethru   common
+   17 FontUnderline    common
+   18 DragMode         common
+   19 DragIcon         common
+   20 TabIndex         common
+   21 common-25        common
+   22 Tag              common
+   23 ForeColor        common
+   24 Alignment        @0x00a6 raw=10 00 06 24 01 00 06 00 00 00 00 00 1a 00 02 00 words=['0x10', '0x2406', '0x1', '0x6', '0x0', '0x0', '0x1a', '0x2']
+   25 BorderState      @0x00b6 raw=49 00 06 24 01 00 07 00 00 00 00 00 55 00 01 00 words=['0x49', '0x2406', '0x1', '0x7', '0x0', '0x0', '0x55', '0x1']
+   26 BorderThickness  @0x00c6 raw=6f 00 02 24 01 00 08 00 01 00 00 00 00 00 00 00 words=['0x6f', '0x2402', '0x1', '0x8', '0x1', '0x0', '0x0', '0x0']
+   27 PictureUp        @0x00d6 raw=7f 00 0c a2 01 00 0a 00 00 00 00 00 00 00 00 00 words=['0x7f', '0xa20c', '0x1', '0xa', '0x0', '0x0', '0x0', '0x0']
+   28 PictureDown      @0x00e6 raw=89 00 0c a2 01 00 0c 00 00 00 00 00 00 00 00 00 words=['0x89', '0xa20c', '0x1', '0xc', '0x0', '0x0', '0x0', '0x0']
+   29 common-24        common

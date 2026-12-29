@@ -1,0 +1,69 @@
+VBX:SSPanel              pid  3 Back             type=color    stored= 504 absent_ok=  79 absent_fail=  0 vals={'0xc0c0c0': 451, '0x80ffff': 30, '0xffffff': 8, '0x808080': 7, '0x800000': 2, '0xff0000': 2, '0x8000': 1, '0x404040': 1}
+VBX:SSPanel              pid 22 Fore             type=color    stored= 511 absent_ok=  72 absent_fail=  0 vals={'0x800000': 230, '0x0': 206, '0xff0000': 19, '0x80': 12, '0xffffff': 10, '0x800080': 7, '0xc0': 6, '0xff': 5}
+VBX:SSPanel              pid 25 BevelOuter       type=u8       stored= 379 absent_ok= 204 absent_fail=  0 vals={1: 239, 0: 115, 2: 25}
+VBX:SSPanel              pid 26 BevelInner       type=u8       stored= 142 absent_ok= 441 absent_fail=  0 vals={1: 123, 0: 13, 2: 6}
+VBX:SSPanel              pid 23 BevelWidth       type=u16      stored= 245 absent_ok= 338 absent_fail=  0 vals={0: 88, 2: 64, 3: 61, 1: 20, 5: 7, 10: 5}
+VBX:SSPanel              pid 24 BorderWidth      type=u16      stored= 201 absent_ok= 382 absent_fail=  0 vals={0: 115, 1: 59, 2: 13, 3: 8, 4: 5, 5: 1}
+VBX:SSPanel              pid 28 Outline          type=bool     stored=  94 absent_ok= 489 absent_fail=  0 vals={255: 61, 0: 33}
+VBX:SSPanel              pid 36 Alignment        type=u8       stored= 329 absent_ok= 254 absent_fail=  0 vals={0: 169, 1: 74, 7: 28, 4: 17, 6: 14, 2: 14, 8: 13}
+VBX:SSCommand            pid  3 Fore             type=color    stored= 285 absent_ok=  45 absent_fail=  0 vals={'0x0': 175, '0x800000': 90, '0x800080': 7, '0xff': 4, '0x80': 4, '0x40': 4, '0x4000': 1}
+VBX:SSCommand            pid 24 BevelWidth       type=u16      stored= 227 absent_ok= 103 absent_fail=  0 vals={1: 92, 3: 83, 2: 33, 4: 19}
+VBX:SSCommand            pid 26 Outline          type=u8       stored= 100 absent_ok= 230 absent_fail=  0 vals={255: 99, 0: 1}
+VBX:SSFrame              pid  3 Fore             type=color    stored=  75 absent_ok=   7 absent_fail=  0 vals={'0x0': 43, '0xff0000': 19, '0x800000': 12, '0x808080': 1}
+VBX:SSFrame              pid 26 ShadowStyle      type=u8       stored=  56 absent_ok=  26 absent_fail=  0 vals={1: 50, 0: 6}
+VBX:SSFrame              pid 22 Alignment        type=u8       stored=  49 absent_ok=  33 absent_fail=  0 vals={0: 43, 2: 6}
+VBX:SSCheck              pid  3 Fore             type=color    stored=  66 absent_ok=   4 absent_fail=  0 vals={'0x0': 53, '0xff': 6, '0x800000': 6, '0x800080': 1}
+VBX:SSOption             pid  3 Fore             type=color    stored=  57 absent_ok=  18 absent_fail=  0 vals={'0x0': 42, '0x800000': 15}
+VBX:SSRibbon             pid  3 Back             type=color    stored=  71 absent_ok=   0 absent_fail=  0 vals={'0xffffff': 55, '0xc0c0c0': 16}
+VBX:SSRibbon             pid 24 BevelWidth       type=u16      stored=  55 absent_ok=   0 absent_fail= 16 vals={0: 55}
+VBX:SSRibbon             pid 25 Outline          type=u8       stored=  55 absent_ok=   0 absent_fail= 16 vals={0: 55}
+VBX:Label3D              pid  3 Back             type=i32      stored= 113 absent_ok=   0 absent_fail=  0 vals={'0xc0c0c0': 110, '0x808000': 3}
+VBX:Label3D              pid 23 Fore             type=i32      stored=  49 absent_ok=  59 absent_fail=  5 vals={'0xff0000': 40, '0x0': 6, '0xff': 2, '0xffff00': 1}
+VBX:Label3D              pid 25 BorderState      type=u8       stored= 113 absent_ok=   0 absent_fail=  0 vals={0: 71, 1: 42}
+VBX:Label3D              pid 26 BorderThickness  type=u16      stored= 113 absent_ok=   0 absent_fail=  0 vals={1: 53, 2: 41, 0: 19}
+VBX:Label3D              pid 24 Alignment        type=u8       stored= 113 absent_ok=   0 absent_fail=  0 vals={0: 63, 2: 26, 1: 24}
+VBX:MhCardDeck           pid 18 Back             type=color    stored=  15 absent_ok= 133 absent_fail=  0 vals={'0x8000': 14, '0xff8080': 1}
+VBX:VideoSoftElastic     pid  1 Back             type=None     stored=   0 absent_ok=  32 absent_fail=  0 vals={}
+VBX:VideoSoftElastic     pid  2 Fore             type=None     stored=   0 absent_ok=  32 absent_fail=  0 vals={}
+VBX:VideoSoftElastic     pid 29 BevelInner       type=u8       stored=  12 absent_ok=  20 absent_fail=  0 vals={0: 10, 1: 2}
+VBX:VideoSoftElastic     pid 30 BevelOuter       type=u8       stored=  15 absent_ok=  17 absent_fail=  0 vals={0: 9, 3: 6}
+VBX:Grid                 pid  2 Back             type=i32      stored=   8 absent_ok=  21 absent_fail=  1 vals={'0xffffff': 6, '0x0': 1, '0xc0c0c0': 1}
+VBX:Grid                 pid  3 Fore             type=color    stored=   1 absent_ok=  24 absent_fail=  5 vals={'0x31800': 1}
+VBX:Grid                 pid 41 BorderStyle      type=None     stored=   0 absent_ok=  25 absent_fail=  5 vals={}
+VBX:Mh3dButn             pid  3 Back             type=None     stored=   0 absent_ok=   0 absent_fail= 11 vals={}
+VBX:Mh3dButn             pid 26 Fore             type=u16      stored=   1 absent_ok=   0 absent_fail= 10 vals={'0xffff': 1}
+VBX:MhThreed             pid 18 Back             type=color    stored=   2 absent_ok=   0 absent_fail=  0 vals={'0xffffc0': 1, '0xc0c0c0': 1}
+VBX:MhThreed             pid 19 Fore             type=color    stored=   1 absent_ok=   1 absent_fail=  0 vals={'0xffffc0': 1}
+VBX:CGroupBox            pid  4 Back             type=i32      stored=   5 absent_ok=   0 absent_fail=  0 vals={'0xc0c0c0': 5}
+VBX:CGroupBox            pid  5 Fore             type=u16      stored=   3 absent_ok=   2 absent_fail=  0 vals={'0x0': 3}
+VBX:Spin                 pid  2 Back             type=i32      stored=   6 absent_ok=   0 absent_fail=  0 vals={'0xc0c0c0': 6}
+VBX:MMControl            pid  1 BorderStyle      type=u16      stored=   0 absent_ok=   8 absent_fail=  2 vals={}
+VBX:GRAPH                pid 14 BorderStyle      type=None     stored=   0 absent_ok=   0 absent_fail=  3 vals={}
+VBX:vsPrinter            pid  2 BorderStyle      type=None     stored=   0 absent_ok=   1 absent_fail=  1 vals={}
+VBX:vsPrinter            pid  3 Back             type=None     stored=   0 absent_ok=   1 absent_fail=  1 vals={}
+VBX:MDIChild             pid 14 BorderStyle      type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:MDIChild             pid  2 Back             type=i32      stored=   1 absent_ok=   0 absent_fail=  0 vals={'0xc0c0c0': 1}
+VBX:SSDir                pid  4 BorderStyle      type=i32      stored=   1 absent_ok=   0 absent_fail=  0 vals={503389441: 1}
+VBX:SSDir                pid 37 Back             type=None     stored=   0 absent_ok=   1 absent_fail=  0 vals={}
+VBX:SSDir                pid  5 Fore             type=None     stored=   0 absent_ok=   1 absent_fail=  0 vals={}
+VBX:SSFile               pid  4 BorderStyle      type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:SSFile               pid 42 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:SSFile               pid  5 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:SSDrive              pid 32 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:SSDrive              pid  4 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:MhCommand            pid  3 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  2 vals={}
+VBX:MhCommand            pid 26 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  2 vals={}
+VBX:MhState              pid 14 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  2 vals={}
+VBX:Gauge                pid 12 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:Gauge                pid 13 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:HMeter               pid  2 Back             type=i32      stored=   1 absent_ok=   0 absent_fail=  0 vals={'0xc00000': 1}
+VBX:MhInput              pid  0 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:MhInput              pid  1 BorderStyle      type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:MhInput              pid 12 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:VideoSoftIndexTab    pid 25 Back             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+VBX:VideoSoftIndexTab    pid 26 Fore             type=None     stored=   0 absent_ok=   0 absent_fail=  1 vals={}
+CommandButton            pid  3 Back             type=color    stored= 172 absent_ok=1382 absent_fail=  0 vals={'0xffff00': 94, '0xc0c0c0': 44, '0x0': 11, '0xffffff': 6, '0x808080': 3, '0xc0c000': 3, '0x808000': 3, '0xff00ff': 2}
+Label                    pid 31 BackStyle        type=u8       stored= 429 absent_ok=3358 absent_fail=  0 vals={0: 429}
+Shape                    pid 16 BackStyle        type=u8       stored=   8 absent_ok=  96 absent_fail=  0 vals={1: 8}
+Label                    pid 20 Alignment        type=u8       stored=1312 absent_ok=2475 absent_fail=  0 vals={2: 1069, 1: 243}
+TextBox                  pid 36 Alignment        type=u8       stored=  47 absent_ok=1067 absent_fail=  1 vals={2: 39, 1: 8}

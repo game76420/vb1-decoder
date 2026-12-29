@@ -1,0 +1,252 @@
+--- backup_v24_decoder.py	2026-12-29 17:29:13.640342462 +0000
++++ a_stmt/vb1_decoder.py	2026-12-29 18:14:57.837387093 +0000
+@@ -6437,6 +6437,123 @@
+     0x3C2A: ('ARITH', 'FCMP_NE_B（原誤名 SGN_FN：jne push -1，Single <>）'),
+ })
+ 
++# --- 第二十五輪 A：Tier B/family/unknown 逐 token 定案（handler 靜態
++# 反組譯+呼叫上下文；證據與推定邊界見 work_v25/a_stmt/report.md）---
++VB2_LABELS.update({
++    0x40BB: 'COERCE_VARIANT_DOUBLE_B',  # Variant->Double（FDIV 前，push tag5）
++    0x046C: 'STORE_ARRAY_STRING',       # 同 VB3 046C 位元組全同，id31
++    0x5B45: 'ARG_FRAME_CALL_B', 0x5BFF: 'ARG_FRAME_CLEANUP_B',
++    0x5451: 'PRINT_SPC',                # al=61（al62=Tab 前一碼，Spc(n)）
++    0x545F: 'MARK_PRINT_FRAME_B',       # push0,0 al=6f Print frame 開啟
++    0x2CBB: 'LOAD_LOCAL_VARIANT',       # push local desc 4 words
++    0x1A0C: 'MARK_VARIANT_DATE_B', 0x19FE: 'MARK_VARIANT_DATE_C',
++    0x031B: 'LOAD_ARRAY_ELEM_DOUBLE', 0x03D8: 'STORE_ARRAY_ELEM_DOUBLE',
++    0x0067: 'LOAD_ARRAY_ELEM_B', 0x0EFD: 'CURRENCY_FROM_DOUBLE',
++    0x0E78: 'INT_TO_LONG', 0x0410: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x02BF: 'LOAD_ARRAY_ELEM_CURRENCY', 0x00C9: 'STORE_ARRAY_ELEM',
++    0x037A: 'STORE_ARRAY_ELEM_CURRENCY',
++    0x2C4C: 'LOAD_LOCAL_DOUBLE_B', 0x2F42: 'STORE_DESC_VARIANT_B',
++    0x32C2: 'STORE_DESC_STRING_B', 0x31DE: 'LOAD_LOCAL_ADDR_B',
++    0x5F10: 'LOAD_FIELD_VARIANT_B', 0x4D89: 'LOCAL_CLEANUP_OBJ_B',
++    0x424E: 'MARK_VARIANT_TEST_B', 0x4258: 'MARK_VARIANT_TEST_C',
++    0x425F: 'MARK_VARIANT_TEST_D', 0x4269: 'MARK_VARIANT_TEST_E',
++    0x38DD: 'MARK_LONG_B', 0x3A62: 'MARK_LONG_VARIANT_B',
++    0x3AC7: 'MARK_SINGLE_TEST_B', 0x3A2D: 'MARK_LONG_SINGLE_B',
++    0x1168: 'PUSH_TYPE_8006_B', 0x114B: 'MARK_CURRENCY_DOUBLE_B',
++    0x10E9: 'MARK_VARIANT_COERCE_B',
++    # GUESS 定案
++    0x392F: 'AND_LONG', 0x3940: 'LONG_OR',       # dword and/or 直讀
++    0x40DC: 'VARIANT_IDIV_LONG',                  # 同 VB3 4276 形（首 farcall）
++    0x4117: 'VARIANT_MOD_LONG',                   # 同 VB3 42B1 形（次 farcall）
++    0x2E4F: 'STORE_DESC_STRING_B', 0x311A: 'STORE_DESC_STRING',
++    0x666B: 'STORE_ELEM_STRING_B',                # [val,idx,base] id31
++    0x68C6: 'STR_LONG_FN', 0x68CC: 'STR_SINGLE_FN', 0x68E4: 'STR_DOUBLE_FN',
++    0x50D1: 'DIR_FN',                             # id86 裸入口（50CC 前綴形）
++    0x39A4: 'LONG_LE_CMP',                        # Long cmp helper ja 形
++})
++VB3_SEMANTICS.update({
++    0x4DEA: ('LOAD', 'LOAD_ARRAY_ELEM_OBJECT（operand=[dim,desc] 物件陣列元素）'),
++    0x4C35: ('STORE', 'STORE_DESC_OBJECT_B（operand=desc 物件/字串指派）'),
++    0x6942: ('CALL', 'ARG_FRAME_CLEANUP_B（operand=-2 引數框清理）'),
++    0x6895: ('CALL', 'ARG_FRAME_CALL_B（operand=[-2,0] 引數框）'),
++    0x686D: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x6877: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x6926: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x692D: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x6881: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x6934: ('CALL', 'ARG_FRAME_CALL_B（引數框）'),
++    0x6AE2: ('CALL', 'ARG_FRAME_CALL_C（operand=-8 引數框）'),
++    0x6B1B: ('CALL', 'ARG_FRAME_CALL_C（operand=-8 引數框）'),
++    0x233C: ('GRAPHICS', 'GRAPHICS_COORD_SINGLE_B（Circle 參數槽 3a）'),
++    0x235E: ('GRAPHICS', 'GRAPHICS_COORD_SINGLE_C（Circle 參數槽 3e）'),
++    0x3C4D: ('ARITH', 'SGN_LONG_B（Long 符號：jae push-1/inc）'),
++    0x0F78: ('COERCE', 'MARK_DOUBLE_LONG_B（fistpl Double->Long）'),
++    0x0AF4: ('CALL', 'UBOUND_FN_DIM（同 VB2 0AF4，call rel 差）'),
++    0x03F6: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（同 VB2 03F6 位元組全同）'),
++    0x01D4: ('STORE', 'STORE_ARRAY_ELEM（同 VB2 01D4 位元組全同）'),
++    0x0E72: ('MARK', 'EXPR_MARK（同 VB2 0E72 位元組全同）'),
++    0x0745: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（同 VB2 0745 位元組全同）'),
++    0x0111: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（同 VB2 0111 位元組全同）'),
++    0x0452: ('STORE', 'STORE_ARRAY_TYPED（同 VB2 0452 位元組全同）'),
++    0x0771: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（同 VB2 0771，段全域位址差）'),
++    0x2E68: ('STORE', 'STORE_DESC_STRING_B（ax=0c 前綴 id31 desc 形）'),
++    0x7610: ('CALL', 'STR_LONG_FN（dispatch id46 Str$ Long）'),
++    0x7616: ('CALL', 'STR_SINGLE_FN（dispatch id48 Str$ Single）'),
++    0x762E: ('CALL', 'STR_DOUBLE_FN（dispatch id47 Str$ Double）'),
++    0x53CC: ('CALL', 'DIR_FN（dispatch id86 Dir$）'),
++    0x3B1E: ('ARITH', 'LONG_LT_CMP（Long cmp helper jb 形）'),
++    0x3B42: ('ARITH', 'LONG_GT_CMP（Long cmp helper ja 形）'),
++    0x3B51: ('ARITH', 'LONG_EQ_CMP（Long cmp helper je 形）'),
++    0x3B61: ('ARITH', 'LONG_NE_CMP（Long cmp helper je 反形）'),
++    0x3DDB: ('ARITH', 'STR_GT_CMP（字串 cmp helper ja 形）'),
++    0x3DE4: ('ARITH', 'STR_LT_CMP（字串 cmp helper jb 形）'),
++    0x3A88: ('ARITH', 'ABS_LONG（dword Abs，溢位檢查）'),
++})
++
++
++# --- 第二十五輪 A 第二批：family/unknown 續定案 ---
++VB2_LABELS.update({
++    0x3285: 'LOAD_DESC_STRING_B',   # push ds/bx/[bx-2] id17 形字串載入
++    0x2B61: 'LOAD_DESC_VARIANT_B',  # push desc 4 words
++    0x2B75: 'LOAD_DESC_SINGLE_B',   # flds [bx]
++    0x0104: 'MARK_ARRAY_CHECK_B',   # 陣列維度檢查尾（bx/cl 既有）
++    0x03AF: 'STORE_ARRAY_ELEM_DOUBLE', 0x02F2: 'STORE_ARRAY_ELEM_DOUBLE',
++    0x2EDA: 'STORE_DESC_VARIANT_B', # pop 4 words 至 desc
++    0x3B97: 'CURRENCY_MUL_B',       # fild/fild/fmul/fdiv Currency 乘
++    0x31D8: 'LOAD_LOCAL_SINGLE_B', 0x4262: 'MARK_VARIANT_TEST_F',
++    0x5B95: 'ARG_FRAME_CALL_B', 0x5B6D: 'ARG_FRAME_CALL_B',
++    0x5B77: 'ARG_FRAME_CALL_B', 0x5C26: 'ARG_FRAME_CLEANUP_B',
++    0x5C2D: 'ARG_FRAME_CLEANUP_B', 0x37D2: 'MARK_INT_VARIANT_B',
++    0x0E2A: 'MARK_ARRAY_CLEANUP_B', 0x0D9B: 'MARK_ARRAY_CLEANUP_C',
++})
++VB3_SEMANTICS.update({
++    0x2DC9: ('STORE', 'STORE_DESC_DOUBLE_B（fstpl desc Double）'),
++    0x6BCF: ('LOAD', 'LOAD_FIELD_WORD_B（pop base push [bx+off]）'),
++    0x03F9: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT_B（陣列元素 Variant 尾）'),
++    0x0455: ('STORE', 'STORE_ARRAY_STRING（陣列元素字串尾 id31）'),
++    0x53E9: ('CALL', 'DIR_FN_B（dispatch id89 Dir$ 無引數形）'),
++    0x362B: ('CALL', 'OPEN_FILE_B（dispatch id123 形 Open 框）'),
++    0x110E: ('COERCE', 'MARK_CURRENCY_DOUBLE_C（Currency->Double）'),
++    0x0EED: ('COERCE', 'CURRENCY_FROM_LONG_B（Long->Currency）'),
++    0x2380: ('GRAPHICS', 'GRAPHICS_COORD_SINGLE_D（Circle 參數槽）'),
++    0x53DD: ('MARK', 'MARK_FIELD_B（field 載入後標記）'),
++    0x50F0: ('CALL', 'ARG_FRAME_CALL_D（operand=-6 引數框）'),
++    0x3A2D: ('MARK', 'MARK_LONG_SINGLE_B（Long->Single）'),
++    0x7551: ('MARK', 'MARK_VARIANT_CLEANUP_B（Variant 清理）'),
++    0x6CE3: ('CALL', 'ARG_FRAME_STORE_D（引數框存入）'),
++    0x30BF: ('STORE', 'STORE_DESC_LONG_B（operand=desc Long 指派）'),
++    0x105D: ('MARK', 'MARK_LONG_C（Long 標記）'),
++    0x2C27: ('LOAD', 'LOAD_DESC_SINGLE_B（operand=desc Single）'),
++    0x3619: ('MARK', 'MARK_DESC_B（desc 標記）'),
++    0x6146: ('MARK', 'MARK_PRINT_FRAME_C（Print frame）'),
++    0x39C9: ('MARK', 'MARK_VARIANT_TEST_G（Select 測試）'),
++    0x4F3A: ('MARK', 'MARK_PROP_B（屬性標記）'),
++    0x7684: ('MARK', 'MARK_STRING_LEN_B（字串長度標記）'),
++    0x1D60: ('MARK', 'LOCAL_CLEANUP_B（operand=-38 區域清理）'),
++    0x1ACE: ('MARK', 'LOCAL_CLEANUP_B（operand=-38 區域清理）'),
++})
++
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -12167,7 +12284,7 @@
+                      "STR_GT_CMP": ">", "STR_LT_CMP": "<"})
+ _VB23_BINOP_WIDTH.update({"LONG_OR": 2})
+ # 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
+-_VB23_BINOPS.update({"LONG_MUL": "*", "LONG_DIV": "\\",
++_VB23_BINOPS.update({"LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
+                      "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
+ _VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2})
+ _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
+@@ -13384,7 +13501,7 @@
+         elif m == "LEN_FN":
+             push(f"Len({pop('dispatch_fn')})")
+             stats["dispatch_string_fn"] += 1
+-        elif m in ("STR_FN", "STR_FN_GUESS", "STR_SINGLE_FN",
++        elif m in ("STR_FN", "STR_FN_GUESS", "STR_LONG_FN", "STR_SINGLE_FN",
+                    "STR_DOUBLE_FN", "STR_CURRENCY_FN"):
+             # 第十一輪 B Tier A：Str$（dispatch id45 thunk al=2
+             # Integer 型別碼 + LTrim$(Str$(x)) 語料形狀證實）
+@@ -13414,7 +13531,8 @@
+             push(f"pair_{ops[0] if ops else 0}_"
+                  f"{ops[1] if len(ops) > 1 else 0}", 2)
+         elif m in ("LOAD_FIELD", "STORE_FIELD") or \
+-                m.startswith(("LOAD_FIELD_", "STORE_FIELD_")):
++                (m.startswith(("LOAD_FIELD_", "STORE_FIELD_")) and
++                 not m.endswith("_FIELD_STRING")):
+             base = pop("field_base")
+             fld = f"{base}.field_{ops[0]:04x}" if ops else f"{base}.field"
+             if m.startswith("LOAD_"):
+@@ -13425,11 +13543,16 @@
+                 return f"{fld} = {pop('field_val')}"
+             stats["field_ref"] += 1
+         elif m == "LOAD_ARRAY_ELEM_ADDR_B":
+-            dim = ops[0] if ops and ops[0] <= 8 else 1
+             desc = ops[1] if len(ops) > 1 else None
+-            idx = [pop("array_idx") for _ in range(dim)]
+-            push(f"{desc_expr('ARRAY', desc)}"
+-                 f"({', '.join(reversed(idx))})", 2)
++            if ops and ops[0] >= 0x8000:
++                # operand 首字 0x8000=整陣列參照（Erase/UBound 語境），
++                # 無索引可彈（第二十五輪 A）
++                push(desc_expr('ARRAY', desc), 2)
++            else:
++                dim = ops[0] if ops and ops[0] <= 8 else 1
++                idx = [pop("array_idx") for _ in range(dim)]
++                push(f"{desc_expr('ARRAY', desc)}"
++                     f"({', '.join(reversed(idx))})", 2)
+             stats["array_elem_addr"] += 1
+         elif m.startswith("ASSIGN_REF_MODE"):
+             target = pop("assign_ref_target")
+@@ -13627,7 +13750,7 @@
+             _v = pop("currency_unary")
+             push(f"Abs({_v})" if _fn == "Abs" else f"(-{_v})", 4)
+             stats["currency_unary"] += 1
+-        elif m in ("CURRENCY_SUB", "CURRENCY_MUL"):
++        elif m in ("CURRENCY_SUB", "CURRENCY_MUL", "CURRENCY_MUL_B"):
+             _b, _a = pop("currency_binop"), pop("currency_binop")
+             _op = "-" if m == "CURRENCY_SUB" else "*"
+             push(f"({_a} {_op} {_b})", 4)
+@@ -13707,6 +13830,37 @@
+                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
+                 push("dispatch_guess()", 2)
+             stats["tier_b_guess"] += 1
++        elif m == "PRINT_SPC":
++            _n = pop("print_spc")
++            _obj = (gfx or {}).get("obj", "Me")
++            stats["print_stmt"] += 1
++            return f"{_obj}.Print Spc({_n});"
++        elif m == "STORE_ELEM_STRING_B":
++            _base = pop("elem_string_base")
++            _idx = pop("elem_string_idx")
++            _val = pop("elem_string_val")
++            stats["store_elem_string"] += 1
++            return f"{_base}({_idx}) = {_val}"
++        elif m == "ABS_LONG":
++            push(f"Abs({pop('abs_long')})", 2)
++            stats["abs_long"] += 1
++        elif m == "SGN_LONG_B":
++            push(f"Sgn({pop('sgn_long')})")
++            stats["sgn_long"] += 1
++        elif m in ("CURRENCY_FROM_DOUBLE", "CURRENCY_FROM_LONG_B"):
++            if widths:
++                widths[-1] = 4
++            stats["currency_from_double"] += 1
++        elif m in ("GRAPHICS_COORD_SINGLE_B", "GRAPHICS_COORD_SINGLE_C",
++                   "GRAPHICS_COORD_SINGLE_D"):
++            # Circle 額外參數（start/end）存 frame 槽：彈值入 gfx 槽，
++            # CIRCLE_CLOSER 呈現（第二十五輪 A）
++            _v = pop("graphics_coord_single")
++            if gfx is None:
++                gfx = {"obj": "?", "coords": []}
++                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
++            gfx.setdefault("extra", []).append(_v)
++            stats["graphics_coord_single"] += 1
+         elif m == "LOAD_OBJ_FLAG":
+             # 目前物件 desc+0x16 flag（&1/&3）push，作陣列索引/布林值
+             push("current_flag")
+@@ -14196,9 +14350,11 @@
+             coords = ", ".join(f"({x}, {y})" for x, y in (gfx or {}).get("coords", []))
+             obj = (gfx or {}).get("obj", "?")
+             color = (gfx or {}).get("color", "?")
++            extra = (gfx or {}).get("extra", [])
+             gfx = None
+             stats["circle_stmt"] += 1
+-            return f"{obj}.Circle ({coords}), {radius}, {color}"
++            _tail = (", " + ", ".join(extra)) if extra else ""
++            return f"{obj}.Circle ({coords}), {radius}, {color}{_tail}"
+         elif m in ("PRINT_ITEM", "PRINT_ITEM_SINGLE",
+                    "PRINT_ITEM_DOUBLE"):
+             item = pop("print_item")
+@@ -14524,10 +14680,13 @@
+                 # method 後物件 temp 清理：不得 pop method 回傳表達式
+                 stats["call_frame_after_method"] += 1
+                 return None
+-            _v = pop("cleanup")
+-            if _v.startswith("call:"):
++            if stack and stack[-1].startswith("call:"):
++                # pop() 經 pop_expr 會剝 call: 前綴，須先看堆疊頂
++                # （第二十五輪 A：comment_only 最大池根因）
++                _v = pop_expr()
+                 stats["call_frame_call_stmt"] += 1
+-                return "Call " + _v[5:]
++                return "Call " + _v
++            _v = pop("cleanup")
+             return "' frame cleanup"
+         elif m == "CALL_DESC":
+             # 間接呼叫前 arg frame 描述子（operand 與 ARRAY_BOUNDS

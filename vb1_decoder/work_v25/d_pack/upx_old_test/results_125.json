@@ -1,0 +1,270 @@
+[
+ {
+  "base": "nostd32.exe",
+  "opt": "default",
+  "pack_exit": 0,
+  "packed_bytes": 4111,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 9743,
+  "same_size_as_orig": true,
+  "ref_error": " file: 0 ok, 1 error.\nupx: /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/upx_old_test/nostd32_125_default_ref.exe: CantUnpackException: pointer out of range; take care!\n"
+ },
+ {
+  "base": "nostd32.exe",
+  "opt": "nrv2b",
+  "pack_exit": 0,
+  "packed_bytes": 4111,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 9743,
+  "same_size_as_orig": true,
+  "ref_error": " 1 file: 0 ok, 1 error.\nupx: /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/upx_old_test/nostd32_125_nrv2b_ref.exe: CantUnpackException: pointer out of range; take care!\n"
+ },
+ {
+  "base": "nostd32.exe",
+  "opt": "nrv2d",
+  "pack_exit": 0,
+  "packed_bytes": 4111,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 5,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 9743,
+  "same_size_as_orig": true,
+  "ref_error": " 1 file: 0 ok, 1 error.\nupx: /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/upx_old_test/nostd32_125_nrv2d_ref.exe: CantUnpackException: pointer out of range; take care!\n"
+ },
+ {
+  "base": "nostd32.exe",
+  "opt": "nrv2e",
+  "pack_exit": 1,
+  "error": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/tools_upx_old/upx-1.25/src/upx: unrecognized option `--nrv2e'\nUsage: upx [-123456789dlthVL] [-qvfk] [-o file] file..\n"
+ },
+ {
+  "base": "nostd32.exe",
+  "opt": "fast",
+  "pack_exit": 0,
+  "packed_bytes": 4111,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 9743,
+  "same_size_as_orig": true,
+  "ref_error": "d 1 file: 0 ok, 1 error.\nupx: /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/upx_old_test/nostd32_125_fast_ref.exe: CantUnpackException: pointer out of range; take care!\n"
+ },
+ {
+  "base": "nostd32.exe",
+  "opt": "best",
+  "pack_exit": 0,
+  "packed_bytes": 4111,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 9743,
+  "same_size_as_orig": true,
+  "ref_error": "d 1 file: 0 ok, 1 error.\nupx: /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/upx_old_test/nostd32_125_best_ref.exe: CantUnpackException: pointer out of range; take care!\n"
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "default",
+  "pack_exit": 0,
+  "packed_bytes": 5120,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6656,
+  "same_size_as_orig": true,
+  "ref_bytes": 6656,
+  "identical_to_upx_d": false,
+  "diff_bytes_vs_ref": 3
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "nrv2b",
+  "pack_exit": 0,
+  "packed_bytes": 5120,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6656,
+  "same_size_as_orig": true,
+  "ref_bytes": 6656,
+  "identical_to_upx_d": false,
+  "diff_bytes_vs_ref": 3
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "nrv2d",
+  "pack_exit": 0,
+  "packed_bytes": 5120,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 5,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6656,
+  "same_size_as_orig": true,
+  "ref_bytes": 6656,
+  "identical_to_upx_d": false,
+  "diff_bytes_vs_ref": 3
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "nrv2e",
+  "pack_exit": 1,
+  "error": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/tools_upx_old/upx-1.25/src/upx: unrecognized option `--nrv2e'\nUsage: upx [-123456789dlthVL] [-qvfk] [-o file] file..\n"
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "fast",
+  "pack_exit": 0,
+  "packed_bytes": 5120,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6656,
+  "same_size_as_orig": true,
+  "ref_bytes": 6656,
+  "identical_to_upx_d": false,
+  "diff_bytes_vs_ref": 3
+ },
+ {
+  "base": "imp32.exe",
+  "opt": "best",
+  "pack_exit": 0,
+  "packed_bytes": 5120,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6656,
+  "same_size_as_orig": true,
+  "ref_bytes": 6656,
+  "identical_to_upx_d": false,
+  "diff_bytes_vs_ref": 3
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "default",
+  "pack_exit": 0,
+  "packed_bytes": 4133,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6181,
+  "same_size_as_orig": true,
+  "ref_error": ""
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "nrv2b",
+  "pack_exit": 0,
+  "packed_bytes": 4133,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6181,
+  "same_size_as_orig": true,
+  "ref_error": ""
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "nrv2d",
+  "pack_exit": 0,
+  "packed_bytes": 4133,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 5,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6181,
+  "same_size_as_orig": true,
+  "ref_error": ""
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "nrv2e",
+  "pack_exit": 1,
+  "error": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v25/d_pack/tools_upx_old/upx-1.25/src/upx: unrecognized option `--nrv2e'\nUsage: upx [-123456789dlthVL] [-qvfk] [-o file] file..\n"
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "fast",
+  "pack_exit": 0,
+  "packed_bytes": 4133,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6181,
+  "same_size_as_orig": true,
+  "ref_error": ""
+ },
+ {
+  "base": "libnostd32.dll",
+  "opt": "best",
+  "pack_exit": 0,
+  "packed_bytes": 4133,
+  "pack_header": {
+   "version": 12,
+   "format": 9,
+   "method": 2,
+   "filter": 0
+  },
+  "unpack_ok": true,
+  "unpacked_bytes": 6181,
+  "same_size_as_orig": true,
+  "ref_error": ""
+ }
+]

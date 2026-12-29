@@ -1,0 +1,98 @@
+--- ../../work_v24/b_declare/vb1_gui.py	2026-12-29 15:20:33.353733110 +0000
++++ vb1_gui.py	2026-12-29 18:27:29.335399315 +0000
+@@ -2783,6 +2783,30 @@
+ _fp_pt(["VBX:MHChart"], [7, 21], "u8")
+ _fp_pt(["VBX:csPicture"], [22, 25], "u8")
+ _fp_pt(["VBX:VBMailslots"], [3], "u8")
++# 第二十五輪 B：VBX EV 未解串流整鏈走完定案（38 支子集串流
++# 逐類驗證，work_v25/b_declare/vbx_streams.json）。
++# SSRibbon16=GroupAllowAllUp（MODEL 序號，值 0/255，4/4 走完）；
++# SSPanel40/ctCHECK8（Visible 槽）單例整鏈走完、值域合理；
++# HMeter12/13=PartsInControl/PartsComplete（MODEL，100/0）；
++# MhState geom2+9..13、MDIChild13..16、StatusBar2/3/10/11/18
++# （2=BackColor、3=geom、11=font、18 尾槽）皆整鏈走完；
++# TxtWnd13 僅定寬度 u16（有號未解，EV 對映仍無 MODEL 不入表）。
++_fp_pt(["VBX:SSRibbon"], [16], "u8")
++_fp_pt(["VBX:SSPanel"], [40], "u8")
++_fp_pt(["VBX:ctCHECK"], [8], "u8")
++_fp_pt(["VBX:HMeter"], [12, 13], "u16")
++_fp_pt(["VBX:MhState"], [2], "geom8")
++_fp_pt(["VBX:MhState"], [9, 11], "u8")
++_fp_pt(["VBX:MhState"], [10], "u16")
++_fp_pt(["VBX:MhState"], [12], "bool")
++_fp_pt(["VBX:MhState"], [13], "i32")
++_fp_pt(["VBX:MDIChild"], [13], "i32")
++_fp_pt(["VBX:MDIChild"], [14, 15, 16], "u8")
++_fp_pt(["VBX:StatusBar"], [2], "color")
++_fp_pt(["VBX:StatusBar"], [3], "geom8")
++_fp_pt(["VBX:StatusBar"], [10, 18], "u8")
++_fp_pt(["VBX:StatusBar"], [11], "font")
++_fp_pt(["VBX:TxtWnd"], [13], "u16")
+ 
+ # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
+ # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
+@@ -3078,12 +3102,41 @@
+     # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
+     # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
+     # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
+-    "VBX:Mh3dButn": [{k: "pic" for k in
+-                      (32, 33, 34, 35, 40, 41, 42, 50)}],
+-    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
+-    "VBX:Grid": [{39: "pic", 41: "u8"}],
++    # 第二十五輪 B 更正：Mh3dButn 32-39 為 i16 偏移
++    # （PictureTop/Left/Right/Bottom、CaptionTop/Left/Right/
++    # Bottom，值如 -135/-15/45/990 twips 偏移），非 pic；
++    # 40/41/42/50 pic、43-46/48/49 顏色槽（MODEL 名）。
++    # LabStats 9/10 整鏈走完（餘 1 例 prop0 尾段未解）。
++    "VBX:Mh3dButn": [{**{k: "i16" for k in range(32, 40)},
++                      40: "pic", 41: "pic", 42: "pic", 50: "pic",
++                      43: "color", 44: "color", 45: "color",
++                      46: "color", 48: "color", 49: "color"}],
++    # MhCommand：3=BackColor、4=geom、20=u16、23/24=pic、
++    # 25/28=bool，Zipit 2/2 整鏈走完。
++    "VBX:MhCommand": [{3: "color", 4: "geom8", 20: "u16",
++                       23: "pic", 24: "pic", 25: "bool",
++                       28: "bool"}],
++    # Grid：5/7=u8（Top/Height 槽以 u8 存非預設值變體）、
++    # 48=u16（空白槽），子集 4 例由未解轉整鏈走完。
++    "VBX:Grid": [{39: "pic", 41: "u8", 5: "u8", 7: "u8",
++                  48: "u16"}],
+     "VBX:GRAPH": [{48: "pic"}],
+     "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
++    # CGroupBox5=ForeColor（MODEL 序號，color 值如 0x00FF0000）；
++    # 主表 u16 為另一變體，Register 3/3 以 color 整鏈走完。
++    "VBX:CGroupBox": [{5: "color"}],
++    # MhFileList：主表 27=geom8 為誤型（實為 u8 旗標列開頭）；
++    # 全鏈型別由 Zipit 3/3 整鏈走完定案（39=檔名字串、
++    # 46=i32、56/57=副檔名字串、72=欄名表字串、75=bool）。
++    "VBX:MhFileList": [{27: "u8", 35: "bool", 42: "u8", 43: "u8",
++                        44: "u8", 45: "u8", 47: "u16", 48: "bool",
++                        51: "u8", 52: "u8", 53: "u8", 54: "u8",
++                        55: "bool", 67: "u8", 68: "u8", 69: "u8",
++                        70: "u8", 73: "u16", 74: "u8", 76: "u8",
++                        2: "geom8", 11: "u16", 12: "u8", 14: "font",
++                        21: "color", 33: "bool", 39: "str",
++                        46: "i32", 49: "u8", 50: "u8", 56: "str",
++                        57: "str", 65: "u8", 72: "str", 75: "bool"}],
+ }
+ 
+ 
+@@ -3538,7 +3591,17 @@
+                            and fail_pos > max(ends))),
+                 "unique_pid_table": True, "extension_class": False}
+     pids = _fp_geom_pids(class_name)
+-    present = [(p, props[p]) for p in pids if p in props]
++    # 第二十五輪 B：variant 幾何槽（MhFileList2/MhCommand4）
++    # 一併錨定；variant 把主表幾何槽改型別時（MhFileList27
++    # geom8->u8）值非四元組，過濾避免誤認/崩潰。
++    for _ov in _FP_PROP_VARIANTS.get(class_name, ()):
++        for _pid, _typ in _ov.items():
++            if _typ in ("geom8", "geom16") and _pid not in pids:
++                pids.append(_pid)
++    pids.sort()
++    present = [(p, props[p]) for p in pids
++               if isinstance(props.get(p), (list, tuple))
++               and len(props[p]) == 4]
+     if not present:
+         return None
+     # 多 pid 同時有值（現語料無）：取首個並由 unique 旗標降級

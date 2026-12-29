@@ -1,0 +1,12 @@
+before_decoder 65
+before_gui 67
+after_decoder 67
+after_gui 69
+before common 65 diff 4 ['_FP_COLOR_MAP', '_fp_parse_control_stream', '_fp_parse_vb1_form', '_fp_parse_vb23_record_list']
+before decoder_only []
+before gui_only ['_fp_finish_control', '_fp_picture_png']
+after common 67 diff 3 ['_fp_parse_control_stream', '_fp_parse_vb1_form', '_fp_parse_vb23_record_list']
+after decoder_only []
+after gui_only ['_fp_finish_control', '_fp_picture_png']
+changed_decoder_shared ['_FP_ALIGN_MAP', '_FP_BEVEL_MAP', '_FP_BORDER_DEFAULT', '_FP_BORDER_MAP', '_FP_COLOR_APPLICABLE', '_FP_COLOR_DEFAULT_CUSTOM', '_FP_COLOR_MAP', '_fp_appearance', '_fp_parse_menu_stream']
+changed_gui_shared ['_FP_ALIGN_MAP', '_FP_BEVEL_MAP', '_FP_BORDER_DEFAULT', '_FP_BORDER_MAP', '_FP_COLOR_APPLICABLE', '_FP_COLOR_DEFAULT_CUSTOM', '_FP_COLOR_MAP', '_fp_appearance', '_fp_parse_menu_stream']

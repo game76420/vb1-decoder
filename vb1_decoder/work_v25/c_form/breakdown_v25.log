@@ -1,0 +1,477 @@
+samples92 92 Counter({'v16fresh': 35, 'main31': 31, 'v15new9': 9, 'v16nonfresh': 9, 'blind_old': 4, 'blind_new': 4})
+
+== caption src x cls (inferred only) ==
+   501 ('default-name-custom-seq-absent（推定，設計值未證）', 'Label')
+   341 ('vbx-prop15-absent-empty（推定）', 'VBX:SSPanel')
+   338 ('default-name-seq-absent（推定）', 'Label')
+   108 ('vbx-prop11-absent-empty（推定）', 'VBX:SSCommand')
+    47 ('prop00-absent-seq（未儲存）', 'VBX:Label3D')
+    13 ('vbx-prop11-absent-empty（推定）', 'VBX:SSFrame')
+    13 ('default-name-seq-absent（推定）', 'Frame')
+    11 ('vbx-prop11-seq-partial（推定）', 'VBX:Mh3dButn')
+     9 ('default-name-custom-seq-absent（推定，設計值未證）', 'CheckBox')
+     7 ('default-name-custom-seq-absent（推定，設計值未證）', 'CommandButton')
+     6 ('prop00-absent-seq（未儲存）', 'Label')
+     4 ('default-name-custom-seq-absent（推定，設計值未證）', 'Frame')
+     3 ('ff00-seq-partial（推定）', 'VBX:CGroupBox')
+     2 ('default-name-custom-seq-absent（推定，設計值未證）', 'OptionButton')
+     1 ('prop00-absent-seq（未儲存）', 'VBX:MhThreed')
+     1 ('default-name-seq-absent（推定）', 'CommandButton')
+
+== caption absent parse_ok/eq_name/empty ==
+   475 ('Label', True, True, False)
+   370 ('Label', True, False, False)
+   341 ('VBX:SSPanel', True, False, True)
+   108 ('VBX:SSCommand', True, False, True)
+    47 ('VBX:Label3D', True, False, False)
+    17 ('Frame', True, True, False)
+    13 ('VBX:SSFrame', True, False, True)
+     8 ('CheckBox', True, False, False)
+     6 ('CommandButton', True, False, False)
+     2 ('CommandButton', True, True, False)
+     2 ('OptionButton', True, False, False)
+     1 ('VBX:MhThreed', True, False, False)
+     1 ('CheckBox', True, True, False)
+caption absent examples [('HANGEM.EXE', 'Hangem1', 'Label', 'Label1', "'Label1'", 'default-name-seq-absent（推定）', True), ('HANGEM.EXE', 'Hangem1', 'Label', 'Label2', "'Label2'", 'default-name-seq-absent（推定）', True), ('HANGEM.EXE', 'Hangem1', 'Label', 'Twoscorebox', "'Twoscorebox'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('HANGEM.EXE', 'Hangem1', 'Label', 'onescorebox', "'onescorebox'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('HANGEM.EXE', 'Hangem1', 'Label', 'scorelabel', "'scorelabel'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('HANGEM.EXE', 'Hangem1', 'Label', 'Label5', "'Label5'", 'default-name-seq-absent（推定）', True), ('FS.EXE', 'frmMain', 'VBX:SSPanel', 'pnlButtons', "''", 'vbx-prop15-absent-empty（推定）', True), ('FS.EXE', 'frmMain', 'VBX:SSPanel', 'Panel3D2', "''", 'vbx-prop15-absent-empty（推定）', True), ('FS.EXE', 'frmTopTen', 'VBX:SSPanel', 'Panel3D1', "''", 'vbx-prop15-absent-empty（推定）', True), ('FS.EXE', 'frmTopTen', 'VBX:SSPanel', 'Panel3D2', "''", 'vbx-prop15-absent-empty（推定）', True), ('FS.EXE', 'frmTopTen', 'Label', 'lblName[9]', "'lblName'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('FS.EXE', 'frmTopTen', 'Label', 'lblScore[9]', "'lblScore'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('FS.EXE', 'frmTopTen', 'Label', 'lblName[8]', "'lblName'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('FS.EXE', 'frmTopTen', 'Label', 'lblScore[8]', "'lblScore'", 'default-name-custom-seq-absent（推定，設計值未證）', True), ('FS.EXE', 'frmTopTen', 'Label', 'lblName[7]', "'lblName'", 'default-name-custom-seq-absent（推定，設計值未證）', True)]
+
+== caption stored eq name / total ==
+   150 Label
+    16 OptionButton
+    11 CommandButton
+     8 CheckBox
+     1 VBX:SSPanel
+
+== caption stored total ==
+  2942 Label
+  1546 CommandButton
+   399 OptionButton
+   285 CheckBox
+   242 VBX:SSPanel
+   222 VBX:SSCommand
+   169 Frame
+    75 VBX:SSOption
+    70 VBX:SSCheck
+    69 VBX:SSFrame
+    59 VBX:Label3D
+     6 VBX:CGroupBox
+     1 VBX:MhThreed
+
+== border inferred cls ==
+  1554 CommandButton
+   583 VBX:SSPanel
+   330 VBX:SSCommand
+   186 Frame
+   183 ListBox
+   179 ComboBox
+   148 VBX:MhCardDeck
+   113 VBX:Label3D
+    82 VBX:SSFrame
+    71 VBX:SSRibbon
+    40 DirListBox
+    37 DriveListBox
+    33 VScrollBar
+    32 VBX:VideoSoftElastic
+    30 VBX:Grid
+    29 FileListBox
+    28 HScrollBar
+    11 VBX:Mh3dButn
+    10 VBX:MMControl
+     9 VBX:PictureClip
+     7 VBX:vsInForm
+     6 VBX:Spin
+     5 VBX:CGroupBox
+     3 VBX:GRAPH
+     3 VBX:MhFileList
+     3 VBX:csPicture
+     2 VBX:ClfFld100
+     2 VBX:MhThreed
+     2 VBX:vsPrinter
+     2 VBX:MhState
+     2 VBX:MhTool
+     2 VBX:MhCommand
+     1 VBX:TxtWnd
+     1 VBX:MhInvisible
+     1 VBX:HMeter
+     1 TextBox
+     1 VBX:MhSpread
+     1 VBX:MhInput
+     1 VBX:MHChart
+     1 VBX:MDIChild
+     1 VBX:VideoSoftAwk
+     1 VBX:VideoSoftIndexTab
+     1 VBX:Gauge
+     1 VBX:CurTimeCtl
+     1 VBX:SSMenu
+     1 VBX:SSDir
+     1 VBX:SSDrive
+     1 VBX:SSFile
+     1 VBX:VBAScroll
+     1 VBX:VBMailslots
+     1 VBX:VBMsg
+     1 VBX:Init
+
+== border inferred detail ==
+  1554 ('CommandButton', '未解', None, True)
+   583 ('VBX:SSPanel', '未解', None, True)
+   330 ('VBX:SSCommand', '未解', None, True)
+   186 ('Frame', '未解', None, True)
+   183 ('ListBox', '未解', None, True)
+   177 ('ComboBox', '未解', None, True)
+   148 ('VBX:MhCardDeck', '未解', None, True)
+   106 ('VBX:Label3D', '未解', None, True)
+    82 ('VBX:SSFrame', '未解', None, True)
+    55 ('VBX:SSRibbon', '未解', None, True)
+    40 ('DirListBox', '未解', None, True)
+    37 ('DriveListBox', '未解', None, True)
+    32 ('VScrollBar', '未解', None, True)
+    32 ('VBX:VideoSoftElastic', '未解', None, True)
+    29 ('FileListBox', '未解', None, True)
+    28 ('HScrollBar', '未解', None, True)
+    25 ('VBX:Grid', '未解', None, True)
+    16 ('VBX:SSRibbon', '未解', None, False)
+    11 ('VBX:Mh3dButn', '未解', None, False)
+     9 ('VBX:PictureClip', '未解', None, True)
+     8 ('VBX:MMControl', '未解', None, True)
+     7 ('VBX:vsInForm', '未解', None, False)
+     7 ('VBX:Label3D', '未解', None, False)
+     6 ('VBX:Spin', '未解', None, True)
+     5 ('VBX:Grid', '未解', None, False)
+     5 ('VBX:CGroupBox', '未解', None, True)
+     3 ('VBX:GRAPH', '未解', None, False)
+     3 ('VBX:MhFileList', '未解', None, False)
+     3 ('VBX:csPicture', '未解', None, False)
+     2 ('VBX:ClfFld100', '未解', None, False)
+     2 ('VBX:MhThreed', '未解', None, True)
+     2 ('VBX:MhState', '未解', None, False)
+     2 ('VBX:MMControl', '未解', None, False)
+     2 ('VBX:MhTool', '未解', None, False)
+     2 ('VBX:MhCommand', '未解', None, False)
+     2 ('ComboBox', '未解', None, False)
+     1 ('VBX:TxtWnd', '未解', None, False)
+     1 ('VBX:MhInvisible', '未解', None, True)
+     1 ('VBX:HMeter', '未解', None, False)
+     1 ('TextBox', '未解', None, False)
+     1 ('VBX:MhSpread', '未解', None, False)
+     1 ('VBX:MhInput', '未解', None, False)
+     1 ('VBX:MHChart', '未解', None, False)
+     1 ('VBX:MDIChild', '未解', None, False)
+     1 ('VScrollBar', '未解', None, False)
+     1 ('VBX:vsPrinter', '未解', None, False)
+     1 ('VBX:VideoSoftAwk', '未解', None, False)
+     1 ('VBX:VideoSoftIndexTab', '未解', None, False)
+     1 ('VBX:vsPrinter', '未解', None, True)
+     1 ('VBX:Gauge', '未解', None, False)
+     1 ('VBX:CurTimeCtl', '未解', None, False)
+     1 ('VBX:SSMenu', '未解', None, False)
+     1 ('VBX:SSDir', '未解', None, True)
+     1 ('VBX:SSDrive', '未解', None, False)
+     1 ('VBX:SSFile', '未解', None, False)
+     1 ('VBX:VBAScroll', '未解', None, False)
+     1 ('VBX:VBMailslots', '未解', None, False)
+     1 ('VBX:VBMsg', '未解', None, False)
+     1 ('VBX:Init', '未解', None, False)
+
+== color band x cls inferred ==
+  1382 ('default_paint_inferred', 'CommandButton')
+   610 ('approx_palette', 'Image')
+   148 ('approx_palette', 'VBX:MhCardDeck')
+   113 ('approx_palette', 'VBX:Label3D')
+    71 ('approx_palette', 'VBX:SSRibbon')
+    65 ('approx_palette', 'VBX:SSPanel')
+    45 ('approx_palette', 'VBX:SSCommand')
+    33 ('approx_palette', 'VScrollBar')
+    32 ('approx_palette', 'VBX:VideoSoftElastic')
+    30 ('approx_palette', 'VBX:Grid')
+    28 ('approx_palette', 'HScrollBar')
+    18 ('approx_palette', 'VBX:SSOption')
+    11 ('approx_palette', 'VBX:Mh3dButn')
+    10 ('approx_palette', 'VBX:MMControl')
+     9 ('approx_palette', 'VBX:PictureClip')
+     7 ('approx_palette', 'VBX:vsInForm')
+     7 ('approx_palette', 'VBX:SSFrame')
+     6 ('approx_palette', 'VBX:Spin')
+     5 ('approx_palette', 'VBX:CGroupBox')
+     4 ('approx_palette', 'VBX:SSCheck')
+     3 ('approx_palette', 'VBX:GRAPH')
+     3 ('approx_palette', 'VBX:MhFileList')
+     3 ('approx_palette', 'VBX:csPicture')
+     2 ('approx_palette', 'VBX:ClfFld100')
+     2 ('approx_palette', 'VBX:MhThreed')
+     2 ('approx_palette', 'VBX:vsPrinter')
+     2 ('approx_palette', 'VBX:MhState')
+     2 ('approx_palette', 'VBX:MhTool')
+     2 ('approx_palette', 'VBX:MhCommand')
+     2 ('stored_inferred', 'ComboBox')
+     1 ('approx_palette', 'VBX:TxtWnd')
+     1 ('approx_palette', 'VBX:MhInvisible')
+     1 ('approx_palette', 'VBX:HMeter')
+     1 ('approx_palette', 'TextBox')
+     1 ('approx_palette', 'VBX:MhSpread')
+     1 ('approx_palette', 'VBX:MhInput')
+     1 ('approx_palette', 'VBX:MHChart')
+     1 ('approx_palette', 'VBX:MDIChild')
+     1 ('approx_palette', 'VBX:VideoSoftAwk')
+     1 ('approx_palette', 'VBX:VideoSoftIndexTab')
+     1 ('approx_palette', 'VBX:Gauge')
+     1 ('approx_palette', 'VBX:CurTimeCtl')
+     1 ('approx_palette', 'VBX:SSMenu')
+     1 ('approx_palette', 'VBX:SSDir')
+     1 ('approx_palette', 'VBX:SSDrive')
+     1 ('approx_palette', 'VBX:SSFile')
+     1 ('approx_palette', 'VBX:VBAScroll')
+     1 ('approx_palette', 'VBX:VBMailslots')
+     1 ('approx_palette', 'VBX:VBMsg')
+     1 ('approx_palette', 'VBX:Init')
+
+== color app detail inferred ==
+  1382 ('default_paint_inferred', 'CommandButton', (('back_color', 'default', '預設證實'),), 'default', True)
+   610 ('approx_palette', 'Image', (), 'no_color_property', True)
+   133 ('approx_palette', 'VBX:MhCardDeck', (), 'vbx_unknown', True)
+   106 ('approx_palette', 'VBX:Label3D', (), 'vbx_unknown', True)
+    65 ('approx_palette', 'VBX:SSPanel', (), 'vbx_unknown', True)
+    55 ('approx_palette', 'VBX:SSRibbon', (('back_color', 'stored', '證實'),), 'stored', True)
+    45 ('approx_palette', 'VBX:SSCommand', (), 'vbx_unknown', True)
+    32 ('approx_palette', 'VScrollBar', (), 'no_color_property', True)
+    32 ('approx_palette', 'VBX:VideoSoftElastic', (), 'vbx_unknown', True)
+    28 ('approx_palette', 'HScrollBar', (), 'no_color_property', True)
+    25 ('approx_palette', 'VBX:Grid', (), 'vbx_unknown', True)
+    18 ('approx_palette', 'VBX:SSOption', (), 'vbx_unknown', True)
+    16 ('approx_palette', 'VBX:SSRibbon', (('back_color', 'stored', '推定'),), 'stored', False)
+    15 ('approx_palette', 'VBX:MhCardDeck', (('back_color', 'stored', '推定'),), 'stored', True)
+    11 ('approx_palette', 'VBX:Mh3dButn', (), 'vbx_unknown', False)
+     9 ('approx_palette', 'VBX:PictureClip', (), 'vbx_unknown', True)
+     8 ('approx_palette', 'VBX:MMControl', (), 'vbx_unknown', True)
+     7 ('approx_palette', 'VBX:vsInForm', (), 'vbx_unknown', False)
+     7 ('approx_palette', 'VBX:SSFrame', (), 'vbx_unknown', True)
+     7 ('approx_palette', 'VBX:Label3D', (), 'vbx_unknown', False)
+     6 ('approx_palette', 'VBX:Spin', (), 'vbx_unknown', True)
+     5 ('approx_palette', 'VBX:Grid', (), 'vbx_unknown', False)
+     5 ('approx_palette', 'VBX:CGroupBox', (), 'vbx_unknown', True)
+     4 ('approx_palette', 'VBX:SSCheck', (), 'vbx_unknown', True)
+     3 ('approx_palette', 'VBX:GRAPH', (), 'vbx_unknown', False)
+     3 ('approx_palette', 'VBX:MhFileList', (), 'vbx_unknown', False)
+     3 ('approx_palette', 'VBX:csPicture', (), 'vbx_unknown', False)
+     2 ('approx_palette', 'VBX:ClfFld100', (), 'vbx_unknown', False)
+     2 ('approx_palette', 'VBX:MhThreed', (), 'vbx_unknown', True)
+     2 ('approx_palette', 'VBX:MhState', (), 'vbx_unknown', False)
+     2 ('approx_palette', 'VBX:MMControl', (), 'vbx_unknown', False)
+     2 ('approx_palette', 'VBX:MhTool', (), 'vbx_unknown', False)
+     2 ('approx_palette', 'VBX:MhCommand', (), 'vbx_unknown', False)
+     1 ('approx_palette', 'VBX:TxtWnd', (), 'vbx_unknown', False)
+     1 ('approx_palette', 'VBX:MhInvisible', (), 'vbx_unknown', True)
+     1 ('approx_palette', 'VBX:HMeter', (), 'vbx_unknown', False)
+     1 ('approx_palette', 'TextBox', (), 'parse_fail', False)
+     1 ('approx_palette', 'VBX:MhSpread', (), 'vbx_unknown', False)
+     1 ('approx_palette', 'VBX:MhInput', (), 'vbx_unknown', False)
+     1 ('approx_palette', 'VBX:MHChart', (), 'vbx_unknown', False)
+
+== font cls none ==
+  2596 ('Label', 'none')
+  1230 ('CommandButton', 'none')
+   877 ('TextBox', 'none')
+   464 ('VBX:SSPanel', 'none')
+   357 ('OptionButton', 'none')
+   282 ('CheckBox', 'none')
+   174 ('ComboBox', 'none')
+   170 ('Frame', 'none')
+   155 ('ListBox', 'none')
+   149 ('VBX:SSCommand', 'none')
+   104 ('VBX:Label3D', 'none')
+    67 ('VBX:SSCheck', 'none')
+    65 ('VBX:SSOption', 'none')
+    52 ('VBX:SSFrame', 'none')
+    37 ('DirListBox', 'none')
+    33 ('DriveListBox', 'none')
+    29 ('FileListBox', 'none')
+    22 ('VBX:Grid', 'none')
+    11 ('VBX:Mh3dButn', 'none')
+     9 ('VBX:CGroupBox', 'none')
+     3 ('VBX:GRAPH', 'none')
+     2 ('VBX:ClfFld100', 'none')
+     2 ('VBX:MhThreed', 'none')
+     1 ('VBX:TxtWnd', 'none')
+
+== font absent parse_ok ==
+  2596 ('Label', True)
+  1230 ('CommandButton', True)
+   876 ('TextBox', True)
+   464 ('VBX:SSPanel', True)
+   357 ('OptionButton', True)
+   282 ('CheckBox', True)
+   172 ('ComboBox', True)
+   170 ('Frame', True)
+   155 ('ListBox', True)
+   149 ('VBX:SSCommand', True)
+    97 ('VBX:Label3D', True)
+    67 ('VBX:SSCheck', True)
+    65 ('VBX:SSOption', True)
+    52 ('VBX:SSFrame', True)
+    37 ('DirListBox', True)
+    33 ('DriveListBox', True)
+    29 ('FileListBox', True)
+    19 ('VBX:Grid', True)
+    11 ('VBX:Mh3dButn', False)
+     7 ('VBX:Label3D', False)
+     6 ('VBX:CGroupBox', True)
+     3 ('VBX:GRAPH', False)
+     3 ('VBX:Grid', False)
+     3 ('VBX:CGroupBox', False)
+     2 ('VBX:ClfFld100', False)
+     2 ('VBX:MhThreed', True)
+     2 ('ComboBox', False)
+     1 ('VBX:TxtWnd', False)
+     1 ('TextBox', False)
+
+== font names top ==
+   464 ('MS Sans Serif', 9.75)
+   393 ('MS Sans Serif', 12.0)
+   326 ('MS Sans Serif', 8.25)
+   185 ('Helv', 8.25)
+   117 ('Arial', 8.25)
+    79 ('Helv', 9.75)
+    45 ('System', 9.75)
+    44 ('MS Sans Serif', 13.5)
+    42 ('Chicago', 9.0)
+    36 ('Arial', 7.5)
+    35 ('Helv', 12.0)
+    32 ('Arial', 12.0)
+    31 ('MS Sans Serif', 18.0)
+    27 ('Times New Roman', 8.25)
+    25 ('Fixedsys', 9.0)
+    20 ('MS Sans Serif', 24.0)
+    17 ('GillSans', 34.5)
+    16 ('Courier New', 12.0)
+    15 ('MS Sans Serif', 9.6)
+    13 ('Arial', 9.75)
+    11 ('Courier', 9.6)
+    11 ('Helv', 13.5)
+    10 ('Times New Roman', 15.0)
+     9 ('Helv', 18.0)
+     9 ('Dingbats1', 13.5)
+     8 ('Helv', 24.0)
+     8 ('Wingdings', 6.75)
+     7 ('TimesNewRomanPS', 18.0)
+     7 ('Times New Roman', 9.75)
+     6 ('Fixedsys', 7.2)
+
+== geom inferred ==
+    13 ('VBX:SSRibbon', '推定', 'marker4@18 score4')
+    11 ('VBX:Mh3dButn', '推定', 'marker4@15 score11')
+     7 ('VBX:Label3D', '推定', 'marker4@15 score6')
+     6 ('VBX:vsInForm', '推定', 'marker3@16 score4')
+     4 ('VBX:Grid', '推定', 'marker4@12 score8')
+     3 ('VBX:GRAPH', '推定', 'marker2@8 score11')
+     3 ('VBX:Grid', '推定', 'marker4@12 score6')
+     3 ('VBX:SSRibbon', '推定', 'marker4@19 score6')
+     3 ('VBX:csPicture', '推定', 'marker4@12 score11')
+     2 ('VBX:ClfFld100', '推定', 'marker3@17 score6')
+     2 ('VBX:MhState', '推定', 'marker2@10 score6')
+     2 ('VBX:MhTool', '推定', 'marker3@9 score6')
+     2 ('VBX:MhCommand', '推定', 'marker4@21 score8')
+     2 ('VBX:MhFileList', '推定', 'marker2@55 score6')
+     2 ('ComboBox', '推定', 'marker4@14 score8')
+     1 ('VBX:TxtWnd', '推定', 'marker3@14 score6')
+     1 ('VBX:MhInvisible', '推定', 'marker4@16 score6')
+     1 ('VBX:HMeter', '推定', 'marker3@14 score8')
+     1 ('TextBox', '推定', 'marker4@2 score11')
+     1 ('VBX:MhSpread', '推定', 'marker4@16 score6')
+     1 ('VBX:MhInput', '推定', 'marker4@48 score4')
+     1 ('VBX:MHChart', '推定', 'marker4@52 score7')
+     1 ('VBX:Grid', '推定', 'marker4@7 score11')
+     1 ('VBX:MDIChild', '推定', 'marker3@16 score6')
+     1 ('VScrollBar', '推定', 'marker2@2 score9')
+     1 ('VBX:vsPrinter', '推定', 'marker5@12 score6')
+     1 ('VBX:VideoSoftAwk', '推定', 'marker3@20 score6')
+     1 ('VBX:VideoSoftIndexTab', '推定', 'marker2@20 score6')
+     1 ('VBX:vsInForm', '推定', 'marker2@11 score4')
+     1 ('VBX:vsPrinter', '推定', 'marker4@12 score9')
+     1 ('VBX:Gauge', '推定', 'marker2@8 score6')
+     1 ('VBX:CurTimeCtl', '推定', 'marker4@18 score8')
+     1 ('VBX:SSMenu', '推定', 'marker2@9 score6')
+     1 ('VBX:SSDir', '推定', 'marker4@7 score6')
+     1 ('VBX:SSDrive', '推定', 'marker5@26 score4')
+     1 ('VBX:SSFile', '推定', 'marker4@8 score6')
+     1 ('VBX:VBAScroll', '推定', 'marker4@24 score4')
+     1 ('VBX:MMControl', '推定', 'marker7@14 score8')
+     1 ('VBX:MMControl', '推定', 'marker7@12 score11')
+     1 ('VBX:MhFileList', '推定', 'marker2@53 score6')
+
+== geom inferred sample ==
+    15 FontMonster
+    14 LabStats
+    11 QDialer
+     9 PrintSwitch
+     6 VirtualElectronicScorebook
+     5 Zipit
+     4 MathWiz
+     3 TicTacDrop
+     3 LottoWin
+     3 MultiLabel
+     2 WINTRIV.EXE
+     2 SimpleLauncher
+     2 GroceryManager
+     2 WavSorter
+     2 Typefacial
+     1 rodent
+     1 Rattler
+     1 VBDIAL
+     1 NEDWORLD.EXE
+     1 ICICLE.EXE
+
+== menu detail ==
+  2489 ('visible_raw', None)
+  2456 ('checked', False)
+  2435 ('enabled_raw', None)
+  2133 ('shortcut', False)
+  1978 ('caption_src', 'menu-ff03')
+  1679 ('level', 1)
+   422 ('level', 0)
+   399 ('shortcut', True)
+   389 ('level', 2)
+   381 ('caption_src', 'menu-array-03')
+   165 ('caption_src', "menu-stream（第十四輪 D，分隔線 '-' 推定）")
+    97 ('enabled_raw', 0)
+    76 ('checked', True)
+    43 ('visible_raw', 0)
+    42 ('level', 3)
+     4 ('caption_src', 'menu-caption-absent-empty（推定）')
+     4 ('caption_src', None)
+
+== pic owner ==
+   660 ('PictureBox', 3, 'crop-top-left')
+   277 ('Image', 2, 'natural')
+   213 ('FORM', 35, None)
+    57 ('Image', 2, 'stretch')
+    55 ('VBX:SSRibbon', 17, 'stretch')
+    23 ('FORM', 33, None)
+    16 ('VBX:SSRibbon', 17, 'crop-top-left')
+    12 ('PictureBox', 43, 'crop-top-left')
+     8 ('VBX:PictureClip', 6, 'graphic-cell')
+     6 ('PictureBox', 3, 'stretch-metafile')
+
+== align ==
+  2475 ('Label', None, True)
+  1069 ('Label', 2, True)
+  1067 ('TextBox', None, True)
+   243 ('Label', 1, True)
+    39 ('TextBox', 2, True)
+     8 ('TextBox', 1, True)
+     1 ('TextBox', None, False)
+
+== backstyle ==
+  3358 ('Label', None, True)
+   429 ('Label', 0, True)
+    96 ('Shape', None, True)
+     8 ('Shape', 1, True)
+
+== ev agg ==
+ 10664 ('enabled', '推定', True)
+ 10355 ('visible', '推定', True)
+   940 ('visible', '證實', False)
+   369 ('enabled', '證實', False)
+   302 ('enabled', '不適用', None)
+    75 ('enabled', '未解', None)
+    71 ('visible', '未解', None)
+    33 ('visible', '推定', False)
+    13 ('visible', '不適用', None)
+     2 ('enabled', '推定', False)

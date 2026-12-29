@@ -1,0 +1,317 @@
+handler seg bytes 35428 next 339
+
+=== token 0x1d63 operand_len(sim)=2 semantics=(None, None, False)
+1d63: 	 lods   %es:(%si),%ax
+1d65: 	 xchg   %ax,%di
+1d66: 	 pop    %bx
+1d67: 	 pop    %ds
+1d68: 	 flds   (%bp,%di)
+1d6b: 	 fadds  (%bx)
+1d6e: 	 fsts   (%bx)
+1d71: 	 flds   0x4(%bp,%di)
+1d75: 	 fcompp
+1d78: 	 fstsw  %ax
+1d7b: 	 nop
+1d7c: 	 fwait
+1d7d: 	 testb  $0x80,0x3(%bp,%di)
+1d81: 	 mov    %ss:0x1cf2,%ds
+1d86: 	 jne    0x1d98
+1d88: 	 sahf
+1d89: 	 jb     0x1d92
+1d8b: 	 mov    %es:(%si),%si
+1d8e: 	 lods   %es:(%si),%ax
+1d90: 	 jmp    *%ax
+1d92: 	 inc    %si
+
+=== token 0x3967 operand_len(sim)=0 semantics=(None, None, False)
+3967: 	 mov    $0x26,%ax
+396a: 	 mov    $0xa6,%ax
+396d: 	 pop    %ax
+396e: 	 pop    %cx
+396f: 	 xor    %bx,%bx
+3971: 	 cmp    %cx,%ax
+3973: 	 jne    0x3976
+3975: 	 dec    %bx
+3976: 	 push   %bx
+3977: 	 lods   %es:(%si),%ax
+3979: 	 jmp    *%ax
+397b: 	 sub    $0xb800,%ax
+397e: 	 int1
+397f: 	 add    %bl,0x59(%bx,%si)
+3982: 	 xor    %bx,%bx
+3984: 	 cmp    %cx,%ax
+3986: 	 je     0x3989
+3988: 	 dec    %bx
+3989: 	 push   %bx
+398a: 	 lods   %es:(%si),%ax
+398c: 	 jmp    *%ax
+398e: 	 sub    (%bx,%si),%ax
+3990: 	 mov    $0xe2,%ax
+3993: 	 pop    %cx
+3994: 	 pop    %ax
+3995: 	 xor    %bx,%bx
+
+=== token 0x3dbd operand_len(sim)=0 semantics=(None, None, False)
+3dbd: 	 mov    $0x26,%ax
+3dc0: 	 call   0x3d53
+3dc3: 	 je     0x3e04
+3dc5: 	 jmp    0x3e05
+3dc7: 	 sub    $0xe800,%ax
+3dca: 	 xchg   %di,%di
+3dcc: 	 jne    0x3e04
+3dce: 	 jmp    0x3e05
+3dd0: 	 fiadds (%bx,%si)
+3dd2: 	 call   0x3d73
+3dd5: 	 jae    0x3e04
+3dd7: 	 jmp    0x3e05
+3dd9: 	 filds  (%bx,%si)
+3ddb: 	 call   0x3d73
+3dde: 	 ja     0x3e04
+3de0: 	 jmp    0x3e05
+3de2: 	 jcxz   0x3de4
+3de4: 	 call   0x3d73
+3de7: 	 jb     0x3e04
+3de9: 	 jmp    0x3e05
+3deb: 	 loop   0x3ded
+
+=== token 0x3c11 operand_len(sim)=0 semantics=(None, None, False)
+3c11: 	 mov    $0x26,%ax
+3c14: 	 mov    $0xa6,%ax
+3c17: 	 call   0x3c02
+3c1a: 	 mov    $0x0,%ax
+3c1d: 	 jne    0x3c20
+3c1f: 	 dec    %ax
+3c20: 	 push   %ax
+3c21: 	 lods   %es:(%si),%ax
+3c23: 	 jmp    *%ax
+3c25: 	 sub    $0xb800,%ax
+3c28: 	 int1
+3c29: 	 add    %ch,%al
+3c2b: 	 aad    $0xff
+3c2d: 	 mov    $0x0,%ax
+3c30: 	 je     0x3c33
+3c32: 	 dec    %ax
+3c33: 	 push   %ax
+3c34: 	 lods   %es:(%si),%ax
+3c36: 	 jmp    *%ax
+3c38: 	 sub    (%bx,%si),%al
+3c3a: 	 mov    $0xdf,%ax
+3c3d: 	 call   0x3c02
+3c40: 	 mov    $0xffff,%ax
+
+=== token 0x73fe operand_len(sim)=4 semantics=(None, None, False)
+73fe: 	 call   0x7135
+7401: 	 push   %ds
+7402: 	 push   %bx
+7403: 	 push   %dx
+7404: 	 call   0x7958
+7407: 	 adc    0x0(%bp,%di),%bp
+740a: 	 call   0x6b35
+740d: 	 pop    %cx
+740e: 	 pop    %dx
+740f: 	 push   %ss
+7410: 	 push   %ax
+7411: 	 push   %dx
+7412: 	 push   %cx
+7413: 	 mov    %ss:0x1cfa,%bx
+7418: 	 push   %bx
+7419: 	 mov    %es:-0x6(%si),%bx
+741d: 	 add    $0x8,%bx
+7420: 	 push   %bx
+7421: 	 push   %ax
+7422: 	 call   0x7958
+7425: 	 or     $0x7f,%ax
+7428: 	 call   0x7958
+742b: 	 and    %bl,(%bx)
+742d: 	 add    %bp,0x0(%bp,%si)
+
+=== token 0x73ef operand_len(sim)=4 semantics=(None, None, False)
+73ef: 	 call   0x7135
+73f2: 	 push   %ds
+73f3: 	 push   %bx
+73f4: 	 push   %dx
+73f5: 	 call   0x793f
+73f8: 	 adc    %dx,(%si)
+73fa: 	 sbb    $0xb8,%al
+73fc: 	 adc    $0x0,%al
+73fe: 	 call   0x7135
+7401: 	 push   %ds
+7402: 	 push   %bx
+7403: 	 push   %dx
+7404: 	 call   0x7958
+7407: 	 adc    0x0(%bp,%di),%bp
+740a: 	 call   0x6b35
+740d: 	 pop    %cx
+740e: 	 pop    %dx
+740f: 	 push   %ss
+7410: 	 push   %ax
+7411: 	 push   %dx
+7412: 	 push   %cx
+7413: 	 mov    %ss:0x1cfa,%bx
+7418: 	 push   %bx
+7419: 	 mov    %es:-0x6(%si),%bx
+741d: 	 add    $0x8,%bx
+
+=== token 0x72c3 operand_len(sim)=4 semantics=(None, None, False)
+72c3: 	 call   0x7135
+72c6: 	 push   %ds
+72c7: 	 push   %bx
+72c8: 	 mov    %dx,%ds
+72ca: 	 lods   %es:(%si),%ax
+72cc: 	 jmp    *%ax
+72ce: 	 adc    $0x0,%al
+72d0: 	 call   0x7135
+72d3: 	 jmp    0x2e2f
+72d6: 	 adc    $0x4,%al
+72d8: 	 mov    $0x14,%ax
+72db: 	 call   0x7135
+72de: 	 pop    (%bx)
+72e0: 	 mov    %dx,%ds
+72e2: 	 lods   %es:(%si),%ax
+72e4: 	 jmp    *%ax
+72e6: 	 adc    $0x8,%al
+72e8: 	 mov    $0x14,%ax
+72eb: 	 call   0x7135
+72ee: 	 pop    (%bx)
+72f0: 	 pop    0x2(%bx)
+
+=== token 0x4dea operand_len(sim)=4 semantics=(None, None, False)
+4dea: 	 lods   %es:(%si),%ax
+4dec: 	 xchg   %ax,%cx
+4ded: 	 lods   %es:(%si),%ax
+4def: 	 xchg   %ax,%bx
+4df0: 	 mov    (%bx),%bx
+4df2: 	 mov    %ss:0x1cfa,%ds
+4df7: 	 jmp    0x4da6
+4df9: 	 xchg   %ax,%di
+4dfa: 	 jmp    0x4bf0
+4dfd: 	 push   %cs
+4dfe: 	 add    %ah,-0x6e53
+4e02: 	 lods   %es:(%si),%ax
+4e04: 	 xchg   %ax,%bx
+4e05: 	 mov    -0x2(%bx),%di
+4e08: 	 lea    0x6(%bx),%bx
+4e0b: 	 call   0xb57
+4e0e: 	 mov    %dx,%ds
+4e10: 	 les    (%bx),%bx
+4e12: 	 mov    %es,%cx
+4e14: 	 jcxz   0x4df9
+4e16: 	 jmp    0x4bae
+4e19: 	 push   %cs
+
+=== token 0x2a69 operand_len(sim)=0 semantics=(None, None, False)
+2a69: 	 mov    $0x10,%di
+2a6c: 	 call   0x2289
+2a6f: 	 jmp    0x2a3c
+2a71: 	 jl     0x2a73
+2a73: 	 pop    %bx
+2a74: 	 pop    %es
+2a75: 	 push   %es
+2a76: 	 push   %bx
+2a77: 	 mov    $0x28,%ax
+2a7a: 	 call   0x4b76
+2a7d: 	 lods   %es:(%si),%ax
+2a7f: 	 jmp    *%ax
+2a81: 	 or     (%si),%ax
+2a83: 	 mov    $0xb,%ax
+2a86: 	 lods   %es:(%si),%ax
+2a88: 	 xchg   %ax,%bx
+2a89: 	 mov    (%bx),%bx
+2a8b: 	 mov    %ss:0x1cfa,%ds
+2a90: 	 push   (%bx)
+2a92: 	 mov    %ss:0x1cf2,%ds
+2a97: 	 lods   %es:(%si),%ax
+
+=== token 0x53e9 operand_len(sim)=0 semantics=(None, None, False)
+53e9: 	 push   $0x0
+53eb: 	 push   $0x0
+53ed: 	 call   0x7944
+53f0: 	 pop    %cx
+53f1: 	 push   %ax
+53f2: 	 add    %bp,0x1(%bp,%si)
+53f5: 	 call   0x7958
+53f8: 	 pop    %cx
+53f9: 	 addw   $0xffe8,(%bx,%si)
+53fc: 	 pop    %dx
+53fd: 	 and    $0x8c65,%ax
+5400: 	 add    %ch,%al
+5402: 	 push   %sp
+5403: 	 and    $0x8d68,%ax
+5406: 	 add    %ch,%al
+5408: 	 dec    %si
+5409: 	 and    $0x9a69,%ax
+540c: 	 add    %ch,%al
+540e: 	 dec    %ax
+540f: 	 and    $0x207c,%ax
+5412: 	 inc    %di
+5413: 	 rolw   $1,-0x21(%bp,%si)
+5416: 	 inc    %ax
+5417: 	 push   $0x41
+
+=== token 0x6d7f operand_len(sim)=2 semantics=(None, None, False)
+6d7f: 	 lods   %es:(%si),%ax
+6d81: 	 mov    %ds,%dx
+6d83: 	 xchg   %ax,%di
+6d84: 	 mov    %ss:0x1cfa,%ds
+6d89: 	 pop    %bx
+6d8a: 	 add    0x6(%di),%bx
+6d8d: 	 pop    %ds
+6d8e: 	 fstpl  (%bx)
+6d91: 	 mov    %dx,%ds
+6d93: 	 nop
+6d94: 	 fwait
+6d95: 	 lods   %es:(%si),%ax
+6d97: 	 jmp    *%ax
+6d99: 	 adc    (%bx,%si),%al
+6d9b: 	 lods   %es:(%si),%ax
+6d9d: 	 xchg   %ax,%di
+6d9e: 	 mov    %ss:0x1cfa,%ds
+6da3: 	 pop    %bx
+6da4: 	 add    0x6(%di),%bx
+6da7: 	 pop    %ds
+6da8: 	 jmp    0x2e2f
+6dab: 	 adc    (%bx,%si),%al
+6dad: 	 lods   %es:(%si),%ax
+
+=== token 0x7281 operand_len(sim)=0 semantics=(None, None, False)
+7281: 	 call   0x7130
+7284: 	 jmp    0x7290
+7286: 	 add    %bl,0x7d9(%bp,%di)
+728a: 	 mov    %dx,%ds
+728c: 	 lods   %es:(%si),%ax
+728e: 	 jmp    *%ax
+7290: 	 push   (%bx)
+7292: 	 add    $0x2,%bx
+7295: 	 jmp    0x7287
+7297: 	 adc    (%bx,%si),%dx
+7299: 	 mov    $0x13,%ax
+729c: 	 call   0x7130
+729f: 	 jmp    0x72ab
+72a1: 	 add    %bl,0x7dd(%bp,%di)
+72a5: 	 mov    %dx,%ds
+72a7: 	 lods   %es:(%si),%ax
+72a9: 	 jmp    *%ax
+72ab: 	 push   (%bx)
+72ad: 	 add    $0x2,%bx
+72b0: 	 jmp    0x72a2
+
+=== token 0x7317 operand_len(sim)=4 semantics=(None, None, False)
+7317: 	 call   0x7135
+731a: 	 fstps  (%bx)
+731d: 	 mov    %dx,%ds
+731f: 	 lods   %es:(%si),%ax
+7321: 	 jmp    *%ax
+7323: 	 adc    $0x10,%al
+7325: 	 mov    $0x14,%ax
+7328: 	 call   0x7135
+732b: 	 fstpl  (%bx)
+732e: 	 mov    %dx,%ds
+7330: 	 lods   %es:(%si),%ax
+7332: 	 jmp    *%ax
+7334: 	 adc    $0x0,%al
+7336: 	 call   0x7135
+7339: 	 push   %ds
+733a: 	 mov    %di,%ax
+733c: 	 mov    %bx,%di
+733e: 	 mov    %ss:0x1cfa,%ds
+7343: 	 mov    %es:-0x2(%si),%bx

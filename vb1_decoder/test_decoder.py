@@ -425,7 +425,7 @@ if os.path.exists(_VB2_EXE) and os.path.exists(_VB2_RT):
           _r2["forms"][0]["caption"] is not None
           and _r2["forms"][0]["geometry"] is not None
           and _t2["control_records"] == 9
-          and _t2["slot_identity"] == _t2["slot_ops"] == 306)  # 第十二輪新 LOAD/STORE 標籤入分母
+          and _t2["slot_identity"] == _t2["slot_ops"] == 309)  # 第二十五輪 A 新標籤入分母（306→309）
     _pseudo2 = "\n".join(line for m in _r2["modules"]
                           for lines in m["pseudo_basic"].values()
                           for line in lines)
@@ -1057,7 +1057,7 @@ check("第十五輪 C Image prop8 Visible=False 證實",
       _a["parse_ok"] and _a["visible"] is False
       and _a["confidence"]["visible"] == "證實"
       and _a["enabled"] is True
-      and _a["confidence"]["enabled"] == "推定", str(_a))
+      and _a["confidence"]["enabled"] == "預設證實", str(_a))  # v25C 描述子預設證實
 _line = (bytes([0x17, 2]) + _struct.pack("<i", 0x0000FF)
          + bytes([3]) + _struct.pack("<i", 100)
          + bytes([4]) + _struct.pack("<i", 200)
@@ -1140,9 +1140,9 @@ _cmd2 = (bytes([4, 0, 2]) + b"OK" + bytes([4])
          + _struct.pack("<4h", 0, 0, 1000, 400)
          + bytes([8, 0, 0xFF, 0]))
 _a = _app_fn(_cmd2, "CommandButton")
-check("第十五輪 C CommandButton Enabled8=False/Visible 預設推定",
+check("第十五輪 C CommandButton Enabled8=False/Visible 預設證實",
       _a["enabled"] is False and _a["visible"] is True
-      and _a["confidence"]["visible"] == "推定", str(_a))
+      and _a["confidence"]["visible"] == "預設證實", str(_a))
 _line2 = _app_fn(bytes([0x17, 7, 0, 0xFF, 0]), "Line")
 check("第十五輪 C Line Visible7=False、無 Enabled 屬性",
       _line2["visible"] is False and _line2["enabled"] is None
