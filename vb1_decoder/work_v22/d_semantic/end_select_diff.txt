@@ -1,0 +1,186 @@
+== Hangem 1171 -> 1175
+ + 1 Select Case global_00ac  ' @0x7a6
+ + 1 GoTo @0xcd8  ' 保留標籤：target_mid_stmt；@0x7b0；Select dispatch 雙目標分支
+ + 1 Select Case global_00ac
+ + 1 End  ' @0x1a94
+ + 1 End  ' @0x1bd4
+ + 1 Select Case local_0146  ' @0x1c78
+ + 1 GoTo @0x5710  ' 保留標籤：target_mid_stmt；@0x1c82；Select dispatch 雙目標分支
+ + 1 Select Case local_0146
+ - 1 global_00ac  ' partial @0x7a6；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo @0xcd8  ' 保留標籤：target_mid_stmt；@0x7b0；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+ - 2 Select Case select_expr  ' 真運算式未還原（身分名）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x1a94；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x1bd4；comment_only，降 partial（第十三輪 E）
+ - 1 local_0146  ' partial @0x1c78；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo @0x5710  ' 保留標籤：target_mid_stmt；@0x1c82；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+== Ball Climber 181 -> 181
+== Four Seasons 1155 -> 1155
+ + 1 End  ' @0x9a8
+ + 1 End  ' @0xa8a
+ + 1 End  ' @0xabc
+ + 1 Select Case local_009a.prop_01  ' @0x786
+ + 1 Select Case local_00c6.prop_01  ' @0x9a8
+ + 1 If (Sgn(6865135)) = False Then GoTo Label_01a8  ' 保留標籤：partial_if；partial@0x4a；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo @0x234  ' 保留標籤：user_goto_or_exit_unknown；@0x1a2
+ + 1 Label_01a8:  ' 保留標籤（結構化證據不足）
+ - 1 End If
+ - 1 Else
+ - 1 local_00f0  ' partial @0x9a8；bare_var_ident，降 partial（第十三輪 E）
+ - 1 global_00be.field_00b6  ' @0xa8a
+ - 1 global_00be.field_00b6  ' @0xabc
+ - 1 local_009a.prop_01  ' @0x786；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+ - 1 local_00c6.prop_01  ' @0x9a8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+ - 1 If (Sgn(6865135)) Then  ' @0x4a
+== Double Match 866 -> 868
+ + 1 Select Case local_007e  ' @0x1fc
+ + 1 GoTo Label_end  ' 保留標籤：user_goto_or_exit_unknown；@0x206；Select dispatch 雙目標分支
+ + 1 Select Case local_007e
+ + 1 Select Case global_00c4  ' @0x260
+ + 1 Select Case global_00c4
+ - 1 local_007e  ' partial @0x1fc；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo Label_end  ' 保留標籤：user_goto_or_exit_unknown；@0x206；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+ - 1 Select Case select_expr  ' 真運算式未還原（身分名）
+ - 1 Select Case local_00b4
+ - 1 global_00c4  ' partial @0x260；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+== Neural Ned 1426 -> 1433
+ + 1 Select Case global_0092  ' @0x9ac
+ + 1 Select Case global_0092
+ + 1 End  ' @0xd48
+ + 1 End  ' @0x10dc
+ + 1 End  ' @0x10e0
+ + 1 End  ' @0x10e4
+ + 1 End  ' @0x10e8
+ + 1 End  ' @0x61bc
+ + 1 End  ' @0x1c4
+ + 1 End  ' @0x1c8
+ + 1 End  ' @0x114e
+ - 1 global_0092  ' partial @0x9ac；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 Select Case call:global_0086.method_16()
+ - 1 0  ' partial @0xd48；MARK-only 虛構字面值，降 partial（第十二輪 E）
+ - 1 global_0082.method_16()  ' @0x10dc
+ - 1 global_006e.method_16()  ' @0x10e0
+ - 1 global_007e.method_16()  ' @0x10e4
+ - 1 ' （無運算式/宣告清理）  ' partial @0x10e8；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x61bc；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x1c4；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x1c8；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x114e；comment_only，降 partial（第十三輪 E）
+== Zanti! 509 -> 510
+ + 1 End  ' @0xb8
+ - 1 ' （無運算式/宣告清理）  ' partial @0xb8；comment_only，降 partial（第十三輪 E）
+== King's Corners 950 -> 953
+ + 1 End  ' @0x2316
+ + 1 End  ' @0x23ca
+ + 1 End  ' @0x33ba
+ - 1 0  ' partial @0x2316；MARK-only 虛構字面值，降 partial（第十二輪 E）
+ - 1 0  ' partial @0x23ca；MARK-only 虛構字面值，降 partial（第十二輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x33ba；comment_only，降 partial（第十三輪 E）
+== Icicle Solitaire 245 -> 250
+ + 1 End  ' @0x264
+ + 1 End  ' @0x460
+ + 1 End  ' @0x510
+ + 1 Select Case local_00de  ' @0x740
+ + 1 GoTo Label_0824  ' 保留標籤：user_goto_or_exit_unknown；@0x74a；Case Range 2400 To (2400 + local_00dc.prop_03)；Select dispatch 雙目標分支
+ + 1 Select Case local_00de
+ + 1 End  ' @0x812
+ + 1 End  ' @0x83a
+ - 1 ' （無運算式/宣告清理）  ' partial @0x264；comment_only，降 partial（第十三輪 E）
+ - 1 var_seg5_009a(0, 4)  ' @0x460
+ - 1 ' （無運算式/宣告清理）  ' partial @0x510；comment_only，降 partial（第十三輪 E）
+ - 1 local_00de  ' partial @0x740；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo Label_0824  ' 保留標籤：user_goto_or_exit_unknown；@0x74a；Select 左值 select_expr 身分名（真運算式未還原）；Case Range 2400 To (2400 + local_00dc.prop_03)；Select disp
+ - 1 Select Case select_expr  ' 真運算式未還原（身分名）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x812；comment_only，降 partial（第十三輪 E）
+ - 1 ' （無運算式/宣告清理）  ' partial @0x83a；comment_only，降 partial（第十三輪 E）
+== Cyberspace Crossword 8385 -> 8378
+ + 1 If (Sgn(0#)) = False Then GoTo Label_0376  ' 保留標籤：partial_if；partial@0x350；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_end  ' 保留標籤：branch_semantics_unverified；@0x36c
+ + 1 Label_0376:  ' 保留標籤（結構化證據不足）
+ + 1 If ((local_003e > 0#)) Then  ' @0x376
+ + 4 Label_end:  ' 保留標籤（程序尾/清理）
+ + 1 If (Sgn(1#)) = False Then GoTo Label_049c  ' 保留標籤：partial_if；partial@0x476；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_end  ' 保留標籤：branch_semantics_unverified；@0x492
+ + 1 Label_049c:  ' 保留標籤（結構化證據不足）
+ + 1 If (Sgn((-1))) = False Then GoTo Label_04c8  ' 保留標籤：partial_if；partial@0x49c；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_end  ' 保留標籤：branch_semantics_unverified；@0x4be
+ + 1 Label_04c8:  ' 保留標籤（結構化證據不足）
+ + 1 If (Sgn(0#)) = False Then GoTo Label_008c  ' 保留標籤：partial_if；partial@0x48；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_end  ' 保留標籤：branch_semantics_unverified；@0x82
+ + 1 Label_008c:  ' 保留標籤（結構化證據不足）
+ + 1 End Select
+ + 1 Select Case var_seg5_0060(local_005a)  ' @0x2552
+ + 1 Case Else
+ + 1 If (Sgn(0#)) = False Then GoTo Label_3a44  ' 保留標籤：partial_if；partial@0x3a1a；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_3aa8  ' 保留標籤：user_goto_or_exit_unknown；@0x3a3e
+ + 1 Label_3a44:  ' 保留標籤（結構化證據不足）
+ + 1 Label_3aa8:  ' 保留標籤（結構化證據不足）
+ + 1 If (Sgn(0#)) = False Then GoTo Label_3ac4  ' 保留標籤：partial_if；partial@0x3aa8；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_3b76  ' 保留標籤：user_goto_or_exit_unknown；@0x3abe
+ + 1 Label_3ac4:  ' 保留標籤（結構化證據不足）
+ + 1 If (Sgn(0#)) = False Then GoTo Label_3afe  ' 保留標籤：partial_if；partial@0x3ac4；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_3b76  ' 保留標籤：user_goto_or_exit_unknown；@0x3af8
+ + 1 Label_3afe:  ' 保留標籤（結構化證據不足）
+ + 1 Label_3b76:  ' 保留標籤（結構化證據不足）
+ + 1 If (Sgn(0#)) = False Then GoTo Label_3d06  ' 保留標籤：partial_if；partial@0x3bf0；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 If (Sgn(0#)) = False Then GoTo Label_3c64  ' 保留標籤：partial_if；partial@0x3bfe；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_3d00  ' 保留標籤：user_goto_or_exit_unknown；@0x3c5e
+ + 1 Label_3c64:  ' 保留標籤（結構化證據不足）
+ + 1 Label_3d00:  ' 保留標籤（結構化證據不足）
+ + 1 GoTo Label_end  ' 保留標籤：user_goto_or_exit_unknown；@0x3d00
+ + 1 Label_3d06:  ' 保留標籤（結構化證據不足）
+ + 1 Select Case var_seg7_013a  ' @0xaae
+ + 1 GoTo Label_0c74  ' 保留標籤：branch_semantics_unverified；@0xab8；Select dispatch 雙目標分支
+ + 2 Select Case var_seg7_013a
+ + 1 Select Case var_seg7_013a  ' @0x798a
+ + 1 GoTo Label_80e0  ' 保留標籤：branch_semantics_unverified；@0x7994；Select dispatch 雙目標分支
+ + 1 If (Sgn(0#)) = False Then GoTo Label_ad78  ' 保留標籤：partial_if；partial@0xac7c；expr_operand_lost_resid1，降 partial（第二十二輪 D）
+ + 1 GoTo Label_adc2  ' 保留標籤：user_goto_or_exit_unknown；@0xad72
+ + 1 Label_ad78:  ' 保留標籤（結構化證據不足）
+ + 1 If (((var_seg8_010a - var_seg8_01b2(local_03d4)) < 0#)) Then  ' @0xad78
+ + 1 Label_adc2:  ' 保留標籤（結構化證據不足）
+ + 1 Select Case local_03d6  ' @0xadda
+ + 1 Select Case local_03d6
+ + 1 Select Case Chr$(local_0512)  ' @0x1fca
+ - 1 ElseIf (Sgn(0#)) Then  ' @0x350
+ - 1 ElseIf ((local_003e > 0#)) Then  ' @0x376
+ - 4 Else
+ - 4 End If
+ - 1 ElseIf (Sgn(1#)) Then  ' @0x476
+ - 1 ElseIf (Sgn((-1))) Then  ' @0x49c
+ - 1 If (Sgn(0#)) Then  ' @0x48
+ - 1 var_seg5_0060(local_005a)  ' @0x2552；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+ - 1 If (Sgn(0#)) Then  ' @0x3a1a
+ - 1 If (Sgn(0#)) Then  ' @0x3aa8
+ - 1 ElseIf (Sgn(0#)) Then  ' @0x3ac4
+ - 1 If (Sgn(0#)) Then  ' @0x3bf0
+ - 1 If (Sgn(0#)) Then  ' @0x3bfe
+ - 1 var_seg7_013a  ' partial @0xaae；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo Label_0c74  ' 保留標籤：branch_semantics_unverified；@0xab8；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+ - 1 var_seg7_013a  ' partial @0x798a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo Label_80e0  ' 保留標籤：branch_semantics_unverified；@0x7994；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+ - 1 Select Case select_expr  ' 真運算式未還原（身分名）
+ - 1 If (Sgn(0#)) Then  ' @0xac7c
+ - 1 ElseIf (((var_seg8_010a - var_seg8_01b2(local_03d4)) < 0#)) Then  ' @0xad78
+ - 1 local_03d6  ' partial @0xadda；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 Select Case (var_seg8_00de - var_seg8_01a6(local_03d4))
+ - 1 Chr$(local_0512)  ' @0x1fca；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+== Bogle 975 -> 975
+== Noisy Video Poker 994 -> 995
+ + 1 Select Case local_01a0  ' @0x170a
+ + 1 GoTo @0x18be  ' 保留標籤：branch_semantics_unverified；@0x1714；Case Range 270 To 1290；Select dispatch 雙目標分支
+ + 1 Select Case local_01a0
+ - 1 local_01a0  ' partial @0x170a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_var_ident，降 partial（第十三輪 E）
+ - 1 GoTo @0x18be  ' 保留標籤：branch_semantics_unverified；@0x1714；Select 左值 select_expr 身分名（真運算式未還原）；Case Range 270 To 1290；Select dispatch 雙目標分支
+ - 1 Select Case select_expr  ' 真運算式未還原（身分名）
+== Game of the Amazons 615 -> 615
+== Accordion Solitaire 229 -> 229
+== SWATM 1423 -> 1423
+== WinTriv 226 -> 226
+== BCRYP 5217 -> 5217
+== GOLF (blind) 148 -> 148
+ + 1 Select Case ctl_10(43).prop_0c  ' @0x2
+ - 1 ctl_10(43).prop_0c  ' @0x2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+== CARDWAR2 (blind) 501 -> 501
+== CLOCKSOL (blind) 482 -> 482
+== TTT (blind) 585 -> 585

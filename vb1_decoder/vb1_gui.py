@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v21（第二十一輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v22（第二十二輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -2838,6 +2838,59 @@ _fp_pt(["VBX:BLFormEx"], [2], "geom8")
 _fp_pt(["VBX:BLCtl3D"], [2], "geom8")
 _fp_pt(["VBX:BLCtl3D"], [8, 13, 15, 17], "u8")
 
+# 第二十二輪盲測（work_v22/c_blind，21 支全新樣本）：新 VBX
+# 屬性文法。證據：樣本附帶 VBX 之 MODEL pprops 序號
+# （MHGLBL/MHTM200/TOOLBUTN.VBX 靜態解析，vbx_models.json）
+# + 整鏈走到 ff 尾段的位元組判讀（trial_props.py 全走完）；
+# FXLabel/FXImage 無 MODEL（finder 未檢出），僅整鏈判讀，
+# 語意未定名者只定寬度。Mh3dLabel geom=15（common-6）、
+# caption=3、font=9、TabIndex=18；MhTimer Interval=3(i32)、
+# Enabled=2、geom=6；ToolButton geom=3（common-6）、
+# Picture=17、HintMessage=24；FXLabel geom=3、font=10、
+# caption=20；FXImage geom=3、Picture=15。
+_fp_pt(["VBX:Mh3dLabel"], [1, 18, 25, 38], "u16")
+_fp_pt(["VBX:Mh3dLabel"], [2, 27, 29, 32, 33, 34], "color")
+_fp_pt(["VBX:Mh3dLabel"], [3], "str")
+_fp_pt(["VBX:Mh3dLabel"], [9], "font")
+_fp_pt(["VBX:Mh3dLabel"], [15], "geom8")
+_fp_pt(["VBX:Mh3dLabel"], [6, 21, 23, 26, 28, 30, 42], "u8")
+_fp_pt(["VBX:Mh3dLabel"], [24], "bool")
+_fp_pt(["VBX:MhTimer"], [2], "u8")
+_fp_pt(["VBX:MhTimer"], [3], "i32")
+_fp_pt(["VBX:MhTimer"], [6], "geom8")
+_fp_pt(["VBX:ToolButton"], [3], "geom8")
+_fp_pt(["VBX:ToolButton"], [7, 8, 15, 16, 20, 21, 22, 25], "u8")
+_fp_pt(["VBX:ToolButton"], [17], "pic")
+_fp_pt(["VBX:ToolButton"], [18, 19], "u16")
+_fp_pt(["VBX:ToolButton"], [24], "str")
+_fp_pt(["VBX:FXLabel"], [2, 28, 30, 59, 62, 63], "color")
+_fp_pt(["VBX:FXLabel"], [3], "geom8")
+_fp_pt(["VBX:FXLabel"], [10], "font")
+_fp_pt(["VBX:FXLabel"], [20], "str")
+_fp_pt(["VBX:FXLabel"], [21, 23, 24, 25, 26, 29, 31, 34, 35, 36, 37,
+                          38, 39, 44, 45, 46, 53, 54, 55, 56, 57,
+                          60, 64], "u8")
+_fp_pt(["VBX:FXLabel"], [22, 40, 43, 48], "i32")
+_fp_pt(["VBX:FXLabel"], [27, 32, 33, 41, 42, 49, 50, 51, 58, 61], "u16")
+_fp_pt(["VBX:FXImage"], [3], "geom8")
+_fp_pt(["VBX:FXImage"], [13, 16, 17, 20, 25, 26, 30, 31, 32, 33, 34,
+                          35, 37, 41, 45], "u8")
+_fp_pt(["VBX:FXImage"], [15], "pic")
+_fp_pt(["VBX:FXImage"], [18, 19, 22, 23, 28, 39, 42], "u16")
+_fp_pt(["VBX:FXImage"], [21, 24, 38], "i32")
+_fp_pt(["VBX:FXImage"], [27, 36, 40, 43, 44], "color")
+# 第二十二輪盲測標準類別：Drive/Dir/File prop8 u8（WinBond
+# 三類同型 08 00 後接 TabIndex+ff 尾段）；Dir/Drive prop26
+# str、File prop33 str（Spades 三類 Tag="OLD" 同型）、
+# File prop23 font（Spades，Dir/Drive font=16 已在表）；
+# CheckBox prop25 u8（ViaPrint，鏡像 OptionButton25）。
+_fp_pt(["DriveListBox", "DirListBox", "FileListBox"], [8], "u8")
+_fp_pt(["DriveListBox", "DirListBox"], [26], "str")
+_fp_pt(["FileListBox"], [23], "font")
+_fp_pt(["FileListBox"], [33], "str")
+_fp_pt(["CheckBox"], [25], "u8")
+
+
 
 # Win3.1 預設配色之系統色（0x80000000+COLOR_*）-> hex。
 # 值本身（系統色參照）為證實，hex 為標準配色對映（推定，使用者
@@ -2868,7 +2921,8 @@ def _fp_color_hex(value):
                               (value >> 16) & 0xFF)
 
 
-def _fp_parse_props(stream, class_name, want_pos=False):
+def _fp_parse_props_once(stream, class_name, want_pos=False,
+                         _type_override=None):
     """循序解析屬性列。回 (props dict, parse_ok, error)。
     props 值：str/int/list/font tuple/pic ('pic',len)/TAIL (n,hex)。
     VB1 表單 head 串流可能含後續控制項（呼叫端截斷問題），parse_ok
@@ -2906,6 +2960,7 @@ def _fp_parse_props(stream, class_name, want_pos=False):
                 positions.setdefault("TAIL", []).append(
                     (pos + 1, True, len(stream)))
                 return _ret(True, None)
+
         _ff_prefix = stream[pos] == 0xFF
         if _ff_prefix:
             if pos + 1 >= len(stream):
@@ -2917,7 +2972,8 @@ def _fp_parse_props(stream, class_name, want_pos=False):
             pid = stream[pos]
             _pid_off = pos
             pos += 1
-        typ = _FP_PROP_TYPES.get((cls, pid))
+        typ = (_type_override or {}).get(pid) or \
+            _FP_PROP_TYPES.get((cls, pid))
         if typ is None:
             return _ret(False, "unknown %s prop %d @%d" % (cls, pid, pos))
         try:
@@ -2944,10 +3000,17 @@ def _fp_parse_props(stream, class_name, want_pos=False):
                 pos += 16
             elif typ == "str":
                 if cls == "ComboBox" and pid == 11 \
-                        and stream[pos] == 0x12 \
-                        and pos + 3 == len(stream):
-                    # VB1 空 Text：0b 後直接接 TabIndex(0x12)+u16，
-                    # 無長度字節（Jigsawed/FONTER/WINWIS，v15）
+                        and stream[pos] in (0x0C, 0x12) \
+                        and _fp_parse_props(
+                            b"\x00" + stream[pos:], cls)[1]:
+                    # 空 Text：0b 後無長度字節，直接接下一屬性
+                    # （VB1 TabIndex 0x12，Jigsawed/FONTER/WINWIS
+                    # v15；第二十二輪盲測 VB2/VB3 另有 font 0x0C
+                    # 與 TabIndex 後接 Tag/ff 尾段共 36 串流）。
+                    # 以「後段整鏈可循序走完」為守衛，避免誤判
+                    # 長度 12/18 的真 Text（主31+盲21 盤點：真
+                    # Text 長度 12/18 零例，空 Text 後接 0x0C/
+                    # 0x12 共 47 例）。
                     val = ""
                     ln = 0
                 elif stream[pos] == 0xFF:
@@ -3001,6 +3064,29 @@ def _fp_parse_props(stream, class_name, want_pos=False):
                 return _ret(False, "scale-floats %s" % exc)
             pos += 16
     return _ret(True, None)
+
+
+# 第22輪A：廠商/版本變體型別（主表走不完時才試；變體鏈整段走完
+# 才採並明標 props["VARIANT"]，主表成功者不受影響）。
+# MMControl prop1：VB1 MissileMaster u8 鏈 vs 主表 u16；
+# CommonDialog prop5/8：SoundStage str 鏈 vs 主表 u8。
+_FP_PROP_VARIANTS = {
+    "VBX:MMControl": [{k: "u8" for k in
+                       (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
+    "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
+}
+
+
+def _fp_parse_props(stream, class_name, want_pos=False):
+    res = _fp_parse_props_once(stream, class_name, want_pos)
+    if res[1]:
+        return res
+    for override in _FP_PROP_VARIANTS.get(class_name or "", ()):
+        alt = _fp_parse_props_once(stream, class_name, want_pos, override)
+        if alt[1]:
+            alt[0]["VARIANT"] = {str(k): v for k, v in override.items()}
+            return alt
+    return res
 
 
 # 語意對映：(欄位, {類別: prop id}, 分級)
@@ -3093,6 +3179,11 @@ _FP_EV_MAP = {
     "VBX:Grid": (8, 9), "VBX:CGroupBox": (8, None),
     "VBX:MhCardDeck": (6, 7), "VBX:MhThreed": (6, 7),
     "VBX:GRAPH": (6, 7), "VBX:Gauge": (6, 7),
+    # 第二十二輪盲測 MODEL pprops：Mh3dLabel Enabled6/
+    # Visible21、MhTimer Enabled2 無 Visible、
+    # ToolButton Enabled7/Visible8
+    "VBX:Mh3dLabel": (6, 21), "VBX:MhTimer": (2, None),
+    "VBX:ToolButton": (7, 8),
     "VBX:Spin": (None, 7), "VBX:HMeter": (None, 7),
     "VBX:MhInvisible": (2, None), "VBX:MMControl": (4, 14),
     "VBX:VideoSoftElastic": (15, 8),
@@ -3116,6 +3207,18 @@ _FP_EV_MAP = {
     "VBX:StatusBar": (None, 7), "VBX:MhSpread": (8, 9),
     "VBX:MhFileList": (6, 7), "VBX:MHChart": (7, 21),
     "VBX:csPicture": (22, 25), "VBX:VBMailslots": (3, None),
+    # 第二十二輪 B：v20 盲測新類別 MODEL pprops 定案
+    # （CTCHECK/CTTIPS/SPIN/MLIST/BLFX10/EMEDIT/VBPICBTN.VBX
+    # 靜態解析，work_v22/b_form/research_vbx_ev_v22.log；
+    # CTTIPS MODEL 奇數偏移 359，舊 finder 步長 2 漏檢）。
+    # ctTIPS 無 Visible（Enabled 19）；AniPushButton
+    # （ANIBUTON.VBX 無 MODEL 字串表）/TxtWnd（語料無 VBX）/
+    # vsViewPort（Visible pid 12 共通與 26 具名重複，歧義）
+    # 維持未解不入表。
+    "VBX:ctCHECK": (16, 8), "VBX:ctTIPS": (19, None),
+    "VBX:SpinButton": (6, 7), "VBX:MListBox": (4, 23),
+    "VBX:BL3DPush": (9, 8), "VBX:Editor": (9, 10),
+    "VBX:PicBtn": (8, 9),
 }
 # MODEL 證實無 Enabled/Visible 屬性者（值 None，非未解）
 # 第二十輪 B 補：CommonDialog（CMDIALOG.VBX 三變體 MODEL
@@ -3127,8 +3230,31 @@ _FP_EV_NO_PROP = {"VBX:PictureClip", "VBX:CSFORM", "VBX:vsInForm",
                   "VBX:CommonDialog", "VBX:ClfFld100",
                   "VBX:MsgBlaster", "VBX:SSMenu",
                   "VBX:VBAScroll", "VBX:VBMsg", "VBX:Init",
-                  "VBX:CSPict", "VBX:VideoSoftAwk"}
-_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定")}
+                  "VBX:CSPict", "VBX:VideoSoftAwk",
+                  # 第二十二輪 B：MODEL pprops 無 -10/-11 定案
+                  # （BLFX10/VBDLG31/VBCTL3D/DBTTIP/MSGHOOK/
+                  # VBIO.VBX，research_vbx_ev_v22.log）
+                  "VBX:BLCtl3D", "VBX:BLFormEx", "VBX:CommDlg",
+                  "VBX:Ctl3D", "VBX:DBTTip", "VBX:MsgHook",
+                  "VBX:VBIO"}
+# 第二十二輪 B：Alignment 槽 MODEL 定案，列舉字串證實
+# （THREED.VBX：SSCheck/SSOption 0左/1右、SSFrame 0左/1右/2中、
+# SSPanel 0-8 九宮格 左上/左中/左下/右上/右中/右下/中上/中中/中下；
+# CTCHECK.VBX 0左/1右；BLFX10.VBX BL3DPush 0左/1右/2中）
+_FP_RUNTIME_INVISIBLE = {
+    "VBX:PictureClip", "VBX:ctTIPS", "VBX:DBTTip",
+    "VBX:CommonDialog", "VBX:CommDlg", "VBX:MsgBlaster",
+    "VBX:VBMsg", "VBX:MsgHook", "VBX:Init", "VBX:VBIO",
+    "VBX:SSMenu", "VBX:VBMailslots", "VBX:VideoSoftAwk",
+    "VBX:Ctl3D", "VBX:BLCtl3D", "VBX:BLFormEx",
+    "VBX:vsInForm", "VBX:CSFORM"}
+_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定"),
+                 "VBX:SSCheck": (23, "證實"),
+                 "VBX:SSOption": (23, "證實"),
+                 "VBX:SSFrame": (22, "證實"),
+                 "VBX:SSPanel": (36, "證實"),
+                 "VBX:ctCHECK": (29, "證實"),
+                 "VBX:BL3DPush": (27, "證實")}
 
 
 def _fp_appearance(stream, class_name):
@@ -3268,8 +3394,22 @@ def _fp_appearance(stream, class_name):
         conf["visible"] = "推定"
         out["visible_source"] = (
             "MODEL 無 Visible 屬性（設計時不可見，推定）")
+    # 第二十二輪 B：runtime 不可見類別（MODEL 無 Visible 屬性
+    # + 類別語意為工具/對話/提示/表單增強，設計時圖示；
+    # PictureClip 另有 picture_mode runtime_visible=False
+    # 證據、ctTIPS 幾何 30x30 twips 圖示形）。乾淨模式隱藏、
+    # 除錯模式照繪；分級推定不灌證實。vsPrinter 有 Visible
+    # 槽且可作預覽面，不列入。
+    if cls in _FP_RUNTIME_INVISIBLE:
+        out["visible"] = False
+        conf["visible"] = "推定"
+        out["visible_source"] = (
+            "MODEL 無此屬性（VBX MODEL pprops 盤點）；"
+            "runtime 不可見推定（第二十二輪 B）")
     if cls in _FP_EV_NO_PROP:
         for _field in ("enabled", "visible"):
+            if _field == "visible" and cls in _FP_RUNTIME_INVISIBLE:
+                continue  # 上方 runtime 不可見推定優先（值 False）
             conf[_field] = "不適用"
             out[_field + "_source"] = (
                 "MODEL 無此屬性（VBX MODEL pprops 盤點）")
@@ -3893,7 +4033,8 @@ def _fp_parse_control_stream(stream, form_geom=None):
                 "VBX:Mh3dButn": 11, "VBX:CGroupBox": 0,
                 "VBX:MhThreed": 33, "VBX:MDIChild": 7,
                 "VBX:vsInForm": 13, "VBX:ctCHECK": 24,
-                "VBX:BL3DPush": 12}.get(out["class_name"])
+                "VBX:BL3DPush": 12, "VBX:Mh3dLabel": 3,
+                "VBX:FXLabel": 20}.get(out["class_name"])
     _app = out.get("appearance") or {}
     _props = _app.get("props") or {}
     _seq_done = False
@@ -5311,7 +5452,11 @@ class Vb1GuiApp:
         self.decode_btn.grid(row=0, column=3, padx=(0, 6))
         self.export_btn = ttk.Button(
             bar, text="匯出報告…", command=self.on_export, state="disabled")
-        self.export_btn.grid(row=0, column=4)
+        self.export_btn.grid(row=0, column=4, padx=(0, 6))
+        self.export_proj_btn = ttk.Button(
+            bar, text="匯出專案…", command=self.on_export_project,
+            state="disabled")
+        self.export_proj_btn.grid(row=0, column=5)
 
         ttk.Label(bar, text="Runtime：").grid(row=1, column=0, sticky="e", pady=(6, 0))
         self.runtime_var = tk.StringVar()
@@ -5502,6 +5647,7 @@ class Vb1GuiApp:
             return
         self.decode_btn.configure(state="disabled")
         self.export_btn.configure(state="disabled")
+        self.export_proj_btn.configure(state="disabled")
         self.progress.start(12)
         self.set_status(f"解碼中：{os.path.basename(exe)} …（背景執行，介面不會卡住）")
 
@@ -5554,6 +5700,7 @@ class Vb1GuiApp:
             self._fill_symbols(report)
             self._fill_preview(report, exe)
             self.export_btn.configure(state="disabled")
+            self.export_proj_btn.configure(state="disabled")
             self.set_status("完成：此檔案不是 VB1/VB2/VB3 程式（完成度 0%）。")
             self.messagebox.showinfo("不是 VB1/VB2/VB3 程式",
                                      non_vb1_message(exe, report))
@@ -5572,6 +5719,7 @@ class Vb1GuiApp:
         self._fill_symbols(report)
         self._fill_preview(report, exe)
         self.export_btn.configure(state="normal")
+        self.export_proj_btn.configure(state="normal")
         totals = report.get("totals") or {}
         ver = report_vb_version(report)
         self.set_status(
@@ -5843,6 +5991,14 @@ class Vb1GuiApp:
                     "symbol" in _low:
                 _fam = self._pick_family(
                     ("Wingdings", "DejaVu Sans"))
+            elif "minstrel" in _low or "americo" in _low or \
+                    "wet paint" in _low or "wedgie" in _low or \
+                    "kaplan" in _low or "outline" in _low:
+                # 第二十二輪 B：裝飾展示字族（126 支普查各 2-3 例，
+                # 舊對映落 sans 窄估），以襯線粗體度量近似（推定）
+                _fam = self._pick_family(
+                    ("DejaVu Serif", "Liberation Serif",
+                     "Times New Roman"))
             elif "corsiva" in _low or "script" in _low or \
                     "chancery" in _low:
                 _fam = self._pick_family(
@@ -5896,9 +6052,14 @@ class Vb1GuiApp:
             return len(text) * 6, 13
 
     def _clip_single(self, text, font, width):
-        """單行置中裁切（按鈕語意）：超寬截字不換行、不加省略號。"""
-        if not text or width <= 4:
-            return text or ""
+        """單行置中裁切（按鈕語意）：超寬截字不換行、不加省略號。
+        第二十二輪 B：width<=4 舊版回全字串，窄 CheckBox
+        （255 twips 僅容方框，BioBase 82 例）caption 全溢出
+        框外；runtime 為裁切，改回空字串。"""
+        if not text:
+            return ""
+        if width <= 4:
+            return ""
         if self._text_measure(font, text)[0] <= width:
             return text
         lo, hi = 0, len(text)
@@ -6430,6 +6591,17 @@ class Vb1GuiApp:
                     mode = "crop"
                 drawn = self._draw_picture(
                     canvas, pic, x0, y0, x1, y1, mode, tag)
+                if cls == "VBX:SSRibbon":
+                    # 第二十二輪 B：Ribbon 為切換按鈕（THREED MODEL
+                    # Value prop14/PictureUp prop17），圖片外補斜邊；
+                    # Value 非 0 為按下態（內凹，推定）
+                    _pressed = bool((app.get("props") or {}).get("14"))
+                    _hi, _lo = (("#404040", "white") if _pressed
+                                else ("white", "#404040"))
+                    canvas.create_line(x0, y0, x1, y0, fill=_hi, tags=tag)
+                    canvas.create_line(x0, y0, x0, y1, fill=_hi, tags=tag)
+                    canvas.create_line(x0, y1, x1, y1, fill=_lo, tags=tag)
+                    canvas.create_line(x1, y0, x1, y1, fill=_lo, tags=tag)
                 if drawn and not clean and cls == "VBX:PictureClip":
                     rows = pm.get("rows") or 1
                     cols = pm.get("cols") or 1
@@ -6587,12 +6759,28 @@ class Vb1GuiApp:
             canvas.create_line(x0 + 2, y1 - 2, x1 - 2, y1 - 2,
                                fill="#606060", tags=tag)
             if caption:
+                # 第二十二輪 B：SSPanel Alignment 九宮格（prop36，
+                # THREED.VBX 列舉：0-2 左上/中/下、3-5 右、6-8 中；
+                # 舊版一律置中，儲存值非 7 者 271 例位置錯誤）。
+                # 無儲存值預設推定中中（7）。
+                _al = app.get("alignment")
+                _al = 7 if _al is None else _al
+                _col, _row = _al // 3, _al % 3  # 0左1右2中 / 0上1中2下
+                _tx = (x0 + 4 if _col == 0 else x1 - 4 if _col == 1
+                       else (x0 + x1) / 2)
+                _ty = (y0 + 3 if _row == 0 else y1 - 3 if _row == 2
+                       else (y0 + y1) / 2)
+                _anc = (("nw", "w", "sw") if _col == 0 else
+                        ("ne", "e", "se") if _col == 1 else
+                        ("n", "", "s"))[_row] or "center"
+                _just = ("left" if _col == 0 else
+                         "right" if _col == 1 else "center")
                 canvas.create_text(
-                    (x0 + x1) / 2, (y0 + y1) / 2,
+                    _tx, _ty, anchor=_anc,
                     text=self._wrap_clip(caption, font,
-                                         max(x1 - x0 - 6, 10),
-                                         max(y1 - y0 - 4, 8)),
-                    font=font, fill=fore, justify="center", tags=tag)
+                                         max(x1 - x0 - 8, 1),
+                                         max(y1 - y0 - 6, 1)),
+                    font=font, fill=fore, justify=_just, tags=tag)
         elif cls == "VBX:SSFrame":
             # SSFrame 近似：斜邊框 + 左上 caption（非置中面板）
             canvas.create_rectangle(x0, y0 + 6, x1, y1, fill="",
@@ -6600,15 +6788,19 @@ class Vb1GuiApp:
             canvas.create_rectangle(x0 + 1, y0 + 7, x1 - 1, y1 - 1,
                                     fill="", outline="white", tags=tag)
             if caption:
-                tw = min(max(len(caption) * 7 + 8, 30), x1 - x0 - 8)
-                canvas.create_rectangle(x0 + 6, y0, x0 + 6 + tw,
-                                        y0 + 13,
+                # 第二十二輪 B：SSFrame Alignment（prop22，THREED
+                # 列舉 0左/1右/2中；儲存 2 者 50 例）
+                _al = app.get("alignment") or 0
+                _txt = self._clip_single(caption, font, x1 - x0 - 16)
+                tw = min(self._text_measure(font, _txt)[0] + 8,
+                         max(x1 - x0 - 8, 1))
+                _bx = (x0 + 6 if _al == 0 else x1 - 6 - tw
+                       if _al == 1 else (x0 + x1 - tw) / 2)
+                canvas.create_rectangle(_bx, y0, _bx + tw, y0 + 13,
                                         fill=back or "#c0c0c0",
                                         outline="", tags=tag)
                 canvas.create_text(
-                    x0 + 8, y0 + 6, anchor="w",
-                    text=self._clip_single(caption, font,
-                                           x1 - x0 - 16),
+                    _bx + 4, y0 + 6, anchor="w", text=_txt,
                     font=font, fill=fore, tags=tag)
         elif cls == "VBX:SSCommand":
             canvas.create_rectangle(x0, y0, x1, y1,
@@ -6630,19 +6822,23 @@ class Vb1GuiApp:
                 font=font, fill=fore, tags=tag)
         elif cls in ("VBX:SSCheck", "VBX:SSOption"):
             box = min(13, max(y1 - y0 - 2, 8))
+            # 第二十二輪 B：Alignment prop23=1 右置方框（THREED 列舉）
+            _right = (app.get("alignment") or 0) == 1
+            _bx = x1 - box if _right else x0
             if cls == "VBX:SSCheck":
-                canvas.create_rectangle(x0, y0 + 1, x0 + box, y0 + 1 + box,
-                                        fill="white", outline="black",
-                                        tags=tag)
+                canvas.create_rectangle(_bx, y0 + 1, _bx + box,
+                                        y0 + 1 + box, fill="white",
+                                        outline="black", tags=tag)
             else:
-                canvas.create_oval(x0, y0 + 1, x0 + box, y0 + 1 + box,
+                canvas.create_oval(_bx, y0 + 1, _bx + box, y0 + 1 + box,
                                    fill="white", outline="black", tags=tag)
             if (ctl.get("vbx") or {}).get("checked_candidate"):
-                canvas.create_oval(x0 + 3, y0 + 4, x0 + box - 3,
+                canvas.create_oval(_bx + 3, y0 + 4, _bx + box - 3,
                                    y0 + box - 2, fill="black",
                                    outline="", tags=tag)
             canvas.create_text(
-                x0 + box + 4, (y0 + y1) / 2, anchor="w",
+                (x0 if _right else x0 + box + 4), (y0 + y1) / 2,
+                anchor="w",
                 # 第二十輪 B：比照 CheckBox 單行裁切（舊版不裁，
                 # DBLMATCH/NEDWORLD 5 例文字溢出框外）
                 text=self._clip_single(label, font,
@@ -6736,9 +6932,11 @@ class Vb1GuiApp:
                                     y0 + min(16, (y1 - y0) / rows),
                                     fill="#c0c0c0", outline="",
                                     tags=tag)
-            canvas.create_text(x0 + 3, y0 + 3, anchor="nw",
-                               text=f"{ctl['name']} {cls}",
-                               font=font, fill="#404040", tags=tag)
+            canvas.create_text(
+                x0 + 3, y0 + 3, anchor="nw",
+                text=self._clip_single(f"{ctl['name']} {cls}", font,
+                                       x1 - x0 - 6),
+                font=font, fill="#404040", tags=tag)
         elif cls == "VBX:GRAPH":
             canvas.create_rectangle(x0, y0, x1, y1, fill="white",
                                     outline="black", tags=tag)
@@ -6753,9 +6951,11 @@ class Vb1GuiApp:
                 canvas.create_rectangle(
                     bx0, ay - (ay - y0 - 16) * frac, bx0 + bw, ay,
                     fill="#3050a0", outline="black", tags=tag)
-            canvas.create_text(x0 + 3, y0 + 3, anchor="nw",
-                               text=f"{ctl['name']} GRAPH（近似）",
-                               font=font, fill="#404040", tags=tag)
+            canvas.create_text(
+                x0 + 3, y0 + 3, anchor="nw",
+                text=self._clip_single(f"{ctl['name']} GRAPH（近似）",
+                                       font, x1 - x0 - 6),
+                font=font, fill="#404040", tags=tag)
         elif cls == "VBX:TxtWnd":
             canvas.create_rectangle(x0, y0, x1, y1, fill="#000000",
                                     outline="black", tags=tag)
@@ -6765,9 +6965,11 @@ class Vb1GuiApp:
                     canvas.create_line(x0 + 8, ly,
                                        x0 + 8 + (x1 - x0) * 0.55,
                                        ly, fill="#00c000", tags=tag)
-            canvas.create_text(x0 + 3, y1 - 12, anchor="sw",
-                               text=f"{ctl['name']} TxtWnd（近似）",
-                               font=font, fill="#00c000", tags=tag)
+            canvas.create_text(
+                x0 + 3, y1 - 12, anchor="sw",
+                text=self._clip_single(f"{ctl['name']} TxtWnd（近似）",
+                                       font, x1 - x0 - 6),
+                font=font, fill="#00c000", tags=tag)
         elif cls in ("HScrollBar", "VScrollBar"):
             canvas.create_rectangle(x0, y0, x1, y1, fill="#e8e8e8",
                                     outline="black", tags=tag)
@@ -6840,11 +7042,16 @@ class Vb1GuiApp:
                                         y1 - 2, fill="",
                                         outline="#a0a0a0",
                                         dash=(3, 3), tags=tag)
+            # 第二十二輪 B：乾淨模式無 caption 不畫控制項名
+            # （名稱非 runtime 文字，QDialer VSElastic 名稱溢出按鈕）
             canvas.create_text(
                 x0 + 4, y0 + 3, anchor="nw",
-                text=(caption or ctl["name"])[:40], font=font,
-                fill=fore if caption else "#606060",
-                width=max(x1 - x0 - 8, 10), tags=tag)
+                text=self._wrap_clip(
+                    caption or ("" if clean else ctl["name"]), font,
+                                     max(x1 - x0 - 8, 1),
+                                     max(y1 - y0 - 6, 1)),
+                font=font, fill=fore if caption else "#606060",
+                tags=tag)
         elif cls in ("VBX:ctCHECK", "VBX:SpinButton", "VBX:Spin",
                      "VBX:MListBox", "VBX:BL3DPush",
                      "VBX:AniPushButton", "VBX:PicBtn",
@@ -6860,12 +7067,24 @@ class Vb1GuiApp:
             # 舊版全落通用灰框。
             if cls == "VBX:ctCHECK":
                 _bw = min(13, max(8, y1 - y0 - 4))
+                # 第二十二輪 B：Alignment prop29=1 右置（6 例，
+                # CTCHECK.VBX 列舉 0左/1右）；Value prop31=255 勾選
+                _right = (app.get("alignment") or 0) == 1
+                _bx = x1 - 1 - _bw if _right else x0 + 1
+                _by = (y0 + y1) / 2 - _bw / 2
                 canvas.create_rectangle(
-                    x0 + 1, (y0 + y1) / 2 - _bw / 2, x0 + 1 + _bw,
-                    (y0 + y1) / 2 + _bw / 2, fill="white",
+                    _bx, _by, _bx + _bw, _by + _bw, fill="white",
                     outline="black", tags=tag)
+                if (app.get("props") or {}).get("31"):
+                    canvas.create_line(_bx + 2, _by + 2,
+                                       _bx + _bw - 2, _by + _bw - 2,
+                                       fill=fore, width=2, tags=tag)
+                    canvas.create_line(_bx + _bw - 2, _by + 2,
+                                       _bx + 2, _by + _bw - 2,
+                                       fill=fore, width=2, tags=tag)
                 canvas.create_text(
-                    x0 + _bw + 5, (y0 + y1) / 2, anchor="w",
+                    (x0 if _right else x0 + _bw + 5), (y0 + y1) / 2,
+                    anchor="w",
                     text=self._clip_single(label, font,
                                            x1 - x0 - _bw - 8),
                     font=font, fill=fore, tags=tag)
@@ -6913,8 +7132,16 @@ class Vb1GuiApp:
                                    fill="#808080", tags=tag)
                 canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
                                    fill="#808080", tags=tag)
+                # 第二十二輪 B：BL3DPush Alignment prop27
+                # （BLFX10 列舉 0左/1右/2中，預設推定中）
+                _al = app.get("alignment")
+                _tx, _anc = (((x0 + 4, "w") if _al == 0 else
+                              (x1 - 4, "e") if _al == 1 else
+                              ((x0 + x1) / 2, "center"))
+                             if cls == "VBX:BL3DPush"
+                             else ((x0 + x1) / 2, "center"))
                 canvas.create_text(
-                    (x0 + x1) / 2, (y0 + y1) / 2,
+                    _tx, (y0 + y1) / 2, anchor=_anc,
                     text=self._clip_single(label, font, x1 - x0 - 6),
                     font=font, fill=fore, tags=tag)
             elif cls == "VBX:ctTIPS":
@@ -6957,6 +7184,129 @@ class Vb1GuiApp:
                         text=self._clip_single(label, font,
                                                x1 - x0 - 8),
                         font=font, fill=fore, tags=tag)
+        elif cls in ("VBX:MhFileList", "VBX:SSFile", "VBX:SSDir",
+                     "VBX:SSDrive", "VBX:Editor", "VBX:MhInput",
+                     "VBX:MhSpread", "VBX:MHChart", "VBX:Mh3dCalendar",
+                     "VBX:csPicture", "VBX:ImageMan", "VBX:MhState",
+                     "VBX:MhTool", "VBX:MhCommand", "VBX:HMeter",
+                     "VBX:Gauge", "VBX:VideoSoftIndexTab",
+                     "VBX:CurTimeCtl", "VBX:VBAScroll", "VBX:vsPrinter",
+                     "VBX:StatusBar"):
+            # 第二十二輪 B：未覆蓋視覺 VBX 分支（126 支 drawn：
+            # MhFileList/csPicture 各 3、vsPrinter/MhState/MhTool/
+            # MhCommand 各 2、其餘各 1；舊版全落通用灰框）。
+            # 類別語意推定，幾何/顏色/caption 為解析值。
+            if cls in ("VBX:MhFileList", "VBX:SSFile", "VBX:SSDir",
+                       "VBX:Editor", "VBX:MhInput"):
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                _lh = max(12, self._text_measure(font, "Ag")[1])
+                _row = y0 + 2
+                while _row + _lh < y1 - 2:
+                    canvas.create_line(x0 + 3, _row + _lh - 3,
+                                       x1 - 3, _row + _lh - 3,
+                                       fill="#e0e0e0", tags=tag)
+                    _row += _lh
+            elif cls == "VBX:SSDrive":
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                _bw = max(12, min(18, y1 - y0))
+                canvas.create_rectangle(x1 - _bw, y0, x1, y1,
+                                        fill="#c0c0c0", outline="black",
+                                        tags=tag)
+                canvas.create_polygon(
+                    x1 - _bw / 2 - 4, (y0 + y1) / 2 - 2,
+                    x1 - _bw / 2 + 4, (y0 + y1) / 2 - 2,
+                    x1 - _bw / 2, (y0 + y1) / 2 + 3,
+                    fill="black", tags=tag)
+            elif cls in ("VBX:MhSpread", "VBX:MHChart",
+                         "VBX:Mh3dCalendar"):
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                for _k in range(1, 6):
+                    gx = x0 + (x1 - x0) * _k / 6
+                    gy = y0 + (y1 - y0) * _k / 6
+                    canvas.create_line(gx, y0, gx, y1,
+                                       fill="#c0c0c0", tags=tag)
+                    canvas.create_line(x0, gy, x1, gy,
+                                       fill="#c0c0c0", tags=tag)
+                canvas.create_rectangle(
+                    x0, y0, x1, y0 + min(16, (y1 - y0) / 6),
+                    fill="#c0c0c0", outline="", tags=tag)
+            elif cls in ("VBX:csPicture", "VBX:ImageMan"):
+                canvas.create_rectangle(x0, y0, x1, y1,
+                                        fill=back or "#e8e8e8",
+                                        outline="black", tags=tag)
+                canvas.create_line(x0, y0, x1, y1, fill="#a0a0a0",
+                                   tags=tag)
+                canvas.create_line(x0, y1, x1, y0, fill="#a0a0a0",
+                                   tags=tag)
+            elif cls in ("VBX:MhState", "VBX:MhTool", "VBX:MhCommand"):
+                canvas.create_rectangle(x0, y0, x1, y1,
+                                        fill=back or "#c0c0c0",
+                                        outline="black", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
+                                   fill="#404040", tags=tag)
+                canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
+                                   fill="#404040", tags=tag)
+            elif cls in ("VBX:HMeter", "VBX:Gauge"):
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                if (x1 - x0) >= (y1 - y0):
+                    canvas.create_rectangle(
+                        x0 + 2, y0 + 2, x0 + (x1 - x0) / 2, y1 - 2,
+                        fill="#3050a0", outline="", tags=tag)
+                else:
+                    canvas.create_rectangle(
+                        x0 + 2, (y0 + y1) / 2, x1 - 2, y1 - 2,
+                        fill="#3050a0", outline="", tags=tag)
+            elif cls == "VBX:VideoSoftIndexTab":
+                canvas.create_rectangle(x0, y0 + 14, x1, y1,
+                                        fill=back or "#c0c0c0",
+                                        outline="#808080", tags=tag)
+                canvas.create_rectangle(x0, y0, x0 + min(90, x1 - x0),
+                                        y0 + 14, fill=back or "#c0c0c0",
+                                        outline="#808080", tags=tag)
+            elif cls == "VBX:VBAScroll":
+                canvas.create_rectangle(x0, y0, x1, y1, fill="#e8e8e8",
+                                        outline="black", tags=tag)
+                canvas.create_rectangle(
+                    x0, y0, x1, y0 + min(16, (y1 - y0) / 2),
+                    fill="#c0c0c0", outline="black", tags=tag)
+                canvas.create_rectangle(
+                    x0, y1 - min(16, (y1 - y0) / 2), x1, y1,
+                    fill="#c0c0c0", outline="black", tags=tag)
+            elif cls == "VBX:vsPrinter":
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                canvas.create_rectangle(x0 + 6, y0 + 6, x1 - 6, y1 - 6,
+                                        fill="", outline="#c0c0c0",
+                                        tags=tag)
+            elif cls == "VBX:StatusBar":
+                canvas.create_rectangle(x0, y0, x1, y1, fill="#c0c0c0",
+                                        outline="#808080", tags=tag)
+                canvas.create_line(x0, y0 + 1, x1, y0 + 1,
+                                   fill="white", tags=tag)
+            else:  # CurTimeCtl 時鐘標籤
+                canvas.create_rectangle(x0, y0, x1, y1,
+                                        fill=back or "#c0c0c0",
+                                        outline="#808080", tags=tag)
+            if label:
+                canvas.create_text(
+                    x0 + 3, y0 + 2, anchor="nw",
+                    text=self._clip_single(label, font, x1 - x0 - 6),
+                    font=font, fill=fore, tags=tag)
+            elif not clean:
+                canvas.create_text(
+                    x0 + 3, y1 - 3, anchor="sw",
+                    text=self._clip_single(
+                        f"{ctl['name']} {cls}", font, x1 - x0 - 6),
+                    font=("Microsoft JhengHei UI", -10),
+                    fill="#606060", tags=tag)
         else:
             canvas.create_rectangle(
                 x0, y0, x1, y1, fill=back or "#c0c0c0",
@@ -6966,9 +7316,11 @@ class Vb1GuiApp:
             # 避免窄控制項名稱逐字直排）；無 caption 才顯示名稱
             if caption:
                 canvas.create_text(
-                    x0 + 3, y0 + 3, anchor="nw", text=caption[:60],
-                    font=font, fill=fore,
-                    width=max(x1 - x0 - 6, 10), tags=tag)
+                    x0 + 3, y0 + 3, anchor="nw",
+                    text=self._wrap_clip(caption, font,
+                                         max(x1 - x0 - 6, 1),
+                                         max(y1 - y0 - 6, 1)),
+                    font=font, fill=fore, tags=tag)
                 if not clean:
                     canvas.create_text(
                         x0 + 3, y1 - 3, anchor="sw",
@@ -7101,6 +7453,24 @@ class Vb1GuiApp:
             widget.tag_remove("search_hit", "1.0", "end")
             self._search_pos[widget] = "1.0"
         self.search_info.configure(text="")
+
+    def on_export_project(self):
+        if not self.report or not self.exe_path:
+            self.messagebox.showwarning("尚未解碼", "請先完成解碼再匯出專案。")
+            return
+        out_dir = self.filedialog.askdirectory(title="選擇專案匯出資料夾")
+        if not out_dir:
+            return
+        try:
+            stats = core.export_project(self.exe_path, self.report, out_dir)
+        except Exception as exc:
+            self.messagebox.showerror("專案匯出失敗", f"無法匯出專案：\n{exc}")
+            return
+        self.set_status("專案已匯出至：" + out_dir)
+        self.messagebox.showinfo(
+            "專案匯出完成",
+            "已匯出至：\n" + out_dir +
+            "\n（附 復原報告.md，生成名/推定/遺失逐項明標）")
 
     def on_export(self):
         if not self.report:

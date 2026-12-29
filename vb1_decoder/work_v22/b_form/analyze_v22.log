@@ -1,0 +1,207 @@
+[v22 all92] counter={"forms": 760, "geom_controls": 11396, "clean_drawn_old": 10214, "clean_drawn_new": 9931, "overlap_parent_child_old": 3046, "overlap_parent_child_new": 2889, "text_shown_old": 6425, "text_shown_new": 6264, "visible_false_hidden": 966, "overlap_nonparent_old": 3156, "overlap_nonparent_new": 2062, "text_overflow_v17_old": 968, "text_overflow_v17_new": 945, "staging_hidden": 216, "text_overflow_wrap_old": 233, "text_overflow_wrap_new": 220, "vbx_visible_false_hidden": 146, "hidden_ancestor_hidden": 283}
+[v22 all92] overlap_cat={'B_container_contains': 370, 'E2_decor_overlap': 153, 'A_ancestor_descendant': 1209, 'C_same_rect_stacked': 48, 'E1_decor_contains': 221, 'F_interactive_candidate': 60, 'G_other': 1} sum=2062
+[v22 all126] counter={"forms": 1068, "geom_controls": 16739, "clean_drawn_old": 15220, "clean_drawn_new": 14874, "overlap_parent_child_old": 4544, "overlap_parent_child_new": 4387, "text_shown_old": 9742, "text_shown_new": 9540, "visible_false_hidden": 1240, "overlap_nonparent_old": 4001, "overlap_nonparent_new": 2903, "text_overflow_v17_old": 1283, "text_overflow_v17_new": 1247, "staging_hidden": 279, "text_overflow_wrap_old": 324, "text_overflow_wrap_new": 309, "vbx_visible_false_hidden": 215, "hidden_ancestor_hidden": 346}
+[v22 all126] overlap_cat={'B_container_contains': 708, 'E2_decor_overlap': 226, 'A_ancestor_descendant': 1485, 'C_same_rect_stacked': 67, 'E1_decor_contains': 299, 'F_interactive_candidate': 96, 'G_other': 22} sum=2903
+
+== 重疊子分類（92支，含非視覺/Line-Shape/透明標籤拆分）==
+A_ancestor_descendant 1209
+B_container_contains 330
+E1_decor_contains 151
+E2_decor_overlap 110
+J_transparent_label 101
+I_line_shape_bbox 86
+F_interactive_candidate 60
+C_same_rect_stacked 13
+H_nonvisual_involved 2
+sum 2062
+
+== 重疊類別對 top30 ==
+('VBX:SSPanel', 'VBX:SSPanel') 335
+('Label', 'VBX:SSPanel') 250
+('TextBox', 'VBX:SSPanel') 148
+('ComboBox', 'VBX:SSPanel') 125
+('VBX:SSCommand', 'VBX:SSPanel') 108
+('VBX:SSPanel', 'VBX:SSRibbon') 78
+('VBX:SSFrame', 'VBX:SSPanel') 70
+('CommandButton', 'Label') 68
+('Label', 'VBX:SSFrame') 59
+('Image', 'VBX:SSPanel') 57
+('VBX:SSCheck', 'VBX:SSPanel') 49
+('PictureBox', 'PictureBox') 38
+('TextBox', 'VBX:SSFrame') 38
+('Label', 'PictureBox') 37
+('Image', 'VBX:SSRibbon') 34
+('Image', 'Shape') 34
+('Label', 'Shape') 34
+('Label', 'TextBox') 33
+('ComboBox', 'Label') 32
+('VBX:MhCardDeck', 'VBX:MhCardDeck') 28
+('TextBox', 'VBX:Label3D') 22
+('CommandButton', 'PictureBox') 20
+('ComboBox', 'VBX:SSFrame') 20
+('OptionButton', 'VBX:Label3D') 19
+('VBX:SSOption', 'VBX:SSPanel') 19
+('Label', 'Label') 18
+('Frame', 'OptionButton') 16
+('CheckBox', 'Frame') 15
+('TextBox', 'TextBox') 14
+('HScrollBar', 'VBX:SSPanel') 14
+
+== 重疊樣本 top15 ==
+FontMonster 1180
+DBLMATCH.EXE 186
+InvestorsToolkit 133
+VirtualElectronicScorebook 68
+GroceryManager 66
+FoxFire13Solitaire 40
+WavSorter 36
+NetChess 33
+FS.EXE 31
+GOLF.EXE 31
+SWATM.EXE 25
+MeasurePleasure 25
+QDialer 20
+GoFigure 17
+BBRRW 16
+
+-- examples A_ancestor_descendant
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'CheckBox', 'SigTBox1', [720, 480, 735, 255])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'CheckBox', 'SigDBox1', [720, 840, 3615, 255])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'CheckBox', 'SigTBox2', [720, 1560, 735, 255])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'CheckBox', 'SigDBox2', [720, 1920, 3615, 255])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'OptionButton', 'Pacific', [1440, 2592, 780, 252])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'OptionButton', 'Mountain', [2304, 2592, 972, 252])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'OptionButton', 'Central', [3360, 2592, 876, 252])
+   ('BBRRW', 'PrefList', 'Frame', 'Frame1', [360, 0, 5055, 3015], 'OptionButton', 'Eastern', [4320, 2592, 876, 252])
+
+-- examples B_container_contains
+   ('Filer', 'opening', 'PictureBox', 'Picture1', [0, 0, 3480, 4170], 'PictureBox', 'Picture6', [1110, 1560, 630, 735])
+   ('Rockford', 'Form1', 'PictureBox', 'Picture1', [900, 3450, 5085, 2925], 'PictureBox', 'Picture2', [4875, 4425, 465, 465])
+   ('Rockford', 'opening', 'PictureBox', 'Picture1', [0, 0, 3480, 4170], 'PictureBox', 'Picture6', [1110, 1560, 630, 735])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'PUSH3', [9045, 1065, 510, 510])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'PUSH4', [9045, 1605, 510, 510])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'PUSH5', [9045, 2130, 510, 510])
+   ('WINWIS', 'FRM_Options', 'PictureBox', 'SampleBox', [5520, 480, 2895, 3255], 'Label', 'WinWisLabel', [5640, 480, 2655, 495])
+   ('WINWIS', 'FRM_Options', 'PictureBox', 'SampleBox', [5520, 480, 2895, 3255], 'PictureBox', 'SampleQuoteBox', [5880, 1080, 2175, 2415])
+
+-- examples C_same_rect_stacked
+   ('BBRRW', 'ChDest', 'TextBox', 'TopicName', [1344, 576, 2892, 288], 'ComboBox', 'TopicShow', [1344, 576, 2892, 288])
+   ('InvestorsToolkit', 'CdnMort', 'VBX:Grid', 'Grid4', [2520, 0, 6990, 6360], 'TextBox', 'TxtBox', [2550, 0, 6990, 6345])
+   ('InvestorsToolkit', 'PlanK', 'VBX:Grid', 'Grid7', [2745, 0, 6765, 6360], 'TextBox', 'TxtBox', [2745, 0, 6765, 6360])
+   ('QDialer', 'QDialer', 'CommandButton', 'EditButton[0]', [3120, 2820, 735, 345], 'VBX:VideoSoftElastic', 'VSElastic7', [3120, 2820, 690, 315])
+   ('QDialer', 'QDialer', 'CommandButton', 'DialButton[1]', [3450, 3225, 735, 345], 'VBX:VideoSoftElastic', 'VSElastic4', [3480, 3240, 705, 315])
+   ('QDialer', 'QDialer', 'CommandButton', 'CancelButton', [1080, 2820, 735, 345], 'VBX:VideoSoftElastic', 'VSElastic3', [1080, 2820, 705, 315])
+   ('FontMonster', 'ViewForm', 'VBX:SSCommand', 'ToggleChar[0]', [970, 335, 765, 330], 'VBX:SSCommand', 'ToggleChar[1]', [970, 335, 765, 330])
+   ('FontMonster', 'PrintFrm', 'VBX:SSCommand', 'PrintNowButton', [7255, 915, 765, 330], 'VBX:SSCommand', 'StopButton', [7255, 915, 765, 330])
+
+-- examples E1_decor_contains
+   ('FS.EXE', 'frmMain', 'PictureBox', 'picStats', [8280, 3735, 420, 210], 'Label', 'lblScore', [6435, 3735, 2310, 240])
+   ('DBLMATCH.EXE', 'Double_Match', 'VBX:SSRibbon', 'gp_Square[4]', [2070, 540, 480, 480], 'Image', 'im_Phrase[5]', [2145, 585, 390, 435])
+   ('DBLMATCH.EXE', 'Double_Match', 'VBX:SSRibbon', 'gp_Square[1]', [630, 540, 480, 480], 'Image', 'im_Phrase[1]', [645, 585, 390, 435])
+   ('BOGLE.EXE', 'frmDict', 'Label', 'Label5', [1140, 2700, 3195, 255], 'Label', 'Label4', [720, 2400, 3915, 675])
+   ('AMAZONS.EXE', 'Form1', 'Frame', 'Frame1', [600, 3240, 2175, 2535], 'TextBox', 'Text2', [120, 60, 3375, 6375])
+   ('AMAZONS.EXE', 'Form1', 'TextBox', 'Text2', [120, 60, 3375, 6375], 'Image', 'Image12', [2520, 5880, 480, 480])
+   ('AMAZONS.EXE', 'Form1', 'TextBox', 'Text2', [120, 60, 3375, 6375], 'Image', 'Image11', [1920, 5880, 480, 480])
+   ('AMAZONS.EXE', 'Form1', 'TextBox', 'Text2', [120, 60, 3375, 6375], 'Image', 'Image10', [1320, 5880, 480, 480])
+
+-- examples E2_decor_overlap
+   ('Rockford', 'Form1', 'TextBox', 'Text1', [900, 75, 5070, 3315], 'PictureBox', 'Picture3', [4875, 3000, 465, 465])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [30, 1500, 1095, 1470])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [1155, 1500, 1095, 1470])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [2280, 1500, 1095, 1470])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [3405, 1500, 1095, 1470])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [4530, 1500, 1095, 1470])
+   ('GAPS', 'CARD_8', 'PictureBox', 'BIGONE_PIC', [-855, 915, 29820, 1950], 'PictureBox', 'CARD', [5655, 1500, 1095, 1470])
+   ('VBDIAL', 'Intro', 'Label', 'Label1', [1080, 240, 1575, 375], 'Label', 'Label5', [2400, 360, 375, 255])
+
+-- examples F_interactive_candidate
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[35]', [6720, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[28]', [6720, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[34]', [5640, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[27]', [5640, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[33]', [4560, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[26]', [4560, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[32]', [3480, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[25]', [3480, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[31]', [2400, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[24]', [2400, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[30]', [1320, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[23]', [1320, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[29]', [240, 2040, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[22]', [240, 1560, 852, 1140])
+   ('GOLF.EXE', 'Golf', 'VBX:MhCardDeck', 'MhTableau[28]', [6720, 1560, 852, 1140], 'VBX:MhCardDeck', 'MhTableau[21]', [6720, 1080, 852, 1140])
+
+-- examples H_nonvisual_involved
+   ('QDialer', 'QDialer', 'VBX:vsPrinter', 'vsPrinter1', [2835, 2505, 420, 315], 'VBX:VideoSoftElastic', 'VSElastic1', [0, 0, 7065, 4410])
+   ('QDialer', 'QDialer', 'VBX:vsPrinter', 'vsPrinter1', [2835, 2505, 420, 315], 'VBX:VideoSoftElastic', 'Status', [30, 2445, 6930, 270])
+
+-- examples I_line_shape_bbox
+   ('NEDWORLD.EXE', 'NEDMAIN', 'VBX:SSPanel', 'Play_Area', [120, 840, 4155, 3735], 'Shape', 'RedBase', [60, 840, 4935, 3735])
+   ('NEDWORLD.EXE', 'NEDMAIN', 'PictureBox', 'Ned_Body', [1860, 2340, 120, 120], 'Shape', 'RedBase', [60, 840, 4935, 3735])
+   ('ZANTI05.EXE', 'Form2', 'Shape', 'Shape2', [4410, 0, 555, 375], 'Image', 'Image1', [90, 90, 4800, 3000])
+   ('ZANTI05.EXE', 'Form2', 'Shape', 'Shape1', [0, 0, 555, 375], 'Image', 'Image1', [90, 90, 4800, 3000])
+   ('KINGCORN.EXE', 'Form1', 'PictureBox', 'Win_Lose_Box', [900, 5400, 1215, 615], 'Shape', 'Shape2', [960, 5430, 1185, 615])
+   ('KINGCORN.EXE', 'Form1', 'Label', 'Label1', [450, 2160, 2235, 255], 'Shape', 'Shape1', [480, 2160, 2235, 285])
+   ('ICICLE.EXE', 'DeckPick', 'VBX:MhCardDeck', 'CardDeck[0]', [120, 300, 1065, 1425], 'Shape', 'Shape1', [45, 180, 1230, 1635])
+   ('SWATM.EXE', 'FrmHighScore', 'Shape', 'Shape6', [3960, 4560, 3015, 1215], 'Label', 'Label30', [3960, 5520, 3015, 255])
+
+-- examples J_transparent_label
+   ('QDialer', 'Unregistered', 'Label', 'Label1[13]', [30, 2205, 6120, 240], 'Label', 'Label1[0]', [15, 2190, 6120, 240])
+   ('MeasurePleasure', 'Ves_Form1', 'PictureBox', 'Picture7', [0, 120, 6525, 4665], 'Label', 'Label3', [4440, 3360, 1215, 255])
+   ('MeasurePleasure', 'Ves_Form1', 'PictureBox', 'Picture7', [0, 120, 6525, 4665], 'Label', 'Label2', [3000, 3360, 1335, 255])
+   ('MeasurePleasure', 'Ves_Form1', 'PictureBox', 'Picture7', [0, 120, 6525, 4665], 'Label', 'Label1', [1440, 3360, 1335, 255])
+   ('BioBase', 'Opening', 'Label', 'RegisterText', [435, 1725, 3900, 270], 'Label', 'VerText', [2160, 1680, 1935, 255])
+   ('BioBase', 'Opening', 'Label', 'VerText', [2160, 1680, 1935, 255], 'Image', 'Image1', [0, 0, 4755, 2130])
+   ('FontMonster', 'ViewForm', 'VBX:SSPanel', 'Panel3D8', [4005, 1155, 1285, 255], 'Label', 'Label3', [3945, 1080, 1395, 390])
+   ('FontMonster', 'ViewForm', 'HScrollBar', 'ScrollSize', [4020, 1170, 1260, 225], 'Label', 'Label3', [3945, 1080, 1395, 390])
+
+== clean drawn 類別普查（92支）==
+Label 3490 
+CommandButton 1450 
+TextBox 998 
+PictureBox 683 
+VBX:SSPanel 494 
+Image 481 
+OptionButton 369 
+VBX:SSCommand 322 
+CheckBox 277 
+ComboBox 165 
+Frame 161 
+ListBox 127 
+VBX:Label3D 110 
+Line 109 
+Shape 90 
+VBX:SSFrame 78 
+VBX:SSOption 72 
+VBX:SSRibbon 71   <-- 無專屬分支(通用灰框)
+VBX:SSCheck 67 
+VBX:MhCardDeck 56 
+DirListBox 40 
+DriveListBox 37 
+FileListBox 29 
+VBX:VideoSoftElastic 29 
+VBX:Grid 27 
+VScrollBar 26 
+HScrollBar 23 
+VBX:Mh3dButn 11 
+VBX:Spin 6 
+VBX:CGroupBox 5 
+VBX:GRAPH 3 
+VBX:MhFileList 3   <-- 無專屬分支(通用灰框)
+VBX:csPicture 3   <-- 無專屬分支(通用灰框)
+VBX:ClfFld100 2 
+VBX:MhThreed 2 
+VBX:MhState 2   <-- 無專屬分支(通用灰框)
+VBX:MhTool 2   <-- 無專屬分支(通用灰框)
+VBX:MhCommand 2   <-- 無專屬分支(通用灰框)
+VBX:TxtWnd 1 
+VBX:HMeter 1   <-- 無專屬分支(通用灰框)
+VBX:MhSpread 1   <-- 無專屬分支(通用灰框)
+VBX:vsPrinter 1   <-- 無專屬分支(通用灰框)
+VBX:VideoSoftIndexTab 1   <-- 無專屬分支(通用灰框)
+VBX:Gauge 1   <-- 無專屬分支(通用灰框)
+VBX:CurTimeCtl 1   <-- 無專屬分支(通用灰框)
+VBX:SSDrive 1   <-- 無專屬分支(通用灰框)
+VBX:VBAScroll 1   <-- 無專屬分支(通用灰框)
+drawn total 9931
+nonvisual drawn {'VBX:ClfFld100': 2, 'VBX:vsPrinter': 1} 3
+
+== 文字溢出（92支）220/6264 = 3.51% ==
+by class [('Label', 111), ('CheckBox', 83), ('OptionButton', 14), ('VBX:SSCommand', 10), ('CommandButton', 2)]
+by sample top15 [('BioBase', 78), ('MultiLabel', 32), ('WindowsMailManager', 25), ('Subliminal', 10), ('SimpleLauncher', 10), ('HelpColr', 8), ('TTT.EXE', 7), ('CLOCKSOL.EXE', 6), ('LottoWin', 6), ('PrintEnvelope', 5), ('BBRRW', 4), ('WetNWild', 4), ('NEDWORLD.EXE', 3), ('ZANTI05.EXE', 3), ('BOGLE.EXE', 3)]
+by font [((None, False), 147), (('MS Sans Serif', True), 36), (('Helv', True), 10), (('Times New Roman', True), 8), (('Dingbats1', True), 6), (('Arial', True), 3), (('TimesNewRomanPS', True), 3), (('Monotype Corsiva', True), 2), (('Americo Outline', True), 2), (('Roman', True), 1), (('Minstrel', True), 1), (('MS Serif', True), 1)]
+by ratio Counter({'>2': 135, '1.5-2': 57, '1.1-1.5': 22, '<1.1': 6})
+by align [(('Label', None), 104), (('CheckBox', None), 83), (('OptionButton', None), 14), (('VBX:SSCommand', None), 10), (('Label', 2), 5), (('CommandButton', None), 2), (('Label', 1), 2)]

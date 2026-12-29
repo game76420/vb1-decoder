@@ -1,0 +1,535 @@
+{
+ "note": "第二十二輪 C 全新盲測：archive.org 來源（VB1 含 630-windows-3x-games 合輯 zip 內個別 zip 直連），NE import 驗證版本，樣本只靜態分析絕不執行、不打包、不上傳 GitHub。",
+ "selected": [
+  {
+   "name": "MixCase136",
+   "title": "Windows 3.1 Shareware: mixcs136",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "win3_mixcs136",
+   "inner_path": null,
+   "url": "https://archive.org/download/win3_mixcs136/mixcs136.zip",
+   "zip": "mixcs136.zip",
+   "zip_path": "work_v22/c_blind/samples/MixCase136/mixcs136.zip",
+   "zip_bytes": 26267,
+   "zip_sha256": "11dc45589d39e77e30538cea1e3e1f1b47afc7be2c24d8470ab21f39575f9023",
+   "exe": "MIXCASE.EXE",
+   "exe_path": "work_v22/c_blind/samples/MixCase136/extracted/MIXCASE.EXE",
+   "exe_bytes": 57373,
+   "exe_sha256": "1b512be3af86858d96155abea4d3105fd37bf098f9bb4c40f1cc06305df90d58",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "IconChoice12",
+   "title": "Windows Shareware: ICOCHZ12",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "win31_festival_ICOCHZ12",
+   "inner_path": null,
+   "url": "https://archive.org/download/win31_festival_ICOCHZ12/ICOCHZ12.ZIP",
+   "zip": "ICOCHZ12.ZIP",
+   "zip_path": "work_v22/c_blind/samples/IconChoice12/ICOCHZ12.ZIP",
+   "zip_bytes": 19218,
+   "zip_sha256": "34f331257950e912ec04dfd6f157a1794693971bb16d6ef865933e77eadfd021",
+   "exe": "ICO-CHZ.EXE",
+   "exe_path": "work_v22/c_blind/samples/IconChoice12/extracted/ICO-CHZ.EXE",
+   "exe_bytes": 47818,
+   "exe_sha256": "5924d64992cfbb1b0b0d3a3c91d5118feef8970ca5fa47776ccd41b80f55dc38",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "FourPlay10",
+   "title": null,
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "630-windows-3x-games",
+   "inner_path": "630Windows3.0Games.zip/4PLAY10.ZIP",
+   "url": "https://archive.org/download/630-windows-3x-games/630Windows3.0Games.zip/4PLAY10.ZIP",
+   "zip": "4PLAY10.ZIP",
+   "zip_path": "work_v22/c_blind/samples/G630_4PLAY10/4PLAY10.ZIP",
+   "zip_bytes": 48370,
+   "zip_sha256": "4224ab58dd94801300c45f2254809d5e3bf3bae5b0917b3e067637ce1f5713c3",
+   "exe": "4PLAY.EXE",
+   "exe_path": "work_v22/c_blind/samples/G630_4PLAY10/extracted/4PLAY.EXE",
+   "exe_bytes": 36008,
+   "exe_sha256": "1bb4da7ddd4c5170795350925cd04f72133276d8ec06dffd003d7c1b10613550",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "Empire15",
+   "title": null,
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "630-windows-3x-games",
+   "inner_path": "630Windows3.0Games.zip/GEMPW15.ZIP",
+   "url": "https://archive.org/download/630-windows-3x-games/630Windows3.0Games.zip/GEMPW15.ZIP",
+   "zip": "GEMPW15.ZIP",
+   "zip_path": "work_v22/c_blind/samples/G630_GEMPW15/GEMPW15.ZIP",
+   "zip_bytes": 368591,
+   "zip_sha256": "8b5830e3634bbc751ac9dc8e46a1b7ca904197482eedb03463eb2ed0a65b825c",
+   "exe": "EMPIRE.EXE",
+   "exe_path": "work_v22/c_blind/samples/G630_GEMPW15/extracted/EMPIRE.EXE",
+   "exe_bytes": 158344,
+   "exe_sha256": "289157b4975d49eadc79dc17665cf019d3fa209931885dfdde10776f111bd154",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "GuessIt",
+   "title": null,
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "630-windows-3x-games",
+   "inner_path": "630Windows3.0Games.zip/GUESS1.ZIP",
+   "url": "https://archive.org/download/630-windows-3x-games/630Windows3.0Games.zip/GUESS1.ZIP",
+   "zip": "GUESS1.ZIP",
+   "zip_path": "work_v22/c_blind/samples/G630_GUESS1/GUESS1.ZIP",
+   "zip_bytes": 61893,
+   "zip_sha256": "9a53387a1bb4e9f906938a1af658bb6cddd6988667b61d08c6323531878f2850",
+   "exe": "GUESSIT!.EXE",
+   "exe_path": "work_v22/c_blind/samples/G630_GUESS1/extracted/GUESSIT!.EXE",
+   "exe_bytes": 281315,
+   "exe_sha256": "f09474fe9268e7fad4a4a2fda5a18c025105e7ba6e43d73988cf3a177c6c3e76",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "LifeWorks",
+   "title": null,
+   "category": "app",
+   "fresh_blind": true,
+   "archive_id": "630-windows-3x-games",
+   "inner_path": "630Windows3.0Games.zip/LIFEWRKS.ZIP",
+   "url": "https://archive.org/download/630-windows-3x-games/630Windows3.0Games.zip/LIFEWRKS.ZIP",
+   "zip": "LIFEWRKS.ZIP",
+   "zip_path": "work_v22/c_blind/samples/G630_LIFEWRKS/LIFEWRKS.ZIP",
+   "zip_bytes": 36180,
+   "zip_sha256": "00d289bc7fb326c832c5659331900f6343a86421a92d5793e258525402da26ae",
+   "exe": "LIFEWS.EXE",
+   "exe_path": "work_v22/c_blind/samples/G630_LIFEWRKS/extracted/LIFEWS.EXE",
+   "exe_bytes": 51405,
+   "exe_sha256": "d0b8b6f35020ecd583d2933a0fa009341ae96555eed9212cfa1de53f2c0a83b3",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "WinHangman",
+   "title": null,
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "630-windows-3x-games",
+   "inner_path": "630Windows3.0Games.zip/WINHAN.ZIP",
+   "url": "https://archive.org/download/630-windows-3x-games/630Windows3.0Games.zip/WINHAN.ZIP",
+   "zip": "WINHAN.ZIP",
+   "zip_path": "work_v22/c_blind/samples/G630_WINHAN/WINHAN.ZIP",
+   "zip_bytes": 123776,
+   "zip_sha256": "d33aac77a27dcbd733e4bebd688074f8d7c1c2f5752e7bc030120882bf1d37af",
+   "exe": "WINHANG.EXE",
+   "exe_path": "work_v22/c_blind/samples/G630_WINHAN/extracted/WINHANG.EXE",
+   "exe_bytes": 70544,
+   "exe_sha256": "beb47d94ba7ec48d535227a4069a9b42074d01e1cf5b1a8e09666fce5b3a0714",
+   "ne_import": "VBRUN100",
+   "vb_version": 1,
+   "imports": [
+    "VBRUN100"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "FoxFire13",
+   "title": "FoxFire 13 Solitaire v1.02",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "FF13W102",
+   "inner_path": null,
+   "url": "https://archive.org/download/FF13W102/FF13W102.ZIP",
+   "zip": "FF13W102.ZIP",
+   "zip_path": "work_v22/c_blind/samples/FoxFire13/FF13W102.ZIP",
+   "zip_bytes": 214289,
+   "zip_sha256": "0ff58415fa5625dac6caf0f82776282ddcd7c03f1614b49d1fc21eda0d5a7016",
+   "exe": "FF13.EXE",
+   "exe_path": "work_v22/c_blind/samples/FoxFire13/extracted/FF13.EXE",
+   "exe_bytes": 108875,
+   "exe_sha256": "2f8abd21f145fd9f03cbb90142d2896d2a0502ae3cbbf036914b124d94a84802",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "BlackBox10",
+   "title": "Windows 3.1 Shareware: b_box10",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "win3_b_box10",
+   "inner_path": null,
+   "url": "https://archive.org/download/win3_b_box10/b_box10.zip",
+   "zip": "b_box10.zip",
+   "zip_path": "work_v22/c_blind/samples/BBox10/b_box10.zip",
+   "zip_bytes": 13005,
+   "zip_sha256": "0d868a94f03afc9065a5fdbda2acd1b8cb05cea342d5aa0dcf4927a4e46b25bd",
+   "exe": "BLACKBOX.EXE",
+   "exe_path": "work_v22/c_blind/samples/BBox10/extracted/BLACKBOX.EXE",
+   "exe_bytes": 32034,
+   "exe_sha256": "5651effcf22e8afa8c4401879e1d7bb136367ce69bca1527c4a493e86b9b9ad0",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "FootBall10",
+   "title": "Windows 3.1 Shareware: footst10",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "win3_footst10",
+   "inner_path": null,
+   "url": "https://archive.org/download/win3_footst10/footst10.zip",
+   "zip": "footst10.zip",
+   "zip_path": "work_v22/c_blind/samples/FootSteps10/footst10.zip",
+   "zip_bytes": 96913,
+   "zip_sha256": "f5cb414f79454815248b0e78b3eff737a396ba2c955c2a789f038c260092433c",
+   "exe": "FOOTBALL.EXE",
+   "exe_path": "work_v22/c_blind/samples/FootSteps10/extracted/FOOTBALL.EXE",
+   "exe_bytes": 182693,
+   "exe_sha256": "1cd06c240e27b9ceb3fbbcff7266899e68007bef2f02fbf7244eb14c99e6812c",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "GroceryManager202",
+   "title": "GROCERY MANAGER FOR WINDOWS v2.02",
+   "category": "app",
+   "fresh_blind": true,
+   "archive_id": "GMW202_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/GMW202_ZIP/GMW202.ZIP",
+   "zip": "GMW202.ZIP",
+   "zip_path": "work_v22/c_blind/samples/GroceryManager202/GMW202.ZIP",
+   "zip_bytes": 423219,
+   "zip_sha256": "4fbe42d9ad7bf4c06ced8b9450b6ed0abdf3b21e0861c0d50de161f78f1ecc37",
+   "exe": "GMW.EXE",
+   "exe_path": "work_v22/c_blind/samples/GroceryManager202/extracted/GMW.EXE",
+   "exe_bytes": 299338,
+   "exe_sha256": "452ff5f4c6a687456e7146beb643f0ec53f29e8e8ded890c00f4728b92b317bd",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "WinBond31a",
+   "title": "WINBOND V3.1a",
+   "category": "app",
+   "fresh_blind": true,
+   "archive_id": "WBD31A_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/WBD31A_ZIP/WBD31A.ZIP",
+   "zip": "WBD31A.ZIP",
+   "zip_path": "work_v22/c_blind/samples/WinBond31a/WBD31A.ZIP",
+   "zip_bytes": 91829,
+   "zip_sha256": "12aed96cb9f4707facc63a21c7ad634b43ea51611071681b683431bb0aa17bbb",
+   "exe": "WINBOND.EXE",
+   "exe_path": "work_v22/c_blind/samples/WinBond31a/extracted/WINBOND.EXE",
+   "exe_bytes": 160295,
+   "exe_sha256": "13a3c7d6ff15c5e39eb3203d4ebf808d8e9091a0cda232e6b9407d6205b7051f",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "ViaPrint",
+   "title": "ViaPrint! for Windows",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "VIAPRINT_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/VIAPRINT_ZIP/VIAPRINT.ZIP",
+   "zip": "VIAPRINT.ZIP",
+   "zip_path": "work_v22/c_blind/samples/ViaPrint/VIAPRINT.ZIP",
+   "zip_bytes": 94405,
+   "zip_sha256": "0d94a2894848475ca931562d8e7f910a31f3e59f621bdfd12bc84ce2dc3010e1",
+   "exe": "VIA.EXE",
+   "exe_path": "work_v22/c_blind/samples/ViaPrint/extracted/VIA.EXE",
+   "exe_bytes": 363080,
+   "exe_sha256": "b1dda3c4486d7172192abcf7e69f94775fd17e2ef0f2a0b80499dfca329ca301",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "PrintSwitch13",
+   "title": "PrintSwitch 1.3",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "PSW13_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/PSW13_ZIP/PSW13.ZIP",
+   "zip": "PSW13.ZIP",
+   "zip_path": "work_v22/c_blind/samples/PrintSwitch13/PSW13.ZIP",
+   "zip_bytes": 22179,
+   "zip_sha256": "8a3c8c2613b8b2edc4d0651dd7e2ae30a4c1f2a684a987edd14ce9e2da02ebec",
+   "exe": "PSWITCH.EXE",
+   "exe_path": "work_v22/c_blind/samples/PrintSwitch13/extracted/PSWITCH.EXE",
+   "exe_bytes": 33034,
+   "exe_sha256": "3e5af52c671ca6c3f647099bf003b24b51acf140c883e96d7aea960b26b55792",
+   "ne_import": "VBRUN200",
+   "vb_version": 2,
+   "imports": [
+    "VBRUN200"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "Spades27",
+   "title": "Spades The Card Game v2.7",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "SPADES_201708",
+   "inner_path": null,
+   "url": "https://archive.org/download/SPADES_201708/SPADES.zip",
+   "zip": "SPADES.zip",
+   "zip_path": "work_v22/c_blind/samples/Spades27/SPADES.zip",
+   "zip_bytes": 156690,
+   "zip_sha256": "133f89682fce67c5ffecf489ce8273bfc7b26c937b603aa79413ea17e34a2908",
+   "exe": "SPADES.EXE",
+   "exe_path": "work_v22/c_blind/samples/Spades27/extracted/SPADES.EXE",
+   "exe_bytes": 457348,
+   "exe_sha256": "4f88c59d84f31ddc79800cf2f07ee44b8ac7ee07de7a56e0150351df75ab93b2",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "CardsMore25",
+   "title": "Cards+More v2.5",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "CARDSM25_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/CARDSM25_ZIP/CARDSM25.ZIP",
+   "zip": "CARDSM25.ZIP",
+   "zip_path": "work_v22/c_blind/samples/CardsMore25/CARDSM25.ZIP",
+   "zip_bytes": 349140,
+   "zip_sha256": "9a5c58f2044e40f6477aeacf7c7e0e68506909feb8fc446385a1433f53446a6a",
+   "exe": "CARDS.EXE",
+   "exe_path": "work_v22/c_blind/samples/CardsMore25/extracted/CARDS.EXE",
+   "exe_bytes": 165647,
+   "exe_sha256": "bb1b4589cad9c38fa42359d4f30007d720b1fdc44acc575b8a1120921290697a",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "AcesUp09",
+   "title": "Windows Shareware: SOLATR09",
+   "category": "game",
+   "fresh_blind": true,
+   "archive_id": "win31_festival_SOLATR09",
+   "inner_path": null,
+   "url": "https://archive.org/download/win31_festival_SOLATR09/SOLATR09.ZIP",
+   "zip": "SOLATR09.ZIP",
+   "zip_path": "work_v22/c_blind/samples/Solitaire09/SOLATR09.ZIP",
+   "zip_bytes": 559050,
+   "zip_sha256": "2afd65eae0221ed20cd7a1a6c43a272ec45de34239e03f40b10f38465754ba63",
+   "exe": "ACESUP.EXE",
+   "exe_path": "work_v22/c_blind/samples/Solitaire09/extracted/ACESUP.EXE",
+   "exe_bytes": 74027,
+   "exe_sha256": "888efa3dfeed1d7342a8ac2424049f008a9853dab636aa24ac85e8395d7a6310",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "MathWiz210",
+   "title": "KIDWARE - EDUCATIONAL SOFTWARE v.2.10",
+   "category": "app",
+   "fresh_blind": true,
+   "archive_id": "KID210_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/KID210_ZIP/KID210.ZIP",
+   "zip": "KID210.ZIP",
+   "zip_path": "work_v22/c_blind/samples/Kidware210/KID210.ZIP",
+   "zip_bytes": 139545,
+   "zip_sha256": "dc52cf924efab7c6677a2e049ff0ce2e8e9c4426c2f058785a7f82013dbd7c6a",
+   "exe": "MATHWIZ.EXE",
+   "exe_path": "work_v22/c_blind/samples/Kidware210/extracted/MATHWIZ.EXE",
+   "exe_bytes": 24099,
+   "exe_sha256": "8bb00a9abe97ee175550a6a3e6c69312f1900e665d2fd1f7e89b80d034c12033",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "GradeBook302",
+   "title": "GRADEBOOK FOR WINDOWS v3.02",
+   "category": "app",
+   "fresh_blind": true,
+   "archive_id": "GB302_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/GB302_ZIP/GB302.ZIP",
+   "zip": "GB302.ZIP",
+   "zip_path": "work_v22/c_blind/samples/GradeBook302/GB302.ZIP",
+   "zip_bytes": 327030,
+   "zip_sha256": "e8079ca3f7a3b78649cd3e9ce46f206828850afc9b3bcd1e8da27fda805ba496",
+   "exe": "GRADEBK.EXE",
+   "exe_path": "work_v22/c_blind/samples/GradeBook302/extracted/GRADEBK.EXE",
+   "exe_bytes": 469555,
+   "exe_sha256": "fe3413203eb341e366e77d1b590d02b6b91ff76d7e859f18a89f5c0135cfd33e",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "Measures11",
+   "title": "MEASURES v1.1",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "MEASURES_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/MEASURES_ZIP/MEASURES.ZIP",
+   "zip": "MEASURES.ZIP",
+   "zip_path": "work_v22/c_blind/samples/Measures11/MEASURES.ZIP",
+   "zip_bytes": 57852,
+   "zip_sha256": "582c0150c209cedcfae7220d7bf8ae3f32270fae9974124036eefa391302043a",
+   "exe": "measures.exe",
+   "exe_path": "work_v22/c_blind/samples/Measures11/extracted/measures.exe",
+   "exe_bytes": 199901,
+   "exe_sha256": "2d0656b03861fb4f8799320926cc7745b357501918efe78de799d5158669e8f3",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  },
+  {
+   "name": "TiffMaker12",
+   "title": "TIFFmaker v1.2",
+   "category": "tool",
+   "fresh_blind": true,
+   "archive_id": "TIFFMK12_ZIP",
+   "inner_path": null,
+   "url": "https://archive.org/download/TIFFMK12_ZIP/TIFFMK12.ZIP",
+   "zip": "TIFFMK12.ZIP",
+   "zip_path": "work_v22/c_blind/samples/TiffMaker12/TIFFMK12.ZIP",
+   "zip_bytes": 219244,
+   "zip_sha256": "9b05a53ffe349727519b4befec002e06e85823fc1a51e24f93595529be0b1b62",
+   "exe": "TIFMAKER.EXE",
+   "exe_path": "work_v22/c_blind/samples/TiffMaker12/extracted/TIFMAKER.EXE",
+   "exe_bytes": 72772,
+   "exe_sha256": "0a2e8a7141e75531abf76258dbd8b94601bff32499a5de40a1d5ffb679607875",
+   "ne_import": "VBRUN300",
+   "vb_version": 3,
+   "imports": [
+    "VBRUN300"
+   ],
+   "note": "NE import 實測驗證；exe hash 不在既有 126 支語料與歷輪下載盤點（369 hash）中"
+  }
+ ],
+ "excluded_candidates": [
+  {
+   "name": "QuickStudy30",
+   "archive_id": "QWK_STDY_ZIP",
+   "reason": "zip 內僅 WINSETUP.EXE，主程式未展開，排除"
+  },
+  {
+   "name": "CreditCardPlus12",
+   "archive_id": "CCPLUS12_ZIP",
+   "reason": "zip 內僅 SETUP.EXE 且無 VBRUN import，非 VB 主程式，排除"
+  },
+  {
+   "name": "WinWhatWhere20",
+   "archive_id": "WWW200_ZIP",
+   "reason": "zip 內僅 SETUP.EXE，主程式未展開，排除"
+  },
+  {
+   "name": "GradeBook201",
+   "archive_id": "GB201_ZIP",
+   "reason": "與入選 GradeBook302 同程式不同版，為多樣性排除"
+  },
+  {
+   "name": "G630_CSHRTS37",
+   "archive_id": "630-windows-3x-games",
+   "reason": "CSHEARTS.EXE hash 已在既有盤點，非全新，排除"
+  },
+  {
+   "name": "G630_ACC200",
+   "archive_id": "630-windows-3x-games",
+   "reason": "ACCORD.EXE hash 已在既有盤點（主語料），排除"
+  },
+  {
+   "name": "G630_NEDWORLD",
+   "archive_id": "630-windows-3x-games",
+   "reason": "NEDWORLD.EXE hash 已在既有盤點（主語料），排除"
+  },
+  {
+   "name": "G630_SWATM11",
+   "archive_id": "630-windows-3x-games",
+   "reason": "SWATM.EXE hash 已在既有盤點（主語料），排除"
+  },
+  {
+   "name": "630合輯其餘試取",
+   "archive_id": "630-windows-3x-games",
+   "reason": "兩批共試取 119 個未用內層 zip，多數 NE import 無 VBRUN（非 VB）或非 VB1，未入選；逐支結果見 candidates_630_a.json/candidates_630.json"
+  }
+ ]
+}

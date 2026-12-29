@@ -1,24 +1,30 @@
-# VB1/VB2/VB3 萬用解碼器（Visual Basic 1.0/2.0/3.0 p-code 反編譯器）v21
+# VB1/VB2/VB3 萬用解碼器（Visual Basic 1.0/2.0/3.0 p-code 反編譯器）v22
 
 純 Python 標準函式庫寫成的 Visual Basic 1.0/2.0/3.0
 （VBRUN100/200/300）p-code 靜態解碼器／反編譯器，附繁體中文
 GUI 與表單預覽。把 1990 年代 Win3.1 時代的 VB 程式解回可讀的
 偽 Basic、常數表、符號表、表單預覽與完成度報告。
 
-第二十一輪（2026-12-29）：四路研究整合（長尾 token 逐類攻、
-表單殘餘、語意守衛、新盲測 34 支），語料擴至 **126 支**；
-全語料偽 Basic restored **212,090/235,488＝90.06%**、desync 4；
-主 31 支 VB2 96.70%、VB3 98.75%、VB1 85.43%；新盲測 34 支
-87.11%（desync 13→0）；語意抽查 n=210 加權可接受 99.66%
-（Wilson 95% CI 97.4–99.9%，身分名口徑）。詳見
-`vb1_decoder/DECODER_README.md` 第二十一輪與
-`vb1_decoder/work_v21/integrate_report.md`。
+第二十二輪（2026-12-29）：五路研究整合（desync/Tier B、表單、
+新盲測 21 支、語意、專案匯出/格式掃描），語料擴至 **147 支**，
+desync 全語料歸零；全 147 支偽 Basic restored
+**263,904/294,755＝89.53%**；全 126 支 89.32%（分子 +67，
+百分比降為 VB1 epilogue 口徑收緊與分母露出，舊口徑換算
+91.12% 推導）；主 31 支 VB2 97.50%、VB3 98.94%、VB1 79.33%
+（口徑收緊）；新盲測 21 支 90.41%（desync 5→0）；語意抽查
+n=210 加權可接受 99.85%（Wilson 95% CI 97.4–99.9%，身分名
+口徑）。新增專案匯出（.MAK/.FRM/.FRX/.BAS、VB1 VB6 組合）、
+散裝 .FRM 轉文字、格式掃描（138/138）、復原報告；競品
+VB Source Code Recovery 宣稱逐項對照見整合報告（宣稱未實測，
+差距明標：IDE 可開未實測、UPX 僅偵測、敘述率低於宣稱）。
+詳見 `vb1_decoder/DECODER_README.md` 第二十二輪與
+`vb1_decoder/work_v22/integrate_report.md`。
 
 **展示頁**：https://game76420.github.io/vb1-decoder/
-**下載輕量包（建議）**：[vb1-decoder-v21-輕量.zip](vb1-decoder-v21-%E8%BC%95%E9%87%8F.zip)
-（329,948 B，SHA-256 `93f89e888022c3248b93874932ba00f1c0480e8574ce5469aa1a240d3ca2bc1f`；核心+GUI+啟動檔+說明+LICENSE）
-**下載完整包**：[vb1-decoder-v21.zip](vb1-decoder-v21.zip)
-（21,324,031 B，SHA-256 `d215f850a7141096e1c124f6289e42078b110aba2ec17baa6e6589f8f27b6f80`；含歷輪研究證據）
+**下載輕量包（建議）**：[vb1-decoder-v22-輕量.zip](vb1-decoder-v22-%E8%BC%95%E9%87%8F.zip)
+（357,244 B，SHA-256 `60e1bbb2f73e6d144f868f7c0afc578b2e8228a0d1b3d9270d4bb8468d6eae06`；核心+GUI+啟動檔+說明+LICENSE）
+**下載完整包**：[vb1-decoder-v22.zip](vb1-decoder-v22.zip)
+（23,929,611 B，SHA-256 `9c5f48a8c463573ba1ac31de34fa9444f7b44d686b4edd50355082220e42a44b`；含歷輪研究證據）
 **附帶遊戲**：《老鼠復仇記》（Rodent's Revenge）HTML 重製版
 https://game76420.github.io/vb1-decoder/game/
 
@@ -31,59 +37,51 @@ https://game76420.github.io/vb1-decoder/game/
 ## 開始使用
 
 Windows：輕量包解壓到全新資料夾（勿覆蓋舊版），雙擊
-`啟動GUI.bat`，確認視窗標題含「v21（第二十一輪）」，
+`啟動GUI.bat`，確認視窗標題含「v22（第二十二輪）」，
 開啟 VB 程式 .exe 後按「開始解碼」。需 Python 3（勾選 tcl/tk）。
 
 ```bash
-python3 vb1_decoder.py <程式.exe> --out <輸出目錄>  # CLI，版本自動判定
-python3 vb1_gui.py [程式.exe]                     # 繁中 GUI
+python3 vb1_decoder.py <程式.exe> --out <輸出目錄>          # CLI，版本自動判定
+python3 vb1_decoder.py <程式.exe> --export-project <目錄>  # 匯出 VB 專案＋復原報告
+python3 vb1_decoder.py <檔案> --scan                       # 格式掃描
+python3 vb1_gui.py [程式.exe]                              # 繁中 GUI
 ```
 
 AI agent 請先讀 `vb1_decoder/DECODER_README.md`「給 AI 的
 使用說明」節（跑法、輸出判讀、證據分級、還原率口徑、硬邊界）。
 
-## 畫面（第二十一輪，逐張分開）
+## 畫面（第二十二輪，逐張分開）
 
-VB1 表單預覽（BBRRW PrefList）：
+BioBase 表單預覽（窄勾選框 caption 繪製溢出修正）：
 
-![VB1 表單預覽](screenshots/formpreview-vb1-v21.png)
+![BioBase](screenshots/formpreview-biobase-v22.png)
 
-VB2 表單預覽（WavSorter MainForm）：
+QDialer 表單預覽（VBX 外觀分支補齊後）：
 
-![VB2 表單預覽](screenshots/formpreview-vb2-v21.png)
+![QDialer](screenshots/formpreview-qdialer-v22.png)
 
-VB3 FontMonster MainForm（隱藏頁子項不再疊繪）：
+HebrewCalendar 表單預覽（ctCHECK 右置方框對齊）：
 
-![FontMonster](screenshots/formpreview-fontmonster-v21.png)
+![HebrewCalendar](screenshots/formpreview-hebrew-v22.png)
 
-偽 Basic（BCRYP）：
+## 量化對照（v21 → v22；口徑變化明標）
 
-![偽 Basic](screenshots/pseudo-basic-v21.png)
-
-新盲測 HebrewCalendar（ctCHECK 核取方塊）：
-
-![HebrewCalendar](screenshots/formpreview-hebrew-vbx-v21.png)
-
-VB1 WinCraps aboutfrm（零控制項表單破解）：
-
-![WinCraps](screenshots/formpreview-wincraps-about-v21.png)
-
-## 量化對照（v19 → v21，同口徑）
-
-| 組 | v19 | v21 | desync |
+| 組 | v21 | v22 | desync |
 |---|---|---|---|
-| 全 92 支 | 88.06% | **90.96%** | 30→4 |
-| 主 31 支 | 92.80% | 92.79%（守衛口徑變嚴） | 0 |
-| 新盲測 34 支 | 83.74% | **87.11%** | 13→0 |
-| 全 126 支 | — | **90.06%** | 4 |
+| 全 126 支 | 90.06% | 89.32%（分子 +67，口徑變嚴） | 4→0 |
+| 主 31 支 | 92.79% | 90.39%（epilogue −1,206） | 0 |
+| 主 31 VB2/VB3 | 96.70% / 98.75% | **97.50% / 98.94%** | 0 |
+| 新盲測 21 支 | 87.57%（v21 本體） | **90.41%** | 5→0 |
+| 全 147 支 | — | **89.53%** | 0 |
 
-表單全 126 支：1,068 表單、23,762 控制項；九維度（92 支）
-等權證實 48.61%、覆蓋 99.91%。回歸 test_decoder 252、
-test_samples 215、test_gui 86 全 PASS。
+表單重疊（92 支）2,090→2,062、文字溢出 3.56%→3.51%、
+VBX Enabled/Visible 未解 274→112。回歸測試 555 PASS
+（test_decoder 254＋test_samples 215＋test_gui 86）。
 
 ## 誠實邊界
 
 VB2/VB3 程序/變數真名不在 exe 內，顯示名為推定；Tier B
 推定不計 restored；z-order、疊頁預設頁、字族替代為推定；
-完成度為公式口徑，不宣稱逐字原始碼還原；Windows 真機
+完成度為公式口徑，不宣稱逐字原始碼還原；專案匯出 IDE 可開
+未實測、UPX 僅偵測未解包、DLL/OCX 本體不解碼；Windows 真機
 GUI 未測（截圖為 Xvfb 模擬環境）。

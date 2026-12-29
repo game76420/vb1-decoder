@@ -1,0 +1,60 @@
+--- vb1_gui.py	2026-12-29 08:39:29.929198147 +0000
++++ work_v22/a_desync_tierb/vb1_gui_v22a.py	2026-12-29 09:54:35.701469148 +0000
+@@ -2868,7 +2868,8 @@
+                               (value >> 16) & 0xFF)
+ 
+ 
+-def _fp_parse_props(stream, class_name, want_pos=False):
++def _fp_parse_props_once(stream, class_name, want_pos=False,
++                         _type_override=None):
+     """循序解析屬性列。回 (props dict, parse_ok, error)。
+     props 值：str/int/list/font tuple/pic ('pic',len)/TAIL (n,hex)。
+     VB1 表單 head 串流可能含後續控制項（呼叫端截斷問題），parse_ok
+@@ -2906,6 +2907,7 @@
+                 positions.setdefault("TAIL", []).append(
+                     (pos + 1, True, len(stream)))
+                 return _ret(True, None)
++
+         _ff_prefix = stream[pos] == 0xFF
+         if _ff_prefix:
+             if pos + 1 >= len(stream):
+@@ -2917,7 +2919,8 @@
+             pid = stream[pos]
+             _pid_off = pos
+             pos += 1
+-        typ = _FP_PROP_TYPES.get((cls, pid))
++        typ = (_type_override or {}).get(pid) or \
++            _FP_PROP_TYPES.get((cls, pid))
+         if typ is None:
+             return _ret(False, "unknown %s prop %d @%d" % (cls, pid, pos))
+         try:
+@@ -3003,6 +3006,29 @@
+     return _ret(True, None)
+ 
+ 
++# 第22輪A：廠商/版本變體型別（主表走不完時才試；變體鏈整段走完
++# 才採並明標 props["VARIANT"]，主表成功者不受影響）。
++# MMControl prop1：VB1 MissileMaster u8 鏈 vs 主表 u16；
++# CommonDialog prop5/8：SoundStage str 鏈 vs 主表 u8。
++_FP_PROP_VARIANTS = {
++    "VBX:MMControl": [{k: "u8" for k in
++                       (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
++    "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
++}
++
++
++def _fp_parse_props(stream, class_name, want_pos=False):
++    res = _fp_parse_props_once(stream, class_name, want_pos)
++    if res[1]:
++        return res
++    for override in _FP_PROP_VARIANTS.get(class_name or "", ()):
++        alt = _fp_parse_props_once(stream, class_name, want_pos, override)
++        if alt[1]:
++            alt[0]["VARIANT"] = {str(k): v for k, v in override.items()}
++            return alt
++    return res
++
++
+ # 語意對映：(欄位, {類別: prop id}, 分級)
+ # 證實=值域/語境多錨點吻合；推定=單一證據鏈；未解不列（欄位 None）
+ # v15 runtime 類別屬性表證實：prop id = runtime 屬性陣列序號

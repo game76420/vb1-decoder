@@ -1,0 +1,55 @@
+--- ../../vb1_decoder.py	2026-12-29 08:44:05.951547885 +0000
++++ decoder_v22d.py	2026-12-29 09:43:42.288441336 +0000
+@@ -12324,6 +12324,9 @@
+         return "placeholder_operand"              # R7（全池 1：Circle ..., ?）
+     if re.fullmatch(r"(global|var|local)_[0-9a-z_]+", t):
+         return "bare_var_ident"                   # R2（61；Select 頭/條件殘留）
++    if "=" not in t and ".method" not in t and ".prop" not in t and \
++            re.fullmatch(r"(global|var|local|ctl)_[0-9a-z_]+\(.+\)", t):
++        return "bare_array_fragment"              # R10（v22 D：裸陣列片段）
+     if _ctl_alone(t):
+         return "ctl_prop_lost"                    # R3（9，Four Seasons）
+     if t.startswith("arg_ref("):
+@@ -13636,8 +13639,22 @@
+             if r is not None:
+                 rendered_parts.append(r)
+         bare_residual = False
++        _mns = [(i["mnemonic"] or "") for i in stmt]
++        if not rendered_parts and "END_STMT" in _mns:
++            # v22 D P2：END_STMT（End）原在 identity 前綴不渲染，
++            # 堆疊殘留被誤呈裸片段（Icicle @0x460）；建模渲染 End。
++            rendered_parts = ["End"]
++            stmt_notes.append("END_STMT 渲染 End（handler 推測，第二十二輪 D）")
++            stats["end_stmt_rendered"] += 1
+         if rendered_parts:
+             parts = rendered_parts
++        elif stack and any(m in ("DUP_SELECT", "DUP_SELECT_B")
++                           for m in _mns):
++            # v22 D P3：Select Case 頭裸呈陣列片段（Crossword
++            # Buffer_Proc2 @0x2552）；建模渲染 Select Case <expr>。
++            parts = [f"Select Case {stack[-1]}"]
++            stmt_notes.append("DUP_SELECT Select Case 頭（第二十二輪 D）")
++            stats["select_head_rendered"] += 1
+         elif stack:
+             rendered = stack[-1]
+             if len(stack) > prev_depth + 1:
+@@ -13693,6 +13710,19 @@
+                 reasons["expr_operand_lost"] += 1
+                 stmt_notes.append("expr_operand_lost，降 partial（第二十輪 C）")
+                 stats["expr_operand_lost_downgraded"] += 1
++        if rendered_parts and sum(reasons.values()) == before:
++            _resid1 = stack[prev_depth:]
++            if len(_resid1) == 1 and _resid1[0] not in ("0", "select_expr") \
++                    and not _resid1[0].startswith("call:") \
++                    and re.search(r"Sgn\((-?\d+(\.\d+)?#?|\(-1\))\)",
++                                  " ".join(parts)):
++                # v22 D P4：Sgn(字面值) 且真運算元 resid=1 遺失
++                # （v21 E_EXPR_OPERAND_LOST_RESID1 同形，全池 11 句；
++                # SGN_FN 真語意未定案，先誠實降級不猜建模）
++                reasons["expr_operand_lost_resid1"] += 1
++                stmt_notes.append(
++                    "expr_operand_lost_resid1，降 partial（第二十二輪 D）")
++                stats["expr_operand_lost_resid1_downgraded"] += 1
+         partial = sum(reasons.values()) > before
+         if partial:
+             stats["partial"] += 1

@@ -1,0 +1,218 @@
+{
+ "seed": 20270112,
+ "VB2": {
+  "n": 108,
+  "accept": 107,
+  "unweighted": 0.9907407407407407,
+  "weighted": 0.9934222066304157,
+  "pool_den": 5701.0,
+  "wilson95": [
+   0.9494065442747008,
+   0.9983636391641979
+  ],
+  "layers": {
+   "assign": {
+    "accept": 57,
+    "n": 57,
+    "pool": 3980
+   },
+   "bare_expr": {
+    "accept": 11,
+    "n": 12,
+    "pool": 450
+   },
+   "call": {
+    "accept": 12,
+    "n": 12,
+    "pool": 394
+   },
+   "if_goto": {
+    "accept": 21,
+    "n": 21,
+    "pool": 647
+   },
+   "method_placeholder": {
+    "accept": 6,
+    "n": 6,
+    "pool": 230
+   }
+  }
+ },
+ "VB3": {
+  "n": 102,
+  "accept": 102,
+  "unweighted": 1.0,
+  "weighted": 1.0,
+  "pool_den": 18737.0,
+  "wilson95": [
+   0.9637055373017458,
+   1.0
+  ],
+  "layers": {
+   "assign": {
+    "accept": 51,
+    "n": 51,
+    "pool": 13651
+   },
+   "bare_expr": {
+    "accept": 12,
+    "n": 12,
+    "pool": 1011
+   },
+   "call": {
+    "accept": 12,
+    "n": 12,
+    "pool": 1202
+   },
+   "if_goto": {
+    "accept": 21,
+    "n": 21,
+    "pool": 2524
+   },
+   "method_placeholder": {
+    "accept": 6,
+    "n": 6,
+    "pool": 349
+   }
+  }
+ },
+ "VB1_old": {
+  "n": 36,
+  "accept": 30,
+  "unweighted": 0.8333333333333334,
+  "weighted": 0.7473322207050017,
+  "pool_den": 19773.0,
+  "wilson95": [
+   0.6810920555117621,
+   0.9212955245089851
+  ],
+  "layers": {
+   "assign": {
+    "accept": 12,
+    "n": 12,
+    "pool": 7272
+   },
+   "call_or_expr": {
+    "accept": 4,
+    "n": 4,
+    "pool": 2850
+   },
+   "comment_only": {
+    "accept": 0,
+    "n": 2,
+    "pool": 2881
+   },
+   "dim_const": {
+    "accept": 3,
+    "n": 3,
+    "pool": 1292
+   },
+   "exit_error_goto": {
+    "accept": 0,
+    "n": 4,
+    "pool": 2115
+   },
+   "if": {
+    "accept": 6,
+    "n": 6,
+    "pool": 1942
+   },
+   "structure": {
+    "accept": 5,
+    "n": 5,
+    "pool": 1421
+   }
+  }
+ },
+ "VB1_new": {
+  "n": 34,
+  "accept": 30,
+  "unweighted": 0.8823529411764706,
+  "weighted": 0.8747928013260715,
+  "pool_den": 16892.0,
+  "wilson95": [
+   0.7337915708710346,
+   0.9532855336760918
+  ],
+  "layers": {
+   "assign": {
+    "accept": 12,
+    "n": 12,
+    "pool": 7272
+   },
+   "call_or_expr": {
+    "accept": 4,
+    "n": 4,
+    "pool": 2850
+   },
+   "dim_const": {
+    "accept": 3,
+    "n": 3,
+    "pool": 1292
+   },
+   "exit_error_goto": {
+    "accept": 0,
+    "n": 4,
+    "pool": 2115
+   },
+   "if": {
+    "accept": 6,
+    "n": 6,
+    "pool": 1942
+   },
+   "structure": {
+    "accept": 5,
+    "n": 5,
+    "pool": 1421
+   }
+  }
+ },
+ "VB23": {
+  "n": 210,
+  "accept": 209,
+  "unweighted": 0.9952380952380953,
+  "weighted": 0.9984655045421066,
+  "pool_den": 24438.0,
+  "wilson95": [
+   0.9735243139032639,
+   0.999158911735696
+  ]
+ },
+ "errors": {
+  "VB2-102": [
+   "error",
+   "E_BARE_FRAGMENT_END_STMT",
+   "Icicle Icicle_Proc0 @0x460 END_STMT（End）渲染為堆疊殘留裸片段 var_seg5_009a(0, 4)（源自 @0x324 GET_PROP_FIELD_GUESS partial 句殘留）；同形句 @0x324 已降 partial，殘留副本 @0x460 逃過 R2 裸 ident 守衛（含括號）與 pending_bare（深度未增）計 restored"
+  ],
+  "VB1-024": [
+   "error",
+   "return_exit_confusion",
+   "VB1 Return/Exit 種類未定（歷輪已知）"
+  ],
+  "VB1-025": [
+   "error",
+   "return_exit_confusion",
+   "VB1 Return/Exit 種類未定（歷輪已知）"
+  ],
+  "VB1-026": [
+   "error",
+   "return_exit_confusion",
+   "VB1 Return/Exit 種類未定（歷輪已知）"
+  ],
+  "VB1-027": [
+   "error",
+   "return_exit_confusion",
+   "VB1 Return/Exit 種類未定（歷輪已知）"
+  ],
+  "VB1-035": [
+   "error",
+   "comment_counted_restored",
+   "舊母體註解層（新口徑不計 restored）"
+  ],
+  "VB1-036": [
+   "error",
+   "comment_counted_restored",
+   "舊母體註解層（新口徑不計 restored）"
+  ]
+ }
+}

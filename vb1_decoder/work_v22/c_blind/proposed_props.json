@@ -1,0 +1,219 @@
+{
+ "streams": 3616,
+ "parse_ok_after": 3526,
+ "adopted": [
+  {
+   "class": "VBX:MhTimer",
+   "pid": 3,
+   "type": "geom16",
+   "n": 5,
+   "parse_ok": 4,
+   "adopted": true,
+   "margin_per_stream": 59.06,
+   "runner_up": "color",
+   "samples": [
+    "AcesUp09"
+   ],
+   "versions": [
+    3
+   ]
+  },
+  {
+   "class": "VBX:FXLabel",
+   "pid": 2,
+   "type": "color",
+   "n": 4,
+   "parse_ok": 0,
+   "adopted": false,
+   "reason": "margin/stream 2.00 <= 2 vs i32",
+   "samples": [
+    "AcesUp09"
+   ],
+   "versions": [
+    3
+   ]
+  }
+ ],
+ "final_blocked": [
+  {
+   "class": "ComboBox",
+   "error": "str-overrun 11",
+   "n": 16
+  },
+  {
+   "class": "ComboBox",
+   "error": "trunc 0 index out of range",
+   "n": 14
+  },
+  {
+   "class": "VBX:Mh3dLabel",
+   "error": "unknown VBX:Mh3dLabel prop 1 @13",
+   "n": 8
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 105 @36",
+   "n": 6
+  },
+  {
+   "class": "VBX:ToolButton",
+   "error": "unknown VBX:ToolButton prop 3 @14",
+   "n": 5
+  },
+  {
+   "class": "VBX:FXLabel",
+   "error": "unknown VBX:FXLabel prop 2 @11",
+   "n": 4
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 105 @41",
+   "n": 4
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 105 @43",
+   "n": 4
+  },
+  {
+   "class": "VBX:FXImage",
+   "error": "unknown VBX:FXImage prop 3 @11",
+   "n": 2
+  },
+  {
+   "class": "VBX:CommonDialog",
+   "error": "unknown VBX:CommonDialog prop 20 @16",
+   "n": 1
+  },
+  {
+   "class": "DriveListBox",
+   "error": "unknown DriveListBox prop 8 @22",
+   "n": 1
+  },
+  {
+   "class": "FileListBox",
+   "error": "unknown FileListBox prop 8 @22",
+   "n": 1
+  },
+  {
+   "class": "DirListBox",
+   "error": "unknown DirListBox prop 8 @22",
+   "n": 1
+  },
+  {
+   "class": "PictureBox",
+   "error": "unknown PictureBox prop 96 @30",
+   "n": 1
+  },
+  {
+   "class": "VBX:Rotext",
+   "error": "unknown VBX:Rotext prop 1 @10",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 105 @30",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 105 @28",
+   "n": 1
+  },
+  {
+   "class": "CheckBox",
+   "error": "unknown CheckBox prop 25 @2",
+   "n": 1
+  },
+  {
+   "class": "FileListBox",
+   "error": "unknown FileListBox prop 23 @22",
+   "n": 1
+  },
+  {
+   "class": "DirListBox",
+   "error": "unknown DirListBox prop 26 @35",
+   "n": 1
+  },
+  {
+   "class": "DriveListBox",
+   "error": "unknown DriveListBox prop 26 @35",
+   "n": 1
+  },
+  {
+   "class": "Form",
+   "error": "unknown Form prop 114 @9",
+   "n": 1
+  },
+  {
+   "class": "VBX:Mh3dLabel",
+   "error": "unknown VBX:Mh3dLabel prop 3 @13",
+   "n": 1
+  },
+  {
+   "class": "VBX:Mh3dMenu",
+   "error": "unknown VBX:Mh3dMenu prop 10 @12",
+   "n": 1
+  },
+  {
+   "class": "VBX:Mh3dLabel",
+   "error": "unknown VBX:Mh3dLabel prop 2 @13",
+   "n": 1
+  },
+  {
+   "class": "VBX:MhTimer",
+   "error": "unknown VBX:MhTimer prop 169 @27",
+   "n": 1
+  },
+  {
+   "class": "VBX:MhIntInput",
+   "error": "unknown VBX:MhIntInput prop 2 @14",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 56 @42",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 59 @42",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 58 @42",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 61 @42",
+   "n": 1
+  },
+  {
+   "class": "VBX:Grid",
+   "error": "unknown VBX:Grid prop 48 @25",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 121 @42",
+   "n": 1
+  },
+  {
+   "class": "ComboBox",
+   "error": "unknown ComboBox prop 49 @38",
+   "n": 1
+  },
+  {
+   "class": "Form",
+   "error": "unknown Form prop 143 @59",
+   "n": 1
+  },
+  {
+   "class": "VBX:ImageMan",
+   "error": "unknown VBX:ImageMan prop 2 @12",
+   "n": 1
+  }
+ ]
+}

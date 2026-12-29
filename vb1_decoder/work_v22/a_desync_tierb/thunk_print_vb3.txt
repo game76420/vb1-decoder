@@ -1,0 +1,374 @@
+== VB3 dispatch id98 thunk seg51:1088
+00001088 <.data+0x1088>:
+    1088:	55                   	push   %bp
+    1089:	8b ec                	mov    %sp,%bp
+    108b:	8b 46 06             	mov    0x6(%bp),%ax
+    108e:	99                   	cwtd
+    108f:	f7 d2                	not    %dx
+    1091:	23 c2                	and    %dx,%ax
+    1093:	93                   	xchg   %ax,%bx
+    1094:	ff 16 06 0e          	call   *0xe06
+    1098:	86 c4                	xchg   %al,%ah
+    109a:	32 e4                	xor    %ah,%ah
+    109c:	93                   	xchg   %ax,%bx
+    109d:	0b db                	or     %bx,%bx
+    109f:	74 09                	je     0x10aa
+    10a1:	3b c3                	cmp    %bx,%ax
+    10a3:	76 05                	jbe    0x10aa
+    10a5:	33 d2                	xor    %dx,%dx
+    10a7:	f7 f3                	div    %bx
+    10a9:	92                   	xchg   %ax,%dx
+    10aa:	48                   	dec    %ax
+    10ab:	99                   	cwtd
+    10ac:	f7 d2                	not    %dx
+    10ae:	23 d0                	and    %ax,%dx
+    10b0:	ff 16 04 0e          	call   *0xe04
+    10b4:	8a c2                	mov    %dl,%al
+    10b6:	91                   	xchg   %ax,%cx
+    10b7:	38 e9                	cmp    %ch,%cl
+    10b9:	73 06                	jae    0x10c1
+    10bb:	ff 16 08 0e          	call   *0xe08
+    10bf:	32 ed                	xor    %ch,%ch
+    10c1:	2a cd                	sub    %ch,%cl
+    10c3:	32 ed                	xor    %ch,%ch
+    10c5:	e8 1b fe             	call   0xee3
+== VB3 dispatch id111 thunk seg51:0D40
+00000d40 <.data+0xd40>:
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b ec                	mov    %sp,%bp
+     d63:	56                   	push   %si
+     d64:	a3 d0 0d             	mov    %ax,0xdd0
+     d67:	8d 5e 06             	lea    0x6(%bp),%bx
+     d6a:	ff 16 02 0e          	call   *0xe02
+     d6e:	a0 d1 0d             	mov    0xdd1,%al
+     d71:	98                   	cbtw
+     d72:	48                   	dec    %ax
+     d73:	7f 32                	jg     0xda7
+     d75:	f6 06 ff 0d 04       	testb  $0x4,0xdff
+     d7a:	75 23                	jne    0xd9f
+     d7c:	40                   	inc    %ax
+     d7d:	75 2f                	jne    0xdae
+     d7f:	ff             	call   *0xe04
+== VB3 dispatch id112 thunk seg51:0D2C
+00000d2c <.data+0xd2c>:
+     d2c:	b8 02 02             	mov    $0x202,%ax
+     d2f:	eb 2f                	jmp    0xd60
+     d31:	b8 14 00             	mov    $0x14,%ax
+     d34:	eb 2a                	jmp    0xd60
+     d36:	b8 14 01             	mov    $0x114,%ax
+     d39:	eb 25                	jmp    0xd60
+     d3b:	b8 14 02             	mov    $0x214,%ax
+     d3e:	eb 20                	jmp    0xd60
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b ec                	mov    %sp,%bp
+     d63:	56                   	push   %si
+     d64:	a3 d0 0d             	mov    %ax,0xdd0
+     d67:	8d 5e 06             	lea    0x6(%bp),%bx
+     d6a:	ff 16            	call   *0xe02
+== VB3 dispatch id113 thunk seg51:0D3B
+00000d3b <.data+0xd3b>:
+     d3b:	b8 14 02             	mov    $0x214,%ax
+     d3e:	eb 20                	jmp    0xd60
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b ec                	mov    %sp,%bp
+     d63:	56                   	push   %si
+     d64:	a3 d0 0d             	mov    %ax,0xdd0
+     d67:	8d 5e 06             	lea    0x6(%bp),%bx
+     d6a:	ff 16 02 0e          	call   *0xe02
+     d6e:	a0 d1 0d             	mov    0xdd1,%al
+     d71:	98                   	cbtw
+     d72:	48                   	dec    %ax
+     d73:	7f 32                	jg     0xda7
+     d75:	f6 06 ff 0d 04       	testb  $0x4,0xdff
+     d7a:	75                 	jne    0xd9f
+== VB3 dispatch id114 thunk seg51:0EBE
+00000ebe <.data+0xebe>:
+     ebe:	56                   	push   %si
+     ebf:	a0 14 0e             	mov    0xe14,%al
+     ec2:	0a c0                	or     %al,%al
+     ec4:	78 05                	js     0xecb
+     ec6:	e8 38 00             	call   0xf01
+     ec9:	eb 03                	jmp    0xece
+     ecb:	e8 99 ff             	call   0xe67
+     ece:	5e                   	pop    %si
+     ecf:	cb                   	lret
+     ed0:	57                   	push   %di
+     ed1:	06                   	push   %es
+     ed2:	1e                   	push   %ds
+     ed3:	1e                   	push   %ds
+     ed4:	07                   	pop    %es
+     ed5:	0e                   	push   %cs
+     ed6:	1f                   	pop    %ds
+     ed7:	bf 04 0e             	mov    $0xe04,%di
+     eda:	b9 08 00             	mov    $0x8,%cx
+     edd:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+     edf:	1f                   	pop    %ds
+     ee0:	07                   	pop    %es
+     ee1:	5f                   	pop    %di
+     ee2:	c3                   	ret
+     ee3:	56                   	push   %si
+     ee4:	57                   	push   %di
+     ee5:	0b c9                	or     %cx,%cx
+     ee7:	7e 15                	jle    0xefe
+     ee9:	51                   	push   %cx
+     eea:	16                   	push   %ss
+     eeb:	07                   	pop    %es
+     eec:	bf 38 0e             	mov    $0xe38,%di
+     eef:	57                   	push   %di
+     ef0:	41                   	inc    %cx
+     ef1:	d1 e9                	shr    $1,%cx
+     ef3:	b8 20 20             	mov    $0x2020,%ax
+     ef6:	f3 ab                	rep stos %ax,%es:(%di)
+     ef8:	5e                   	pop    %si
+     ef9:	59                   	pop    %cx
+     efa:	ff 16 10 0e          	call   *0xe10
+== VB3 dispatch id116 thunk seg51:0D4A
+00000d4a <.data+0xd4a>:
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b ec                	mov    %sp,%bp
+     d63:	56                   	push   %si
+     d64:	a3 d0 0d             	mov    %ax,0xdd0
+     d67:	8d 5e 06             	lea    0x6(%bp),%bx
+     d6a:	ff 16 02 0e          	call   *0xe02
+     d6e:	a0 d1 0d             	mov    0xdd1,%al
+     d71:	98                   	cbtw
+     d72:	48                   	dec    %ax
+     d73:	7f 32                	jg     0xda7
+     d75:	f6 06 ff 0d 04       	testb  $0x4,0xdff
+     d7a:	75 23                	jne    0xd9f
+     d7c:	40                   	inc    %ax
+     d7d:	75 2f                	jne    0xdae
+     d7f:	ff 16 04 0e          	call   *0xe04
+     d83:	8a c4                	mov    %ah,%al
+     d85:	32 e4                	xor    %ah,%ah
+     d87:	b1 0e                	mov    $0xe,%cl
+     d89:	f6                 	div    %cl
+== VB3 dispatch id120 thunk seg51:0D45
+00000d45 <.data+0xd45>:
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b ec                	mov    %sp,%bp
+     d63:	56                   	push   %si
+     d64:	a3 d0 0d             	mov    %ax,0xdd0
+     d67:	8d 5e 06             	lea    0x6(%bp),%bx
+     d6a:	ff 16 02 0e          	call   *0xe02
+     d6e:	a0 d1 0d             	mov    0xdd1,%al
+     d71:	98                   	cbtw
+     d72:	48                   	dec    %ax
+     d73:	7f 32                	jg     0xda7
+     d75:	f6 06 ff 0d 04       	testb  $0x4,0xdff
+     d7a:	75 23                	jne    0xd9f
+     d7c:	40                   	inc    %ax
+     d7d:	75 2f                	jne    0xdae
+     d7f:	ff 16 04 0e          	call   *0xe04
+     d83:	8a c4                	mov    %ah,%al
+== VB3 dispatch id136 thunk seg51:0F6A
+00000f6a <.data+0xf6a>:
+     f6a:	b8 18 02             	mov    $0x218,%ax
+     f6d:	e9 f0 fd             	jmp    0xd60
+     f70:	b3 02                	mov    $0x2,%bl
+     f72:	3d b3 14             	cmp    $0x14b3,%ax
+     f75:	3d b3 03             	cmp    $0x3b3,%ax
+     f78:	55                   	push   %bp
+     f79:	8b ec                	mov    %sp,%bp
+     f7b:	56                   	push   %si
+     f7c:	57                   	push   %di
+     f7d:	88 1e d0 0d          	mov    %bl,0xdd0
+     f81:	53                   	push   %bx
+     f82:	1e                   	push   %ds
+     f83:	07                   	pop    %es
+     f84:	e8 7f f8             	call   0x806
+     f87:	59                   	pop    %cx
+     f88:	d0 e9                	shr    $1,%cl
+     f8a:	72 0e                	jb     0xf9a
+     f8c:	c4 7e 06             	les    0x6(%bp),%di
+     f8f:	83 e1 07             	and    $0x7,%cx
+     f92:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+     f94:	5f                   	pop    %di
+     f95:	5e                   	pop    %si
+     f96:	5d                   	pop    %bp
+     f97:	ca 04 00             	lret   $0x4
+     f9a:	33 c0                	xor    %ax,%ax
+     f9c:	ff 74 02             	push   0x2(%si)
+     f9f:	ff 34                	push   (%si)
+     fa1:	50                   	push   %ax
+     fa2:	ff 76 0a             	push   0xa(%bp)
+     fa5:	ff 76 08             	push   0x8(%bp)
+     fa8:	ff 76              	push   0x6(%bp)
+== VB3 dispatch id137 thunk seg51:0F64
+00000f64 <.data+0xf64>:
+     f64:	b8 18 01             	mov    $0x118,%ax
+     f67:	e9 f6 fd             	jmp    0xd60
+     f6a:	b8 18 02             	mov    $0x218,%ax
+     f6d:	e9 f0 fd             	jmp    0xd60
+     f70:	b3 02                	mov    $0x2,%bl
+     f72:	3d b3 14             	cmp    $0x14b3,%ax
+     f75:	3d b3 03             	cmp    $0x3b3,%ax
+     f78:	55                   	push   %bp
+     f79:	8b ec                	mov    %sp,%bp
+     f7b:	56                   	push   %si
+     f7c:	57                   	push   %di
+     f7d:	88 1e d0 0d          	mov    %bl,0xdd0
+     f81:	53                   	push   %bx
+     f82:	1e                   	push   %ds
+     f83:	07                   	pop    %es
+     f84:	e8 7f f8             	call   0x806
+     f87:	59                   	pop    %cx
+     f88:	d0 e9                	shr    $1,%cl
+     f8a:	72 0e                	jb     0xf9a
+     f8c:	c4 7e 06             	les    0x6(%bp),%di
+     f8f:	83 e1 07             	and    $0x7,%cx
+     f92:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+     f94:	5f                   	pop    %di
+     f95:	5e                   	pop    %si
+     f96:	5d                   	pop    %bp
+     f97:	ca 04 00             	lret   $0x4
+     f9a:	33 c0                	xor    %ax,%ax
+     f9c:	ff 74 02             	push   0x2(%si)
+     f9f:	ff 34                	push   (%si)
+     fa1:	50                   	push   %ax
+     fa2:	ff 76              	push   0xa(%bp)
+== VB3 dispatch id140 thunk seg51:0D18
+00000d18 <.data+0xd18>:
+     d18:	b8 20 00             	mov    $0x20,%ax
+     d1b:	eb 30                	jmp    0xd4d
+     d1d:	b8 20 01             	mov    $0x120,%ax
+     d20:	eb 2b                	jmp    0xd4d
+     d22:	b8 20 02             	mov    $0x220,%ax
+     d25:	eb 26                	jmp    0xd4d
+     d27:	b8 02 00             	mov    $0x2,%ax
+     d2a:	eb 34                	jmp    0xd60
+     d2c:	b8 02 02             	mov    $0x202,%ax
+     d2f:	eb 2f                	jmp    0xd60
+     d31:	b8 14 00             	mov    $0x14,%ax
+     d34:	eb 2a                	jmp    0xd60
+     d36:	b8 14 01             	mov    $0x114,%ax
+     d39:	eb 25                	jmp    0xd60
+     d3b:	b8 14 02             	mov    $0x214,%ax
+     d3e:	eb 20                	jmp    0xd60
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff             	call   *0xe00
+== VB3 dispatch id141 thunk seg51:0D1D
+00000d1d <.data+0xd1d>:
+     d1d:	b8 20 01             	mov    $0x120,%ax
+     d20:	eb 2b                	jmp    0xd4d
+     d22:	b8 20 02             	mov    $0x220,%ax
+     d25:	eb 26                	jmp    0xd4d
+     d27:	b8 02 00             	mov    $0x2,%ax
+     d2a:	eb 34                	jmp    0xd60
+     d2c:	b8 02 02             	mov    $0x202,%ax
+     d2f:	eb 2f                	jmp    0xd60
+     d31:	b8 14 00             	mov    $0x14,%ax
+     d34:	eb 2a                	jmp    0xd60
+     d36:	b8 14 01             	mov    $0x114,%ax
+     d39:	eb 25                	jmp    0xd60
+     d3b:	b8 14 02             	mov    $0x214,%ax
+     d3e:	eb 20                	jmp    0xd60
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+== VB3 dispatch id142 thunk seg51:0D22
+00000d22 <.data+0xd22>:
+     d22:	b8 20 02             	mov    $0x220,%ax
+     d25:	eb 26                	jmp    0xd4d
+     d27:	b8 02 00             	mov    $0x2,%ax
+     d2a:	eb 34                	jmp    0xd60
+     d2c:	b8 02 02             	mov    $0x202,%ax
+     d2f:	eb 2f                	jmp    0xd60
+     d31:	b8 14 00             	mov    $0x14,%ax
+     d34:	eb 2a                	jmp    0xd60
+     d36:	b8 14 01             	mov    $0x114,%ax
+     d39:	eb 25                	jmp    0xd60
+     d3b:	b8 14 02             	mov    $0x214,%ax
+     d3e:	eb 20                	jmp    0xd60
+     d40:	b8 03 00             	mov    $0x3,%ax
+     d43:	eb 08                	jmp    0xd4d
+     d45:	b8 03 01             	mov    $0x103,%ax
+     d48:	eb 03                	jmp    0xd4d
+     d4a:	b8 03 02             	mov    $0x203,%ax
+     d4d:	55                   	push   %bp
+     d4e:	8b ec                	mov    %sp,%bp
+     d50:	56                   	push   %si
+     d51:	a3 d0 0d             	mov    %ax,0xdd0
+     d54:	8d 5e 06             	lea    0x6(%bp),%bx
+     d57:	ff 16 00 0e          	call   *0xe00
+     d5b:	eb 11                	jmp    0xd6e
+     d5d:	b8 02 01             	mov    $0x102,%ax
+     d60:	55                   	push   %bp
+     d61:	8b                 	mov    %sp,%bp

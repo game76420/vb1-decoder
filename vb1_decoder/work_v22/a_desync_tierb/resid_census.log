@@ -1,0 +1,127 @@
+main31 2 HANGEM.EXE 2
+main31 2 BALLCLIM.EXE 2
+main31 2 FS.EXE 73
+main31 2 DBLMATCH.EXE 52
+main31 2 NEDWORLD.EXE 23
+main31 2 ZANTI05.EXE 11
+main31 2 KINGCORN.EXE 47
+main31 2 ICICLE.EXE 10
+main31 2 GOLF.EXE 2
+main31 3 3DXWD.EXE 85
+main31 3 BOGLE.EXE 32
+main31 3 NOISY.EXE 114
+main31 3 AMAZONS.EXE 22
+main31 3 ACCORD.EXE 26
+main31 3 SWATM.EXE 27
+main31 3 WINTRIV.EXE 1
+main31 3 BCRYP.EXE 213
+main31 3 CARDWAR2.EXE 0
+main31 3 CLOCKSOL.EXE 0
+main31 3 TTT.EXE 0
+blind_old 2 PIM 0
+blind_old 2 Subliminal 6
+blind_old 3 BubbleChart 73
+blind_old 3 CalendarMaster 52
+blind_new 2 PrintEnvelope 171
+blind_new 3 Infothek 274
+blind_new 3 HelpColr 70
+blind_new 2 SimpleLauncher 558
+v15new9 2 GradeBook 719
+v15new9 2 GroceryManager 437
+v15new9 2 EssentialHomeInventory 67
+v15new9 3 InvestorsToolkit 283
+v15new9 3 IconWorks 140
+v15new9 3 QDialer 105
+v16fresh 2 OuijaWin 0
+v16fresh 2 Towers 17
+v16fresh 2 FoxFire13Solitaire 92
+v16fresh 2 WindowsMailManager 390
+v16fresh 2 VirtualElectronicScorebook 336
+v16fresh 2 MeasurePleasure 82
+v16fresh 2 TurboThought 49
+v16fresh 2 WavSorter 259
+v16fresh 2 Typefacial 25
+v16fresh 2 Zipit 75
+v16nonfresh 2 TimeKeeper 44
+v16nonfresh 2 Associator 21
+v16nonfresh 2 BioBase 149
+v16fresh 3 JackpotSlots 230
+v16fresh 3 NetChess 56
+v16fresh 3 HoundsJackals 28
+v16fresh 3 SlotsOfTriviaSports 174
+v16fresh 3 MathWiz 183
+v16fresh 3 StockQuest 58
+v16fresh 3 Fotolog 47
+v16fresh 3 cBase 69
+v16fresh 3 Sticky 22
+v16fresh 3 PrintSwitch 44
+v16fresh 3 MultiLabel 168
+v16fresh 3 FontMonster 498
+v16fresh 3 MapDraw 182
+v16nonfresh 3 WingDir 32
+v16nonfresh 3 WallpaperManager 32
+v16nonfresh 3 PrintLabel 19
+v20blind34 2 Nails 20
+v20blind34 2 Parsec 40
+v20blind34 2 HomersDoe 0
+v20blind34 2 CatsCount 13
+v20blind34 2 WinFin25 132
+v20blind34 2 WealthPartner 21
+v20blind34 2 SoundStage 0
+v20blind34 2 OkFont 8
+v20blind34 2 ScrollVB 0
+v20blind34 2 Pcx2Bmp 10
+v20blind34 2 Cloner 101
+v20blind34 2 PrintVB 53
+v20blind34 3 WordsearchMania 111
+v20blind34 3 MegaJatsy 28
+v20blind34 3 TwoHandedSpades 430
+v20blind34 3 Notebook23 78
+v20blind34 3 ZipCodeBook 82
+v20blind34 3 HebrewCalendar 492
+v20blind34 3 CripForWindows 15
+v20blind34 3 CtDiskCopy 69
+v20blind34 3 AsciiConvert 119
+v20blind34 3 VbIconBrowser 35
+total 8935 Counter({'expr': 3992, 'artifact:0': 3475, 'artifact:call': 686, 'literal': 439, 'string_literal': 256, 'artifact:select_expr': 87})
+expr resid samples [('GradeBook', 314), ('GroceryManager', 288), ('VirtualElectronicScorebook', 283), ('Infothek', 211), ('BCRYP.EXE', 207), ('HebrewCalendar', 203), ('WindowsMailManager', 193), ('TwoHandedSpades', 167), ('WavSorter', 154), ('FontMonster', 143), ('MapDraw', 140), ('MathWiz', 133), ('SimpleLauncher', 127), ('BioBase', 93), ('AsciiConvert', 90)]
+FS.EXE seg4_Proc2 0x3ec parts= ['If (local_00ee) = False Then GoTo @0x3fa'] resid= local_00ee mns= ['LOAD_LOCAL_STRING_DEREF', 'IF_BRANCH_DUP']
+FS.EXE seg4_Proc2 0x460 parts= ['var_seg4_006e(var_seg4_00a6(0)) = local_00f0'] resid= var_seg4_0080(local_00f0) mns= ['LOAD_LOCAL_INT', 'LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'PUSH_0B', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x47e parts= ['var_seg4_0056(var_seg4_00a6(0)) = local_00f0'] resid= var_seg4_006a(local_00f0) mns= ['LOAD_LOCAL_INT', 'LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'PUSH_0B', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x4ca parts= ['var_seg4_001e(local_00f2, var_seg4_00a6(0)) = local_00f0'] resid= var_seg4_0036(local_00f0, local_00f2) mns= ['LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'PUSH_0B', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x52a parts= ['var_seg4_003a(local_00f2, var_seg4_00a6(0)) = local_00f0'] resid= var_seg4_0050(local_00f0, local_00f2) mns= ['LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'PUSH_0B', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x5f2 parts= ['var_seg4_006e(var_seg4_00a6(global_00f6)) = local_00f0'] resid= var_seg4_0080(local_00f0) mns= ['LOAD_LOCAL_INT', 'LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x612 parts= ['var_seg4_0056(var_seg4_00a6(global_00f6)) = local_00f0'] resid= var_seg4_006a(local_00f0) mns= ['LOAD_LOCAL_INT', 'LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x660 parts= ['var_seg4_001e(local_00f2, var_seg4_00a6(global_00f6)) = local_00f0'] resid= var_seg4_0036(local_00f0, local_00f2) mns= ['LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x6c2 parts= ['var_seg4_003a(local_00f2, var_seg4_00a6(global_00f6)) = local_00f0'] resid= var_seg4_0050(local_00f0, local_00f2) mns= ['LOAD_ARRAY_ELEM_C', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'STORE_ARRAY_ELEM_INT']
+FS.EXE seg4_Proc2 0x824 parts= ['var_seg4_0080(local_00f0) = var_seg4_006e(var_seg4_00a6(global_00f4))'] resid= local_00f0 mns= ['LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'LOAD_ARRAY_ELEM_DWORD', 'LOAD_LOCAL_INT', 'STORE_ARRAY_ELEM']
+FS.EXE seg4_Proc2 0x844 parts= ['var_seg4_006a(local_00f0) = var_seg4_0056(var_seg4_00a6(global_00f4))'] resid= local_00f0 mns= ['LOAD_LOCAL_INT', 'LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'LOAD_ARRAY_ELEM_DWORD', 'LOAD_LOCAL_INT', 'STORE_ARRAY_ELEM']
+FS.EXE seg4_Proc2 0x8a2 parts= ['var_seg4_0036(local_00f0, local_00f2) = var_seg4_001e(local_00f2, var_seg4_00a6(global_00f4))'] resid= local_00f0 mns= ['LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'LOAD_ARRAY_ELEM_DWORD', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'STORE_ARRAY_ELEM']
+FS.EXE seg4_Proc2 0x910 parts= ['var_seg4_0050(local_00f0, local_00f2) = var_seg4_003a(local_00f2, var_seg4_00a6(global_00f4))'] resid= local_00f0 mns= ['LOAD_GLOBAL_INT', 'LOAD_ARRAY_ELEM_E', 'LOAD_ARRAY_ELEM_DWORD', 'LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'STORE_ARRAY_ELEM']
+FS.EXE seg4_Proc3 0xa5c parts= ['If (global_00be.field_00b6) = False Then GoTo @0xa6e'] resid= global_00be.field_00b6 mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_FIELD', 'IF_BRANCH_DUP']
+FS.EXE seg4_Proc4 0xb74 parts= ['If (global_009a) = False Then GoTo @0xb82'] resid= global_009a mns= ['LOAD_GLOBAL_INT', 'IF_BRANCH_DUP']
+FS.EXE seg4_Proc4 0xca0 parts= ['ctl_11(local_00fe).prop_03 = prop_09(global_00e6.prop_10)'] resid= local_0102 mns= ['GET_PROP_IDX_B', 'LOAD_LOCAL_STRING_DEREF', 'TAG_INT', 'LOAD_GLOBAL_STRING', 'SET_PROP_IDX_B', 'SET_PROP_DISPATCH']
+FS.EXE seg4_Proc5 0xd16 parts= ['If (global_00be.field_00be) = False Then GoTo @0xd28'] resid= global_00be.field_00be mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_FIELD', 'IF_BRANCH_DUP']
+FS.EXE seg4_Proc6 0xdfc parts= ['global_00e6.prop_0e = prop_09(global_00e6.prop_10)'] resid= local_0104 mns= ['LOAD_GLOBAL_STRING', 'RESOLVE_PROP_DESC_B', 'GET_PROP_IDX_B', 'LOAD_GLOBAL_STRING', 'RESOLVE_PROP_DESC_B', 'SET_PROP_DISPATCH']
+FS.EXE seg4_Proc7 0xf58 parts= ['ctl_12(local_0106).prop_03 = prop_09(global_00e6.prop_10)'] resid= local_010a mns= ['GET_PROP_IDX_B', 'LOAD_LOCAL_STRING_DEREF', 'TAG_INT', 'LOAD_GLOBAL_STRING', 'SET_PROP_IDX_B', 'SET_PROP_DISPATCH']
+FS.EXE seg4_Proc8 0x1050 parts= ['global_00e6.prop_0d = prop_09(global_00e6.prop_10)'] resid= local_010c mns= ['LOAD_GLOBAL_STRING', 'RESOLVE_PROP_DESC_B', 'GET_PROP_IDX_B', 'LOAD_GLOBAL_STRING', 'RESOLVE_PROP_DESC_B', 'SET_PROP_DISPATCH']
+FS.EXE seg4_Proc9 0x117a parts= ['If ((var_seg4_0132(global_00c2).field_00ea < local_0110)) = False Then GoTo @0x11a0'] resid= local_010e mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'LOAD_FIELD', 'LOAD_LOCAL_INT', 'CMP_LT_INT_B', 'IF_FALSE']
+FS.EXE seg4_Proc9 0x1234 parts= ['If (global_00c6) = False Then GoTo @0x1242'] resid= global_00c6 mns= ['LOAD_GLOBAL_INT_DEREF', 'IF_BRANCH_DUP']
+FS.EXE seg4_Proc9 0x13c0 parts= ['var_seg4_0132(global_00c2).field_00ea = local_010e'] resid= local_0110 mns= ['LOAD_LOCAL_INT', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'STORE_FIELD']
+FS.EXE seg4_Proc9 0x13d8 parts= ['var_seg4_0132(global_00c2).field_00e2 = local_010e'] resid= global_00c4 mns= ['LOAD_GLOBAL_VARIANT_C', 'LOAD_LOCAL_INT', 'LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'STORE_FIELD_STRING']
+FS.EXE seg4_Proc12 0x16b6 parts= ['If (local_011e) = False Then GoTo @0x16c4'] resid= local_011e mns= ['LOAD_LOCAL_STRING_DEREF', 'IF_BRANCH_DUP']
+FS.EXE seg5_Proc0 0x1468 parts= ['var_seg5_001a = var_seg5_0132(global_0038).field_00e2'] resid= local_0020 mns= ['LOAD_LOCAL_INT', 'LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'LOAD_FIELD_STRING', 'STORE_DESC_STRING_B']
+FS.EXE seg5_Proc0 0x1528 parts= ['var_seg5_001a = Str$(var_seg5_0132(global_0038).field_00ea)'] resid= local_0020 mns= ['LOAD_LOCAL_INT', 'LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'LOAD_FIELD', 'STR_FN', 'STORE_DESC_STRING_B']
+FS.EXE seg6_Proc0 0x2 parts= ['ctl_2(local_0018).prop_03 = prop_09(global_001e.prop_05)'] resid= (local_001a + (local_0018 * 3)) mns= ['GET_PROP_IDX_B', 'LOAD_LOCAL_STRING_DEREF', 'TAG_INT', 'LOAD_GLOBAL_STRING', 'SET_PROP_IDX_B', 'SET_PROP_DISPATCH']
+FS.EXE mnuOptionsAuto_Click 0x3ba parts= ['If (global_005e.field_00ae) = False Then GoTo @0x3cc'] resid= global_005e.field_00ae mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_FIELD', 'IF_BRANCH_DUP']
+FS.EXE frmMain_Proc17 0x50c parts= ['If (local_0068) = False Then GoTo @0x51a'] resid= local_0068 mns= ['LOAD_LOCAL_STRING_DEREF', 'IF_BRANCH_DUP']
+FS.EXE frmMain_Proc17 0x650 parts= ['If (global_005e.field_00ae) = False Then GoTo @0x662'] resid= global_005e.field_00ae mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_FIELD', 'IF_BRANCH_DUP']
+FS.EXE frmTopTen_Proc2 0x1a4 parts= ['If ((var_seg8_0132(global_0028).field_00ea > 0)) = False Then GoTo @0x210'] resid= local_003a mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B', 'LOAD_FIELD', 'PUSH_0B', 'CMP_GT_INT', 'IF_FALSE']
+FS.EXE frmTopTen_Proc2 0x1c0 parts= ['var_seg8_002c(local_003a).prop_00 = RTrim$(var_seg8_0132(global_0028).field_00e2)'] resid= local_003a mns= ['RTRIM_FN', 'TAG_STRING', 'LOAD_LOCAL_INT', 'TAG_INT', 'GET_PROP_IDX', 'SET_PROP_DISPATCH']
+FS.EXE frmTopTen_Proc2 0x1e8 parts= ['var_seg8_0032(local_003a).prop_00 = var_seg8_0132(global_0028).field_00ea'] resid= local_003a mns= ['LOAD_FIELD', 'TAG_INT', 'LOAD_LOCAL_INT', 'TAG_INT', 'GET_PROP_IDX', 'SET_PROP_DISPATCH']
+FS.EXE frmPrefs_Proc2 0x112 parts= ['If (global_0026.field_00b6) = False Then GoTo @0x124'] resid= global_0026.field_00b6 mns= ['LOAD_GLOBAL_ADDR_B', 'LOAD_FIELD', 'IF_BRANCH_DUP']
+FS.EXE optErrorHandling_event_ff08 0x226 parts= ['If (local_004c) = False Then GoTo @0x234'] resid= local_004c mns= ['LOAD_LOCAL_STRING_DEREF', 'IF_BRANCH_DUP']
+FS.EXE optWinLoseAction_event_ff08 0x2fe parts= ['If (local_0054) = False Then GoTo @0x30c'] resid= local_0054 mns= ['LOAD_LOCAL_STRING_DEREF', 'IF_BRANCH_DUP']
+FS.EXE frmEnterName_Proc1 0x38 parts= ['If (global_0028) = False Then GoTo @0x46'] resid= global_0028 mns= ['LOAD_GLOBAL_INT_DEREF', 'IF_BRANCH_DUP']
+FS.EXE frmSW_Proc3 0x2d8 parts= ['If (local_0032) = False Then GoTo @0x2e6'] resid= local_0032 mns= ['LOAD_LOCAL_INT', 'IF_BRANCH_DUP']
+FS.EXE cmdOK_Click 0x4a parts= ['If (Sgn(6865135)) = False Then GoTo @0x1a6'] resid= Val(local_0026.prop_0b) mns= ['VAL_FN', 'PRECISION_ROUND', 'PUSH_LONG_CONST', 'LONG_TO_SINGLE', 'SGN_FN', 'IF_FALSE']

@@ -222,10 +222,10 @@ def _has(proc, frag):
     return any(frag in l for l in _rpseudo.get(proc, []))
 
 
-check("Rattler 完成度（第十三輪 VB1 註解不計 restored）",
-      _rattler["completion"]["percent"] == 98.2
-      and _rattler["totals"]["pseudo_restored"] == 1004
-      and _rattler["totals"]["pseudo_comment_only"] == 141
+check("Rattler 完成度（第二十二輪 VB1 epilogue 註解口徑收緊）",
+      _rattler["completion"]["percent"] == 97.2
+      and _rattler["totals"]["pseudo_restored"] == 930
+      and _rattler["totals"]["pseudo_comment_only"] == 215
       and _rattler["totals"]["pseudo_restored_legacy_incl_comment"]
       == _rattler["totals"]["pseudo_statements"] == 1145,
       str(_rattler["totals"]))
@@ -1529,9 +1529,25 @@ check("第十九輪 VBX MhCardDeck Enabled6/Visible7 MODEL 槽",
       and _info["appearance"]["visible"] is False,
       str(_info["appearance"]["parse_error"]))
 _a = _app_fn(b"\x01\x00\xff\x00", "VBX:PictureClip")
-check("第十九輪 PictureClip MODEL 無 EV 屬性明標",
-      _a["visible"] is None and "MODEL 無此屬性" in _a["visible_source"],
+check("第二十二輪 PictureClip MODEL 無 EV、runtime 不可見推定明標",
+      _a["visible"] is False and "MODEL 無此屬性" in _a["visible_source"]
+      and "推定" in _a["visible_source"],
       str(_a["visible_source"]))
+
+# 第二十二輪 E：格式掃描 + 專案匯出（競品功能面）
+from vb1_decoder import scan_format, export_project
+import tempfile as _tf
+_scan = scan_format(os.path.join(BASE, "rodent.exe"))
+check("第二十二輪 格式掃描 rodent=VB1 p-code",
+      _scan.get("vb_version") == 1, str(_scan)[:200])
+with _tf.TemporaryDirectory() as _td:
+    _stats = export_project(os.path.join(BASE, "rodent.exe"), report, _td)
+    _files = os.listdir(_td)
+    check("第二十二輪 VB1 專案匯出 .vbp/.frm/.bas+復原報告",
+          any(f.endswith(".vbp") for f in _files)
+          and any(f.endswith(".frm") for f in _files)
+          and any(f.endswith(".bas") for f in _files)
+          and "復原報告.md" in _files, str(_files))
 
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")
 sys.exit(1 if fails else 0)

@@ -1,0 +1,78 @@
+--- decoder_v21_copy.py	2026-12-29 09:37:39.543995506 +0000
++++ decoder_v22.py	2026-12-29 09:53:47.282467087 +0000
+@@ -9425,6 +9425,18 @@
+     "VBX:StatusBar": (None, 7), "VBX:MhSpread": (8, 9),
+     "VBX:MhFileList": (6, 7), "VBX:MHChart": (7, 21),
+     "VBX:csPicture": (22, 25), "VBX:VBMailslots": (3, None),
++    # 第二十二輪 B：v20 盲測新類別 MODEL pprops 定案
++    # （CTCHECK/CTTIPS/SPIN/MLIST/BLFX10/EMEDIT/VBPICBTN.VBX
++    # 靜態解析，work_v22/b_form/research_vbx_ev_v22.log；
++    # CTTIPS MODEL 奇數偏移 359，舊 finder 步長 2 漏檢）。
++    # ctTIPS 無 Visible（Enabled 19）；AniPushButton
++    # （ANIBUTON.VBX 無 MODEL 字串表）/TxtWnd（語料無 VBX）/
++    # vsViewPort（Visible pid 12 共通與 26 具名重複，歧義）
++    # 維持未解不入表。
++    "VBX:ctCHECK": (16, 8), "VBX:ctTIPS": (19, None),
++    "VBX:SpinButton": (6, 7), "VBX:MListBox": (4, 23),
++    "VBX:BL3DPush": (9, 8), "VBX:Editor": (9, 10),
++    "VBX:PicBtn": (8, 9),
+ }
+ # MODEL 證實無 Enabled/Visible 屬性者（值 None，非未解）
+ # 第二十輪 B 補：CommonDialog（CMDIALOG.VBX 三變體 MODEL
+@@ -9436,8 +9448,31 @@
+                   "VBX:CommonDialog", "VBX:ClfFld100",
+                   "VBX:MsgBlaster", "VBX:SSMenu",
+                   "VBX:VBAScroll", "VBX:VBMsg", "VBX:Init",
+-                  "VBX:CSPict", "VBX:VideoSoftAwk"}
+-_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定")}
++                  "VBX:CSPict", "VBX:VideoSoftAwk",
++                  # 第二十二輪 B：MODEL pprops 無 -10/-11 定案
++                  # （BLFX10/VBDLG31/VBCTL3D/DBTTIP/MSGHOOK/
++                  # VBIO.VBX，research_vbx_ev_v22.log）
++                  "VBX:BLCtl3D", "VBX:BLFormEx", "VBX:CommDlg",
++                  "VBX:Ctl3D", "VBX:DBTTip", "VBX:MsgHook",
++                  "VBX:VBIO"}
++# 第二十二輪 B：Alignment 槽 MODEL 定案，列舉字串證實
++# （THREED.VBX：SSCheck/SSOption 0左/1右、SSFrame 0左/1右/2中、
++# SSPanel 0-8 九宮格 左上/左中/左下/右上/右中/右下/中上/中中/中下；
++# CTCHECK.VBX 0左/1右；BLFX10.VBX BL3DPush 0左/1右/2中）
++_FP_RUNTIME_INVISIBLE = {
++    "VBX:PictureClip", "VBX:ctTIPS", "VBX:DBTTip",
++    "VBX:CommonDialog", "VBX:CommDlg", "VBX:MsgBlaster",
++    "VBX:VBMsg", "VBX:MsgHook", "VBX:Init", "VBX:VBIO",
++    "VBX:SSMenu", "VBX:VBMailslots", "VBX:VideoSoftAwk",
++    "VBX:Ctl3D", "VBX:BLCtl3D", "VBX:BLFormEx",
++    "VBX:vsInForm", "VBX:CSFORM"}
++_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定"),
++                 "VBX:SSCheck": (23, "證實"),
++                 "VBX:SSOption": (23, "證實"),
++                 "VBX:SSFrame": (22, "證實"),
++                 "VBX:SSPanel": (36, "證實"),
++                 "VBX:ctCHECK": (29, "證實"),
++                 "VBX:BL3DPush": (27, "證實")}
+ 
+ 
+ def _fp_appearance(stream, class_name):
+@@ -9577,8 +9612,22 @@
+         conf["visible"] = "推定"
+         out["visible_source"] = (
+             "MODEL 無 Visible 屬性（設計時不可見，推定）")
++    # 第二十二輪 B：runtime 不可見類別（MODEL 無 Visible 屬性
++    # + 類別語意為工具/對話/提示/表單增強，設計時圖示；
++    # PictureClip 另有 picture_mode runtime_visible=False
++    # 證據、ctTIPS 幾何 30x30 twips 圖示形）。乾淨模式隱藏、
++    # 除錯模式照繪；分級推定不灌證實。vsPrinter 有 Visible
++    # 槽且可作預覽面，不列入。
++    if cls in _FP_RUNTIME_INVISIBLE:
++        out["visible"] = False
++        conf["visible"] = "推定"
++        out["visible_source"] = (
++            "MODEL 無此屬性（VBX MODEL pprops 盤點）；"
++            "runtime 不可見推定（第二十二輪 B）")
+     if cls in _FP_EV_NO_PROP:
+         for _field in ("enabled", "visible"):
++            if _field == "visible" and cls in _FP_RUNTIME_INVISIBLE:
++                continue  # 上方 runtime 不可見推定優先（值 False）
+             conf[_field] = "不適用"
+             out[_field + "_source"] = (
+                 "MODEL 無此屬性（VBX MODEL pprops 盤點）")

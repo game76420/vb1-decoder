@@ -32,19 +32,21 @@ def check(name, cond, detail=""):
 
 
 # (相對路徑, runtime, 期望 vb_version, 最低完成度)
+# 第二十二輪：VB1 0x3FD6 證實為程序尾 epilogue 非 Return/Exit，改註解
+# 渲染不計 restored，完成度口徑收緊（實測值如下），非解碼退步。
 VB1_SAMPLES = [
-    ("work_v3/orig/rodent.exe", 98.3),
-    ("work_v3/samples/jigsawed/JIGSAWED.EXE", 97.8),
-    ("work_v3/samples/rattler/RATTLER.EXE", 98.2),
-    ("work_v3/samples/filer/FILER.EXE", 97.7),
-    ("work_v3/samples/rockford/ROCKFORD.EXE", 98.1),
+    ("work_v3/orig/rodent.exe", 97.6),
+    ("work_v3/samples/jigsawed/JIGSAWED.EXE", 96.8),
+    ("work_v3/samples/rattler/RATTLER.EXE", 97.2),
+    ("work_v3/samples/filer/FILER.EXE", 96.0),
+    ("work_v3/samples/rockford/ROCKFORD.EXE", 97.3),
     # 第五輪新增 6 支（第六輪補登記）
-    ("work_v5/newsamples/samples/BBRRW.EXE", 97.3),
-    ("work_v5/newsamples/samples/FONTER.EXE", 98.0),
-    ("work_v5/newsamples/samples/GAPS.EXE", 98.2),
-    ("work_v5/newsamples/samples/SOTCALC.EXE", 97.6),
-    ("work_v5/newsamples/samples/VBDIAL.EXE", 97.6),
-    ("work_v5/newsamples/samples/WINWIS.EXE", 97.3),
+    ("work_v5/newsamples/samples/BBRRW.EXE", 96.1),
+    ("work_v5/newsamples/samples/FONTER.EXE", 97.0),
+    ("work_v5/newsamples/samples/GAPS.EXE", 97.7),
+    ("work_v5/newsamples/samples/SOTCALC.EXE", 96.7),
+    ("work_v5/newsamples/samples/VBDIAL.EXE", 96.6),
+    ("work_v5/newsamples/samples/WINWIS.EXE", 96.4),
 ]
 VB2_SAMPLES = [
     ("work_v6/samples/vb2/hangem/HANGEM.EXE", 99.7),

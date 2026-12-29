@@ -1,0 +1,73 @@
+v22fresh_VB1 VB1 MixCase136: forms=5 visual=32 menus=24 pics=5
+v22fresh_VB1 VB1 IconChoice12: forms=3 visual=78 menus=10 pics=25
+v22fresh_VB1 VB1 FourPlay10: forms=3 visual=53 menus=3 pics=1
+v22fresh_VB1 VB1 Empire15: forms=7 visual=161 menus=0 pics=7
+v22fresh_VB1 VB1 GuessIt: forms=11 visual=95 menus=14 pics=38
+v22fresh_VB1 VB1 LifeWorks: forms=6 visual=46 menus=5 pics=4
+v22fresh_VB1 VB1 WinHangman: forms=8 visual=56 menus=10 pics=4
+v22fresh_VB2 VB2 FoxFire13: forms=12 visual=161 menus=19 pics=17
+v22fresh_VB2 VB2 BlackBox10: forms=4 visual=51 menus=18 pics=5
+v22fresh_VB2 VB2 FootBall10: forms=5 visual=58 menus=11 pics=7
+v22fresh_VB2 VB2 GroceryManager202: forms=2 visual=23 menus=5 pics=8
+v22fresh_VB2 VB2 WinBond31a: forms=10 visual=334 menus=14 pics=14
+v22fresh_VB2 VB2 ViaPrint: forms=12 visual=173 menus=0 pics=7
+v22fresh_VB2 VB2 PrintSwitch13: forms=4 visual=57 menus=10 pics=2
+v22fresh_VB3 VB3 Spades27: forms=10 visual=312 menus=51 pics=7
+v22fresh_VB3 VB3 CardsMore25: forms=3 visual=31 menus=0 pics=3
+v22fresh_VB3 VB3 AcesUp09: forms=8 visual=74 menus=19 pics=2
+v22fresh_VB3 VB3 MathWiz210: forms=6 visual=45 menus=35 pics=2
+v22fresh_VB3 VB3 GradeBook302: forms=47 visual=537 menus=97 pics=13
+v22fresh_VB3 VB3 Measures11: forms=24 visual=588 menus=172 pics=55
+v22fresh_VB3 VB3 TiffMaker12: forms=4 visual=22 menus=7 pics=1
+
+wrote quantify_after.json in 36.9s
+
+[VB1] counters={'font_name_present': 81, 'form_border_style_parsed': 35, 'forms': 43, 'frame_contained': 22, 'instances': 587, 'menu_level0_drawn': 21, 'menu_separators': 8, 'menu_shortcut': 1, 'menus': 66, 'name_label_drawn': 160, 'outside_form': 23, 'overlap_pairs': 781, 'overlap_pairs_frame_involved': 59, 'picture_sentinel': 26, 'pictures': 84, 'vbx_color03': 26, 'vbx_instances': 26, 'visual': 521}
+  coord_control      denom=  521 proven=100.0% inferred=0.0% unresolved=0.0% coverage=100.0%
+  size_control       denom=  521 proven=100.0% inferred=0.0% unresolved=0.0% coverage=100.0%
+  caption_control    denom=  359 proven=100.0% inferred=0.0% unresolved=0.0% coverage=100.0%
+  color_render       denom=  564 proven=77.13% inferred=22.87% unresolved=0.0% coverage=100.0%
+  font_render        denom=  377 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  border_render      denom=  471 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  zorder_instance    denom=  521 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  picture_mode       denom=   84 proven=80.95% inferred=19.05% unresolved=0.0% coverage=100.0%
+  menu_render        denom=   66 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  composite: 50.9 100.0 54.65
+
+[VB2] counters={'empty_slots': 394, 'font_name_present': 114, 'form_border_style_parsed': 45, 'forms': 49, 'frame_contained': 70, 'instances': 949, 'line_instances': 24, 'menu_checked': 1, 'menu_level0_drawn': 14, 'menu_separators': 7, 'menu_shortcut': 12, 'menus': 77, 'name_label_drawn': 285, 'no_record_named': 14, 'nonvisual': 15, 'outside_form': 34, 'overlap_pairs': 1450, 'overlap_pairs_frame_involved': 136, 'picture_sentinel': 32, 'pictures': 60, 'vbx_color03': 91, 'vbx_instances': 110, 'visual': 857}
+  coord_control      denom=  857 proven=99.65% inferred=0.23% unresolved=0.12% coverage=99.88%
+  size_control       denom=  857 proven=99.65% inferred=0.23% unresolved=0.12% coverage=99.88%
+  caption_control    denom=  540 proven=84.26% inferred=15.74% unresolved=0.0% coverage=100.0%
+  color_render       denom=  906 proven=86.64% inferred=13.13% unresolved=0.22% coverage=99.78%
+  font_render        denom=  743 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  border_render      denom=  749 proven=0.0% inferred=99.87% unresolved=0.13% coverage=99.87%
+  zorder_instance    denom=  857 proven=0.0% inferred=99.88% unresolved=0.12% coverage=99.88%
+  picture_mode       denom=   60 proven=65.0% inferred=35.0% unresolved=0.0% coverage=100.0%
+  menu_render        denom=   77 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  composite: 48.36 99.92 52.9
+
+[VB3] counters={'empty_slots': 125, 'font_name_present': 580, 'form_border_style_parsed': 83, 'forms': 102, 'frame_contained': 8, 'instances': 1995, 'line_instances': 85, 'menu_checked': 5, 'menu_enabled_false_inferred': 22, 'menu_level0_drawn': 83, 'menu_separators': 48, 'menu_shortcut': 71, 'menus': 381, 'name_label_drawn': 363, 'no_record_named': 18, 'nonvisual': 5, 'outside_form': 17, 'overlap_pairs': 1963, 'overlap_pairs_frame_involved': 234, 'picture_sentinel': 73, 'pictures': 83, 'vbx_color03': 7, 'vbx_instances': 29, 'visual': 1609}
+  coord_control      denom= 1609 proven=99.69% inferred=0.06% unresolved=0.25% coverage=99.75%
+  size_control       denom= 1609 proven=99.69% inferred=0.06% unresolved=0.25% coverage=99.75%
+  caption_control    denom= 1147 proven=90.58% inferred=9.42% unresolved=0.0% coverage=100.0%
+  color_render       denom= 1711 proven=71.3% inferred=28.46% unresolved=0.23% coverage=99.77%
+  font_render        denom= 1398 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  border_render      denom= 1435 proven=0.0% inferred=99.72% unresolved=0.28% coverage=99.72%
+  zorder_instance    denom= 1609 proven=0.0% inferred=99.75% unresolved=0.25% coverage=99.75%
+  picture_mode       denom=   83 proven=67.47% inferred=32.53% unresolved=0.0% coverage=100.0%
+  menu_render        denom=  381 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  composite: 47.64 99.86 50.29
+
+[all] counters={'empty_slots': 519, 'font_name_present': 775, 'form_border_style_parsed': 163, 'forms': 194, 'frame_contained': 100, 'instances': 3531, 'line_instances': 109, 'menu_checked': 6, 'menu_enabled_false_inferred': 22, 'menu_level0_drawn': 118, 'menu_separators': 63, 'menu_shortcut': 84, 'menus': 524, 'name_label_drawn': 808, 'no_record_named': 32, 'nonvisual': 20, 'outside_form': 74, 'overlap_pairs': 4194, 'overlap_pairs_frame_involved': 429, 'picture_sentinel': 131, 'pictures': 227, 'vbx_color03': 124, 'vbx_instances': 165, 'visual': 2987}
+  coord_control      denom= 2987 proven=99.73% inferred=0.1% unresolved=0.17% coverage=99.83%
+  size_control       denom= 2987 proven=99.73% inferred=0.1% unresolved=0.17% coverage=99.83%
+  caption_control    denom= 2046 proven=90.57% inferred=9.43% unresolved=0.0% coverage=100.0%
+  color_render       denom= 3181 proven=76.71% inferred=23.11% unresolved=0.19% coverage=99.81%
+  font_render        denom= 2518 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  border_render      denom= 2655 proven=0.0% inferred=99.81% unresolved=0.19% coverage=99.81%
+  zorder_instance    denom= 2987 proven=0.0% inferred=99.83% unresolved=0.17% coverage=99.83%
+  picture_mode       denom=  227 proven=71.81% inferred=28.19% unresolved=0.0% coverage=100.0%
+  menu_render        denom=  524 proven=0.0% inferred=100.0% unresolved=0.0% coverage=100.0%
+  composite: 48.73 99.9 51.78
+
+crosscheck: {}
