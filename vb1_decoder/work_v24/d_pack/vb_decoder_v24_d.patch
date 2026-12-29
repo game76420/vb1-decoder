@@ -1,0 +1,1226 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -17036,13 +17036,17 @@
+ 
+ def detect_binary_frm(data):
+     """散裝二進位表單偵測：回 VB 版本 1/2/3 或 None。
+-    魔數與 exe 內表單資源相同（VB1 23cc、VB2 ffcc2b00、
+-    VB3 ffcc2c00）；真散裝 .FRM 未實測，僅以 exe 表單段切出驗證。"""
++    魔數與 exe 內表單資源相同（VB1 23cc、VB2 ffcc2b、VB3 ffcc2c；
++    第 4 byte 0x00/0x80 兩型皆見於真檔，0x80 型為第二十四輪 D
++    VB2 官方範例實測）。真散裝 .FRM 已實測：VB1/VB3（第二十三輪 E）
++    ＋VB2（第二十四輪 D，KWAJ 解壓官方範例）。"""
+     if data[:2] == b"\x23\xcc" and len(data) > 15:
+         return 1
+-    if data[:4] == b"\xff\xcc\x2b\x00":
++    if data[:3] == b"\xff\xcc\x2b" and len(data) > 15 \
++            and data[3] in (0x00, 0x80):
+         return 2
+-    if data[:4] == b"\xff\xcc\x2c\x00":
++    if data[:3] == b"\xff\xcc\x2c" and len(data) > 15 \
++            and data[3] in (0x00, 0x80):
+         return 3
+     return None
+ 
+@@ -17051,6 +17055,10 @@
+     """散裝二進位 .FRM（VB1-3）轉文字 .FRM+.FRX+復原報告。
+     無名稱清單（VB2/VB3 散裝檔不含 exe 的名稱 RCDATA 時）控制項名
+     以生成名明標；無程式碼段（表單 blob 僅設計資料）。"""
++    _ms = detect_mscompress(data)
++    if _ms is not None:
++        # 安裝壓縮散裝檔（.FR_ 等）：先靜態解壓再轉換
++        data, _ms_info = decompress_mscompress(data)
+     version = detect_binary_frm(data)
+     if version is None:
+         raise ValueError("不是 VB1-3 二進位表單（魔數不符）")
+@@ -18723,6 +18731,1049 @@
+ ]
+ 
+ 
++# ===========================================================================
++# 第二十四輪 D：DOS/NE packer 靜態解包＋MS 安裝壓縮（KWAJ/SZDD）
++# 格式證據：Deark（Jason Summers，MIT-style）公開原始碼的格式邏輯
++# （lzexe/exepack/pklite/diet/mscompress 模組，僅學格式、自行實作，
++#  在此 credit）＋真樣本靜態驗證（見 work_v24/d_pack/report.md）。
++# 邊界：LZEXE/EXEPACK/PKLITE/DIET 為 DOS MZ packer，不封裝 NE 本體；
++# 真 NE packer（PKLite 2.01 Windows/WinLite/PackWin/Shrinker NE）
++# 無公開完整格式，本輪僅偵測＋明標未解，不宣稱可解。
++# 樣本只靜態分析，絕不執行；解包輸出為重建 MZ（表頭欄位部分推估，
++# 明標於 info["warnings"]），不保證與原檔逐位元組相同。
++# ===========================================================================
++
++
++def _mz_fields(data):
++    """MZ 表頭欄位；非 MZ 或太短回 None。cs/ss 為 signed。"""
++    if len(data) < 28 or data[:2] != b"MZ":
++        return None
++    u = lambda o: struct.unpack_from("<H", data, o)[0]
++    s = lambda o: struct.unpack_from("<h", data, o)[0]
++    hdr_para = u(8)
++    pages, last = u(4), u(2)
++    end_code = (pages - 1) * 512 + last if pages else len(data)
++    if last == 0 and pages:
++        end_code = pages * 512
++    return {"last_page": last, "pages": pages, "reloc_count": u(6),
++            "hdr_para": hdr_para, "minmem": u(10), "maxmem": u(12),
++            "ss": s(14), "sp": u(16), "checksum": u(18), "ip": u(20),
++            "cs": s(22), "reloc_pos": u(24), "overlay_no": u(26),
++            "start": hdr_para * 16,
++            "entry": hdr_para * 16 + s(22) * 16 + u(20),
++            "end_code": min(end_code, len(data)) if end_code else len(data)}
++
++
++def _pat_match(mem, pat):
++    """pat 為 bytes，0x3f('?') 為萬用；mem 太短回 False。"""
++    if len(mem) < len(pat):
++        return False
++    return all(p == 0x3F or p == m for m, p in zip(mem, pat))
++
++
++def _pat_search(mem, pat, start=0, end=None):
++    end = len(mem) if end is None else min(end, len(mem))
++    for i in range(start, end - len(pat) + 1):
++        if _pat_match(mem[i:], pat):
++            return i
++    return -1
++
++
++def _build_mz(code, relocs, ss, sp, cs, ip, minmem, maxmem, overlay=b""):
++    """重建 MZ：28B 表頭＋reloc 表＋16 對齊 code＋overlay。
++    relocs 為 [(offset, segment)]。表頭為重建值，非原檔保證。"""
++    reloc_bytes = b"".join(struct.pack("<HH", o & 0xFFFF, s & 0xFFFF)
++                            for o, s in relocs)
++    start = (28 + len(reloc_bytes) + 15) // 16 * 16
++    total = start + len(code)
++    hdr = struct.pack("<HHHHHHHHHHHHHH", 0x5A4D, total % 512,
++                      (total + 511) // 512, len(relocs), start // 16,
++                      minmem & 0xFFFF, maxmem & 0xFFFF, ss & 0xFFFF, sp,
++                      0, ip, cs & 0xFFFF, 28, 0)
++    return hdr + reloc_bytes + b"\x00" * (start - 28 - len(reloc_bytes)) \
++        + code + overlay
++
++
++class _LsbBitReader:
++    """LSB-first 位元流：16-bit LE 字組補充，literal byte 與位元
++    字組交錯消費（LZEXE/PKLITE 共通型式）。pos 為下一 byte 位置，
++    nbits 為位元緩衝剩餘位元數（PKLITE extra 模式需要）。"""
++
++    def __init__(self, data, pos, end):
++        self.data, self.pos, self.end = data, pos, end
++        self.bb = 0
++        self.nbits = 0
++
++    def _fill(self):
++        if self.pos + 2 > self.end:
++            raise ValueError("位元流截斷（補充位元字組）")
++        self.bb = struct.unpack_from("<H", self.data, self.pos)[0]
++        self.pos += 2
++        self.nbits = 16
++
++    def bit(self):
++        if self.nbits == 0:
++            self._fill()
++        v = self.bb & 1
++        self.bb >>= 1
++        self.nbits -= 1
++        if self.nbits == 0:
++            self._fill()
++        return v
++
++    def byte(self):
++        if self.pos >= self.end:
++            raise ValueError("位元流截斷（讀 byte）")
++        v = self.data[self.pos]
++        self.pos += 1
++        return v
++
++
++def _lz77_copy(out, dist, length):
++    if dist < 1 or dist > len(out):
++        raise ValueError(f"LZ77 距離 {dist} 超出已輸出 {len(out)}")
++    for _ in range(length):
++        out.append(out[-dist])
++
++
++# --- DOS packer 偵測 -------------------------------------------------------
++
++_PKLITE_INTRO = [
++    (b"\xb8??\xba??\x8c\xdb\x03\xd8\x3b", 100, "v1.00-1.05 型"),
++    (b"\xb8??\xba??\x05\x00\x00\x3b\x06", 112, "v1.12-1.15 型"),
++    (b"\x50\xb8??\xba??\x05\x00\x00\x3b", 150, "v1.50-2.01 型"),
++    (b"\xb8??\xba??\x05\x00\x00\x3b\x2d", 251, "Megalite 型"),
++]
++
++
++def _pklite_intro_class(ep):
++    for pat, cls, _name in _PKLITE_INTRO:
++        if _pat_match(ep, pat):
++            return cls
++    return 0
++
++
++def detect_dos_packer(data):
++    """DOS MZ packer 偵測（入口指紋為主，簽名字串為輔）。
++    回 {name, variant, evidence, unpackable} 或 None。
++    NE/PE 檔的 DOS stub 也可能被封裝；呼叫端自行判讀。"""
++    mz = _mz_fields(data)
++    if mz is None:
++        return None
++    ep = data[mz["entry"]:mz["entry"] + 512] \
++        if 0 <= mz["entry"] < len(data) else b""
++    # LZEXE：0.91 入口指紋＋*FAB*；0.90 以表頭簽名為主
++    if ep[:4] == b"\x06\x0e\x1f\x8b" and ep[233:238] == b"*FAB*":
++        return {"name": "LZEXE", "variant": "0.91",
++                "evidence": "入口 060e1f8b＋*FAB*@+233", "unpackable": True}
++    if data[0x1C:0x20] in (b"LZ90", b"LZ91"):
++        ver = data[0x1C:0x20].decode()
++        return {"name": "LZEXE", "variant": ver,
++                "evidence": f"表頭 0x1C 簽名 {ver}",
++                "unpackable": ver == "LZ91"}
++    # EXEPACK：reloc=0、IP 16/18/20、RB@entry-2、epilog
++    if mz["reloc_count"] == 0 and mz["ip"] in (16, 18, 20) \
++            and data[mz["entry"] - 2:mz["entry"]] == b"RB" \
++            and b"\xcd\x21\xb8\xff\x4c\xcd\x21" in ep[200:320]:
++        return {"name": "EXEPACK", "variant": f"hdr{mz['ip']}",
++                "evidence": "RB@entry-2＋epilog cd21b8ff4ccd21"
++                            f"＋IP={mz['ip']}",
++                "unpackable": True}
++    # PKLITE：典型入口佈局＋intro 指紋
++    if mz["ip"] == 256 and mz["cs"] == -16 and mz["reloc_count"] <= 2 \
++            and mz["entry"] == mz["start"]:
++        cls = _pklite_intro_class(ep)
++        if cls:
++            ver = struct.unpack_from("<H", data, 0x1C)[0] \
++                if len(data) >= 0x1E else 0
++            return {"name": "PKLITE", "variant": f"intro{cls}",
++                    "evidence": "IP=0x100/CS=-16＋intro 指紋"
++                                f"（表頭版本欄 0x{ver:04x}，僅供參考）",
++                    "unpackable": cls in (100, 112, 150)}
++    # DIET：入口指紋（CS=0、IP 0/3、reloc<=1）
++    if mz["cs"] == 0 and mz["ip"] in (0, 3) and mz["reloc_count"] <= 1:
++        for off in (20, 40, 45):
++            seg = ep[off:off + 27]
++            if _pat_match(seg, b"\x8e\xdb\x8e\xc0\x33\xf6\x33\xff"
++                               b"\xb9\x08\x00\xf3\xa5\x4b\x48\x4a") \
++                    and len(seg) > 26 and seg[26] == 0x8B:
++                return {"name": "DIET", "variant": f"ep+{off}",
++                        "evidence": f"入口指紋@+{off}（CS=0/IP={mz['ip']}）",
++                        "unpackable": False}
++    # Shrinker（DOS 證據：SHR3@48）
++    if data[48:52] == b"SHR3":
++        return {"name": "Shrinker", "variant": "SHR3",
++                "evidence": "SHR3@48", "unpackable": False}
++    # 其他 DOS packer 入口指紋（僅偵測；型式依 Deark 公開模組）
++    if mz["reloc_count"] == 0 and mz["start"] == 32 \
++            and mz["entry"] != mz["start"] \
++            and _pat_match(ep, b"\xb8??\x8c\xca\x03\xd0\x8c\xc9\x81\xc1"):
++        return {"name": "WWPACK", "variant": "", "evidence": "入口指紋",
++                "unpackable": False}
++    if mz["reloc_count"] == 0 and mz["start"] == 32 \
++            and mz["entry"] == mz["start"] \
++            and _pat_match(ep, b"\xbd??\x50\x06\x8c\xcb\x03\xdd\x8c\xd2"
++                               b"\x4b\x8e\xdb\xbe"):
++        return {"name": "COMPACK", "variant": "", "evidence": "入口指紋",
++                "unpackable": False}
++    _rnc = b"\x8c\xd3\x8e\xc3\x8c\xca\x8e\xda\x8b\x0e\x08\x00\x8b\xf1\x83\xee"
++    if _pat_match(ep, _rnc) or _pat_match(ep[1:], _rnc):
++        return {"name": "RNC PROPACK", "variant": "",
++                "evidence": "入口指紋", "unpackable": False}
++    if mz["reloc_count"] == 0 and mz["sp"] == 0x100 and mz["ip"] == 0x100 \
++            and mz["cs"] == -16 \
++            and _pat_match(ep, b"\x9c\x55\x56\x8c\xcd\x83\xc5\x10\x8d\xb6"):
++        return {"name": "Spacemaker", "variant": "",
++                "evidence": "入口指紋", "unpackable": False}
++    return None
++
++
++def detect_ne_packer(data):
++    """NE（Win16）packer 偵測。回 {name, evidence, unpackable:False}
++    或 None。無公開完整格式，一律僅偵測、明標未解。
++    PKLite NE 簽名為公開資料（@66 版權字串、TNT4@NE+8），
++    本輪無真樣本驗證；WinLite 以 segment 結構異常＋字串推定。"""
++    if len(data) < 0x40 or data[:2] != b"MZ":
++        return None
++    lf = struct.unpack_from("<I", data, 0x3C)[0]
++    if lf + 64 > len(data) or data[lf:lf + 2] != b"NE":
++        return None
++    if data[66:72] in (b"PKlite", b"Pklite", b"PKLITE"):
++        return {"name": "PKLite NE",
++                "evidence": f"@66 版權字串 {data[66:72]!r}"
++                            "（公開資料，未真樣本驗證）",
++                "unpackable": False}
++    if data[lf + 8:lf + 12] == b"TNT4":
++        return {"name": "PKLite NE",
++                "evidence": "TNT4@NE+8（公開資料，未真樣本驗證）",
++                "unpackable": False}
++    if data[48:52] == b"SHR3":
++        return {"name": "Shrinker NE（推定）",
++                "evidence": "SHR3@48（DOS 證據，NE 版識別未證實）",
++                "unpackable": False}
++    # segment 結構異常：宣告長度超出檔案或與其他 segment 重疊
++    try:
++        nseg = struct.unpack_from("<H", data, lf + 0x1C)[0]
++        segtab = lf + struct.unpack_from("<H", data, lf + 0x22)[0]
++        align = struct.unpack_from("<H", data, lf + 0x32)[0]
++        ranges = []
++        anomaly = []
++        for i in range(min(nseg, 256)):
++            sector, length, _flags, _minalloc = struct.unpack_from(
++                "<HHHH", data, segtab + i * 8)
++            if sector == 0 or length == 0:
++                continue
++            off = sector << align
++            ranges.append((off, off + length, i + 1))
++            if off + length > len(data):
++                anomaly.append(f"seg{i + 1} 宣告 {length}B 超出檔案")
++        ranges.sort()
++        for (a0, a1, ai), (b0, _b1, bi) in zip(ranges, ranges[1:]):
++            if b0 < a1:
++                anomaly.append(f"seg{ai}/seg{bi} 檔案範圍重疊")
++    except Exception:
++        anomaly = []
++    if anomaly:
++        name = "WinLite（推定）" if b"WinLite" in data \
++            else "NE packer（推定）"
++        return {"name": name,
++                "evidence": "segment 結構異常：" + "；".join(anomaly[:4]),
++                "unpackable": False}
++    return None
++
++
++# --- LZEXE 解包 ------------------------------------------------------------
++
++def unpack_lzexe(data):
++    """LZEXE 0.91 靜態解包。回 (bytes, info)。0.90 未實作（無真樣本，
++    reloc 表為 EXEPACK 型式，見 report 未解）。"""
++    mz = _mz_fields(data)
++    det = detect_dos_packer(data)
++    if mz is None or not det or det["name"] != "LZEXE":
++        raise ValueError("不是 LZEXE 封裝檔（入口指紋/簽名不符）")
++    if det["variant"] in ("LZ90", "0.90"):
++        raise ValueError("LZEXE 0.90 未實作解包（無真樣本驗證，明標）")
++    if mz["cs"] < 0:
++        raise ValueError("LZEXE host CS 為負，未支援")
++    ephdr = mz["start"] + mz["cs"] * 16
++    if ephdr + 14 > len(data):
++        raise ValueError("LZEXE special header 超出檔案")
++    g_ip, g_cs, g_sp, g_ss, cmpr_para, field5, field6 = \
++        struct.unpack_from("<HhHhHHH", data, ephdr)
++    # reloc 表（0.91 delta 編碼）@ephdr+344，終點 ephdr+field6
++    relocs = []
++    pos = ephdr + 344
++    end = ephdr + field6
++    if end > len(data):
++        raise ValueError("LZEXE reloc 表超出檔案")
++    acc = 0
++    while True:
++        if pos >= end or len(relocs) > 65535:
++            raise ValueError("LZEXE reloc 表未正常結束")
++        x = data[pos]
++        pos += 1
++        if x == 0:
++            if pos + 2 > end:
++                raise ValueError("LZEXE reloc 表截斷")
++            x2 = struct.unpack_from("<H", data, pos)[0]
++            pos += 2
++            if x2 == 0:
++                acc += 0xFFF0
++                continue
++            if x2 == 1:
++                break
++            acc += x2
++        else:
++            acc += x
++        relocs.append((acc & 0xF, acc >> 4))
++    # 主資料解壓
++    cmpr_start = ephdr - cmpr_para * 16
++    if cmpr_start < mz["start"]:
++        raise ValueError("LZEXE 壓縮資料起點異常")
++    r = _LsbBitReader(data, cmpr_start, ephdr)
++    out = bytearray()
++    while True:
++        if len(out) > 2 * 1024 * 1024:
++            raise ValueError("LZEXE 解壓輸出異常過大")
++        if r.bit():
++            out.append(r.byte())
++            continue
++        if r.bit() == 0:  # 00：短 match
++            length = (r.bit() << 1) + r.bit() + 2
++            dist = 0x100 - r.byte()
++        else:  # 01：長 match
++            lb = r.byte()
++            hb = r.byte()
++            dist = 0x2000 - (((hb & 0xF8) << 5) | lb)
++            if hb & 7:
++                length = (hb & 7) + 2
++            else:
++                xb = r.byte()
++                if xb == 0:
++                    break
++                if xb == 1:
++                    continue  # segment 標記 no-op
++                length = xb + 1
++        _lz77_copy(out, dist, length)
++    minmem, maxmem = mz["minmem"], mz["maxmem"]
++    if maxmem:
++        new_min = (minmem - field5 - ((field6 + 15) // 16) - 9) & 0xFFFF
++        if maxmem != 0xFFFF:
++            maxmem = (maxmem - (minmem - new_min)) & 0xFFFF
++        minmem = new_min
++    overlay = data[mz["end_code"]:] if mz["end_code"] < len(data) else b""
++    result = _build_mz(bytes(out), relocs, g_ss, g_sp, g_cs, g_ip,
++                       minmem, maxmem, overlay)
++    return result, {"packer": "LZEXE", "variant": det["variant"],
++                    "reloc_count": len(relocs),
++                    "unpacked_code": len(out),
++                    "warnings": ["MZ 表頭為重建值（minmem/maxmem 依 "
++                                 "unlzexe 公式推算），非原檔逐位元組保證"]}
++
++
++# --- EXEPACK 解包 ----------------------------------------------------------
++
++def _exepack_relocs(data, pos, end):
++    """EXEPACK/LZEXE0.90 reloc 表：16 組（segment=n*0x1000），
++    每組 u16 count＋count 個 u16 offset。"""
++    relocs = []
++    for seg_i in range(16):
++        if pos + 2 > end:
++            raise ValueError("EXEPACK reloc 表截斷（組計數）")
++        count = struct.unpack_from("<H", data, pos)[0]
++        pos += 2
++        if pos + count * 2 > end:
++            raise ValueError("EXEPACK reloc 表截斷（entries）")
++        for _ in range(count):
++            off = struct.unpack_from("<H", data, pos)[0]
++            pos += 2
++            relocs.append((off, seg_i * 0x1000))
++    return relocs, pos
++
++
++def unpack_exepack(data):
++    """EXEPACK 靜態解包（反向 RLE）。回 (bytes, info)。"""
++    mz = _mz_fields(data)
++    det = detect_dos_packer(data)
++    if mz is None or not det or det["name"] != "EXEPACK":
++        raise ValueError("不是 EXEPACK 封裝檔（RB/epilog 指紋不符）")
++    hdr = mz["start"] + mz["cs"] * 16
++    hdrsize = mz["ip"]
++    if hdr + hdrsize > len(data):
++        raise ValueError("EXEPACK header 超出檔案")
++    g_ip = struct.unpack_from("<H", data, hdr)[0]
++    g_cs = struct.unpack_from("<h", data, hdr + 2)[0]
++    exepack_size = struct.unpack_from("<H", data, hdr + 6)[0]
++    p = hdr + 8 + (2 if hdrsize == 20 else 0)
++    g_sp = struct.unpack_from("<H", data, p)[0]
++    g_ss = struct.unpack_from("<h", data, p + 2)[0]
++    dest_len = struct.unpack_from("<H", data, p + 4)[0]
++    skip_len = struct.unpack_from("<H", data, p + 6)[0] \
++        if hdrsize >= 18 else 1
++    # decoder 長度：找 reloc 指標後型式，否則用 epilog 前指標
++    ep = mz["entry"]
++    decoder_len = 0
++    f = data.find(b"\x0e\x1f\x8b\x1e\x04\x00\xfc\x33", ep + 100, ep + 200)
++    if f > ep:
++        decoder_len = struct.unpack_from("<H", data, f - 2)[0] - hdrsize
++    else:
++        epi = data.find(b"\xcd\x21\xb8\xff\x4c\xcd\x21", ep + 200, ep + 320)
++        if epi > ep:
++            decoder_len = struct.unpack_from("<H", data, epi - 2)[0] \
++                + 22 - hdrsize
++    if not (180 <= decoder_len <= 400):
++        raise ValueError(f"EXEPACK decoder 長度異常 {decoder_len}")
++    relocs, reloc_end = _exepack_relocs(data, ep + decoder_len,
++                                        hdr + exepack_size)
++    # 主資料反向解壓
++    cmpr_len = 16 * (mz["cs"] - skip_len + 1)
++    uncmpr_len = 16 * (dest_len - skip_len + 1)
++    if cmpr_len < 0 or uncmpr_len < 0 \
++            or mz["start"] + cmpr_len > len(data):
++        raise ValueError("EXEPACK 壓縮/解壓長度異常")
++    buf = bytearray(data[mz["start"]:mz["start"] + cmpr_len])
++    if len(buf) < uncmpr_len:
++        buf += b"\x00" * (uncmpr_len - len(buf))
++    src, dst = cmpr_len, uncmpr_len
++    while True:
++        if src < 1:
++            raise ValueError("EXEPACK 串流截斷（opcode）")
++        src -= 1
++        opcode = buf[src]
++        if 0xB0 <= opcode <= 0xB3:
++            if src < 2:
++                raise ValueError("EXEPACK 串流截斷（count）")
++            src -= 1
++            count = buf[src] << 8
++            src -= 1
++            count |= buf[src]
++            if dst < count:
++                raise ValueError("EXEPACK 輸出溢位")
++            if opcode in (0xB0, 0xB1):
++                if src < 1:
++                    raise ValueError("EXEPACK 串流截斷（run byte）")
++                src -= 1
++                n = buf[src]
++                for _ in range(count):
++                    dst -= 1
++                    buf[dst] = n
++            else:
++                if src < count:
++                    raise ValueError("EXEPACK 串流截斷（literal）")
++                for _ in range(count):
++                    src -= 1
++                    dst -= 1
++                    buf[dst] = buf[src]
++            if opcode in (0xB1, 0xB3):
++                break
++        elif opcode == 0xFF and dst == uncmpr_len:
++            continue  # 尾端 padding
++        else:
++            raise ValueError(f"EXEPACK 未知 opcode 0x{opcode:02x}")
++    code = bytes(buf[:uncmpr_len])
++    # minmem 推估：總記憶體不減少
++    cmpr_total = (mz["end_code"] - mz["start"]) + mz["minmem"] * 16
++    cmpr_total = (cmpr_total + 15) // 16 * 16
++    minmem = max(0, (cmpr_total - len(code) + 15) // 16) \
++        if cmpr_total >= len(code) else 0
++    overlay = data[hdr + exepack_size:] \
++        if hdr + exepack_size < len(data) else b""
++    # overlay 僅在表頭宣告範圍外才保留，避免把 reloc 後 padding 當 overlay
++    if mz["end_code"] >= hdr + exepack_size:
++        overlay = data[mz["end_code"]:]
++    result = _build_mz(code, relocs, g_ss, g_sp, g_cs, g_ip,
++                       minmem, mz["maxmem"], overlay)
++    return result, {"packer": "EXEPACK", "variant": det["variant"],
++                    "reloc_count": len(relocs),
++                    "unpacked_code": len(code),
++                    "decoder_len": decoder_len,
++                    "warnings": ["MZ 表頭為重建值（minmem 推估、"
++                                 "表頭後自訂資料未還原），"
++                                 "非原檔逐位元組保證"]}
++
++
++# --- PKLITE 解包 -----------------------------------------------------------
++# Huffman codebook（長度<<12|code；格式常數，依 Deark 公開模組對照）
++
++_PKL_LEN_LG = (0x2003, 0x3000, 0x4002, 0x4003, 0x4004, 0x500A, 0x500B,
++               0x500C, 0x601A, 0x601B, 0x703A, 0x703B, 0x703C, 0x807A,
++               0x807B, 0x807C, 0x90FA, 0x90FB, 0x90FC, 0x90FD, 0x90FE,
++               0x90FF, 0x601C, 0x2002)
++_PKL_LEN_SM = (0x2000, 0x3004, 0x3005, 0x400C, 0x400D, 0x400E, 0x400F,
++               0x3003, 0x3002)
++_PKL_LEN120_LG = (0x2003, 0x3000, 0x4005, 0x4006, 0x5006, 0x5007, 0x6008,
++                  0x6009, 0x7020, 0x7021, 0x7022, 0x7023, 0x8048, 0x8049,
++                  0x804A, 0x9096, 0x9097, 0x6013, 0x2002, 0x4007, 0x5005)
++_PKL_LEN120_SM = (0x2003, 0x3000, 0x4004, 0x4005, 0x500E, 0x601E, 0x601F,
++                  0x4006, 0x2002, 0x4003, 0x4002)
++_PKL_OFF = (0x1001, 0x4000, 0x4001, 0x5004, 0x5005, 0x5006, 0x5007, 0x6010,
++            0x6011, 0x6012, 0x6013, 0x6014, 0x6015, 0x6016, 0x702E, 0x702F,
++            0x7030, 0x7031, 0x7032, 0x7033, 0x7034, 0x7035, 0x7036, 0x7037,
++            0x7038, 0x7039, 0x703A, 0x703B, 0x703C, 0x703D, 0x703E, 0x703F)
++_PKL_OFF120 = (0x1001, 0x3000, 0x5004, 0x5005, 0x5006, 0x5007, 0x6010,
++               0x6011, 0x6012, 0x6013, 0x6014, 0x6015, 0x702C, 0x702D,
++               0x702E, 0x702F, 0x7030, 0x7031, 0x7032, 0x7033, 0x7034,
++               0x7035, 0x7036, 0x7037, 0x7038, 0x7039, 0x703A, 0x703B,
++               0x703C, 0x703D, 0x703E, 0x703F)
++
++
++def _pkl_huff_table(codes):
++    return {(c >> 12, c & 0xFFF): i for i, c in enumerate(codes)}
++
++
++def _pkl_read_code(r, table):
++    code = 0
++    for length in range(1, 13):
++        code = (code << 1) | r.bit()
++        if (length, code) in table:
++            return table[(length, code)]
++    raise ValueError("PKLITE Huffman code 異常")
++
++
++# descrambler 型式：(pattern, count欄位, endpos欄位, jmp欄位, op欄位)
++_PKL_DESCRAMBLERS = [
++    (b"\x2d\x20\x00\x8e\xd0\x2d??\x50\x52\xb9??\xbe??\x8b\xfe"
++     b"\xfd\x90\x49\x74?\xad\x92\x33\xc2\xab\xeb\xf6", 11, 14, 22, 25),
++    (b"\x8b\xfc\x81\xef??\x57\x57\x52\xb9??\xbe??\x8b\xfe"
++     b"\xfd\x49\x74?\xad\x92\x03\xc2\xab\xeb\xf6", 10, 13, 20, 23),
++    (b"\x8b\xfc\x81\xef??\x57\x57\x52\xb9??\xbe??\x8b\xfe"
++     b"\xfd\x90\x49\x74?\xad\x92\x03\xc2\xab\xeb\xf6", 10, 13, 21, 24),
++    (b"\x59\x2d\x20\x00\x8e\xd0\x51??\x00\x50\x80\x3e\x41\x01\xc3\x75\xe6"
++     b"\x52\xb8??\xbe??\x56\x56\x52\x50\x90???????\x74", 20, 23, 38, 45),
++    (b"\x2d\x20\x00????????????\xb9??\xbe????????\x74???\x03",
++     16, 19, 28, 31),
++    (b"\x2d\x20\x00????????????\xb9??\xbe?????????\x74???\x03",
++     16, 19, 29, 32),
++    (b"\x2d\x20\x00?????????????????\xb9??\xbe??????????\x74???\x03",
++     21, 24, 35, 38),
++    (b"\x8b\xfc\x81?????????????\xbb??\xbe??????\x74???\x03",
++     17, 20, 27, 30),
++    (b"\x59\x2d\x20\x00\x8e\xd0\x51\x2d??\x50\x52\xb9??\xbe??\x8b\xfe"
++     b"\xfd\x90\x49\x74?\xad\x92\x33", 13, 16, 24, 27),
++]
++
++_PKL_COPIERS = [
++    (b"\xb9??\x33\xff\x57\xbe??\xfc\xf3\xa5", 7),
++    (b"\xb9??\x33\xff\x57\xfc\xbe??\xf3\xa5\xcb", 8),
++    (b"\x57\xb9??\xbe??\xfc\xf3\xa5\xc3", 5),
++    (b"\xb9??\x33\xff\x56\xbe??\xfc\xf2\xa5\xca", 7),
++    (b"\xb9??\x2b\xff\x57\xbe??\xfc\xf3\xa5\xcb", 7),
++]
++
++
++def unpack_pklite(data):
++    """PKLITE DOS 靜態解包（intro 100/112/150 型）。
++    走 stub 型式判定參數（descrambler/copier/decompressor/extra/
++    large/v1.20/offset XOR），不信任表頭版本欄。回 (bytes, info)。"""
++    mz = _mz_fields(data)
++    det = detect_dos_packer(data)
++    if mz is None or not det or det["name"] != "PKLITE" \
++            or not det["unpackable"]:
++        raise ValueError("不是可解的 PKLITE DOS 封裝檔（intro 指紋不符）")
++    ep_pos = mz["entry"]
++    ep = bytearray(data[ep_pos:ep_pos + 1000])
++    if len(ep) < 200:
++        raise ValueError("PKLITE stub 太短")
++    cls = _pklite_intro_class(bytes(ep))
++    # initial key（DX 立即值）
++    if ep[0] == 0x50:
++        ax_val = struct.unpack_from("<H", ep, 2)[0]
++        initial_key = struct.unpack_from("<H", ep, 5)[0]
++    else:
++        ax_val = struct.unpack_from("<H", ep, 1)[0]
++        initial_key = struct.unpack_from("<H", ep, 4)[0]
++    if cls == 100:
++        pos2 = 16
++    elif cls == 112:
++        if ep[13] == 0x73:
++            pos2 = 15
++        elif ep[13] == 0x72:
++            pos2 = 14 + 1 + ep[14]
++        else:
++            raise ValueError("PKLITE intro 112 跳轉型式未知")
++    else:  # 150
++        if ep[14] != 0x72:
++            raise ValueError("PKLITE intro 150 跳轉型式未知")
++        pos2 = 15 + 1 + ep[15]
++
++    def ip_to_eprel(ip):
++        return max(0, mz["start"] + (ip - 0x100) - ep_pos)
++
++    # descrambler（可能無）
++    scramble_method = 0
++    copier_pos = pos2
++    for pat, f_count, f_end, f_jmp, f_op in _PKL_DESCRAMBLERS:
++        if not _pat_match(bytes(ep[pos2:]), pat):
++            continue
++        op = ep[pos2 + f_op]
++        if op == 0x33:
++            scramble_method = 1  # XOR
++        elif op == 0x03:
++            scramble_method = 2  # ADD
++        else:
++            raise ValueError("PKLITE descrambler op 未知")
++        count = struct.unpack_from("<H", ep, pos2 + f_count)[0]
++        if count:
++            count -= 1
++        end_raw = struct.unpack_from("<H", ep, pos2 + f_end)[0]
++        last = ip_to_eprel(end_raw)
++        start = last + 2 - count * 2
++        if start < 0 or last + 2 > len(ep):
++            raise ValueError("PKLITE scrambled 範圍異常")
++        this_scr = struct.unpack_from("<H", ep, start)[0]
++        for pos in range(start, last + 1, 2):
++            next_scr = initial_key if pos == last else \
++                struct.unpack_from("<H", ep, pos + 2)[0]
++            dscr = (this_scr + next_scr) & 0xFFFF \
++                if scramble_method == 2 else this_scr ^ next_scr
++            struct.pack_into("<H", ep, pos, dscr)
++            this_scr = next_scr
++        jmp_field = pos2 + f_jmp
++        copier_pos = jmp_field + 1 + ep[jmp_field]
++        break
++    # copier：找 decompressor 位置欄位
++    decompr_pos = None
++    for pat, f_field in _PKL_COPIERS:
++        found = _pat_search(bytes(ep), pat, copier_pos, copier_pos + 75)
++        if found >= 0:
++            decompr_pos = ip_to_eprel(
++                struct.unpack_from("<H", ep, found + f_field)[0])
++            break
++    if decompr_pos is None or decompr_pos + 20 > len(ep):
++        raise ValueError("PKLITE copier 型式未知")
++    # decompressor：壓縮資料起點
++    v120 = False
++    large = None
++    seg = bytes(ep[decompr_pos:])
++    if _pat_match(seg, b"\xfd\x8c\xdb\x53\x83\xc3"):
++        cmpr_pos = ep_pos + ip_to_eprel(ep[decompr_pos + 6] * 16)
++    elif _pat_match(seg, b"\xfd\x8c\xdb\x53\x81\xc3"):
++        n = struct.unpack_from("<H", ep, decompr_pos + 6)[0]
++        cmpr_pos = ep_pos + ip_to_eprel(n * 16)
++    elif _pat_match(seg, b"\xfd\x5f\xc7\x85????\x4f\x4f\xbe??\x03\xf2"
++                         b"\x8b\xca\xd1\xe9\xf3"):
++        n = struct.unpack_from("<H", ep, decompr_pos + 11)[0]
++        cmpr_pos = ep_pos + 2 + ip_to_eprel(n)
++        v120, large = True, False
++    elif _pat_match(seg, b"\xfd\x5f\x4f\x4f\xbe??\x03\xf2"
++                         b"\x8b\xca\xd1\xe9\xf3"):
++        n = struct.unpack_from("<H", ep, decompr_pos + 5)[0]
++        cmpr_pos = ep_pos + 2 + ip_to_eprel(n)
++        v120, large = True, False
++    else:
++        raise ValueError("PKLITE decompressor 型式未知")
++    approx_end = cmpr_pos - ep_pos
++    if approx_end <= decompr_pos or approx_end > len(ep):
++        # 壓縮資料可能在 stub 後更遠處；approx_end 僅供型式搜尋範圍
++        approx_end = min(len(ep), max(decompr_pos + 200, approx_end))
++    stub = bytes(ep[decompr_pos:approx_end])
++    # extra compression
++    if _pat_search(stub, b"\xad\x95\xb2\x10\x72\x08\xa4\xd1\xed\x4a\x74") >= 0:
++        extra = 0
++    else:
++        f = _pat_search(stub, b"\xad\x95\xb2\x10\x72\x0b\xac??\xaa"
++                              b"\xd1\xed\x4a\x74")
++        if f < 0:
++            raise ValueError("PKLITE extra 型式未知")
++        if stub[f + 7:f + 9] == b"\x32\xc2":
++            extra = 1
++        elif stub[f + 7:f + 9] == b"\xf6\xd0":
++            extra = 2
++        else:
++            raise ValueError("PKLITE extra 子型式未知")
++    # large / v1.20
++    if large is None:
++        tail = bytes(ep[max(0, approx_end - 60):approx_end])
++        f = _pat_search(tail, b"\x01\x02\x00\x00\x03\x04\x05\x06"
++                              b"\x00\x00\x00\x00\x00\x00\x00\x00"
++                              b"\x07\x08\x09\x0a\x0b")
++        if f > 0 and tail[f - 1] in (0x09, 0x18):
++            large = tail[f - 1] == 0x18
++        elif extra and _pat_search(
++                bytes(ep[max(0, approx_end - 50):approx_end]),
++                b"\x33\xc0\x8b\xd8\x8b\xc8\x8b\xd0\x8b\xe8\x8b\xf0\x8b") >= 0:
++            v120, large = True, True
++        else:
++            raise ValueError("PKLITE large/v1.20 型式未知")
++    # offset XOR key（v1.20）
++    xor_key = 0
++    if v120:
++        f = _pat_search(bytes(ep), b"\xac\x34?\x8a",
++                        decompr_pos + 200, approx_end)
++        if f >= 0:
++            xor_key = ep[f + 2]
++    psp_sig = _pat_search(stub, b"\xc7\x06\x5c\x00\x70\x6b") >= 0 or \
++        _pat_search(stub, b"\xc7\x06\x5c\x00\x50\x4b") >= 0
++    # 解壓主資料
++    if large and v120:
++        len_codes, long_code, bias = _PKL_LEN120_LG, 17, 20
++    elif large:
++        len_codes, long_code, bias = _PKL_LEN_LG, 22, 25
++    elif v120:
++        len_codes, long_code, bias = _PKL_LEN120_SM, 7, 10
++    else:
++        len_codes, long_code, bias = _PKL_LEN_SM, 7, 10
++    ml2_0 = long_code + 1
++    ml2_1 = long_code + 2 if v120 else None
++    lit0 = long_code + 3 if v120 else None
++    len_table = _pkl_huff_table(len_codes)
++    off_table = _pkl_huff_table(_PKL_OFF120 if v120 else _PKL_OFF)
++    r = _LsbBitReader(data, cmpr_pos, len(data))
++    r._fill()
++    out = bytearray()
++    while True:
++        if len(out) > 2 * 1024 * 1024:
++            raise ValueError("PKLITE 解壓輸出異常過大")
++        if r.bit() == 0:
++            b = r.byte()
++            if extra == 1:
++                b ^= r.nbits
++            elif extra == 2:
++                b ^= 0xFF
++            out.append(b)
++            continue
++        len_raw = _pkl_read_code(r, len_table)
++        offs_hi = None
++        if len_raw < long_code:
++            matchlen = len_raw + 3
++        elif len_raw == ml2_0:
++            matchlen, offs_hi = 2, 0
++        elif len_raw == long_code:
++            b = r.byte()
++            if b == 0xFF:
++                break
++            if b == 0xFE and large:
++                continue  # segment 標記
++            if b == 0xFD and large:
++                # uncompressed area：9B 簽名+長度還原，payload 原樣
++                ln = r.byte()
++                out += b"PKLITE\x26\xa3" + bytes([ln])
++                for _ in range(ln):
++                    out.append(r.byte())
++                continue
++            if b >= 0xFD:
++                raise ValueError(f"PKLITE 未知長碼 0x{b:02x}")
++            matchlen = b + bias
++        elif lit0 is not None and len_raw == lit0:
++            out.append(0)
++            continue
++        elif ml2_1 is not None and len_raw == ml2_1:
++            matchlen, offs_hi = 2, 1
++        else:
++            raise ValueError("PKLITE 長度碼異常")
++        if offs_hi is None:
++            offs_hi = _pkl_read_code(r, off_table)
++        dist = (offs_hi << 8) | (r.byte() ^ xor_key)
++        _lz77_copy(out, dist, matchlen)
++    cmpr_end = r.pos
++    # reloc 表＋footer（SS/SP/CS/IP）
++    relocs = []
++    pos = cmpr_end
++    if extra:
++        seg = 0
++        while True:
++            if pos + 2 > len(data):
++                raise ValueError("PKLITE long reloc 表截斷")
++            count = struct.unpack_from("<H", data, pos)[0]
++            pos += 2
++            if count == 0xFFFF:
++                break
++            if seg > 0xFFFF or pos + count * 2 > len(data):
++                raise ValueError("PKLITE long reloc 表異常")
++            for _ in range(count):
++                off = struct.unpack_from(
++                    ">H" if scramble_method == 2 else "<H", data, pos)[0]
++                pos += 2
++                relocs.append((off, seg))
++            seg += 0x0FFF
++    else:
++        while True:
++            if pos >= len(data):
++                raise ValueError("PKLITE short reloc 表截斷")
++            count = data[pos]
++            pos += 1
++            if count == 0:
++                break
++            if pos + 2 + count * 2 > len(data):
++                raise ValueError("PKLITE short reloc 表異常")
++            seg = struct.unpack_from("<H", data, pos)[0]
++            pos += 2
++            for _ in range(count):
++                off = struct.unpack_from("<H", data, pos)[0]
++                pos += 2
++                relocs.append((off, seg))
++    if pos + 8 > len(data):
++        raise ValueError("PKLITE footer 截斷")
++    g_ss, g_sp, g_cs, g_ip = struct.unpack_from("<hHhH", data, pos)
++    footer_end = pos + 8
++    warnings = ["MZ 表頭為重建值（minmem/maxmem 推估），"
++                "非原檔逐位元組保證"]
++    if psp_sig:
++        warnings.append("含 PSP 簽名保護（PK/pk），解包後不保證可執行；"
++                        "本工具只作靜態分析")
++    # minmem 推估（AX 立即值）
++    minmem = mz["minmem"]
++    n = (ax_val << 4) + 0x100 - len(out)
++    if n >= 0:
++        minmem = (n + 0xF) >> 4
++    maxmem = mz["maxmem"] or 0xFFFF
++    if maxmem < minmem:
++        maxmem = minmem
++    overlay = data[mz["end_code"]:] if mz["end_code"] < len(data) else b""
++    result = _build_mz(bytes(out), relocs, g_ss, g_sp, g_cs, g_ip,
++                       minmem, maxmem, overlay)
++    return result, {"packer": "PKLITE", "variant": det["variant"],
++                    "extra": extra, "large": bool(large), "v120": v120,
++                    "scramble_method": scramble_method,
++                    "reloc_count": len(relocs),
++                    "unpacked_code": len(out),
++                    "cmpr_data_pos": cmpr_pos, "footer_end": footer_end,
++                    "warnings": warnings}
++
++
++def unpack_dos_packed(data):
++    """DOS packer 靜態解包分派。回 (bytes, info)；
++    偵測到但未實作者 raise 並明標原因。"""
++    det = detect_dos_packer(data)
++    if det is None:
++        ne_det = detect_ne_packer(data)
++        if ne_det:
++            raise ValueError(f"{ne_det['name']} 僅偵測未解包"
++                             f"（{ne_det['evidence']}；無公開完整格式）")
++        raise ValueError("未偵測到 DOS packer（LZEXE/EXEPACK/PKLITE/"
++                         "DIET 等入口指紋皆不符）")
++    if det["name"] == "LZEXE":
++        return unpack_lzexe(data)
++    if det["name"] == "EXEPACK":
++        return unpack_exepack(data)
++    if det["name"] == "PKLITE":
++        return unpack_pklite(data)
++    raise ValueError(f"{det['name']} 僅偵測未解包（{det['evidence']}；"
++                     "本輪未實作/無真樣本，明標）")
++
++
++# --- MS 安裝壓縮 KWAJ/SZDD -------------------------------------------------
++
++def detect_mscompress(data):
++    """KWAJ/SZDD 偵測。回 dict 或 None。"""
++    if data[:8] == b"KWAJ\x88\xf0\x27\xd1" and len(data) >= 14:
++        method, off, flags = struct.unpack_from("<HHH", data, 8)
++        return {"format": "KWAJ", "method": method, "data_pos": off,
++                "flags": flags}
++    if data[:8] == b"SZDD\x88\xf0\x27\x33" and len(data) >= 14:
++        return {"format": "SZDD", "mode": chr(data[8]),
++                "method": 2 if data[8] == 0x42 else "LZSS16",
++                "data_pos": 14,
++                "uncompressed_len": struct.unpack_from("<I", data, 10)[0]}
++    return None
++
++
++def _ms_lzss(data, expected_len=None):
++    """MS LZSS（SZDD/KWAJ method2）：flag LSB-first，bit1=literal，
++    match 12-bit 環形位置＋4-bit 長度+3，環形緩衝初始空白、
++    起始位置 0xFEE（真 SZDD 樣本驗證）。"""
++    ring = bytearray(b" " * 4096)
++    cur = 0xFEE
++    out = bytearray()
++    i = 0
++    while i < len(data) and (expected_len is None
++                             or len(out) < expected_len):
++        flags = data[i]
++        i += 1
++        for bit in range(8):
++            if i >= len(data) or (expected_len is not None
++                                  and len(out) >= expected_len):
++                break
++            if (flags >> bit) & 1:
++                b = data[i]
++                i += 1
++                out.append(b)
++                ring[cur] = b
++                cur = (cur + 1) & 4095
++            else:
++                if i + 1 >= len(data):
++                    raise ValueError("MS LZSS 串流截斷")
++                b0, b1 = data[i], data[i + 1]
++                i += 2
++                pos = b0 | ((b1 & 0xF0) << 4)
++                for k in range((b1 & 0xF) + 3):
++                    b = ring[(pos + k) & 4095]
++                    out.append(b)
++                    ring[cur] = b
++                    cur = (cur + 1) & 4095
++    if expected_len is not None:
++        del out[expected_len:]
++    return bytes(out)
++
++
++class _MsbBitReader:
++    """MSB-first 位元流（KWAJ LZ+Huffman）。"""
++
++    def __init__(self, data):
++        self.data, self.pos, self.bitpos = data, 0, 0
++        self.eof = False
++
++    def getbits(self, n):
++        v = 0
++        for _ in range(n):
++            if self.pos >= len(self.data):
++                self.eof = True
++                return v
++            v = (v << 1) | ((self.data[self.pos] >> (7 - self.bitpos)) & 1)
++            self.bitpos += 1
++            if self.bitpos == 8:
++                self.bitpos = 0
++                self.pos += 1
++        return v
++
++
++def _ms_canonical(lengths):
++    maxlen = max(lengths) if lengths else 0
++    bl = [0] * (maxlen + 1)
++    for ln in lengths:
++        if ln:
++            bl[ln] += 1
++    code = 0
++    nextcode = [0] * (maxlen + 1)
++    for bits in range(1, maxlen + 1):
++        code = (code + bl[bits - 1]) << 1
++        nextcode[bits] = code
++    table = {}
++    for sym, ln in enumerate(lengths):
++        if ln:
++            table[(ln, nextcode[ln])] = sym
++            nextcode[ln] += 1
++    return table, maxlen
++
++
++def _ms_read_tree(br, nsym, enctype):
++    if enctype == 0:
++        n = max(1, (nsym - 1).bit_length())
++        lengths = [n] * nsym
++    elif enctype == 1:
++        lengths = [br.getbits(4)]
++        for _ in range(1, nsym):
++            if br.getbits(1) == 0:
++                lengths.append(lengths[-1])
++            elif br.getbits(1) == 0:
++                lengths.append(lengths[-1] + 1)
++            else:
++                lengths.append(br.getbits(4))
++    elif enctype == 2:
++        lengths = [br.getbits(4)]
++        for _ in range(1, nsym):
++            n = br.getbits(2)
++            lengths.append(br.getbits(4) if n == 3
++                           else lengths[-1] + n - 1)
++    elif enctype == 3:
++        lengths = [br.getbits(4) for _ in range(nsym)]
++    else:
++        raise ValueError(f"KWAJ Huffman enctype {enctype} 未知")
++    if any(ln < 0 or ln > 15 for ln in lengths):
++        raise ValueError("KWAJ Huffman 碼長異常")
++    return _ms_canonical(lengths)
++
++
++def _ms_decode_sym(br, tree):
++    table, maxlen = tree
++    code = 0
++    for length in range(1, maxlen + 1):
++        code = (code << 1) | br.getbits(1)
++        if br.eof:
++            raise EOFError
++        if (length, code) in table:
++            return table[(length, code)]
++    raise ValueError("KWAJ Huffman code 異常")
++
++
++def _ms_lzhuff(data, expected_len=None):
++    """KWAJ method3 LZ+Huffman：5 組 Huffman 樹、4096 環形緩衝
++    初始空白。無長度欄時以串流耗盡為止（尾端不完整符號捨棄）。"""
++    br = _MsbBitReader(data)
++    enctypes = [br.getbits(4) for _ in range(5)]
++    br.getbits(4)
++    nsyms = (16, 16, 32, 64, 256)
++    trees = [_ms_read_tree(br, nsyms[i], enctypes[i]) for i in range(5)]
++    ring = bytearray(b" " * 4096)
++    cur = 0
++    out = bytearray()
++
++    def emit(b):
++        nonlocal cur
++        ring[cur] = b
++        cur = (cur + 1) & 4095
++        out.append(b)
++
++    curr = 0
++    while not br.eof and (expected_len is None
++                          or len(out) < expected_len):
++        if len(out) > 64 * 1024 * 1024:
++            raise ValueError("KWAJ 解壓輸出異常過大")
++        try:
++            v = _ms_decode_sym(br, trees[curr])
++        except (EOFError, ValueError):
++            break
++        if v != 0:
++            try:
++                x = _ms_decode_sym(br, trees[3])
++            except (EOFError, ValueError):
++                break
++            dist = (x << 6) | br.getbits(6)
++            start = (cur - dist) & 4095
++            for k in range(v + 2):
++                emit(ring[(start + k) & 4095])
++            curr = 0
++        else:
++            try:
++                x = _ms_decode_sym(br, trees[2])
++            except (EOFError, ValueError):
++                break
++            if x != 31:
++                curr = 1
++            for _ in range(x + 1):
++                try:
++                    emit(_ms_decode_sym(br, trees[4]))
++                except (EOFError, ValueError):
++                    break
++    if expected_len is not None:
++        del out[expected_len:]
++    return bytes(out)
++
++
++def decompress_mscompress(data):
++    """KWAJ/SZDD 靜態解壓。回 (bytes, info)。
++    KWAJ method：0=none、1=XOR FF、2=LZSS、3=LZ+Huffman；
++    4=MSZIP 未實作（明標）。SZDD mode A/B=LZSS。"""
++    det = detect_mscompress(data)
++    if det is None:
++        raise ValueError("不是 KWAJ/SZDD 安裝壓縮檔")
++    expected = det.get("uncompressed_len")
++    if det["format"] == "KWAJ" and det["flags"] & 1 \
++            and len(data) >= 18:
++        expected = struct.unpack_from("<I", data, 14)[0]
++    payload = data[det["data_pos"]:]
++    method = det["method"]
++    if method == 0:
++        out = payload[:expected] if expected else payload
++    elif method == 1:
++        out = bytes(b ^ 0xFF for b in
++                    (payload[:expected] if expected else payload))
++    elif method == 2 or method == "LZSS16":
++        out = _ms_lzss(payload, expected)
++    elif method == 3:
++        out = _ms_lzhuff(payload, expected)
++    elif method == 4:
++        raise ValueError("KWAJ method4 MSZIP 未實作（明標）")
++    else:
++        raise ValueError(f"KWAJ method {method} 未知")
++    if expected is not None and len(out) != expected:
++        raise ValueError(f"MS 解壓長度 {len(out)} != 預期 {expected}")
++    info = dict(det)
++    info["uncompressed_size"] = len(out)
++    info["expected_len"] = expected
++    return out, info
++
++
+ def detect_packers(data, sections=None):
+     """回 [{name, evidence}]；sections 為 PE 節名 list（可 None）。"""
+     found = {}
+@@ -18731,14 +19782,15 @@
+         if name not in found:
+             found[name] = {"name": name, "evidence": evidence}
+ 
+-    if data[:2] == b"MZ" and len(data) >= 0x20:
+-        sig = data[0x1C:0x20]
+-        if sig in (b"LZ90", b"LZ91"):
+-            add("LZEXE", f"DOS 表頭 0x1C 簽名 {sig.decode()}")
+-        elif sig == b"DIET":
+-            add("DIET", "DOS 表頭 0x1C 簽名 DIET")
+-        elif data[0x1C:0x1E] == b"RB":
+-            add("EXEPACK", "DOS 表頭 0x1C 簽名 RB（Reuben Borman）")
++    # 第二十四輪 D：入口指紋偵測（取代單靠表頭簽名；DIET 簽名
++    # 證據不足已移除，改指紋）＋NE packer 偵測
++    _dos = detect_dos_packer(data)
++    if _dos:
++        add(_dos["name"], _dos["evidence"]
++            + ("（可靜態解包）" if _dos["unpackable"] else "（僅偵測）"))
++    _ne = detect_ne_packer(data)
++    if _ne:
++        add(_ne["name"], _ne["evidence"] + "（僅偵測未解包）")
+     if sections:
+         for s in sections:
+             key = s.lower()
+@@ -18857,6 +19909,25 @@
+         out["upx"] = True
+     for _p in out["packers"]:
+         out["evidence"].append(f"packer 偵測 {_p['name']}（{_p['evidence']}）")
++    _ms = detect_mscompress(data)
++    if _ms is not None and _depth < 3:
++        out["format"] = _ms["format"]
++        out["evidence"].append(
++            f"MS 安裝壓縮 {_ms['format']} method={_ms['method']}")
++        try:
++            _inner, _ms_info = decompress_mscompress(data)
++            _sub = scan_format_bytes(_inner, filename, _depth + 1)
++            out["unpacked_scan"] = _sub
++            out["evidence"].append(
++                f"已靜態解壓 {_ms_info['uncompressed_size']} B 後掃描："
++                f"{_sub['format']}"
++                + (f" VB{_sub['vb_version']}" if _sub["vb_version"] else ""))
++            if _sub["vb_version"] is not None:
++                out["vb_version"] = _sub["vb_version"]
++                out["code_kind"] = _sub["code_kind"]
++        except Exception as _exc:
++            out["evidence"].append(f"MS 解壓失敗：{_exc}")
++        return out
+     frm_ver = detect_binary_frm(data)
+     if frm_ver:
+         out.update(format="binary-frm", vb_version=frm_ver,
+@@ -18942,6 +20013,22 @@
+     except Exception as exc:
+         out["format"] = "MZ/DOS"
+         out["evidence"].append(f"MZ 但非 NE/PE（{exc}）")
++        _dos = detect_dos_packer(data)
++        if _dos and _dos["unpackable"] and _depth < 3:
++            try:
++                _unpacked, _info = unpack_dos_packed(data)
++                _sub = scan_format_bytes(_unpacked, filename, _depth + 1)
++                out["unpacked_scan"] = _sub
++                out["evidence"].append(
++                    f"{_dos['name']} 已靜態解包"
++                    f"（reloc {_info['reloc_count']}、"
++                    f"code {_info['unpacked_code']} B）後掃描："
++                    f"{_sub['format']}")
++            except Exception as _exc:
++                out["evidence"].append(f"{_dos['name']} 解包失敗：{_exc}")
++        elif _dos:
++            out["evidence"].append(
++                f"{_dos['name']} 僅偵測未解包（本輪未實作/無真樣本）")
+         return out
+     out["format"] = "NE"
+     out["is_dll"] = bool(ne.flags & 0x8000)
+@@ -18966,9 +20053,14 @@
+     if out["vb_version"] is None and not out["is_vbx"]:
+         out["evidence"].append("NE 無 VBRUN import（非 VB）")
+     if out["packers"]:
+-        out["evidence"].append(
+-            "NE/DOS packer 僅偵測未解包（PKLite 2.01+/WinLite/PackWin "
+-            "支援 NE 封裝，無樣本驗證，見報告）")
++        _ne_det = detect_ne_packer(data)
++        if _ne_det:
++            out["evidence"].append(
++                f"NE packer {_ne_det['name']} 僅偵測未解包"
++                "（無公開完整格式，見第二十四輪 D 報告）")
++        else:
++            out["evidence"].append(
++                "packer 特徵可能在 DOS stub/字串，NE 本體未判定封裝")
+     return out
+ 
+ 
+@@ -18985,7 +20077,7 @@
+              + (" OCX" if scan["is_ocx"] else ""),
+              f"VB 版本：{scan['vb_version'] or '非 VB/未判定'}",
+              f"程式碼型態：{scan['code_kind'] or '—'}",
+-             f"UPX：{'是（已靜態解包後掃描）' if scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
++             f"UPX：{'是（已靜態解包後掃描）' if scan['upx'] and scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
+     if scan.get("packers"):
+         lines.append("packer：" + "、".join(
+             f"{p['name']}（{p['evidence']}）" for p in scan["packers"]))
+@@ -19016,6 +20108,11 @@
+                          "packer偵測/DLL-OCX-VBX）")
+     ap.add_argument("--unpack-upx", metavar="OUT",
+                     help="UPX PE 靜態解包輸出到 OUT（原檔不動、不執行）")
++    ap.add_argument("--unpack-dos", metavar="OUT",
++                    help="DOS packer（LZEXE/EXEPACK/PKLITE）靜態解包"
++                         "輸出到 OUT（原檔不動、不執行）")
++    ap.add_argument("--expand-ms", metavar="OUT",
++                    help="KWAJ/SZDD 安裝壓縮檔靜態解壓輸出到 OUT")
+     ap.add_argument("--frm-to-text", metavar="DIR",
+                     help="散裝二進位 .FRM（VB1-3）轉文字 .FRM 輸出目錄")
+     args = ap.parse_args(argv)
+@@ -19038,6 +20135,28 @@
+         for _w in _info["warnings"]:
+             print(f"警告：{_w}", file=sys.stderr)
+         return 0
++    if args.unpack_dos or args.expand_ms:
++        with open(args.exe, "rb") as _fh:
++            _data = _fh.read()
++        _out_path = args.unpack_dos or args.expand_ms
++        try:
++            if args.unpack_dos:
++                _unpacked, _info = unpack_dos_packed(_data)
++                _label = f"{_info['packer']} 解包"
++            else:
++                _unpacked, _info = decompress_mscompress(_data)
++                _label = f"{_info['format']} 解壓"
++        except Exception as _exc:
++            print(f"解包/解壓失敗：{_exc}", file=sys.stderr)
++            return 2
++        with open(_out_path, "wb") as _fh:
++            _fh.write(_unpacked)
++        print(f"{_label}完成 -> {_out_path}（{len(_unpacked)} B）")
++        print(render_scan(scan_format_bytes(
++            _unpacked, os.path.basename(_out_path))))
++        for _w in _info.get("warnings", []):
++            print(f"警告：{_w}", file=sys.stderr)
++        return 0
+     if args.scan:
+         print(render_scan(scan_format(args.exe)))
+         return 0

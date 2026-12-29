@@ -1,0 +1,37 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -2579,7 +2579,7 @@
+ _fp_pt(["VBX:MhCardDeck"], [9], "u16")
+ _fp_pt(["VBX:MhCardDeck"], [10], "bool")
+ _fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
+-_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
++_fp_pt(["VBX:SSRibbon"], [18, 23], "pic")
+ _fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
+ _fp_pt(["VBX:MMControl"], [6, 10], "u16")
+ _fp_pt(["VBX:MMControl"], [14], "u8")
+@@ -2699,7 +2699,7 @@
+ _fp_pt(["HScrollBar"], [21], "i32")
+ _fp_pt(["VBX:Label3D"], [20, 26], "u16")
+ _fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
+-_fp_pt(["VBX:Label3D"], [27, 28], "i32")
++_fp_pt(["VBX:Label3D"], [27, 28], "pic")
+ _fp_pt(["VBX:Mh3dButn"], [20], "u16")
+ _fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
+ _fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
+@@ -3074,6 +3074,16 @@
+     "VBX:MMControl": [{k: "u8" for k in
+                        (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
+     "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
++    # 第二十四輪 B：MODEL 圖片槽 pic variant（主表走不完才試，
++    # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
++    # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
++    # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
++    "VBX:Mh3dButn": [{k: "pic" for k in
++                      (32, 33, 34, 35, 40, 41, 42, 50)}],
++    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
++    "VBX:Grid": [{39: "pic", 41: "u8"}],
++    "VBX:GRAPH": [{48: "pic"}],
++    "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
+ }
+ 
+ 

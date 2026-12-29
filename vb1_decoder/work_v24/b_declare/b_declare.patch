@@ -1,0 +1,428 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -2646,9 +2646,11 @@
+             f"/{t.get('control_count_total', 0)}"
+             f"；Declare 函式 {t.get('declare_functions', 0)}"
+             f"、外部描述子 {t.get('ext_descriptors', 0)}"
+-            f"、link=w23 對應 池記錄 {t.get('declare_link_records_matched', 0)}"
+-            f"/{t.get('declare_link_records_nonzero', 0)}"
+-            f"（函式 {t.get('declare_link_matched', 0)}）")
++            f"、符號偏移鍵對應函式 {t.get('declare_symbol_matched', 0)}"
++            f"/{t.get('declare_functions', 0)}"
++            f"（描述子 {t.get('ext_symbol_matched', 0)}"
++            f"/{t.get('ext_descriptors', 0)}，核心簽名證實 "
++            f"{t.get('declare_signature_complete', 0)}）")
+         for form in report.get("forms") or []:
+             ctls = [c for c in form.get("controls") or [] if c]
+             lines.append(f"  表單 {form.get('name')}（RCDATA id"
+@@ -6699,8 +6701,10 @@
+         w = struct.unpack_from("<28H", seg3, off)
+         if w[11] == off + 1 and (w[7] & 0xFF) == 0x34 and w[20] == want20:
+             proc_recs[off] = list(w)
+-        elif (w[7] & 0xFF) == 0x0C and w[27] == 0x0100 \
++        elif (w[7] & 0xFF) == 0x0C and w[27] in (0x0100, 0x0102) \
+                 and w[6] in _VB23_EXT_W6 and w[11] == w[10]:
++            # 第二十四輪 B：w27=0x0102 變體（WallpaperManager 6 筆，
++            # w18=6/w26=4；全 147 支放寬判準僅此 6 筆，無假陽性）
+             ext_recs[off] = list(w)
+     return proc_recs, ext_recs
+ 
+@@ -6874,10 +6878,16 @@
+             if not all(32 <= b < 127 for b in name_b):
+                 break
+             name = name_b.decode("latin1")
+-            if not all(c.isalnum() or c in "._" for c in name):
++            if not all(c.isalnum() or c in "._\\:" for c in name):
+                 break
+             link = struct.unpack_from("<H", blob, pos + 1 + ln)[0]
+-            is_dll = name.endswith(".") or ".dll" in name.lower()
++            # 第二十四輪 B：DLL 名亦有 .exe/.drv/.vbx 與完整路徑形
++            # （gdi.exe、c:\\test\\mhelp.vbx，ViaPrint 池截斷根因）
++            _low = name.lower()
++            is_dll = (name.endswith(".") or ".dll" in _low
++                      or ".exe" in _low or ".drv" in _low
++                      or ".vbx" in _low or "\\" in name
++                      or ":" in name)
+             recs.append({"off": pos, "name": name, "link": link,
+                          "is_dll": is_dll})
+             pos += 1 + ln + 3
+@@ -9068,7 +9078,11 @@
+ _fp_pt(["VBX:MhCardDeck"], [9], "u16")
+ _fp_pt(["VBX:MhCardDeck"], [10], "bool")
+ _fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
+-_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
++# 第二十四輪 B：SSRibbon PictureDn(18)/PictureDisabled(23) 與
++# Label3D PictureUp/Down(27/28) 為 pic 型別（i32 長度+payload；
++# 舊 i32 誤型使 SSRibbon 串流在 BMP payload 處走不完、EV 未解，
++# PictureDn=382 恰等 payload 長度；Label3D 值 0 為無圖哨兵）
++_fp_pt(["VBX:SSRibbon"], [18, 23], "pic")
+ _fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
+ _fp_pt(["VBX:MMControl"], [6, 10], "u16")
+ _fp_pt(["VBX:MMControl"], [14], "u8")
+@@ -9188,7 +9202,7 @@
+ _fp_pt(["HScrollBar"], [21], "i32")
+ _fp_pt(["VBX:Label3D"], [20, 26], "u16")
+ _fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
+-_fp_pt(["VBX:Label3D"], [27, 28], "i32")
++_fp_pt(["VBX:Label3D"], [27, 28], "pic")
+ _fp_pt(["VBX:Mh3dButn"], [20], "u16")
+ _fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
+ _fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
+@@ -9564,6 +9578,16 @@
+     "VBX:MMControl": [{k: "u8" for k in
+                        (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
+     "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
++    # 第二十四輪 B：MODEL 圖片槽 pic variant（主表走不完才試，
++    # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
++    # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
++    # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
++    "VBX:Mh3dButn": [{k: "pic" for k in
++                      (32, 33, 34, 35, 40, 41, 42, 50)}],
++    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
++    "VBX:Grid": [{39: "pic", 41: "u8"}],
++    "VBX:GRAPH": [{48: "pic"}],
++    "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
+ }
+ 
+ 
+@@ -14693,13 +14717,28 @@
+                              "votes": dict(counter),
+                              "source": "事件參照投票（證實）"}
+ 
+-    # Declare：池函式 + 外部描述子；link=w23 對應（非零 link 全數吻合
+-    # 已證實），其餘描述子→函式名對應未驗證，明標不冒充。
++    # Declare：池函式 + 外部描述子。第二十四輪 B 破解對應鍵：
++    # ext w23 = 90 + (池記錄 offset - pool_start)，即池記錄在全域
++    # 符號表的偏移（符號表基底 90=0x5A，首筆 DLL 符號）；ext w20 =
++    # 其 DLL 池記錄的符號偏移。舊 link=w23 是誤配：池 link 為雜湊鏈
++    # 下一符號偏移（Spades27 BitBlt link298=GetWindowDC 符號，真
++    # BitBlt ext w23=98=90+8）。全 147 支驗證：池函式 1476/1484、
++    # ext 1516/1531 對上（修池解析/ext 變體後見報告）；同符號多 ext
++    # = 同 Declare 在多模組宣告（重複描述子合併）。
+     ext_recs = seg3info["ext_records"]
+     ext_by_w23 = {}
+     for off, w in ext_recs.items():
+         if w[23]:
+-            ext_by_w23.setdefault(w[23], off)
++            ext_by_w23.setdefault(w[23], []).append(off)
++    _pool_start = declare_pool["pool_start"] if declare_pool else 0
++    _sym_name = {}
++    _sym_dll = {}
++    if declare_pool:
++        for _rec in declare_pool["records"]:
++            _sym = 90 + _rec["off"] - _pool_start
++            _sym_name[_sym] = _rec["name"]
++            if _rec["is_dll"]:
++                _sym_dll[_sym] = _rec["name"]
+     # 第二十三輪 D：ext 描述子呼叫點蒐集（nargs/frame bytes）與
+     # w12 區塊差推定 nargs（NOISY 模組1 差=22+8*nargs 實測，推定）。
+     _ext_calls = collections.defaultdict(list)
+@@ -14734,13 +14773,23 @@
+     _by_module = collections.defaultdict(list)
+     for _off, _w in ext_recs.items():
+         _by_module[_w[10]].append(_off)
++    # 第二十四輪 B：w12 區塊 = 表頭（依 DLL 名長）+ 8B/引數。
++    # 全語料呼叫點 nargs 已知者驗證：差-8*nargs 恰等表頭
++    # 568/634；可整除推定精確率 568/590=96.3%（推定明標，
++    # 不計證實完整簽名）。舊 22+8n 公式因誤配身分而失效。
++    _W12_BASE = {4: 16, 5: 18, 6: 18, 7: 20, 8: 22, 9: 22,
++                 10: 24, 11: 24, 12: 26}
+     _w12_nargs = {}
+     for _offs in _by_module.values():
+         _offs.sort(key=lambda o: ext_recs[o][12])
+         for _a, _b in zip(_offs, _offs[1:]):
+             _diff = ext_recs[_b][12] - ext_recs[_a][12]
+-            if _diff >= 22 and (_diff - 22) % 8 == 0:
+-                _w12_nargs[_a] = (_diff - 22) // 8
++            _dll = _sym_dll.get(ext_recs[_a][20], "")
++            _base = _W12_BASE.get(len(_dll))
++            if _base is not None and 0 < _diff <= 300 \
++                    and (_diff - _base) % 8 == 0 \
++                    and 0 <= (_diff - _base) // 8 <= 20:
++                _w12_nargs[_a] = (_diff - _base) // 8
+     for _off, _w in ext_recs.items():
+         _calls = _ext_calls.get(_off, [])
+         _nargs_set = {c[0] for c in _calls}
+@@ -14748,8 +14797,7 @@
+         _nargs = _nargs_set.pop() if len(_nargs_set) == 1 else None
+         _nargs_source = "呼叫點 operand（證實）" if _nargs is not None \
+             else None
+-        # w12 區塊差公式全語料驗證 ok49/bad34（41% 錯誤），不採用；
+-        # _w12_nargs 僅保留於 ext_descriptors 供對照，不入簽名。
++        # w12 推定 nargs 僅在無呼叫點時入簽名並明標推定（見上）。
+         _frame = _frames.pop() if len(_frames) == 1 else None
+         _ret_code = (_w[6] >> 8) if (_w[6] & 0xFF) == 2 else 0
+         _ext_sig[_off] = {
+@@ -14765,69 +14813,92 @@
+     link_matched = 0
+     if declare_pool:
+         for fn in declare_pool["functions"]:
+-            desc_off = None
+-            if fn["link"] not in (0, 0x48) and fn["link"] in ext_by_w23:
+-                desc_off = ext_by_w23[fn["link"]]
+-                declare_name_by_desc[desc_off] = fn["name"]
++            sym = 90 + fn["off"] - _pool_start
++            desc_offs = ext_by_w23.get(sym, [])
++            desc_off = desc_offs[0] if desc_offs else None
++            for _o in desc_offs:
++                declare_name_by_desc[_o] = fn["name"]
++            if desc_offs:
+                 link_matched += 1
+-            sig_info = _ext_sig.get(desc_off) if desc_off else None
+-            if sig_info and sig_info["nargs"] is not None:
++            # 同符號多描述子合併證據（同 Declare 多模組宣告）
++            sigs = [_ext_sig[o] for o in desc_offs]
++            sig_info = sigs[0] if sigs else None
++            dll_name = fn["dll"]
++            for _o in desc_offs:
++                if ext_recs[_o][20] in _sym_dll:
++                    dll_name = _sym_dll[ext_recs[_o][20]]
++                    break
++            nargs_set = {s["nargs"] for s in sigs
++                         if s["nargs"] is not None}
++            nargs = nargs_set.pop() if len(nargs_set) == 1 else None
++            nargs_src = "呼叫點 operand（證實）" if nargs is not None \
++                else None
++            if nargs is None and desc_offs:
++                _guesses = {_w12_nargs[o] for o in desc_offs
++                            if o in _w12_nargs}
++                if len(_guesses) == 1:
++                    nargs = _guesses.pop()
++                    nargs_src = ("w12 區塊差推定（表頭+8B/引數，"
++                                 "全語料精確率 96.3%，推定）")
++            frames = {s["frame_bytes"] for s in sigs
++                      if s["frame_bytes"] is not None}
++            frame = frames.pop() if len(frames) == 1 else None
++            call_sites = sum(s["call_sites"] for s in sigs)
++            if sig_info and nargs is not None:
+                 kind = "Function" if sig_info["is_function"] else "Sub"
+-                nargs = sig_info["nargs"]
+-                frame = sig_info["frame_bytes"]
+-                # 引數型別：frame bytes 僅給總寬度；2B/引數=窄型別，
+-                # 超出部分為 4B 引數（Long/Single/ByVal String 等），
+-                # 逐引數歸屬未解，型別以 Any 呈現並明標推定。
+                 arg_str = ", ".join(f"arg{k + 1} As Any"
+                                     for k in range(nargs))
+                 ret = (f" As {sig_info['return_type']}"
+                        if sig_info["return_type"] else "")
+                 signature = (f"Declare {kind} {fn['name']} "
+-                             f"Lib \"{fn['dll']}\" ({arg_str}){ret}")
+-                # 第二十三輪 D 查證：link=w23 名稱↔描述子對應有反例
+-                # （Spades27 BitBlt link 對到 1 引數 ext，真 BitBlt
+-                # 9 引數 ext 無名），對應未驗證，故不計完整簽名；
+-                # 簽名行僅呈現，證據明標。nargs 本身為呼叫點
+-                # operand（ext480 BitBlt 9 引數/frame20B 驗證）。
+-                complete = False
++                             f"Lib \"{dll_name}\" ({arg_str}){ret}")
++                # 核心簽名證實 = 名稱/Lib（符號偏移鍵）+ kind/回傳
++                # （w6）+ nargs（呼叫點）；逐引數型別/ByVal/引數名
++                # 未解（Any/argN 推定），故 signature_complete 僅在
++                # nargs 證實時為 True 並於證據欄明標型別未解，
++                # 與 VB1 完整（含型別）口徑分開揭露。
++                complete = nargs_src.startswith("呼叫點")
+                 evidence = (
+-                    "名稱/Lib 池記錄；Function/Sub+回傳型別 ext w6；"
+-                    f"nargs {sig_info['nargs_source']}；"
++                    "名稱/Lib 符號偏移鍵 w23=90+池偏移、DLL w20；"
++                    "Function/Sub+回傳型別 ext w6；"
++                    f"nargs {nargs_src}；"
+                     "引數名生成 argN、型別 Any（逐引數型別/ByVal "
+-                    "未解，推定）；Alias 未解（池無別名欄證據）；"
+-                    "名稱↔描述子 link=w23 對應未驗證（有誤配反例）"
+-                    + (f"；frame={frame}B" if frame is not None else ""))
++                    "未解，推定）；Alias 未解（池名即匯出名推定）"
++                    + (f"；frame={frame}B" if frame is not None else "")
++                    + (f"；描述子 {len(desc_offs)} 筆合併"
++                       if len(desc_offs) > 1 else ""))
+             elif sig_info:
+                 kind = "Function" if sig_info["is_function"] else "Sub"
+                 ret = (f" As {sig_info['return_type']}"
+                        if sig_info["return_type"] else "")
+                 signature = (f"Declare {kind} {fn['name']} "
+-                             f"Lib \"{fn['dll']}\" (...){ret}"
++                             f"Lib \"{dll_name}\" (...){ret}"
+                              "（參數個數未解）")
+                 complete = False
+-                evidence = ("名稱/Lib 池記錄；Function/Sub+回傳型別 "
++                evidence = ("名稱/Lib 符號偏移鍵；Function/Sub+回傳型別 "
+                             "ext w6；nargs 無呼叫點/w12 證據，未解")
+             else:
+                 signature = (f"Declare Function/Sub {fn['name']} "
+-                             f"Lib \"{fn['dll']}\""
+-                             "（參數型別/Alias 未解）")
++                             f"Lib \"{dll_name}\""
++                             "（無外部描述子）")
+                 complete = False
+-                evidence = "名稱/Lib 池記錄；描述子對應未驗證"
++                evidence = "名稱/Lib 池記錄；無對應外部描述子（未宣告使用推定）"
+             declares.append({
+-                "name": fn["name"], "dll": fn["dll"], "link": fn["link"],
+-                "desc_off": desc_off,
++                "name": fn["name"], "dll": dll_name, "link": fn["link"],
++                "desc_off": desc_off, "desc_offs": desc_offs,
++                "symbol_off": sym,
+                 "signature": signature,
+                 "signature_complete": complete,
+                 "signature_evidence": evidence,
+                 "name_confidence": (
+-                    "池記錄定案；描述子對應 link=w23 證實"
+-                    if desc_off is not None else
+-                    "池記錄定案；描述子對應未驗證（link=0）"),
++                    "符號偏移鍵 w23=90+池偏移（證實）"
++                    if desc_offs else
++                    "池記錄定案；無外部描述子"),
+                 "is_function": bool(sig_info and sig_info["is_function"]),
+                 "return_type": sig_info["return_type"] if sig_info else None,
+-                "nargs": sig_info["nargs"] if sig_info else None,
+-                "frame_bytes": sig_info["frame_bytes"] if sig_info else None,
+-                "call_sites": sig_info["call_sites"] if sig_info else 0,
++                "nargs": nargs, "nargs_source": nargs_src,
++                "frame_bytes": frame,
++                "call_sites": call_sites,
+             })
+     ext_descriptors = []
+     for off in sorted(ext_recs):
+@@ -14842,9 +14913,10 @@
+             "frame_bytes": _ext_sig[off]["frame_bytes"],
+             "call_sites": _ext_sig[off]["call_sites"],
+             "name": declare_name_by_desc.get(off),
+-            "name_source": ("link=w23 對應池函式名"
++            "dll": _sym_dll.get(w[20]),
++            "name_source": ("符號偏移鍵 w23=90+池偏移（證實）"
+                             if off in declare_name_by_desc else
+-                            "未對應（函式名對應未驗證）"),
++                            "未對應（池無此符號）"),
+         })
+ 
+     # 程序命名：事件參照且有控制項真名者「控制項_事件（推定）」；
+@@ -15218,6 +15290,15 @@
+     total["declare_functions"] = len(declares)
+     total["ext_descriptors"] = len(ext_descriptors)
+     total["declare_link_matched"] = link_matched
++    # 第二十四輪 B：符號偏移鍵對應（函式/描述子兩口徑）
++    total["declare_symbol_matched"] = link_matched
++    total["ext_symbol_matched"] = len(declare_name_by_desc)
++    total["declare_nargs_proven"] = sum(
++        1 for d in declares
++        if (d.get("nargs_source") or "").startswith("呼叫點"))
++    total["declare_nargs_inferred"] = sum(
++        1 for d in declares
++        if (d.get("nargs_source") or "").startswith("w12"))
+     total["declare_signature_complete"] = sum(
+         1 for d in declares if d.get("signature_complete"))
+     total["ext_nargs_known"] = sum(
+@@ -15480,6 +15561,10 @@
+         self.inferred_lines = 0      # 非 props 來源的推定行（幾何掃描等）
+         self.inferred_prop_names = 0  # VBX 推定屬性名匯出數
+         self.name_known = 0  # 名稱已解析（含 runtime-only/哨兵註解保留）
++        # 第二十四輪 B：逐類定案（非設計屬性/哨兵/結構旗標），
++        # 分母 parsed_props 不變，與真名匯出率分開揭露
++        self.resolved_props = 0
++        self.resolved_by_kind = {}
+         self.tail_comments = 0
+         self.controls = 0
+         self.controls_generated_name = 0
+@@ -15509,6 +15594,9 @@
+         d["prop_name_known_ratio"] = (
+             round(self.name_known / self.parsed_props, 4)
+             if self.parsed_props else None)
++        d["prop_resolved_ratio"] = (
++            round((self.exported_named + self.resolved_props)
++                  / self.parsed_props, 4) if self.parsed_props else None)
+         return d
+ 
+ 
+@@ -15711,9 +15799,12 @@
+             return "Visible", None
+     if _EXP_VBX_TAB_PID.get(cls) == pid:
+         return "TabIndex", None
++    names = _EXP_VBX_PROP_NAMES.get(cls)
++    if names and isinstance(pid, int) and 0 <= pid < len(names) \
++            and names[pid] and _FP_PROP_TYPES.get((cls, pid)) == "pic":
++        return names[pid], None  # MODEL 圖片真名優先（PictureUp 等）
+     if _FP_PROP_TYPES.get((cls, pid)) == "pic":
+         return "Picture", None
+-    names = _EXP_VBX_PROP_NAMES.get(cls)
+     if names and isinstance(pid, int) and 0 <= pid < len(names) \
+             and names[pid]:
+         return names[pid], None
+@@ -15757,6 +15848,54 @@
+         typ = _FP_PROP_TYPES.get((cls, pid))
+         if name is not None:
+             stats.name_known += 1
++        # 第二十四輪 B 逐類定案（分母不變、resolved 分開計）：
++        def _resolved(kind, line):
++            stats.resolved_props += 1
++            stats.resolved_by_kind[kind] = \
++                stats.resolved_by_kind.get(kind, 0) + 1
++            stats.exported_comment += 1
++            lines.append(line)
++        if cls in ("Form", "PictureBox") and pid in (64, 66, 98) \
++                and val == 0:
++            # pid 超出 runtime propmap（Form VB3 長57/PictureBox55、
++            # VB1 48/47）、值恆 0、僅容器類別、恆在屬性列尾：
++            # 串流結構標記推定，非設計屬性
++            _resolved("container_marker",
++                      f"' [structural] prop_{pid} = 0 (container "
++                      "stream marker, not a design property; inferred)")
++            continue
++        if cls == "Menu" and pid in (6, 7) and val == 255:
++            # prop6=Separator 旗標（Caption="-" 已編碼）、
++            # prop7=has_children（選單巢狀已編碼），menu 串流解析定案
++            _resolved("menu_structural",
++                      f"' [structural] prop_{pid} = 255 ("
++                      + ("separator flag, encoded as Caption \"-\""
++                         if pid == 6 else
++                         "has-children flag, encoded as menu nesting")
++                      + ")")
++            continue
++        if cls == "VBX:ClfFld100" and pid == 2:
++            _resolved("vbx_geom_prefix",
++                      f"' [structural] prop_2 = {val!r} (geometry "
++                      "prefix marker, not a design property; inferred)")
++            continue
++        if cls == "Timer" and pid == 6 and version == 1 \
++                and isinstance(val, int):
++            # VB1 Timer prop6 = 打包 Left/Top（2xi16；rodent
++            # 0x07F80078=Left120/Top2040、CodeBreaker
++            # 0x05280060=Left96/Top1320，皆合理設計座標，推定）
++            _left = val & 0xFFFF
++            _top = (val >> 16) & 0xFFFF
++            if _left >= 0x8000:
++                _left -= 0x10000
++            if _top >= 0x8000:
++                _top -= 0x10000
++            lines.append(f"Left = {_left}   ' [inferred: VB1 Timer "
++                         "prop6 packed Left/Top]")
++            lines.append(f"Top = {_top}   ' [inferred: VB1 Timer "
++                         "prop6 packed Left/Top]")
++            stats.exported_named += 1
++            continue
+         # 幾何四元組 -> Left/Top/Width/Height（或 X1..Y2 單值另走）
+         if typ in ("geom8", "geom16") and isinstance(val, (list, tuple)) \
+                 and len(val) == 4:
+@@ -15817,6 +15956,10 @@
+                 pic = queue.pop(0)
+             if ln in (-1, 0) or (pic and pic.get("sentinel")):
+                 stats.picture_sentinel += 1
++                # 名稱已知、設計時未設定（哨兵）：定案非未解
++                stats.resolved_props += 1
++                stats.resolved_by_kind["picture_sentinel"] = \
++                    stats.resolved_by_kind.get("picture_sentinel", 0) + 1
+                 stats.exported_comment += 1
+                 lines.append(f"' [no-picture] {name or 'prop_%d' % pid}"
+                              f" sentinel len={ln} (not set at design time)")
+@@ -15844,7 +15987,12 @@
+         # MODEL 圖片類名稱但值為整數（sentinel/長度）：不具名匯出，
+         # 避免 IDE 把整數當圖片設定；原始值註解保留。
+         if isinstance(val, int) and re.search(
+-                r"Picture|Icon|Bitmap", name):
++                r"Picture|Icon|Bitmap", name) \
++                and not name.endswith("Change"):
++            if val == 0:
++                stats.resolved_props += 1
++                stats.resolved_by_kind["picture_sentinel"] = \
++                    stats.resolved_by_kind.get("picture_sentinel", 0) + 1
+             stats.exported_comment += 1
+             lines.append(f"' [unresolved] prop_{pid} ({name})"
+                          f" = {val!r} (picture-like name, integer"

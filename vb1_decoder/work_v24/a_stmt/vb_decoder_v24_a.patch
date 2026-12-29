@@ -1,0 +1,419 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -5076,6 +5076,8 @@
+     0x3830: 'CMP_GT_INT',  # stmt 3 入口 ['ax=00DF'] 收斂本體 3833=CMP_GT_INT
+     0x3843: 'CMP_LT_INT_B',  # stmt 6 入口 ['ax=00E3'] 收斂本體 3846=CMP_LT_INT_B
+     0x39F1: 'FSUB_SINGLE_B',  # stmt 5 FPU 二元/清理
++    0x2316: 'GRAPHICS_COORD_32_G',  # v24A mov di,0x32 座標對入口
++    0x6018: 'STORE_FIELD_VARIANT_B',  # v24A pop base; 存 8B Variant 欄位
+     0x3A44: 'INT_FN',  # stmt 37 id148 helper=6C07 ret=none prefix=[]
+     0x3A4A: 'FIX_FN',  # stmt 8 id146 helper=6C07 ret=none prefix=[]
+     0x3A91: 'SGN_FN',  # stmt 3 call FPU 比較; push -1/0/1 符號
+@@ -5096,7 +5098,7 @@
+     0x659F: 'STORE_DESC_WORD_C',  # stmt 8 call desc resolve; pop word 存入
+ })
+ VB2_LABELS.update({
+-    0x079D: 'GET_PROP_FIELD_GUESS',  # stmt 4 屬性 field 參照 load
++    0x079D: 'LOAD_OBJ_FLAG',  # stmt 4 屬性 field 參照 load
+     0x0DFA: 'FAR_STUB_GUESS',  # stmt 17 call fixup + lcall 佔位 selector，身分未證
+     0x10A6: 'LODS_OP_GUESS',  # stmt 3 lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 8a 10 ab 1c b8 6a 00 bf
+     0x19E1: 'DISPATCH_26_GUESS',  # stmt 1 id26 helper=6BDA ret=fld_single prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
+@@ -5126,7 +5128,7 @@
+     0x3481: 'DISPATCH_91_GUESS',  # stmt 2 id91 helper=6BF3 ret=push_word prefix=[]
+     0x348D: 'DISPATCH_95_GUESS',  # stmt 6 id95 helper=6BF3 ret=push_word prefix=[]
+     0x3493: 'DISPATCH_92_GUESS',  # stmt 1 id92 helper=6BEE ret=push_dword prefix=[]
+-    0x3506: 'FILE_FINALIZE_GUESS',  # stmt 16 id114 helper=6C07 ret=none prefix=[]
++    0x3506: 'FILE_INPUT_END',  # stmt 16 id114 helper=6C07 ret=none prefix=[]
+     0x350C: 'FILE_INPUT_SETUP_GUESS',  # stmt 22 id81 helper=6C07 ret=none prefix=[]
+     0x3512: 'FILE_INPUT_VAR_GUESS',  # stmt 6 id123 helper=6C07 ret=none prefix=[]
+     0x3518: 'DISPATCH_124_GUESS',  # stmt 2 id124 helper=6C07 ret=none prefix=[]
+@@ -5148,9 +5150,9 @@
+     0x3FC6: 'VARIANT_OP_GUESS',  # stmt 11 Variant 運算表入口（and/or/xor 族）
+     0x4163: 'VARIANT_OP_GUESS',  # stmt 8 Variant 運算表入口（and/or/xor 族）
+     0x4178: 'VARIANT_OP_GUESS',  # stmt 3 Variant 運算表入口（and/or/xor 族）
+-    0x4576: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
+-    0x458E: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
+-    0x4D4C: 'OBJECT_ASSIGN_GUESS',  # stmt 7 vtable 0x10/0x14 物件指派/參照解析
++    0x4576: 'VARIANT_NEG_B',  # stmt 3 pop bx; jmp cs:[bx+table]
++    0x458E: 'VARIANT_INT_B',  # stmt 3 pop bx; jmp cs:[bx+table]
++    0x4D4C: 'OBJECT_ASSIGN',  # stmt 7 vtable 0x10/0x14 物件指派/參照解析
+     0x4FAD: 'DISPATCH_68_GUESS',  # stmt 1 id68 helper=6BEE ret=push_dword prefix=[]
+     0x4FB3: 'DISPATCH_62_GUESS',  # stmt 1 id62 helper=6BEE ret=push_dword prefix=[]
+     0x4FBF: 'DISPATCH_75_GUESS',  # stmt 1 id75 helper=6BE9 ret=push_variant_double prefix=[6a 01]
+@@ -5184,8 +5186,8 @@
+     0x66FE: 'DOEVENTS_GUESS',  # stmt 6 id27 helper=6C07 ret=none prefix=[]
+     0x6704: 'DISPATCH_28_GUESS',  # stmt 5 id28 helper=6C07 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]
+     0x6787: 'ASC_FN_GUESS',  # stmt 3 id5 helper=6BF3 ret=push_word prefix=[]
+-    0x67C0: 'GET_PROP_FIELD_GUESS',  # stmt 7 屬性 field 參照 load
+-    0x67EB: 'GET_PROP_FIELD_GUESS',  # stmt 5 屬性 field 參照 load
++    0x67C0: 'LOAD_OBJ_FLAG',  # stmt 7 屬性 field 參照 load
++    0x67EB: 'LOAD_OBJ_FLAG',  # stmt 5 屬性 field 參照 load
+     0x68C6: 'CSTR_GUESS',  # stmt 14 id46 helper=6BEE ret=push_dword prefix=[]
+     0x68CC: 'DISPATCH_48_GUESS',  # stmt 2 id48 helper=6BEE ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
+     0x6952: 'DISPATCH_41_GUESS',  # stmt 6 id41 helper=6BEE ret=push_dword prefix=[]
+@@ -5267,7 +5269,7 @@
+     0x75AE: ('ARITH', 'LTRIM_FN（id21 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+ })
+ VB3_SEMANTICS.update({
+-    0x079D: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 5
++    0x079D: ('EXPR', 'LOAD_OBJ_FLAG（屬性 field 參照 load）'),  # stmt 5
+     0x106D: ('COERCE', 'COERCE_TAG_GUESS（Variant tag dispatch identity 寬度未定）'),  # stmt 10
+     0x1094: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 78 10 ab 1c b8 6a 00 bf）'),  # stmt 2
+     0x1A12: ('EXPR', 'DISPATCH_53_GUESS（id53 helper=793A ret=push_variant_double prefix=[]）'),  # stmt 1
+@@ -5302,8 +5304,8 @@
+     0x344E: ('EXPR', 'INT_BINOP_GUESS（pop2 形狀 head=5b 59 83 ec 02 51 53 16 8b dc 83 c3 06 53 50 52）'),  # stmt 1
+     0x3607: ('EXPR', 'DISPATCH_91_GUESS（id91 helper=7944 ret=push_word prefix=[]）'),  # stmt 5
+     0x3613: ('EXPR', 'DISPATCH_95_GUESS（id95 helper=7944 ret=push_word prefix=[]）'),  # stmt 2
+-    0x3625: ('EXPR', 'DISPATCH_94_GUESS（id94 helper=793F ret=push_dword prefix=[]）'),  # stmt 10
+-    0x368C: ('EXPR', 'FILE_FINALIZE_GUESS（id114 helper=7958 ret=none prefix=[]）'),  # stmt 4
++    0x3625: ('EXPR', 'LOF_FN_B（id94 helper=793F ret=push_dword prefix=[]）'),  # stmt 10
++    0x368C: ('EXPR', 'FILE_INPUT_END（id114 helper=7958 ret=none prefix=[]）'),  # stmt 4
+     0x3692: ('EXPR', 'FILE_INPUT_SETUP_GUESS（id81 helper=7958 ret=none prefix=[]）'),  # stmt 17
+     0x3698: ('EXPR', 'FILE_INPUT_VAR_GUESS（id123 helper=7958 ret=none prefix=[]）'),  # stmt 3
+     0x36B6: ('EXPR', 'FILE_INPUT_VAR_B_GUESS（id127 helper=7958 ret=none prefix=[33 c0 50 b8 82 00]）'),  # stmt 1
+@@ -5327,10 +5329,10 @@
+     0x3E26: ('EXPR', 'CASE_RANGE_SINGLE（第十二輪 D）'),
+     0x4276: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 3
+     0x42B1: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 2
+-    0x4720: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 7
+-    0x4738: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 10
++    0x4720: ('EXPR', 'VARIANT_NEG_B（pop tag 型別表一元運算）'),  # stmt 7
++    0x4738: ('EXPR', 'VARIANT_INT_B（pop tag 型別表一元運算）'),  # stmt 10
+     0x4A57: ('EXPR', 'CONTROL_REF_GUESS（operand 控制項索引物件參照解析）'),  # stmt 27
+-    0x4F69: ('EXPR', 'OBJECT_ASSIGN_GUESS（vtable 0x10/0x14 物件指派/參照解析）'),  # stmt 27
++    0x4F69: ('EXPR', 'OBJECT_ASSIGN（vtable 0x10/0x14 物件指派/參照解析）'),  # stmt 27
+     0x527D: ('EXPR', 'DISPATCH_62_GUESS（id62 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+     0x5283: ('EXPR', 'DISPATCH_64_GUESS（id64 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+     0x52AF: ('EXPR', 'RND_FN_GUESS（id39 helper=792B ret=fld_single prefix=[]）'),  # stmt 15
+@@ -5358,11 +5360,11 @@
+     0x743A: ('EXPR', 'DOEVENTS_GUESS（id27 helper=7958 ret=none prefix=[]）'),  # stmt 10
+     0x7440: ('EXPR', 'DISPATCH_28_GUESS（id28 helper=7958 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]）'),  # stmt 6
+     0x74C3: ('EXPR', 'ASC_FN_GUESS（id5 helper=7944 ret=push_word prefix=[]）'),  # stmt 15
+-    0x750A: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 3
++    0x750A: ('EXPR', 'LOAD_OBJ_FLAG（屬性 field 參照 load）'),  # stmt 3
+     0x7616: ('EXPR', 'DISPATCH_48_GUESS（id48 helper=793F ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]）'),  # stmt 8
+     0x769C: ('EXPR', 'DISPATCH_41_GUESS（id41 helper=793F ret=push_dword prefix=[]）'),  # stmt 2
+     0x76A2: ('EXPR', 'VAL_FN_GUESS（id11 helper=7930 ret=fld_double prefix=[]）'),  # stmt 50
+-    0x775F: ('EXPR', 'FORMAT_VARIANT_GUESS（push 0,0; ax=0106 Format 族變體）'),  # stmt 16
++    0x775F: ('EXPR', 'COERCE_VARIANT_STRING_C（push 0,0; ax=0106 Format 族變體）'),  # stmt 16
+     0x7E44: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 83 f8 ff 74 18 83 7e f6 00 74 05 89 46 f6）'),  # stmt 8
+ })
+ # 第十一輪 B 圖形/Print frame Tier A 改名（覆寫 A Tier B 標籤）：
+@@ -5459,6 +5461,16 @@
+     0x2F0D: ('STORE', 'STORE_LOCAL_SINGLE_B（fstp dword [bp+di]）'),
+     0x6BD2: ('LOAD', 'LOAD_FIELD_WORD（field word 載入）'),
+     0x2BA0: ('LOAD', 'LOAD_DESC_DOUBLE（desc Double 載入）'),
++    0x2BA3: ('LOAD', 'LOAD_DESC_DOUBLE_B（lods desc; fld qword [desc]，v24A）'),
++    0x2AE6: ('LOAD', 'LOAD_DESC_DOUBLE_B（fld qword [[desc]]，v24A）'),
++    0x6C35: ('LOAD', 'LOAD_FIELD_SINGLE_B（pop base; fld [base+欄位]，v24A）'),
++    0x6D60: ('STORE', 'STORE_FIELD_SINGLE_B（pop base; fstp [base+欄位]，v24A）'),
++    0x003F: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
++    0x00A1: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
++    0x0175: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
++    0x0235: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
++    0x015E: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
++    0x0751: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+     0x28DA: ('EXPR', 'PACK_RGB_GUESS（三 byte clamp 組值推定，Tier B）'),
+     # 以下僅把 unknown 分類為 explicit Tier B，不計 restored：
+     0x5277: ('EXPR', 'DISPATCH_68_GUESS（dispatch id68，Tier B）'),
+@@ -5778,7 +5790,7 @@
+     0x6DB5: 'RESUME_NEXT_STMT', 0x6DBB: 'RESUME_STMT',
+     0x6E1D: 'ERROR_STR_CURRENT_FN', 0x6E29: 'ERROR_STR_FN',
+     0x69E7: 'MID_ASSIGN_STMT',
+-    0x6A6E: 'MARK_VARIANT_TAGCHECK',
++    0x6A6E: 'VARIANT_CONCAT',  # v24A: handler 同 VB3 77B8（pop tag/dispatch di=8）
+ })
+ VB3_SEMANTICS.update({
+     0x49CE: ('MARK', 'EXPR_MARK（handler 純 NEXT，運算式中段標記）'),
+@@ -5948,7 +5960,7 @@
+     0x3359: 'INT_BINOP_GUESS',
+     0x335C: 'INT_BINOP_GUESS',
+     0x335F: 'INT_BINOP_GUESS',
+-    0x349F: 'DISPATCH_94_GUESS',
++    0x349F: 'LOF_FN_B',
+     0x34A5: 'DISPATCH_96_GUESS',
+     0x351E: 'DISPATCH_134_GUESS',
+     0x3524: 'DISPATCH_126_GUESS',
+@@ -5991,8 +6003,8 @@
+     0x40DC: 'VARIANT_UNARY_GUESS',
+     0x4117: 'FAR_STUB_GUESS',
+     0x4137: 'VARIANT_NOT',
+-    0x4582: 'TABLE_DISPATCH_GUESS',
+-    0x459A: 'TABLE_DISPATCH_GUESS',
++    0x4582: 'VARIANT_ABS_B',
++    0x459A: 'VARIANT_FIX_B',
+     0x4702: 'BOS_ENTRY',
+     0x4705: 'BOS_OP',
+     0x4714: 'BOS_OP',
+@@ -6044,7 +6056,7 @@
+     0x5EEE: 'LOAD_FIELD_DWORD',
+     0x5F52: 'LOAD_DESC_DOUBLE',
+     0x605C: 'STORE_FIELD_DOUBLE',
+-    0x608A: 'OBJECT_ASSIGN_GUESS',
++    0x608A: 'OBJECT_ASSIGN',
+     0x6231: 'LODS_OP_GUESS',
+     0x626E: 'LOAD_FIELD_DWORD',
+     0x64D4: 'LOAD_ARRAY_ELEM_DWORD',
+@@ -6061,7 +6073,7 @@
+     0x686A: 'MID_FN_2ARG',
+     0x68E4: 'DISPATCH_47_GUESS',
+     0x69F0: 'STACK_CLEANUP_GUESS',
+-    0x6A15: 'FORMAT_VARIANT_GUESS',
++    0x6A15: 'COERCE_VARIANT_STRING_C',
+ })
+ VB3_SEMANTICS.update({
+     0x0034: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
+@@ -6227,7 +6239,7 @@
+     0x43E8: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
+     0x43F9: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
+     0x440A: ('EXPR', "VARIANT_EQ_CMP_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0026'] 收斂本體 440D）"),
+-    0x472C: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
++    0x472C: ('RUNTIME', 'VARIANT_ABS_B（pop tag 型別表 Abs，v24A 定案）'),
+     0x4841: ('EXPR', 'VARIANT_BOOL（第二十輪A 手動定案 Tier A：pop tag 型別分派轉布林（tag8 字串轉數值測零））'),
+     0x48AC: ('BRANCH', "BOS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0001'] 收斂本體 48AF）"),
+     0x48BE: ('BRANCH', 'BOS_OP（第二十輪A 手動定案 Tier A：add si,6 dec 事件計數 BOS 邊界）'),
+@@ -12959,7 +12971,7 @@
+                         "GRAPHICS_COORD_10_E", "GRAPHICS_COORD_10_F"}
+ _VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_10_E",
+                              "GRAPHICS_COORD_32_E"})
+-_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F"})  # 第十三輪 di=0x32 座標對槽
++_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F", "GRAPHICS_COORD_32_G"})  # di=0x32 座標對槽
+ 
+ 
+ def _ctl_alone(t):
+@@ -13064,7 +13076,8 @@
+             (i["mnemonic"] or "").startswith(
+                 ("PROC_EPILOGUE", "PROC_CLEANUP", "END_PROC",
+                  "LOCAL_CLEANUP", "MARK_", "NOP", "END_MARK",
+-                 "EXPR_MARK", "STMT_MARK")))]
++                 "EXPR_MARK", "STMT_MARK", "BREAK_CHECK", "DO_MARK",
++                 "ERR_HANDLER_MARK")))]
+ 
+     stmt_index_by_off = {}
+     kept = []
+@@ -13104,6 +13117,7 @@
+     reasons = collections.Counter()
+     stmt_notes = []
+     gfx = None          # 圖形 frame 狀態 {obj, coords:[(x,y)]}
++    file_input_no = [None]  # v24A: Input # 檔案號（跨 token 狀態）
+ 
+     def push(expr, width=None):
+         if width is None:
+@@ -13467,6 +13481,11 @@
+             _tgts = ", ".join(f"@{t:#x}" for t in ops[1:])
+             stats["on_goto_table"] += 1
+             return f"On {_expr} GoTo {_tgts}" if _tgts else f"On {_expr} GoTo"
++        elif m == "OBJECT_ASSIGN":
++            _src = pop("object_assign")
++            _dst = pop("object_assign")
++            stats["object_assign"] += 1
++            return f"Set {_dst} = {_src}"
+         elif m.endswith("_GUESS") or m.startswith(
+                 ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
+             # Tier B：身分推定明標、explicit reason 不計 restored；
+@@ -13504,7 +13523,7 @@
+             elif m == "PRINT_EMPTY_SEMI_GUESS":
+                 _obj = (gfx or {}).get("obj", "?")
+                 return f'{_obj}.Print "";'
+-            elif m in ("VARIANT_UNARY_GUESS", "FORMAT_VARIANT_GUESS",
++            elif m in ("VARIANT_UNARY_GUESS", "COERCE_VARIANT_STRING_C",
+                        "VARIANT_COERCE_GUESS", "TABLE_DISPATCH_GUESS",
+                        "VARIANT_OP_GUESS", "ARG_FRAME_GUESS",
+                        "OBJECT_RELEASE_GUESS", "ON_ERROR_GUESS",
+@@ -13520,7 +13539,7 @@
+                 push(f"({_a} ? {_b})", 2)
+             elif m == "CURRENCY_OP_GUESS":
+                 stats["guess_identity"] += 1
+-            elif m == "OBJECT_ASSIGN_GUESS":
++            elif m == "OBJECT_ASSIGN":
+                 _src = pop("object_assign_guess")
+                 _dst = pop("object_assign_guess")
+                 return f"Set {_dst} = {_src}"
+@@ -13532,6 +13551,26 @@
+                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
+                 push("dispatch_guess()", 2)
+             stats["tier_b_guess"] += 1
++        elif m == "LOAD_OBJ_FLAG":
++            # 目前物件 desc+0x16 flag（&1/&3）push，作陣列索引/布林值
++            push("current_flag")
++            stats["load_obj_flag"] += 1
++        elif m == "LOF_FN_B":
++            push(f"LOF({pop('lof')})", 2)
++            stats["lof_fn"] += 1
++        elif m in ("VARIANT_NEG_B", "VARIANT_ABS_B",
++                   "VARIANT_INT_B", "VARIANT_FIX_B"):
++            _fn = {"VARIANT_NEG_B": "-", "VARIANT_ABS_B": "Abs",
++                   "VARIANT_INT_B": "Int", "VARIANT_FIX_B": "Fix"}[m]
++            _x = pop("variant_unary")
++            push(f"(-{_x})" if _fn == "-" else f"{_fn}({_x})", 3)
++            stats["variant_unary_table"] += 1
++        elif m == "FSUB_SINGLE_B":
++            _b, _a = pop("fbinop"), pop("fbinop")
++            push(f"({_b} - {_a})", 2)  # fsubrp: st1 = st - st1
++            stats["fsub_single_b"] += 1
++        elif m == "FILE_INPUT_END":
++            stats["file_input_end"] += 1
+         elif m == "UBOUND_FN":
+             _arr = pop("ubound")
+             push(f"UBound({_arr})")
+@@ -13687,7 +13726,9 @@
+             stats["beep"] += 1
+             return "Beep"
+         elif m in ("FILE_INPUT_SETUP", "FILE_PRINT_SETUP"):
+-            pop("file_setup")
++            _fno = pop("file_setup")
++            if m == "FILE_INPUT_SETUP":
++                file_input_no[0] = _fno
+             stats["file_setup"] += 1
+         elif m in ("FILE_INPUT_VAR", "FILE_INPUT_VAR_B"):
+             target = pop("file_input_var")
+@@ -13695,8 +13736,15 @@
+             return f"Input #file, {target}"
+         elif m in ("PRINT_FRAME_B",):
+             # Print # frame：檔案號在堆疊頂，frame 後接 Print 項目；
+-            # 以 gfx frame 呈現供 PRINT_ITEM 消費（同 GFX_FRAME_FILE）
++            # 以 gfx frame 呈現供 PRINT_ITEM 消費（同 GFX_FRAME_FILE）。
++            # v24A: 前有 FILE_INPUT_SETUP 時堆疊頂為 Input 目標變數，
++            # 渲染 Input #n, target（原誤呈註解/無運算式）。
+             obj = pop("print_frame_file")
++            if file_input_no[0] is not None:
++                _fno = file_input_no[0]
++                file_input_no[0] = None
++                stats["input_stmt_frame"] += 1
++                return f"Input #{_fno}, {obj}"
+             gfx = {"obj": f"#{obj}", "coords": []}
+             stats["print_frame"] += 1
+         elif m == "UCASE_FN":
+@@ -13724,16 +13772,14 @@
+             push(desc_expr(m, ops[0] if ops else None), 2)
+             stats["load_desc_string_far"] += 1
+         elif m == "LOAD_FIELD_STRING":
+-            base = pop("field_string_base")
+-            push(f"{base}.field_string_{ops[0]:04x}" if ops
+-                 else f"{base}.field_string", 2)
++            push(f"field_string_{ops[0]:04x}" if ops
++                 else "field_string", 2)
+             stats["load_field_string"] += 1
+         elif m == "STORE_FIELD_STRING":
+-            base = pop("field_string_base")
+-            val = pop("field_string_val")
++            _val = pop("field_string_val")
+             stats["store_field_string"] += 1
+-            return (f"{base}.field_string_{ops[0]:04x} = {val}" if ops
+-                    else f"{base}.field_string = {val}")
++            return (f"field_string_{ops[0]:04x} = {_val}" if ops
++                    else f"field_string = {_val}")
+         elif m in ("STORE_FIELD_DWORD_B", "LOAD_FIELD_DWORD_B",
+                    "STORE_DESC_STRING_C"):
+             if m == "LOAD_FIELD_DWORD_B":
+@@ -13902,6 +13948,25 @@
+             val = pop("store")
+             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+         elif m in _VB23_BINOPS:
++            if m.startswith("VARIANT_") and len(stack) >= 3 and \
++                    stack[-1] in ("2", "3", "4", "5", "6", "7", "8") and \
++                    stack[-3] in ("2", "3", "4", "5", "6", "7", "8"):
++                # [A, tag, B, tag] 形：雙標籤剝除（Chr$ & Chr$ 等）
++                _tb = pop_expr(); _bv = pop_expr()
++                _ta = pop_expr(); _av = pop_expr()
++                push(f"({_av} {_VB23_BINOPS[m]} {_bv})",
++                     _VB23_BINOP_WIDTH.get(m, 3))
++                stats["variant_tag_strip"] += 1
++                return None
++            if m.startswith("VARIANT_") and len(stack) >= 3 and \
++                    stack[-1] == "8" and \
++                    ("$" in stack[-2] or stack[-2].startswith('"')):
++                # [A, B(string), tag8] 形：右標籤剝除
++                pop_expr(); _bv = pop_expr(); _av = pop("binop")
++                push(f"({_av} {_VB23_BINOPS[m]} {_bv})",
++                     _VB23_BINOP_WIDTH.get(m, 3))
++                stats["variant_tag_strip"] += 1
++                return None
+             if len(stack) == 1 and m.startswith("CMP_"):
+                 # 第十一輪 B：Select Case 整數測試左值在 frame
+                 # 槽、堆疊只剩 Case 常數；同 CMP_VARIANT_TEST
+@@ -14303,7 +14368,10 @@
+                 # method 後物件 temp 清理：不得 pop method 回傳表達式
+                 stats["call_frame_after_method"] += 1
+                 return None
+-            pop("cleanup")
++            _v = pop("cleanup")
++            if _v.startswith("call:"):
++                stats["call_frame_call_stmt"] += 1
++                return "Call " + _v[5:]
+             return "' frame cleanup"
+         elif m == "CALL_DESC":
+             # 間接呼叫前 arg frame 描述子（operand 與 ARRAY_BOUNDS
+@@ -14360,6 +14428,7 @@
+         prev_depth = len(stack)
+         _min_depth[0] = len(stack)
+         before = sum(reasons.values())
++        _before_reasons = dict(reasons)
+         stmt_notes = []
+         rendered_parts = []
+         for insn in stmt:
+@@ -14452,6 +14521,8 @@
+                     "expr_operand_lost_resid1，降 partial（第二十二輪 D）")
+                 stats["expr_operand_lost_resid1_downgraded"] += 1
+         partial = sum(reasons.values()) > before
++        _delta_reasons = [k for k, v in reasons.items()
++                          if v > _before_reasons.get(k, 0)]
+         if partial:
+             stats["partial"] += 1
+         else:
+@@ -14483,6 +14554,11 @@
+                  "Circle", "Call ", "End", "Exit", "Return", "GoTo",
+                  "If ", "Select", "Case", "For ", "Do", "Loop",
+                  "While", "Wend", "MsgBox", "SendKeys", "DoEvents"))
++            if consumed and records[pidx].get("_bare_reason"):
++                reasons[records[pidx]["_bare_reason"]] -= 1
++                if reasons[records[pidx]["_bare_reason"]] <= 0:
++                    del reasons[records[pidx]["_bare_reason"]]
++                stats["bare_continuation_restored"] += 1
+             if consumed and not peek and not _legit and \
+                     bare_text not in " ".join(parts) and \
+                     not records[pidx]["partial"]:
+@@ -14492,7 +14568,8 @@
+                 stats["restored"] -= 1
+                 stats["partial"] += 1
+                 stats["bare_residual_downgraded"] += 1
+-                reasons["bare_residual_not_rendered"] += 1
++                if not records[pidx].get("_bare_reason"):
++                    reasons["bare_residual_not_rendered"] += 1
+             if not consumed and not records[pidx]["partial"]:
+                 records[pidx]["partial"] = True
+                 records[pidx]["notes"].append(
+@@ -14501,12 +14578,22 @@
+                 stats["restored"] -= 1
+                 stats["partial"] += 1
+                 stats["bare_residual_downgraded"] += 1
+-                reasons["bare_residual_unconsumed"] += 1
++                if not records[pidx].get("_bare_reason"):
++                    reasons["bare_residual_unconsumed"] += 1
+             pending_bare = None
+         _bare_paren = (not rendered_parts and len(parts) == 1
+                        and parts[0].lstrip().startswith("("))
+         if (bare_residual or _bare_paren) and not partial:
+             pending_bare = (len(records) - 1, len(stack), parts[0])
++        elif not rendered_parts and len(parts) == 1 and partial and \
++                set(_delta_reasons) <= {"bare_array_fragment",
++                                        "bare_var_ident"}:
++            # v24A: 先暫記 restored，下一敘述未消費才回溯降級
++            records[-1]["partial"] = False
++            stats["restored"] += 1
++            stats["partial"] -= 1
++            pending_bare = (len(records) - 1, len(stack), parts[0])
++            records[-1]["_bare_reason"] = next(iter(_delta_reasons))
+         prev_partial = partial
+     if pending_bare is not None:
+         pidx = pending_bare[0]
+@@ -14517,7 +14604,8 @@
+             stats["restored"] -= 1
+             stats["partial"] += 1
+             stats["bare_residual_downgraded"] += 1
+-            reasons["bare_residual_unconsumed"] += 1
++            if not records[pidx].get("_bare_reason"):
++                reasons["bare_residual_unconsumed"] += 1
+     for key, val in reasons.items():
+         stats[f"reason_{key}"] = val
+     struct_lines, struct_stats = _vb23_structure(

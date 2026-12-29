@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v23（第二十三輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v24（第二十四輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -2480,7 +2480,24 @@ _fp_pt(["VBX:CommonDialog"], [37], "geom8")
 _fp_pt(["VBX:PictureClip"], [17], "geom16")
 _fp_pt(["Label", "TextBox", "Frame", "CheckBox", "OptionButton",
         "PictureBox", "Form", "VBX:SSCommand", "VBX:SSCheck",
-        "VBX:SSOption", "VBX:SSPanel", "VBX:SSFrame"], [12], "font")
+        "VBX:SSOption", "VBX:SSFrame"], [12], "font")
+# 第二十四輪 C：SSPanel MODEL 序號 11 DragMode/12 DragIcon/
+# 13 TabIndex/15 Caption/16 FontName，舊版把 SSPanel 列入
+# prop12 font 群組為誤指派（語料 731 例 prop12 未儲存、
+# prop16 font 143 例被 appearance 漏讀）。DragIcon 比照
+# Image13/Mh3dButn23 計 pic 型別。
+_fp_pt(["VBX:SSPanel"], [12], "pic")
+# 第二十四輪 C：MODEL FontName 槽補型別（_EXP_VBX_PROP_NAMES
+# 序號證實；語料未儲存者亦補，未來樣本儲存時可循序走完）
+_fp_pt(["VBX:Mh3dButn", "VBX:MhCommand"], [12], "font")
+_fp_pt(["VBX:CGroupBox"], [9], "font")
+_fp_pt(["VBX:SSCombo", "VBX:SSDir", "VBX:SSFile"], [14], "font")
+_fp_pt(["VBX:SSDrive", "VBX:VideoSoftIndexTab"], [13], "font")
+_fp_pt(["VBX:SSList"], [15], "font")
+# 第二十四輪 C：Label AutoSize=25（runtime propmap 序號；
+# WordWrap=30 型別既有 bool）。語料 Label prop25 未儲存
+# （預設 False 稀疏序列化），補型別防未來樣本解析中斷。
+_fp_pt(["Label"], [25], "bool")
 _fp_pt(["CommandButton", "ListBox"], [11], "font")
 for _c, _i in [("Label", 2), ("Image", 1), ("Line", 1), ("Shape", 1),
                ("Menu", 1), ("TextBox", 1), ("Frame", 2),
@@ -2579,7 +2596,7 @@ _fp_pt(["VBX:MhCardDeck"], [6, 7, 11], "u8")
 _fp_pt(["VBX:MhCardDeck"], [9], "u16")
 _fp_pt(["VBX:MhCardDeck"], [10], "bool")
 _fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
-_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
+_fp_pt(["VBX:SSRibbon"], [18, 23], "pic")
 _fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
 _fp_pt(["VBX:MMControl"], [6, 10], "u16")
 _fp_pt(["VBX:MMControl"], [14], "u8")
@@ -2699,7 +2716,7 @@ _fp_pt(["VBX:Spin"], [15, 17], "u8")
 _fp_pt(["HScrollBar"], [21], "i32")
 _fp_pt(["VBX:Label3D"], [20, 26], "u16")
 _fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
-_fp_pt(["VBX:Label3D"], [27, 28], "i32")
+_fp_pt(["VBX:Label3D"], [27, 28], "pic")
 _fp_pt(["VBX:Mh3dButn"], [20], "u16")
 _fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
 _fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
@@ -3074,6 +3091,16 @@ _FP_PROP_VARIANTS = {
     "VBX:MMControl": [{k: "u8" for k in
                        (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
     "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
+    # 第二十四輪 B：MODEL 圖片槽 pic variant（主表走不完才試，
+    # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
+    # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
+    # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
+    "VBX:Mh3dButn": [{k: "pic" for k in
+                      (32, 33, 34, 35, 40, 41, 42, 50)}],
+    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
+    "VBX:Grid": [{39: "pic", 41: "u8"}],
+    "VBX:GRAPH": [{48: "pic"}],
+    "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
 }
 
 
@@ -3141,9 +3168,28 @@ _FP_COLOR_DEFAULTS = {
     "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
     "fill_color": (0, "#000000", "RGB(0,0,0)"),
 }
+# 第二十四輪 C：字型槽逐類定案（runtime propmap VB1/2/3 一致
+# ＋VBX MODEL 序號；未列者預設 12）。舊表只列 4 類，其餘
+# 類別 font 值已循序解析進 props 卻被 appearance 漏讀：
+# SSPanel16（92 支 119 例）、ctCHECK17/ctTIPS6（126 支
+# 45/46 例）、Grid10、Drive/Dir16、File23、vsInForm7。
+# vsPrinter FontName=14 但串流 prop4 為內嵌 blob、prop14
+# 型別未定案，不入表（維持未解，不猜）。
 _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
+                 "DriveListBox": 16, "DirListBox": 16,
+                 "FileListBox": 23, "Data": 9,
                  "VBX:VideoSoftElastic": 17,
-                 "VBX:MhThreed": 11}  # 第十九輪 MODEL
+                 "VBX:MhThreed": 11, "VBX:SSPanel": 16,
+                 "VBX:Grid": 10, "VBX:ctCHECK": 17,
+                 "VBX:ctTIPS": 6, "VBX:vsInForm": 7,
+                 "VBX:FXLabel": 10, "VBX:Mh3dLabel": 9,
+                 "VBX:Mh3dButn": 12, "VBX:MhCommand": 12,
+                 "VBX:CGroupBox": 9, "VBX:SSCombo": 14,
+                 "VBX:SSDir": 14, "VBX:SSFile": 14,
+                 "VBX:SSDrive": 13,
+                 "VBX:VideoSoftIndexTab": 13,
+                 "VBX:SSList": 15,
+                 "VBX:PicBtn": 12}  # PicBtn v24-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
 # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
@@ -3153,7 +3199,22 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
     "Form": (34, "證實"), "Label": (19, "證實"),
     "TextBox": (19, "證實"),
     "PictureBox": (36, "證實"), "Image": (15, "證實"),
+    # 第二十四輪 C：Shape13/Line11（runtime propmap 序號，
+    # 型別 u8 既有；語料儲存 Shape=0 透明、Line=3 點線，
+    # 舊版未指派欄位、GUI 一律實線繪製）
+    "Shape": (13, "證實"), "Line": (11, "證實"),
 }
+# 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
+# 資料段描述子 default 欄＋類別屬性陣列引用反查，
+# work_v24/c_form/probe_border_classes.py；PictureBox 為
+# 共通代碼 -29、預設 1，第十五輪 C 定案）。語料儲存值
+# 全為非預設（Label 只存 1、TextBox/PictureBox 只存 0、
+# Image 只存 1、Shape 只存 0/6、Line 只存 3），稀疏
+# 序列化吻合：文法走完且槽位缺席＝預設未儲存（預設證實，
+# 同顏色分級）；文法未走完且缺席維持未解。
+_FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
+                      "PictureBox": 1, "Image": 0,
+                      "Shape": 1, "Line": 1}
 # 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
 # VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
 # Enabled、Timer 無 Visible）。描述子 default=-1（True），
@@ -3312,6 +3373,13 @@ def _fp_appearance(stream, class_name):
         out["color_classification"] = "stored"
     fpid = _FP_FONT_PROP.get(cls, 12)
     font = props.get(fpid)
+    # 第二十四輪 C：字型值合理性守衛（名稱可印、大小 0-200pt）；
+    # vsPrinter prop4 內嵌 blob 被 font 型別誤讀的垃圾 tuple
+    # （名稱含控制字元、size=0）不冒充字型，維持未解。
+    if isinstance(font, tuple) and len(font) == 3 and not (
+            font[0] and all(32 <= ord(c) < 127 for c in font[0])
+            and 0 < font[1] < 200):
+        font = None
     if isinstance(font, tuple) and len(font) == 3:
         name, size, flag = font
         out["font"] = {"name": name, "size": size, "flag": flag,
@@ -3337,10 +3405,46 @@ def _fp_appearance(stream, class_name):
     if cls in _FP_BORDER_MAP:
         pid, tier = _FP_BORDER_MAP[cls]
         out["border_style"] = props.get(pid)
-        conf["border_style"] = tier if pid in props else "未解"
+        out["border_style_default"] = None
+        if pid in props:
+            conf["border_style"] = tier if ok else "推定"
+            out["border_style_source"] = "stored"
+        elif ok:
+            # 文法走完＋槽位缺席＝預設未儲存（描述子預設證實）
+            out["border_style_default"] = _FP_BORDER_DEFAULT[cls]
+            conf["border_style"] = "預設證實"
+            out["border_style_source"] = "default"
+        else:
+            conf["border_style"] = "未解"
+            out["border_style_source"] = "none"
     else:
         out["border_style"] = None
+        out["border_style_default"] = None
+        out["border_style_source"] = "none"
         conf["border_style"] = "未解"
+    # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
+    # MultiLine=23（runtime propmap 序號）。stored 值證實
+    # （文法走完）/推定（未走完）；缺存且文法走完判預設
+    # False 推定（稀疏序列化，同 Enabled/Visible 分級）；
+    # 其餘 None 未解。GUI 僅以 TextBox MultiLine 決定單行
+    # 裁切；Label WordWrap 只影響 AutoSize 方向，固定尺寸
+    # 標籤恆換行（ZANTI Form7 長段落標籤證據），不作開關。
+    for _fld, _pid in (("word_wrap", 30 if cls == "Label" else None),
+                       ("auto_size", 25 if cls == "Label" else None),
+                       ("multi_line",
+                        23 if cls == "TextBox" else None)):
+        if _pid is None:
+            out[_fld] = None
+            conf[_fld] = "不適用"
+        elif _pid in props:
+            out[_fld] = bool(props[_pid])
+            conf[_fld] = base
+        elif ok:
+            out[_fld] = False
+            conf[_fld] = "推定"
+        else:
+            out[_fld] = None
+            conf[_fld] = "未解"
     if cls in _FP_ALIGN_MAP:
         pid, tier = _FP_ALIGN_MAP[cls]
         out["alignment"] = props.get(pid)
@@ -6505,16 +6609,28 @@ class Vb1GuiApp:
                     top - ctl["geometry"][1])
             lx1, ly1 = lx1 + _off[0], ly1 + _off[1]
             lx2, ly2 = lx2 + _off[0], ly2 + _off[1]
-            canvas.create_line(
-                ox + lx1 * scale, oy + ly1 * scale,
-                ox + lx2 * scale, oy + ly2 * scale,
-                fill=app.get("border_color")
-                or app.get("border_color_default") or "black",
-                width=max(1, min(5, app.get("border_width") or 1)),
-                tags=tag)
+            # 第二十四輪 C：Line BorderStyle（prop11）0 透明
+            # 不繪、1 實線、2 虛線、3 點線、4 點虛、5 雙點虛、
+            # 6 內實線（語料儲存 3 點線 7 例，舊版一律實線）
+            _bs = app.get("border_style")
+            if _bs is None:
+                _bs = app.get("border_style_default")
+            if _bs != 0:
+                _dash = {2: (6, 3), 3: (2, 2), 4: (6, 2, 2, 2),
+                         5: (6, 2, 2, 2, 2, 2)}.get(_bs, ())
+                canvas.create_line(
+                    ox + lx1 * scale, oy + ly1 * scale,
+                    ox + lx2 * scale, oy + ly2 * scale,
+                    fill=app.get("border_color")
+                    or app.get("border_color_default") or "black",
+                    width=max(1, min(5, app.get("border_width") or 1)),
+                    dash=_dash, tags=tag)
         elif cls == "Label":
             _transparent = app.get("back_style") == 0
-            _bordered = app.get("border_style") == 1
+            _bs = app.get("border_style")
+            if _bs is None:
+                _bs = app.get("border_style_default")
+            _bordered = _bs == 1
             canvas.create_rectangle(
                 x0, y0, x1, y1,
                 fill="" if _transparent else (back or "#c0c0c0"),
@@ -6527,18 +6643,26 @@ class Vb1GuiApp:
                                    else (x1 - 2, "ne", "right")
                                    if _align == 1 else
                                    ((x0 + x1) / 2, "n", "center"))
+            # 第二十四輪 C 查證：Label WordWrap（prop30）只決定
+            # AutoSize 擴展方向，固定尺寸標籤文字恆換行
+            # （ZANTI Form7 高標籤長段落、WordWrap 未儲存）；
+            # 維持換行裁切，不可單行裁切。word_wrap 欄位僅
+            # 解析揭露，不作繪製開關。
+            _ltxt = self._wrap_clip(label, font,
+                                    max(x1 - x0 - 4, 10),
+                                    max(y1 - y0 - 2, 8))
             canvas.create_text(
-                _tx, y0 + 1, anchor=_anchor,
-                text=self._wrap_clip(label, font,
-                                     max(x1 - x0 - 4, 10),
-                                     max(y1 - y0 - 2, 8)),
+                _tx, y0 + 1, anchor=_anchor, text=_ltxt,
                 font=font, justify=_just,
                 fill=fore if caption else "#606060", tags=tag)
         elif cls in ("TextBox", "ListBox", "ComboBox", "DriveListBox",
                      "DirListBox", "FileListBox"):
+            _bs = app.get("border_style")
+            if _bs is None:
+                _bs = app.get("border_style_default")
             canvas.create_rectangle(
                 x0, y0, x1, y1, fill=back or "white",
-                outline="" if app.get("border_style") == 0 else "black",
+                outline="" if _bs == 0 else "black",
                 tags=tag)
             _align = app.get("alignment") or 0
             _tx, _anchor, _just = ((x0 + 3, "nw", "left") if _align == 0
@@ -6546,11 +6670,14 @@ class Vb1GuiApp:
                                    if _align == 1 else
                                    ((x0 + x1) / 2, "n", "center"))
             _txt = caption if clean else label
+            # 第二十四輪 C：TextBox MultiLine=False 單行裁切
+            _ttxt = self._wrap_clip(_txt, font,
+                                    max(x1 - x0 - 6, 10),
+                                    max(y1 - y0 - 4, 8)) \
+                if cls != "TextBox" or app.get("multi_line") else \
+                self._clip_single(_txt, font, x1 - x0 - 6)
             canvas.create_text(
-                _tx, y0 + 2, anchor=_anchor,
-                text=self._wrap_clip(_txt, font,
-                                     max(x1 - x0 - 6, 10),
-                                     max(y1 - y0 - 4, 8)),
+                _tx, y0 + 2, anchor=_anchor, text=_ttxt,
                 font=font,
                 fill=fore if app.get("fore_color") else "#404040",
                 justify=_just, tags=tag)
@@ -6569,9 +6696,14 @@ class Vb1GuiApp:
         elif cls in ("PictureBox", "Image", "VBX:PictureClip",
                      "VBX:SSRibbon") or \
                 (cls.startswith("VBX:") and ctl.get("pictures")):
+            _bs = app.get("border_style")
+            if _bs is None:
+                _bs = app.get("border_style_default")
             canvas.create_rectangle(
                 x0, y0, x1, y1, fill=back or "#e8e8e8",
-                outline="" if app.get("border_style") == 0 else "black",
+                # 第二十四輪 C：Image BorderStyle 預設 0（無框），
+                # 舊版缺存時誤畫黑框；PictureBox 預設 1 有框。
+                outline="" if _bs == 0 else "black",
                 tags=tag)
             pic = next((p for p in ctl.get("pictures") or []
                         if p.get("payload")), None)
@@ -6734,15 +6866,25 @@ class Vb1GuiApp:
             _outline = app.get("border_color") \
                 or app.get("border_color_default") or "black"
             _bw = max(1, min(5, app.get("border_width") or 1))
+            # 第二十四輪 C：Shape BorderStyle（prop13）0 透明
+            # 無框、2-5 虛線族（語料儲存 0 兩例、6 一例，
+            # 舊版一律實線框）
+            _bs = app.get("border_style")
+            if _bs is None:
+                _bs = app.get("border_style_default")
+            if _bs == 0:
+                _outline = ""
+            _dash = {2: (6, 3), 3: (2, 2), 4: (6, 2, 2, 2),
+                     5: (6, 2, 2, 2, 2, 2)}.get(_bs, ())
             if app.get("shape") in (2, 3):
                 canvas.create_oval(x0, y0, x1, y1, fill=_fill,
                                    outline=_outline, width=_bw,
-                                   tags=tag)
+                                   dash=_dash, tags=tag)
             else:
                 canvas.create_rectangle(x0, y0, x1, y1,
                                         fill=_fill,
                                         outline=_outline, width=_bw,
-                                        tags=tag)
+                                        dash=_dash, tags=tag)
         elif cls in ("VBX:SSPanel", "VBX:MhThreed"):
             # 3D 面板近似：底色讀 appearance back（C2 prop3，
             # 與 D color03 同義，缺值才 fallback color03，不疊加）

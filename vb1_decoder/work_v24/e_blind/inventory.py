@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""既有盤點（排除 work_v24）：exe/dll/vbx/ocx/scr hash + 已用 archive ID/630內層。"""
+import hashlib, json, os, re
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,"..",".."))
+hashes={}; aids=set(); inner630=set()
+for dp,dn,fn in os.walk(ROOT):
+    if "work_v24" in dp: dn[:]=[]; continue
+    dn[:]=[d for d in dn if d!="work_v24"]
+    for f in fn:
+        p=os.path.join(dp,f)
+        if f.lower().endswith((".exe",".dll",".vbx",".ocx",".scr")):
+            try: h=hashlib.sha256(open(p,"rb").read()).hexdigest()
+            except OSError: continue
+            hashes.setdefault(h,os.path.relpath(p,ROOT))
+        if f.endswith(".json") and not f.startswith("search_") and not f.startswith("listing_"):
+            txt=open(p,encoding="utf-8",errors="ignore").read()
+            aids.update(re.findall(r'"archive_id"\s*:\s*"([^"]+)"',txt))
+            aids.update(re.findall(r'archive\.org/(?:download|details)/([^/"]+)',txt))
+            inner630.update(re.findall(r'630Windows3\.0Games\.zip/([A-Za-z0-9_!]+\.ZIP)',txt))
+json.dump({"hashes":hashes,"archive_ids":sorted(aids),"inner630_used":sorted(inner630)},
+          open(os.path.join(HERE,"existing_inventory.json"),"w"),ensure_ascii=False,indent=1)
+print("hashes",len(hashes),"archive_ids",len(aids),"inner630",len(inner630))

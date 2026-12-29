@@ -831,7 +831,8 @@ _lines, _st = _vb23_pseudo_proc(2, "P", [
 ], {}, seg_idx=4)
 check("第十二/十三輪 E MARK-only 虛構字面值降 partial",
       _st.get("spurious_literal_downgraded", 0) == 1
-      and _st["partial"] == 2,  # 第十三輪 comment_only 亦降
+      and _st["partial"] == 1 and _st["statements"] == 1,
+      # v24A：BREAK_CHECK 標記句不入分母（口徑變化）
       "\n".join(_lines) + str(_st))
 # C 表單記錄鏈：u24 len/陣列元素/選單（合成 blob）
 import struct as _struct

@@ -1,0 +1,142 @@
+--- work_v24/backup_v23_decoder.py	2026-12-29 14:49:53.933036289 +0000
++++ work_v24/c_form/pkg_after/vb1_decoder.py	2026-12-29 16:27:09.642798129 +0000
+@@ -8969,7 +8969,24 @@
+ _fp_pt(["VBX:PictureClip"], [17], "geom16")
+ _fp_pt(["Label", "TextBox", "Frame", "CheckBox", "OptionButton",
+         "PictureBox", "Form", "VBX:SSCommand", "VBX:SSCheck",
+-        "VBX:SSOption", "VBX:SSPanel", "VBX:SSFrame"], [12], "font")
++        "VBX:SSOption", "VBX:SSFrame"], [12], "font")
++# 第二十四輪 C：SSPanel MODEL 序號 11 DragMode/12 DragIcon/
++# 13 TabIndex/15 Caption/16 FontName，舊版把 SSPanel 列入
++# prop12 font 群組為誤指派（語料 731 例 prop12 未儲存、
++# prop16 font 143 例被 appearance 漏讀）。DragIcon 比照
++# Image13/Mh3dButn23 計 pic 型別。
++_fp_pt(["VBX:SSPanel"], [12], "pic")
++# 第二十四輪 C：MODEL FontName 槽補型別（_EXP_VBX_PROP_NAMES
++# 序號證實；語料未儲存者亦補，未來樣本儲存時可循序走完）
++_fp_pt(["VBX:Mh3dButn", "VBX:MhCommand"], [12], "font")
++_fp_pt(["VBX:CGroupBox"], [9], "font")
++_fp_pt(["VBX:SSCombo", "VBX:SSDir", "VBX:SSFile"], [14], "font")
++_fp_pt(["VBX:SSDrive", "VBX:VideoSoftIndexTab"], [13], "font")
++_fp_pt(["VBX:SSList"], [15], "font")
++# 第二十四輪 C：Label AutoSize=25（runtime propmap 序號；
++# WordWrap=30 型別既有 bool）。語料 Label prop25 未儲存
++# （預設 False 稀疏序列化），補型別防未來樣本解析中斷。
++_fp_pt(["Label"], [25], "bool")
+ _fp_pt(["CommandButton", "ListBox"], [11], "font")
+ for _c, _i in [("Label", 2), ("Image", 1), ("Line", 1), ("Shape", 1),
+                ("Menu", 1), ("TextBox", 1), ("Frame", 2),
+@@ -9631,9 +9648,27 @@
+     "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
+     "fill_color": (0, "#000000", "RGB(0,0,0)"),
+ }
++# 第二十四輪 C：字型槽逐類定案（runtime propmap VB1/2/3 一致
++# ＋VBX MODEL 序號；未列者預設 12）。舊表只列 4 類，其餘
++# 類別 font 值已循序解析進 props 卻被 appearance 漏讀：
++# SSPanel16（92 支 119 例）、ctCHECK17/ctTIPS6（126 支
++# 45/46 例）、Grid10、Drive/Dir16、File23、vsInForm7。
++# vsPrinter FontName=14 但串流 prop4 為內嵌 blob、prop14
++# 型別未定案，不入表（維持未解，不猜）。
+ _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
++                 "DriveListBox": 16, "DirListBox": 16,
++                 "FileListBox": 23, "Data": 9,
+                  "VBX:VideoSoftElastic": 17,
+-                 "VBX:MhThreed": 11}  # 第十九輪 MODEL
++                 "VBX:MhThreed": 11, "VBX:SSPanel": 16,
++                 "VBX:Grid": 10, "VBX:ctCHECK": 17,
++                 "VBX:ctTIPS": 6, "VBX:vsInForm": 7,
++                 "VBX:FXLabel": 10, "VBX:Mh3dLabel": 9,
++                 "VBX:Mh3dButn": 12, "VBX:MhCommand": 12,
++                 "VBX:CGroupBox": 9, "VBX:SSCombo": 14,
++                 "VBX:SSDir": 14, "VBX:SSFile": 14,
++                 "VBX:SSDrive": 13,
++                 "VBX:VideoSoftIndexTab": 13,
++                 "VBX:SSList": 15}
+ # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
+ # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
+ # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
+@@ -9643,7 +9678,22 @@
+     "Form": (34, "證實"), "Label": (19, "證實"),
+     "TextBox": (19, "證實"),
+     "PictureBox": (36, "證實"), "Image": (15, "證實"),
++    # 第二十四輪 C：Shape13/Line11（runtime propmap 序號，
++    # 型別 u8 既有；語料儲存 Shape=0 透明、Line=3 點線，
++    # 舊版未指派欄位、GUI 一律實線繪製）
++    "Shape": (13, "證實"), "Line": (11, "證實"),
+ }
++# 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
++# 資料段描述子 default 欄＋類別屬性陣列引用反查，
++# work_v24/c_form/probe_border_classes.py；PictureBox 為
++# 共通代碼 -29、預設 1，第十五輪 C 定案）。語料儲存值
++# 全為非預設（Label 只存 1、TextBox/PictureBox 只存 0、
++# Image 只存 1、Shape 只存 0/6、Line 只存 3），稀疏
++# 序列化吻合：文法走完且槽位缺席＝預設未儲存（預設證實，
++# 同顏色分級）；文法未走完且缺席維持未解。
++_FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
++                      "PictureBox": 1, "Image": 0,
++                      "Shape": 1, "Line": 1}
+ # 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
+ # VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
+ # Enabled、Timer 無 Visible）。描述子 default=-1（True），
+@@ -9802,6 +9852,13 @@
+         out["color_classification"] = "stored"
+     fpid = _FP_FONT_PROP.get(cls, 12)
+     font = props.get(fpid)
++    # 第二十四輪 C：字型值合理性守衛（名稱可印、大小 0-200pt）；
++    # vsPrinter prop4 內嵌 blob 被 font 型別誤讀的垃圾 tuple
++    # （名稱含控制字元、size=0）不冒充字型，維持未解。
++    if isinstance(font, tuple) and len(font) == 3 and not (
++            font[0] and all(32 <= ord(c) < 127 for c in font[0])
++            and 0 < font[1] < 200):
++        font = None
+     if isinstance(font, tuple) and len(font) == 3:
+         name, size, flag = font
+         out["font"] = {"name": name, "size": size, "flag": flag,
+@@ -9827,10 +9884,46 @@
+     if cls in _FP_BORDER_MAP:
+         pid, tier = _FP_BORDER_MAP[cls]
+         out["border_style"] = props.get(pid)
+-        conf["border_style"] = tier if pid in props else "未解"
++        out["border_style_default"] = None
++        if pid in props:
++            conf["border_style"] = tier if ok else "推定"
++            out["border_style_source"] = "stored"
++        elif ok:
++            # 文法走完＋槽位缺席＝預設未儲存（描述子預設證實）
++            out["border_style_default"] = _FP_BORDER_DEFAULT[cls]
++            conf["border_style"] = "預設證實"
++            out["border_style_source"] = "default"
++        else:
++            conf["border_style"] = "未解"
++            out["border_style_source"] = "none"
+     else:
+         out["border_style"] = None
++        out["border_style_default"] = None
++        out["border_style_source"] = "none"
+         conf["border_style"] = "未解"
++    # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
++    # MultiLine=23（runtime propmap 序號）。stored 值證實
++    # （文法走完）/推定（未走完）；缺存且文法走完判預設
++    # False 推定（稀疏序列化，同 Enabled/Visible 分級）；
++    # 其餘 None 未解。GUI 僅以 TextBox MultiLine 決定單行
++    # 裁切；Label WordWrap 只影響 AutoSize 方向，固定尺寸
++    # 標籤恆換行（ZANTI Form7 長段落標籤證據），不作開關。
++    for _fld, _pid in (("word_wrap", 30 if cls == "Label" else None),
++                       ("auto_size", 25 if cls == "Label" else None),
++                       ("multi_line",
++                        23 if cls == "TextBox" else None)):
++        if _pid is None:
++            out[_fld] = None
++            conf[_fld] = "不適用"
++        elif _pid in props:
++            out[_fld] = bool(props[_pid])
++            conf[_fld] = base
++        elif ok:
++            out[_fld] = False
++            conf[_fld] = "推定"
++        else:
++            out[_fld] = None
++            conf[_fld] = "未解"
+     if cls in _FP_ALIGN_MAP:
+         pid, tier = _FP_ALIGN_MAP[cls]
+         out["alignment"] = props.get(pid)

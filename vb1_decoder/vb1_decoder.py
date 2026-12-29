@@ -38,6 +38,7 @@ VB2/VB3 operand 長度須 runtime handler 模擬，無 runtime 時只切分
 """
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -2646,9 +2647,11 @@ def render_text(report):
             f"/{t.get('control_count_total', 0)}"
             f"；Declare 函式 {t.get('declare_functions', 0)}"
             f"、外部描述子 {t.get('ext_descriptors', 0)}"
-            f"、link=w23 對應 池記錄 {t.get('declare_link_records_matched', 0)}"
-            f"/{t.get('declare_link_records_nonzero', 0)}"
-            f"（函式 {t.get('declare_link_matched', 0)}）")
+            f"、符號偏移鍵對應函式 {t.get('declare_symbol_matched', 0)}"
+            f"/{t.get('declare_functions', 0)}"
+            f"（描述子 {t.get('ext_symbol_matched', 0)}"
+            f"/{t.get('ext_descriptors', 0)}，核心簽名證實 "
+            f"{t.get('declare_signature_complete', 0)}）")
         for form in report.get("forms") or []:
             ctls = [c for c in form.get("controls") or [] if c]
             lines.append(f"  表單 {form.get('name')}（RCDATA id"
@@ -5076,6 +5079,8 @@ VB2_LABELS.update({
     0x3830: 'CMP_GT_INT',  # stmt 3 入口 ['ax=00DF'] 收斂本體 3833=CMP_GT_INT
     0x3843: 'CMP_LT_INT_B',  # stmt 6 入口 ['ax=00E3'] 收斂本體 3846=CMP_LT_INT_B
     0x39F1: 'FSUB_SINGLE_B',  # stmt 5 FPU 二元/清理
+    0x2316: 'GRAPHICS_COORD_32_G',  # v24A mov di,0x32 座標對入口
+    0x6018: 'STORE_FIELD_VARIANT_B',  # v24A pop base; 存 8B Variant 欄位
     0x3A44: 'INT_FN',  # stmt 37 id148 helper=6C07 ret=none prefix=[]
     0x3A4A: 'FIX_FN',  # stmt 8 id146 helper=6C07 ret=none prefix=[]
     0x3A91: 'SGN_FN',  # stmt 3 call FPU 比較; push -1/0/1 符號
@@ -5096,7 +5101,7 @@ VB2_LABELS.update({
     0x659F: 'STORE_DESC_WORD_C',  # stmt 8 call desc resolve; pop word 存入
 })
 VB2_LABELS.update({
-    0x079D: 'GET_PROP_FIELD_GUESS',  # stmt 4 屬性 field 參照 load
+    0x079D: 'LOAD_OBJ_FLAG',  # stmt 4 屬性 field 參照 load
     0x0DFA: 'FAR_STUB_GUESS',  # stmt 17 call fixup + lcall 佔位 selector，身分未證
     0x10A6: 'LODS_OP_GUESS',  # stmt 3 lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 8a 10 ab 1c b8 6a 00 bf
     0x19E1: 'DISPATCH_26_GUESS',  # stmt 1 id26 helper=6BDA ret=fld_single prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
@@ -5126,7 +5131,7 @@ VB2_LABELS.update({
     0x3481: 'DISPATCH_91_GUESS',  # stmt 2 id91 helper=6BF3 ret=push_word prefix=[]
     0x348D: 'DISPATCH_95_GUESS',  # stmt 6 id95 helper=6BF3 ret=push_word prefix=[]
     0x3493: 'DISPATCH_92_GUESS',  # stmt 1 id92 helper=6BEE ret=push_dword prefix=[]
-    0x3506: 'FILE_FINALIZE_GUESS',  # stmt 16 id114 helper=6C07 ret=none prefix=[]
+    0x3506: 'FILE_INPUT_END',  # stmt 16 id114 helper=6C07 ret=none prefix=[]
     0x350C: 'FILE_INPUT_SETUP_GUESS',  # stmt 22 id81 helper=6C07 ret=none prefix=[]
     0x3512: 'FILE_INPUT_VAR_GUESS',  # stmt 6 id123 helper=6C07 ret=none prefix=[]
     0x3518: 'DISPATCH_124_GUESS',  # stmt 2 id124 helper=6C07 ret=none prefix=[]
@@ -5148,9 +5153,9 @@ VB2_LABELS.update({
     0x3FC6: 'VARIANT_OP_GUESS',  # stmt 11 Variant 運算表入口（and/or/xor 族）
     0x4163: 'VARIANT_OP_GUESS',  # stmt 8 Variant 運算表入口（and/or/xor 族）
     0x4178: 'VARIANT_OP_GUESS',  # stmt 3 Variant 運算表入口（and/or/xor 族）
-    0x4576: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
-    0x458E: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
-    0x4D4C: 'OBJECT_ASSIGN_GUESS',  # stmt 7 vtable 0x10/0x14 物件指派/參照解析
+    0x4576: 'VARIANT_NEG_B',  # stmt 3 pop bx; jmp cs:[bx+table]
+    0x458E: 'VARIANT_INT_B',  # stmt 3 pop bx; jmp cs:[bx+table]
+    0x4D4C: 'OBJECT_ASSIGN',  # stmt 7 vtable 0x10/0x14 物件指派/參照解析
     0x4FAD: 'DISPATCH_68_GUESS',  # stmt 1 id68 helper=6BEE ret=push_dword prefix=[]
     0x4FB3: 'DISPATCH_62_GUESS',  # stmt 1 id62 helper=6BEE ret=push_dword prefix=[]
     0x4FBF: 'DISPATCH_75_GUESS',  # stmt 1 id75 helper=6BE9 ret=push_variant_double prefix=[6a 01]
@@ -5184,8 +5189,8 @@ VB2_LABELS.update({
     0x66FE: 'DOEVENTS_GUESS',  # stmt 6 id27 helper=6C07 ret=none prefix=[]
     0x6704: 'DISPATCH_28_GUESS',  # stmt 5 id28 helper=6C07 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]
     0x6787: 'ASC_FN_GUESS',  # stmt 3 id5 helper=6BF3 ret=push_word prefix=[]
-    0x67C0: 'GET_PROP_FIELD_GUESS',  # stmt 7 屬性 field 參照 load
-    0x67EB: 'GET_PROP_FIELD_GUESS',  # stmt 5 屬性 field 參照 load
+    0x67C0: 'LOAD_OBJ_FLAG',  # stmt 7 屬性 field 參照 load
+    0x67EB: 'LOAD_OBJ_FLAG',  # stmt 5 屬性 field 參照 load
     0x68C6: 'CSTR_GUESS',  # stmt 14 id46 helper=6BEE ret=push_dword prefix=[]
     0x68CC: 'DISPATCH_48_GUESS',  # stmt 2 id48 helper=6BEE ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
     0x6952: 'DISPATCH_41_GUESS',  # stmt 6 id41 helper=6BEE ret=push_dword prefix=[]
@@ -5267,7 +5272,7 @@ VB3_SEMANTICS.update({
     0x75AE: ('ARITH', 'LTRIM_FN（id21 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
 })
 VB3_SEMANTICS.update({
-    0x079D: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 5
+    0x079D: ('EXPR', 'LOAD_OBJ_FLAG（屬性 field 參照 load）'),  # stmt 5
     0x106D: ('COERCE', 'COERCE_TAG_GUESS（Variant tag dispatch identity 寬度未定）'),  # stmt 10
     0x1094: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 78 10 ab 1c b8 6a 00 bf）'),  # stmt 2
     0x1A12: ('EXPR', 'DISPATCH_53_GUESS（id53 helper=793A ret=push_variant_double prefix=[]）'),  # stmt 1
@@ -5302,8 +5307,8 @@ VB3_SEMANTICS.update({
     0x344E: ('EXPR', 'INT_BINOP_GUESS（pop2 形狀 head=5b 59 83 ec 02 51 53 16 8b dc 83 c3 06 53 50 52）'),  # stmt 1
     0x3607: ('EXPR', 'DISPATCH_91_GUESS（id91 helper=7944 ret=push_word prefix=[]）'),  # stmt 5
     0x3613: ('EXPR', 'DISPATCH_95_GUESS（id95 helper=7944 ret=push_word prefix=[]）'),  # stmt 2
-    0x3625: ('EXPR', 'DISPATCH_94_GUESS（id94 helper=793F ret=push_dword prefix=[]）'),  # stmt 10
-    0x368C: ('EXPR', 'FILE_FINALIZE_GUESS（id114 helper=7958 ret=none prefix=[]）'),  # stmt 4
+    0x3625: ('EXPR', 'LOF_FN_B（id94 helper=793F ret=push_dword prefix=[]）'),  # stmt 10
+    0x368C: ('EXPR', 'FILE_INPUT_END（id114 helper=7958 ret=none prefix=[]）'),  # stmt 4
     0x3692: ('EXPR', 'FILE_INPUT_SETUP_GUESS（id81 helper=7958 ret=none prefix=[]）'),  # stmt 17
     0x3698: ('EXPR', 'FILE_INPUT_VAR_GUESS（id123 helper=7958 ret=none prefix=[]）'),  # stmt 3
     0x36B6: ('EXPR', 'FILE_INPUT_VAR_B_GUESS（id127 helper=7958 ret=none prefix=[33 c0 50 b8 82 00]）'),  # stmt 1
@@ -5327,10 +5332,10 @@ VB3_SEMANTICS.update({
     0x3E26: ('EXPR', 'CASE_RANGE_SINGLE（第十二輪 D）'),
     0x4276: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 3
     0x42B1: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 2
-    0x4720: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 7
-    0x4738: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 10
+    0x4720: ('EXPR', 'VARIANT_NEG_B（pop tag 型別表一元運算）'),  # stmt 7
+    0x4738: ('EXPR', 'VARIANT_INT_B（pop tag 型別表一元運算）'),  # stmt 10
     0x4A57: ('EXPR', 'CONTROL_REF_GUESS（operand 控制項索引物件參照解析）'),  # stmt 27
-    0x4F69: ('EXPR', 'OBJECT_ASSIGN_GUESS（vtable 0x10/0x14 物件指派/參照解析）'),  # stmt 27
+    0x4F69: ('EXPR', 'OBJECT_ASSIGN（vtable 0x10/0x14 物件指派/參照解析）'),  # stmt 27
     0x527D: ('EXPR', 'DISPATCH_62_GUESS（id62 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
     0x5283: ('EXPR', 'DISPATCH_64_GUESS（id64 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
     0x52AF: ('EXPR', 'RND_FN_GUESS（id39 helper=792B ret=fld_single prefix=[]）'),  # stmt 15
@@ -5358,11 +5363,11 @@ VB3_SEMANTICS.update({
     0x743A: ('EXPR', 'DOEVENTS_GUESS（id27 helper=7958 ret=none prefix=[]）'),  # stmt 10
     0x7440: ('EXPR', 'DISPATCH_28_GUESS（id28 helper=7958 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]）'),  # stmt 6
     0x74C3: ('EXPR', 'ASC_FN_GUESS（id5 helper=7944 ret=push_word prefix=[]）'),  # stmt 15
-    0x750A: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 3
+    0x750A: ('EXPR', 'LOAD_OBJ_FLAG（屬性 field 參照 load）'),  # stmt 3
     0x7616: ('EXPR', 'DISPATCH_48_GUESS（id48 helper=793F ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]）'),  # stmt 8
     0x769C: ('EXPR', 'DISPATCH_41_GUESS（id41 helper=793F ret=push_dword prefix=[]）'),  # stmt 2
     0x76A2: ('EXPR', 'VAL_FN_GUESS（id11 helper=7930 ret=fld_double prefix=[]）'),  # stmt 50
-    0x775F: ('EXPR', 'FORMAT_VARIANT_GUESS（push 0,0; ax=0106 Format 族變體）'),  # stmt 16
+    0x775F: ('EXPR', 'COERCE_VARIANT_STRING_C（push 0,0; ax=0106 Format 族變體）'),  # stmt 16
     0x7E44: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 83 f8 ff 74 18 83 7e f6 00 74 05 89 46 f6）'),  # stmt 8
 })
 # 第十一輪 B 圖形/Print frame Tier A 改名（覆寫 A Tier B 標籤）：
@@ -5459,6 +5464,16 @@ VB3_SEMANTICS.update({
     0x2F0D: ('STORE', 'STORE_LOCAL_SINGLE_B（fstp dword [bp+di]）'),
     0x6BD2: ('LOAD', 'LOAD_FIELD_WORD（field word 載入）'),
     0x2BA0: ('LOAD', 'LOAD_DESC_DOUBLE（desc Double 載入）'),
+    0x2BA3: ('LOAD', 'LOAD_DESC_DOUBLE_B（lods desc; fld qword [desc]，v24A）'),
+    0x2AE6: ('LOAD', 'LOAD_DESC_DOUBLE_B（fld qword [[desc]]，v24A）'),
+    0x6C35: ('LOAD', 'LOAD_FIELD_SINGLE_B（pop base; fld [base+欄位]，v24A）'),
+    0x6D60: ('STORE', 'STORE_FIELD_SINGLE_B（pop base; fstp [base+欄位]，v24A）'),
+    0x003F: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+    0x00A1: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+    0x0175: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+    0x0235: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+    0x015E: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
+    0x0751: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（array kind 入口，v24A）'),
     0x28DA: ('EXPR', 'PACK_RGB_GUESS（三 byte clamp 組值推定，Tier B）'),
     # 以下僅把 unknown 分類為 explicit Tier B，不計 restored：
     0x5277: ('EXPR', 'DISPATCH_68_GUESS（dispatch id68，Tier B）'),
@@ -5778,7 +5793,7 @@ VB2_LABELS.update({
     0x6DB5: 'RESUME_NEXT_STMT', 0x6DBB: 'RESUME_STMT',
     0x6E1D: 'ERROR_STR_CURRENT_FN', 0x6E29: 'ERROR_STR_FN',
     0x69E7: 'MID_ASSIGN_STMT',
-    0x6A6E: 'MARK_VARIANT_TAGCHECK',
+    0x6A6E: 'VARIANT_CONCAT',  # v24A: handler 同 VB3 77B8（pop tag/dispatch di=8）
 })
 VB3_SEMANTICS.update({
     0x49CE: ('MARK', 'EXPR_MARK（handler 純 NEXT，運算式中段標記）'),
@@ -5948,7 +5963,7 @@ VB2_LABELS.update({
     0x3359: 'INT_BINOP_GUESS',
     0x335C: 'INT_BINOP_GUESS',
     0x335F: 'INT_BINOP_GUESS',
-    0x349F: 'DISPATCH_94_GUESS',
+    0x349F: 'LOF_FN_B',
     0x34A5: 'DISPATCH_96_GUESS',
     0x351E: 'DISPATCH_134_GUESS',
     0x3524: 'DISPATCH_126_GUESS',
@@ -5991,8 +6006,8 @@ VB2_LABELS.update({
     0x40DC: 'VARIANT_UNARY_GUESS',
     0x4117: 'FAR_STUB_GUESS',
     0x4137: 'VARIANT_NOT',
-    0x4582: 'TABLE_DISPATCH_GUESS',
-    0x459A: 'TABLE_DISPATCH_GUESS',
+    0x4582: 'VARIANT_ABS_B',
+    0x459A: 'VARIANT_FIX_B',
     0x4702: 'BOS_ENTRY',
     0x4705: 'BOS_OP',
     0x4714: 'BOS_OP',
@@ -6044,7 +6059,7 @@ VB2_LABELS.update({
     0x5EEE: 'LOAD_FIELD_DWORD',
     0x5F52: 'LOAD_DESC_DOUBLE',
     0x605C: 'STORE_FIELD_DOUBLE',
-    0x608A: 'OBJECT_ASSIGN_GUESS',
+    0x608A: 'OBJECT_ASSIGN',
     0x6231: 'LODS_OP_GUESS',
     0x626E: 'LOAD_FIELD_DWORD',
     0x64D4: 'LOAD_ARRAY_ELEM_DWORD',
@@ -6061,7 +6076,7 @@ VB2_LABELS.update({
     0x686A: 'MID_FN_2ARG',
     0x68E4: 'DISPATCH_47_GUESS',
     0x69F0: 'STACK_CLEANUP_GUESS',
-    0x6A15: 'FORMAT_VARIANT_GUESS',
+    0x6A15: 'COERCE_VARIANT_STRING_C',
 })
 VB3_SEMANTICS.update({
     0x0034: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
@@ -6227,7 +6242,7 @@ VB3_SEMANTICS.update({
     0x43E8: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
     0x43F9: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
     0x440A: ('EXPR', "VARIANT_EQ_CMP_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0026'] 收斂本體 440D）"),
-    0x472C: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
+    0x472C: ('RUNTIME', 'VARIANT_ABS_B（pop tag 型別表 Abs，v24A 定案）'),
     0x4841: ('EXPR', 'VARIANT_BOOL（第二十輪A 手動定案 Tier A：pop tag 型別分派轉布林（tag8 字串轉數值測零））'),
     0x48AC: ('BRANCH', "BOS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0001'] 收斂本體 48AF）"),
     0x48BE: ('BRANCH', 'BOS_OP（第二十輪A 手動定案 Tier A：add si,6 dec 事件計數 BOS 邊界）'),
@@ -6699,8 +6714,10 @@ def _vb23_scan_seg3_records(seg3, version):
         w = struct.unpack_from("<28H", seg3, off)
         if w[11] == off + 1 and (w[7] & 0xFF) == 0x34 and w[20] == want20:
             proc_recs[off] = list(w)
-        elif (w[7] & 0xFF) == 0x0C and w[27] == 0x0100 \
+        elif (w[7] & 0xFF) == 0x0C and w[27] in (0x0100, 0x0102) \
                 and w[6] in _VB23_EXT_W6 and w[11] == w[10]:
+            # 第二十四輪 B：w27=0x0102 變體（WallpaperManager 6 筆，
+            # w18=6/w26=4；全 147 支放寬判準僅此 6 筆，無假陽性）
             ext_recs[off] = list(w)
     return proc_recs, ext_recs
 
@@ -6874,10 +6891,16 @@ def _vb23_parse_declare_pool(blob):
             if not all(32 <= b < 127 for b in name_b):
                 break
             name = name_b.decode("latin1")
-            if not all(c.isalnum() or c in "._" for c in name):
+            if not all(c.isalnum() or c in "._\\:" for c in name):
                 break
             link = struct.unpack_from("<H", blob, pos + 1 + ln)[0]
-            is_dll = name.endswith(".") or ".dll" in name.lower()
+            # 第二十四輪 B：DLL 名亦有 .exe/.drv/.vbx 與完整路徑形
+            # （gdi.exe、c:\\test\\mhelp.vbx，ViaPrint 池截斷根因）
+            _low = name.lower()
+            is_dll = (name.endswith(".") or ".dll" in _low
+                      or ".exe" in _low or ".drv" in _low
+                      or ".vbx" in _low or "\\" in name
+                      or ":" in name)
             recs.append({"off": pos, "name": name, "link": link,
                          "is_dll": is_dll})
             pos += 1 + ln + 3
@@ -8969,7 +8992,24 @@ _fp_pt(["VBX:CommonDialog"], [37], "geom8")
 _fp_pt(["VBX:PictureClip"], [17], "geom16")
 _fp_pt(["Label", "TextBox", "Frame", "CheckBox", "OptionButton",
         "PictureBox", "Form", "VBX:SSCommand", "VBX:SSCheck",
-        "VBX:SSOption", "VBX:SSPanel", "VBX:SSFrame"], [12], "font")
+        "VBX:SSOption", "VBX:SSFrame"], [12], "font")
+# 第二十四輪 C：SSPanel MODEL 序號 11 DragMode/12 DragIcon/
+# 13 TabIndex/15 Caption/16 FontName，舊版把 SSPanel 列入
+# prop12 font 群組為誤指派（語料 731 例 prop12 未儲存、
+# prop16 font 143 例被 appearance 漏讀）。DragIcon 比照
+# Image13/Mh3dButn23 計 pic 型別。
+_fp_pt(["VBX:SSPanel"], [12], "pic")
+# 第二十四輪 C：MODEL FontName 槽補型別（_EXP_VBX_PROP_NAMES
+# 序號證實；語料未儲存者亦補，未來樣本儲存時可循序走完）
+_fp_pt(["VBX:Mh3dButn", "VBX:MhCommand"], [12], "font")
+_fp_pt(["VBX:CGroupBox"], [9], "font")
+_fp_pt(["VBX:SSCombo", "VBX:SSDir", "VBX:SSFile"], [14], "font")
+_fp_pt(["VBX:SSDrive", "VBX:VideoSoftIndexTab"], [13], "font")
+_fp_pt(["VBX:SSList"], [15], "font")
+# 第二十四輪 C：Label AutoSize=25（runtime propmap 序號；
+# WordWrap=30 型別既有 bool）。語料 Label prop25 未儲存
+# （預設 False 稀疏序列化），補型別防未來樣本解析中斷。
+_fp_pt(["Label"], [25], "bool")
 _fp_pt(["CommandButton", "ListBox"], [11], "font")
 for _c, _i in [("Label", 2), ("Image", 1), ("Line", 1), ("Shape", 1),
                ("Menu", 1), ("TextBox", 1), ("Frame", 2),
@@ -9068,7 +9108,11 @@ _fp_pt(["VBX:MhCardDeck"], [6, 7, 11], "u8")
 _fp_pt(["VBX:MhCardDeck"], [9], "u16")
 _fp_pt(["VBX:MhCardDeck"], [10], "bool")
 _fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
-_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
+# 第二十四輪 B：SSRibbon PictureDn(18)/PictureDisabled(23) 與
+# Label3D PictureUp/Down(27/28) 為 pic 型別（i32 長度+payload；
+# 舊 i32 誤型使 SSRibbon 串流在 BMP payload 處走不完、EV 未解，
+# PictureDn=382 恰等 payload 長度；Label3D 值 0 為無圖哨兵）
+_fp_pt(["VBX:SSRibbon"], [18, 23], "pic")
 _fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
 _fp_pt(["VBX:MMControl"], [6, 10], "u16")
 _fp_pt(["VBX:MMControl"], [14], "u8")
@@ -9188,7 +9232,7 @@ _fp_pt(["VBX:Spin"], [15, 17], "u8")
 _fp_pt(["HScrollBar"], [21], "i32")
 _fp_pt(["VBX:Label3D"], [20, 26], "u16")
 _fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
-_fp_pt(["VBX:Label3D"], [27, 28], "i32")
+_fp_pt(["VBX:Label3D"], [27, 28], "pic")
 _fp_pt(["VBX:Mh3dButn"], [20], "u16")
 _fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
 _fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
@@ -9258,6 +9302,34 @@ _fp_pt(["VBX:Mh3dButn"], [28], "bool")  # MODEL MultiLine（恆255候選定名�
 # 第二十輪 B：長尾 VBX MODEL Enabled/Visible 槽型別 u8（證據見
 # _FP_EV_MAP 第二十輪註解；stored 值語料盤點見 work_v20/b_form）
 _fp_pt(["VBX:vsPrinter"], [9, 12], "u8")
+# 第二十四輪 E 新盲測 InvMaze（VB1）: VBPICBTN.VBX 隨包 MODEL
+# pprops 26 槽（0 Name/1 Index/2 Parent(-21)/3 BackColor/
+# 4-7 Left..Height/8 Enabled/9 Visible/10 MousePointer(-12)/
+# 11 Caption/12 FontName/18 DragMode(-22)/19 DragIcon(-23)/
+# 20 TabIndex/21 (-25 未解)/22 Tag(-26)/23 PicUp/24 PicDown/
+# 25 Stretch Boolean）; 型別由 17 條 PicBtn 串流整段走完定案
+# （1 u16/3 color/4 geom8/8,9,10 u8/11 str/12 font/18 u8/
+# 19 pic/20 u16/21 u8/22 str/23,24 pic/25 bool），修前
+# 17/17 parse_error、修後 17/17 parse_ok（probe_picbtn2.log）。
+# 同樣本 DirListBox prop25=TabStop、H/VScrollBar prop8=
+# MousePointer（VB1 runtime propmap 序號）一併補齊:
+# Dir/Drive TabStop=25、File TabStop=32、DragMode Dir/Drive=23
+# File=30、ScrollBar DragMode=16/DragIcon=17/Tag=19。
+_fp_pt(["VBX:PicBtn"], [1, 20], "u16")
+_fp_pt(["VBX:PicBtn"], [3], "color")
+_fp_pt(["VBX:PicBtn"], [4], "geom8")
+_fp_pt(["VBX:PicBtn"], [8, 9, 10, 18, 21], "u8")
+_fp_pt(["VBX:PicBtn"], [11, 22], "str")
+_fp_pt(["VBX:PicBtn"], [12], "font")
+_fp_pt(["VBX:PicBtn"], [19, 23, 24], "pic")
+_fp_pt(["VBX:PicBtn"], [25], "bool")
+_fp_pt(["HScrollBar", "VScrollBar"], [8, 16], "u8")
+_fp_pt(["HScrollBar", "VScrollBar"], [17], "pic")
+_fp_pt(["VScrollBar"], [19], "str")
+_fp_pt(["DirListBox", "DriveListBox"], [23], "u8")
+_fp_pt(["DirListBox", "DriveListBox"], [25], "bool")
+_fp_pt(["FileListBox"], [30], "u8")
+_fp_pt(["FileListBox"], [32], "bool")
 _fp_pt(["VBX:MhTool"], [7, 8], "u8")
 _fp_pt(["VBX:MhCommand"], [8, 9], "u8")
 _fp_pt(["VBX:MhState"], [6, 7], "u8")
@@ -9564,6 +9636,16 @@ _FP_PROP_VARIANTS = {
     "VBX:MMControl": [{k: "u8" for k in
                        (1, 26, 28, 30, 31, 32, 33, 34, 36)}],
     "VBX:CommonDialog": [{5: "str", 8: "str", 35: "u8"}],
+    # 第二十四輪 B：MODEL 圖片槽 pic variant（主表走不完才試，
+    # 整鏈走完才採；Mh3dButn PictureTop/Left/Right/Bottom/
+    # Focus/Pressed/Disabled、MhCommand PictureUp/Down、
+    # Grid/GRAPH Picture、MhTool PictureUp/Down/Disabled）
+    "VBX:Mh3dButn": [{k: "pic" for k in
+                      (32, 33, 34, 35, 40, 41, 42, 50)}],
+    "VBX:MhCommand": [{23: "pic", 24: "pic"}],
+    "VBX:Grid": [{39: "pic", 41: "u8"}],
+    "VBX:GRAPH": [{48: "pic"}],
+    "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
 }
 
 
@@ -9591,7 +9673,8 @@ _FP_COLOR_MAP = {
                     "ListBox": 2, "ComboBox": 2, "DriveListBox": 2,
                     "DirListBox": 2, "FileListBox": 2,
                     "PictureBox": 1, "CommandButton": 3, "Shape": 2,
-                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3}, "證實"),
+                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3,
+                    "VBX:PicBtn": 3}, "證實"),
     "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
                     "OptionButton": 4, "Form": 4, "TextBox": 3,
                     "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
@@ -9631,9 +9714,24 @@ _FP_COLOR_DEFAULTS = {
     "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
     "fill_color": (0, "#000000", "RGB(0,0,0)"),
 }
+# 第二十四輪 C：字型槽逐類定案（runtime propmap VB1/2/3 一致
+# ＋VBX MODEL 序號；未列者預設 12）。vsPrinter FontName=14
+# 型別未定案不入表（維持未解）。
 _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
+                 "DriveListBox": 16, "DirListBox": 16,
+                 "FileListBox": 23, "Data": 9,
                  "VBX:VideoSoftElastic": 17,
-                 "VBX:MhThreed": 11}  # 第十九輪 MODEL
+                 "VBX:MhThreed": 11, "VBX:SSPanel": 16,
+                 "VBX:Grid": 10, "VBX:ctCHECK": 17,
+                 "VBX:ctTIPS": 6, "VBX:vsInForm": 7,
+                 "VBX:FXLabel": 10, "VBX:Mh3dLabel": 9,
+                 "VBX:Mh3dButn": 12, "VBX:MhCommand": 12,
+                 "VBX:CGroupBox": 9, "VBX:SSCombo": 14,
+                 "VBX:SSDir": 14, "VBX:SSFile": 14,
+                 "VBX:SSDrive": 13,
+                 "VBX:VideoSoftIndexTab": 13,
+                 "VBX:SSList": 15,
+                 "VBX:PicBtn": 12}  # PicBtn v24-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
 # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
@@ -9643,7 +9741,22 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
     "Form": (34, "證實"), "Label": (19, "證實"),
     "TextBox": (19, "證實"),
     "PictureBox": (36, "證實"), "Image": (15, "證實"),
+    # 第二十四輪 C：Shape13/Line11（runtime propmap 序號，
+    # 型別 u8 既有；語料儲存 Shape=0 透明、Line=3 點線，
+    # 舊版未指派欄位、GUI 一律實線繪製）
+    "Shape": (13, "證實"), "Line": (11, "證實"),
 }
+# 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
+# 資料段描述子 default 欄＋類別屬性陣列引用反查，
+# work_v24/c_form/probe_border_classes.py；PictureBox 為
+# 共通代碼 -29、預設 1，第十五輪 C 定案）。語料儲存值
+# 全為非預設（Label 只存 1、TextBox/PictureBox 只存 0、
+# Image 只存 1、Shape 只存 0/6、Line 只存 3），稀疏
+# 序列化吻合：文法走完且槽位缺席＝預設未儲存（預設證實，
+# 同顏色分級）；文法未走完且缺席維持未解。
+_FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
+                      "PictureBox": 1, "Image": 0,
+                      "Shape": 1, "Line": 1}
 # 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
 # VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
 # Enabled、Timer 無 Visible）。描述子 default=-1（True），
@@ -9802,6 +9915,13 @@ def _fp_appearance(stream, class_name):
         out["color_classification"] = "stored"
     fpid = _FP_FONT_PROP.get(cls, 12)
     font = props.get(fpid)
+    # 第二十四輪 C：字型值合理性守衛（名稱可印、大小 0-200pt）；
+    # vsPrinter prop4 內嵌 blob 被 font 型別誤讀的垃圾 tuple
+    # （名稱含控制字元、size=0）不冒充字型，維持未解。
+    if isinstance(font, tuple) and len(font) == 3 and not (
+            font[0] and all(32 <= ord(c) < 127 for c in font[0])
+            and 0 < font[1] < 200):
+        font = None
     if isinstance(font, tuple) and len(font) == 3:
         name, size, flag = font
         out["font"] = {"name": name, "size": size, "flag": flag,
@@ -9827,10 +9947,46 @@ def _fp_appearance(stream, class_name):
     if cls in _FP_BORDER_MAP:
         pid, tier = _FP_BORDER_MAP[cls]
         out["border_style"] = props.get(pid)
-        conf["border_style"] = tier if pid in props else "未解"
+        out["border_style_default"] = None
+        if pid in props:
+            conf["border_style"] = tier if ok else "推定"
+            out["border_style_source"] = "stored"
+        elif ok:
+            # 文法走完＋槽位缺席＝預設未儲存（描述子預設證實）
+            out["border_style_default"] = _FP_BORDER_DEFAULT[cls]
+            conf["border_style"] = "預設證實"
+            out["border_style_source"] = "default"
+        else:
+            conf["border_style"] = "未解"
+            out["border_style_source"] = "none"
     else:
         out["border_style"] = None
+        out["border_style_default"] = None
+        out["border_style_source"] = "none"
         conf["border_style"] = "未解"
+    # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
+    # MultiLine=23（runtime propmap 序號）。stored 值證實
+    # （文法走完）/推定（未走完）；缺存且文法走完判預設
+    # False 推定（稀疏序列化，同 Enabled/Visible 分級）；
+    # 其餘 None 未解。GUI 僅以 TextBox MultiLine 決定單行
+    # 裁切；Label WordWrap 只影響 AutoSize 方向，固定尺寸
+    # 標籤恆換行（ZANTI Form7 長段落標籤證據），不作開關。
+    for _fld, _pid in (("word_wrap", 30 if cls == "Label" else None),
+                       ("auto_size", 25 if cls == "Label" else None),
+                       ("multi_line",
+                        23 if cls == "TextBox" else None)):
+        if _pid is None:
+            out[_fld] = None
+            conf[_fld] = "不適用"
+        elif _pid in props:
+            out[_fld] = bool(props[_pid])
+            conf[_fld] = base
+        elif ok:
+            out[_fld] = False
+            conf[_fld] = "推定"
+        else:
+            out[_fld] = None
+            conf[_fld] = "未解"
     if cls in _FP_ALIGN_MAP:
         pid, tier = _FP_ALIGN_MAP[cls]
         out["alignment"] = props.get(pid)
@@ -10499,6 +10655,13 @@ def _fp_parse_control_stream(stream, form_geom=None):
     _pics = _fp_picture_spans2(stream, pos)
     out["pictures"] = [_fp_picture_meta(p, with_payload=True)
                        for p in _pics]
+    # 第二十四輪 E：掃描漏圖（格式驗證不過，如 Daleks Picture2
+    # pic 3782）以循序屬性位置補 payload；匯出 lost 2->0 目標。
+    # _exp_stream_pictures 定義於匯出段，執行期查表。
+    _supp = globals().get("_exp_stream_pictures")
+    if _supp is not None and out["class_name"]:
+        out["pictures"] = _supp(stream, out["class_name"],
+                                out["pictures"])
     spans = [(p["start"], p["end"]) for p in _pics
              if not p.get("sentinel")]
     def in_span(i):
@@ -11092,6 +11255,11 @@ def _fp_parse_vb1_form(blob):
     _head_end = min([c["record_off"] for c in controls
                      if c["record_off"] > 15 + ln]
                     or [seq_end if _zero_controls else area_end])
+    # 第二十四輪 E：head 掃描僅前 512B，大 Picture（36118B）後
+    # 的 Icon 被漏（Dare2Dream lost=1）；循序位置補齊。
+    _supp = globals().get("_exp_stream_pictures")
+    if _supp is not None:
+        head_pics = _supp(blob[15 + ln:_head_end], "Form", head_pics)
     return {"name": name, "caption": caption, "geometry": geometry,
             "geometry_evidence": _fp_form_geometry_evidence(
                 blob[15 + ln:], blob[15 + ln:_head_end], geometry),
@@ -12959,7 +13127,7 @@ _VB23_GRAPHICS_COORD = {"RUNTIME_OP_10", "RUNTIME_OP_32",
                         "GRAPHICS_COORD_10_E", "GRAPHICS_COORD_10_F"}
 _VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_10_E",
                              "GRAPHICS_COORD_32_E"})
-_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F"})  # 第十三輪 di=0x32 座標對槽
+_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F", "GRAPHICS_COORD_32_G"})  # di=0x32 座標對槽
 
 
 def _ctl_alone(t):
@@ -13064,7 +13232,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             (i["mnemonic"] or "").startswith(
                 ("PROC_EPILOGUE", "PROC_CLEANUP", "END_PROC",
                  "LOCAL_CLEANUP", "MARK_", "NOP", "END_MARK",
-                 "EXPR_MARK", "STMT_MARK")))]
+                 "EXPR_MARK", "STMT_MARK", "BREAK_CHECK", "DO_MARK",
+                 "ERR_HANDLER_MARK")))]
 
     stmt_index_by_off = {}
     kept = []
@@ -13104,6 +13273,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
     reasons = collections.Counter()
     stmt_notes = []
     gfx = None          # 圖形 frame 狀態 {obj, coords:[(x,y)]}
+    file_input_no = [None]  # v24A: Input # 檔案號（跨 token 狀態）
 
     def push(expr, width=None):
         if width is None:
@@ -13467,6 +13637,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             _tgts = ", ".join(f"@{t:#x}" for t in ops[1:])
             stats["on_goto_table"] += 1
             return f"On {_expr} GoTo {_tgts}" if _tgts else f"On {_expr} GoTo"
+        elif m == "OBJECT_ASSIGN":
+            _src = pop("object_assign")
+            _dst = pop("object_assign")
+            stats["object_assign"] += 1
+            return f"Set {_dst} = {_src}"
         elif m.endswith("_GUESS") or m.startswith(
                 ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
             # Tier B：身分推定明標、explicit reason 不計 restored；
@@ -13504,7 +13679,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             elif m == "PRINT_EMPTY_SEMI_GUESS":
                 _obj = (gfx or {}).get("obj", "?")
                 return f'{_obj}.Print "";'
-            elif m in ("VARIANT_UNARY_GUESS", "FORMAT_VARIANT_GUESS",
+            elif m in ("VARIANT_UNARY_GUESS", "COERCE_VARIANT_STRING_C",
                        "VARIANT_COERCE_GUESS", "TABLE_DISPATCH_GUESS",
                        "VARIANT_OP_GUESS", "ARG_FRAME_GUESS",
                        "OBJECT_RELEASE_GUESS", "ON_ERROR_GUESS",
@@ -13520,7 +13695,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 push(f"({_a} ? {_b})", 2)
             elif m == "CURRENCY_OP_GUESS":
                 stats["guess_identity"] += 1
-            elif m == "OBJECT_ASSIGN_GUESS":
+            elif m == "OBJECT_ASSIGN":
                 _src = pop("object_assign_guess")
                 _dst = pop("object_assign_guess")
                 return f"Set {_dst} = {_src}"
@@ -13532,6 +13707,26 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
                 push("dispatch_guess()", 2)
             stats["tier_b_guess"] += 1
+        elif m == "LOAD_OBJ_FLAG":
+            # 目前物件 desc+0x16 flag（&1/&3）push，作陣列索引/布林值
+            push("current_flag")
+            stats["load_obj_flag"] += 1
+        elif m == "LOF_FN_B":
+            push(f"LOF({pop('lof')})", 2)
+            stats["lof_fn"] += 1
+        elif m in ("VARIANT_NEG_B", "VARIANT_ABS_B",
+                   "VARIANT_INT_B", "VARIANT_FIX_B"):
+            _fn = {"VARIANT_NEG_B": "-", "VARIANT_ABS_B": "Abs",
+                   "VARIANT_INT_B": "Int", "VARIANT_FIX_B": "Fix"}[m]
+            _x = pop("variant_unary")
+            push(f"(-{_x})" if _fn == "-" else f"{_fn}({_x})", 3)
+            stats["variant_unary_table"] += 1
+        elif m == "FSUB_SINGLE_B":
+            _b, _a = pop("fbinop"), pop("fbinop")
+            push(f"({_b} - {_a})", 2)  # fsubrp: st1 = st - st1
+            stats["fsub_single_b"] += 1
+        elif m == "FILE_INPUT_END":
+            stats["file_input_end"] += 1
         elif m == "UBOUND_FN":
             _arr = pop("ubound")
             push(f"UBound({_arr})")
@@ -13687,7 +13882,9 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["beep"] += 1
             return "Beep"
         elif m in ("FILE_INPUT_SETUP", "FILE_PRINT_SETUP"):
-            pop("file_setup")
+            _fno = pop("file_setup")
+            if m == "FILE_INPUT_SETUP":
+                file_input_no[0] = _fno
             stats["file_setup"] += 1
         elif m in ("FILE_INPUT_VAR", "FILE_INPUT_VAR_B"):
             target = pop("file_input_var")
@@ -13695,8 +13892,15 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             return f"Input #file, {target}"
         elif m in ("PRINT_FRAME_B",):
             # Print # frame：檔案號在堆疊頂，frame 後接 Print 項目；
-            # 以 gfx frame 呈現供 PRINT_ITEM 消費（同 GFX_FRAME_FILE）
+            # 以 gfx frame 呈現供 PRINT_ITEM 消費（同 GFX_FRAME_FILE）。
+            # v24A: 前有 FILE_INPUT_SETUP 時堆疊頂為 Input 目標變數，
+            # 渲染 Input #n, target（原誤呈註解/無運算式）。
             obj = pop("print_frame_file")
+            if file_input_no[0] is not None:
+                _fno = file_input_no[0]
+                file_input_no[0] = None
+                stats["input_stmt_frame"] += 1
+                return f"Input #{_fno}, {obj}"
             gfx = {"obj": f"#{obj}", "coords": []}
             stats["print_frame"] += 1
         elif m == "UCASE_FN":
@@ -13724,16 +13928,14 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push(desc_expr(m, ops[0] if ops else None), 2)
             stats["load_desc_string_far"] += 1
         elif m == "LOAD_FIELD_STRING":
-            base = pop("field_string_base")
-            push(f"{base}.field_string_{ops[0]:04x}" if ops
-                 else f"{base}.field_string", 2)
+            push(f"field_string_{ops[0]:04x}" if ops
+                 else "field_string", 2)
             stats["load_field_string"] += 1
         elif m == "STORE_FIELD_STRING":
-            base = pop("field_string_base")
-            val = pop("field_string_val")
+            _val = pop("field_string_val")
             stats["store_field_string"] += 1
-            return (f"{base}.field_string_{ops[0]:04x} = {val}" if ops
-                    else f"{base}.field_string = {val}")
+            return (f"field_string_{ops[0]:04x} = {_val}" if ops
+                    else f"field_string = {_val}")
         elif m in ("STORE_FIELD_DWORD_B", "LOAD_FIELD_DWORD_B",
                    "STORE_DESC_STRING_C"):
             if m == "LOAD_FIELD_DWORD_B":
@@ -13902,6 +14104,25 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             val = pop("store")
             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
         elif m in _VB23_BINOPS:
+            if m.startswith("VARIANT_") and len(stack) >= 3 and \
+                    stack[-1] in ("2", "3", "4", "5", "6", "7", "8") and \
+                    stack[-3] in ("2", "3", "4", "5", "6", "7", "8"):
+                # [A, tag, B, tag] 形：雙標籤剝除（Chr$ & Chr$ 等）
+                _tb = pop_expr(); _bv = pop_expr()
+                _ta = pop_expr(); _av = pop_expr()
+                push(f"({_av} {_VB23_BINOPS[m]} {_bv})",
+                     _VB23_BINOP_WIDTH.get(m, 3))
+                stats["variant_tag_strip"] += 1
+                return None
+            if m.startswith("VARIANT_") and len(stack) >= 3 and \
+                    stack[-1] == "8" and \
+                    ("$" in stack[-2] or stack[-2].startswith('"')):
+                # [A, B(string), tag8] 形：右標籤剝除
+                pop_expr(); _bv = pop_expr(); _av = pop("binop")
+                push(f"({_av} {_VB23_BINOPS[m]} {_bv})",
+                     _VB23_BINOP_WIDTH.get(m, 3))
+                stats["variant_tag_strip"] += 1
+                return None
             if len(stack) == 1 and m.startswith("CMP_"):
                 # 第十一輪 B：Select Case 整數測試左值在 frame
                 # 槽、堆疊只剩 Case 常數；同 CMP_VARIANT_TEST
@@ -14303,7 +14524,10 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 # method 後物件 temp 清理：不得 pop method 回傳表達式
                 stats["call_frame_after_method"] += 1
                 return None
-            pop("cleanup")
+            _v = pop("cleanup")
+            if _v.startswith("call:"):
+                stats["call_frame_call_stmt"] += 1
+                return "Call " + _v[5:]
             return "' frame cleanup"
         elif m == "CALL_DESC":
             # 間接呼叫前 arg frame 描述子（operand 與 ARRAY_BOUNDS
@@ -14360,6 +14584,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         prev_depth = len(stack)
         _min_depth[0] = len(stack)
         before = sum(reasons.values())
+        _before_reasons = dict(reasons)
         stmt_notes = []
         rendered_parts = []
         for insn in stmt:
@@ -14452,6 +14677,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                     "expr_operand_lost_resid1，降 partial（第二十二輪 D）")
                 stats["expr_operand_lost_resid1_downgraded"] += 1
         partial = sum(reasons.values()) > before
+        _delta_reasons = [k for k, v in reasons.items()
+                          if v > _before_reasons.get(k, 0)]
         if partial:
             stats["partial"] += 1
         else:
@@ -14483,6 +14710,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                  "Circle", "Call ", "End", "Exit", "Return", "GoTo",
                  "If ", "Select", "Case", "For ", "Do", "Loop",
                  "While", "Wend", "MsgBox", "SendKeys", "DoEvents"))
+            if consumed and records[pidx].get("_bare_reason"):
+                reasons[records[pidx]["_bare_reason"]] -= 1
+                if reasons[records[pidx]["_bare_reason"]] <= 0:
+                    del reasons[records[pidx]["_bare_reason"]]
+                stats["bare_continuation_restored"] += 1
             if consumed and not peek and not _legit and \
                     bare_text not in " ".join(parts) and \
                     not records[pidx]["partial"]:
@@ -14492,7 +14724,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 stats["restored"] -= 1
                 stats["partial"] += 1
                 stats["bare_residual_downgraded"] += 1
-                reasons["bare_residual_not_rendered"] += 1
+                if not records[pidx].get("_bare_reason"):
+                    reasons["bare_residual_not_rendered"] += 1
             if not consumed and not records[pidx]["partial"]:
                 records[pidx]["partial"] = True
                 records[pidx]["notes"].append(
@@ -14501,12 +14734,22 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 stats["restored"] -= 1
                 stats["partial"] += 1
                 stats["bare_residual_downgraded"] += 1
-                reasons["bare_residual_unconsumed"] += 1
+                if not records[pidx].get("_bare_reason"):
+                    reasons["bare_residual_unconsumed"] += 1
             pending_bare = None
         _bare_paren = (not rendered_parts and len(parts) == 1
                        and parts[0].lstrip().startswith("("))
         if (bare_residual or _bare_paren) and not partial:
             pending_bare = (len(records) - 1, len(stack), parts[0])
+        elif not rendered_parts and len(parts) == 1 and partial and \
+                set(_delta_reasons) <= {"bare_array_fragment",
+                                        "bare_var_ident"}:
+            # v24A: 先暫記 restored，下一敘述未消費才回溯降級
+            records[-1]["partial"] = False
+            stats["restored"] += 1
+            stats["partial"] -= 1
+            pending_bare = (len(records) - 1, len(stack), parts[0])
+            records[-1]["_bare_reason"] = next(iter(_delta_reasons))
         prev_partial = partial
     if pending_bare is not None:
         pidx = pending_bare[0]
@@ -14517,7 +14760,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["restored"] -= 1
             stats["partial"] += 1
             stats["bare_residual_downgraded"] += 1
-            reasons["bare_residual_unconsumed"] += 1
+            if not records[pidx].get("_bare_reason"):
+                reasons["bare_residual_unconsumed"] += 1
     for key, val in reasons.items():
         stats[f"reason_{key}"] = val
     struct_lines, struct_stats = _vb23_structure(
@@ -14693,13 +14937,28 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                              "votes": dict(counter),
                              "source": "事件參照投票（證實）"}
 
-    # Declare：池函式 + 外部描述子；link=w23 對應（非零 link 全數吻合
-    # 已證實），其餘描述子→函式名對應未驗證，明標不冒充。
+    # Declare：池函式 + 外部描述子。第二十四輪 B 破解對應鍵：
+    # ext w23 = 90 + (池記錄 offset - pool_start)，即池記錄在全域
+    # 符號表的偏移（符號表基底 90=0x5A，首筆 DLL 符號）；ext w20 =
+    # 其 DLL 池記錄的符號偏移。舊 link=w23 是誤配：池 link 為雜湊鏈
+    # 下一符號偏移（Spades27 BitBlt link298=GetWindowDC 符號，真
+    # BitBlt ext w23=98=90+8）。全 147 支驗證：池函式 1476/1484、
+    # ext 1516/1531 對上（修池解析/ext 變體後見報告）；同符號多 ext
+    # = 同 Declare 在多模組宣告（重複描述子合併）。
     ext_recs = seg3info["ext_records"]
     ext_by_w23 = {}
     for off, w in ext_recs.items():
         if w[23]:
-            ext_by_w23.setdefault(w[23], off)
+            ext_by_w23.setdefault(w[23], []).append(off)
+    _pool_start = declare_pool["pool_start"] if declare_pool else 0
+    _sym_name = {}
+    _sym_dll = {}
+    if declare_pool:
+        for _rec in declare_pool["records"]:
+            _sym = 90 + _rec["off"] - _pool_start
+            _sym_name[_sym] = _rec["name"]
+            if _rec["is_dll"]:
+                _sym_dll[_sym] = _rec["name"]
     # 第二十三輪 D：ext 描述子呼叫點蒐集（nargs/frame bytes）與
     # w12 區塊差推定 nargs（NOISY 模組1 差=22+8*nargs 實測，推定）。
     _ext_calls = collections.defaultdict(list)
@@ -14734,13 +14993,23 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     _by_module = collections.defaultdict(list)
     for _off, _w in ext_recs.items():
         _by_module[_w[10]].append(_off)
+    # 第二十四輪 B：w12 區塊 = 表頭（依 DLL 名長）+ 8B/引數。
+    # 全語料呼叫點 nargs 已知者驗證：差-8*nargs 恰等表頭
+    # 568/634；可整除推定精確率 568/590=96.3%（推定明標，
+    # 不計證實完整簽名）。舊 22+8n 公式因誤配身分而失效。
+    _W12_BASE = {4: 16, 5: 18, 6: 18, 7: 20, 8: 22, 9: 22,
+                 10: 24, 11: 24, 12: 26}
     _w12_nargs = {}
     for _offs in _by_module.values():
         _offs.sort(key=lambda o: ext_recs[o][12])
         for _a, _b in zip(_offs, _offs[1:]):
             _diff = ext_recs[_b][12] - ext_recs[_a][12]
-            if _diff >= 22 and (_diff - 22) % 8 == 0:
-                _w12_nargs[_a] = (_diff - 22) // 8
+            _dll = _sym_dll.get(ext_recs[_a][20], "")
+            _base = _W12_BASE.get(len(_dll))
+            if _base is not None and 0 < _diff <= 300 \
+                    and (_diff - _base) % 8 == 0 \
+                    and 0 <= (_diff - _base) // 8 <= 20:
+                _w12_nargs[_a] = (_diff - _base) // 8
     for _off, _w in ext_recs.items():
         _calls = _ext_calls.get(_off, [])
         _nargs_set = {c[0] for c in _calls}
@@ -14748,8 +15017,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         _nargs = _nargs_set.pop() if len(_nargs_set) == 1 else None
         _nargs_source = "呼叫點 operand（證實）" if _nargs is not None \
             else None
-        # w12 區塊差公式全語料驗證 ok49/bad34（41% 錯誤），不採用；
-        # _w12_nargs 僅保留於 ext_descriptors 供對照，不入簽名。
+        # w12 推定 nargs 僅在無呼叫點時入簽名並明標推定（見上）。
         _frame = _frames.pop() if len(_frames) == 1 else None
         _ret_code = (_w[6] >> 8) if (_w[6] & 0xFF) == 2 else 0
         _ext_sig[_off] = {
@@ -14765,69 +15033,92 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     link_matched = 0
     if declare_pool:
         for fn in declare_pool["functions"]:
-            desc_off = None
-            if fn["link"] not in (0, 0x48) and fn["link"] in ext_by_w23:
-                desc_off = ext_by_w23[fn["link"]]
-                declare_name_by_desc[desc_off] = fn["name"]
+            sym = 90 + fn["off"] - _pool_start
+            desc_offs = ext_by_w23.get(sym, [])
+            desc_off = desc_offs[0] if desc_offs else None
+            for _o in desc_offs:
+                declare_name_by_desc[_o] = fn["name"]
+            if desc_offs:
                 link_matched += 1
-            sig_info = _ext_sig.get(desc_off) if desc_off else None
-            if sig_info and sig_info["nargs"] is not None:
+            # 同符號多描述子合併證據（同 Declare 多模組宣告）
+            sigs = [_ext_sig[o] for o in desc_offs]
+            sig_info = sigs[0] if sigs else None
+            dll_name = fn["dll"]
+            for _o in desc_offs:
+                if ext_recs[_o][20] in _sym_dll:
+                    dll_name = _sym_dll[ext_recs[_o][20]]
+                    break
+            nargs_set = {s["nargs"] for s in sigs
+                         if s["nargs"] is not None}
+            nargs = nargs_set.pop() if len(nargs_set) == 1 else None
+            nargs_src = "呼叫點 operand（證實）" if nargs is not None \
+                else None
+            if nargs is None and desc_offs:
+                _guesses = {_w12_nargs[o] for o in desc_offs
+                            if o in _w12_nargs}
+                if len(_guesses) == 1:
+                    nargs = _guesses.pop()
+                    nargs_src = ("w12 區塊差推定（表頭+8B/引數，"
+                                 "全語料精確率 96.3%，推定）")
+            frames = {s["frame_bytes"] for s in sigs
+                      if s["frame_bytes"] is not None}
+            frame = frames.pop() if len(frames) == 1 else None
+            call_sites = sum(s["call_sites"] for s in sigs)
+            if sig_info and nargs is not None:
                 kind = "Function" if sig_info["is_function"] else "Sub"
-                nargs = sig_info["nargs"]
-                frame = sig_info["frame_bytes"]
-                # 引數型別：frame bytes 僅給總寬度；2B/引數=窄型別，
-                # 超出部分為 4B 引數（Long/Single/ByVal String 等），
-                # 逐引數歸屬未解，型別以 Any 呈現並明標推定。
                 arg_str = ", ".join(f"arg{k + 1} As Any"
                                     for k in range(nargs))
                 ret = (f" As {sig_info['return_type']}"
                        if sig_info["return_type"] else "")
                 signature = (f"Declare {kind} {fn['name']} "
-                             f"Lib \"{fn['dll']}\" ({arg_str}){ret}")
-                # 第二十三輪 D 查證：link=w23 名稱↔描述子對應有反例
-                # （Spades27 BitBlt link 對到 1 引數 ext，真 BitBlt
-                # 9 引數 ext 無名），對應未驗證，故不計完整簽名；
-                # 簽名行僅呈現，證據明標。nargs 本身為呼叫點
-                # operand（ext480 BitBlt 9 引數/frame20B 驗證）。
-                complete = False
+                             f"Lib \"{dll_name}\" ({arg_str}){ret}")
+                # 核心簽名證實 = 名稱/Lib（符號偏移鍵）+ kind/回傳
+                # （w6）+ nargs（呼叫點）；逐引數型別/ByVal/引數名
+                # 未解（Any/argN 推定），故 signature_complete 僅在
+                # nargs 證實時為 True 並於證據欄明標型別未解，
+                # 與 VB1 完整（含型別）口徑分開揭露。
+                complete = nargs_src.startswith("呼叫點")
                 evidence = (
-                    "名稱/Lib 池記錄；Function/Sub+回傳型別 ext w6；"
-                    f"nargs {sig_info['nargs_source']}；"
+                    "名稱/Lib 符號偏移鍵 w23=90+池偏移、DLL w20；"
+                    "Function/Sub+回傳型別 ext w6；"
+                    f"nargs {nargs_src}；"
                     "引數名生成 argN、型別 Any（逐引數型別/ByVal "
-                    "未解，推定）；Alias 未解（池無別名欄證據）；"
-                    "名稱↔描述子 link=w23 對應未驗證（有誤配反例）"
-                    + (f"；frame={frame}B" if frame is not None else ""))
+                    "未解，推定）；Alias 未解（池名即匯出名推定）"
+                    + (f"；frame={frame}B" if frame is not None else "")
+                    + (f"；描述子 {len(desc_offs)} 筆合併"
+                       if len(desc_offs) > 1 else ""))
             elif sig_info:
                 kind = "Function" if sig_info["is_function"] else "Sub"
                 ret = (f" As {sig_info['return_type']}"
                        if sig_info["return_type"] else "")
                 signature = (f"Declare {kind} {fn['name']} "
-                             f"Lib \"{fn['dll']}\" (...){ret}"
+                             f"Lib \"{dll_name}\" (...){ret}"
                              "（參數個數未解）")
                 complete = False
-                evidence = ("名稱/Lib 池記錄；Function/Sub+回傳型別 "
+                evidence = ("名稱/Lib 符號偏移鍵；Function/Sub+回傳型別 "
                             "ext w6；nargs 無呼叫點/w12 證據，未解")
             else:
                 signature = (f"Declare Function/Sub {fn['name']} "
-                             f"Lib \"{fn['dll']}\""
-                             "（參數型別/Alias 未解）")
+                             f"Lib \"{dll_name}\""
+                             "（無外部描述子）")
                 complete = False
-                evidence = "名稱/Lib 池記錄；描述子對應未驗證"
+                evidence = "名稱/Lib 池記錄；無對應外部描述子（未宣告使用推定）"
             declares.append({
-                "name": fn["name"], "dll": fn["dll"], "link": fn["link"],
-                "desc_off": desc_off,
+                "name": fn["name"], "dll": dll_name, "link": fn["link"],
+                "desc_off": desc_off, "desc_offs": desc_offs,
+                "symbol_off": sym,
                 "signature": signature,
                 "signature_complete": complete,
                 "signature_evidence": evidence,
                 "name_confidence": (
-                    "池記錄定案；描述子對應 link=w23 證實"
-                    if desc_off is not None else
-                    "池記錄定案；描述子對應未驗證（link=0）"),
+                    "符號偏移鍵 w23=90+池偏移（證實）"
+                    if desc_offs else
+                    "池記錄定案；無外部描述子"),
                 "is_function": bool(sig_info and sig_info["is_function"]),
                 "return_type": sig_info["return_type"] if sig_info else None,
-                "nargs": sig_info["nargs"] if sig_info else None,
-                "frame_bytes": sig_info["frame_bytes"] if sig_info else None,
-                "call_sites": sig_info["call_sites"] if sig_info else 0,
+                "nargs": nargs, "nargs_source": nargs_src,
+                "frame_bytes": frame,
+                "call_sites": call_sites,
             })
     ext_descriptors = []
     for off in sorted(ext_recs):
@@ -14842,9 +15133,10 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "frame_bytes": _ext_sig[off]["frame_bytes"],
             "call_sites": _ext_sig[off]["call_sites"],
             "name": declare_name_by_desc.get(off),
-            "name_source": ("link=w23 對應池函式名"
+            "dll": _sym_dll.get(w[20]),
+            "name_source": ("符號偏移鍵 w23=90+池偏移（證實）"
                             if off in declare_name_by_desc else
-                            "未對應（函式名對應未驗證）"),
+                            "未對應（池無此符號）"),
         })
 
     # 程序命名：事件參照且有控制項真名者「控制項_事件（推定）」；
@@ -15218,6 +15510,15 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["declare_functions"] = len(declares)
     total["ext_descriptors"] = len(ext_descriptors)
     total["declare_link_matched"] = link_matched
+    # 第二十四輪 B：符號偏移鍵對應（函式/描述子兩口徑）
+    total["declare_symbol_matched"] = link_matched
+    total["ext_symbol_matched"] = len(declare_name_by_desc)
+    total["declare_nargs_proven"] = sum(
+        1 for d in declares
+        if (d.get("nargs_source") or "").startswith("呼叫點"))
+    total["declare_nargs_inferred"] = sum(
+        1 for d in declares
+        if (d.get("nargs_source") or "").startswith("w12"))
     total["declare_signature_complete"] = sum(
         1 for d in declares if d.get("signature_complete"))
     total["ext_nargs_known"] = sum(
@@ -15480,6 +15781,10 @@ class _ExpStats:
         self.inferred_lines = 0      # 非 props 來源的推定行（幾何掃描等）
         self.inferred_prop_names = 0  # VBX 推定屬性名匯出數
         self.name_known = 0  # 名稱已解析（含 runtime-only/哨兵註解保留）
+        # 第二十四輪 B：逐類定案（非設計屬性/哨兵/結構旗標），
+        # 分母 parsed_props 不變，與真名匯出率分開揭露
+        self.resolved_props = 0
+        self.resolved_by_kind = {}
         self.tail_comments = 0
         self.controls = 0
         self.controls_generated_name = 0
@@ -15509,6 +15814,9 @@ class _ExpStats:
         d["prop_name_known_ratio"] = (
             round(self.name_known / self.parsed_props, 4)
             if self.parsed_props else None)
+        d["prop_resolved_ratio"] = (
+            round((self.exported_named + self.resolved_props)
+                  / self.parsed_props, 4) if self.parsed_props else None)
         return d
 
 
@@ -15518,12 +15826,12 @@ _EXP_VBX_CAPTION_PID = {"VBX:SSCommand": (11, 22), "VBX:SSFrame": (11,),
                         "VBX:Mh3dButn": (11,), "VBX:CGroupBox": (0,),
                         "VBX:MhThreed": (33,), "VBX:MDIChild": (7,),
                         "VBX:vsInForm": (13,), "VBX:ctCHECK": (24,),
-                        "VBX:BL3DPush": (12,)}
+                        "VBX:BL3DPush": (12,), "VBX:PicBtn": (11,)}
 _EXP_VBX_TAB_PID = {"VBX:SSFrame": 20, "VBX:SSCheck": 20,
                     "VBX:SSOption": 20, "VBX:SSPanel": 13,
                     "VBX:SSCommand": 20, "VBX:MhCardDeck": 9,
                     "VBX:Grid": 16, "VBX:Label3D": 20,
-                    "VBX:Mh3dButn": 20, "VBX:MMControl": 10}
+                    "VBX:Mh3dButn": 20, "VBX:MMControl": 10, "VBX:PicBtn": 20}
 
 # v23-C：VBX MODEL pprops 屬性名表（67 類別，index=串流 prop id）。
 # 證據：work_v19/research_vbx_model.py 對 58 支唯一 VBX 靜態解析
@@ -15536,6 +15844,7 @@ _EXP_VBX_TAB_PID = {"VBX:SSFrame": 20, "VBX:SSCheck": 20,
 # (About) 與含空白名留空。名稱分級：MODEL 證實、匯出行註明推定
 # （實際載入的 VBX 版本可能與盤點樣本不同）。
 _EXP_VBX_PROP_NAMES = {
+    'VBX:PicBtn': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'PicUp', 'PicDown', 'Stretch'),
     'VBX:CGroupBox': ('Caption', 'Name', 'Index', 'Parent', 'BackColor', 'ForeColor', 'Left', 'Top', 'Enabled', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'Height', 'Width', 'Raised', 'Shadow', 'ShadowColor', 'Align'),
     'VBX:CSFORM': ('Name', '', '', '', 'Parent', 'Tag', 'LockIcon', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', 'FormWidth', 'FormHeight', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', 'MainForm', 'hParent', 'SystemModal'),
     'VBX:CSPict': ('Name', '', '', 'Parent', 'Tag', '', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', '', '', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', '', '', '', 'BorderEffect'),
@@ -15605,6 +15914,7 @@ _EXP_VBX_PROP_NAMES = {
     'VBX:vsViewPort': ('Name', 'BackColor', 'BorderStyle', 'hWnd', 'Parent', 'Dummy', 'Index', 'Tag', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Version', '', 'VirtualWidth', 'VirtualLeft', 'LargeChangeHorz', 'SmallChangeHorz', 'VirtualHeight', 'VirtualTop', 'LargeChangeVert', 'SmallChangeVert', 'Track', 'AutoScroll', 'ConvInfo', 'Visible'),
 }
 _EXP_VBX_CLASS_FILES = {
+    'VBX:PicBtn': ('VBPICBTN.VBX',),
     'VBX:CGroupBox': ('VBGP.VBX',),
     'VBX:CSFORM': ('CSFORM.VBX',),
     'VBX:CSPict': ('CSPICT.VBX',),
@@ -15711,9 +16021,12 @@ def _exp_vbx_prop_name(cls, pid):
             return "Visible", None
     if _EXP_VBX_TAB_PID.get(cls) == pid:
         return "TabIndex", None
+    names = _EXP_VBX_PROP_NAMES.get(cls)
+    if names and isinstance(pid, int) and 0 <= pid < len(names) \
+            and names[pid] and _FP_PROP_TYPES.get((cls, pid)) == "pic":
+        return names[pid], None  # MODEL 圖片真名優先（PictureUp 等）
     if _FP_PROP_TYPES.get((cls, pid)) == "pic":
         return "Picture", None
-    names = _EXP_VBX_PROP_NAMES.get(cls)
     if names and isinstance(pid, int) and 0 <= pid < len(names) \
             and names[pid]:
         return names[pid], None
@@ -15757,6 +16070,54 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
         typ = _FP_PROP_TYPES.get((cls, pid))
         if name is not None:
             stats.name_known += 1
+        # 第二十四輪 B 逐類定案（分母不變、resolved 分開計）：
+        def _resolved(kind, line):
+            stats.resolved_props += 1
+            stats.resolved_by_kind[kind] = \
+                stats.resolved_by_kind.get(kind, 0) + 1
+            stats.exported_comment += 1
+            lines.append(line)
+        if cls in ("Form", "PictureBox") and pid in (64, 66, 98) \
+                and val == 0:
+            # pid 超出 runtime propmap（Form VB3 長57/PictureBox55、
+            # VB1 48/47）、值恆 0、僅容器類別、恆在屬性列尾：
+            # 串流結構標記推定，非設計屬性
+            _resolved("container_marker",
+                      f"' [structural] prop_{pid} = 0 (container "
+                      "stream marker, not a design property; inferred)")
+            continue
+        if cls == "Menu" and pid in (6, 7) and val == 255:
+            # prop6=Separator 旗標（Caption="-" 已編碼）、
+            # prop7=has_children（選單巢狀已編碼），menu 串流解析定案
+            _resolved("menu_structural",
+                      f"' [structural] prop_{pid} = 255 ("
+                      + ("separator flag, encoded as Caption \"-\""
+                         if pid == 6 else
+                         "has-children flag, encoded as menu nesting")
+                      + ")")
+            continue
+        if cls == "VBX:ClfFld100" and pid == 2:
+            _resolved("vbx_geom_prefix",
+                      f"' [structural] prop_2 = {val!r} (geometry "
+                      "prefix marker, not a design property; inferred)")
+            continue
+        if cls == "Timer" and pid == 6 and version == 1 \
+                and isinstance(val, int):
+            # VB1 Timer prop6 = 打包 Left/Top（2xi16；rodent
+            # 0x07F80078=Left120/Top2040、CodeBreaker
+            # 0x05280060=Left96/Top1320，皆合理設計座標，推定）
+            _left = val & 0xFFFF
+            _top = (val >> 16) & 0xFFFF
+            if _left >= 0x8000:
+                _left -= 0x10000
+            if _top >= 0x8000:
+                _top -= 0x10000
+            lines.append(f"Left = {_left}   ' [inferred: VB1 Timer "
+                         "prop6 packed Left/Top]")
+            lines.append(f"Top = {_top}   ' [inferred: VB1 Timer "
+                         "prop6 packed Left/Top]")
+            stats.exported_named += 1
+            continue
         # 幾何四元組 -> Left/Top/Width/Height（或 X1..Y2 單值另走）
         if typ in ("geom8", "geom16") and isinstance(val, (list, tuple)) \
                 and len(val) == 4:
@@ -15817,6 +16178,10 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
                 pic = queue.pop(0)
             if ln in (-1, 0) or (pic and pic.get("sentinel")):
                 stats.picture_sentinel += 1
+                # 名稱已知、設計時未設定（哨兵）：定案非未解
+                stats.resolved_props += 1
+                stats.resolved_by_kind["picture_sentinel"] = \
+                    stats.resolved_by_kind.get("picture_sentinel", 0) + 1
                 stats.exported_comment += 1
                 lines.append(f"' [no-picture] {name or 'prop_%d' % pid}"
                              f" sentinel len={ln} (not set at design time)")
@@ -15844,7 +16209,12 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
         # MODEL 圖片類名稱但值為整數（sentinel/長度）：不具名匯出，
         # 避免 IDE 把整數當圖片設定；原始值註解保留。
         if isinstance(val, int) and re.search(
-                r"Picture|Icon|Bitmap", name):
+                r"Picture|Icon|Bitmap", name) \
+                and not name.endswith("Change"):
+            if val == 0:
+                stats.resolved_props += 1
+                stats.resolved_by_kind["picture_sentinel"] = \
+                    stats.resolved_by_kind.get("picture_sentinel", 0) + 1
             stats.exported_comment += 1
             lines.append(f"' [unresolved] prop_{pid} ({name})"
                          f" = {val!r} (picture-like name, integer"
@@ -16176,8 +16546,11 @@ def _exp_stream_pictures(stream, cls, existing):
     marker 不在掃描表），但循序文法已錨定 pid+len，payload 即
     位置 end-len..end。回補齊後的 pictures 清單。"""
     out = list(existing or [])
-    have = {(p.get("prop"), p.get("bytes")) for p in out
-            if p.get("payload")}
+    # 第二十四輪 E：去重改 (prop, payload hash)，同 pid 同長度
+    # 不同 payload（陣列控制項/雙圖）不再誤跳；逐 occ 補齊。
+    have = {(p.get("prop"),
+             hashlib.sha256(p["payload"]).hexdigest())
+            for p in out if p.get("payload")}
     try:
         props, _ok, _err, positions = _fp_parse_props(
             stream, cls, want_pos=True)
@@ -16188,21 +16561,26 @@ def _exp_stream_pictures(stream, cls, existing):
             continue
         if _FP_PROP_TYPES.get((cls, pid)) != "pic":
             continue
-        val = props.get(pid)
-        if not (isinstance(val, (list, tuple)) and len(val) == 2
-                and val[0] == "pic" and isinstance(val[1], int)
-                and val[1] > 0):
-            continue
-        if (pid, val[1]) in have:
-            continue
-        end = occs[0][2]
-        if end - val[1] < 0 or end > len(stream):
-            continue
-        payload = bytes(stream[end - val[1]:end])
-        out.append({"prop": pid, "format": _fp_picture_format(payload),
-                    "sentinel": False, "bytes": len(payload),
-                    "payload": payload,
-                    "source": "sequential-prop-position"})
+        for _pid_off, _ff, end in occs:
+            # 值 = i32 長度 + payload（循序文法錨定，逐 occ 讀長）
+            try:
+                ln = struct.unpack_from(
+                    "<i", stream, _pid_off + 1)[0]
+            except Exception:
+                continue
+            if ln <= 0 or end - ln < 0 or end > len(stream):
+                continue
+            payload = bytes(stream[end - ln:end])
+            key = (pid, hashlib.sha256(payload).hexdigest())
+            if key in have:
+                continue
+            have.add(key)
+            meta = _fp_picture_meta(
+                {"prop": pid, "marker": "", "sentinel": False,
+                 "format": _fp_picture_format(payload),
+                 "payload": payload}, with_payload=True)
+            meta["source"] = "sequential-prop-position"
+            out.append(meta)
     return out
 
 
@@ -16393,7 +16771,7 @@ def _exp_render_form(version, form, module, stats, target_vb6,
                 seen_ocx.append(ocx)
                 lines.append('Object = "%s#%s#0"; "%s"'
                              % (ocx[1], ocx[2], ocx[3]))
-    lines.append("' [exported by vb1_decoder v23-C: pseudo-recovery,"
+    lines.append("' [exported by vb1_decoder v24: pseudo-recovery,"
                  " not original source; see recovery report]")
     if generated_form:
         lines.append("' [generated-name] form name not recovered")
@@ -16711,7 +17089,7 @@ def export_project(exe_path, report, out_dir):
 def _exp_recovery_report(exe_path, report, st):
     ver = st["vb_version"]
     lines = [
-        "# 復原報告（vb1_decoder v23-C 專案匯出）", "",
+        "# 復原報告（vb1_decoder v24 專案匯出）", "",
         f"- 來源：`{os.path.basename(exe_path or '')}`（VB{ver}，"
         "只靜態分析，未執行）",
         f"- 匯出目標：{st['target']}；專案檔 `{st['project_file']}`",
@@ -16941,6 +17319,25 @@ def parse_exported_project(out_dir):
     for f in form_files + bas_files:
         chk("project_files_exist",
             os.path.isfile(os.path.join(out_dir, f)))
+    # 第二十四輪 E 強化：孤兒 FRM/BAS（目錄有、專案清單無）、
+    # 清單重複、BAS 程序平衡（證據：真專案 SCROLL-1/ATT 清單
+    # 與檔案一一對應；IDE 實開未測，僅格式層級）
+    _listed = {x.lower() for x in form_files + bas_files}
+    chk("project_no_dup_files",
+        len(form_files + bas_files) == len(_listed))
+    for _f in files:
+        if _f.lower().endswith((".frm", ".bas")):
+            chk("no_orphan_frm_bas", _f.lower() in _listed)
+    for _f in bas_files:
+        _bp = os.path.join(out_dir, _f)
+        if os.path.isfile(_bp):
+            _bt = open(_bp, "rb").read().decode("latin1")
+            _subs = len(re.findall(
+                r"(?mi)^\s*(?:Public\s+|Private\s+)?"
+                r"(?:Sub|Function)\s+\w+", _bt))
+            _ends = len(re.findall(
+                r"(?mi)^\s*End\s+(?:Sub|Function)\s*$", _bt))
+            chk("bas_proc_balance", _subs == _ends)
     for o in objects:
         chk("object_line_format", bool(re.match(
             r"\{[0-9A-Fa-f-]{36}\}#\d+\.\d+#\d+;\s*\S+\.OCX$", o, re.I)))
@@ -16957,6 +17354,18 @@ def parse_exported_project(out_dir):
             continue
         ftext = open(path, "rb").read().decode("latin1")
         parsed = parse_text_frm(ftext)
+        # 第二十四輪 E：VERSION 與目標一致（VB6=5.00；VB2/VB3
+        # 真檔 2.00，如 SCROLL-1/ATT；VB2 1.00 亦接受）、
+        # VB6 Attribute VB_Name 與根表單名一致
+        _vm = re.match(r"VERSION (\d+\.\d+)", ftext)
+        chk("frm_version_target", bool(_vm) and (
+            _vm.group(1) == "5.00" if is_vbp
+            else _vm.group(1) in ("1.00", "2.00")))
+        if is_vbp and parsed["root"]:
+            _am = re.search(
+                r'Attribute VB_Name = "([^"]+)"', ftext)
+            chk("frm_attribute_name", bool(_am) and
+                _am.group(1) == parsed["root"]["name"])
         chk("frm_blocks_closed", parsed["unclosed"] == 0)
         chk("frm_root_present", parsed["root"] is not None)
         target_vb6 = (parsed["version"] == "5.00")
@@ -17008,11 +17417,17 @@ def parse_exported_project(out_dir):
                          "record_bytes": rec["record_bytes"],
                          "payload_bytes": rec["payload_bytes"]})
         for frx_name, ivs in spans.items():
-            ivs.sort()
+            # 第二十四輪 E：FRX 精確覆蓋（真檔 ADVSETTI/ALLTHETI/
+            # SETTIME 記錄自 0 起無空洞恰覆蓋全檔）；重複參照
+            # 同一記錄先去重再判空洞/覆蓋
+            ivs = sorted(set(ivs))
             for (a0, a1), (b0, _b1) in zip(ivs, ivs[1:]):
                 chk("frx_records_no_overlap", a1 <= b0)
+                chk("frx_no_gap", a1 == b0)
             size = os.path.getsize(os.path.join(out_dir, frx_name))
             chk("frx_records_within_file", ivs[-1][1] <= size)
+            chk("frx_exact_coverage",
+                ivs[0][0] == 0 and ivs[-1][1] == size)
         forms.append({"file": fname, "root": root_name,
                       "version": parsed["version"],
                       "controls": parsed["controls"] - 1,
@@ -17036,13 +17451,17 @@ def parse_exported_project(out_dir):
 
 def detect_binary_frm(data):
     """散裝二進位表單偵測：回 VB 版本 1/2/3 或 None。
-    魔數與 exe 內表單資源相同（VB1 23cc、VB2 ffcc2b00、
-    VB3 ffcc2c00）；真散裝 .FRM 未實測，僅以 exe 表單段切出驗證。"""
+    魔數與 exe 內表單資源相同（VB1 23cc、VB2 ffcc2b、VB3 ffcc2c；
+    第 4 byte 0x00/0x80 兩型皆見於真檔，0x80 型為第二十四輪 D
+    VB2 官方範例實測）。真散裝 .FRM 已實測：VB1/VB3（第二十三輪 E）
+    ＋VB2（第二十四輪 D，KWAJ 解壓官方範例）。"""
     if data[:2] == b"\x23\xcc" and len(data) > 15:
         return 1
-    if data[:4] == b"\xff\xcc\x2b\x00":
+    if data[:3] == b"\xff\xcc\x2b" and len(data) > 15 \
+            and data[3] in (0x00, 0x80):
         return 2
-    if data[:4] == b"\xff\xcc\x2c\x00":
+    if data[:3] == b"\xff\xcc\x2c" and len(data) > 15 \
+            and data[3] in (0x00, 0x80):
         return 3
     return None
 
@@ -17051,6 +17470,10 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
     """散裝二進位 .FRM（VB1-3）轉文字 .FRM+.FRX+復原報告。
     無名稱清單（VB2/VB3 散裝檔不含 exe 的名稱 RCDATA 時）控制項名
     以生成名明標；無程式碼段（表單 blob 僅設計資料）。"""
+    _ms = detect_mscompress(data)
+    if _ms is not None:
+        # 安裝壓縮散裝檔（.FR_ 等）：先靜態解壓再轉換
+        data, _ms_info = decompress_mscompress(data)
     version = detect_binary_frm(data)
     if version is None:
         raise ValueError("不是 VB1-3 二進位表單（魔數不符）")
@@ -18723,6 +19146,1049 @@ _PACKER_STRINGS = [
 ]
 
 
+# ===========================================================================
+# 第二十四輪 D：DOS/NE packer 靜態解包＋MS 安裝壓縮（KWAJ/SZDD）
+# 格式證據：Deark（Jason Summers，MIT-style）公開原始碼的格式邏輯
+# （lzexe/exepack/pklite/diet/mscompress 模組，僅學格式、自行實作，
+#  在此 credit）＋真樣本靜態驗證（見 work_v24/d_pack/report.md）。
+# 邊界：LZEXE/EXEPACK/PKLITE/DIET 為 DOS MZ packer，不封裝 NE 本體；
+# 真 NE packer（PKLite 2.01 Windows/WinLite/PackWin/Shrinker NE）
+# 無公開完整格式，本輪僅偵測＋明標未解，不宣稱可解。
+# 樣本只靜態分析，絕不執行；解包輸出為重建 MZ（表頭欄位部分推估，
+# 明標於 info["warnings"]），不保證與原檔逐位元組相同。
+# ===========================================================================
+
+
+def _mz_fields(data):
+    """MZ 表頭欄位；非 MZ 或太短回 None。cs/ss 為 signed。"""
+    if len(data) < 28 or data[:2] != b"MZ":
+        return None
+    u = lambda o: struct.unpack_from("<H", data, o)[0]
+    s = lambda o: struct.unpack_from("<h", data, o)[0]
+    hdr_para = u(8)
+    pages, last = u(4), u(2)
+    end_code = (pages - 1) * 512 + last if pages else len(data)
+    if last == 0 and pages:
+        end_code = pages * 512
+    return {"last_page": last, "pages": pages, "reloc_count": u(6),
+            "hdr_para": hdr_para, "minmem": u(10), "maxmem": u(12),
+            "ss": s(14), "sp": u(16), "checksum": u(18), "ip": u(20),
+            "cs": s(22), "reloc_pos": u(24), "overlay_no": u(26),
+            "start": hdr_para * 16,
+            "entry": hdr_para * 16 + s(22) * 16 + u(20),
+            "end_code": min(end_code, len(data)) if end_code else len(data)}
+
+
+def _pat_match(mem, pat):
+    """pat 為 bytes，0x3f('?') 為萬用；mem 太短回 False。"""
+    if len(mem) < len(pat):
+        return False
+    return all(p == 0x3F or p == m for m, p in zip(mem, pat))
+
+
+def _pat_search(mem, pat, start=0, end=None):
+    end = len(mem) if end is None else min(end, len(mem))
+    for i in range(start, end - len(pat) + 1):
+        if _pat_match(mem[i:], pat):
+            return i
+    return -1
+
+
+def _build_mz(code, relocs, ss, sp, cs, ip, minmem, maxmem, overlay=b""):
+    """重建 MZ：28B 表頭＋reloc 表＋16 對齊 code＋overlay。
+    relocs 為 [(offset, segment)]。表頭為重建值，非原檔保證。"""
+    reloc_bytes = b"".join(struct.pack("<HH", o & 0xFFFF, s & 0xFFFF)
+                            for o, s in relocs)
+    start = (28 + len(reloc_bytes) + 15) // 16 * 16
+    total = start + len(code)
+    hdr = struct.pack("<HHHHHHHHHHHHHH", 0x5A4D, total % 512,
+                      (total + 511) // 512, len(relocs), start // 16,
+                      minmem & 0xFFFF, maxmem & 0xFFFF, ss & 0xFFFF, sp,
+                      0, ip, cs & 0xFFFF, 28, 0)
+    return hdr + reloc_bytes + b"\x00" * (start - 28 - len(reloc_bytes)) \
+        + code + overlay
+
+
+class _LsbBitReader:
+    """LSB-first 位元流：16-bit LE 字組補充，literal byte 與位元
+    字組交錯消費（LZEXE/PKLITE 共通型式）。pos 為下一 byte 位置，
+    nbits 為位元緩衝剩餘位元數（PKLITE extra 模式需要）。"""
+
+    def __init__(self, data, pos, end):
+        self.data, self.pos, self.end = data, pos, end
+        self.bb = 0
+        self.nbits = 0
+
+    def _fill(self):
+        if self.pos + 2 > self.end:
+            raise ValueError("位元流截斷（補充位元字組）")
+        self.bb = struct.unpack_from("<H", self.data, self.pos)[0]
+        self.pos += 2
+        self.nbits = 16
+
+    def bit(self):
+        if self.nbits == 0:
+            self._fill()
+        v = self.bb & 1
+        self.bb >>= 1
+        self.nbits -= 1
+        if self.nbits == 0:
+            self._fill()
+        return v
+
+    def byte(self):
+        if self.pos >= self.end:
+            raise ValueError("位元流截斷（讀 byte）")
+        v = self.data[self.pos]
+        self.pos += 1
+        return v
+
+
+def _lz77_copy(out, dist, length):
+    if dist < 1 or dist > len(out):
+        raise ValueError(f"LZ77 距離 {dist} 超出已輸出 {len(out)}")
+    for _ in range(length):
+        out.append(out[-dist])
+
+
+# --- DOS packer 偵測 -------------------------------------------------------
+
+_PKLITE_INTRO = [
+    (b"\xb8??\xba??\x8c\xdb\x03\xd8\x3b", 100, "v1.00-1.05 型"),
+    (b"\xb8??\xba??\x05\x00\x00\x3b\x06", 112, "v1.12-1.15 型"),
+    (b"\x50\xb8??\xba??\x05\x00\x00\x3b", 150, "v1.50-2.01 型"),
+    (b"\xb8??\xba??\x05\x00\x00\x3b\x2d", 251, "Megalite 型"),
+]
+
+
+def _pklite_intro_class(ep):
+    for pat, cls, _name in _PKLITE_INTRO:
+        if _pat_match(ep, pat):
+            return cls
+    return 0
+
+
+def detect_dos_packer(data):
+    """DOS MZ packer 偵測（入口指紋為主，簽名字串為輔）。
+    回 {name, variant, evidence, unpackable} 或 None。
+    NE/PE 檔的 DOS stub 也可能被封裝；呼叫端自行判讀。"""
+    mz = _mz_fields(data)
+    if mz is None:
+        return None
+    ep = data[mz["entry"]:mz["entry"] + 512] \
+        if 0 <= mz["entry"] < len(data) else b""
+    # LZEXE：0.91 入口指紋＋*FAB*；0.90 以表頭簽名為主
+    if ep[:4] == b"\x06\x0e\x1f\x8b" and ep[233:238] == b"*FAB*":
+        return {"name": "LZEXE", "variant": "0.91",
+                "evidence": "入口 060e1f8b＋*FAB*@+233", "unpackable": True}
+    if data[0x1C:0x20] in (b"LZ90", b"LZ91"):
+        ver = data[0x1C:0x20].decode()
+        return {"name": "LZEXE", "variant": ver,
+                "evidence": f"表頭 0x1C 簽名 {ver}",
+                "unpackable": ver == "LZ91"}
+    # EXEPACK：reloc=0、IP 16/18/20、RB@entry-2、epilog
+    if mz["reloc_count"] == 0 and mz["ip"] in (16, 18, 20) \
+            and data[mz["entry"] - 2:mz["entry"]] == b"RB" \
+            and b"\xcd\x21\xb8\xff\x4c\xcd\x21" in ep[200:320]:
+        return {"name": "EXEPACK", "variant": f"hdr{mz['ip']}",
+                "evidence": "RB@entry-2＋epilog cd21b8ff4ccd21"
+                            f"＋IP={mz['ip']}",
+                "unpackable": True}
+    # PKLITE：典型入口佈局＋intro 指紋
+    if mz["ip"] == 256 and mz["cs"] == -16 and mz["reloc_count"] <= 2 \
+            and mz["entry"] == mz["start"]:
+        cls = _pklite_intro_class(ep)
+        if cls:
+            ver = struct.unpack_from("<H", data, 0x1C)[0] \
+                if len(data) >= 0x1E else 0
+            return {"name": "PKLITE", "variant": f"intro{cls}",
+                    "evidence": "IP=0x100/CS=-16＋intro 指紋"
+                                f"（表頭版本欄 0x{ver:04x}，僅供參考）",
+                    "unpackable": cls in (100, 112, 150)}
+    # DIET：入口指紋（CS=0、IP 0/3、reloc<=1）
+    if mz["cs"] == 0 and mz["ip"] in (0, 3) and mz["reloc_count"] <= 1:
+        for off in (20, 40, 45):
+            seg = ep[off:off + 27]
+            if _pat_match(seg, b"\x8e\xdb\x8e\xc0\x33\xf6\x33\xff"
+                               b"\xb9\x08\x00\xf3\xa5\x4b\x48\x4a") \
+                    and len(seg) > 26 and seg[26] == 0x8B:
+                return {"name": "DIET", "variant": f"ep+{off}",
+                        "evidence": f"入口指紋@+{off}（CS=0/IP={mz['ip']}）",
+                        "unpackable": False}
+    # Shrinker（DOS 證據：SHR3@48）
+    if data[48:52] == b"SHR3":
+        return {"name": "Shrinker", "variant": "SHR3",
+                "evidence": "SHR3@48", "unpackable": False}
+    # 其他 DOS packer 入口指紋（僅偵測；型式依 Deark 公開模組）
+    if mz["reloc_count"] == 0 and mz["start"] == 32 \
+            and mz["entry"] != mz["start"] \
+            and _pat_match(ep, b"\xb8??\x8c\xca\x03\xd0\x8c\xc9\x81\xc1"):
+        return {"name": "WWPACK", "variant": "", "evidence": "入口指紋",
+                "unpackable": False}
+    if mz["reloc_count"] == 0 and mz["start"] == 32 \
+            and mz["entry"] == mz["start"] \
+            and _pat_match(ep, b"\xbd??\x50\x06\x8c\xcb\x03\xdd\x8c\xd2"
+                               b"\x4b\x8e\xdb\xbe"):
+        return {"name": "COMPACK", "variant": "", "evidence": "入口指紋",
+                "unpackable": False}
+    _rnc = b"\x8c\xd3\x8e\xc3\x8c\xca\x8e\xda\x8b\x0e\x08\x00\x8b\xf1\x83\xee"
+    if _pat_match(ep, _rnc) or _pat_match(ep[1:], _rnc):
+        return {"name": "RNC PROPACK", "variant": "",
+                "evidence": "入口指紋", "unpackable": False}
+    if mz["reloc_count"] == 0 and mz["sp"] == 0x100 and mz["ip"] == 0x100 \
+            and mz["cs"] == -16 \
+            and _pat_match(ep, b"\x9c\x55\x56\x8c\xcd\x83\xc5\x10\x8d\xb6"):
+        return {"name": "Spacemaker", "variant": "",
+                "evidence": "入口指紋", "unpackable": False}
+    return None
+
+
+def detect_ne_packer(data):
+    """NE（Win16）packer 偵測。回 {name, evidence, unpackable:False}
+    或 None。無公開完整格式，一律僅偵測、明標未解。
+    PKLite NE 簽名為公開資料（@66 版權字串、TNT4@NE+8），
+    本輪無真樣本驗證；WinLite 以 segment 結構異常＋字串推定。"""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None
+    lf = struct.unpack_from("<I", data, 0x3C)[0]
+    if lf + 64 > len(data) or data[lf:lf + 2] != b"NE":
+        return None
+    if data[66:72] in (b"PKlite", b"Pklite", b"PKLITE"):
+        return {"name": "PKLite NE",
+                "evidence": f"@66 版權字串 {data[66:72]!r}"
+                            "（公開資料，未真樣本驗證）",
+                "unpackable": False}
+    if data[lf + 8:lf + 12] == b"TNT4":
+        return {"name": "PKLite NE",
+                "evidence": "TNT4@NE+8（公開資料，未真樣本驗證）",
+                "unpackable": False}
+    if data[48:52] == b"SHR3":
+        return {"name": "Shrinker NE（推定）",
+                "evidence": "SHR3@48（DOS 證據，NE 版識別未證實）",
+                "unpackable": False}
+    # segment 結構異常：宣告長度超出檔案或與其他 segment 重疊
+    try:
+        nseg = struct.unpack_from("<H", data, lf + 0x1C)[0]
+        segtab = lf + struct.unpack_from("<H", data, lf + 0x22)[0]
+        align = struct.unpack_from("<H", data, lf + 0x32)[0]
+        ranges = []
+        anomaly = []
+        for i in range(min(nseg, 256)):
+            sector, length, _flags, _minalloc = struct.unpack_from(
+                "<HHHH", data, segtab + i * 8)
+            if sector == 0 or length == 0:
+                continue
+            off = sector << align
+            ranges.append((off, off + length, i + 1))
+            if off + length > len(data):
+                anomaly.append(f"seg{i + 1} 宣告 {length}B 超出檔案")
+        ranges.sort()
+        for (a0, a1, ai), (b0, _b1, bi) in zip(ranges, ranges[1:]):
+            if b0 < a1:
+                anomaly.append(f"seg{ai}/seg{bi} 檔案範圍重疊")
+    except Exception:
+        anomaly = []
+    if anomaly:
+        name = "WinLite（推定）" if b"WinLite" in data \
+            else "NE packer（推定）"
+        return {"name": name,
+                "evidence": "segment 結構異常：" + "；".join(anomaly[:4]),
+                "unpackable": False}
+    return None
+
+
+# --- LZEXE 解包 ------------------------------------------------------------
+
+def unpack_lzexe(data):
+    """LZEXE 0.91 靜態解包。回 (bytes, info)。0.90 未實作（無真樣本，
+    reloc 表為 EXEPACK 型式，見 report 未解）。"""
+    mz = _mz_fields(data)
+    det = detect_dos_packer(data)
+    if mz is None or not det or det["name"] != "LZEXE":
+        raise ValueError("不是 LZEXE 封裝檔（入口指紋/簽名不符）")
+    if det["variant"] in ("LZ90", "0.90"):
+        raise ValueError("LZEXE 0.90 未實作解包（無真樣本驗證，明標）")
+    if mz["cs"] < 0:
+        raise ValueError("LZEXE host CS 為負，未支援")
+    ephdr = mz["start"] + mz["cs"] * 16
+    if ephdr + 14 > len(data):
+        raise ValueError("LZEXE special header 超出檔案")
+    g_ip, g_cs, g_sp, g_ss, cmpr_para, field5, field6 = \
+        struct.unpack_from("<HhHhHHH", data, ephdr)
+    # reloc 表（0.91 delta 編碼）@ephdr+344，終點 ephdr+field6
+    relocs = []
+    pos = ephdr + 344
+    end = ephdr + field6
+    if end > len(data):
+        raise ValueError("LZEXE reloc 表超出檔案")
+    acc = 0
+    while True:
+        if pos >= end or len(relocs) > 65535:
+            raise ValueError("LZEXE reloc 表未正常結束")
+        x = data[pos]
+        pos += 1
+        if x == 0:
+            if pos + 2 > end:
+                raise ValueError("LZEXE reloc 表截斷")
+            x2 = struct.unpack_from("<H", data, pos)[0]
+            pos += 2
+            if x2 == 0:
+                acc += 0xFFF0
+                continue
+            if x2 == 1:
+                break
+            acc += x2
+        else:
+            acc += x
+        relocs.append((acc & 0xF, acc >> 4))
+    # 主資料解壓
+    cmpr_start = ephdr - cmpr_para * 16
+    if cmpr_start < mz["start"]:
+        raise ValueError("LZEXE 壓縮資料起點異常")
+    r = _LsbBitReader(data, cmpr_start, ephdr)
+    out = bytearray()
+    while True:
+        if len(out) > 2 * 1024 * 1024:
+            raise ValueError("LZEXE 解壓輸出異常過大")
+        if r.bit():
+            out.append(r.byte())
+            continue
+        if r.bit() == 0:  # 00：短 match
+            length = (r.bit() << 1) + r.bit() + 2
+            dist = 0x100 - r.byte()
+        else:  # 01：長 match
+            lb = r.byte()
+            hb = r.byte()
+            dist = 0x2000 - (((hb & 0xF8) << 5) | lb)
+            if hb & 7:
+                length = (hb & 7) + 2
+            else:
+                xb = r.byte()
+                if xb == 0:
+                    break
+                if xb == 1:
+                    continue  # segment 標記 no-op
+                length = xb + 1
+        _lz77_copy(out, dist, length)
+    minmem, maxmem = mz["minmem"], mz["maxmem"]
+    if maxmem:
+        new_min = (minmem - field5 - ((field6 + 15) // 16) - 9) & 0xFFFF
+        if maxmem != 0xFFFF:
+            maxmem = (maxmem - (minmem - new_min)) & 0xFFFF
+        minmem = new_min
+    overlay = data[mz["end_code"]:] if mz["end_code"] < len(data) else b""
+    result = _build_mz(bytes(out), relocs, g_ss, g_sp, g_cs, g_ip,
+                       minmem, maxmem, overlay)
+    return result, {"packer": "LZEXE", "variant": det["variant"],
+                    "reloc_count": len(relocs),
+                    "unpacked_code": len(out),
+                    "warnings": ["MZ 表頭為重建值（minmem/maxmem 依 "
+                                 "unlzexe 公式推算），非原檔逐位元組保證"]}
+
+
+# --- EXEPACK 解包 ----------------------------------------------------------
+
+def _exepack_relocs(data, pos, end):
+    """EXEPACK/LZEXE0.90 reloc 表：16 組（segment=n*0x1000），
+    每組 u16 count＋count 個 u16 offset。"""
+    relocs = []
+    for seg_i in range(16):
+        if pos + 2 > end:
+            raise ValueError("EXEPACK reloc 表截斷（組計數）")
+        count = struct.unpack_from("<H", data, pos)[0]
+        pos += 2
+        if pos + count * 2 > end:
+            raise ValueError("EXEPACK reloc 表截斷（entries）")
+        for _ in range(count):
+            off = struct.unpack_from("<H", data, pos)[0]
+            pos += 2
+            relocs.append((off, seg_i * 0x1000))
+    return relocs, pos
+
+
+def unpack_exepack(data):
+    """EXEPACK 靜態解包（反向 RLE）。回 (bytes, info)。"""
+    mz = _mz_fields(data)
+    det = detect_dos_packer(data)
+    if mz is None or not det or det["name"] != "EXEPACK":
+        raise ValueError("不是 EXEPACK 封裝檔（RB/epilog 指紋不符）")
+    hdr = mz["start"] + mz["cs"] * 16
+    hdrsize = mz["ip"]
+    if hdr + hdrsize > len(data):
+        raise ValueError("EXEPACK header 超出檔案")
+    g_ip = struct.unpack_from("<H", data, hdr)[0]
+    g_cs = struct.unpack_from("<h", data, hdr + 2)[0]
+    exepack_size = struct.unpack_from("<H", data, hdr + 6)[0]
+    p = hdr + 8 + (2 if hdrsize == 20 else 0)
+    g_sp = struct.unpack_from("<H", data, p)[0]
+    g_ss = struct.unpack_from("<h", data, p + 2)[0]
+    dest_len = struct.unpack_from("<H", data, p + 4)[0]
+    skip_len = struct.unpack_from("<H", data, p + 6)[0] \
+        if hdrsize >= 18 else 1
+    # decoder 長度：找 reloc 指標後型式，否則用 epilog 前指標
+    ep = mz["entry"]
+    decoder_len = 0
+    f = data.find(b"\x0e\x1f\x8b\x1e\x04\x00\xfc\x33", ep + 100, ep + 200)
+    if f > ep:
+        decoder_len = struct.unpack_from("<H", data, f - 2)[0] - hdrsize
+    else:
+        epi = data.find(b"\xcd\x21\xb8\xff\x4c\xcd\x21", ep + 200, ep + 320)
+        if epi > ep:
+            decoder_len = struct.unpack_from("<H", data, epi - 2)[0] \
+                + 22 - hdrsize
+    if not (180 <= decoder_len <= 400):
+        raise ValueError(f"EXEPACK decoder 長度異常 {decoder_len}")
+    relocs, reloc_end = _exepack_relocs(data, ep + decoder_len,
+                                        hdr + exepack_size)
+    # 主資料反向解壓
+    cmpr_len = 16 * (mz["cs"] - skip_len + 1)
+    uncmpr_len = 16 * (dest_len - skip_len + 1)
+    if cmpr_len < 0 or uncmpr_len < 0 \
+            or mz["start"] + cmpr_len > len(data):
+        raise ValueError("EXEPACK 壓縮/解壓長度異常")
+    buf = bytearray(data[mz["start"]:mz["start"] + cmpr_len])
+    if len(buf) < uncmpr_len:
+        buf += b"\x00" * (uncmpr_len - len(buf))
+    src, dst = cmpr_len, uncmpr_len
+    while True:
+        if src < 1:
+            raise ValueError("EXEPACK 串流截斷（opcode）")
+        src -= 1
+        opcode = buf[src]
+        if 0xB0 <= opcode <= 0xB3:
+            if src < 2:
+                raise ValueError("EXEPACK 串流截斷（count）")
+            src -= 1
+            count = buf[src] << 8
+            src -= 1
+            count |= buf[src]
+            if dst < count:
+                raise ValueError("EXEPACK 輸出溢位")
+            if opcode in (0xB0, 0xB1):
+                if src < 1:
+                    raise ValueError("EXEPACK 串流截斷（run byte）")
+                src -= 1
+                n = buf[src]
+                for _ in range(count):
+                    dst -= 1
+                    buf[dst] = n
+            else:
+                if src < count:
+                    raise ValueError("EXEPACK 串流截斷（literal）")
+                for _ in range(count):
+                    src -= 1
+                    dst -= 1
+                    buf[dst] = buf[src]
+            if opcode in (0xB1, 0xB3):
+                break
+        elif opcode == 0xFF and dst == uncmpr_len:
+            continue  # 尾端 padding
+        else:
+            raise ValueError(f"EXEPACK 未知 opcode 0x{opcode:02x}")
+    code = bytes(buf[:uncmpr_len])
+    # minmem 推估：總記憶體不減少
+    cmpr_total = (mz["end_code"] - mz["start"]) + mz["minmem"] * 16
+    cmpr_total = (cmpr_total + 15) // 16 * 16
+    minmem = max(0, (cmpr_total - len(code) + 15) // 16) \
+        if cmpr_total >= len(code) else 0
+    overlay = data[hdr + exepack_size:] \
+        if hdr + exepack_size < len(data) else b""
+    # overlay 僅在表頭宣告範圍外才保留，避免把 reloc 後 padding 當 overlay
+    if mz["end_code"] >= hdr + exepack_size:
+        overlay = data[mz["end_code"]:]
+    result = _build_mz(code, relocs, g_ss, g_sp, g_cs, g_ip,
+                       minmem, mz["maxmem"], overlay)
+    return result, {"packer": "EXEPACK", "variant": det["variant"],
+                    "reloc_count": len(relocs),
+                    "unpacked_code": len(code),
+                    "decoder_len": decoder_len,
+                    "warnings": ["MZ 表頭為重建值（minmem 推估、"
+                                 "表頭後自訂資料未還原），"
+                                 "非原檔逐位元組保證"]}
+
+
+# --- PKLITE 解包 -----------------------------------------------------------
+# Huffman codebook（長度<<12|code；格式常數，依 Deark 公開模組對照）
+
+_PKL_LEN_LG = (0x2003, 0x3000, 0x4002, 0x4003, 0x4004, 0x500A, 0x500B,
+               0x500C, 0x601A, 0x601B, 0x703A, 0x703B, 0x703C, 0x807A,
+               0x807B, 0x807C, 0x90FA, 0x90FB, 0x90FC, 0x90FD, 0x90FE,
+               0x90FF, 0x601C, 0x2002)
+_PKL_LEN_SM = (0x2000, 0x3004, 0x3005, 0x400C, 0x400D, 0x400E, 0x400F,
+               0x3003, 0x3002)
+_PKL_LEN120_LG = (0x2003, 0x3000, 0x4005, 0x4006, 0x5006, 0x5007, 0x6008,
+                  0x6009, 0x7020, 0x7021, 0x7022, 0x7023, 0x8048, 0x8049,
+                  0x804A, 0x9096, 0x9097, 0x6013, 0x2002, 0x4007, 0x5005)
+_PKL_LEN120_SM = (0x2003, 0x3000, 0x4004, 0x4005, 0x500E, 0x601E, 0x601F,
+                  0x4006, 0x2002, 0x4003, 0x4002)
+_PKL_OFF = (0x1001, 0x4000, 0x4001, 0x5004, 0x5005, 0x5006, 0x5007, 0x6010,
+            0x6011, 0x6012, 0x6013, 0x6014, 0x6015, 0x6016, 0x702E, 0x702F,
+            0x7030, 0x7031, 0x7032, 0x7033, 0x7034, 0x7035, 0x7036, 0x7037,
+            0x7038, 0x7039, 0x703A, 0x703B, 0x703C, 0x703D, 0x703E, 0x703F)
+_PKL_OFF120 = (0x1001, 0x3000, 0x5004, 0x5005, 0x5006, 0x5007, 0x6010,
+               0x6011, 0x6012, 0x6013, 0x6014, 0x6015, 0x702C, 0x702D,
+               0x702E, 0x702F, 0x7030, 0x7031, 0x7032, 0x7033, 0x7034,
+               0x7035, 0x7036, 0x7037, 0x7038, 0x7039, 0x703A, 0x703B,
+               0x703C, 0x703D, 0x703E, 0x703F)
+
+
+def _pkl_huff_table(codes):
+    return {(c >> 12, c & 0xFFF): i for i, c in enumerate(codes)}
+
+
+def _pkl_read_code(r, table):
+    code = 0
+    for length in range(1, 13):
+        code = (code << 1) | r.bit()
+        if (length, code) in table:
+            return table[(length, code)]
+    raise ValueError("PKLITE Huffman code 異常")
+
+
+# descrambler 型式：(pattern, count欄位, endpos欄位, jmp欄位, op欄位)
+_PKL_DESCRAMBLERS = [
+    (b"\x2d\x20\x00\x8e\xd0\x2d??\x50\x52\xb9??\xbe??\x8b\xfe"
+     b"\xfd\x90\x49\x74?\xad\x92\x33\xc2\xab\xeb\xf6", 11, 14, 22, 25),
+    (b"\x8b\xfc\x81\xef??\x57\x57\x52\xb9??\xbe??\x8b\xfe"
+     b"\xfd\x49\x74?\xad\x92\x03\xc2\xab\xeb\xf6", 10, 13, 20, 23),
+    (b"\x8b\xfc\x81\xef??\x57\x57\x52\xb9??\xbe??\x8b\xfe"
+     b"\xfd\x90\x49\x74?\xad\x92\x03\xc2\xab\xeb\xf6", 10, 13, 21, 24),
+    (b"\x59\x2d\x20\x00\x8e\xd0\x51??\x00\x50\x80\x3e\x41\x01\xc3\x75\xe6"
+     b"\x52\xb8??\xbe??\x56\x56\x52\x50\x90???????\x74", 20, 23, 38, 45),
+    (b"\x2d\x20\x00????????????\xb9??\xbe????????\x74???\x03",
+     16, 19, 28, 31),
+    (b"\x2d\x20\x00????????????\xb9??\xbe?????????\x74???\x03",
+     16, 19, 29, 32),
+    (b"\x2d\x20\x00?????????????????\xb9??\xbe??????????\x74???\x03",
+     21, 24, 35, 38),
+    (b"\x8b\xfc\x81?????????????\xbb??\xbe??????\x74???\x03",
+     17, 20, 27, 30),
+    (b"\x59\x2d\x20\x00\x8e\xd0\x51\x2d??\x50\x52\xb9??\xbe??\x8b\xfe"
+     b"\xfd\x90\x49\x74?\xad\x92\x33", 13, 16, 24, 27),
+]
+
+_PKL_COPIERS = [
+    (b"\xb9??\x33\xff\x57\xbe??\xfc\xf3\xa5", 7),
+    (b"\xb9??\x33\xff\x57\xfc\xbe??\xf3\xa5\xcb", 8),
+    (b"\x57\xb9??\xbe??\xfc\xf3\xa5\xc3", 5),
+    (b"\xb9??\x33\xff\x56\xbe??\xfc\xf2\xa5\xca", 7),
+    (b"\xb9??\x2b\xff\x57\xbe??\xfc\xf3\xa5\xcb", 7),
+]
+
+
+def unpack_pklite(data):
+    """PKLITE DOS 靜態解包（intro 100/112/150 型）。
+    走 stub 型式判定參數（descrambler/copier/decompressor/extra/
+    large/v1.20/offset XOR），不信任表頭版本欄。回 (bytes, info)。"""
+    mz = _mz_fields(data)
+    det = detect_dos_packer(data)
+    if mz is None or not det or det["name"] != "PKLITE" \
+            or not det["unpackable"]:
+        raise ValueError("不是可解的 PKLITE DOS 封裝檔（intro 指紋不符）")
+    ep_pos = mz["entry"]
+    ep = bytearray(data[ep_pos:ep_pos + 1000])
+    if len(ep) < 200:
+        raise ValueError("PKLITE stub 太短")
+    cls = _pklite_intro_class(bytes(ep))
+    # initial key（DX 立即值）
+    if ep[0] == 0x50:
+        ax_val = struct.unpack_from("<H", ep, 2)[0]
+        initial_key = struct.unpack_from("<H", ep, 5)[0]
+    else:
+        ax_val = struct.unpack_from("<H", ep, 1)[0]
+        initial_key = struct.unpack_from("<H", ep, 4)[0]
+    if cls == 100:
+        pos2 = 16
+    elif cls == 112:
+        if ep[13] == 0x73:
+            pos2 = 15
+        elif ep[13] == 0x72:
+            pos2 = 14 + 1 + ep[14]
+        else:
+            raise ValueError("PKLITE intro 112 跳轉型式未知")
+    else:  # 150
+        if ep[14] != 0x72:
+            raise ValueError("PKLITE intro 150 跳轉型式未知")
+        pos2 = 15 + 1 + ep[15]
+
+    def ip_to_eprel(ip):
+        return max(0, mz["start"] + (ip - 0x100) - ep_pos)
+
+    # descrambler（可能無）
+    scramble_method = 0
+    copier_pos = pos2
+    for pat, f_count, f_end, f_jmp, f_op in _PKL_DESCRAMBLERS:
+        if not _pat_match(bytes(ep[pos2:]), pat):
+            continue
+        op = ep[pos2 + f_op]
+        if op == 0x33:
+            scramble_method = 1  # XOR
+        elif op == 0x03:
+            scramble_method = 2  # ADD
+        else:
+            raise ValueError("PKLITE descrambler op 未知")
+        count = struct.unpack_from("<H", ep, pos2 + f_count)[0]
+        if count:
+            count -= 1
+        end_raw = struct.unpack_from("<H", ep, pos2 + f_end)[0]
+        last = ip_to_eprel(end_raw)
+        start = last + 2 - count * 2
+        if start < 0 or last + 2 > len(ep):
+            raise ValueError("PKLITE scrambled 範圍異常")
+        this_scr = struct.unpack_from("<H", ep, start)[0]
+        for pos in range(start, last + 1, 2):
+            next_scr = initial_key if pos == last else \
+                struct.unpack_from("<H", ep, pos + 2)[0]
+            dscr = (this_scr + next_scr) & 0xFFFF \
+                if scramble_method == 2 else this_scr ^ next_scr
+            struct.pack_into("<H", ep, pos, dscr)
+            this_scr = next_scr
+        jmp_field = pos2 + f_jmp
+        copier_pos = jmp_field + 1 + ep[jmp_field]
+        break
+    # copier：找 decompressor 位置欄位
+    decompr_pos = None
+    for pat, f_field in _PKL_COPIERS:
+        found = _pat_search(bytes(ep), pat, copier_pos, copier_pos + 75)
+        if found >= 0:
+            decompr_pos = ip_to_eprel(
+                struct.unpack_from("<H", ep, found + f_field)[0])
+            break
+    if decompr_pos is None or decompr_pos + 20 > len(ep):
+        raise ValueError("PKLITE copier 型式未知")
+    # decompressor：壓縮資料起點
+    v120 = False
+    large = None
+    seg = bytes(ep[decompr_pos:])
+    if _pat_match(seg, b"\xfd\x8c\xdb\x53\x83\xc3"):
+        cmpr_pos = ep_pos + ip_to_eprel(ep[decompr_pos + 6] * 16)
+    elif _pat_match(seg, b"\xfd\x8c\xdb\x53\x81\xc3"):
+        n = struct.unpack_from("<H", ep, decompr_pos + 6)[0]
+        cmpr_pos = ep_pos + ip_to_eprel(n * 16)
+    elif _pat_match(seg, b"\xfd\x5f\xc7\x85????\x4f\x4f\xbe??\x03\xf2"
+                         b"\x8b\xca\xd1\xe9\xf3"):
+        n = struct.unpack_from("<H", ep, decompr_pos + 11)[0]
+        cmpr_pos = ep_pos + 2 + ip_to_eprel(n)
+        v120, large = True, False
+    elif _pat_match(seg, b"\xfd\x5f\x4f\x4f\xbe??\x03\xf2"
+                         b"\x8b\xca\xd1\xe9\xf3"):
+        n = struct.unpack_from("<H", ep, decompr_pos + 5)[0]
+        cmpr_pos = ep_pos + 2 + ip_to_eprel(n)
+        v120, large = True, False
+    else:
+        raise ValueError("PKLITE decompressor 型式未知")
+    approx_end = cmpr_pos - ep_pos
+    if approx_end <= decompr_pos or approx_end > len(ep):
+        # 壓縮資料可能在 stub 後更遠處；approx_end 僅供型式搜尋範圍
+        approx_end = min(len(ep), max(decompr_pos + 200, approx_end))
+    stub = bytes(ep[decompr_pos:approx_end])
+    # extra compression
+    if _pat_search(stub, b"\xad\x95\xb2\x10\x72\x08\xa4\xd1\xed\x4a\x74") >= 0:
+        extra = 0
+    else:
+        f = _pat_search(stub, b"\xad\x95\xb2\x10\x72\x0b\xac??\xaa"
+                              b"\xd1\xed\x4a\x74")
+        if f < 0:
+            raise ValueError("PKLITE extra 型式未知")
+        if stub[f + 7:f + 9] == b"\x32\xc2":
+            extra = 1
+        elif stub[f + 7:f + 9] == b"\xf6\xd0":
+            extra = 2
+        else:
+            raise ValueError("PKLITE extra 子型式未知")
+    # large / v1.20
+    if large is None:
+        tail = bytes(ep[max(0, approx_end - 60):approx_end])
+        f = _pat_search(tail, b"\x01\x02\x00\x00\x03\x04\x05\x06"
+                              b"\x00\x00\x00\x00\x00\x00\x00\x00"
+                              b"\x07\x08\x09\x0a\x0b")
+        if f > 0 and tail[f - 1] in (0x09, 0x18):
+            large = tail[f - 1] == 0x18
+        elif extra and _pat_search(
+                bytes(ep[max(0, approx_end - 50):approx_end]),
+                b"\x33\xc0\x8b\xd8\x8b\xc8\x8b\xd0\x8b\xe8\x8b\xf0\x8b") >= 0:
+            v120, large = True, True
+        else:
+            raise ValueError("PKLITE large/v1.20 型式未知")
+    # offset XOR key（v1.20）
+    xor_key = 0
+    if v120:
+        f = _pat_search(bytes(ep), b"\xac\x34?\x8a",
+                        decompr_pos + 200, approx_end)
+        if f >= 0:
+            xor_key = ep[f + 2]
+    psp_sig = _pat_search(stub, b"\xc7\x06\x5c\x00\x70\x6b") >= 0 or \
+        _pat_search(stub, b"\xc7\x06\x5c\x00\x50\x4b") >= 0
+    # 解壓主資料
+    if large and v120:
+        len_codes, long_code, bias = _PKL_LEN120_LG, 17, 20
+    elif large:
+        len_codes, long_code, bias = _PKL_LEN_LG, 22, 25
+    elif v120:
+        len_codes, long_code, bias = _PKL_LEN120_SM, 7, 10
+    else:
+        len_codes, long_code, bias = _PKL_LEN_SM, 7, 10
+    ml2_0 = long_code + 1
+    ml2_1 = long_code + 2 if v120 else None
+    lit0 = long_code + 3 if v120 else None
+    len_table = _pkl_huff_table(len_codes)
+    off_table = _pkl_huff_table(_PKL_OFF120 if v120 else _PKL_OFF)
+    r = _LsbBitReader(data, cmpr_pos, len(data))
+    r._fill()
+    out = bytearray()
+    while True:
+        if len(out) > 2 * 1024 * 1024:
+            raise ValueError("PKLITE 解壓輸出異常過大")
+        if r.bit() == 0:
+            b = r.byte()
+            if extra == 1:
+                b ^= r.nbits
+            elif extra == 2:
+                b ^= 0xFF
+            out.append(b)
+            continue
+        len_raw = _pkl_read_code(r, len_table)
+        offs_hi = None
+        if len_raw < long_code:
+            matchlen = len_raw + 3
+        elif len_raw == ml2_0:
+            matchlen, offs_hi = 2, 0
+        elif len_raw == long_code:
+            b = r.byte()
+            if b == 0xFF:
+                break
+            if b == 0xFE and large:
+                continue  # segment 標記
+            if b == 0xFD and large:
+                # uncompressed area：9B 簽名+長度還原，payload 原樣
+                ln = r.byte()
+                out += b"PKLITE\x26\xa3" + bytes([ln])
+                for _ in range(ln):
+                    out.append(r.byte())
+                continue
+            if b >= 0xFD:
+                raise ValueError(f"PKLITE 未知長碼 0x{b:02x}")
+            matchlen = b + bias
+        elif lit0 is not None and len_raw == lit0:
+            out.append(0)
+            continue
+        elif ml2_1 is not None and len_raw == ml2_1:
+            matchlen, offs_hi = 2, 1
+        else:
+            raise ValueError("PKLITE 長度碼異常")
+        if offs_hi is None:
+            offs_hi = _pkl_read_code(r, off_table)
+        dist = (offs_hi << 8) | (r.byte() ^ xor_key)
+        _lz77_copy(out, dist, matchlen)
+    cmpr_end = r.pos
+    # reloc 表＋footer（SS/SP/CS/IP）
+    relocs = []
+    pos = cmpr_end
+    if extra:
+        seg = 0
+        while True:
+            if pos + 2 > len(data):
+                raise ValueError("PKLITE long reloc 表截斷")
+            count = struct.unpack_from("<H", data, pos)[0]
+            pos += 2
+            if count == 0xFFFF:
+                break
+            if seg > 0xFFFF or pos + count * 2 > len(data):
+                raise ValueError("PKLITE long reloc 表異常")
+            for _ in range(count):
+                off = struct.unpack_from(
+                    ">H" if scramble_method == 2 else "<H", data, pos)[0]
+                pos += 2
+                relocs.append((off, seg))
+            seg += 0x0FFF
+    else:
+        while True:
+            if pos >= len(data):
+                raise ValueError("PKLITE short reloc 表截斷")
+            count = data[pos]
+            pos += 1
+            if count == 0:
+                break
+            if pos + 2 + count * 2 > len(data):
+                raise ValueError("PKLITE short reloc 表異常")
+            seg = struct.unpack_from("<H", data, pos)[0]
+            pos += 2
+            for _ in range(count):
+                off = struct.unpack_from("<H", data, pos)[0]
+                pos += 2
+                relocs.append((off, seg))
+    if pos + 8 > len(data):
+        raise ValueError("PKLITE footer 截斷")
+    g_ss, g_sp, g_cs, g_ip = struct.unpack_from("<hHhH", data, pos)
+    footer_end = pos + 8
+    warnings = ["MZ 表頭為重建值（minmem/maxmem 推估），"
+                "非原檔逐位元組保證"]
+    if psp_sig:
+        warnings.append("含 PSP 簽名保護（PK/pk），解包後不保證可執行；"
+                        "本工具只作靜態分析")
+    # minmem 推估（AX 立即值）
+    minmem = mz["minmem"]
+    n = (ax_val << 4) + 0x100 - len(out)
+    if n >= 0:
+        minmem = (n + 0xF) >> 4
+    maxmem = mz["maxmem"] or 0xFFFF
+    if maxmem < minmem:
+        maxmem = minmem
+    overlay = data[mz["end_code"]:] if mz["end_code"] < len(data) else b""
+    result = _build_mz(bytes(out), relocs, g_ss, g_sp, g_cs, g_ip,
+                       minmem, maxmem, overlay)
+    return result, {"packer": "PKLITE", "variant": det["variant"],
+                    "extra": extra, "large": bool(large), "v120": v120,
+                    "scramble_method": scramble_method,
+                    "reloc_count": len(relocs),
+                    "unpacked_code": len(out),
+                    "cmpr_data_pos": cmpr_pos, "footer_end": footer_end,
+                    "warnings": warnings}
+
+
+def unpack_dos_packed(data):
+    """DOS packer 靜態解包分派。回 (bytes, info)；
+    偵測到但未實作者 raise 並明標原因。"""
+    det = detect_dos_packer(data)
+    if det is None:
+        ne_det = detect_ne_packer(data)
+        if ne_det:
+            raise ValueError(f"{ne_det['name']} 僅偵測未解包"
+                             f"（{ne_det['evidence']}；無公開完整格式）")
+        raise ValueError("未偵測到 DOS packer（LZEXE/EXEPACK/PKLITE/"
+                         "DIET 等入口指紋皆不符）")
+    if det["name"] == "LZEXE":
+        return unpack_lzexe(data)
+    if det["name"] == "EXEPACK":
+        return unpack_exepack(data)
+    if det["name"] == "PKLITE":
+        return unpack_pklite(data)
+    raise ValueError(f"{det['name']} 僅偵測未解包（{det['evidence']}；"
+                     "本輪未實作/無真樣本，明標）")
+
+
+# --- MS 安裝壓縮 KWAJ/SZDD -------------------------------------------------
+
+def detect_mscompress(data):
+    """KWAJ/SZDD 偵測。回 dict 或 None。"""
+    if data[:8] == b"KWAJ\x88\xf0\x27\xd1" and len(data) >= 14:
+        method, off, flags = struct.unpack_from("<HHH", data, 8)
+        return {"format": "KWAJ", "method": method, "data_pos": off,
+                "flags": flags}
+    if data[:8] == b"SZDD\x88\xf0\x27\x33" and len(data) >= 14:
+        return {"format": "SZDD", "mode": chr(data[8]),
+                "method": 2 if data[8] == 0x42 else "LZSS16",
+                "data_pos": 14,
+                "uncompressed_len": struct.unpack_from("<I", data, 10)[0]}
+    return None
+
+
+def _ms_lzss(data, expected_len=None):
+    """MS LZSS（SZDD/KWAJ method2）：flag LSB-first，bit1=literal，
+    match 12-bit 環形位置＋4-bit 長度+3，環形緩衝初始空白、
+    起始位置 0xFEE（真 SZDD 樣本驗證）。"""
+    ring = bytearray(b" " * 4096)
+    cur = 0xFEE
+    out = bytearray()
+    i = 0
+    while i < len(data) and (expected_len is None
+                             or len(out) < expected_len):
+        flags = data[i]
+        i += 1
+        for bit in range(8):
+            if i >= len(data) or (expected_len is not None
+                                  and len(out) >= expected_len):
+                break
+            if (flags >> bit) & 1:
+                b = data[i]
+                i += 1
+                out.append(b)
+                ring[cur] = b
+                cur = (cur + 1) & 4095
+            else:
+                if i + 1 >= len(data):
+                    raise ValueError("MS LZSS 串流截斷")
+                b0, b1 = data[i], data[i + 1]
+                i += 2
+                pos = b0 | ((b1 & 0xF0) << 4)
+                for k in range((b1 & 0xF) + 3):
+                    b = ring[(pos + k) & 4095]
+                    out.append(b)
+                    ring[cur] = b
+                    cur = (cur + 1) & 4095
+    if expected_len is not None:
+        del out[expected_len:]
+    return bytes(out)
+
+
+class _MsbBitReader:
+    """MSB-first 位元流（KWAJ LZ+Huffman）。"""
+
+    def __init__(self, data):
+        self.data, self.pos, self.bitpos = data, 0, 0
+        self.eof = False
+
+    def getbits(self, n):
+        v = 0
+        for _ in range(n):
+            if self.pos >= len(self.data):
+                self.eof = True
+                return v
+            v = (v << 1) | ((self.data[self.pos] >> (7 - self.bitpos)) & 1)
+            self.bitpos += 1
+            if self.bitpos == 8:
+                self.bitpos = 0
+                self.pos += 1
+        return v
+
+
+def _ms_canonical(lengths):
+    maxlen = max(lengths) if lengths else 0
+    bl = [0] * (maxlen + 1)
+    for ln in lengths:
+        if ln:
+            bl[ln] += 1
+    code = 0
+    nextcode = [0] * (maxlen + 1)
+    for bits in range(1, maxlen + 1):
+        code = (code + bl[bits - 1]) << 1
+        nextcode[bits] = code
+    table = {}
+    for sym, ln in enumerate(lengths):
+        if ln:
+            table[(ln, nextcode[ln])] = sym
+            nextcode[ln] += 1
+    return table, maxlen
+
+
+def _ms_read_tree(br, nsym, enctype):
+    if enctype == 0:
+        n = max(1, (nsym - 1).bit_length())
+        lengths = [n] * nsym
+    elif enctype == 1:
+        lengths = [br.getbits(4)]
+        for _ in range(1, nsym):
+            if br.getbits(1) == 0:
+                lengths.append(lengths[-1])
+            elif br.getbits(1) == 0:
+                lengths.append(lengths[-1] + 1)
+            else:
+                lengths.append(br.getbits(4))
+    elif enctype == 2:
+        lengths = [br.getbits(4)]
+        for _ in range(1, nsym):
+            n = br.getbits(2)
+            lengths.append(br.getbits(4) if n == 3
+                           else lengths[-1] + n - 1)
+    elif enctype == 3:
+        lengths = [br.getbits(4) for _ in range(nsym)]
+    else:
+        raise ValueError(f"KWAJ Huffman enctype {enctype} 未知")
+    if any(ln < 0 or ln > 15 for ln in lengths):
+        raise ValueError("KWAJ Huffman 碼長異常")
+    return _ms_canonical(lengths)
+
+
+def _ms_decode_sym(br, tree):
+    table, maxlen = tree
+    code = 0
+    for length in range(1, maxlen + 1):
+        code = (code << 1) | br.getbits(1)
+        if br.eof:
+            raise EOFError
+        if (length, code) in table:
+            return table[(length, code)]
+    raise ValueError("KWAJ Huffman code 異常")
+
+
+def _ms_lzhuff(data, expected_len=None):
+    """KWAJ method3 LZ+Huffman：5 組 Huffman 樹、4096 環形緩衝
+    初始空白。無長度欄時以串流耗盡為止（尾端不完整符號捨棄）。"""
+    br = _MsbBitReader(data)
+    enctypes = [br.getbits(4) for _ in range(5)]
+    br.getbits(4)
+    nsyms = (16, 16, 32, 64, 256)
+    trees = [_ms_read_tree(br, nsyms[i], enctypes[i]) for i in range(5)]
+    ring = bytearray(b" " * 4096)
+    cur = 0
+    out = bytearray()
+
+    def emit(b):
+        nonlocal cur
+        ring[cur] = b
+        cur = (cur + 1) & 4095
+        out.append(b)
+
+    curr = 0
+    while not br.eof and (expected_len is None
+                          or len(out) < expected_len):
+        if len(out) > 64 * 1024 * 1024:
+            raise ValueError("KWAJ 解壓輸出異常過大")
+        try:
+            v = _ms_decode_sym(br, trees[curr])
+        except (EOFError, ValueError):
+            break
+        if v != 0:
+            try:
+                x = _ms_decode_sym(br, trees[3])
+            except (EOFError, ValueError):
+                break
+            dist = (x << 6) | br.getbits(6)
+            start = (cur - dist) & 4095
+            for k in range(v + 2):
+                emit(ring[(start + k) & 4095])
+            curr = 0
+        else:
+            try:
+                x = _ms_decode_sym(br, trees[2])
+            except (EOFError, ValueError):
+                break
+            if x != 31:
+                curr = 1
+            for _ in range(x + 1):
+                try:
+                    emit(_ms_decode_sym(br, trees[4]))
+                except (EOFError, ValueError):
+                    break
+    if expected_len is not None:
+        del out[expected_len:]
+    return bytes(out)
+
+
+def decompress_mscompress(data):
+    """KWAJ/SZDD 靜態解壓。回 (bytes, info)。
+    KWAJ method：0=none、1=XOR FF、2=LZSS、3=LZ+Huffman；
+    4=MSZIP 未實作（明標）。SZDD mode A/B=LZSS。"""
+    det = detect_mscompress(data)
+    if det is None:
+        raise ValueError("不是 KWAJ/SZDD 安裝壓縮檔")
+    expected = det.get("uncompressed_len")
+    if det["format"] == "KWAJ" and det["flags"] & 1 \
+            and len(data) >= 18:
+        expected = struct.unpack_from("<I", data, 14)[0]
+    payload = data[det["data_pos"]:]
+    method = det["method"]
+    if method == 0:
+        out = payload[:expected] if expected else payload
+    elif method == 1:
+        out = bytes(b ^ 0xFF for b in
+                    (payload[:expected] if expected else payload))
+    elif method == 2 or method == "LZSS16":
+        out = _ms_lzss(payload, expected)
+    elif method == 3:
+        out = _ms_lzhuff(payload, expected)
+    elif method == 4:
+        raise ValueError("KWAJ method4 MSZIP 未實作（明標）")
+    else:
+        raise ValueError(f"KWAJ method {method} 未知")
+    if expected is not None and len(out) != expected:
+        raise ValueError(f"MS 解壓長度 {len(out)} != 預期 {expected}")
+    info = dict(det)
+    info["uncompressed_size"] = len(out)
+    info["expected_len"] = expected
+    return out, info
+
+
 def detect_packers(data, sections=None):
     """回 [{name, evidence}]；sections 為 PE 節名 list（可 None）。"""
     found = {}
@@ -18731,14 +20197,15 @@ def detect_packers(data, sections=None):
         if name not in found:
             found[name] = {"name": name, "evidence": evidence}
 
-    if data[:2] == b"MZ" and len(data) >= 0x20:
-        sig = data[0x1C:0x20]
-        if sig in (b"LZ90", b"LZ91"):
-            add("LZEXE", f"DOS 表頭 0x1C 簽名 {sig.decode()}")
-        elif sig == b"DIET":
-            add("DIET", "DOS 表頭 0x1C 簽名 DIET")
-        elif data[0x1C:0x1E] == b"RB":
-            add("EXEPACK", "DOS 表頭 0x1C 簽名 RB（Reuben Borman）")
+    # 第二十四輪 D：入口指紋偵測（取代單靠表頭簽名；DIET 簽名
+    # 證據不足已移除，改指紋）＋NE packer 偵測
+    _dos = detect_dos_packer(data)
+    if _dos:
+        add(_dos["name"], _dos["evidence"]
+            + ("（可靜態解包）" if _dos["unpackable"] else "（僅偵測）"))
+    _ne = detect_ne_packer(data)
+    if _ne:
+        add(_ne["name"], _ne["evidence"] + "（僅偵測未解包）")
     if sections:
         for s in sections:
             key = s.lower()
@@ -18857,6 +20324,25 @@ def scan_format_bytes(data, filename="", _depth=0):
         out["upx"] = True
     for _p in out["packers"]:
         out["evidence"].append(f"packer 偵測 {_p['name']}（{_p['evidence']}）")
+    _ms = detect_mscompress(data)
+    if _ms is not None and _depth < 3:
+        out["format"] = _ms["format"]
+        out["evidence"].append(
+            f"MS 安裝壓縮 {_ms['format']} method={_ms['method']}")
+        try:
+            _inner, _ms_info = decompress_mscompress(data)
+            _sub = scan_format_bytes(_inner, filename, _depth + 1)
+            out["unpacked_scan"] = _sub
+            out["evidence"].append(
+                f"已靜態解壓 {_ms_info['uncompressed_size']} B 後掃描："
+                f"{_sub['format']}"
+                + (f" VB{_sub['vb_version']}" if _sub["vb_version"] else ""))
+            if _sub["vb_version"] is not None:
+                out["vb_version"] = _sub["vb_version"]
+                out["code_kind"] = _sub["code_kind"]
+        except Exception as _exc:
+            out["evidence"].append(f"MS 解壓失敗：{_exc}")
+        return out
     frm_ver = detect_binary_frm(data)
     if frm_ver:
         out.update(format="binary-frm", vb_version=frm_ver,
@@ -18942,6 +20428,22 @@ def scan_format_bytes(data, filename="", _depth=0):
     except Exception as exc:
         out["format"] = "MZ/DOS"
         out["evidence"].append(f"MZ 但非 NE/PE（{exc}）")
+        _dos = detect_dos_packer(data)
+        if _dos and _dos["unpackable"] and _depth < 3:
+            try:
+                _unpacked, _info = unpack_dos_packed(data)
+                _sub = scan_format_bytes(_unpacked, filename, _depth + 1)
+                out["unpacked_scan"] = _sub
+                out["evidence"].append(
+                    f"{_dos['name']} 已靜態解包"
+                    f"（reloc {_info['reloc_count']}、"
+                    f"code {_info['unpacked_code']} B）後掃描："
+                    f"{_sub['format']}")
+            except Exception as _exc:
+                out["evidence"].append(f"{_dos['name']} 解包失敗：{_exc}")
+        elif _dos:
+            out["evidence"].append(
+                f"{_dos['name']} 僅偵測未解包（本輪未實作/無真樣本）")
         return out
     out["format"] = "NE"
     out["is_dll"] = bool(ne.flags & 0x8000)
@@ -18966,9 +20468,14 @@ def scan_format_bytes(data, filename="", _depth=0):
     if out["vb_version"] is None and not out["is_vbx"]:
         out["evidence"].append("NE 無 VBRUN import（非 VB）")
     if out["packers"]:
-        out["evidence"].append(
-            "NE/DOS packer 僅偵測未解包（PKLite 2.01+/WinLite/PackWin "
-            "支援 NE 封裝，無樣本驗證，見報告）")
+        _ne_det = detect_ne_packer(data)
+        if _ne_det:
+            out["evidence"].append(
+                f"NE packer {_ne_det['name']} 僅偵測未解包"
+                "（無公開完整格式，見第二十四輪 D 報告）")
+        else:
+            out["evidence"].append(
+                "packer 特徵可能在 DOS stub/字串，NE 本體未判定封裝")
     return out
 
 
@@ -18985,7 +20492,7 @@ def render_scan(scan):
              + (" OCX" if scan["is_ocx"] else ""),
              f"VB 版本：{scan['vb_version'] or '非 VB/未判定'}",
              f"程式碼型態：{scan['code_kind'] or '—'}",
-             f"UPX：{'是（已靜態解包後掃描）' if scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
+             f"UPX：{'是（已靜態解包後掃描）' if scan['upx'] and scan.get('unpacked_scan') else '是（偵測到特徵；解包失敗：' + str(scan.get('upx_error')) + '）' if scan['upx'] and scan.get('upx_error') else '是（偵測到特徵）' if scan['upx'] else '否'}"]
     if scan.get("packers"):
         lines.append("packer：" + "、".join(
             f"{p['name']}（{p['evidence']}）" for p in scan["packers"]))
@@ -19016,6 +20523,11 @@ def main(argv=None):
                          "packer偵測/DLL-OCX-VBX）")
     ap.add_argument("--unpack-upx", metavar="OUT",
                     help="UPX PE 靜態解包輸出到 OUT（原檔不動、不執行）")
+    ap.add_argument("--unpack-dos", metavar="OUT",
+                    help="DOS packer（LZEXE/EXEPACK/PKLITE）靜態解包"
+                         "輸出到 OUT（原檔不動、不執行）")
+    ap.add_argument("--expand-ms", metavar="OUT",
+                    help="KWAJ/SZDD 安裝壓縮檔靜態解壓輸出到 OUT")
     ap.add_argument("--frm-to-text", metavar="DIR",
                     help="散裝二進位 .FRM（VB1-3）轉文字 .FRM 輸出目錄")
     args = ap.parse_args(argv)
@@ -19036,6 +20548,28 @@ def main(argv=None):
         print(render_scan(scan_format_bytes(
             _unpacked, os.path.basename(args.unpack_upx))))
         for _w in _info["warnings"]:
+            print(f"警告：{_w}", file=sys.stderr)
+        return 0
+    if args.unpack_dos or args.expand_ms:
+        with open(args.exe, "rb") as _fh:
+            _data = _fh.read()
+        _out_path = args.unpack_dos or args.expand_ms
+        try:
+            if args.unpack_dos:
+                _unpacked, _info = unpack_dos_packed(_data)
+                _label = f"{_info['packer']} 解包"
+            else:
+                _unpacked, _info = decompress_mscompress(_data)
+                _label = f"{_info['format']} 解壓"
+        except Exception as _exc:
+            print(f"解包/解壓失敗：{_exc}", file=sys.stderr)
+            return 2
+        with open(_out_path, "wb") as _fh:
+            _fh.write(_unpacked)
+        print(f"{_label}完成 -> {_out_path}（{len(_unpacked)} B）")
+        print(render_scan(scan_format_bytes(
+            _unpacked, os.path.basename(_out_path))))
+        for _w in _info.get("warnings", []):
             print(f"警告：{_w}", file=sys.stderr)
         return 0
     if args.scan:
