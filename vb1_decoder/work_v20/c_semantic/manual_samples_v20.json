@@ -1,0 +1,6848 @@
+[
+ {
+  "off": 4096,
+  "partial": false,
+  "text": "For local_012e = 0 To 15",
+  "note": "' @0x1000",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc10",
+  "prev_text": "If ((local_0122 < 0)) Then",
+  "next_text": "local_0132 = (var_seg6_0108(local_012e) - global_0130)",
+  "tokens": [
+   {
+    "off": 4096,
+    "token": 12772,
+    "mnemonic": "LOAD_LOCAL_ADDR_B",
+    "operands": [
+     302
+    ]
+   },
+   {
+    "off": 4100,
+    "token": 13919,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 4102,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     15
+    ]
+   },
+   {
+    "off": 4106,
+    "token": 6756,
+    "mnemonic": "FOR_SETUP_INT",
+    "operands": [
+     65490,
+     4294
+    ]
+   },
+   {
+    "off": 4112,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-001"
+ },
+ {
+  "off": 1430,
+  "partial": false,
+  "text": "For local_0092 = 1 To 10",
+  "note": "' @0x596",
+  "sample": "Double Match",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc8",
+  "prev_text": "var_seg4_002c = 2000000000",
+  "next_text": "' （無運算式/宣告清理）",
+  "tokens": [
+   {
+    "off": 1430,
+    "token": 12769,
+    "mnemonic": "LOAD_LOCAL_ADDR",
+    "operands": [
+     146
+    ]
+   },
+   {
+    "off": 1434,
+    "token": 13927,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 1436,
+    "token": 13986,
+    "mnemonic": "PUSH_10",
+    "operands": []
+   },
+   {
+    "off": 1438,
+    "token": 6756,
+    "mnemonic": "FOR_SETUP_INT",
+    "operands": [
+     65508,
+     1556
+    ]
+   },
+   {
+    "off": 1444,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-002"
+ },
+ {
+  "off": 174,
+  "partial": false,
+  "text": "global_001e.prop_0c = 0",
+  "note": "' @0xae",
+  "sample": "Zanti!",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc1",
+  "prev_text": "global_002e.prop_02 = CStr(global_0028)",
+  "next_text": "global_001e.prop_0d = 0",
+  "tokens": [
+   {
+    "off": 174,
+    "token": 13916,
+    "mnemonic": "PUSH_0C",
+    "operands": []
+   },
+   {
+    "off": 176,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 178,
+    "token": 18683,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     30
+    ]
+   },
+   {
+    "off": 182,
+    "token": 18613,
+    "mnemonic": "RESOLVE_PROP_DESC",
+    "operands": [
+     32780
+    ]
+   },
+   {
+    "off": 186,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49154
+    ]
+   },
+   {
+    "off": 190,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-003"
+ },
+ {
+  "off": 15974,
+  "partial": false,
+  "text": "global_009a = \"jeopardize\"",
+  "note": "' @0x3e66",
+  "sample": "Hangem",
+  "version": 2,
+  "module": "Hangem1",
+  "proc": "Nextwrdbutton_Click",
+  "prev_text": "global_009a = \"isthmus\"",
+  "next_text": "global_009a = \"jurisdiction\"",
+  "tokens": [
+   {
+    "off": 15974,
+    "token": 14100,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     15980,
+     10
+    ],
+    "string": "jeopardize"
+   },
+   {
+    "off": 15994,
+    "token": 11740,
+    "mnemonic": "STORE_GLOBAL_STRING",
+    "operands": [
+     154
+    ]
+   },
+   {
+    "off": 15998,
+    "token": 18309,
+    "mnemonic": "BOS20",
+    "operands": []
+   },
+   {
+    "off": 16000,
+    "token": 7972,
+    "mnemonic": "BRANCH",
+    "operands": [
+     22288
+    ]
+   },
+   {
+    "off": 16004,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     202
+    ]
+   },
+   {
+    "off": 16008,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 16010,
+    "token": 17011,
+    "mnemonic": "CMP_VARIANT_TEST",
+    "operands": []
+   },
+   {
+    "off": 16012,
+    "token": 3375,
+    "mnemonic": "IF_BRANCH2",
+    "operands": [
+     16052,
+     16018
+    ]
+   },
+   {
+    "off": 16018,
+    "token": 18306,
+    "mnemonic": "BOS24",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-004"
+ },
+ {
+  "off": 22,
+  "partial": false,
+  "text": "var_seg6_0020(local_001a).prop_0b = local_001a",
+  "note": "' @0x16",
+  "sample": "GOLF (blind)",
+  "version": 2,
+  "module": "seg6",
+  "proc": "seg6_Proc0",
+  "prev_text": "For local_001a = 0 To 7",
+  "next_text": "Next local_001a",
+  "tokens": [
+   {
+    "off": 22,
+    "token": 11525,
+    "mnemonic": "LOAD_LOCAL_VARIANT",
+    "operands": [
+     26
+    ]
+   },
+   {
+    "off": 26,
+    "token": 11525,
+    "mnemonic": "LOAD_LOCAL_VARIANT",
+    "operands": [
+     26
+    ]
+   },
+   {
+    "off": 30,
+    "token": 19153,
+    "mnemonic": "GET_PROP_IDX",
+    "operands": [
+     1,
+     32
+    ]
+   },
+   {
+    "off": 36,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49163
+    ]
+   },
+   {
+    "off": 40,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-005"
+ },
+ {
+  "off": 1214,
+  "partial": false,
+  "text": "global_001e.prop_0c = -1",
+  "note": "' @0x4be",
+  "sample": "Zanti!",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc6",
+  "prev_text": "Next local_003c",
+  "next_text": "global_001a = 1",
+  "tokens": [
+   {
+    "off": 1214,
+    "token": 14007,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 1216,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 1218,
+    "token": 18683,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     30
+    ]
+   },
+   {
+    "off": 1222,
+    "token": 18613,
+    "mnemonic": "RESOLVE_PROP_DESC",
+    "operands": [
+     32780
+    ]
+   },
+   {
+    "off": 1226,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49154
+    ]
+   },
+   {
+    "off": 1230,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-006"
+ },
+ {
+  "off": 10562,
+  "partial": false,
+  "text": "var_seg4_004a(5, 9, global_0022) = 0",
+  "note": "' @0x2942",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc10",
+  "prev_text": "var_seg4_004a(5, 8, global_002a) = 1",
+  "next_text": "var_seg4_004a(5, 9, global_002a) = 3",
+  "tokens": [
+   {
+    "off": 10562,
+    "token": 13919,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 10564,
+    "token": 13956,
+    "mnemonic": "PUSH_5",
+    "operands": []
+   },
+   {
+    "off": 10566,
+    "token": 13980,
+    "mnemonic": "PUSH_9",
+    "operands": []
+   },
+   {
+    "off": 10568,
+    "token": 11060,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     34
+    ]
+   },
+   {
+    "off": 10572,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     3,
+     74
+    ]
+   },
+   {
+    "off": 10578,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-007"
+ },
+ {
+  "off": 700,
+  "partial": false,
+  "text": "global_0026.field_00b6 = (global_0026.field_00b6 And -3)",
+  "note": "' @0x2bc",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "frmPrefs",
+  "proc": "optErrorHandling_event_ff08",
+  "prev_text": "global_0026.field_00b6 = (global_0026.field_00b6 Or 2)",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 700,
+    "token": 12607,
+    "mnemonic": "LOAD_GLOBAL_ADDR_B",
+    "operands": [
+     38
+    ]
+   },
+   {
+    "off": 704,
+    "token": 24274,
+    "mnemonic": "LOAD_FIELD",
+    "operands": [
+     182
+    ]
+   },
+   {
+    "off": 708,
+    "token": 13995,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     65533
+    ]
+   },
+   {
+    "off": 712,
+    "token": 14433,
+    "mnemonic": "AND_INT",
+    "operands": []
+   },
+   {
+    "off": 714,
+    "token": 12607,
+    "mnemonic": "LOAD_GLOBAL_ADDR_B",
+    "operands": [
+     38
+    ]
+   },
+   {
+    "off": 718,
+    "token": 24541,
+    "mnemonic": "STORE_FIELD",
+    "operands": [
+     182
+    ]
+   },
+   {
+    "off": 722,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   },
+   {
+    "off": 724,
+    "token": 13414,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 726,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   },
+   {
+    "off": 728,
+    "token": 7972,
+    "mnemonic": "BRANCH",
+    "operands": [
+     734
+    ]
+   },
+   {
+    "off": 732,
+    "token": 3489,
+    "mnemonic": "END_SELECT_CLEANUP_C",
+    "operands": []
+   },
+   {
+    "off": 734,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 736,
+    "token": 22770,
+    "mnemonic": "PROC_EPILOGUE",
+    "operands": []
+   },
+   {
+    "off": 738,
+    "token": 3678,
+    "mnemonic": "END_PROC",
+    "operands": []
+   },
+   {
+    "off": 740,
+    "token": 3675,
+    "mnemonic": "END_PROC2",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-008"
+ },
+ {
+  "off": 1070,
+  "partial": false,
+  "text": "local_007c = 13",
+  "note": "' @0x42e",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc5",
+  "prev_text": "local_007a = 2",
+  "next_text": "local_007e = 14",
+  "tokens": [
+   {
+    "off": 1070,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     13
+    ]
+   },
+   {
+    "off": 1074,
+    "token": 12063,
+    "mnemonic": "STORE_LOCAL_INT",
+    "operands": [
+     124
+    ]
+   },
+   {
+    "off": 1078,
+    "token": 18287,
+    "mnemonic": "BOS36",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-009"
+ },
+ {
+  "off": 12254,
+  "partial": false,
+  "text": "var_seg4_004a(7, 2, global_002a) = (-2)",
+  "note": "' @0x2fde",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc10",
+  "prev_text": "var_seg4_004a(7, 2, global_0022) = (-4)",
+  "next_text": "var_seg4_004a(7, 3, global_0022) = (-3)",
+  "tokens": [
+   {
+    "off": 12254,
+    "token": 13938,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 12256,
+    "token": 14213,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 12258,
+    "token": 13968,
+    "mnemonic": "PUSH_7",
+    "operands": []
+   },
+   {
+    "off": 12260,
+    "token": 13938,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 12262,
+    "token": 11060,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     42
+    ]
+   },
+   {
+    "off": 12266,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     3,
+     74
+    ]
+   },
+   {
+    "off": 12272,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-010"
+ },
+ {
+  "off": 2906,
+  "partial": false,
+  "text": "var_seg6_0056(local_00f0) = 0",
+  "note": "' @0xb5a",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc8",
+  "prev_text": "For local_00f0 = 0 To 15",
+  "next_text": "Next local_00f0",
+  "tokens": [
+   {
+    "off": 2906,
+    "token": 13919,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 2908,
+    "token": 11401,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     240
+    ]
+   },
+   {
+    "off": 2912,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     86
+    ]
+   },
+   {
+    "off": 2918,
+    "token": 18312,
+    "mnemonic": "BOS16B",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-011"
+ },
+ {
+  "off": 7830,
+  "partial": false,
+  "text": "var_seg6_0110(3) = 180",
+  "note": "' @0x1e96",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc21",
+  "prev_text": "var_seg6_0108(3) = 7230",
+  "next_text": "var_seg6_0108(4) = 3180",
+  "tokens": [
+   {
+    "off": 7830,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     180
+    ]
+   },
+   {
+    "off": 7834,
+    "token": 13944,
+    "mnemonic": "PUSH_3",
+    "operands": []
+   },
+   {
+    "off": 7836,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     272
+    ]
+   },
+   {
+    "off": 7842,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-012"
+ },
+ {
+  "off": 3258,
+  "partial": false,
+  "text": "For local_0102 = ((local_010a * 10) - 9) To (local_010a * 10)",
+  "note": "' @0xcba",
+  "sample": "Ball Climber",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc5",
+  "prev_text": "For local_010a = 1 To 3",
+  "next_text": "print_file.Print var_seg4_00ec(local_0102)",
+  "tokens": [
+   {
+    "off": 3258,
+    "token": 12787,
+    "mnemonic": "INIT_LOCAL_DESC",
+    "operands": [
+     258
+    ]
+   },
+   {
+    "off": 3262,
+    "token": 11525,
+    "mnemonic": "LOAD_LOCAL_VARIANT",
+    "operands": [
+     266
+    ]
+   },
+   {
+    "off": 3266,
+    "token": 13986,
+    "mnemonic": "PUSH_10",
+    "operands": []
+   },
+   {
+    "off": 3268,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 3270,
+    "token": 16326,
+    "mnemonic": "VARIANT_MUL",
+    "operands": []
+   },
+   {
+    "off": 3272,
+    "token": 13980,
+    "mnemonic": "PUSH_9",
+    "operands": []
+   },
+   {
+    "off": 3274,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 3276,
+    "token": 16336,
+    "mnemonic": "VARIANT_SUB",
+    "operands": []
+   },
+   {
+    "off": 3278,
+    "token": 11525,
+    "mnemonic": "LOAD_LOCAL_VARIANT",
+    "operands": [
+     266
+    ]
+   },
+   {
+    "off": 3282,
+    "token": 13986,
+    "mnemonic": "PUSH_10",
+    "operands": []
+   },
+   {
+    "off": 3284,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 3286,
+    "token": 16326,
+    "mnemonic": "VARIANT_MUL",
+    "operands": []
+   },
+   {
+    "off": 3288,
+    "token": 6941,
+    "mnemonic": "FOR_VARIANT",
+    "operands": [
+     65430,
+     3360
+    ]
+   },
+   {
+    "off": 3294,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-013"
+ },
+ {
+  "off": 16404,
+  "partial": false,
+  "text": "global_009a = \"libel\"",
+  "note": "' @0x4014",
+  "sample": "Hangem",
+  "version": 2,
+  "module": "Hangem1",
+  "proc": "Nextwrdbutton_Click",
+  "prev_text": "global_009a = \"lesion\"",
+  "next_text": "global_009a = \"lieu\"",
+  "tokens": [
+   {
+    "off": 16404,
+    "token": 14100,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     16410,
+     5
+    ],
+    "string": "libel"
+   },
+   {
+    "off": 16418,
+    "token": 11740,
+    "mnemonic": "STORE_GLOBAL_STRING",
+    "operands": [
+     154
+    ]
+   },
+   {
+    "off": 16422,
+    "token": 18309,
+    "mnemonic": "BOS20",
+    "operands": []
+   },
+   {
+    "off": 16424,
+    "token": 7972,
+    "mnemonic": "BRANCH",
+    "operands": [
+     22288
+    ]
+   },
+   {
+    "off": 16428,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     212
+    ]
+   },
+   {
+    "off": 16432,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 16434,
+    "token": 17011,
+    "mnemonic": "CMP_VARIANT_TEST",
+    "operands": []
+   },
+   {
+    "off": 16436,
+    "token": 3375,
+    "mnemonic": "IF_BRANCH2",
+    "operands": [
+     16468,
+     16442
+    ]
+   },
+   {
+    "off": 16442,
+    "token": 18306,
+    "mnemonic": "BOS24",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-014"
+ },
+ {
+  "off": 712,
+  "partial": false,
+  "text": "var_seg8_0032(global_003c).prop_03 = 16777215",
+  "note": "' @0x2c8",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "frmTopTen",
+  "proc": "frmTopTen_Proc3",
+  "prev_text": "var_seg8_002c(global_003c).prop_03 = 16777215",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 712,
+    "token": 14084,
+    "mnemonic": "PUSH_LONG_CONST",
+    "operands": [
+     65535,
+     255
+    ]
+   },
+   {
+    "off": 718,
+    "token": 3868,
+    "mnemonic": "PUSH_TYPE_8003",
+    "operands": []
+   },
+   {
+    "off": 720,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     60
+    ]
+   },
+   {
+    "off": 724,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 726,
+    "token": 19153,
+    "mnemonic": "GET_PROP_IDX",
+    "operands": [
+     1,
+     50
+    ]
+   },
+   {
+    "off": 732,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49155
+    ]
+   },
+   {
+    "off": 736,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   },
+   {
+    "off": 738,
+    "token": 13414,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 740,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 742,
+    "token": 22770,
+    "mnemonic": "PROC_EPILOGUE",
+    "operands": []
+   },
+   {
+    "off": 744,
+    "token": 3678,
+    "mnemonic": "END_PROC",
+    "operands": []
+   },
+   {
+    "off": 746,
+    "token": 3675,
+    "mnemonic": "END_PROC2",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-015"
+ },
+ {
+  "off": 1852,
+  "partial": false,
+  "text": "For local_0042 = 1 To 52",
+  "note": "' @0x73c",
+  "sample": "GOLF (blind)",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc8",
+  "prev_text": "Randomize date_part_60(?)",
+  "next_text": "local_004c = 0",
+  "tokens": [
+   {
+    "off": 1852,
+    "token": 12787,
+    "mnemonic": "INIT_LOCAL_DESC",
+    "operands": [
+     66
+    ]
+   },
+   {
+    "off": 1856,
+    "token": 13927,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 1858,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 1860,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     52
+    ]
+   },
+   {
+    "off": 1864,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 1866,
+    "token": 6941,
+    "mnemonic": "FOR_VARIANT",
+    "operands": [
+     65446,
+     2010
+    ]
+   },
+   {
+    "off": 1872,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-016"
+ },
+ {
+  "off": 23684,
+  "partial": false,
+  "text": "var_seg4_002c(local_019e, local_01a0) = global_006a",
+  "note": "' @0x5c84",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc28",
+  "prev_text": "For local_01a0 = 0 To 74",
+  "next_text": "If (((((local_019e = 0) Or (local_019e = 99)) Or (local_01a0 = 0)) Or (local_01a0 = 74))) Then",
+  "tokens": [
+   {
+    "off": 23684,
+    "token": 11060,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     106
+    ]
+   },
+   {
+    "off": 23688,
+    "token": 11398,
+    "mnemonic": "LOAD_LOCAL_INT_B",
+    "operands": [
+     414
+    ]
+   },
+   {
+    "off": 23692,
+    "token": 11398,
+    "mnemonic": "LOAD_LOCAL_INT_B",
+    "operands": [
+     416
+    ]
+   },
+   {
+    "off": 23696,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     2,
+     44
+    ]
+   },
+   {
+    "off": 23702,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-017"
+ },
+ {
+  "off": 12658,
+  "partial": false,
+  "text": "var_seg4_004a(7, 12, global_002a) = (-2)",
+  "note": "' @0x3172",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc10",
+  "prev_text": "var_seg4_004a(7, 12, global_0022) = (-2)",
+  "next_text": "var_seg4_004a(7, 13, global_0022) = (-1)",
+  "tokens": [
+   {
+    "off": 12658,
+    "token": 13938,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 12660,
+    "token": 14213,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 12662,
+    "token": 13968,
+    "mnemonic": "PUSH_7",
+    "operands": []
+   },
+   {
+    "off": 12664,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     12
+    ]
+   },
+   {
+    "off": 12668,
+    "token": 11060,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     42
+    ]
+   },
+   {
+    "off": 12672,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     3,
+     74
+    ]
+   },
+   {
+    "off": 12678,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-018"
+ },
+ {
+  "off": 4814,
+  "partial": false,
+  "text": "local_004c.prop_02 = 0",
+  "note": "' @0x12ce",
+  "sample": "Zanti!",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Timer4_Timer",
+  "prev_text": "global_0044 = 0",
+  "next_text": "Call seg4_Proc6()",
+  "tokens": [
+   {
+    "off": 4814,
+    "token": 13916,
+    "mnemonic": "PUSH_0C",
+    "operands": []
+   },
+   {
+    "off": 4816,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 4818,
+    "token": 18624,
+    "mnemonic": "LOAD_LOCAL_STRING",
+    "operands": [
+     76
+    ]
+   },
+   {
+    "off": 4822,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49154
+    ]
+   },
+   {
+    "off": 4826,
+    "token": 18312,
+    "mnemonic": "BOS16B",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB2-019"
+ },
+ {
+  "off": 14096,
+  "partial": false,
+  "text": "If ((global_022c <> 0)) Then",
+  "note": "' @0x3710",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc44",
+  "prev_text": "var_seg6_022c = ext_desc_0290(global_0222, global_0224, global_0226, global_0228)",
+  "next_text": "global_0222 = \" Play WaveOut from 1 \"",
+  "tokens": [
+   {
+    "off": 14096,
+    "token": 10887,
+    "mnemonic": "LOAD_GLOBAL_VARIANT_C",
+    "operands": [
+     556
+    ]
+   },
+   {
+    "off": 14100,
+    "token": 13919,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 14102,
+    "token": 3707,
+    "mnemonic": "INT_TO_LONG",
+    "operands": []
+   },
+   {
+    "off": 14104,
+    "token": 14811,
+    "mnemonic": "LONG_NE_CMP",
+    "operands": []
+   },
+   {
+    "off": 14106,
+    "token": 13181,
+    "mnemonic": "IF_FALSE_B",
+    "operands": [
+     14114
+    ]
+   },
+   {
+    "off": 14110,
+    "token": 7984,
+    "mnemonic": "BRANCH_CLEANUP",
+    "operands": [
+     14198
+    ]
+   },
+   {
+    "off": 14114,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-020"
+ },
+ {
+  "off": 7150,
+  "partial": false,
+  "text": "If (global_0192) Then",
+  "note": "' @0x1bee",
+  "sample": "Double Match",
+  "version": 2,
+  "module": "Double_Match",
+  "proc": "Double_Match_Proc18",
+  "prev_text": "local_01a8.prop_04 = 0",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 7150,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     402
+    ]
+   },
+   {
+    "off": 7154,
+    "token": 13181,
+    "mnemonic": "IF_FALSE_B",
+    "operands": [
+     7170
+    ]
+   },
+   {
+    "off": 7158,
+    "token": 14007,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 7160,
+    "token": 3760,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 7162,
+    "token": 18624,
+    "mnemonic": "LOAD_LOCAL_STRING",
+    "operands": [
+     424
+    ]
+   },
+   {
+    "off": 7166,
+    "token": 19142,
+    "mnemonic": "SET_PROP_DISPATCH",
+    "operands": [
+     49156
+    ]
+   },
+   {
+    "off": 7170,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 7172,
+    "token": 22770,
+    "mnemonic": "PROC_EPILOGUE",
+    "operands": []
+   },
+   {
+    "off": 7174,
+    "token": 3678,
+    "mnemonic": "END_PROC",
+    "operands": []
+   },
+   {
+    "off": 7176,
+    "token": 3675,
+    "mnemonic": "END_PROC2",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-021"
+ },
+ {
+  "off": 8228,
+  "partial": false,
+  "text": "If ((global_00da > global_00d8)) Then",
+  "note": "' @0x2024",
+  "sample": "Double Match",
+  "version": 2,
+  "module": "Double_Match",
+  "proc": "Double_Match_Proc28",
+  "prev_text": "global_00da = (global_00da + 1)",
+  "next_text": "var_seg9_0116(global_00da).prop_03 = var_seg9_01d6",
+  "tokens": [
+   {
+    "off": 8228,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     218
+    ]
+   },
+   {
+    "off": 8232,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     216
+    ]
+   },
+   {
+    "off": 8236,
+    "token": 14387,
+    "mnemonic": "CMP_GT_INT",
+    "operands": []
+   },
+   {
+    "off": 8238,
+    "token": 13181,
+    "mnemonic": "IF_FALSE_B",
+    "operands": [
+     8248
+    ]
+   },
+   {
+    "off": 8242,
+    "token": 13927,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 8244,
+    "token": 11577,
+    "mnemonic": "STORE_GLOBAL_INT",
+    "operands": [
+     218
+    ]
+   },
+   {
+    "off": 8248,
+    "token": 18331,
+    "mnemonic": "BOS4",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-022"
+ },
+ {
+  "off": 1500,
+  "partial": false,
+  "text": "If ((var_seg6_0030(local_0046) = 100)) Then",
+  "note": "' @0x5dc",
+  "sample": "Zanti!",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Image1_event_ff07",
+  "prev_text": "If ((global_0038 = 1)) Then",
+  "next_text": "global_0048 = local_0046",
+  "tokens": [
+   {
+    "off": 1500,
+    "token": 11223,
+    "mnemonic": "LOAD_LOCAL_STRING_DEREF",
+    "operands": [
+     70
+    ]
+   },
+   {
+    "off": 1504,
+    "token": 106,
+    "mnemonic": "LOAD_ARRAY_ELEM_B",
+    "operands": [
+     1,
+     48
+    ]
+   },
+   {
+    "off": 1510,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     100
+    ]
+   },
+   {
+    "off": 1514,
+    "token": 14311,
+    "mnemonic": "CMP_EQ_INT",
+    "operands": []
+   },
+   {
+    "off": 1516,
+    "token": 13178,
+    "mnemonic": "IF_FALSE",
+    "operands": [
+     1618
+    ]
+   },
+   {
+    "off": 1520,
+    "token": 18287,
+    "mnemonic": "BOS36",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-023"
+ },
+ {
+  "off": 4910,
+  "partial": false,
+  "text": "If ((global_00c4 <> \"\")) Then",
+  "note": "' @0x132e",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc9",
+  "prev_text": "If ((local_010e < 10)) Then",
+  "next_text": "For local_0114 = 9 To (local_010e + 1) Step (-1)",
+  "tokens": [
+   {
+    "off": 4910,
+    "token": 10887,
+    "mnemonic": "LOAD_GLOBAL_VARIANT_C",
+    "operands": [
+     196
+    ]
+   },
+   {
+    "off": 4914,
+    "token": 14100,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     4920,
+     0
+    ],
+    "string": ""
+   },
+   {
+    "off": 4924,
+    "token": 15481,
+    "mnemonic": "STR_NE",
+    "operands": []
+   },
+   {
+    "off": 4926,
+    "token": 13178,
+    "mnemonic": "IF_FALSE",
+    "operands": [
+     5174
+    ]
+   },
+   {
+    "off": 4930,
+    "token": 18246,
+    "mnemonic": "BOS64",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-024"
+ },
+ {
+  "off": 20830,
+  "partial": false,
+  "text": "If ((global_000c > 0)) Then",
+  "note": "' @0x515e",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc24",
+  "prev_text": "global_000c = 0",
+  "next_text": "global_000c = (global_000c - 1)",
+  "tokens": [
+   {
+    "off": 20830,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     12
+    ]
+   },
+   {
+    "off": 20834,
+    "token": 13919,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 20836,
+    "token": 14387,
+    "mnemonic": "CMP_GT_INT",
+    "operands": []
+   },
+   {
+    "off": 20838,
+    "token": 18468,
+    "mnemonic": "EXPR_MARK",
+    "operands": []
+   },
+   {
+    "off": 20840,
+    "token": 13178,
+    "mnemonic": "IF_FALSE",
+    "operands": [
+     20864
+    ]
+   },
+   {
+    "off": 20844,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-025"
+ },
+ {
+  "off": 2040,
+  "partial": false,
+  "text": "If (global_0078) Then",
+  "note": "' @0x7f8",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc5",
+  "prev_text": null,
+  "next_text": "If (((global_0074 + local_0076) > 0)) Then",
+  "tokens": [
+   {
+    "off": 2040,
+    "token": 10858,
+    "mnemonic": "LOAD_GLOBAL_INT_DEREF",
+    "operands": [
+     120
+    ]
+   },
+   {
+    "off": 2044,
+    "token": 18468,
+    "mnemonic": "EXPR_MARK",
+    "operands": []
+   },
+   {
+    "off": 2046,
+    "token": 13178,
+    "mnemonic": "IF_FALSE",
+    "operands": [
+     2120
+    ]
+   },
+   {
+    "off": 2050,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB2-026"
+ },
+ {
+  "off": 10784,
+  "partial": false,
+  "text": "Call seg4_Proc7(local_015c)",
+  "note": "' @0x2a20",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc17",
+  "prev_text": "var_seg4_0050(local_015c, (local_015e + 1)) = var_seg4_0080((global_0096 - 1))",
+  "next_text": "var_seg4_0080((global_0096 - 1)) = (-1)",
+  "tokens": [
+   {
+    "off": 10784,
+    "token": 11432,
+    "mnemonic": "LOAD_LOCAL_LONG",
+    "operands": [
+     348
+    ]
+   },
+   {
+    "off": 10788,
+    "token": 22009,
+    "mnemonic": "CALL_PROC_B",
+    "operands": [
+     1,
+     592
+    ]
+   },
+   {
+    "off": 10794,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB2-027"
+ },
+ {
+  "off": 13952,
+  "partial": false,
+  "text": "Call seg4_Proc8()",
+  "note": "' @0x3680",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc27",
+  "prev_text": "var_seg4_0098 = (global_0098 - 1)",
+  "next_text": "Call seg4_Proc11()",
+  "tokens": [
+   {
+    "off": 13952,
+    "token": 22009,
+    "mnemonic": "CALL_PROC_B",
+    "operands": [
+     0,
+     648
+    ]
+   },
+   {
+    "off": 13958,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB2-028"
+ },
+ {
+  "off": 568,
+  "partial": false,
+  "text": "Call seg4_Proc12(101)",
+  "note": "' @0x238",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "frmMain",
+  "proc": "mnuGamePractice1_Click",
+  "prev_text": "Call seg4_Proc9()",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 568,
+    "token": 13998,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     101
+    ]
+   },
+   {
+    "off": 572,
+    "token": 24021,
+    "mnemonic": "STORE_LOCAL_ADDR",
+    "operands": [
+     65534
+    ]
+   },
+   {
+    "off": 576,
+    "token": 22009,
+    "mnemonic": "CALL_PROC_B",
+    "operands": [
+     1,
+     872
+    ]
+   },
+   {
+    "off": 582,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 584,
+    "token": 22770,
+    "mnemonic": "PROC_EPILOGUE",
+    "operands": []
+   },
+   {
+    "off": 586,
+    "token": 3678,
+    "mnemonic": "END_PROC",
+    "operands": []
+   },
+   {
+    "off": 588,
+    "token": 3675,
+    "mnemonic": "END_PROC2",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB2-029"
+ },
+ {
+  "off": 302,
+  "partial": false,
+  "text": "Call seg5_Proc5()",
+  "note": "' @0x12e",
+  "sample": "Double Match",
+  "version": 2,
+  "module": "seg5",
+  "proc": "seg5_Proc1",
+  "prev_text": "global_004a.method_15(1)",
+  "next_text": "Call seg5_Proc5()",
+  "tokens": [
+   {
+    "off": 302,
+    "token": 22006,
+    "mnemonic": "CALL_PROC",
+    "operands": [
+     0,
+     1384
+    ]
+   },
+   {
+    "off": 308,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   },
+   {
+    "off": 310,
+    "token": 13414,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 312,
+    "token": 18331,
+    "mnemonic": "BOS4",
+    "operands": []
+   },
+   {
+    "off": 314,
+    "token": 13414,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 316,
+    "token": 18331,
+    "mnemonic": "BOS4",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB2-030"
+ },
+ {
+  "off": 12472,
+  "partial": false,
+  "text": "Exit For ' kind3c 落點迴圈出口",
+  "note": "' @0x30b8；Exit kind 0x3c（Exit For/Do 依目標推定）",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc33",
+  "prev_text": "local_021c = -1",
+  "next_text": "Next local_021e",
+  "tokens": [
+   {
+    "off": 12472,
+    "token": 7560,
+    "mnemonic": "EXIT_BRANCH_B",
+    "operands": [
+     12492
+    ]
+   },
+   {
+    "off": 12476,
+    "token": 18268,
+    "mnemonic": "BOS48",
+    "operands": []
+   },
+   {
+    "off": 12478,
+    "token": 13414,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 12480,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB2-031"
+ },
+ {
+  "off": 4480,
+  "partial": false,
+  "text": "Loop",
+  "note": "' @0x1180",
+  "sample": "Neural Ned",
+  "version": 2,
+  "module": "NEDMAIN",
+  "proc": "mnuSpinRate_Click",
+  "prev_text": "Exit Do ' kind3c 落點迴圈出口",
+  "next_text": "MsgBox (((\"Error reading random spin value!\" & Chr$(13)) & Chr$(10)) & \"Random spin disabled.\"), local_00b0, (\"NED'S WORLD - \" & global_004c)",
+  "tokens": [
+   {
+    "off": 4480,
+    "token": 13426,
+    "mnemonic": "LOOP_BRANCH",
+    "operands": [
+     4130
+    ]
+   },
+   {
+    "off": 4484,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 4486,
+    "token": 18363,
+    "mnemonic": "BOS_LABEL4",
+    "operands": [
+     4502,
+     65535
+    ]
+   },
+   {
+    "off": 4492,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   },
+   {
+    "off": 4494,
+    "token": 7984,
+    "mnemonic": "BRANCH_CLEANUP",
+    "operands": [
+     4650
+    ]
+   },
+   {
+    "off": 4498,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   },
+   {
+    "off": 4500,
+    "token": 18363,
+    "mnemonic": "BOS_LABEL4",
+    "operands": [
+     65535,
+     65535
+    ]
+   },
+   {
+    "off": 4506,
+    "token": 18315,
+    "mnemonic": "BOS16",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB2-032"
+ },
+ {
+  "off": 16,
+  "partial": false,
+  "text": "frame_words.Print",
+  "note": "' @0x10",
+  "sample": "Hangem",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc0",
+  "prev_text": "frame_words.Print",
+  "next_text": "frame_words.Print \"                Copyright(C)1992\"",
+  "tokens": [
+   {
+    "off": 16,
+    "token": 18535,
+    "mnemonic": "PUSH_FRAME_WORDS",
+    "operands": []
+   },
+   {
+    "off": 18,
+    "token": 8475,
+    "mnemonic": "GFX_FRAME_OPEN",
+    "operands": []
+   },
+   {
+    "off": 20,
+    "token": 21539,
+    "mnemonic": "PRINT_NEWLINE",
+    "operands": []
+   },
+   {
+    "off": 22,
+    "token": 18337,
+    "mnemonic": "BOS0",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB2-033"
+ },
+ {
+  "off": 3282,
+  "partial": false,
+  "text": "local_00d0.Print \"  the game.\"",
+  "note": "' @0xcd2",
+  "sample": "King's Corners",
+  "version": 2,
+  "module": "Form1",
+  "proc": "Form1_Proc8",
+  "prev_text": "local_00d0.Print \"  to start \"",
+  "next_text": "local_00d0.prop_21 = 0",
+  "tokens": [
+   {
+    "off": 3282,
+    "token": 18624,
+    "mnemonic": "LOAD_LOCAL_STRING",
+    "operands": [
+     208
+    ]
+   },
+   {
+    "off": 3286,
+    "token": 13793,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 3288,
+    "token": 8475,
+    "mnemonic": "GFX_FRAME_OPEN",
+    "operands": []
+   },
+   {
+    "off": 3290,
+    "token": 14100,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     3296,
+     11
+    ],
+    "string": "  the game."
+   },
+   {
+    "off": 3310,
+    "token": 21579,
+    "mnemonic": "PRINT_ITEM",
+    "operands": []
+   },
+   {
+    "off": 3312,
+    "token": 18312,
+    "mnemonic": "BOS16B",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB2-034"
+ },
+ {
+  "off": 4856,
+  "partial": false,
+  "text": "global_0118.method_15(1)",
+  "note": "' @0x12f8；method_15 推定 Show（Tier B 名稱）",
+  "sample": "Four Seasons",
+  "version": 2,
+  "module": "seg4",
+  "proc": "seg4_Proc9",
+  "prev_text": "global_0118.method_15(1)",
+  "next_text": "If ((local_010e < 10)) Then",
+  "tokens": [
+   {
+    "off": 4856,
+    "token": 23217,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 4858,
+    "token": 18683,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     280
+    ]
+   },
+   {
+    "off": 4862,
+    "token": 19878,
+    "mnemonic": "DIM_LOCAL",
+    "operands": []
+   },
+   {
+    "off": 4864,
+    "token": 13793,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 4866,
+    "token": 13927,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 4868,
+    "token": 18869,
+    "mnemonic": "CALL_METHOD",
+    "operands": [
+     120,
+     2,
+     18860,
+     15,
+     1
+    ]
+   },
+   {
+    "off": 4880,
+    "token": 19935,
+    "mnemonic": "LOCAL_CLEANUP",
+    "operands": [
+     1
+    ]
+   },
+   {
+    "off": 4884,
+    "token": 13796,
+    "mnemonic": "TYPE_DESC_69",
+    "operands": []
+   },
+   {
+    "off": 4886,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   },
+   {
+    "off": 4888,
+    "token": 7972,
+    "mnemonic": "BRANCH",
+    "operands": [
+     4894
+    ]
+   },
+   {
+    "off": 4892,
+    "token": 3489,
+    "mnemonic": "END_SELECT_CLEANUP_C",
+    "operands": []
+   },
+   {
+    "off": 4894,
+    "token": 18293,
+    "mnemonic": "BOS32",
+    "operands": []
+   }
+  ],
+  "category": "method_placeholder",
+  "id": "VB2-035"
+ },
+ {
+  "off": 9010,
+  "partial": false,
+  "text": "global_01b0.method_15(1)",
+  "note": "' @0x2332；method_15 推定 Show（Tier B 名稱）",
+  "sample": "Double Match",
+  "version": 2,
+  "module": "Double_Match",
+  "proc": "Double_Match_Proc29",
+  "prev_text": "Call Double_Match_Proc27()",
+  "next_text": "If ((global_00d8 > 0)) Then",
+  "tokens": [
+   {
+    "off": 9010,
+    "token": 23217,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 9012,
+    "token": 18683,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     432
+    ]
+   },
+   {
+    "off": 9016,
+    "token": 19878,
+    "mnemonic": "DIM_LOCAL",
+    "operands": []
+   },
+   {
+    "off": 9018,
+    "token": 13793,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 9020,
+    "token": 13927,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 9022,
+    "token": 18869,
+    "mnemonic": "CALL_METHOD",
+    "operands": [
+     120,
+     2,
+     18860,
+     15,
+     1
+    ]
+   },
+   {
+    "off": 9034,
+    "token": 19935,
+    "mnemonic": "LOCAL_CLEANUP",
+    "operands": [
+     1
+    ]
+   },
+   {
+    "off": 9038,
+    "token": 13796,
+    "mnemonic": "TYPE_DESC_69",
+    "operands": []
+   },
+   {
+    "off": 9040,
+    "token": 18309,
+    "mnemonic": "BOS20",
+    "operands": []
+   }
+  ],
+  "category": "method_placeholder",
+  "id": "VB2-036"
+ },
+ {
+  "off": 5156,
+  "partial": false,
+  "text": "var_seg7_017a(local_0190).prop_03 = 2000",
+  "note": "' @0x1424",
+  "sample": "Noisy Video Poker",
+  "version": 3,
+  "module": "vpoker",
+  "proc": "Image1_event_ff07",
+  "prev_text": "Next global_001a",
+  "next_text": "var_seg7_017a((local_0190 + 5)).prop_03 = 448",
+  "tokens": [
+   {
+    "off": 5156,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     2000
+    ]
+   },
+   {
+    "off": 5160,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 5162,
+    "token": 11251,
+    "mnemonic": "LOAD_LOCAL_FAR",
+    "operands": [
+     400
+    ]
+   },
+   {
+    "off": 5166,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 5168,
+    "token": 19624,
+    "mnemonic": "LOAD_PROP_REF",
+    "operands": [
+     1,
+     378
+    ]
+   },
+   {
+    "off": 5174,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49155
+    ]
+   },
+   {
+    "off": 5178,
+    "token": 18719,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-001"
+ },
+ {
+  "off": 63102,
+  "partial": false,
+  "text": "var_seg4_0840.prop_03 = var_seg4_0950",
+  "note": "' @0xf67e",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc237",
+  "prev_text": "If ((Mid$(var_seg4_0080, 189, 1) = 8)) Then",
+  "next_text": "var_seg4_0840.prop_09 = 0",
+  "tokens": [
+   {
+    "off": 63102,
+    "token": 11116,
+    "mnemonic": "LOAD_DESC_DWORD",
+    "operands": [
+     2384
+    ]
+   },
+   {
+    "off": 63106,
+    "token": 3868,
+    "mnemonic": "PUSH_TYPE_8003",
+    "operands": []
+   },
+   {
+    "off": 63108,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     2112
+    ]
+   },
+   {
+    "off": 63112,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49155
+    ]
+   },
+   {
+    "off": 63116,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-002"
+ },
+ {
+  "off": 12830,
+  "partial": false,
+  "text": "var_seg8_0380(200, 6) = 0",
+  "note": "' @0x321e",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc0",
+  "prev_text": "var_seg8_037a(200, 6) = 40",
+  "next_text": "var_seg8_0374(200, 7) = 0",
+  "tokens": [
+   {
+    "off": 12830,
+    "token": 14309,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 12832,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     200
+    ]
+   },
+   {
+    "off": 12836,
+    "token": 14352,
+    "mnemonic": "PUSH_6",
+    "operands": []
+   },
+   {
+    "off": 12838,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     2,
+     896
+    ]
+   },
+   {
+    "off": 12844,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-003"
+ },
+ {
+  "off": 9038,
+  "partial": false,
+  "text": "var_seg9_01b8(local_0514) = 9",
+  "note": "' @0x234e",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc23",
+  "prev_text": "var_seg9_02a2(local_0514) = 109",
+  "next_text": "Call XView_Proc7(local_0514, (-1))",
+  "tokens": [
+   {
+    "off": 9038,
+    "token": 14370,
+    "mnemonic": "PUSH_9",
+    "operands": []
+   },
+   {
+    "off": 9040,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     1300
+    ]
+   },
+   {
+    "off": 9044,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     440
+    ]
+   },
+   {
+    "off": 9050,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 9052,
+    "token": 7998,
+    "mnemonic": "BRANCH_DESC43",
+    "operands": [
+     10640
+    ]
+   },
+   {
+    "off": 9056,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     9062,
+     1
+    ],
+    "string": "J"
+   },
+   {
+    "off": 9066,
+    "token": 15808,
+    "mnemonic": "STR_EQ_SELECT",
+    "operands": []
+   },
+   {
+    "off": 9068,
+    "token": 3415,
+    "mnemonic": "IF_BRANCH2_F",
+    "operands": [
+     9074,
+     9092
+    ]
+   },
+   {
+    "off": 9074,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     9080,
+     1
+    ],
+    "string": "j"
+   },
+   {
+    "off": 9084,
+    "token": 15808,
+    "mnemonic": "STR_EQ_SELECT",
+    "operands": []
+   },
+   {
+    "off": 9086,
+    "token": 3415,
+    "mnemonic": "IF_BRANCH2_F",
+    "operands": [
+     9148,
+     9092
+    ]
+   },
+   {
+    "off": 9092,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-004"
+ },
+ {
+  "off": 17104,
+  "partial": false,
+  "text": "var_seg4_036e = -1",
+  "note": "' @0x42d0",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc27",
+  "prev_text": "If (((var_seg4_0768.prop_00 = var_seg4_023c) And (var_seg4_0768.prop_09 = -1))) Then",
+  "next_text": "If (((var_seg4_076e.prop_00 = var_seg4_023c) And (var_seg4_076e.prop_09 = -1))) Then",
+  "tokens": [
+   {
+    "off": 17104,
+    "token": 14397,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 17106,
+    "token": 11980,
+    "mnemonic": "STORE_DESC_WORD",
+    "operands": [
+     878
+    ]
+   },
+   {
+    "off": 17110,
+    "token": 18763,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 17112,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 17114,
+    "token": 18763,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-005"
+ },
+ {
+  "off": 37186,
+  "partial": false,
+  "text": "var_seg8_037a(1, 7) = (-50)",
+  "note": "' @0x9142",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc1",
+  "prev_text": "var_seg8_0374(1, 7) = (-50)",
+  "next_text": "var_seg8_0380(1, 7) = 50",
+  "tokens": [
+   {
+    "off": 37186,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     50
+    ]
+   },
+   {
+    "off": 37190,
+    "token": 14603,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 37192,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 37194,
+    "token": 14358,
+    "mnemonic": "PUSH_7",
+    "operands": []
+   },
+   {
+    "off": 37196,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     2,
+     890
+    ]
+   },
+   {
+    "off": 37202,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-006"
+ },
+ {
+  "off": 12274,
+  "partial": false,
+  "text": "var_seg6_004c(local_0164) = 10#",
+  "note": "' @0x2ff2",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "seg6",
+  "proc": "seg6_Proc4",
+  "prev_text": "var_seg6_0046(local_0164) = 8",
+  "next_text": "local_0164 = (local_0164 + 1)",
+  "tokens": [
+   {
+    "off": 12274,
+    "token": 14296,
+    "mnemonic": "PUSH_SINGLE_10",
+    "operands": []
+   },
+   {
+    "off": 12276,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     356
+    ]
+   },
+   {
+    "off": 12280,
+    "token": 586,
+    "mnemonic": "STORE_ARRAY_SINGLE_ELEM",
+    "operands": [
+     1,
+     76
+    ]
+   },
+   {
+    "off": 12286,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-007"
+ },
+ {
+  "off": 16964,
+  "partial": false,
+  "text": "var_seg8_036e(172) = 3",
+  "note": "' @0x4244",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc0",
+  "prev_text": "var_seg8_0380(171, 6) = 0",
+  "next_text": "var_seg8_0374(172, 1) = 30",
+  "tokens": [
+   {
+    "off": 16964,
+    "token": 14334,
+    "mnemonic": "PUSH_3",
+    "operands": []
+   },
+   {
+    "off": 16966,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     172
+    ]
+   },
+   {
+    "off": 16970,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     878
+    ]
+   },
+   {
+    "off": 16976,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-008"
+ },
+ {
+  "off": 10722,
+  "partial": false,
+  "text": "var_seg4_00a4.prop_0a = -1",
+  "note": "' @0x29e2",
+  "sample": "TTT (blind)",
+  "version": 3,
+  "module": "frmOpen",
+  "proc": "frmBox2x1_event_ff07",
+  "prev_text": "var_seg4_00aa.prop_0a = 0",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 10722,
+    "token": 14397,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 10724,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 10726,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     164
+    ]
+   },
+   {
+    "off": 10730,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49162
+    ]
+   },
+   {
+    "off": 10734,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 10736,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 10738,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 10740,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 10742,
+    "token": 18763,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 10744,
+    "token": 26073,
+    "mnemonic": "PROC_CLEANUP",
+    "operands": []
+   },
+   {
+    "off": 10746,
+    "token": 3678,
+    "mnemonic": "END_PROC",
+    "operands": []
+   },
+   {
+    "off": 10748,
+    "token": 3675,
+    "mnemonic": "END_PROC2",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-009"
+ },
+ {
+  "off": 52,
+  "partial": false,
+  "text": "global_001c.prop_08 = 4000",
+  "note": "' @0x34",
+  "sample": "Bogle",
+  "version": 3,
+  "module": "Rulesfrm",
+  "proc": "Rulesfrm_Proc2",
+  "prev_text": "If ((var_seg13_0020 < 4000)) Then",
+  "next_text": "global_001c.prop_18 = 3800",
+  "tokens": [
+   {
+    "off": 52,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     4000
+    ]
+   },
+   {
+    "off": 56,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 58,
+    "token": 19111,
+    "mnemonic": "LOAD_GLOBAL_DESC",
+    "operands": [
+     28
+    ]
+   },
+   {
+    "off": 62,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49160
+    ]
+   },
+   {
+    "off": 66,
+    "token": 18719,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-010"
+ },
+ {
+  "off": 9850,
+  "partial": false,
+  "text": "var_seg8_0380(152, 9) = 0",
+  "note": "' @0x267a",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc0",
+  "prev_text": "var_seg8_037a(152, 9) = (-30)",
+  "next_text": "var_seg8_0374(152, 10) = (-20)",
+  "tokens": [
+   {
+    "off": 9850,
+    "token": 14309,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 9852,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     152
+    ]
+   },
+   {
+    "off": 9856,
+    "token": 14370,
+    "mnemonic": "PUSH_9",
+    "operands": []
+   },
+   {
+    "off": 9858,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     2,
+     896
+    ]
+   },
+   {
+    "off": 9864,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-011"
+ },
+ {
+  "off": 24574,
+  "partial": false,
+  "text": "var_seg4_07d4.prop_03 = var_seg4_0886",
+  "note": "' @0x5ffe",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc28",
+  "prev_text": "var_seg4_07ce.prop_09 = -1",
+  "next_text": "var_seg4_07d4.prop_09 = -1",
+  "tokens": [
+   {
+    "off": 24574,
+    "token": 11116,
+    "mnemonic": "LOAD_DESC_DWORD",
+    "operands": [
+     2182
+    ]
+   },
+   {
+    "off": 24578,
+    "token": 3868,
+    "mnemonic": "PUSH_TYPE_8003",
+    "operands": []
+   },
+   {
+    "off": 24580,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     2004
+    ]
+   },
+   {
+    "off": 24584,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49155
+    ]
+   },
+   {
+    "off": 24588,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-012"
+ },
+ {
+  "off": 25100,
+  "partial": false,
+  "text": "var_seg4_083a.prop_09 = -1",
+  "note": "' @0x620c",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc28",
+  "prev_text": "var_seg4_083a.prop_03 = var_seg4_0886",
+  "next_text": "var_seg4_0840.prop_03 = var_seg4_0886",
+  "tokens": [
+   {
+    "off": 25100,
+    "token": 14397,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 25102,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 25104,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     2106
+    ]
+   },
+   {
+    "off": 25108,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49161
+    ]
+   },
+   {
+    "off": 25112,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-013"
+ },
+ {
+  "off": 34998,
+  "partial": false,
+  "text": "var_seg4_0106.prop_0a = 0",
+  "note": "' @0x88b6",
+  "sample": "SWATM",
+  "version": 3,
+  "module": "Game1",
+  "proc": "Timer1_Timer",
+  "prev_text": "If (((global_0216 > (global_024a + 6)) And (var_seg4_0106.prop_0a = (-1)))) Then",
+  "next_text": "global_0048 = (global_0048 - var_seg4_002a)",
+  "tokens": [
+   {
+    "off": 34998,
+    "token": 14309,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 35000,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 35002,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     262
+    ]
+   },
+   {
+    "off": 35006,
+    "token": 19570,
+    "mnemonic": "SET_PROP_DESC",
+    "operands": [
+     49162
+    ]
+   },
+   {
+    "off": 35010,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-014"
+ },
+ {
+  "off": 11840,
+  "partial": false,
+  "text": "var_seg7_01a6(local_0274) = (-1000)",
+  "note": "' @0x2e40",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc18",
+  "prev_text": "var_seg7_01a0(local_0274) = 41",
+  "next_text": "var_seg7_01ac(local_0274) = (-2000)",
+  "tokens": [
+   {
+    "off": 11840,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     1000
+    ]
+   },
+   {
+    "off": 11844,
+    "token": 14603,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 11846,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     628
+    ]
+   },
+   {
+    "off": 11850,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     422
+    ]
+   },
+   {
+    "off": 11856,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-015"
+ },
+ {
+  "off": 9598,
+  "partial": false,
+  "text": "var_seg8_0374(152, 5) = (-10)",
+  "note": "' @0x257e",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "XView_Proc0",
+  "prev_text": "var_seg8_0380(152, 4) = 0",
+  "next_text": "var_seg8_037a(152, 5) = 40",
+  "tokens": [
+   {
+    "off": 9598,
+    "token": 14376,
+    "mnemonic": "PUSH_10",
+    "operands": []
+   },
+   {
+    "off": 9600,
+    "token": 14603,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 9602,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     152
+    ]
+   },
+   {
+    "off": 9606,
+    "token": 14346,
+    "mnemonic": "PUSH_5",
+    "operands": []
+   },
+   {
+    "off": 9608,
+    "token": 204,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     2,
+     884
+    ]
+   },
+   {
+    "off": 9614,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-016"
+ },
+ {
+  "off": 12996,
+  "partial": false,
+  "text": "var_seg7_0164.field_0002 = 1",
+  "note": "' @0x32c4",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "ExitButton_Click",
+  "prev_text": "global_0164 = (global_0164 - 1)",
+  "next_text": "Close #5, #6, #7, #8",
+  "tokens": [
+   {
+    "off": 12996,
+    "token": 14346,
+    "mnemonic": "PUSH_5",
+    "operands": []
+   },
+   {
+    "off": 12998,
+    "token": 14189,
+    "mnemonic": "TYPE_DESC_86",
+    "operands": []
+   },
+   {
+    "off": 13000,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 13002,
+    "token": 3707,
+    "mnemonic": "INT_TO_LONG",
+    "operands": []
+   },
+   {
+    "off": 13004,
+    "token": 12653,
+    "mnemonic": "LOAD_DESC_FARREF",
+    "operands": [
+     356
+    ]
+   },
+   {
+    "off": 13008,
+    "token": 13950,
+    "mnemonic": "ASSIGN_REF_MODE7",
+    "operands": [
+     2
+    ]
+   },
+   {
+    "off": 13012,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "assign",
+  "id": "VB3-017"
+ },
+ {
+  "off": 11766,
+  "partial": false,
+  "text": "If (((var_seg4_04ec.prop_00 = var_seg4_023c) And (var_seg4_04ec.prop_09 = -1))) Then",
+  "note": "' @0x2df6",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc27",
+  "prev_text": "var_seg4_0298 = -1",
+  "next_text": "var_seg4_029a = -1",
+  "tokens": [
+   {
+    "off": 11766,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     1260
+    ]
+   },
+   {
+    "off": 11770,
+    "token": 19465,
+    "mnemonic": "GET_PROP_DESC_B",
+    "operands": [
+     49152
+    ]
+   },
+   {
+    "off": 11774,
+    "token": 12961,
+    "mnemonic": "PUSH_DESC_FARREF_B",
+    "operands": [
+     572
+    ]
+   },
+   {
+    "off": 11778,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 11780,
+    "token": 17512,
+    "mnemonic": "VARIANT_EQ_CMP",
+    "operands": []
+   },
+   {
+    "off": 11782,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     1260
+    ]
+   },
+   {
+    "off": 11786,
+    "token": 19465,
+    "mnemonic": "GET_PROP_DESC_B",
+    "operands": [
+     49161
+    ]
+   },
+   {
+    "off": 11790,
+    "token": 14397,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 11792,
+    "token": 3760,
+    "mnemonic": "PUSH_TYPE_8002",
+    "operands": []
+   },
+   {
+    "off": 11794,
+    "token": 17512,
+    "mnemonic": "VARIANT_EQ_CMP",
+    "operands": []
+   },
+   {
+    "off": 11796,
+    "token": 17149,
+    "mnemonic": "VARIANT_AND",
+    "operands": []
+   },
+   {
+    "off": 11798,
+    "token": 13495,
+    "mnemonic": "BRANCH_TYPED",
+    "operands": [
+     11814
+    ]
+   },
+   {
+    "off": 11802,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-018"
+ },
+ {
+  "off": 51594,
+  "partial": false,
+  "text": "If ((var_seg4_030e = -1)) Then",
+  "note": "' @0xc98a",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc237",
+  "prev_text": "var_seg4_0236.prop_08 = 0",
+  "next_text": "var_seg4_0648.prop_00 = var_seg4_03d0",
+  "tokens": [
+   {
+    "off": 51594,
+    "token": 11088,
+    "mnemonic": "LOAD_DESC_WORD",
+    "operands": [
+     782
+    ]
+   },
+   {
+    "off": 51598,
+    "token": 14397,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 51600,
+    "token": 14701,
+    "mnemonic": "CMP_EQ_INT",
+    "operands": []
+   },
+   {
+    "off": 51602,
+    "token": 13568,
+    "mnemonic": "IF_FALSE_BRANCH",
+    "operands": [
+     51728
+    ]
+   },
+   {
+    "off": 51606,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-019"
+ },
+ {
+  "off": 61030,
+  "partial": false,
+  "text": "If ((Mid$(var_seg4_0080, 174, 1) = 8)) Then",
+  "note": "' @0xee66",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc237",
+  "prev_text": "var_seg4_0398 = 0",
+  "next_text": "var_seg4_07e6.prop_03 = var_seg4_0950",
+  "tokens": [
+   {
+    "off": 61030,
+    "token": 12939,
+    "mnemonic": "PUSH_DESC_FARREF",
+    "operands": [
+     976
+    ]
+   },
+   {
+    "off": 61034,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 61036,
+    "token": 12961,
+    "mnemonic": "PUSH_DESC_FARREF_B",
+    "operands": [
+     128
+    ]
+   },
+   {
+    "off": 61040,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     174
+    ]
+   },
+   {
+    "off": 61044,
+    "token": 3707,
+    "mnemonic": "INT_TO_LONG",
+    "operands": []
+   },
+   {
+    "off": 61046,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 61048,
+    "token": 3707,
+    "mnemonic": "INT_TO_LONG",
+    "operands": []
+   },
+   {
+    "off": 61050,
+    "token": 30140,
+    "mnemonic": "MID_FN",
+    "operands": []
+   },
+   {
+    "off": 61052,
+    "token": 4539,
+    "mnemonic": "PUSH_8",
+    "operands": []
+   },
+   {
+    "off": 61054,
+    "token": 17512,
+    "mnemonic": "VARIANT_EQ_CMP",
+    "operands": []
+   },
+   {
+    "off": 61056,
+    "token": 13495,
+    "mnemonic": "BRANCH_TYPED",
+    "operands": [
+     61122
+    ]
+   },
+   {
+    "off": 61060,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-020"
+ },
+ {
+  "off": 4404,
+  "partial": false,
+  "text": "If (((var_seg5_0212(27) >= \"A\") And (var_seg5_0212(27) <= \"Z\"))) Then",
+  "note": "' @0x1134",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "seg5",
+  "proc": "seg5_Proc0",
+  "prev_text": "var_seg5_046e.prop_03 = var_seg5_0964",
+  "next_text": "var_seg5_0474.prop_00 = var_seg5_0212(27)",
+  "tokens": [
+   {
+    "off": 4404,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     27
+    ]
+   },
+   {
+    "off": 4408,
+    "token": 1545,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     530
+    ]
+   },
+   {
+    "off": 4414,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     4420,
+     1
+    ],
+    "string": "A"
+   },
+   {
+    "off": 4424,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 4426,
+    "token": 17584,
+    "mnemonic": "BOOL_CMP",
+    "operands": []
+   },
+   {
+    "off": 4428,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     27
+    ]
+   },
+   {
+    "off": 4432,
+    "token": 1545,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     530
+    ]
+   },
+   {
+    "off": 4438,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     4444,
+     1
+    ],
+    "string": "Z"
+   },
+   {
+    "off": 4448,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 4450,
+    "token": 17548,
+    "mnemonic": "BOOL_CMP",
+    "operands": []
+   },
+   {
+    "off": 4452,
+    "token": 17149,
+    "mnemonic": "VARIANT_AND",
+    "operands": []
+   },
+   {
+    "off": 4454,
+    "token": 13495,
+    "mnemonic": "BRANCH_TYPED",
+    "operands": [
+     4498
+    ]
+   },
+   {
+    "off": 4458,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-021"
+ },
+ {
+  "off": 1248,
+  "partial": false,
+  "text": "If ((var_seg10_003a(local_0094) Or Sgn(var_seg10_007c(local_0094)))) Then",
+  "note": "' @0x4e0",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "Buffer",
+  "proc": "Timer1_Timer",
+  "prev_text": "var_seg10_003a(local_0094).field_0004 = (local_0094 + 1)",
+  "next_text": "var_seg10_0050(local_0094) = var_seg10_002e(local_0094)",
+  "tokens": [
+   {
+    "off": 1248,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1252,
+    "token": 394,
+    "mnemonic": "LOAD_ARRAY_ELEM_H",
+    "operands": [
+     1,
+     46
+    ]
+   },
+   {
+    "off": 1258,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1262,
+    "token": 414,
+    "mnemonic": "LOAD_ARRAY_ELEM_U",
+    "operands": [
+     1,
+     80
+    ]
+   },
+   {
+    "off": 1268,
+    "token": 15402,
+    "mnemonic": "SGN_FN",
+    "operands": []
+   },
+   {
+    "off": 1270,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1274,
+    "token": 394,
+    "mnemonic": "LOAD_ARRAY_ELEM_H",
+    "operands": [
+     1,
+     52
+    ]
+   },
+   {
+    "off": 1280,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1284,
+    "token": 414,
+    "mnemonic": "LOAD_ARRAY_ELEM_U",
+    "operands": [
+     1,
+     102
+    ]
+   },
+   {
+    "off": 1290,
+    "token": 15402,
+    "mnemonic": "SGN_FN",
+    "operands": []
+   },
+   {
+    "off": 1292,
+    "token": 14834,
+    "mnemonic": "OR_INT",
+    "operands": []
+   },
+   {
+    "off": 1294,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1298,
+    "token": 394,
+    "mnemonic": "LOAD_ARRAY_ELEM_H",
+    "operands": [
+     1,
+     58
+    ]
+   },
+   {
+    "off": 1304,
+    "token": 11426,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     148
+    ]
+   },
+   {
+    "off": 1308,
+    "token": 414,
+    "mnemonic": "LOAD_ARRAY_ELEM_U",
+    "operands": [
+     1,
+     124
+    ]
+   },
+   {
+    "off": 1314,
+    "token": 15402,
+    "mnemonic": "SGN_FN",
+    "operands": []
+   },
+   {
+    "off": 1316,
+    "token": 14834,
+    "mnemonic": "OR_INT",
+    "operands": []
+   },
+   {
+    "off": 1318,
+    "token": 13571,
+    "mnemonic": "IF_FALSE_INT",
+    "operands": [
+     1330
+    ]
+   },
+   {
+    "off": 1322,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 1324,
+    "token": 14603,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 1326,
+    "token": 12088,
+    "mnemonic": "STORE_LOCAL_INT",
+    "operands": [
+     150
+    ]
+   },
+   {
+    "off": 1330,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-022"
+ },
+ {
+  "off": 27504,
+  "partial": false,
+  "text": "If (((var_seg5_0212(181) >= \"A\") And (var_seg5_0212(181) <= \"Z\"))) Then",
+  "note": "' @0x6b70",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "seg5",
+  "proc": "seg5_Proc0",
+  "prev_text": "var_seg5_080a.prop_03 = var_seg5_0964",
+  "next_text": "var_seg5_0810.prop_00 = var_seg5_0212(181)",
+  "tokens": [
+   {
+    "off": 27504,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     181
+    ]
+   },
+   {
+    "off": 27508,
+    "token": 1545,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     530
+    ]
+   },
+   {
+    "off": 27514,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     27520,
+     1
+    ],
+    "string": "A"
+   },
+   {
+    "off": 27524,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 27526,
+    "token": 17584,
+    "mnemonic": "BOOL_CMP",
+    "operands": []
+   },
+   {
+    "off": 27528,
+    "token": 14388,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     181
+    ]
+   },
+   {
+    "off": 27532,
+    "token": 1545,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     530
+    ]
+   },
+   {
+    "off": 27538,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     27544,
+     1
+    ],
+    "string": "Z"
+   },
+   {
+    "off": 27548,
+    "token": 4547,
+    "mnemonic": "PUSH_TYPE_8008",
+    "operands": []
+   },
+   {
+    "off": 27550,
+    "token": 17548,
+    "mnemonic": "BOOL_CMP",
+    "operands": []
+   },
+   {
+    "off": 27552,
+    "token": 17149,
+    "mnemonic": "VARIANT_AND",
+    "operands": []
+   },
+   {
+    "off": 27554,
+    "token": 13495,
+    "mnemonic": "BRANCH_TYPED",
+    "operands": [
+     27598
+    ]
+   },
+   {
+    "off": 27558,
+    "token": 18754,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-023"
+ },
+ {
+  "off": 11776,
+  "partial": false,
+  "text": "If ((var_seg4_0022 = 1)) Then",
+  "note": "' @0x2e00",
+  "sample": "TTT (blind)",
+  "version": 3,
+  "module": "frmOpen",
+  "proc": "frmBox3x2_event_ff07",
+  "prev_text": "Call frmOpen_Proc3()",
+  "next_text": "Call frmOpen_Proc4()",
+  "tokens": [
+   {
+    "off": 11776,
+    "token": 11088,
+    "mnemonic": "LOAD_DESC_WORD",
+    "operands": [
+     34
+    ]
+   },
+   {
+    "off": 11780,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 11782,
+    "token": 14701,
+    "mnemonic": "CMP_EQ_INT",
+    "operands": []
+   },
+   {
+    "off": 11784,
+    "token": 13568,
+    "mnemonic": "IF_FALSE_BRANCH",
+    "operands": [
+     11802
+    ]
+   },
+   {
+    "off": 11788,
+    "token": 18710,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "if_goto",
+  "id": "VB3-024"
+ },
+ {
+  "off": 11318,
+  "partial": false,
+  "text": "Call frmOpen_Proc4()",
+  "note": "' @0x2c36",
+  "sample": "TTT (blind)",
+  "version": 3,
+  "module": "frmOpen",
+  "proc": "frmBox2x3_event_ff07",
+  "prev_text": "If ((var_seg4_0022 = 1)) Then",
+  "next_text": "var_seg4_00aa.prop_0a = 0",
+  "tokens": [
+   {
+    "off": 11318,
+    "token": 25312,
+    "mnemonic": "CALL_PROC_B",
+    "operands": [
+     0,
+     536
+    ]
+   },
+   {
+    "off": 11324,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 11326,
+    "token": 13822,
+    "mnemonic": "BRANCH",
+    "operands": [
+     11362
+    ]
+   },
+   {
+    "off": 11330,
+    "token": 18710,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB3-025"
+ },
+ {
+  "off": 37084,
+  "partial": false,
+  "text": "Call Form1_Proc26()",
+  "note": "' @0x90dc",
+  "sample": "BCRYP",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc235",
+  "prev_text": "Call Form1_Proc27()",
+  "next_text": "Call Form1_Proc237()",
+  "tokens": [
+   {
+    "off": 37084,
+    "token": 25312,
+    "mnemonic": "CALL_PROC_B",
+    "operands": [
+     0,
+     1720
+    ]
+   },
+   {
+    "off": 37090,
+    "token": 18763,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB3-026"
+ },
+ {
+  "off": 4958,
+  "partial": false,
+  "text": "Call ext_desc_01a8(global_017c.prop_02.prop_26, global_01d6, var_seg6_006c, var_seg6_004c)",
+  "note": "' @0x135e",
+  "sample": "Noisy Video Poker",
+  "version": 3,
+  "module": "bj",
+  "proc": "Image3_event_ff07",
+  "prev_text": "global_01d6 = var_seg6_01d0(var_seg6_003a)",
+  "next_text": "var_seg6_001a = ext_desc_0368((var_seg6_0186 & \"SND20.WAV\"), 0)",
+  "tokens": [
+   {
+    "off": 4958,
+    "token": 19111,
+    "mnemonic": "LOAD_GLOBAL_DESC",
+    "operands": [
+     380
+    ]
+   },
+   {
+    "off": 4962,
+    "token": 19043,
+    "mnemonic": "RESOLVE_PROP_DESC",
+    "operands": [
+     32770
+    ]
+   },
+   {
+    "off": 4966,
+    "token": 19465,
+    "mnemonic": "GET_PROP_DESC_B",
+    "operands": [
+     49190
+    ]
+   },
+   {
+    "off": 4970,
+    "token": 4176,
+    "mnemonic": "COERCE_DISPATCH",
+    "operands": []
+   },
+   {
+    "off": 4972,
+    "token": 10886,
+    "mnemonic": "LOAD_GLOBAL_WORD",
+    "operands": [
+     470
+    ]
+   },
+   {
+    "off": 4976,
+    "token": 11201,
+    "mnemonic": "LOAD_TYPED_DESC",
+    "operands": [
+     108
+    ]
+   },
+   {
+    "off": 4980,
+    "token": 4176,
+    "mnemonic": "COERCE_DISPATCH",
+    "operands": []
+   },
+   {
+    "off": 4982,
+    "token": 11201,
+    "mnemonic": "LOAD_TYPED_DESC",
+    "operands": [
+     76
+    ]
+   },
+   {
+    "off": 4986,
+    "token": 4176,
+    "mnemonic": "COERCE_DISPATCH",
+    "operands": []
+   },
+   {
+    "off": 4988,
+    "token": 26602,
+    "mnemonic": "CALL_FRAME_PUSH",
+    "operands": [
+     8
+    ]
+   },
+   {
+    "off": 4992,
+    "token": 25309,
+    "mnemonic": "CALL_PROC",
+    "operands": [
+     4,
+     424
+    ]
+   },
+   {
+    "off": 4998,
+    "token": 18719,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB3-027"
+ },
+ {
+  "off": 1964,
+  "partial": false,
+  "text": "Call seg4_Proc10()",
+  "note": "' @0x7ac",
+  "sample": "Accordion Solitaire",
+  "version": 3,
+  "module": "Form1",
+  "proc": "Form1_Proc10",
+  "prev_text": "If (seg4_Proc12(local_007e, (local_007e - 3))) Then",
+  "next_text": "var_seg6_0020((local_007e - 3)).prop_03 = var_seg6_0020(local_007e).prop_03",
+  "tokens": [
+   {
+    "off": 1964,
+    "token": 25309,
+    "mnemonic": "CALL_PROC",
+    "operands": [
+     0,
+     1384
+    ]
+   },
+   {
+    "off": 1970,
+    "token": 18694,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "call",
+  "id": "VB3-028"
+ },
+ {
+  "off": 13686,
+  "partial": false,
+  "text": "Next local_029c",
+  "note": "' @0x3576",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "XView",
+  "proc": "FileOpen_Click",
+  "prev_text": "var_seg7_01be(local_029c) = 1#",
+  "next_text": "Call XView_Proc6()",
+  "tokens": [
+   {
+    "off": 13686,
+    "token": 12797,
+    "mnemonic": "PUSH_LOCAL_ADDR",
+    "operands": [
+     668
+    ]
+   },
+   {
+    "off": 13690,
+    "token": 7306,
+    "mnemonic": "NEXT_INT",
+    "operands": [
+     65506,
+     13586
+    ]
+   },
+   {
+    "off": 13696,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB3-029"
+ },
+ {
+  "off": 1078,
+  "partial": false,
+  "text": "MsgBox \"ArcSine input value is less than -1.\", 0, -1",
+  "note": "' @0x436",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "seg4",
+  "proc": "seg4_Proc4",
+  "prev_text": "ElseIf ((local_0044 < (-1))) Then",
+  "next_text": "ElseIf (Sgn(1#)) Then",
+  "tokens": [
+   {
+    "off": 1078,
+    "token": 14490,
+    "mnemonic": "PUSH_STRING_INLINE",
+    "operands": [
+     1084,
+     36
+    ],
+    "string": "ArcSine input value is less than -1."
+   },
+   {
+    "off": 1124,
+    "token": 14303,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 1126,
+    "token": 14404,
+    "mnemonic": "PUSH_-1",
+    "operands": []
+   },
+   {
+    "off": 1128,
+    "token": 21236,
+    "mnemonic": "MSGBOX_STMT",
+    "operands": []
+   },
+   {
+    "off": 1130,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 1132,
+    "token": 8010,
+    "mnemonic": "BRANCH_CLEAR_ERR",
+    "operands": [
+     1252
+    ]
+   },
+   {
+    "off": 1136,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 1138,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 1140,
+    "token": 18757,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB3-030"
+ },
+ {
+  "off": 266,
+  "partial": false,
+  "text": "global_0044.Print",
+  "note": "' @0x10a",
+  "sample": "Noisy Video Poker",
+  "version": 3,
+  "module": "seg4",
+  "proc": "seg4_Proc2",
+  "prev_text": "global_0040.prop_08 = 11",
+  "next_text": "global_0044.prop_07 = -1",
+  "tokens": [
+   {
+    "off": 266,
+    "token": 19111,
+    "mnemonic": "LOAD_GLOBAL_DESC",
+    "operands": [
+     68
+    ]
+   },
+   {
+    "off": 270,
+    "token": 14183,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 272,
+    "token": 8503,
+    "mnemonic": "GFX_FRAME_OPEN",
+    "operands": []
+   },
+   {
+    "off": 274,
+    "token": 24842,
+    "mnemonic": "PRINT_NEWLINE",
+    "operands": []
+   },
+   {
+    "off": 276,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB3-031"
+ },
+ {
+  "off": 54654,
+  "partial": false,
+  "text": "global_0082.prop_0f.Line (var_seg5_0092(local_013a, 1), var_seg5_0098(local_013a, 1)), (var_seg5_0092(local_013a, 2), var_seg5_0098(local_013a, 2)), QBColor(7)",
+  "note": "' @0xd57e",
+  "sample": "Cyberspace Crossword",
+  "version": 3,
+  "module": "Buffer",
+  "proc": "Buffer_Proc22",
+  "prev_text": "If ((((Abs(var_seg5_0092(local_013a, 1)) < 500) And (Abs(var_seg5_0098(local_013a, 1)) < 500)) Or ((Abs(var_seg5_0092(local_013a, 2)) < 500) And (Abs(var_seg5_0098(local_013a, 2)) < 500)))) Then",
+  "next_text": "If (((var_seg5_008c(local_013a, 3) < 0) Or (var_seg5_008c(local_013a, 4) < 0))) Then",
+  "tokens": [
+   {
+    "off": 54654,
+    "token": 19111,
+    "mnemonic": "LOAD_GLOBAL_DESC",
+    "operands": [
+     130
+    ]
+   },
+   {
+    "off": 54658,
+    "token": 19043,
+    "mnemonic": "RESOLVE_PROP_DESC",
+    "operands": [
+     32783
+    ]
+   },
+   {
+    "off": 54662,
+    "token": 14183,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 54664,
+    "token": 8503,
+    "mnemonic": "GFX_FRAME_OPEN",
+    "operands": []
+   },
+   {
+    "off": 54666,
+    "token": 11251,
+    "mnemonic": "LOAD_LOCAL_FAR",
+    "operands": [
+     314
+    ]
+   },
+   {
+    "off": 54670,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 54672,
+    "token": 106,
+    "mnemonic": "LOAD_ARRAY_ELEM_B",
+    "operands": [
+     2,
+     146
+    ]
+   },
+   {
+    "off": 54678,
+    "token": 11251,
+    "mnemonic": "LOAD_LOCAL_FAR",
+    "operands": [
+     314
+    ]
+   },
+   {
+    "off": 54682,
+    "token": 14317,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 54684,
+    "token": 106,
+    "mnemonic": "LOAD_ARRAY_ELEM_B",
+    "operands": [
+     2,
+     152
+    ]
+   },
+   {
+    "off": 54690,
+    "token": 8937,
+    "mnemonic": "RUNTIME_OP_10",
+    "operands": []
+   },
+   {
+    "off": 54692,
+    "token": 11251,
+    "mnemonic": "LOAD_LOCAL_FAR",
+    "operands": [
+     314
+    ]
+   },
+   {
+    "off": 54696,
+    "token": 14328,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 54698,
+    "token": 106,
+    "mnemonic": "LOAD_ARRAY_ELEM_B",
+    "operands": [
+     2,
+     146
+    ]
+   },
+   {
+    "off": 54704,
+    "token": 11251,
+    "mnemonic": "LOAD_LOCAL_FAR",
+    "operands": [
+     314
+    ]
+   },
+   {
+    "off": 54708,
+    "token": 14328,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 54710,
+    "token": 106,
+    "mnemonic": "LOAD_ARRAY_ELEM_B",
+    "operands": [
+     2,
+     152
+    ]
+   },
+   {
+    "off": 54716,
+    "token": 8980,
+    "mnemonic": "RUNTIME_OP_32",
+    "operands": []
+   },
+   {
+    "off": 54718,
+    "token": 14358,
+    "mnemonic": "PUSH_7",
+    "operands": []
+   },
+   {
+    "off": 54720,
+    "token": 10765,
+    "mnemonic": "QBCOLOR_FN",
+    "operands": []
+   },
+   {
+    "off": 54722,
+    "token": 9921,
+    "mnemonic": "LINE_CLOSER",
+    "operands": [
+     0
+    ]
+   },
+   {
+    "off": 54726,
+    "token": 18735,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 54728,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 54730,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   },
+   {
+    "off": 54732,
+    "token": 13804,
+    "mnemonic": "MARK_35",
+    "operands": []
+   },
+   {
+    "off": 54734,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "bare_expr",
+  "id": "VB3-032"
+ },
+ {
+  "off": 1374,
+  "partial": false,
+  "text": "global_0046.method_vt2c()",
+  "note": "' @0x55e",
+  "sample": "Noisy Video Poker",
+  "version": 3,
+  "module": "opening",
+  "proc": "cmdQuit_Click",
+  "prev_text": null,
+  "next_text": "global_0046.method_15(1)",
+  "tokens": [
+   {
+    "off": 1374,
+    "token": 19111,
+    "mnemonic": "LOAD_GLOBAL_DESC",
+    "operands": [
+     70
+    ]
+   },
+   {
+    "off": 1378,
+    "token": 18986,
+    "mnemonic": "CALL_METHOD_VT2C",
+    "operands": []
+   },
+   {
+    "off": 1380,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "method_placeholder",
+  "id": "VB3-033"
+ },
+ {
+  "off": 3652,
+  "partial": false,
+  "text": "var_seg6_0022.method_12()",
+  "note": "' @0xe44；method_12 推定 Clear（Tier B 名稱）",
+  "sample": "Bogle",
+  "version": 3,
+  "module": "Boglefrm",
+  "proc": "Boglefrm_Proc8",
+  "prev_text": "Randomize",
+  "next_text": "For var_seg6_00e4 = 1 To 16",
+  "tokens": [
+   {
+    "off": 3652,
+    "token": 26545,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 3654,
+    "token": 19054,
+    "mnemonic": "LOAD_DESC",
+    "operands": [
+     34
+    ]
+   },
+   {
+    "off": 3658,
+    "token": 20419,
+    "mnemonic": "DIM_LOCAL_C",
+    "operands": []
+   },
+   {
+    "off": 3660,
+    "token": 14183,
+    "mnemonic": "TYPE_DESC_78",
+    "operands": []
+   },
+   {
+    "off": 3662,
+    "token": 19297,
+    "mnemonic": "CALL_METHOD",
+    "operands": [
+     108,
+     0,
+     19288,
+     12,
+     0
+    ]
+   },
+   {
+    "off": 3674,
+    "token": 20476,
+    "mnemonic": "CALL_FRAME",
+    "operands": [
+     1
+    ]
+   },
+   {
+    "off": 3678,
+    "token": 14186,
+    "mnemonic": "TYPE_DESC_69",
+    "operands": []
+   },
+   {
+    "off": 3680,
+    "token": 18741,
+    "mnemonic": "BOS",
+    "operands": []
+   }
+  ],
+  "category": "method_placeholder",
+  "id": "VB3-034"
+ },
+ {
+  "off": 13045,
+  "partial": false,
+  "text": "ListFile = ((ProgStartDirectory & FileNameRoot) & \".lst\")",
+  "note": "' @32f5",
+  "sample": "BBRRW",
+  "version": 1,
+  "module": "Macros",
+  "proc": "MakeButton_Click",
+  "prev_text": "GoTo @3317",
+  "next_text": "' End If/Else 標記（kind35）",
+  "tokens": [
+   {
+    "off": 13047,
+    "token": 9035,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     614
+    ]
+   },
+   {
+    "off": 13051,
+    "token": 9035,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     622
+    ]
+   },
+   {
+    "off": 13055,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 13057,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     4,
+     4
+    ],
+    "string": ".lst"
+   },
+   {
+    "off": 13069,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 13071,
+    "token": 9903,
+    "mnemonic": "STORE_GLOBAL_LONG_DEREF",
+    "operands": [
+     84
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-001"
+ },
+ {
+  "off": 6312,
+  "partial": false,
+  "text": "ReturnCode = SendMessage(CtlHWnd, wMsg, wParam, lParam)",
+  "note": "' @18a8",
+  "sample": "WINWIS",
+  "version": 1,
+  "module": null,
+  "proc": "SendMessageToControl",
+  "prev_text": "CtlHWnd = GetFocus()",
+  "next_text": "Return/Exit",
+  "tokens": [
+   {
+    "off": 6314,
+    "token": 16669,
+    "mnemonic": "CALL_RUNTIME",
+    "operands": []
+   },
+   {
+    "off": 6316,
+    "token": 9368,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     548
+    ]
+   },
+   {
+    "off": 6320,
+    "token": 9226,
+    "mnemonic": "LOAD_LOCAL_INT_DEREF_CHAIN",
+    "operands": [
+     524
+    ]
+   },
+   {
+    "off": 6324,
+    "token": 9226,
+    "mnemonic": "LOAD_LOCAL_INT_DEREF_CHAIN",
+    "operands": [
+     532
+    ]
+   },
+   {
+    "off": 6328,
+    "token": 9251,
+    "mnemonic": "LOAD_LOCAL_LONG_DEREF",
+    "operands": [
+     540
+    ]
+   },
+   {
+    "off": 6332,
+    "token": 16725,
+    "mnemonic": "ARG_FRAME",
+    "operands": [
+     10
+    ]
+   },
+   {
+    "off": 6336,
+    "token": 15689,
+    "mnemonic": "CALL_VIA_SLOT",
+    "operands": [
+     4,
+     564
+    ]
+   },
+   {
+    "off": 6342,
+    "token": 9477,
+    "mnemonic": "STORE_GLOBAL_INT_DEREF",
+    "operands": [
+     426
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-002"
+ },
+ {
+  "off": 163698,
+  "partial": false,
+  "text": "OBJECT_TAG(FROM__X, FROM__Y) = \"  \"",
+  "note": "' @27f72",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "CARD_DRAGDROP",
+  "prev_text": "START_TAG(TO__X, TO__Y) = Source.TAG",
+  "next_text": "START_TAG(FROM__X, FROM__Y) = \"  \"",
+  "tokens": [
+   {
+    "off": 163700,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     4178,
+     2
+    ],
+    "string": "  "
+   },
+   {
+    "off": 163710,
+    "token": 9443,
+    "mnemonic": "LOAD_LOCAL_SINGLE",
+    "operands": [
+     1430
+    ]
+   },
+   {
+    "off": 163714,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 163716,
+    "token": 9443,
+    "mnemonic": "LOAD_LOCAL_SINGLE",
+    "operands": [
+     1438
+    ]
+   },
+   {
+    "off": 163720,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 163722,
+    "token": 1655,
+    "mnemonic": "STORE_ARRAY_ELEM_VARIANT_DEREF",
+    "operands": [
+     2,
+     1074
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-003"
+ },
+ {
+  "off": 42803,
+  "partial": false,
+  "text": "printer.currentx = (bigx + (2# * defaultmargin))",
+  "note": "' @a733",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "printcom_click",
+  "prev_text": "ElseIf (alignment(y) = 4) Then",
+  "next_text": "' End If/Else 標記（kind35）",
+  "tokens": [
+   {
+    "off": 42805,
+    "token": 9082,
+    "mnemonic": "LOAD_GLOBAL_SINGLE",
+    "operands": [
+     3132
+    ]
+   },
+   {
+    "off": 42809,
+    "token": 11187,
+    "mnemonic": "PUSH_DOUBLE_2",
+    "operands": []
+   },
+   {
+    "off": 42811,
+    "token": 9082,
+    "mnemonic": "LOAD_GLOBAL_SINGLE",
+    "operands": [
+     980
+    ]
+   },
+   {
+    "off": 42815,
+    "token": 12090,
+    "mnemonic": "FMUL",
+    "operands": []
+   },
+   {
+    "off": 42817,
+    "token": 12072,
+    "mnemonic": "FADD",
+    "operands": []
+   },
+   {
+    "off": 42819,
+    "token": 5489,
+    "mnemonic": "TAG_SINGLE",
+    "operands": []
+   },
+   {
+    "off": 42821,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     822
+    ]
+   },
+   {
+    "off": 42825,
+    "token": 14558,
+    "mnemonic": "SET_PROP_QUAL",
+    "operands": [
+     506
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-004"
+ },
+ {
+  "off": 155359,
+  "partial": false,
+  "text": "CLICK_FROM_X = WHERE_LOC(A_OPEN4(1)).field_3f8",
+  "note": "' @25edf",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "CARD_MouseDown",
+  "prev_text": "GoTo @25f1b",
+  "next_text": "CLICK_FROM_Y = WHERE_LOC(A_OPEN4(1)).field_400",
+  "tokens": [
+   {
+    "off": 155361,
+    "token": 11267,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 155363,
+    "token": 1578,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     140
+    ]
+   },
+   {
+    "off": 155369,
+    "token": 18390,
+    "mnemonic": "VARIANT_TO_DOUBLE",
+    "operands": []
+   },
+   {
+    "off": 155371,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 155373,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     1,
+     906
+    ]
+   },
+   {
+    "off": 155379,
+    "token": 17198,
+    "mnemonic": "LOAD_UDT_FIELD",
+    "operands": [
+     1016
+    ]
+   },
+   {
+    "off": 155383,
+    "token": 9477,
+    "mnemonic": "STORE_GLOBAL_INT_DEREF",
+    "operands": [
+     956
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-005"
+ },
+ {
+  "off": 162846,
+  "partial": false,
+  "text": "ElseIf ((BIGONE_CARD >= 24) And (BIGONE_CARD <= 31)) Then",
+  "note": "' @27c1e",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "CARD_DRAGDROP",
+  "prev_text": "BIGONE_CARD = (BIGONE_CARD - 2)",
+  "next_text": "BIGONE_CARD = (BIGONE_CARD - 3)",
+  "tokens": [
+   {
+    "off": 162848,
+    "token": 6381,
+    "mnemonic": "BRANCH",
+    "operands": [
+     2772
+    ]
+   },
+   {
+    "off": 162852,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     300
+    ]
+   },
+   {
+    "off": 162856,
+    "token": 11338,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     24
+    ]
+   },
+   {
+    "off": 162860,
+    "token": 11632,
+    "mnemonic": "CMP_GE",
+    "operands": []
+   },
+   {
+    "off": 162862,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     300
+    ]
+   },
+   {
+    "off": 162866,
+    "token": 11338,
+    "mnemonic": "PUSH_IMM16",
+    "operands": [
+     31
+    ]
+   },
+   {
+    "off": 162870,
+    "token": 11613,
+    "mnemonic": "CMP_LE",
+    "operands": []
+   },
+   {
+    "off": 162872,
+    "token": 11697,
+    "mnemonic": "AND_INT",
+    "operands": []
+   },
+   {
+    "off": 162874,
+    "token": 10631,
+    "mnemonic": "ELSEIF_INT",
+    "operands": [
+     2772
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-006"
+ },
+ {
+  "off": 168411,
+  "partial": false,
+  "text": "MENU_OPTIONCARD6.CHECKED = 0",
+  "note": "' @291db",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "MENU_OPTIONCARD5_CLICK",
+  "prev_text": "MENU_OPTIONCARD5.CHECKED = (-1)",
+  "next_text": "CARD(5).VISIBLE = 0",
+  "tokens": [
+   {
+    "off": 168413,
+    "token": 11259,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 168415,
+    "token": 5163,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 168417,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     1732
+    ]
+   },
+   {
+    "off": 168421,
+    "token": 14558,
+    "mnemonic": "SET_PROP_QUAL",
+    "operands": [
+     2102
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-007"
+ },
+ {
+  "off": 6704,
+  "partial": false,
+  "text": "MOVES(LEVEL, ACCROSS).field_a58 = ((ADDR(TEMP(V).field_a50).field_a38 * 10) + ADDR(TEMP(V).field_a50).field_a40)",
+  "note": "' @1a30",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "SOLVER",
+  "proc": "FIND_NEXT_OPEN",
+  "prev_text": "MOVES(LEVEL, ACCROSS).field_a50 = TEMP(V).field_a50",
+  "next_text": "MOVES(LEVEL, ACCROSS).field_a60 = TEMP(V).field_a60",
+  "tokens": [
+   {
+    "off": 6706,
+    "token": 9443,
+    "mnemonic": "LOAD_LOCAL_SINGLE",
+    "operands": [
+     288
+    ]
+   },
+   {
+    "off": 6710,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 6712,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     1,
+     278
+    ]
+   },
+   {
+    "off": 6718,
+    "token": 17198,
+    "mnemonic": "LOAD_UDT_FIELD",
+    "operands": [
+     2640
+    ]
+   },
+   {
+    "off": 6722,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     1,
+     242
+    ]
+   },
+   {
+    "off": 6728,
+    "token": 17198,
+    "mnemonic": "LOAD_UDT_FIELD",
+    "operands": [
+     2616
+    ]
+   },
+   {
+    "off": 6732,
+    "token": 11326,
+    "mnemonic": "PUSH_10",
+    "operands": []
+   },
+   {
+    "off": 6734,
+    "token": 11473,
+    "mnemonic": "MUL_INT",
+    "operands": []
+   },
+   {
+    "off": 6736,
+    "token": 14163,
+    "mnemonic": "EXPR_MARK",
+    "operands": []
+   },
+   {
+    "off": 6738,
+    "token": 9443,
+    "mnemonic": "LOAD_LOCAL_SINGLE",
+    "operands": [
+     288
+    ]
+   },
+   {
+    "off": 6742,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 6744,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     1,
+     278
+    ]
+   },
+   {
+    "off": 6750,
+    "token": 17198,
+    "mnemonic": "LOAD_UDT_FIELD",
+    "operands": [
+     2640
+    ]
+   },
+   {
+    "off": 6754,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     1,
+     242
+    ]
+   },
+   {
+    "off": 6760,
+    "token": 17198,
+    "mnemonic": "LOAD_UDT_FIELD",
+    "operands": [
+     2624
+    ]
+   },
+   {
+    "off": 6764,
+    "token": 14163,
+    "mnemonic": "EXPR_MARK",
+    "operands": []
+   },
+   {
+    "off": 6766,
+    "token": 11445,
+    "mnemonic": "ADD_INT",
+    "operands": []
+   },
+   {
+    "off": 6768,
+    "token": 14163,
+    "mnemonic": "EXPR_MARK",
+    "operands": []
+   },
+   {
+    "off": 6770,
+    "token": 9007,
+    "mnemonic": "LOAD_GLOBAL_VAR",
+    "operands": [
+     102
+    ]
+   },
+   {
+    "off": 6774,
+    "token": 9443,
+    "mnemonic": "LOAD_LOCAL_SINGLE",
+    "operands": [
+     296
+    ]
+   },
+   {
+    "off": 6778,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 6780,
+    "token": 1882,
+    "mnemonic": "LOAD_ARRAY_ADDR_DEREF",
+    "operands": [
+     2,
+     120
+    ]
+   },
+   {
+    "off": 6786,
+    "token": 17393,
+    "mnemonic": "STORE_UDT_FIELD",
+    "operands": [
+     2648
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-008"
+ },
+ {
+  "off": 44259,
+  "partial": false,
+  "text": "oldheight = printer.currenty",
+  "note": "' @ace3",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "printcom_click",
+  "prev_text": "printer.fontsize = (0.6 * printer.fontsize)",
+  "next_text": "printer.currenty = (printer.currenty + (0.5 * printer.TextHeight(labeltext(y))))",
+  "tokens": [
+   {
+    "off": 44261,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     822
+    ]
+   },
+   {
+    "off": 44265,
+    "token": 14431,
+    "mnemonic": "GET_PROP_QUAL",
+    "operands": [
+     549
+    ]
+   },
+   {
+    "off": 44269,
+    "token": 5411,
+    "mnemonic": "VARIANT_TO_DOUBLE",
+    "operands": []
+   },
+   {
+    "off": 44271,
+    "token": 9865,
+    "mnemonic": "STORE_LOCAL_SINGLE",
+    "operands": [
+     3252
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-009"
+ },
+ {
+  "off": 3601,
+  "partial": false,
+  "text": "ListFile = (((ProgStartDirectory & \"\\\") & FileNameRoot) & \".lst\")",
+  "note": "' @0e11",
+  "sample": "BBRRW",
+  "version": 1,
+  "module": "PrintOut",
+  "proc": "Form_Load",
+  "prev_text": "GoTo @0e3f",
+  "next_text": "' End If/Else 標記（kind35）",
+  "tokens": [
+   {
+    "off": 3603,
+    "token": 9035,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     132
+    ]
+   },
+   {
+    "off": 3607,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     200,
+     1
+    ],
+    "string": "\\"
+   },
+   {
+    "off": 3617,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 3619,
+    "token": 9035,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     124
+    ]
+   },
+   {
+    "off": 3623,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 3625,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     218,
+     4
+    ],
+    "string": ".lst"
+   },
+   {
+    "off": 3637,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 3639,
+    "token": 9903,
+    "mnemonic": "STORE_GLOBAL_LONG_DEREF",
+    "operands": [
+     100
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-010"
+ },
+ {
+  "off": 12246,
+  "partial": false,
+  "text": "SelectSubject = FALSE",
+  "note": "' @2fd6",
+  "sample": "WINWIS",
+  "version": 1,
+  "module": "FRM_Quote_List",
+  "proc": "OPT_Subject_Click",
+  "prev_text": "If SelectSubject Then",
+  "next_text": "GoTo @2ff4",
+  "tokens": [
+   {
+    "off": 12248,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     76
+    ]
+   },
+   {
+    "off": 12252,
+    "token": 9477,
+    "mnemonic": "STORE_GLOBAL_INT_DEREF",
+    "operands": [
+     308
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-011"
+ },
+ {
+  "off": 3269,
+  "partial": false,
+  "text": "HOLD_PATH = CUR_PATH",
+  "note": "' @0cc5",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "FILE_SYSTEM",
+  "proc": "OK_BUTTON_CLICK",
+  "prev_text": "IO_SUCCESS = 0",
+  "next_text": "HOLD_FILE = CUR_FILE",
+  "tokens": [
+   {
+    "off": 3271,
+    "token": 9029,
+    "mnemonic": "LOAD_GLOBAL_STRING_DEREF",
+    "operands": [
+     268
+    ]
+   },
+   {
+    "off": 3275,
+    "token": 9900,
+    "mnemonic": "STORE_STRING_VAR",
+    "operands": [
+     276
+    ]
+   }
+  ],
+  "category": "assign",
+  "id": "VB1-012"
+ },
+ {
+  "off": 70265,
+  "partial": false,
+  "text": "If (reversecheck.value = 1) Then normalcheck.value = 0",
+  "note": "' @11279",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "Reversecheck_Click",
+  "prev_text": "Reverse(linecount) = reversecheck.value",
+  "next_text": "If (alterflag = 0) Then command1_click()",
+  "tokens": [
+   {
+    "off": 70267,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     1710
+    ]
+   },
+   {
+    "off": 70271,
+    "token": 14431,
+    "mnemonic": "GET_PROP_QUAL",
+    "operands": [
+     994
+    ]
+   },
+   {
+    "off": 70275,
+    "token": 11267,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 70277,
+    "token": 5163,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 70279,
+    "token": 13469,
+    "mnemonic": "VARIANT_CMP_EQ_C",
+    "operands": []
+   },
+   {
+    "off": 70281,
+    "token": 10637,
+    "mnemonic": "IF_FALSE_BRANCH",
+    "operands": [
+     90
+    ]
+   },
+   {
+    "off": 70285,
+    "token": 11259,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 70287,
+    "token": 5163,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 70289,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     1742
+    ]
+   },
+   {
+    "off": 70293,
+    "token": 14558,
+    "mnemonic": "SET_PROP_QUAL",
+    "operands": [
+     994
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-013"
+ },
+ {
+  "off": 29428,
+  "partial": false,
+  "text": "If (combo2.text = \"Right Aligned\") Then alignment(linecount) = 2",
+  "note": "' @72f4",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "Combo2_Change",
+  "prev_text": "If (combo2.text = \"Left Aligned\") Then alignment(linecount) = 1",
+  "next_text": "If (combo2.text = \"Centered\") Then alignment(linecount) = 3",
+  "tokens": [
+   {
+    "off": 29430,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     1622
+    ]
+   },
+   {
+    "off": 29434,
+    "token": 14431,
+    "mnemonic": "GET_PROP_QUAL",
+    "operands": [
+     527
+    ]
+   },
+   {
+    "off": 29438,
+    "token": 5419,
+    "mnemonic": "TYPE_CHECK",
+    "operands": []
+   },
+   {
+    "off": 29440,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     104,
+     13
+    ],
+    "string": "Right Aligned"
+   },
+   {
+    "off": 29462,
+    "token": 12688,
+    "mnemonic": "CMP_STRING_EQ",
+    "operands": []
+   },
+   {
+    "off": 29464,
+    "token": 10637,
+    "mnemonic": "IF_FALSE_BRANCH",
+    "operands": [
+     138
+    ]
+   },
+   {
+    "off": 29468,
+    "token": 11278,
+    "mnemonic": "PUSH_2",
+    "operands": []
+   },
+   {
+    "off": 29470,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     116
+    ]
+   },
+   {
+    "off": 29474,
+    "token": 351,
+    "mnemonic": "STORE_ARRAY_ELEM",
+    "operands": [
+     1,
+     196
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-014"
+ },
+ {
+  "off": 12479,
+  "partial": false,
+  "text": "If (DataBits <> 8#) Then",
+  "note": "' @30bf",
+  "sample": "VBDIAL",
+  "version": 1,
+  "module": "Terminal",
+  "proc": "RecBinary_Click",
+  "prev_text": "DataBits = TempModem.field_c0",
+  "next_text": "TempModem.field_c0 = 8",
+  "tokens": [
+   {
+    "off": 12481,
+    "token": 9035,
+    "mnemonic": "LOAD_GLOBAL_STRING",
+    "operands": [
+     858
+    ]
+   },
+   {
+    "off": 12485,
+    "token": 18390,
+    "mnemonic": "VARIANT_TO_DOUBLE",
+    "operands": []
+   },
+   {
+    "off": 12487,
+    "token": 11235,
+    "mnemonic": "PUSH_DOUBLE_8",
+    "operands": []
+   },
+   {
+    "off": 12489,
+    "token": 12277,
+    "mnemonic": "FCMP_NE",
+    "operands": []
+   },
+   {
+    "off": 12491,
+    "token": 10634,
+    "mnemonic": "IF_INT",
+    "operands": [
+     492
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-015"
+ },
+ {
+  "off": 5966,
+  "partial": false,
+  "text": "If (All.Value <> 0) Then",
+  "note": "' @174e",
+  "sample": "BBRRW",
+  "version": 1,
+  "module": "MacrosII",
+  "proc": "All_Click",
+  "prev_text": "' PROCENTRY 參數描述子",
+  "next_text": "RText.Text = \"1\"",
+  "tokens": [
+   {
+    "off": 5968,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     382
+    ]
+   },
+   {
+    "off": 5972,
+    "token": 14431,
+    "mnemonic": "GET_PROP_QUAL",
+    "operands": [
+     142
+    ]
+   },
+   {
+    "off": 5976,
+    "token": 11259,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 5978,
+    "token": 5163,
+    "mnemonic": "TAG_INT",
+    "operands": []
+   },
+   {
+    "off": 5980,
+    "token": 13505,
+    "mnemonic": "VARIANT_CMP_NE_B",
+    "operands": []
+   },
+   {
+    "off": 5982,
+    "token": 10634,
+    "mnemonic": "IF_INT",
+    "operands": [
+     80
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-016"
+ },
+ {
+  "off": 147435,
+  "partial": false,
+  "text": "If (A_OPEN4(X) = Source.TAG) Then",
+  "note": "' @23feb",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "CARD_DragOver",
+  "prev_text": "For X = 1# To 4#",
+  "next_text": "CARD(INDEX).backcolor = 65535",
+  "tokens": [
+   {
+    "off": 147437,
+    "token": 9316,
+    "mnemonic": "LOAD_LOCAL_SINGLE_DEREF",
+    "operands": [
+     350
+    ]
+   },
+   {
+    "off": 147441,
+    "token": 5264,
+    "mnemonic": "DOUBLE_TO_INT",
+    "operands": []
+   },
+   {
+    "off": 147443,
+    "token": 1578,
+    "mnemonic": "LOAD_ARRAY_ELEM_VARIANT",
+    "operands": [
+     1,
+     140
+    ]
+   },
+   {
+    "off": 147449,
+    "token": 14316,
+    "mnemonic": "LOAD_CTL_STRING",
+    "operands": [
+     342
+    ]
+   },
+   {
+    "off": 147453,
+    "token": 14431,
+    "mnemonic": "GET_PROP_QUAL",
+    "operands": [
+     390
+    ]
+   },
+   {
+    "off": 147457,
+    "token": 5419,
+    "mnemonic": "TYPE_CHECK",
+    "operands": []
+   },
+   {
+    "off": 147459,
+    "token": 12688,
+    "mnemonic": "CMP_STRING_EQ",
+    "operands": []
+   },
+   {
+    "off": 147461,
+    "token": 10634,
+    "mnemonic": "IF_INT",
+    "operands": [
+     678
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-017"
+ },
+ {
+  "off": 20509,
+  "partial": false,
+  "text": "If ((((ch = chGUY) Or (ch = chHOLEGUY)) Or (ch = chOPEN)) Or (ch = chCHEESE)) Then BadFOpen = (-1) Else BadFOpen = 0",
+  "note": "' @501d",
+  "sample": "rodent",
+  "version": 1,
+  "module": "Form1",
+  "proc": "BadFOpen",
+  "prev_text": "ch = FldGet(fld, x, y)",
+  "next_text": "Return/Exit",
+  "tokens": [
+   {
+    "off": 20511,
+    "token": 9368,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     2460
+    ]
+   },
+   {
+    "off": 20515,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     312
+    ]
+   },
+   {
+    "off": 20519,
+    "token": 11575,
+    "mnemonic": "CMP_EQ",
+    "operands": []
+   },
+   {
+    "off": 20521,
+    "token": 9368,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     2460
+    ]
+   },
+   {
+    "off": 20525,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     400
+    ]
+   },
+   {
+    "off": 20529,
+    "token": 11575,
+    "mnemonic": "CMP_EQ",
+    "operands": []
+   },
+   {
+    "off": 20531,
+    "token": 11708,
+    "mnemonic": "OR_INT",
+    "operands": []
+   },
+   {
+    "off": 20533,
+    "token": 9368,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     2460
+    ]
+   },
+   {
+    "off": 20537,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     288
+    ]
+   },
+   {
+    "off": 20541,
+    "token": 11575,
+    "mnemonic": "CMP_EQ",
+    "operands": []
+   },
+   {
+    "off": 20543,
+    "token": 11708,
+    "mnemonic": "OR_INT",
+    "operands": []
+   },
+   {
+    "off": 20545,
+    "token": 9368,
+    "mnemonic": "LOAD_LOCAL_INT",
+    "operands": [
+     2460
+    ]
+   },
+   {
+    "off": 20549,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     416
+    ]
+   },
+   {
+    "off": 20553,
+    "token": 11575,
+    "mnemonic": "CMP_EQ",
+    "operands": []
+   },
+   {
+    "off": 20555,
+    "token": 11708,
+    "mnemonic": "OR_INT",
+    "operands": []
+   },
+   {
+    "off": 20557,
+    "token": 10637,
+    "mnemonic": "IF_FALSE_BRANCH",
+    "operands": [
+     146
+    ]
+   },
+   {
+    "off": 20561,
+    "token": 11267,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 20563,
+    "token": 11501,
+    "mnemonic": "NEG_INT",
+    "operands": []
+   },
+   {
+    "off": 20565,
+    "token": 9805,
+    "mnemonic": "STORE_LOCAL_INT",
+    "operands": [
+     2436
+    ]
+   },
+   {
+    "off": 20569,
+    "token": 10865,
+    "mnemonic": "BRANCH3",
+    "operands": [
+     152
+    ]
+   },
+   {
+    "off": 20573,
+    "token": 11259,
+    "mnemonic": "PUSH_0",
+    "operands": []
+   },
+   {
+    "off": 20575,
+    "token": 9805,
+    "mnemonic": "STORE_LOCAL_INT",
+    "operands": [
+     2436
+    ]
+   }
+  ],
+  "category": "if",
+  "id": "VB1-018"
+ },
+ {
+  "off": 52455,
+  "partial": false,
+  "text": "Next ' 本體跳回 @cc47",
+  "note": "' @cce7",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "newcom_click",
+  "prev_text": "drawlineradius(x) = 0#",
+  "next_text": "Command2_Click()",
+  "tokens": [
+   {
+    "off": 52457,
+    "token": 10273,
+    "mnemonic": "LOAD_LOCAL_ADDR_B",
+    "operands": [
+     3616
+    ]
+   },
+   {
+    "off": 52461,
+    "token": 6042,
+    "mnemonic": "FOR_NEXT_INT_B",
+    "operands": [
+     65506,
+     88
+    ]
+   }
+  ],
+  "category": "structure",
+  "id": "VB1-019"
+ },
+ {
+  "off": 22486,
+  "partial": false,
+  "text": "For i = 1 To ibadLastG",
+  "note": "' @57d6",
+  "sample": "rodent",
+  "version": 1,
+  "module": "Form1",
+  "proc": "BadMove",
+  "prev_text": "If (modeG <> modePLAY_FAST) Then ModeSet(modePLAY_FAST)",
+  "next_text": "If (guyG(i).field_138 = typeKAT) Then FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chCHEESE)",
+  "tokens": [
+   {
+    "off": 22488,
+    "token": 10276,
+    "mnemonic": "LOAD_LOCAL_ADDR",
+    "operands": [
+     2604
+    ]
+   },
+   {
+    "off": 22492,
+    "token": 11267,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 22494,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     652
+    ]
+   },
+   {
+    "off": 22498,
+    "token": 5833,
+    "mnemonic": "FOR_INIT_INT",
+    "operands": [
+     65508,
+     652
+    ]
+   }
+  ],
+  "category": "structure",
+  "id": "VB1-020"
+ },
+ {
+  "off": 6444,
+  "partial": false,
+  "text": "End Select",
+  "note": "' @192c",
+  "sample": "VBDIAL",
+  "version": 1,
+  "module": "ConfigScrn",
+  "proc": "Form_Load",
+  "prev_text": "SetValue(ConfigScrn.ComPort4)",
+  "next_text": "TempModem.field_ae = GetBaud()",
+  "tokens": [
+   {
+    "off": 6446,
+    "token": 6381,
+    "mnemonic": "BRANCH",
+    "operands": [
+     202
+    ]
+   },
+   {
+    "off": 6450,
+    "token": 2904,
+    "mnemonic": "END_SELECT_DOUBLE",
+    "operands": []
+   },
+   {
+    "off": 6452,
+    "token": 13905,
+    "mnemonic": "BOS0",
+    "operands": []
+   }
+  ],
+  "category": "structure",
+  "id": "VB1-021"
+ },
+ {
+  "off": 171424,
+  "partial": false,
+  "text": "Next ' 本體跳回 @29d60",
+  "note": "' @29da0",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "CARD_8",
+  "proc": "MENU_OPTIONCARD8_CLICK",
+  "prev_text": "CARD_8.slot_0155(X).backcolor = 8421504",
+  "next_text": "MENU_OPTIONCARD5.CHECKED = 0",
+  "tokens": [
+   {
+    "off": 171426,
+    "token": 10276,
+    "mnemonic": "LOAD_LOCAL_ADDR",
+    "operands": [
+     2018
+    ]
+   },
+   {
+    "off": 171430,
+    "token": 6196,
+    "mnemonic": "FOR_NEXT_SINGLE_B",
+    "operands": [
+     65506,
+     66
+    ]
+   }
+  ],
+  "category": "structure",
+  "id": "VB1-022"
+ },
+ {
+  "off": 20182,
+  "partial": false,
+  "text": "End Select",
+  "note": "' @4ed6",
+  "sample": "SOTCALC",
+  "version": 1,
+  "module": "Calculator",
+  "proc": "Operator_Click",
+  "prev_text": "If (BadFlow = (-1)) Then GoTo @4fa6",
+  "next_text": "Readout.Caption = Op1",
+  "tokens": [
+   {
+    "off": 20184,
+    "token": 6381,
+    "mnemonic": "BRANCH",
+    "operands": [
+     914
+    ]
+   },
+   {
+    "off": 20188,
+    "token": 2946,
+    "mnemonic": "DISCARD_4B_B",
+    "operands": []
+   }
+  ],
+  "category": "structure",
+  "id": "VB1-023"
+ },
+ {
+  "off": 4825,
+  "partial": false,
+  "text": "Return/Exit",
+  "note": "' @12d9",
+  "sample": "WINWIS",
+  "version": 1,
+  "module": "FRM_Editor",
+  "proc": "Form_Load",
+  "prev_text": "' End If/Else 標記（kind35）",
+  "next_text": null,
+  "tokens": [
+   {
+    "off": 4827,
+    "token": 16342,
+    "mnemonic": "RETURN",
+    "operands": []
+   },
+   {
+    "off": 4829,
+    "token": 4958,
+    "mnemonic": "END_PROC",
+    "operands": [
+     4955
+    ]
+   }
+  ],
+  "category": "exit_error_goto",
+  "id": "VB1-024"
+ },
+ {
+  "off": 6126,
+  "partial": false,
+  "text": "GoTo @183a",
+  "note": "' @17ee",
+  "sample": "Rattler",
+  "version": 1,
+  "module": null,
+  "proc": "WormChFacing",
+  "prev_text": "WormChFacing = FldGet(Form1.field, (xWorm(iw) + mpdirdx(dirT)), (yWorm(iw) + mpdirdy(dirT)))",
+  "next_text": "WormChFacing = FldDirGet(Form1.field, xWorm(iw), yWorm(iw), dirWorm(iw), dirT)",
+  "tokens": [
+   {
+    "off": 6128,
+    "token": 10865,
+    "mnemonic": "BRANCH3",
+    "operands": [
+     260
+    ]
+   }
+  ],
+  "category": "exit_error_goto",
+  "id": "VB1-025"
+ },
+ {
+  "off": 28124,
+  "partial": false,
+  "text": "On Error GoTo 0 ' 推測",
+  "note": "' @6ddc",
+  "sample": "Rattler",
+  "version": 1,
+  "module": "Form1",
+  "proc": "Form_Load",
+  "prev_text": "' End If/Else 標記（kind35）",
+  "next_text": "label1.caption = szPausedC",
+  "tokens": [
+   {
+    "off": 28126,
+    "token": 19176,
+    "mnemonic": "ON_ERROR_SET",
+    "operands": [
+     65535
+    ]
+   },
+   {
+    "off": 28130,
+    "token": 13905,
+    "mnemonic": "BOS0",
+    "operands": []
+   }
+  ],
+  "category": "exit_error_goto",
+  "id": "VB1-026"
+ },
+ {
+  "off": 27623,
+  "partial": false,
+  "text": "On Error GoTo 0 ' 推測",
+  "note": "' @6be7",
+  "sample": "VBDIAL",
+  "version": 1,
+  "module": "Form1",
+  "proc": "ConfirmFile",
+  "prev_text": "TheFile = Dir$(TheName)",
+  "next_text": "If ((TheFile <> \"\") And (Operation = ReplaceFile)) Then",
+  "tokens": [
+   {
+    "off": 27625,
+    "token": 19176,
+    "mnemonic": "ON_ERROR_SET",
+    "operands": [
+     65535
+    ]
+   }
+  ],
+  "category": "exit_error_goto",
+  "id": "VB1-027"
+ },
+ {
+  "off": 7659,
+  "partial": false,
+  "text": "Dim FileSpec As String",
+  "note": "' @1deb",
+  "sample": "WINWIS",
+  "version": 1,
+  "module": "FRM_File",
+  "proc": "BTN_Ok_Click",
+  "prev_text": "' PROCENTRY 參數描述子",
+  "next_text": "Dim TempRecord As Static/Currency",
+  "tokens": [
+   {
+    "off": 7661,
+    "token": 6378,
+    "mnemonic": "BRANCH4",
+    "operands": [
+     32
+    ]
+   },
+   {
+    "off": 7665,
+    "token": 14123,
+    "mnemonic": "DIM_TYPED",
+    "operands": [
+     6,
+     17
+    ]
+   },
+   {
+    "off": 7671,
+    "token": 14146,
+    "mnemonic": "DECL_STATIC",
+    "operands": [
+     502
+    ]
+   }
+  ],
+  "category": "dim_const",
+  "id": "VB1-028"
+ },
+ {
+  "off": 4705,
+  "partial": false,
+  "text": "Dim BoardSt As String",
+  "note": "' @1261",
+  "sample": "BBRRW",
+  "version": 1,
+  "module": "Macros",
+  "proc": "MakeButton_Click",
+  "prev_text": "Dim JustCheck As String",
+  "next_text": "Dim BoardHold As String",
+  "tokens": [
+   {
+    "off": 4707,
+    "token": 6378,
+    "mnemonic": "BRANCH4",
+    "operands": [
+     96
+    ]
+   },
+   {
+    "off": 4711,
+    "token": 14123,
+    "mnemonic": "DIM_TYPED",
+    "operands": [
+     6,
+     12
+    ]
+   },
+   {
+    "off": 4717,
+    "token": 14146,
+    "mnemonic": "DECL_STATIC",
+    "operands": [
+     100
+    ]
+   }
+  ],
+  "category": "dim_const",
+  "id": "VB1-029"
+ },
+ {
+  "off": 2206,
+  "partial": false,
+  "text": "Dim xWorm(iwMaxC) As Integer: Dim yWorm(iwMaxC) As Integer: Dim dirWorm(iwMaxC) As Integer: Dim dirLast(iwMaxC) As Integer: Dim lenWormCur(iwMaxC) As Integer: Dim lenWormTarg(iwMaxC) As Integer: Dim chWorm(iwMaxC) As Integer",
+  "note": "' @089e",
+  "sample": "Rattler",
+  "version": 1,
+  "module": null,
+  "proc": "(init)",
+  "prev_text": "Const iwMaxC = 3",
+  "next_text": "Dim xTrail(iwMaxC, iTrailMaxP1C) As Integer: Dim yTrail(iwMaxC, iTrailMaxP1C) As Integer: Dim dirTrail(iwMaxC, iTrailMaxP1C) As Integer",
+  "tokens": [
+   {
+    "off": 2208,
+    "token": 6378,
+    "mnemonic": "BRANCH4",
+    "operands": [
+     174
+    ]
+   },
+   {
+    "off": 2212,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2214,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2218,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     148
+    ]
+   },
+   {
+    "off": 2224,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2226,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2230,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     172
+    ]
+   },
+   {
+    "off": 2236,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2238,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2242,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     196
+    ]
+   },
+   {
+    "off": 2248,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2250,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2254,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     220
+    ]
+   },
+   {
+    "off": 2260,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2262,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2266,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     244
+    ]
+   },
+   {
+    "off": 2272,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2274,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2278,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     268
+    ]
+   },
+   {
+    "off": 2284,
+    "token": 2015,
+    "mnemonic": "DECL_ARRAY_BEGIN",
+    "operands": []
+   },
+   {
+    "off": 2286,
+    "token": 9131,
+    "mnemonic": "LOAD_GLOBAL_INT",
+    "operands": [
+     140
+    ]
+   },
+   {
+    "off": 2290,
+    "token": 2053,
+    "mnemonic": "DECL_ARRAY",
+    "operands": [
+     2,
+     292
+    ]
+   }
+  ],
+  "category": "dim_const",
+  "id": "VB1-030"
+ },
+ {
+  "off": 4130,
+  "partial": false,
+  "text": "Xstat(\"\")",
+  "note": "' @1022",
+  "sample": "VBDIAL",
+  "version": 1,
+  "module": null,
+  "proc": "XYModemReceive",
+  "prev_text": "DoEvents",
+  "next_text": "XYModemReceive = 3",
+  "tokens": [
+   {
+    "off": 4132,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     0,
+     0
+    ],
+    "string": ""
+   },
+   {
+    "off": 4140,
+    "token": 16800,
+    "mnemonic": "DECL_ARG",
+    "operands": [
+     0
+    ]
+   },
+   {
+    "off": 4144,
+    "token": 15734,
+    "mnemonic": "CALL_PROC",
+    "operands": [
+     1,
+     8640
+    ]
+   },
+   {
+    "off": 4150,
+    "token": 16854,
+    "mnemonic": "DECL_CALL_CLEANUP",
+    "operands": [
+     1
+    ]
+   }
+  ],
+  "category": "call_or_expr",
+  "id": "VB1-031"
+ },
+ {
+  "off": 37575,
+  "partial": false,
+  "text": "Open cardfile For mode2 As #1 ' Open（推測）",
+  "note": "' @92c7",
+  "sample": "Rockford",
+  "version": 1,
+  "module": "Form1",
+  "proc": "savecom_click",
+  "prev_text": "On Error GoTo @9791 ' 推測",
+  "next_text": "For x = 1# To 20",
+  "tokens": [
+   {
+    "off": 37577,
+    "token": 9029,
+    "mnemonic": "LOAD_GLOBAL_STRING_DEREF",
+    "operands": [
+     2884
+    ]
+   },
+   {
+    "off": 37581,
+    "token": 11267,
+    "mnemonic": "PUSH_1",
+    "operands": []
+   },
+   {
+    "off": 37583,
+    "token": 11142,
+    "mnemonic": "MARK_86",
+    "operands": []
+   },
+   {
+    "off": 37585,
+    "token": 11092,
+    "mnemonic": "OPEN_FILE",
+    "operands": [
+     2
+    ]
+   }
+  ],
+  "category": "call_or_expr",
+  "id": "VB1-032"
+ },
+ {
+  "off": 2991,
+  "partial": false,
+  "text": "PRINTER.Print (CUR_SEC & \" SECOND(s)\"); ' Print（推測）",
+  "note": "' @0baf",
+  "sample": "GAPS",
+  "version": 1,
+  "module": "WINNERBOX",
+  "proc": "PRINT_SOLUTION_Click",
+  "prev_text": "GoTo @0bd7",
+  "next_text": "' End If/Else 標記（kind35）",
+  "tokens": [
+   {
+    "off": 2993,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     198
+    ]
+   },
+   {
+    "off": 2997,
+    "token": 11133,
+    "mnemonic": "MARK_CHAIN",
+    "operands": []
+   },
+   {
+    "off": 2999,
+    "token": 6778,
+    "mnemonic": "RUNTIME_FLAG",
+    "operands": []
+   },
+   {
+    "off": 3001,
+    "token": 10291,
+    "mnemonic": "LOAD_STRING_ADDR",
+    "operands": [
+     188
+    ]
+   },
+   {
+    "off": 3005,
+    "token": 11410,
+    "mnemonic": "PUSH_STRING_LIT",
+    "operands": [
+     10,
+     10
+    ],
+    "string": " SECOND(s)"
+   },
+   {
+    "off": 3023,
+    "token": 12568,
+    "mnemonic": "RUNTIME_CALL2",
+    "operands": []
+   },
+   {
+    "off": 3025,
+    "token": 15559,
+    "mnemonic": "PRINT_ITEM_STR_SEMI",
+    "operands": []
+   }
+  ],
+  "category": "call_or_expr",
+  "id": "VB1-033"
+ },
+ {
+  "off": 4020,
+  "partial": false,
+  "text": "FromList.Show()",
+  "note": "' @0fb4",
+  "sample": "BBRRW",
+  "version": 1,
+  "module": "BBFile",
+  "proc": "Command3_Click",
+  "prev_text": "' End If/Else 標記（kind35）",
+  "next_text": "Return/Exit",
+  "tokens": [
+   {
+    "off": 4022,
+    "token": 14301,
+    "mnemonic": "PUSH_PROP_DESC",
+    "operands": [
+     230
+    ]
+   },
+   {
+    "off": 4026,
+    "token": 11133,
+    "mnemonic": "MARK_CHAIN",
+    "operands": []
+   },
+   {
+    "off": 4028,
+    "token": 11256,
+    "mnemonic": "PUSH_0B",
+    "operands": []
+   },
+   {
+    "off": 4030,
+    "token": 14338,
+    "mnemonic": "CTL_METHOD",
+    "operands": [
+     1,
+     30
+    ]
+   },
+   {
+    "off": 4036,
+    "token": 11139,
+    "mnemonic": "MARK_CHAIN2",
+    "operands": []
+   }
+  ],
+  "category": "call_or_expr",
+  "id": "VB1-034"
+ },
+ {
+  "off": 9175,
+  "partial": false,
+  "text": "' PROCENTRY 參數描述子",
+  "note": "' @23d7",
+  "sample": "WINWIS",
+  "version": 1,
+  "module": null,
+  "proc": "GetWord",
+  "prev_text": null,
+  "next_text": "If (InStr(InString, \" \") = 0) Then",
+  "tokens": [
+   {
+    "off": 9177,
+    "token": 16255,
+    "mnemonic": "PROC_ENTRY_FUNC",
+    "operands": [
+     14,
+     1132,
+     710,
+     1,
+     1110,
+     32768,
+     6,
+     0
+    ]
+   }
+  ],
+  "category": "comment_only",
+  "id": "VB1-035"
+ },
+ {
+  "off": 32571,
+  "partial": false,
+  "text": "' End If/Else 標記（kind35）",
+  "note": "' @7f3b",
+  "sample": "Rattler",
+  "version": 1,
+  "module": "Form1",
+  "proc": "MoveWorm",
+  "prev_text": "Next ' 本體跳回 @7ef1",
+  "next_text": "If (modeG = MODE_EXITING) Then",
+  "tokens": [
+   {
+    "off": 32573,
+    "token": 10847,
+    "mnemonic": "END_MARK",
+    "operands": []
+   },
+   {
+    "off": 32575,
+    "token": 13905,
+    "mnemonic": "BOS0",
+    "operands": []
+   }
+  ],
+  "category": "comment_only",
+  "id": "VB1-036"
+ }
+]

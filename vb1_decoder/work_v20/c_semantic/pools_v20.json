@@ -1,0 +1,4449 @@
+{
+ "seed": 20270109,
+ "pools": {
+  "VB2:assign": 3969,
+  "VB2:bare_expr": 451,
+  "VB2:call": 394,
+  "VB2:if_goto": 643,
+  "VB2:method_placeholder": 230,
+  "VB3:assign": 13671,
+  "VB3:bare_expr": 1011,
+  "VB3:call": 1202,
+  "VB3:if_goto": 2525,
+  "VB3:method_placeholder": 349,
+  "VB1:assign": 7272,
+  "VB1:call_or_expr": 2850,
+  "VB1:comment_only": 2881,
+  "VB1:dim_const": 1292,
+  "VB1:exit_error_goto": 2115,
+  "VB1:if": 1942,
+  "VB1:structure": 1421,
+  "VB2:restored_total": 5687,
+  "VB3:restored_total": 18758,
+  "VB1:restored_total": 19773
+ },
+ "totals": {
+  "Hangem": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/hangem/HANGEM.EXE",
+   "sha256": "c9a97d6adb9b4ca59afc74776cf67ce4ca509800902d09e9a3a0d7164ff11d4b",
+   "statements": 1176,
+   "restored": 1171,
+   "collected_restored": 773,
+   "collected_total": 778,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 1176,
+    "method_vtable": 3,
+    "restored": 1171,
+    "graphics_frame": 62,
+    "print_stmt": 62,
+    "adj_sp": 4,
+    "method_guess_name": 4,
+    "method_modelled": 13,
+    "method_vt30": 2,
+    "node_plain": 721,
+    "structured_if": 116,
+    "retained_if": 1,
+    "retained_goto": 15,
+    "retained_branch": 16,
+    "branch_total": 515,
+    "label_defs": 2,
+    "select_structured": 2,
+    "tree_nodes_emitted": 1565,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "comment_only_downgraded": 3,
+    "partial": 5,
+    "reason_comment_only": 3,
+    "coerce_modelled": 17,
+    "variant_eq_cmp": 74,
+    "structured_if_then": 79,
+    "structured_depth_0": 16,
+    "node_if_goto": 117,
+    "if_goto_total": 117,
+    "if_goto_restored_stmt": 117,
+    "ucase_fn": 3,
+    "asc_fn": 1,
+    "init_local_var": 4,
+    "for_setup": 2,
+    "dispatch_string_fn": 7,
+    "mid_assign": 2,
+    "next_rendered": 2,
+    "dup_select": 2,
+    "bare_expr_residual": 2,
+    "bare_var_ident_downgraded": 2,
+    "select_test_left_identity": 2,
+    "select_dispatch_branch": 355,
+    "instr_fn": 1,
+    "reason_bare_var_ident": 2,
+    "structured_if_else": 4,
+    "structured_elseif_links": 27,
+    "structured_with_partial_body": 7,
+    "structured_if_empty_then": 6,
+    "structured_depth_1": 32,
+    "for_paired": 2,
+    "structured_depth_2": 8,
+    "structured_depth_3": 17,
+    "structured_depth_4": 16,
+    "select_structured_chains": 2,
+    "select_structured_tests": 355,
+    "select_case_is": 0,
+    "select_case_range": 0,
+    "select_case_bodies": 355,
+    "node_goto": 398,
+    "goto_total": 398,
+    "node_for_line": 2,
+    "node_next_line": 2,
+    "node_select_dual": 355,
+    "retained_reason_target_mid_stmt": 15,
+    "randomize": 1,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "retained_reason_target_unresolved": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 5,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.7,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9798
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9957
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Ball Climber": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/ball-climber/BALLCLIM.EXE",
+   "sha256": "951f470d95f89b4e663c2331ca44eb1618ab38734d4cde30cc2edff1b1568461",
+   "statements": 207,
+   "restored": 177,
+   "collected_restored": 166,
+   "collected_total": 188,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 207,
+    "method_vt30": 2,
+    "restored": 177,
+    "adj_sp": 22,
+    "method_guess_name": 24,
+    "method_modelled": 25,
+    "init_local_var": 22,
+    "for_setup": 14,
+    "next_rendered": 14,
+    "graphics_frame": 13,
+    "coerce_modelled": 11,
+    "graphics_coord": 5,
+    "graphics_color_set": 4,
+    "circle_stmt": 5,
+    "for_paired": 14,
+    "node_plain": 169,
+    "node_for_line": 14,
+    "node_next_line": 14,
+    "structured_if": 25,
+    "retained_if": 13,
+    "retained_goto": 6,
+    "retained_branch": 19,
+    "branch_total": 48,
+    "label_defs": 15,
+    "select_structured": 0,
+    "tree_nodes_emitted": 243,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "variant_eq_cmp": 12,
+    "open_file": 5,
+    "tier_b_guess": 39,
+    "print_stmt": 8,
+    "partial": 30,
+    "reason_explicit:PRINT_MODE_GUESS": 6,
+    "reason_explicit:FILE_PRINT_SETUP_GUESS": 6,
+    "reason_explicit:RUNTIME_STMT_AL6F_GUESS": 8,
+    "reason_explicit:PRINT_DISPATCH_GUESS": 4,
+    "structured_if_else": 3,
+    "structured_elseif_links": 1,
+    "structured_depth_0": 21,
+    "structured_with_partial_body": 3,
+    "node_if_goto": 38,
+    "if_goto_total": 38,
+    "if_goto_restored_stmt": 30,
+    "node_goto": 10,
+    "goto_total": 10,
+    "comment_only_downgraded": 2,
+    "reason_comment_only": 2,
+    "structured_if_then": 20,
+    "chdir": 1,
+    "on_error": 1,
+    "file_setup": 7,
+    "file_input": 21,
+    "digit_method_receiver_lost_downgraded": 3,
+    "close_files": 4,
+    "resume": 1,
+    "reason_explicit:STR_REGISTER_GUESS": 3,
+    "reason_explicit:FILE_FINALIZE_GUESS": 7,
+    "reason_digit_method_receiver_lost": 3,
+    "retained_reason_branch_semantics_unverified": 2,
+    "exit_branch": 1,
+    "loop_tail": 1,
+    "reason_family": 4,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 3,
+    "reason_explicit:DISPATCH_62_GUESS": 1,
+    "structured_depth_2": 2,
+    "structured_depth_3": 1,
+    "do_structured": 1,
+    "do_plain_structured": 1,
+    "node_exit_branch": 1,
+    "node_wend": 1,
+    "retained_reason_partial_if": 8,
+    "retained_reason_target_mid_stmt": 4,
+    "exit_do": 1,
+    "retained_reason_crossing_then_to_else": 1,
+    "retained_reason_external_entry_into_body": 1,
+    "method_vtable": 2,
+    "reason_explicit:RUNTIME_STMT_AL78_GUESS": 1,
+    "randomize": 1,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "placeholder_operand_downgraded": 1,
+    "reason_placeholder_operand": 1,
+    "structured_if_empty_then": 1,
+    "retained_reason_user_goto_or_exit_unknown": 3
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 30,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 97.8,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8551
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Four Seasons": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/four-seasons/FS.EXE",
+   "sha256": "073e86bc489f30302b35760466340ed80fbf799e48b0a9ec7c1a310320186858",
+   "statements": 1177,
+   "restored": 1141,
+   "collected_restored": 998,
+   "collected_total": 1033,
+   "pseudo_agg": {
+    "else_markers": 69,
+    "statements": 1177,
+    "restored": 1141,
+    "for_setup": 43,
+    "indirect_resolved": 67,
+    "fpu_save": 7,
+    "next_rendered": 43,
+    "structured_if_then": 62,
+    "structured_depth_0": 42,
+    "for_paired": 43,
+    "structured_depth_2": 15,
+    "structured_if_else": 37,
+    "structured_elseif_links": 2,
+    "structured_depth_3": 9,
+    "structured_depth_4": 10,
+    "structured_depth_1": 28,
+    "node_plain": 888,
+    "node_if_goto": 123,
+    "if_goto_total": 123,
+    "if_goto_restored_stmt": 122,
+    "node_for_line": 43,
+    "node_goto": 129,
+    "goto_total": 129,
+    "node_next_line": 43,
+    "structured_if": 106,
+    "retained_if": 17,
+    "retained_goto": 23,
+    "retained_branch": 40,
+    "branch_total": 252,
+    "retained_reason_branch_semantics_unverified": 4,
+    "label_defs": 21,
+    "select_structured": 36,
+    "tree_nodes_emitted": 1281,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "prop_idx_modelled": 64,
+    "select_dispatch_branch": 68,
+    "partial": 36,
+    "array_elem_addr": 6,
+    "field_ref": 113,
+    "reason_family": 18,
+    "select_prefix_truncated": 20,
+    "select_structured_chains": 36,
+    "select_structured_tests": 68,
+    "select_case_is": 5,
+    "select_case_range": 1,
+    "select_case_bodies": 68,
+    "select_else": 20,
+    "structured_with_partial_body": 9,
+    "node_select_dual": 68,
+    "retained_reason_target_mid_stmt": 16,
+    "retained_reason_user_goto_or_exit_unknown": 19,
+    "exit_branch": 5,
+    "case_range": 1,
+    "method_modelled": 33,
+    "node_exit_branch": 5,
+    "exit_for": 5,
+    "str_fn": 16,
+    "dispatch_string_fn": 12,
+    "load_record_ref": 16,
+    "load_record_elem_ref": 16,
+    "method_guess_name": 25,
+    "reason_underflow:field_base": 13,
+    "reason_underflow:field_val": 6,
+    "goto_noop_consumed": 1,
+    "format_fn": 14,
+    "rnd_fn": 2,
+    "int_fix_fn": 2,
+    "coerce_modelled": 11,
+    "arg_value_from_stack": 106,
+    "prop_idx_store": 13,
+    "reason_explicit:FSUB_SINGLE_B": 2,
+    "declare_frame_identity": 183,
+    "tier_b_guess": 9,
+    "call_desc_frame": 36,
+    "variant_eq_cmp": 2,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 3,
+    "reason_explicit:DISPATCH_61_GUESS": 2,
+    "reason_underflow:format": 1,
+    "reason_explicit:CSTR_GUESS": 3,
+    "randomize": 1,
+    "adj_sp": 5,
+    "command_fn": 1,
+    "ucase_fn": 1,
+    "instr_fn": 1,
+    "get_prop_desc": 2,
+    "while_head": 7,
+    "loop_tail": 7,
+    "while_structured": 7,
+    "node_while_head": 7,
+    "node_wend": 7,
+    "dup_select": 2,
+    "bare_expr_residual": 2,
+    "structured_if_empty_then": 5,
+    "method_vt30": 7,
+    "set_prop_desc": 1,
+    "on_error": 2,
+    "open_file": 1,
+    "file_setup": 1,
+    "print_frame": 1,
+    "comment_only_downgraded": 2,
+    "graphics_frame": 1,
+    "print_stmt": 1,
+    "close_files": 1,
+    "err_handler_mark": 1,
+    "reason_explicit:DISPATCH_91_GUESS": 1,
+    "reason_comment_only": 2,
+    "select_test_left_identity": 4,
+    "reason_underflow:binop": 1,
+    "retained_reason_partial_if": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 36,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 98.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9924
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 0.9654
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9694
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Double Match": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/double-match/DBLMATCH.EXE",
+   "sha256": "fe44bd7227219ff5aa780ef07eeb92c3039adb1d1aec0d210a49833a2b5f4d51",
+   "statements": 937,
+   "restored": 864,
+   "collected_restored": 768,
+   "collected_total": 838,
+   "pseudo_agg": {
+    "else_markers": 31,
+    "statements": 937,
+    "restored": 864,
+    "tier_b_guess": 58,
+    "partial": 73,
+    "dispatch_string_fn": 25,
+    "for_setup": 35,
+    "coerce_modelled": 33,
+    "asc_fn": 2,
+    "next_rendered": 35,
+    "init_local_var": 1,
+    "reason_explicit:STR_REGISTER_GUESS": 3,
+    "reason_explicit:CALL_PROC_C": 5,
+    "for_paired": 35,
+    "node_plain": 693,
+    "node_for_line": 35,
+    "node_next_line": 35,
+    "structured_if": 103,
+    "retained_if": 16,
+    "retained_goto": 10,
+    "retained_branch": 26,
+    "branch_total": 209,
+    "label_defs": 11,
+    "select_structured": 12,
+    "tree_nodes_emitted": 988,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "comment_only_downgraded": 8,
+    "instr_fn": 3,
+    "loop_cond": 8,
+    "reason_comment_only": 8,
+    "structured_if_else": 32,
+    "structured_elseif_links": 1,
+    "structured_depth_0": 47,
+    "structured_with_partial_body": 16,
+    "structured_depth_2": 15,
+    "do_structured": 8,
+    "do_tail_structured": 7,
+    "node_if_goto": 119,
+    "if_goto_total": 119,
+    "if_goto_restored_stmt": 117,
+    "node_goto": 90,
+    "goto_total": 90,
+    "node_loop_tail_cond": 7,
+    "arg_value_from_stack": 39,
+    "method_guess_name": 10,
+    "method_modelled": 30,
+    "structured_if_empty_then": 8,
+    "dup_select": 2,
+    "bare_expr_residual": 9,
+    "bare_var_ident_downgraded": 2,
+    "select_test_left_identity": 1,
+    "select_dispatch_branch": 38,
+    "reason_bare_var_ident": 2,
+    "select_structured_chains": 12,
+    "select_structured_tests": 38,
+    "select_case_is": 3,
+    "select_case_range": 3,
+    "select_case_bodies": 38,
+    "node_select_dual": 38,
+    "retained_reason_user_goto_or_exit_unknown": 10,
+    "date_part": 3,
+    "reason_explicit:DISPATCH_61_GUESS": 3,
+    "reason_underflow:date_part": 1,
+    "structured_if_then": 62,
+    "structured_depth_1": 30,
+    "loop_tail": 2,
+    "reason_family": 10,
+    "do_until_structured": 1,
+    "node_true_jump": 1,
+    "node_wend": 2,
+    "dir_fn": 4,
+    "open_file": 8,
+    "file_setup": 12,
+    "print_frame": 4,
+    "file_input": 1,
+    "close_files": 8,
+    "reason_explicit:DISPATCH_124_GUESS": 1,
+    "reason_explicit:FILE_FINALIZE_GUESS": 8,
+    "indirect_resolved": 15,
+    "graphics_frame": 20,
+    "print_stmt": 13,
+    "reason_explicit:FILE_PRINT_SETUP_GUESS": 20,
+    "reason_explicit:RUNTIME_STMT_AL71_GUESS": 1,
+    "method_vtable": 3,
+    "prop_idx_modelled": 95,
+    "reason_explicit:OBJECT_ASSIGN_GUESS": 7,
+    "randomize": 1,
+    "adj_sp": 1,
+    "method_vt30": 11,
+    "while_head": 1,
+    "ucase_fn": 3,
+    "variant_eq_cmp": 11,
+    "field_ref": 24,
+    "reason_explicit:DISPATCH_91_GUESS": 1,
+    "while_structured": 1,
+    "structured_depth_3": 7,
+    "structured_depth_4": 3,
+    "node_while_head": 1,
+    "reason_explicit:FILE_INPUT_VAR_GUESS": 6,
+    "reason_explicit:PRINT_DISPATCH_GUESS": 6,
+    "rnd_fn": 9,
+    "int_fix_fn": 12,
+    "select_prefix_truncated": 3,
+    "select_else": 6,
+    "retained_reason_target_mid_stmt": 14,
+    "case_range": 3,
+    "set_prop_idx": 2,
+    "reason_explicit:FSUB_SINGLE_B": 2,
+    "goto_noop_consumed": 10,
+    "format_fn": 2,
+    "set_prop_desc": 1,
+    "reason_explicit:CSTR_GUESS": 3,
+    "array_elem_addr": 2,
+    "reason_explicit:GET_PROP_FIELD_GUESS": 2,
+    "reason_underflow:array_idx": 4,
+    "reason_underflow:field_base": 2,
+    "retained_reason_partial_if": 2,
+    "spurious_literal_downgraded": 1,
+    "reason_spurious_literal": 1,
+    "reason_explicit:DISPATCH_48_GUESS": 2,
+    "get_prop_desc": 1,
+    "fpu_save": 2,
+    "reason_explicit:DISPATCH_75_GUESS": 1,
+    "reason_underflow:array_val": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 73,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 98.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9966
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 0.9784
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9221
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Neural Ned": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/neural-ned/NEDWORLD.EXE",
+   "sha256": "fdfe76a117ea43fde600c566f03e4a001295bb0efdf7536f851c35d34126ada7",
+   "statements": 1460,
+   "restored": 1426,
+   "collected_restored": 1309,
+   "collected_total": 1341,
+   "pseudo_agg": {
+    "else_markers": 44,
+    "statements": 1460,
+    "restored": 1426,
+    "select_dispatch_branch": 31,
+    "select_structured_chains": 6,
+    "select_structured_tests": 31,
+    "select_case_is": 0,
+    "select_case_range": 5,
+    "select_case_bodies": 28,
+    "structured_if_then": 74,
+    "structured_depth_0": 58,
+    "structured_depth_1": 36,
+    "node_if_goto": 142,
+    "if_goto_total": 142,
+    "if_goto_restored_stmt": 142,
+    "node_goto": 102,
+    "goto_total": 102,
+    "node_select_dual": 31,
+    "node_plain": 1181,
+    "structured_if": 110,
+    "retained_if": 32,
+    "retained_goto": 37,
+    "retained_branch": 69,
+    "branch_total": 244,
+    "retained_reason_target_mid_stmt": 17,
+    "retained_reason_user_goto_or_exit_unknown": 22,
+    "label_defs": 34,
+    "select_structured": 6,
+    "tree_nodes_emitted": 1515,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "rnd_fn": 14,
+    "int_fix_fn": 14,
+    "coerce_modelled": 32,
+    "for_setup": 41,
+    "next_rendered": 41,
+    "structured_if_else": 35,
+    "structured_elseif_links": 0,
+    "for_paired": 41,
+    "structured_depth_3": 5,
+    "node_for_line": 41,
+    "node_next_line": 41,
+    "retained_reason_branch_semantics_unverified": 14,
+    "exit_branch": 4,
+    "bare_var_ident_downgraded": 6,
+    "partial": 34,
+    "loop_cond": 7,
+    "prop_idx_modelled": 26,
+    "reason_bare_var_ident": 6,
+    "select_else": 2,
+    "goto_noop_consumed": 2,
+    "structured_with_partial_body": 12,
+    "do_structured": 8,
+    "do_tail_structured": 7,
+    "node_exit_branch": 4,
+    "node_loop_tail_cond": 7,
+    "exit_for": 1,
+    "retained_reason_unreachable_part": 13,
+    "on_error": 8,
+    "method_guess_name": 29,
+    "method_modelled": 29,
+    "dup_select": 1,
+    "bare_expr_residual": 1,
+    "case_range": 5,
+    "tier_b_guess": 2,
+    "indirect_resolved": 14,
+    "variant_eq_cmp": 15,
+    "spurious_literal_downgraded": 4,
+    "adj_sp": 16,
+    "err_handler_mark": 7,
+    "reason_family": 2,
+    "reason_explicit:CSTR_GUESS": 1,
+    "reason_spurious_literal": 4,
+    "declare_frame_identity": 21,
+    "call_desc_frame": 7,
+    "comment_only_downgraded": 14,
+    "reason_comment_only": 14,
+    "randomize": 2,
+    "method_vtable": 2,
+    "structured_depth_2": 10,
+    "field_ref": 2,
+    "instr_fn": 2,
+    "dispatch_string_fn": 6,
+    "reason_underflow:instr": 1,
+    "reason_underflow:field_base": 1,
+    "digit_method_receiver_lost_downgraded": 3,
+    "reason_digit_method_receiver_lost": 3,
+    "structured_depth_4": 1,
+    "exit_ambiguous_end": 1,
+    "dir_fn": 2,
+    "freefile": 5,
+    "open_file": 5,
+    "assign_ref": 14,
+    "close_files": 6,
+    "retained_reason_branch_back_to_if_head": 1,
+    "format_fn": 2,
+    "str_fn": 6,
+    "reason_explicit:FSUB_SINGLE_B": 1,
+    "prop_idx_store": 12,
+    "structured_if_empty_then": 1,
+    "retained_reason_crossing_then_to_else": 2,
+    "reason_explicit:DISPATCH_92_GUESS": 1,
+    "loop_tail": 1,
+    "do_plain_structured": 1,
+    "node_wend": 1,
+    "exit_do": 2,
+    "fpu_save": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 34,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9983
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 0.9967
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9767
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Zanti!": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/zanti/ZANTI05.EXE",
+   "sha256": "c54126520b331542f47885e7c14b18f02a1905a9d0155887fe793c0f127c6b6d",
+   "statements": 530,
+   "restored": 507,
+   "collected_restored": 417,
+   "collected_total": 438,
+   "pseudo_agg": {
+    "else_markers": 5,
+    "statements": 530,
+    "restored": 507,
+    "init_local_var": 22,
+    "for_setup": 16,
+    "prop_idx_modelled": 133,
+    "rnd_fn": 6,
+    "int_fix_fn": 6,
+    "next_rendered": 17,
+    "adj_sp": 9,
+    "method_guess_name": 12,
+    "method_modelled": 12,
+    "for_paired": 16,
+    "node_plain": 370,
+    "node_for_line": 16,
+    "node_next_line": 17,
+    "structured_if": 62,
+    "retained_if": 48,
+    "retained_goto": 38,
+    "retained_branch": 86,
+    "branch_total": 162,
+    "label_defs": 38,
+    "select_structured": 1,
+    "tree_nodes_emitted": 557,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "comment_only_downgraded": 6,
+    "partial": 23,
+    "reason_comment_only": 6,
+    "reason_family": 6,
+    "node_if_goto": 110,
+    "if_goto_total": 110,
+    "retained_reason_partial_if": 2,
+    "randomize": 2,
+    "coerce_modelled": 12,
+    "digit_method_receiver_lost_downgraded": 1,
+    "reason_digit_method_receiver_lost": 1,
+    "structured_if_else": 7,
+    "structured_elseif_links": 2,
+    "structured_depth_0": 21,
+    "structured_with_partial_body": 6,
+    "structured_if_then": 46,
+    "structured_depth_1": 21,
+    "structured_depth_2": 10,
+    "structured_depth_3": 8,
+    "goto_noop_consumed": 3,
+    "if_goto_restored_stmt": 108,
+    "node_goto": 52,
+    "goto_total": 52,
+    "retained_reason_target_mid_stmt": 7,
+    "retained_reason_crossing_then_to_else": 9,
+    "retained_reason_external_entry_into_body": 27,
+    "retained_reason_branch_semantics_unverified": 27,
+    "retained_reason_user_goto_or_exit_unknown": 11,
+    "method_vt30": 7,
+    "tier_b_guess": 15,
+    "reason_explicit:CSTR_GUESS": 7,
+    "structured_if_empty_then": 7,
+    "variant_eq_cmp": 21,
+    "retained_reason_unreachable_part": 3,
+    "prop_idx_store": 13,
+    "method_vtable": 2,
+    "str_fn": 2,
+    "open_file": 3,
+    "graphics_frame": 4,
+    "print_stmt": 2,
+    "close_files": 3,
+    "reason_explicit:FILE_PRINT_SETUP_GUESS": 4,
+    "reason_explicit:RUNTIME_STMT_AL71_GUESS": 1,
+    "on_error": 2,
+    "file_setup": 2,
+    "print_frame": 1,
+    "select_test_left_identity": 1,
+    "select_dispatch_branch": 3,
+    "resume": 1,
+    "reason_explicit:DISPATCH_124_GUESS": 1,
+    "reason_explicit:FILE_FINALIZE_GUESS": 1,
+    "reason_underflow:if_dup": 1,
+    "reason_explicit:PRINT_DISPATCH_GUESS": 1,
+    "select_structured_chains": 1,
+    "select_structured_tests": 3,
+    "select_case_is": 0,
+    "select_case_range": 0,
+    "select_case_bodies": 3,
+    "select_else": 1,
+    "node_select_dual": 3
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 23,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 98.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9532
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9566
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "King's Corners": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/kings-corners/KINGCORN.EXE",
+   "sha256": "1a72b88eac4a6dc230bebac50c7cb4ec472e3b0eabe175d963004f3dbef9cc41",
+   "statements": 980,
+   "restored": 955,
+   "collected_restored": 901,
+   "collected_total": 926,
+   "pseudo_agg": {
+    "else_markers": 11,
+    "statements": 980,
+    "on_error": 5,
+    "restored": 955,
+    "dispatch_string_fn": 35,
+    "declare_frame_identity": 34,
+    "call_desc_frame": 24,
+    "indirect_resolved": 24,
+    "instr_fn": 5,
+    "dir_fn": 3,
+    "curdir": 1,
+    "freefile": 1,
+    "open_file": 1,
+    "tier_b_guess": 13,
+    "graphics_frame": 19,
+    "print_stmt": 16,
+    "partial": 25,
+    "close_files": 1,
+    "err_handler_mark": 1,
+    "spurious_literal_downgraded": 7,
+    "reason_explicit:FILE_PRINT_SETUP_GUESS": 5,
+    "reason_spurious_literal": 7,
+    "structured_if_then": 66,
+    "structured_depth_0": 58,
+    "goto_noop_consumed": 5,
+    "node_plain": 762,
+    "node_if_goto": 162,
+    "if_goto_total": 162,
+    "if_goto_restored_stmt": 162,
+    "node_goto": 117,
+    "goto_total": 117,
+    "structured_if": 156,
+    "retained_if": 6,
+    "retained_goto": 29,
+    "retained_branch": 35,
+    "branch_total": 279,
+    "retained_reason_target_mid_stmt": 10,
+    "retained_reason_branch_semantics_unverified": 19,
+    "label_defs": 41,
+    "select_structured": 2,
+    "tree_nodes_emitted": 996,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "comment_only_downgraded": 2,
+    "coerce_modelled": 21,
+    "loop_cond": 2,
+    "reason_explicit:DISPATCH_8_GUESS": 1,
+    "reason_comment_only": 2,
+    "structured_with_partial_body": 5,
+    "structured_depth_1": 36,
+    "structured_depth_2": 18,
+    "do_structured": 2,
+    "do_tail_structured": 1,
+    "node_loop_tail_cond": 1,
+    "reason_explicit:CALL_PROC_C": 1,
+    "structured_if_else": 55,
+    "structured_elseif_links": 29,
+    "for_setup": 10,
+    "exit_branch": 10,
+    "next_rendered": 10,
+    "str_fn": 3,
+    "adj_sp": 21,
+    "method_guess_name": 8,
+    "method_modelled": 23,
+    "method_vtable": 8,
+    "for_paired": 10,
+    "node_for_line": 10,
+    "node_exit_branch": 10,
+    "node_next_line": 10,
+    "retained_reason_user_goto_or_exit_unknown": 5,
+    "exit_for": 6,
+    "structured_if_empty_then": 6,
+    "method_vt30": 2,
+    "variant_eq_cmp": 4,
+    "structured_depth_3": 9,
+    "select_dispatch_branch": 4,
+    "select_structured_chains": 2,
+    "select_structured_tests": 4,
+    "select_case_is": 0,
+    "select_case_range": 0,
+    "select_case_bodies": 4,
+    "select_else": 2,
+    "node_select_dual": 4,
+    "reason_explicit:RUNTIME_STMT_AL78_GUESS": 3,
+    "reason_explicit:PRINT_DISPATCH_GUESS": 3,
+    "structured_depth_4": 6,
+    "exit_ambiguous_end": 4,
+    "int_fix_fn": 6,
+    "get_prop_desc": 2,
+    "while_head": 1,
+    "loop_tail": 2,
+    "while_structured": 1,
+    "node_while_head": 1,
+    "node_wend": 2,
+    "retained_reason_crossing_then_to_else": 1,
+    "digit_method_receiver_lost_downgraded": 2,
+    "reason_digit_method_receiver_lost": 2,
+    "randomize": 1,
+    "reason_explicit:DISPATCH_26_GUESS": 1,
+    "do_until_structured": 1,
+    "node_true_jump": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 25,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.4,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.9861
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 0.994
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9745
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Icicle Solitaire": {
+   "version": 2,
+   "blind": false,
+   "path": "work_v6/samples/vb2/icicle-solitaire/ICICLE.EXE",
+   "sha256": "4eec29bf019b43ed4d138e02cf692d060515337c2b309ac2b73de35cc103e664",
+   "statements": 257,
+   "restored": 245,
+   "collected_restored": 225,
+   "collected_total": 237,
+   "pseudo_agg": {
+    "else_markers": 8,
+    "statements": 257,
+    "restored": 245,
+    "node_plain": 165,
+    "structured_if": 29,
+    "retained_if": 2,
+    "retained_goto": 7,
+    "retained_branch": 9,
+    "branch_total": 52,
+    "label_defs": 5,
+    "select_structured": 1,
+    "tree_nodes_emitted": 258,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "for_setup": 23,
+    "rgb_fn": 2,
+    "call_desc_frame": 6,
+    "indirect_resolved": 6,
+    "field_ref": 3,
+    "next_rendered": 23,
+    "for_paired": 23,
+    "node_for_line": 23,
+    "node_next_line": 23,
+    "prop_idx_modelled": 50,
+    "init_local_var": 36,
+    "variant_eq_cmp": 5,
+    "adj_sp": 5,
+    "method_modelled": 10,
+    "comment_only_downgraded": 5,
+    "partial": 12,
+    "array_elem_addr": 10,
+    "spurious_literal_downgraded": 3,
+    "tier_b_guess": 2,
+    "reason_comment_only": 5,
+    "reason_spurious_literal": 3,
+    "reason_explicit:GET_PROP_FIELD_GUESS": 2,
+    "reason_family": 2,
+    "structured_if_then": 20,
+    "structured_depth_2": 6,
+    "structured_depth_1": 7,
+    "structured_depth_3": 9,
+    "structured_depth_0": 7,
+    "structured_with_partial_body": 10,
+    "structured_if_else": 9,
+    "structured_elseif_links": 0,
+    "node_if_goto": 31,
+    "if_goto_total": 31,
+    "if_goto_restored_stmt": 31,
+    "node_goto": 21,
+    "goto_total": 21,
+    "retained_reason_target_mid_stmt": 3,
+    "retained_reason_user_goto_or_exit_unknown": 3,
+    "retained_reason_unreachable_part": 1,
+    "dup_select": 1,
+    "bare_expr_residual": 1,
+    "bare_var_ident_downgraded": 1,
+    "coerce_modelled": 7,
+    "select_test_left_identity": 4,
+    "case_range": 4,
+    "select_dispatch_branch": 4,
+    "reason_bare_var_ident": 1,
+    "reason_explicit:FSUB_SINGLE_B": 1,
+    "select_structured_chains": 1,
+    "select_structured_tests": 4,
+    "select_case_is": 0,
+    "select_case_range": 4,
+    "select_case_bodies": 4,
+    "select_else": 1,
+    "goto_noop_consumed": 1,
+    "node_select_dual": 4,
+    "retained_reason_branch_semantics_unverified": 2,
+    "randomize": 1,
+    "method_vtable": 1,
+    "method_guess_name": 4,
+    "rnd_fn": 2,
+    "int_fix_fn": 2,
+    "str_fn": 3,
+    "dispatch_string_fn": 3,
+    "method_vt30": 5
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 12,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9533
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Cyberspace Crossword": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/cyberspace-crossword/3DXWD.EXE",
+   "sha256": "d69b7fe513eb3e61a74f266479b92af9db9ee25ed93c8dc2732f26424c56feee",
+   "statements": 8484,
+   "restored": 8387,
+   "collected_restored": 8026,
+   "collected_total": 8121,
+   "pseudo_agg": {
+    "else_markers": 123,
+    "statements": 8484,
+    "restored": 8387,
+    "graphics_frame": 351,
+    "graphics_coord": 568,
+    "graphics_stmt": 289,
+    "node_plain": 7107,
+    "structured_if": 872,
+    "retained_if": 55,
+    "retained_goto": 54,
+    "retained_branch": 109,
+    "branch_total": 1247,
+    "label_defs": 58,
+    "select_structured": 40,
+    "tree_nodes_emitted": 8630,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "load_local_wide": 14,
+    "log_fn": 19,
+    "tier_b_guess": 69,
+    "partial": 97,
+    "reason_explicit:DISPATCH_149_GUESS": 9,
+    "reason_explicit:DISPATCH_143_GUESS": 6,
+    "structured_if_else": 133,
+    "structured_elseif_links": 19,
+    "structured_depth_0": 105,
+    "structured_with_partial_body": 47,
+    "node_if_goto": 927,
+    "if_goto_total": 927,
+    "if_goto_restored_stmt": 925,
+    "node_goto": 320,
+    "goto_total": 320,
+    "select_dispatch_branch": 248,
+    "select_structured_chains": 40,
+    "select_structured_tests": 248,
+    "select_case_is": 0,
+    "select_case_range": 8,
+    "select_case_bodies": 123,
+    "node_select_dual": 248,
+    "retained_reason_target_mid_stmt": 16,
+    "retained_reason_branch_semantics_unverified": 48,
+    "on_error": 17,
+    "for_setup": 74,
+    "coerce_modelled": 28,
+    "dup_select": 5,
+    "bare_expr_residual": 5,
+    "next_rendered": 74,
+    "error_str": 15,
+    "resume": 13,
+    "for_paired": 74,
+    "structured_if_then": 715,
+    "structured_depth_1": 293,
+    "select_else": 27,
+    "goto_noop_consumed": 3,
+    "node_for_line": 74,
+    "node_next_line": 74,
+    "method_vtable": 21,
+    "structured_depth_2": 310,
+    "adj_sp": 37,
+    "method_guess_name": 9,
+    "method_modelled": 64,
+    "call_frame_after_method": 62,
+    "reason_explicit:DISPATCH_144_GUESS": 7,
+    "reason_explicit:DISPATCH_152_GUESS": 7,
+    "str_fn": 8,
+    "open_file": 23,
+    "file_setup": 8,
+    "print_stmt": 47,
+    "close_files": 11,
+    "reason_explicit:PRINT_MODE_GUESS": 1,
+    "reason_explicit:FPU_CMP_GUESS": 4,
+    "format_fn": 12,
+    "reason_explicit:DISPATCH_48_GUESS": 6,
+    "bare_var_ident_downgraded": 4,
+    "select_test_left_identity": 3,
+    "variant_eq_cmp": 39,
+    "err_load": 3,
+    "reason_bare_var_ident": 4,
+    "structured_depth_3": 62,
+    "while_head": 3,
+    "loop_tail": 3,
+    "assign_ref": 47,
+    "digit_method_receiver_lost_downgraded": 10,
+    "reason_digit_method_receiver_lost": 10,
+    "while_structured": 3,
+    "node_while_head": 3,
+    "node_wend": 3,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 7,
+    "err_handler_mark": 8,
+    "comment_only_downgraded": 21,
+    "reason_comment_only": 21,
+    "reason_explicit:DISPATCH_128_GUESS": 2,
+    "structured_if_empty_then": 5,
+    "array_elem_addr": 71,
+    "field_ref": 1,
+    "spurious_literal_downgraded": 4,
+    "reason_explicit:DISPATCH_102_GUESS": 5,
+    "reason_spurious_literal": 4,
+    "retained_reason_crossing_then_to_else": 11,
+    "retained_reason_external_entry_into_body": 30,
+    "reason_explicit:FILE_INPUT_VAR_GUESS": 3,
+    "reason_explicit:FILE_FINALIZE_GUESS": 4,
+    "text_measure": 8,
+    "reason_explicit:DISPATCH_62_GUESS": 1,
+    "reason_underflow:binop": 1,
+    "reason_explicit:FILE_INPUT_VAR_B_GUESS": 1,
+    "dispatch_string_fn": 6,
+    "ucase_fn": 1,
+    "reason_explicit:DISPATCH_105_GUESS": 1,
+    "randomize": 2,
+    "rnd_fn": 6,
+    "declare_frame_identity": 6,
+    "case_range": 8,
+    "structured_depth_4": 83,
+    "pset_stmt": 4,
+    "graphics_color_set": 2,
+    "circle_stmt": 2,
+    "fpu_save": 1,
+    "indirect_resolved": 5,
+    "reason_explicit:DISPATCH_153_GUESS": 1,
+    "reason_explicit:GET_PROP_FIELD_GUESS": 4,
+    "select_prefix_truncated": 24,
+    "retained_reason_partial_if": 2,
+    "loop_cond": 1,
+    "do_structured": 1,
+    "do_tail_structured": 1,
+    "node_loop_tail_cond": 1,
+    "prop_idx_modelled": 81,
+    "reason_explicit:DISPATCH_94_GUESS": 3,
+    "retained_reason_user_goto_or_exit_unknown": 2,
+    "reason_explicit:RUNTIME_STMT_AL71_GUESS": 1,
+    "beep": 4,
+    "load_this": 2
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 97,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.8,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9886
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Bogle": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/bogle/BOGLE.EXE",
+   "sha256": "2cb566e8ac3852ec8976d883090ec546b58b6a1bbc603d4bb273a0febb483b00",
+   "statements": 1009,
+   "restored": 975,
+   "collected_restored": 922,
+   "collected_total": 956,
+   "pseudo_agg": {
+    "else_markers": 6,
+    "structured_if": 118,
+    "retained_if": 28,
+    "retained_goto": 36,
+    "retained_branch": 64,
+    "branch_total": 196,
+    "label_defs": 25,
+    "select_structured": 0,
+    "tree_nodes_emitted": 1064,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "statements": 1009,
+    "adj_sp": 9,
+    "method_guess_name": 38,
+    "method_modelled": 39,
+    "call_frame_after_method": 39,
+    "restored": 975,
+    "open_file": 21,
+    "tier_b_guess": 16,
+    "coerce_modelled": 30,
+    "partial": 34,
+    "for_setup": 78,
+    "array_elem_addr": 10,
+    "assign_ref": 17,
+    "ucase_fn": 1,
+    "next_rendered": 78,
+    "close_files": 14,
+    "dispatch_string_fn": 45,
+    "field_ref": 9,
+    "asc_fn": 15,
+    "file_eof": 5,
+    "while_head": 5,
+    "file_setup": 11,
+    "print_frame": 3,
+    "spurious_literal_downgraded": 1,
+    "loop_tail": 5,
+    "method_vt30": 16,
+    "reason_explicit:DISPATCH_94_GUESS": 5,
+    "reason_spurious_literal": 1,
+    "for_paired": 78,
+    "structured_if_then": 102,
+    "structured_depth_2": 14,
+    "while_structured": 5,
+    "node_plain": 716,
+    "node_for_line": 78,
+    "node_next_line": 78,
+    "node_if_goto": 146,
+    "if_goto_total": 146,
+    "if_goto_restored_stmt": 146,
+    "node_while_head": 5,
+    "node_wend": 5,
+    "prop_idx_modelled": 40,
+    "structured_if_empty_then": 3,
+    "structured_depth_0": 33,
+    "bare_expr_residual": 1,
+    "bare_residual_downgraded": 1,
+    "variant_eq_cmp": 80,
+    "reason_bare_residual_unconsumed": 1,
+    "structured_depth_1": 28,
+    "node_goto": 50,
+    "goto_total": 50,
+    "retained_reason_user_goto_or_exit_unknown": 19,
+    "graphics_frame": 4,
+    "print_stmt": 4,
+    "retained_reason_target_mid_stmt": 14,
+    "retained_reason_branch_semantics_unverified": 17,
+    "retained_reason_unreachable_part": 14,
+    "str_fn": 7,
+    "declare_frame_identity": 2,
+    "structured_depth_3": 22,
+    "structured_if_else": 12,
+    "structured_elseif_links": 1,
+    "goto_noop_consumed": 1,
+    "date_now": 2,
+    "randomize": 1,
+    "rnd_fn": 2,
+    "int_fix_fn": 13,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 1,
+    "reason_explicit:DISPATCH_20_GUESS": 4,
+    "comment_only_downgraded": 9,
+    "reason_comment_only": 9,
+    "method_vtable": 2,
+    "file_input": 4,
+    "format_fn": 1,
+    "reason_explicit:DISPATCH_53_GUESS": 1,
+    "digit_method_receiver_lost_downgraded": 7,
+    "reason_digit_method_receiver_lost": 7,
+    "structured_with_partial_body": 18,
+    "structured_depth_4": 20,
+    "reason_explicit:DISPATCH_102_GUESS": 5
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 34,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9663
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Noisy Video Poker": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/noisy-video-poker/NOISY.EXE",
+   "sha256": "869adb4ede3e95373f9a6d8c0570f846117de652baab758175001c735496101c",
+   "statements": 1002,
+   "restored": 994,
+   "collected_restored": 928,
+   "collected_total": 935,
+   "pseudo_agg": {
+    "else_markers": 9,
+    "statements": 1002,
+    "restored": 994,
+    "select_dispatch_branch": 7,
+    "case_range": 6,
+    "select_structured_chains": 2,
+    "select_structured_tests": 7,
+    "select_case_is": 0,
+    "select_case_range": 6,
+    "select_case_bodies": 7,
+    "node_if_goto": 115,
+    "if_goto_total": 115,
+    "if_goto_restored_stmt": 114,
+    "node_goto": 65,
+    "goto_total": 65,
+    "node_select_dual": 7,
+    "node_plain": 794,
+    "structured_if": 112,
+    "retained_if": 3,
+    "retained_goto": 6,
+    "retained_branch": 9,
+    "branch_total": 180,
+    "retained_reason_target_mid_stmt": 2,
+    "retained_reason_branch_semantics_unverified": 4,
+    "label_defs": 7,
+    "select_structured": 2,
+    "tree_nodes_emitted": 982,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "method_vtable": 14,
+    "method_guess_name": 11,
+    "method_modelled": 38,
+    "call_frame_after_method": 37,
+    "method_vt30": 11,
+    "graphics_frame": 61,
+    "print_stmt": 61,
+    "dispatch_string_fn": 79,
+    "err_load": 1,
+    "error_str": 1,
+    "goto_noop_consumed": 2,
+    "variant_eq_cmp": 64,
+    "structured_if_empty_then": 5,
+    "structured_depth_0": 40,
+    "for_setup": 23,
+    "next_rendered": 23,
+    "randomize": 6,
+    "rnd_fn": 6,
+    "tier_b_guess": 9,
+    "partial": 8,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 2,
+    "for_paired": 23,
+    "node_for_line": 23,
+    "node_next_line": 23,
+    "freefile": 1,
+    "on_error": 1,
+    "open_file": 1,
+    "assign_ref": 1,
+    "close_files": 1,
+    "reason_explicit:STR_REGISTER_GUESS": 3,
+    "reason_explicit:DISPATCH_94_GUESS": 1,
+    "adj_sp": 4,
+    "declare_frame_identity": 335,
+    "indirect_resolved": 69,
+    "structured_if_then": 54,
+    "structured_if_else": 33,
+    "structured_elseif_links": 20,
+    "str_fn": 28,
+    "coerce_modelled": 17,
+    "structured_depth_1": 37,
+    "prop_idx_modelled": 16,
+    "int_fix_fn": 5,
+    "structured_depth_2": 12,
+    "while_head": 1,
+    "loop_tail": 1,
+    "while_structured": 1,
+    "structured_depth_3": 3,
+    "node_while_head": 1,
+    "node_wend": 1,
+    "load_this": 4,
+    "structured_with_partial_body": 4,
+    "retained_reason_partial_if": 1,
+    "retained_reason_user_goto_or_exit_unknown": 2,
+    "dup_select": 1,
+    "bare_expr_residual": 2,
+    "bare_var_ident_downgraded": 1,
+    "select_test_left_identity": 5,
+    "reason_bare_var_ident": 1,
+    "reason_explicit:LONG_OP_393E_GUESS": 1,
+    "reason_explicit:FORMAT_VARIANT_GUESS": 1,
+    "reason_explicit:DISPATCH_48_GUESS": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 8,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.992
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Game of the Amazons": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/game-of-the-amazons/AMAZONS.EXE",
+   "sha256": "04c969d77b3d212441e25edbde06e87e5aa97637f4617c896b94fc59115d4a05",
+   "statements": 654,
+   "restored": 634,
+   "collected_restored": 557,
+   "collected_total": 576,
+   "pseudo_agg": {
+    "else_markers": 9,
+    "statements": 654,
+    "restored": 634,
+    "node_plain": 426,
+    "structured_if": 24,
+    "retained_if": 44,
+    "retained_goto": 47,
+    "retained_branch": 91,
+    "branch_total": 130,
+    "label_defs": 19,
+    "select_structured": 0,
+    "tree_nodes_emitted": 670,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "node_if_goto": 68,
+    "if_goto_total": 68,
+    "if_goto_restored_stmt": 67,
+    "node_goto": 62,
+    "goto_total": 62,
+    "retained_reason_target_mid_stmt": 22,
+    "retained_reason_branch_semantics_unverified": 28,
+    "retained_reason_unreachable_part": 28,
+    "for_setup": 54,
+    "next_rendered": 54,
+    "for_paired": 54,
+    "structured_if_else": 13,
+    "structured_elseif_links": 0,
+    "structured_depth_1": 10,
+    "node_for_line": 54,
+    "node_next_line": 54,
+    "tier_b_guess": 18,
+    "array_elem_addr": 21,
+    "partial": 20,
+    "loop_cond": 21,
+    "reason_explicit:GET_PROP_FIELD_GUESS": 1,
+    "reason_underflow:array_idx": 1,
+    "structured_if_then": 11,
+    "structured_depth_0": 5,
+    "structured_depth_3": 3,
+    "structured_depth_4": 2,
+    "structured_depth_2": 4,
+    "node_true_jump": 21,
+    "retained_reason_user_goto_or_exit_unknown": 9,
+    "true_jump46_annotated": 21,
+    "variant_eq_cmp": 14,
+    "set_prop_idx": 4,
+    "open_file": 4,
+    "file_setup": 6,
+    "print_frame": 4,
+    "spurious_literal_downgraded": 1,
+    "coerce_modelled": 25,
+    "dispatch_string_fn": 16,
+    "close_files": 4,
+    "reason_spurious_literal": 1,
+    "declare_frame_identity": 16,
+    "reason_explicit:FORMAT_VARIANT_GUESS": 15,
+    "int_fix_fn": 10,
+    "reason_explicit:VARIANT_OP_GUESS": 1,
+    "structured_with_partial_body": 5,
+    "retained_reason_partial_if": 1,
+    "retained_reason_target_unresolved": 1,
+    "retained_reason_external_entry_into_body": 2,
+    "comment_only_downgraded": 1,
+    "reason_comment_only": 1,
+    "file_input": 2,
+    "on_error": 2,
+    "assign_ref": 7,
+    "goto_noop_consumed": 2,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 20,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9694
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "Accordion Solitaire": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/accordion-solitaire/ACCORD.EXE",
+   "sha256": "79ff0c3369ada341018777c18fddceda09e17ad048b3fb4627245f0f1ce01f74",
+   "statements": 240,
+   "restored": 229,
+   "collected_restored": 213,
+   "collected_total": 224,
+   "pseudo_agg": {
+    "else_markers": 5,
+    "statements": 240,
+    "restored": 229,
+    "for_setup": 9,
+    "prop_idx_modelled": 40,
+    "comment_only_downgraded": 10,
+    "partial": 11,
+    "next_rendered": 9,
+    "method_vt30": 6,
+    "reason_comment_only": 10,
+    "for_paired": 9,
+    "node_plain": 176,
+    "node_for_line": 9,
+    "node_next_line": 9,
+    "structured_if": 23,
+    "retained_if": 2,
+    "retained_goto": 2,
+    "retained_branch": 4,
+    "branch_total": 40,
+    "label_defs": 2,
+    "select_structured": 0,
+    "tree_nodes_emitted": 228,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "indirect_resolved": 29,
+    "int_fix_fn": 3,
+    "coerce_modelled": 7,
+    "structured_if_then": 9,
+    "structured_depth_0": 11,
+    "node_if_goto": 25,
+    "if_goto_total": 25,
+    "if_goto_restored_stmt": 25,
+    "rgb_fn": 1,
+    "graphics_frame": 12,
+    "graphics_coord": 12,
+    "pset_stmt": 12,
+    "randomize": 1,
+    "declare_frame_identity": 113,
+    "adj_sp": 3,
+    "method_guess_name": 4,
+    "method_modelled": 12,
+    "call_frame_after_method": 12,
+    "while_head": 3,
+    "fpu_save": 2,
+    "loop_tail": 3,
+    "exit_branch": 1,
+    "while_structured": 3,
+    "structured_if_else": 11,
+    "structured_elseif_links": 3,
+    "structured_depth_1": 6,
+    "structured_depth_2": 1,
+    "node_while_head": 3,
+    "node_wend": 3,
+    "node_goto": 15,
+    "goto_total": 15,
+    "node_exit_branch": 1,
+    "exit_do": 1,
+    "structured_depth_3": 1,
+    "structured_depth_4": 1,
+    "beep": 5,
+    "rnd_fn": 1,
+    "str_fn": 4,
+    "dispatch_string_fn": 5,
+    "instr_fn": 1,
+    "method_vtable": 2,
+    "spurious_literal_downgraded": 1,
+    "reason_spurious_literal": 1,
+    "structured_with_partial_body": 7,
+    "variant_eq_cmp": 1,
+    "retained_reason_target_mid_stmt": 1,
+    "retained_reason_branch_semantics_unverified": 1,
+    "retained_reason_unreachable_part": 1,
+    "retained_reason_user_goto_or_exit_unknown": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 11,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9542
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "SWATM": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/swatm/SWATM.EXE",
+   "sha256": "38c2f13152883415fc59bab455a7b0e25aaa9f4f4e6a6cf5d135f9ae72cc3f47",
+   "statements": 1426,
+   "restored": 1423,
+   "collected_restored": 1389,
+   "collected_total": 1392,
+   "pseudo_agg": {
+    "else_markers": 21,
+    "statements": 1426,
+    "variant_eq_cmp": 116,
+    "restored": 1423,
+    "str_fn": 60,
+    "structured_if_then": 111,
+    "structured_depth_0": 70,
+    "node_if_goto": 140,
+    "if_goto_total": 140,
+    "if_goto_restored_stmt": 140,
+    "node_plain": 1253,
+    "structured_if": 139,
+    "retained_if": 1,
+    "retained_goto": 1,
+    "retained_branch": 2,
+    "branch_total": 173,
+    "label_defs": 1,
+    "select_structured": 4,
+    "tree_nodes_emitted": 1402,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "dispatch_string_fn": 132,
+    "declare_frame_identity": 1404,
+    "indirect_resolved": 26,
+    "coerce_modelled": 54,
+    "method_guess_name": 15,
+    "method_modelled": 15,
+    "call_frame_after_method": 15,
+    "structured_depth_1": 49,
+    "structured_if_else": 23,
+    "structured_elseif_links": 0,
+    "structured_depth_2": 5,
+    "structured_depth_3": 5,
+    "structured_depth_4": 10,
+    "goto_noop_consumed": 5,
+    "node_goto": 33,
+    "goto_total": 33,
+    "comment_only_downgraded": 1,
+    "partial": 3,
+    "reason_comment_only": 1,
+    "randomize": 1,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "tier_b_guess": 3,
+    "date_part": 17,
+    "select_dispatch_branch": 4,
+    "reason_explicit:DISPATCH_64_GUESS": 1,
+    "reason_explicit:DISPATCH_52_GUESS": 1,
+    "reason_underflow:desc_store": 1,
+    "reason_explicit:DISPATCH_48_GUESS": 1,
+    "select_prefix_truncated": 3,
+    "select_structured_chains": 4,
+    "select_structured_tests": 4,
+    "select_case_is": 0,
+    "select_case_range": 0,
+    "select_case_bodies": 4,
+    "select_else": 3,
+    "node_select_dual": 4,
+    "retained_reason_target_mid_stmt": 1,
+    "retained_reason_branch_semantics_unverified": 1,
+    "method_vt30": 7,
+    "structured_if_empty_then": 5
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 3,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 100.0,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9979
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "WinTriv": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/wintriv/WINTRIV.EXE",
+   "sha256": "c22ae45bedf96eb3edb3bcaf19a7e2c756898bd7062387a3cfb9fb5a6b232537",
+   "statements": 228,
+   "restored": 226,
+   "collected_restored": 213,
+   "collected_total": 215,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 228,
+    "method_guess_name": 4,
+    "method_modelled": 4,
+    "call_frame_after_method": 4,
+    "restored": 226,
+    "node_plain": 200,
+    "structured_if": 15,
+    "retained_if": 6,
+    "retained_goto": 4,
+    "retained_branch": 10,
+    "branch_total": 32,
+    "label_defs": 2,
+    "select_structured": 0,
+    "tree_nodes_emitted": 225,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "str_fn": 7,
+    "variant_eq_cmp": 9,
+    "structured_if_else": 7,
+    "structured_elseif_links": 0,
+    "structured_depth_0": 9,
+    "structured_depth_1": 6,
+    "structured_if_then": 4,
+    "node_if_goto": 21,
+    "if_goto_total": 21,
+    "if_goto_restored_stmt": 21,
+    "node_goto": 11,
+    "goto_total": 11,
+    "comment_only_downgraded": 2,
+    "partial": 2,
+    "reason_comment_only": 2,
+    "randomize": 1,
+    "field_store": 1,
+    "open_file": 1,
+    "assign_ref": 1,
+    "field_ref": 8,
+    "beep": 6,
+    "structured_if_empty_then": 4,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "coerce_modelled": 1,
+    "close_files": 1,
+    "method_vt30": 6,
+    "retained_reason_target_mid_stmt": 2,
+    "retained_reason_branch_semantics_unverified": 4,
+    "retained_reason_unreachable_part": 4
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 2,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9912
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "BCRYP": {
+   "version": 3,
+   "blind": false,
+   "path": "work_v6/samples/vb3/bcryp/BCRYP.EXE",
+   "sha256": "cd033bf0bac7921ff8462f6eb7a07b7aa28869bcf7373dd7255609f56a83d56b",
+   "statements": 5249,
+   "restored": 5217,
+   "collected_restored": 4986,
+   "collected_total": 5018,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 5249,
+    "restored": 5217,
+    "control_ref": 27,
+    "tier_b_guess": 32,
+    "bare_expr_residual": 29,
+    "partial": 32,
+    "reason_explicit:OBJECT_ASSIGN_GUESS": 27,
+    "node_plain": 3970,
+    "structured_if": 1032,
+    "retained_if": 0,
+    "retained_goto": 2,
+    "retained_branch": 2,
+    "branch_total": 1263,
+    "label_defs": 3,
+    "select_structured": 0,
+    "tree_nodes_emitted": 5020,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "variant_eq_cmp": 827,
+    "structured_if_then": 803,
+    "structured_depth_0": 803,
+    "node_if_goto": 1032,
+    "if_goto_total": 1032,
+    "if_goto_restored_stmt": 1032,
+    "method_guess_name": 3,
+    "method_modelled": 3,
+    "call_frame_after_method": 3,
+    "comment_only_downgraded": 1,
+    "reason_comment_only": 1,
+    "structured_if_else": 204,
+    "structured_elseif_links": 25,
+    "goto_noop_consumed": 1,
+    "node_goto": 231,
+    "goto_total": 231,
+    "beep": 6,
+    "field_ref": 10,
+    "field_store": 207,
+    "for_setup": 7,
+    "coerce_modelled": 15,
+    "dispatch_string_fn": 210,
+    "next_rendered": 7,
+    "for_paired": 7,
+    "node_for_line": 7,
+    "node_next_line": 7,
+    "freefile": 1,
+    "open_file": 1,
+    "assign_ref": 6,
+    "reason_explicit:VARIANT_LOAD_7570_GUESS": 2,
+    "reason_explicit:DISPATCH_94_GUESS": 1,
+    "reason_explicit:DISPATCH_20_GUESS": 2,
+    "structured_depth_1": 203,
+    "retained_reason_branch_semantics_unverified": 1,
+    "close_files": 1,
+    "structured_with_partial_body": 1,
+    "randomize": 1,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "instr_fn": 2,
+    "mid_assign": 3,
+    "exit_branch": 1,
+    "loop_tail": 1,
+    "structured_depth_2": 1,
+    "do_structured": 1,
+    "do_plain_structured": 1,
+    "node_exit_branch": 1,
+    "node_wend": 1,
+    "retained_reason_user_goto_or_exit_unknown": 1,
+    "exit_do": 1,
+    "method_vt30": 3
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 32,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9939
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "GOLF (blind)": {
+   "version": 2,
+   "blind": true,
+   "path": "work_v7/blind/slgolf10/extracted/GOLF.EXE",
+   "sha256": "5fde911e75fbccfdc4378633c65b77b5954a9d22386bd441d8e4e203abfb3879",
+   "statements": 150,
+   "restored": 148,
+   "collected_restored": 130,
+   "collected_total": 132,
+   "pseudo_agg": {
+    "else_markers": 5,
+    "statements": 150,
+    "prop_idx_modelled": 39,
+    "dup_select": 1,
+    "bare_expr_residual": 1,
+    "restored": 148,
+    "select_dispatch_branch": 7,
+    "variant_eq_cmp": 5,
+    "structured_if_then": 8,
+    "structured_depth_1": 2,
+    "select_structured_chains": 2,
+    "select_structured_tests": 7,
+    "select_case_is": 3,
+    "select_case_range": 0,
+    "select_case_bodies": 7,
+    "node_plain": 104,
+    "node_goto": 17,
+    "goto_total": 17,
+    "node_select_dual": 7,
+    "node_if_goto": 11,
+    "if_goto_total": 11,
+    "if_goto_restored_stmt": 11,
+    "structured_if": 10,
+    "retained_if": 1,
+    "retained_goto": 7,
+    "retained_branch": 8,
+    "branch_total": 28,
+    "retained_reason_user_goto_or_exit_unknown": 3,
+    "retained_reason_branch_semantics_unverified": 4,
+    "label_defs": 3,
+    "select_structured": 2,
+    "tree_nodes_emitted": 155,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "init_local_var": 16,
+    "for_setup": 8,
+    "next_rendered": 8,
+    "coerce_modelled": 5,
+    "for_paired": 8,
+    "structured_depth_0": 7,
+    "node_for_line": 8,
+    "node_next_line": 8,
+    "select_test_left_identity": 2,
+    "select_else": 1,
+    "goto_noop_consumed": 1,
+    "structured_if_else": 2,
+    "structured_elseif_links": 0,
+    "retained_reason_target_mid_stmt": 1,
+    "tier_b_guess": 1,
+    "date_part": 1,
+    "randomize": 1,
+    "partial": 2,
+    "while_head": 1,
+    "rnd_fn": 1,
+    "int_fix_fn": 1,
+    "loop_tail": 1,
+    "reason_explicit:DISPATCH_61_GUESS": 1,
+    "reason_underflow:date_part": 1,
+    "while_structured": 1,
+    "structured_depth_2": 1,
+    "node_while_head": 1,
+    "node_wend": 1,
+    "on_error": 1,
+    "resume": 1,
+    "adj_sp": 2,
+    "method_guess_name": 6,
+    "method_modelled": 9,
+    "comment_only_downgraded": 1,
+    "reason_comment_only": 1,
+    "method_vt30": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 2,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 0.981
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 0.9963
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9867
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "CARDWAR2 (blind)": {
+   "version": 3,
+   "blind": true,
+   "path": "work_v7/blind/benware/extracted/KIDGAMES/CARDWAR2.EXE",
+   "sha256": "6cb089c8eec00f8ea3bd53d962071b53fd230fe8126c95804df0841094a22123",
+   "statements": 512,
+   "restored": 501,
+   "collected_restored": 479,
+   "collected_total": 490,
+   "pseudo_agg": {
+    "else_markers": 8,
+    "statements": 512,
+    "restored": 501,
+    "node_plain": 400,
+    "structured_if": 40,
+    "retained_if": 1,
+    "retained_goto": 1,
+    "retained_branch": 2,
+    "branch_total": 62,
+    "label_defs": 1,
+    "select_structured": 0,
+    "tree_nodes_emitted": 505,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "method_modelled": 45,
+    "call_frame_after_method": 45,
+    "structured_if_then": 20,
+    "structured_depth_0": 4,
+    "structured_depth_1": 5,
+    "structured_if_else": 15,
+    "structured_elseif_links": 5,
+    "structured_depth_2": 10,
+    "node_if_goto": 41,
+    "if_goto_total": 41,
+    "if_goto_restored_stmt": 41,
+    "node_goto": 21,
+    "goto_total": 21,
+    "prop_idx_modelled": 173,
+    "variant_eq_cmp": 8,
+    "comment_only_downgraded": 4,
+    "partial": 11,
+    "for_setup": 30,
+    "next_rendered": 30,
+    "loop_cond": 1,
+    "reason_comment_only": 4,
+    "for_paired": 30,
+    "structured_depth_3": 9,
+    "structured_depth_4": 7,
+    "do_structured": 1,
+    "do_tail_structured": 1,
+    "node_for_line": 30,
+    "node_next_line": 30,
+    "node_loop_tail_cond": 1,
+    "retained_reason_target_mid_stmt": 1,
+    "retained_reason_user_goto_or_exit_unknown": 1,
+    "method_vtable": 4,
+    "load_this": 4,
+    "graphics_frame": 4,
+    "print_stmt": 10,
+    "tier_b_guess": 7,
+    "reason_explicit:RUNTIME_STMT_AL6C_GUESS": 3,
+    "while_head": 1,
+    "loop_tail": 1,
+    "while_structured": 1,
+    "node_while_head": 1,
+    "node_wend": 1,
+    "randomize": 2,
+    "rnd_fn": 4,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 4,
+    "structured_with_partial_body": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 11,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.7,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9785
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "CLOCKSOL (blind)": {
+   "version": 3,
+   "blind": true,
+   "path": "work_v7/blind/benware/extracted/KIDGAMES/CLOCKSOL.EXE",
+   "sha256": "b77e1771c524a60ccf514812f363057a8162416e78385c0f18926c35e14cbab8",
+   "statements": 488,
+   "restored": 482,
+   "collected_restored": 479,
+   "collected_total": 485,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 488,
+    "restored": 482,
+    "node_plain": 406,
+    "structured_if": 44,
+    "retained_if": 0,
+    "retained_goto": 0,
+    "retained_branch": 0,
+    "branch_total": 47,
+    "label_defs": 0,
+    "select_structured": 0,
+    "tree_nodes_emitted": 492,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "for_setup": 20,
+    "prop_idx_modelled": 247,
+    "next_rendered": 20,
+    "for_paired": 20,
+    "node_for_line": 20,
+    "node_next_line": 20,
+    "comment_only_downgraded": 4,
+    "partial": 6,
+    "reason_comment_only": 4,
+    "load_this": 2,
+    "method_vtable": 1,
+    "graphics_frame": 1,
+    "print_stmt": 1,
+    "method_modelled": 68,
+    "call_frame_after_method": 68,
+    "structured_if_then": 41,
+    "structured_depth_0": 41,
+    "node_if_goto": 44,
+    "if_goto_total": 44,
+    "if_goto_restored_stmt": 44,
+    "structured_depth_1": 1,
+    "while_head": 1,
+    "loop_tail": 1,
+    "while_structured": 1,
+    "node_while_head": 1,
+    "node_wend": 1,
+    "structured_if_else": 1,
+    "structured_elseif_links": 2,
+    "node_goto": 3,
+    "goto_total": 3,
+    "variant_eq_cmp": 14,
+    "randomize": 1,
+    "rnd_fn": 2,
+    "tier_b_guess": 2,
+    "reason_explicit:TABLE_DISPATCH_GUESS": 2,
+    "method_guess_name": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 6,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.8,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9877
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "TTT (blind)": {
+   "version": 3,
+   "blind": true,
+   "path": "work_v7/blind/benware/extracted/KIDGAMES/TTT.EXE",
+   "sha256": "9e99329e908c8fe7601fddaee917809f66ab314fc9404b2ed8cb1455ac629023",
+   "statements": 589,
+   "restored": 585,
+   "collected_restored": 566,
+   "collected_total": 570,
+   "pseudo_agg": {
+    "else_markers": 0,
+    "statements": 589,
+    "restored": 585,
+    "node_plain": 446,
+    "structured_if": 162,
+    "retained_if": 0,
+    "retained_goto": 0,
+    "retained_branch": 0,
+    "branch_total": 181,
+    "label_defs": 0,
+    "select_structured": 0,
+    "tree_nodes_emitted": 642,
+    "tree_nodes_duplicated": 0,
+    "tree_nodes_missing": 0,
+    "comment_only_downgraded": 4,
+    "partial": 4,
+    "reason_comment_only": 4,
+    "for_setup": 16,
+    "variant_eq_cmp": 262,
+    "prop_idx_modelled": 87,
+    "next_rendered": 16,
+    "for_paired": 16,
+    "structured_if_then": 143,
+    "structured_depth_1": 128,
+    "structured_depth_0": 30,
+    "structured_depth_3": 2,
+    "node_for_line": 16,
+    "node_if_goto": 162,
+    "if_goto_total": 162,
+    "if_goto_restored_stmt": 162,
+    "node_next_line": 16,
+    "rnd_fn": 4,
+    "int_fix_fn": 4,
+    "coerce_modelled": 4,
+    "structured_depth_4": 2,
+    "structured_if_else": 19,
+    "structured_elseif_links": 0,
+    "node_goto": 19,
+    "goto_total": 19,
+    "load_this": 2,
+    "method_vtable": 1,
+    "graphics_frame": 1,
+    "print_stmt": 1,
+    "while_head": 1,
+    "loop_tail": 1,
+    "while_structured": 1,
+    "node_while_head": 1,
+    "node_wend": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": null,
+    "pseudo_statements_exec": null,
+    "pseudo_restored_strict_exec": null,
+    "pseudo_identity_name_stmts": null,
+    "pseudo_partial": 4,
+    "pseudo_comment_only": null,
+    "pseudo_restored_legacy_incl_comment": null
+   },
+   "completion": {
+    "percent": 99.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9932
+     }
+    }
+   },
+   "completion_strict": null,
+   "completion_strict_exec": null
+  },
+  "rodent": {
+   "version": 1,
+   "path": "work_v3/orig/rodent.exe",
+   "sha256": "57b693794b83738353a3e561fb54cfb621b443a2f6375bd6814e5db06dbc6fae",
+   "statements": 1097,
+   "restored": 975,
+   "strict_a": null,
+   "collected_restored": 1097,
+   "collected_total": 1097,
+   "pseudo_agg": {
+    "statements": 1097,
+    "restored": 975,
+    "partial": 0,
+    "comment_only": 122,
+    "restored_legacy_incl_comment": 1097,
+    "restored_strict": 880,
+    "statements_exec": 921,
+    "restored_strict_exec": 880,
+    "identity_name_stmts": 106,
+    "unknown_tokens": 0,
+    "structured": 556,
+    "select_groups": 10,
+    "case_clauses": 39,
+    "case_else": 1,
+    "do_loops": 0,
+    "while_loops": 1,
+    "exit_for": 1,
+    "exit_do": 0,
+    "goto_labels": 14,
+    "else_clauses": 9,
+    "strict_reason_comment_only": 122,
+    "strict_reason_placeholder_type_unknown": 9,
+    "strict_reason_return_exit_ambiguity": 54,
+    "strict_reason_explicit_guess": 10,
+    "strict_reason_goto_at": 41,
+    "strict_reason_exit_inferred_unmarked": 23,
+    "strict_reason_placeholder_ambiguous": 4,
+    "strict_reason_identity_name": 106,
+    "strict_reason_placeholder_qmark": 1,
+    "strict_reason_unquoted_const_string": 21
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 880,
+    "pseudo_statements_exec": 921,
+    "pseudo_restored_strict_exec": 880,
+    "pseudo_identity_name_stmts": 106,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 122,
+    "pseudo_restored_legacy_incl_comment": 1097
+   },
+   "completion": {
+    "percent": 98.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8888
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 97.0,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8022
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 99.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9555
+     }
+    }
+   }
+  },
+  "Jigsawed": {
+   "version": 1,
+   "path": "work_v3/samples/jigsawed/JIGSAWED.EXE",
+   "sha256": "11ba2c35296c1c01af6f75da58cc98c25f18640310d786f9115f573a2aa36d2e",
+   "statements": 1266,
+   "restored": 1078,
+   "strict_a": null,
+   "collected_restored": 1266,
+   "collected_total": 1266,
+   "pseudo_agg": {
+    "statements": 1266,
+    "restored": 1078,
+    "partial": 0,
+    "comment_only": 188,
+    "restored_legacy_incl_comment": 1266,
+    "restored_strict": 939,
+    "statements_exec": 999,
+    "restored_strict_exec": 939,
+    "identity_name_stmts": 146,
+    "unknown_tokens": 0,
+    "structured": 609,
+    "select_groups": 8,
+    "case_clauses": 37,
+    "case_else": 0,
+    "do_loops": 0,
+    "while_loops": 1,
+    "exit_for": 0,
+    "exit_do": 0,
+    "goto_labels": 0,
+    "else_clauses": 27,
+    "strict_reason_comment_only": 188,
+    "strict_reason_identity_name": 146,
+    "strict_reason_placeholder_type_unknown": 18,
+    "strict_reason_return_exit_ambiguity": 79,
+    "strict_reason_bare_literal": 1,
+    "strict_reason_explicit_guess": 39,
+    "strict_reason_placeholder_ambiguous": 5,
+    "strict_reason_goto_at": 28,
+    "strict_reason_exit_inferred_unmarked": 4,
+    "strict_reason_placeholder_method": 15,
+    "strict_reason_placeholder_qmark": 2
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 939,
+    "pseudo_statements_exec": 999,
+    "pseudo_restored_strict_exec": 939,
+    "pseudo_identity_name_stmts": 146,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 188,
+    "pseudo_restored_legacy_incl_comment": 1266
+   },
+   "completion": {
+    "percent": 97.8,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8515
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 96.1,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7417
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 99.1,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9399
+     }
+    }
+   }
+  },
+  "Rattler": {
+   "version": 1,
+   "path": "work_v3/samples/rattler/RATTLER.EXE",
+   "sha256": "047cfdc939e49568aa237ac0ffe5fdcb3d6cd95ddba75fed6b6c7742e9b3356e",
+   "statements": 1145,
+   "restored": 1004,
+   "strict_a": null,
+   "collected_restored": 1145,
+   "collected_total": 1145,
+   "pseudo_agg": {
+    "statements": 1145,
+    "restored": 1004,
+    "partial": 0,
+    "comment_only": 141,
+    "restored_legacy_incl_comment": 1145,
+    "restored_strict": 896,
+    "statements_exec": 930,
+    "restored_strict_exec": 896,
+    "identity_name_stmts": 0,
+    "unknown_tokens": 0,
+    "structured": 445,
+    "select_groups": 8,
+    "case_clauses": 32,
+    "case_else": 2,
+    "do_loops": 0,
+    "while_loops": 2,
+    "exit_for": 0,
+    "exit_do": 0,
+    "goto_labels": 7,
+    "else_clauses": 19,
+    "strict_reason_comment_only": 141,
+    "strict_reason_unquoted_const_string": 23,
+    "strict_reason_return_exit_ambiguity": 74,
+    "strict_reason_exit_inferred_unmarked": 36,
+    "strict_reason_explicit_guess": 11,
+    "strict_reason_placeholder_ambiguous": 2,
+    "strict_reason_goto_at": 25,
+    "strict_reason_placeholder_method": 4
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 896,
+    "pseudo_statements_exec": 930,
+    "pseudo_restored_strict_exec": 896,
+    "pseudo_identity_name_stmts": 0,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 141,
+    "pseudo_restored_legacy_incl_comment": 1145
+   },
+   "completion": {
+    "percent": 98.2,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8769
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 96.7,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7825
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 99.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9634
+     }
+    }
+   }
+  },
+  "Filer": {
+   "version": 1,
+   "path": "work_v3/samples/filer/FILER.EXE",
+   "sha256": "3d764a387bd24ebc2b6dbf033a6c5d057e499bc4c4e5224881a6bae37fe3bfae",
+   "statements": 663,
+   "restored": 560,
+   "strict_a": null,
+   "collected_restored": 663,
+   "collected_total": 663,
+   "pseudo_agg": {
+    "statements": 663,
+    "restored": 560,
+    "partial": 0,
+    "comment_only": 103,
+    "restored_legacy_incl_comment": 663,
+    "restored_strict": 446,
+    "statements_exec": 487,
+    "restored_strict_exec": 446,
+    "identity_name_stmts": 0,
+    "unknown_tokens": 0,
+    "structured": 184,
+    "select_groups": 0,
+    "case_clauses": 0,
+    "case_else": 0,
+    "do_loops": 2,
+    "while_loops": 0,
+    "exit_for": 0,
+    "exit_do": 0,
+    "goto_labels": 1,
+    "else_clauses": 3,
+    "strict_reason_comment_only": 103,
+    "strict_reason_explicit_guess": 39,
+    "strict_reason_return_exit_ambiguity": 73,
+    "strict_reason_placeholder_method": 20,
+    "strict_reason_exit_inferred_unmarked": 12,
+    "strict_reason_goto_at": 6,
+    "strict_reason_bare_literal": 1,
+    "strict_reason_placeholder_mode": 2,
+    "strict_reason_placeholder_ambiguous": 2,
+    "strict_reason_placeholder_qmark": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 446,
+    "pseudo_statements_exec": 487,
+    "pseudo_restored_strict_exec": 446,
+    "pseudo_identity_name_stmts": 0,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 103,
+    "pseudo_restored_legacy_incl_comment": 663
+   },
+   "completion": {
+    "percent": 97.7,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8446
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 95.1,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.6727
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.7,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9158
+     }
+    }
+   }
+  },
+  "Rockford": {
+   "version": 1,
+   "path": "work_v3/samples/rockford/ROCKFORD.EXE",
+   "sha256": "59aff84ce96181ceb3d70f7965ce93f1b3243e4811ac76c6806556010e5ac04f",
+   "statements": 3588,
+   "restored": 3138,
+   "strict_a": null,
+   "collected_restored": 3588,
+   "collected_total": 3588,
+   "pseudo_agg": {
+    "statements": 3588,
+    "restored": 3138,
+    "partial": 0,
+    "comment_only": 450,
+    "restored_legacy_incl_comment": 3588,
+    "restored_strict": 2642,
+    "statements_exec": 2933,
+    "restored_strict_exec": 2642,
+    "identity_name_stmts": 11,
+    "unknown_tokens": 0,
+    "structured": 1927,
+    "select_groups": 1,
+    "case_clauses": 7,
+    "case_else": 1,
+    "do_loops": 4,
+    "while_loops": 2,
+    "exit_for": 0,
+    "exit_do": 1,
+    "goto_labels": 11,
+    "else_clauses": 10,
+    "strict_reason_comment_only": 450,
+    "strict_reason_identity_name": 11,
+    "strict_reason_placeholder_type_unknown": 2,
+    "strict_reason_unquoted_const_string": 3,
+    "strict_reason_exit_inferred_unmarked": 37,
+    "strict_reason_placeholder_qmark": 31,
+    "strict_reason_explicit_guess": 273,
+    "strict_reason_placeholder_ambiguous": 27,
+    "strict_reason_return_exit_ambiguity": 205,
+    "strict_reason_placeholder_method": 80,
+    "strict_reason_goto_at": 26,
+    "strict_reason_placeholder_mode": 7
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 2642,
+    "pseudo_statements_exec": 2933,
+    "pseudo_restored_strict_exec": 2642,
+    "pseudo_identity_name_stmts": 11,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 450,
+    "pseudo_restored_legacy_incl_comment": 3588
+   },
+   "completion": {
+    "percent": 98.1,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8746
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 96.0,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7363
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9008
+     }
+    }
+   }
+  },
+  "BBRRW": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/BBRRW.EXE",
+   "sha256": "528c8440cb77a61237a809e42dbb26816b1b0105e99611746a6a32e1e25450c8",
+   "statements": 2995,
+   "restored": 2447,
+   "strict_a": null,
+   "collected_restored": 2995,
+   "collected_total": 2995,
+   "pseudo_agg": {
+    "statements": 2995,
+    "restored": 2447,
+    "partial": 0,
+    "comment_only": 548,
+    "restored_legacy_incl_comment": 2995,
+    "restored_strict": 1972,
+    "statements_exec": 2211,
+    "restored_strict_exec": 1972,
+    "identity_name_stmts": 13,
+    "unknown_tokens": 0,
+    "structured": 1541,
+    "select_groups": 5,
+    "case_clauses": 80,
+    "case_else": 0,
+    "do_loops": 41,
+    "while_loops": 0,
+    "exit_for": 0,
+    "exit_do": 8,
+    "goto_labels": 4,
+    "else_clauses": 111,
+    "strict_reason_comment_only": 548,
+    "strict_reason_return_exit_ambiguity": 236,
+    "strict_reason_exit_inferred_unmarked": 49,
+    "strict_reason_explicit_guess": 234,
+    "strict_reason_placeholder_method": 58,
+    "strict_reason_goto_at": 111,
+    "strict_reason_placeholder_ambiguous": 83,
+    "strict_reason_placeholder_mode": 18,
+    "strict_reason_placeholder_type_unknown": 2,
+    "strict_reason_identity_name": 13,
+    "strict_reason_placeholder_qmark": 3
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 1972,
+    "pseudo_statements_exec": 2211,
+    "pseudo_restored_strict_exec": 1972,
+    "pseudo_identity_name_stmts": 13,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 548,
+    "pseudo_restored_legacy_incl_comment": 2995
+   },
+   "completion": {
+    "percent": 97.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.817
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 94.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.6584
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.4,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8919
+     }
+    }
+   }
+  },
+  "FONTER": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/FONTER.EXE",
+   "sha256": "b794915f932003850db6a0c1084ac60b1165a5732f419e747bd78e3e38e882be",
+   "statements": 279,
+   "restored": 242,
+   "strict_a": null,
+   "collected_restored": 279,
+   "collected_total": 279,
+   "pseudo_agg": {
+    "statements": 279,
+    "restored": 242,
+    "partial": 0,
+    "comment_only": 37,
+    "restored_legacy_incl_comment": 279,
+    "restored_strict": 192,
+    "statements_exec": 224,
+    "restored_strict_exec": 192,
+    "identity_name_stmts": 0,
+    "unknown_tokens": 0,
+    "structured": 126,
+    "select_groups": 0,
+    "case_clauses": 0,
+    "case_else": 0,
+    "do_loops": 1,
+    "while_loops": 0,
+    "exit_for": 0,
+    "exit_do": 0,
+    "goto_labels": 1,
+    "else_clauses": 4,
+    "strict_reason_placeholder_type_unknown": 4,
+    "strict_reason_comment_only": 37,
+    "strict_reason_explicit_guess": 28,
+    "strict_reason_placeholder_method": 6,
+    "strict_reason_return_exit_ambiguity": 18,
+    "strict_reason_goto_at": 5
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 192,
+    "pseudo_statements_exec": 224,
+    "pseudo_restored_strict_exec": 192,
+    "pseudo_identity_name_stmts": 0,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 37,
+    "pseudo_restored_legacy_incl_comment": 279
+   },
+   "completion": {
+    "percent": 98.0,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8674
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 95.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.6882
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 97.9,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8571
+     }
+    }
+   }
+  },
+  "GAPS": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/GAPS.EXE",
+   "sha256": "31a7708262bc929a87f75d2237726337de14e51dcf484ca55807af9eec97ac3e",
+   "statements": 3216,
+   "restored": 2836,
+   "strict_a": null,
+   "collected_restored": 3216,
+   "collected_total": 3216,
+   "pseudo_agg": {
+    "statements": 3216,
+    "restored": 2836,
+    "partial": 0,
+    "comment_only": 380,
+    "restored_legacy_incl_comment": 3216,
+    "restored_strict": 2465,
+    "statements_exec": 2726,
+    "restored_strict_exec": 2465,
+    "identity_name_stmts": 559,
+    "unknown_tokens": 0,
+    "structured": 2136,
+    "select_groups": 38,
+    "case_clauses": 127,
+    "case_else": 4,
+    "do_loops": 9,
+    "while_loops": 0,
+    "exit_for": 0,
+    "exit_do": 10,
+    "goto_labels": 0,
+    "else_clauses": 41,
+    "strict_reason_identity_name": 559,
+    "strict_reason_placeholder_type_unknown": 37,
+    "strict_reason_comment_only": 380,
+    "strict_reason_explicit_guess": 207,
+    "strict_reason_placeholder_ambiguous": 13,
+    "strict_reason_return_exit_ambiguity": 110,
+    "strict_reason_placeholder_method": 119,
+    "strict_reason_placeholder_qmark": 22,
+    "strict_reason_goto_at": 44,
+    "strict_reason_exit_inferred_unmarked": 37,
+    "strict_reason_bare_literal": 6,
+    "strict_reason_placeholder_ellipsis": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 2465,
+    "pseudo_statements_exec": 2726,
+    "pseudo_restored_strict_exec": 2465,
+    "pseudo_identity_name_stmts": 559,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 380,
+    "pseudo_restored_legacy_incl_comment": 3216
+   },
+   "completion": {
+    "percent": 98.2,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8818
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 96.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7665
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9043
+     }
+    }
+   }
+  },
+  "SOTCALC": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/SOTCALC.EXE",
+   "sha256": "93a48272377c1e2d3396ea3a0824a624ce52c5c3f252cf7c1603be5704a84e37",
+   "statements": 905,
+   "restored": 763,
+   "strict_a": null,
+   "collected_restored": 905,
+   "collected_total": 905,
+   "pseudo_agg": {
+    "statements": 905,
+    "restored": 763,
+    "partial": 0,
+    "comment_only": 142,
+    "restored_legacy_incl_comment": 905,
+    "restored_strict": 689,
+    "statements_exec": 706,
+    "restored_strict_exec": 689,
+    "identity_name_stmts": 1,
+    "unknown_tokens": 0,
+    "structured": 580,
+    "select_groups": 10,
+    "case_clauses": 82,
+    "case_else": 5,
+    "do_loops": 0,
+    "while_loops": 0,
+    "exit_for": 0,
+    "exit_do": 0,
+    "goto_labels": 2,
+    "else_clauses": 12,
+    "strict_reason_comment_only": 142,
+    "strict_reason_goto_at": 28,
+    "strict_reason_return_exit_ambiguity": 57,
+    "strict_reason_explicit_guess": 13,
+    "strict_reason_exit_inferred_unmarked": 33,
+    "strict_reason_placeholder_method": 4,
+    "strict_reason_placeholder_ambiguous": 6,
+    "strict_reason_placeholder_qmark": 4,
+    "strict_reason_identity_name": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 689,
+    "pseudo_statements_exec": 706,
+    "pseudo_restored_strict_exec": 689,
+    "pseudo_identity_name_stmts": 1,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 142,
+    "pseudo_restored_legacy_incl_comment": 905
+   },
+   "completion": {
+    "percent": 97.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8431
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 96.4,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7613
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 99.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9759
+     }
+    }
+   }
+  },
+  "VBDIAL": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/VBDIAL.EXE",
+   "sha256": "6a2a7f31a1f33b2dffb4b6537ba08a541dfe8f59eb5c54ecbe5dbf8e3d76a691",
+   "statements": 2792,
+   "restored": 2354,
+   "strict_a": null,
+   "collected_restored": 2792,
+   "collected_total": 2792,
+   "pseudo_agg": {
+    "statements": 2792,
+    "restored": 2354,
+    "partial": 0,
+    "comment_only": 438,
+    "restored_legacy_incl_comment": 2792,
+    "restored_strict": 1951,
+    "statements_exec": 2156,
+    "restored_strict_exec": 1951,
+    "identity_name_stmts": 43,
+    "unknown_tokens": 0,
+    "structured": 1454,
+    "select_groups": 29,
+    "case_clauses": 131,
+    "case_else": 11,
+    "do_loops": 19,
+    "while_loops": 1,
+    "exit_for": 0,
+    "exit_do": 7,
+    "goto_labels": 27,
+    "else_clauses": 47,
+    "strict_reason_comment_only": 438,
+    "strict_reason_placeholder_type_unknown": 22,
+    "strict_reason_explicit_guess": 158,
+    "strict_reason_goto_at": 68,
+    "strict_reason_placeholder_method": 36,
+    "strict_reason_exit_inferred_unmarked": 90,
+    "strict_reason_return_exit_ambiguity": 198,
+    "strict_reason_placeholder_mode": 18,
+    "strict_reason_placeholder_ambiguous": 21,
+    "strict_reason_bare_literal": 1,
+    "strict_reason_identity_name": 43,
+    "strict_reason_placeholder_qmark": 22,
+    "strict_reason_unquoted_const_string": 1,
+    "strict_reason_bare_exit_fallback": 1
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 1951,
+    "pseudo_statements_exec": 2156,
+    "pseudo_restored_strict_exec": 1951,
+    "pseudo_identity_name_stmts": 43,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 438,
+    "pseudo_restored_legacy_incl_comment": 2792
+   },
+   "completion": {
+    "percent": 97.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8431
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 95.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.6988
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.6,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9049
+     }
+    }
+   }
+  },
+  "WINWIS": {
+   "version": 1,
+   "path": "work_v5/newsamples/samples/WINWIS.EXE",
+   "sha256": "52be5cff42722d831d7783fe5cd33704ab66d4f1f077ef22eb1ad85f1b1f4158",
+   "statements": 1827,
+   "restored": 1495,
+   "strict_a": null,
+   "collected_restored": 1827,
+   "collected_total": 1827,
+   "pseudo_agg": {
+    "statements": 1827,
+    "restored": 1495,
+    "partial": 0,
+    "comment_only": 332,
+    "restored_legacy_incl_comment": 1827,
+    "restored_strict": 1284,
+    "statements_exec": 1393,
+    "restored_strict_exec": 1284,
+    "identity_name_stmts": 49,
+    "unknown_tokens": 0,
+    "structured": 750,
+    "select_groups": 3,
+    "case_clauses": 13,
+    "case_else": 1,
+    "do_loops": 10,
+    "while_loops": 1,
+    "exit_for": 0,
+    "exit_do": 7,
+    "goto_labels": 22,
+    "else_clauses": 41,
+    "strict_reason_comment_only": 332,
+    "strict_reason_identity_name": 49,
+    "strict_reason_placeholder_type_unknown": 34,
+    "strict_reason_return_exit_ambiguity": 102,
+    "strict_reason_goto_at": 95,
+    "strict_reason_exit_inferred_unmarked": 76,
+    "strict_reason_explicit_guess": 68,
+    "strict_reason_placeholder_method": 33,
+    "strict_reason_placeholder_ambiguous": 13,
+    "strict_reason_placeholder_qmark": 7
+   },
+   "totals_extra": {
+    "pseudo_restored_strict": 1284,
+    "pseudo_statements_exec": 1393,
+    "pseudo_restored_strict_exec": 1284,
+    "pseudo_identity_name_stmts": 49,
+    "pseudo_partial": null,
+    "pseudo_comment_only": 332,
+    "pseudo_restored_legacy_incl_comment": 1827
+   },
+   "completion": {
+    "percent": 97.3,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.8183
+     }
+    }
+   },
+   "completion_strict": {
+    "percent": 95.5,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.7028
+     }
+    }
+   },
+   "completion_strict_exec": {
+    "percent": 98.8,
+    "components": {
+     "程序切分": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "token 對齊解碼": {
+      "weight": 0.2,
+      "value": 1.0
+     },
+     "token 語意命名": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "型別/BOS 分類": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "描述子/符號對應": {
+      "weight": 0.15,
+      "value": 1.0
+     },
+     "呼叫/Declare": {
+      "weight": 0.1,
+      "value": 1.0
+     },
+     "偽 Basic 還原": {
+      "weight": 0.15,
+      "value": 0.9218
+     }
+    }
+   }
+  }
+ },
+ "quotas23": {
+  "assign": 10,
+  "if_goto": 7,
+  "goto": 4,
+  "call": 4,
+  "bare_expr": 4,
+  "variant_op": 3,
+  "method_placeholder": 2,
+  "for_select_comment": 2
+ },
+ "target23": {
+  "2": 36,
+  "3": 34
+ },
+ "quotas1": {
+  "assign": 12,
+  "if": 6,
+  "structure": 5,
+  "exit_error_goto": 4,
+  "dim_const": 3,
+  "call_or_expr": 4,
+  "comment_only": 2
+ },
+ "decoder_sha256": "a79af7cda0c3e183c5156dee443b7847425124748d7829ffa9514e1ce3013774"
+}

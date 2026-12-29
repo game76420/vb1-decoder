@@ -1,0 +1,148 @@
+non-parent-child overlap50 pairs 3218
+Counter({'A_ancestor_descendant': 1519, 'B_container_contains_nonchild': 754, 'E2_decor_overlap': 458, 'E1_decor_contains': 289, 'F_interactive_overlap_true_error_candidate': 121, 'C_same_rect_stacked_page': 56, 'G_other': 21})
+
+ A_ancestor_descendant 1519
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x SigTBox1(CheckBox,[720, 480, 735, 255],parent=SigLine1) iou=0.01 cap='Set Signature'/'Text:'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x SigDBox1(CheckBox,[720, 840, 3615, 255],parent=SigLine1) iou=0.06 cap='Set Signature'/'Date/Time:'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x SigTBox2(CheckBox,[720, 1560, 735, 255],parent=SigLine2) iou=0.01 cap='Set Signature'/'Text:'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x SigDBox2(CheckBox,[720, 1920, 3615, 255],parent=SigLine2) iou=0.06 cap='Set Signature'/'Date/Time:'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x Pacific(OptionButton,[1440, 2592, 780, 252],parent=Frame3) iou=0.01 cap='Set Signature'/'Pacific'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x Mountain(OptionButton,[2304, 2592, 972, 252],parent=Frame3) iou=0.02 cap='Set Signature'/'Mountain'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x Central(OptionButton,[3360, 2592, 876, 252],parent=Frame3) iou=0.01 cap='Set Signature'/'Central'
+  BBRRW/VB1 PrefList Frame1(Frame,[360, 0, 5055, 3015],parent=None) x Eastern(OptionButton,[4320, 2592, 876, 252],parent=Frame3) iou=0.01 cap='Set Signature'/'Eastern'
+  BBRRW/VB1 Macros MacroFrame(Frame,[96, 48, 4644, 4092],parent=None) x PRODWIN(OptionButton,[384, 624, 2460, 228],parent=PRODIWIN) iou=0.03 cap='Macros'/'PRODIGY &Windows'
+  BBRRW/VB1 Macros MacroFrame(Frame,[96, 48, 4644, 4092],parent=None) x PROUTIL(OptionButton,[384, 936, 2460, 228],parent=PRODIWIN) iou=0.03 cap='Macros'/'PRO-&UTIL 6'
+  BBRRW/VB1 Macros MacroFrame(Frame,[96, 48, 4644, 4092],parent=None) x KILLFILE(CheckBox,[384, 1560, 2172, 252],parent=Frame2) iou=0.03 cap='Macros'/'&Delete Response List'
+  BBRRW/VB1 Macros MacroFrame(Frame,[96, 48, 4644, 4092],parent=None) x EXITRDR(CheckBox,[384, 1872, 2484, 228],parent=Frame2) iou=0.03 cap='Macros'/'&Exit the Reader Program'
+
+ B_container_contains_nonchild 754
+  Filer/VB1 opening Picture1(PictureBox,[0, 0, 3480, 4170],parent=None) x Picture6(PictureBox,[1110, 1560, 630, 735],parent=None) iou=0.03 cap=None/None
+  Rockford/VB1 Form1 Picture1(PictureBox,[900, 3450, 5085, 2925],parent=None) x Picture2(PictureBox,[4875, 4425, 465, 465],parent=None) iou=0.01 cap=None/None
+  Rockford/VB1 opening Picture1(PictureBox,[0, 0, 3480, 4170],parent=None) x Picture6(PictureBox,[1110, 1560, 630, 735],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x PUSH3(PictureBox,[9045, 1065, 510, 510],parent=None) iou=0.00 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x PUSH4(PictureBox,[9045, 1605, 510, 510],parent=None) iou=0.00 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x PUSH5(PictureBox,[9045, 2130, 510, 510],parent=None) iou=0.00 cap=None/None
+  WINWIS/VB1 FRM_Options SampleBox(PictureBox,[5520, 480, 2895, 3255],parent=None) x WinWisLabel(Label,[5640, 480, 2655, 495],parent=None) iou=0.14 cap=None/'WinWisdom'
+  WINWIS/VB1 FRM_Options SampleBox(PictureBox,[5520, 480, 2895, 3255],parent=None) x SampleQuoteBox(PictureBox,[5880, 1080, 2175, 2415],parent=None) iou=0.56 cap=None/None
+  HANGEM.EXE/VB2 Hangem1 Rleg(PictureBox,[5595, 1515, 360, 780],parent=None) x Picture1(PictureBox,[3870, -15, 3495, 3255],parent=None) iou=0.02 cap=None/None
+  HANGEM.EXE/VB2 Hangem1 Lleg(PictureBox,[5250, 1515, 345, 780],parent=None) x Picture1(PictureBox,[3870, -15, 3495, 3255],parent=None) iou=0.02 cap=None/None
+  HANGEM.EXE/VB2 Hangem1 Rarm(PictureBox,[5760, 1125, 285, 480],parent=None) x Picture1(PictureBox,[3870, -15, 3495, 3255],parent=None) iou=0.01 cap=None/None
+  HANGEM.EXE/VB2 Hangem1 Torso(PictureBox,[5385, 1095, 420, 495],parent=None) x Picture1(PictureBox,[3870, -15, 3495, 3255],parent=None) iou=0.02 cap=None/None
+
+ E2_decor_overlap 458
+  Rockford/VB1 Form1 Text1(TextBox,[900, 75, 5070, 3315],parent=None) x Picture3(PictureBox,[4875, 3000, 465, 465],parent=None) iou=0.01 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[30, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[1155, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[2280, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[3405, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[4530, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  GAPS/VB1 CARD_8 BIGONE_PIC(PictureBox,[-855, 915, 29820, 1950],parent=None) x CARD(PictureBox,[5655, 1500, 1095, 1470],parent=None) iou=0.03 cap=None/None
+  VBDIAL/VB1 Intro Label1(Label,[1080, 240, 1575, 375],parent=None) x Label5(Label,[2400, 360, 375, 255],parent=None) iou=0.10 cap='VB-Dial '/'(TM)'
+  FS.EXE/VB2 frmMain pnlButtons(VBX:SSPanel,[6480, 135, 2040, 3345],parent=None) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.08 cap=''/None
+  FS.EXE/VB2 frmMain picButton[5](PictureBox,[6570, 225, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain PicFoundation[1](PictureBox,[5040, 135, 1065, 1485],parent=None) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.02 cap=None/None
+  FS.EXE/VB2 frmMain PicFoundation[0](PictureBox,[2730, 135, 1065, 1485],parent=None) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.02 cap=None/None
+
+ E1_decor_contains 289
+  FS.EXE/VB2 frmMain picButton[4](PictureBox,[6570, 765, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain picButton[3](PictureBox,[6570, 1305, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain picButton[2](PictureBox,[6570, 1845, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain picButton[1](PictureBox,[6570, 2385, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain picButton[0](PictureBox,[6570, 2925, 510, 465],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap=None/None
+  FS.EXE/VB2 frmMain lblButtonText[0](Label,[7155, 3060, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='Exit'/None
+  FS.EXE/VB2 frmMain lblButtonText[1](Label,[7155, 2520, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='New Hand'/None
+  FS.EXE/VB2 frmMain lblButtonText[2](Label,[7155, 1980, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='Top Ten'/None
+  FS.EXE/VB2 frmMain lblButtonText[3](Label,[7155, 1440, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='Preferences'/None
+  FS.EXE/VB2 frmMain lblButtonText[4](Label,[7155, 900, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='Undo'/None
+  FS.EXE/VB2 frmMain lblButtonText[5](Label,[7155, 360, 1065, 225],parent=pnlButtons) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.00 cap='Auto'/None
+  FS.EXE/VB2 frmMain PicClipButtons(VBX:PictureClip,[960, 360, 1440, 2880],parent=picHidden1) x PicWastePile(PictureBox,[1365, 1710, 1065, 1485],parent=None) iou=0.37 cap=None/None
+
+ F_interactive_overlap_true_error_candidate 121
+  GOLF.EXE/VB2 Golf MhTableau[35](VBX:MhCardDeck,[6720, 2040, 852, 1140],parent=None) x MhTableau[28](VBX:MhCardDeck,[6720, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[34](VBX:MhCardDeck,[5640, 2040, 852, 1140],parent=None) x MhTableau[27](VBX:MhCardDeck,[5640, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[33](VBX:MhCardDeck,[4560, 2040, 852, 1140],parent=None) x MhTableau[26](VBX:MhCardDeck,[4560, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[32](VBX:MhCardDeck,[3480, 2040, 852, 1140],parent=None) x MhTableau[25](VBX:MhCardDeck,[3480, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[31](VBX:MhCardDeck,[2400, 2040, 852, 1140],parent=None) x MhTableau[24](VBX:MhCardDeck,[2400, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[30](VBX:MhCardDeck,[1320, 2040, 852, 1140],parent=None) x MhTableau[23](VBX:MhCardDeck,[1320, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[29](VBX:MhCardDeck,[240, 2040, 852, 1140],parent=None) x MhTableau[22](VBX:MhCardDeck,[240, 1560, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[28](VBX:MhCardDeck,[6720, 1560, 852, 1140],parent=None) x MhTableau[21](VBX:MhCardDeck,[6720, 1080, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[27](VBX:MhCardDeck,[5640, 1560, 852, 1140],parent=None) x MhTableau[20](VBX:MhCardDeck,[5640, 1080, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[26](VBX:MhCardDeck,[4560, 1560, 852, 1140],parent=None) x MhTableau[19](VBX:MhCardDeck,[4560, 1080, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[25](VBX:MhCardDeck,[3480, 1560, 852, 1140],parent=None) x MhTableau[18](VBX:MhCardDeck,[3480, 1080, 852, 1140],parent=None) iou=0.41 cap=None/None
+  GOLF.EXE/VB2 Golf MhTableau[24](VBX:MhCardDeck,[2400, 1560, 852, 1140],parent=None) x MhTableau[17](VBX:MhCardDeck,[2400, 1080, 852, 1140],parent=None) iou=0.41 cap=None/None
+
+ C_same_rect_stacked_page 56
+  BBRRW/VB1 ChDest TopicName(TextBox,[1344, 576, 2892, 288],parent=None) x TopicShow(ComboBox,[1344, 576, 2892, 288],parent=None) iou=1.00 cap=None/None
+  KINGCORN.EXE/VB2 Form1 Label1(Label,[450, 2160, 2235, 255],parent=None) x Shape1(Shape,[480, 2160, 2235, 285],parent=None) iou=0.87 cap=' Cards remaining...'/None
+  AMAZONS.EXE/VB3 Form1 Option12(OptionButton,[7080, 1800, 2055, 375],parent=Frame3) x Option5(OptionButton,[7080, 1800, 2055, 375],parent=Frame2) iou=1.00 cap='Computer -- Hard'/'Computer -- Hard'
+  AMAZONS.EXE/VB3 Form1 Option11(OptionButton,[7080, 1440, 2055, 375],parent=Frame3) x Option6(OptionButton,[7080, 1440, 2055, 375],parent=Frame2) iou=1.00 cap='Computer -- Medium'/'Computer -- Medium'
+  AMAZONS.EXE/VB3 Form1 Option10(OptionButton,[7080, 1080, 2055, 375],parent=Frame3) x Option7(OptionButton,[7080, 1080, 2055, 375],parent=Frame2) iou=1.00 cap='Computer -- Easy'/'Computer -- Easy'
+  AMAZONS.EXE/VB3 Form1 Option9(OptionButton,[7080, 720, 1935, 375],parent=Frame3) x Option8(OptionButton,[7080, 720, 1935, 375],parent=Frame2) iou=1.00 cap='Human Player'/'Human Player'
+  InvestorsToolkit/VB3 CdnMort Grid4(VBX:Grid,[2520, 0, 6990, 6360],parent=None) x TxtBox(TextBox,[2550, 0, 6990, 6345],parent=None) iou=0.99 cap=None/None
+  InvestorsToolkit/VB3 PlanK Grid7(VBX:Grid,[2745, 0, 6765, 6360],parent=None) x TxtBox(TextBox,[2745, 0, 6765, 6360],parent=None) iou=1.00 cap=None/None
+  QDialer/VB3 QDialer EditButton[0](CommandButton,[3120, 2820, 735, 345],parent=VSElastic1) x VSElastic7(VBX:VideoSoftElastic,[3120, 2820, 690, 315],parent=VSElastic1) iou=0.86 cap='&Edit...'/None
+  QDialer/VB3 QDialer DialButton[1](CommandButton,[3450, 3225, 735, 345],parent=VSElastic1) x VSElastic4(VBX:VideoSoftElastic,[3480, 3240, 705, 315],parent=VSElastic1) iou=0.88 cap='&Quik'/None
+  QDialer/VB3 QDialer CancelButton(CommandButton,[1080, 2820, 735, 345],parent=VSElastic1) x VSElastic3(VBX:VideoSoftElastic,[1080, 2820, 705, 315],parent=VSElastic1) iou=0.88 cap='&Cancel'/None
+  QDialer/VB3 Unregistered Label1[13](Label,[30, 2205, 6120, 240],parent=None) x Label1[0](Label,[15, 2190, 6120, 240],parent=None) iou=0.88 cap='THANK YOU FOR TRYING QUIK DIALER!'/'THANK YOU FOR TRYING QUIK DIALER!'
+
+ G_other 21
+  FS.EXE/VB2 frmMain PicClipButtons(VBX:PictureClip,[960, 360, 1440, 2880],parent=picHidden1) x PicClipCardPics(VBX:PictureClip,[225, 360, 11715, 7200],parent=picHidden2) iou=0.05 cap=None/None
+  DBLMATCH.EXE/VB2 Bitmaps pc_Letters(VBX:PictureClip,[30, 5280, 6240, 870],parent=None) x pc_BoardLogo(VBX:PictureClip,[960, 5280, 5280, 2400],parent=None) iou=0.34 cap=None/None
+  QDialer/VB3 QDialer vsPrinter1(VBX:vsPrinter,[2835, 2505, 420, 315],parent=None) x Status(VBX:VideoSoftElastic,[30, 2445, 6930, 270],parent=VSElastic1) iou=0.05 cap=None/'Select a party to call'
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x CancelButton(CommandButton,[1080, 2820, 735, 345],parent=VSElastic1) iou=0.01 cap='  Quik Dialer'/'&Cancel'
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x VSElastic3(VBX:VideoSoftElastic,[1080, 2820, 705, 315],parent=VSElastic1) iou=0.01 cap='  Quik Dialer'/None
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x Menu[1](VBX:VideoSoftElastic,[690, 0, 1335, 240],parent=VSElastic1) iou=0.01 cap='  Quik Dialer'/'C&onfigure'
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x VSElastic2[3](VBX:VideoSoftElastic,[1605, 4065, 510, 225],parent=VSElastic1) iou=0.00 cap='  Quik Dialer'/'Pfix &3'
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x VSElastic2[2](VBX:VideoSoftElastic,[1605, 3690, 510, 225],parent=VSElastic1) iou=0.00 cap='  Quik Dialer'/'Pfix &2'
+  QDialer/VB3 QDialer VSInForm1(VBX:vsInForm,[975, 0, 1287, 29249],parent=None) x VSElastic2[1](VBX:VideoSoftElastic,[1605, 3300, 525, 225],parent=VSElastic1) iou=0.00 cap='  Quik Dialer'/'Pfix &1'
+  QDialer/VB3 QDialer Awk1(VBX:VideoSoftAwk,[45, 0, 266, 5164],parent=None) x VSElastic1(VBX:VideoSoftElastic,[0, 0, 7065, 4410],parent=None) iou=0.04 cap=None/None
+  QDialer/VB3 Unregistered VSInForm1(VBX:vsInForm,[435, 0, 1287, 29249],parent=None) x Button[0](CommandButton,[240, 3165, 1275, 495],parent=VSElastic1) iou=0.01 cap='  Quik Dialer 2.0'/'&Quit now'
+  QDialer/VB3 Register VSInForm1(VBX:vsInForm,[0, 0, 1287, 29249],parent=None) x Button[0](CommandButton,[135, 1875, 1125, 360],parent=None) iou=0.01 cap='  Register Quik Dialer'/'&OK'
+
+same_parent 114 both_root 362
+by ver {1: 66, 2: 641, 3: 2511}
+geom_conf (2/pair) {'證實': 6369, '推定': 67}
+top class pairs [(('VBX:SSPanel', 'VBX:SSPanel'), 556), (('Label', 'VBX:SSPanel'), 449), (('TextBox', 'VBX:SSPanel'), 383), (('ComboBox', 'VBX:SSPanel'), 197), (('VBX:SSCommand', 'VBX:SSPanel'), 135), (('VBX:SSFrame', 'VBX:SSPanel'), 121), (('Label', 'VBX:SSFrame'), 102), (('TextBox', 'VBX:SSFrame'), 85), (('VBX:SSPanel', 'VBX:SSRibbon'), 78), (('CommandButton', 'Label'), 71), (('VBX:SSCheck', 'VBX:SSPanel'), 69), (('Label', 'TextBox'), 66), (('Image', 'VBX:SSPanel'), 57), (('Label', 'PictureBox'), 45), (('Label', 'Shape'), 44), (('PictureBox', 'PictureBox'), 38), (('ComboBox', 'Label'), 37), (('Image', 'VBX:SSRibbon'), 34), (('Image', 'Shape'), 34), (('TextBox', 'TextBox'), 34), (('ComboBox', 'VBX:SSFrame'), 30), (('VBX:MhCardDeck', 'VBX:MhCardDeck'), 28), (('Label', 'Label'), 27), (('PictureBox', 'VBX:PictureClip'), 25), (('TextBox', 'VBX:Label3D'), 22)]
+top samples [('FontMonster', 2159), ('DBLMATCH.EXE', 187), ('InvestorsToolkit', 133), ('VirtualElectronicScorebook', 78), ('GroceryManager', 68), ('FS.EXE', 65), ('EssentialHomeInventory', 44), ('QDialer', 41), ('NetChess', 41), ('FoxFire13Solitaire', 40), ('WavSorter', 36), ('GOLF.EXE', 31), ('MeasurePleasure', 31), ('AMAZONS.EXE', 29), ('SWATM.EXE', 25), ('GoFigure', 17), ('BBRRW', 16), ('PrintSwitch', 15), ('CLOCKSOL.EXE', 14), ('TimeKeeper', 14), ('NOISY.EXE', 12), ('TTT.EXE', 11), ('MultiLabel', 11), ('GAPS', 9), ('Register', 9)]
+
+F breakdown top [((('VBX:MhCardDeck', 'VBX:MhCardDeck'), 'GOLF.EXE'), 28), ((('ComboBox', 'TextBox'), 'FontMonster'), 16), ((('TextBox', 'TextBox'), 'EssentialHomeInventory'), 13), ((('TextBox', 'TextBox'), 'FontMonster'), 10), ((('OptionButton', 'VBX:Grid'), 'AMAZONS.EXE'), 8), ((('TextBox', 'TextBox'), 'InvestorsToolkit'), 7), ((('TextBox', 'VBX:SSCommand'), 'EssentialHomeInventory'), 6), ((('ListBox', 'TextBox'), 'MultiLabel'), 5), ((('OptionButton', 'TextBox'), 'AMAZONS.EXE'), 4), ((('CommandButton', 'VBX:VideoSoftElastic'), 'QDialer'), 4), ((('TextBox', 'VBX:Grid'), 'AMAZONS.EXE'), 2), ((('CommandButton', 'VBX:Grid'), 'AMAZONS.EXE'), 2), ((('OptionButton', 'TextBox'), 'PrintEnvelope'), 2), ((('HScrollBar', 'TextBox'), 'FontMonster'), 2), ((('TextBox', 'VBX:SSCommand'), 'FontMonster'), 2), ((('TextBox', 'TextBox'), 'AMAZONS.EXE'), 1), ((('CommandButton', 'CommandButton'), 'AMAZONS.EXE'), 1), ((('CommandButton', 'TextBox'), 'AMAZONS.EXE'), 1), ((('TextBox', 'VBX:MhCardDeck'), 'CLOCKSOL.EXE'), 1), ((('HScrollBar', 'HScrollBar'), 'CalendarMaster'), 1), ((('HScrollBar', 'TextBox'), 'EssentialHomeInventory'), 1), ((('ComboBox', 'TextBox'), 'EssentialHomeInventory'), 1), ((('VBX:Grid', 'VScrollBar'), 'MathWiz'), 1), ((('ComboBox', 'VBX:SSCheck'), 'FontMonster'), 1), ((('TextBox', 'VBX:SSCheck'), 'FontMonster'), 1)]
+ F GOLF.EXE Golf MhTableau[35](VBX:MhCardDeck,[6720, 2040, 852, 1140],p=None,cap=None) x MhTableau[28](VBX:MhCardDeck,[6720, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[34](VBX:MhCardDeck,[5640, 2040, 852, 1140],p=None,cap=None) x MhTableau[27](VBX:MhCardDeck,[5640, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[33](VBX:MhCardDeck,[4560, 2040, 852, 1140],p=None,cap=None) x MhTableau[26](VBX:MhCardDeck,[4560, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[32](VBX:MhCardDeck,[3480, 2040, 852, 1140],p=None,cap=None) x MhTableau[25](VBX:MhCardDeck,[3480, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[31](VBX:MhCardDeck,[2400, 2040, 852, 1140],p=None,cap=None) x MhTableau[24](VBX:MhCardDeck,[2400, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[30](VBX:MhCardDeck,[1320, 2040, 852, 1140],p=None,cap=None) x MhTableau[23](VBX:MhCardDeck,[1320, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[29](VBX:MhCardDeck,[240, 2040, 852, 1140],p=None,cap=None) x MhTableau[22](VBX:MhCardDeck,[240, 1560, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[28](VBX:MhCardDeck,[6720, 1560, 852, 1140],p=None,cap=None) x MhTableau[21](VBX:MhCardDeck,[6720, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[27](VBX:MhCardDeck,[5640, 1560, 852, 1140],p=None,cap=None) x MhTableau[20](VBX:MhCardDeck,[5640, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[26](VBX:MhCardDeck,[4560, 1560, 852, 1140],p=None,cap=None) x MhTableau[19](VBX:MhCardDeck,[4560, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[25](VBX:MhCardDeck,[3480, 1560, 852, 1140],p=None,cap=None) x MhTableau[18](VBX:MhCardDeck,[3480, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[24](VBX:MhCardDeck,[2400, 1560, 852, 1140],p=None,cap=None) x MhTableau[17](VBX:MhCardDeck,[2400, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[23](VBX:MhCardDeck,[1320, 1560, 852, 1140],p=None,cap=None) x MhTableau[16](VBX:MhCardDeck,[1320, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[22](VBX:MhCardDeck,[240, 1560, 852, 1140],p=None,cap=None) x MhTableau[15](VBX:MhCardDeck,[240, 1080, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[21](VBX:MhCardDeck,[6720, 1080, 852, 1140],p=None,cap=None) x MhTableau[14](VBX:MhCardDeck,[6720, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[20](VBX:MhCardDeck,[5640, 1080, 852, 1140],p=None,cap=None) x MhTableau[13](VBX:MhCardDeck,[5640, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[19](VBX:MhCardDeck,[4560, 1080, 852, 1140],p=None,cap=None) x MhTableau[12](VBX:MhCardDeck,[4560, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[18](VBX:MhCardDeck,[3480, 1080, 852, 1140],p=None,cap=None) x MhTableau[11](VBX:MhCardDeck,[3480, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[17](VBX:MhCardDeck,[2400, 1080, 852, 1140],p=None,cap=None) x MhTableau[10](VBX:MhCardDeck,[2400, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[16](VBX:MhCardDeck,[1320, 1080, 852, 1140],p=None,cap=None) x MhTableau[9](VBX:MhCardDeck,[1320, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[15](VBX:MhCardDeck,[240, 1080, 852, 1140],p=None,cap=None) x MhTableau[8](VBX:MhCardDeck,[240, 600, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[14](VBX:MhCardDeck,[6720, 600, 852, 1140],p=None,cap=None) x MhTableau[7](VBX:MhCardDeck,[6720, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[13](VBX:MhCardDeck,[5640, 600, 852, 1140],p=None,cap=None) x MhTableau[6](VBX:MhCardDeck,[5640, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[12](VBX:MhCardDeck,[4560, 600, 852, 1140],p=None,cap=None) x MhTableau[5](VBX:MhCardDeck,[4560, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[11](VBX:MhCardDeck,[3480, 600, 852, 1140],p=None,cap=None) x MhTableau[4](VBX:MhCardDeck,[3480, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[10](VBX:MhCardDeck,[2400, 600, 852, 1140],p=None,cap=None) x MhTableau[3](VBX:MhCardDeck,[2400, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[9](VBX:MhCardDeck,[1320, 600, 852, 1140],p=None,cap=None) x MhTableau[2](VBX:MhCardDeck,[1320, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F GOLF.EXE Golf MhTableau[8](VBX:MhCardDeck,[240, 600, 852, 1140],p=None,cap=None) x MhTableau[1](VBX:MhCardDeck,[240, 120, 852, 1140],p=None,cap=None) iou=0.41
+ F AMAZONS.EXE Form1 Text4(TextBox,[7080, 360, 2055, 375],p=Frame3,cap=None) x Text3(TextBox,[7080, 240, 1935, 375],p=Frame2,cap=None) iou=0.49
+ F AMAZONS.EXE Form1 Text4(TextBox,[7080, 360, 2055, 375],p=Frame3,cap=None) x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Command10(CommandButton,[7680, 2280, 855, 375],p=Frame3,cap='OK') x Command2(CommandButton,[7560, 2280, 855, 375],p=Frame2,cap='OK') iou=0.75
+ F AMAZONS.EXE Form1 Command10(CommandButton,[7680, 2280, 855, 375],p=Frame3,cap='OK') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.01
+ F AMAZONS.EXE Form1 Option12(OptionButton,[7080, 1800, 2055, 375],p=Frame3,cap='Computer -- Hard') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Option11(OptionButton,[7080, 1440, 2055, 375],p=Frame3,cap='Computer -- Medium') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Option10(OptionButton,[7080, 1080, 2055, 375],p=Frame3,cap='Computer -- Easy') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Option9(OptionButton,[7080, 720, 1935, 375],p=Frame3,cap='Human Player') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Text3(TextBox,[7080, 240, 1935, 375],p=Frame2,cap=None) x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Command2(CommandButton,[7560, 2280, 855, 375],p=Frame2,cap='OK') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.01
+ F AMAZONS.EXE Form1 Option5(OptionButton,[7080, 1800, 2055, 375],p=Frame2,cap='Computer -- Hard') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02
+ F AMAZONS.EXE Form1 Option6(OptionButton,[7080, 1440, 2055, 375],p=Frame2,cap='Computer -- Medium') x Grid1(VBX:Grid,[3600, 60, 5700, 5565],p=None,cap=None) iou=0.02

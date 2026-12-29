@@ -14,8 +14,11 @@ VB1/VB2/VB3 萬用解碼器 — 繁體中文圖形介面（tkinter/ttk，純標�
       vbrun100/200/300.dll（不分大小寫），配錯版 runtime 不使用。
 """
 
+import binascii
 import json
 import os
+import struct
+import zlib
 import queue
 import sys
 import threading
@@ -24,6 +27,8 @@ import threading
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
+
+GUI_VERSION = "v21（第二十一輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -173,7 +178,7 @@ def overview_text(report):
         if ver == 1 and t.get("pseudo_statements"):
             _n = t["pseudo_statements"]
             lines.append(
-                f"VB1 三口徑（口徑變嚴非退步）：寬鬆（舊）"
+                f"VB1 三口徑（口徑變嚴非退步）：寬鬆（註解不計）"
                 f" {t.get('pseudo_restored', 0)}/{_n}"
                 f"（{t.get('pseudo_restored', 0) / _n:.1%}）；"
                 f"Strict-A 同分母 {t.get('pseudo_restored_strict', 0)}/{_n}"
@@ -285,7 +290,7 @@ def forms_text(report):
         return "尚未解碼。"
     ver = report_vb_version(report)
     if ver not in (2, 3):
-        return "VB1 表單/控制項資訊見總覽與符號表分頁。"
+        return "VB1 表單/控制項見「表單預覽」分頁（座標/類別推定，缺漏明標）。"
     lines = []
     for form in report.get("forms") or []:
         lines.append(f"=== 表單 {form.get('name')}（RCDATA id"
@@ -300,6 +305,11 @@ def forms_text(report):
                 f"  [{r.get('index')}] {r.get('name') or '（未命名）'}"
                 f"　{r.get('class_guess')}　caption={r.get('caption')!r}"
                 f"　幾何={r.get('geometry')}　font={r.get('font')}")
+        _tree = _fp_menu_tree_lines(recs)
+        if _tree:
+            lines.append("選單列（階層/勾選/快捷鍵還原，"
+                         "Enabled/Visible 推定明標）：")
+            lines.extend(_tree)
         events = form.get("events") or []
         if events:
             lines.append("事件參照（參照證實，事件名推定）：")
@@ -357,6 +367,8 @@ def symbols_rows(report):
     for form in (report or {}).get("forms") or []:
         fname = form.get("name") or "（表單）"
         for ctl in form.get("controls") or []:
+            if isinstance(ctl, dict):  # 第十一輪 E：VB1 報告 controls 為記錄 dict
+                ctl = ctl.get("name")
             if ctl and (fname, ctl) not in seen:
                 rows.append((fname, ctl, form.get("rcdata_id"),
                              None, None))
@@ -401,6 +413,4824 @@ def decode_file(exe_path, runtime_path=None):
     return core.analyze(exe_path, runtime_path or None)
 
 
+
+# ---------------------------------------------------------------------------
+# 表單預覽（第十一輪）：表單/控制項幾何靜態解析（純邏輯，可獨立測試）
+#
+# 證據（31 支樣本串流實測）：表單 head 為 0d [旗標] ff00 <len> <caption>
+# [03 顏色] 05 <4×i32 twips Left/Top/Width/Height>；控制項屬性串流為
+# [class] ff00 <len> <caption> ... [04|05|ff02|ff04|ff05] <4×i16 twips>，
+# 選單 class=0x13 caption 為 ff03 <len> <text>，VBX 為 ff09 <類別名>，
+# PictureBox 內嵌圖 ff03 <i32 長度> BM... 且幾何在其後。
+# VB1 控制項記錄 ff01/ff02/ff03 <len u16> 00 00 [index][namelen][name]
+# [class][串流]（總長 len+1）；VB2/VB3 記錄 [01|03][len u8] 00 00 00
+# [index] 00 [串流]（與解碼器既有鏈相同）。幾何/類別皆為推定並明標；
+# 解不出的幾何回 None 列入缺漏，不捏造座標。舊報告 control_records
+# 幾何若不合理（推定雜值）一律棄用。
+# ---------------------------------------------------------------------------
+
+_FP_CLASS_NAMES = {
+    0x00: "PictureBox", 0x01: "Label", 0x02: "TextBox", 0x03: "Frame",
+    0x04: "CommandButton", 0x05: "CheckBox", 0x06: "OptionButton",
+    0x07: "ComboBox", 0x08: "ListBox", 0x09: "HScrollBar",
+    0x0A: "VScrollBar", 0x0B: "Timer", 0x0C: "DriveListBox",
+    0x0D: "DirListBox", 0x0E: "FileListBox", 0x0F: "Shape",
+    0x10: "DriveListBox", 0x11: "DirListBox", 0x12: "FileListBox",
+    0x13: "Menu", 0x14: "MDIForm", 0x16: "Shape",
+    0x17: "Line", 0x18: "Image",
+}
+# 幾何 marker 預期值（依 class，樣本實測）
+_FP_GEOM_MARKER = {0x00: 5, 0x01: 5, 0x02: 4, 0x03: 5, 0x04: 4, 0x05: 5,
+               0x06: 5, 0x07: 4, 0x08: 4, 0x09: 2, 0x0A: 2,
+               0x10: 4, 0x11: 4, 0x12: 4, 0x16: 4, 0x18: 3}
+
+
+def _fp_printable(bs):
+    if len(bs) > 20:
+        return bool(bs) and all(32 <= c < 127 or c in (9, 10, 13)
+                                for c in bs)
+    return bool(bs) and all(32 <= c < 127 for c in bs)
+
+
+def _fp_geom_plausible(vals, form_geom=None, allow_zero_h=False):
+    left, top, width, height = vals
+    if not (0 < width <= 40000 and height <= 40000
+            and (0 <= height if allow_zero_h else 0 < height)):
+        return False
+    if not (-3000 <= left <= 40000 and -3000 <= top <= 40000):
+        return False
+    # 第十二輪 C：不再以表單範圍硬拒（停放表單外座標仍是還原值，
+    # outside_form 另標）；舊硬拒是 Label/Picture nogeom 主因之一
+    return True
+
+
+def _fp_picture_spans(stream, pos):
+    """圖片屬性 span（start,end）清單；第十三輪 C 擴充 00 02 陣列
+    Image、2b DragIcon 等，證據見 _fp_picture_spans2。"""
+    return [(p["start"], p["end"]) for p in _fp_picture_spans2(stream, pos)
+            if not p.get("sentinel")]
+
+# --- 第十三輪 C：圖片 span 解碼（31 支實測證據，work_v13/form/report.md）---
+# 屬性形：ff02/ff03/ff06 <i32 len> <BMP|ICO>（Image/PictureBox/
+# PictureClip Picture）、00 02/00 03 陣列變體（前有 ff01 <arr>）、
+# 11 <i32>（SSRibbon Picture 推定）、表單 head 21=Picture/23=Icon
+# （推定）、2b=DragIcon（推定，TTT PictureBox 尾段 ICO）。
+# len=-1（ffffffff）為無圖哨兵。payload 全為 BMP/ICO（語料無
+# WMF/GIF/JPEG，通用掃描驗證）；解不出者明標 error，不捏造。
+_FP_PICTURE_PROP_NAMES = {
+    0x02: "Picture（Image，推定）", 0x03: "Picture（PictureBox，推定）",
+    0x06: "Picture（PictureClip，推定）",
+    0x11: "Picture（SSRibbon，推定）",
+    0x21: "Form.Picture（推定）", 0x23: "Form.Icon（推定）",
+    0x2B: "DragIcon（推定）",
+}
+
+
+# 第十四輪 A：圖片模式與 WMF/GIF/JPEG 解碼（純標準庫，靜態分析）
+# 證據：work_v14/picmode/report.md。VB1-3 原生圖片格式為 BMP/ICO/WMF/RLE
+# （Jigsawed 檔案篩選 *.bmp;*.dib;*.wmf;*.ico、THREED.VBX 字串
+# "Only Picture Formats '.BMP' & '.ICO'"）；GIF/JPEG 為 VB4+ OLE 格式，
+# 語料零例，解碼器仍支援並明標非原生，不宣稱 VB1-3 可載入。
+
+def _fp_picture_format(data):
+    """嚴格驗證圖片 payload，回 BMP/ICO/CUR/GIF/JPEG/WMF/None。"""
+    if len(data) >= 54 and data[:2] == b"BM":
+        dib = struct.unpack_from("<I", data, 14)[0]
+        if dib not in (12, 40, 108, 124) or 14 + dib > len(data):
+            return None
+        if dib == 12:
+            w, h = struct.unpack_from("<HH", data, 18)
+            bpp = struct.unpack_from("<H", data, 24)[0]
+        else:
+            w, h = struct.unpack_from("<ii", data, 18)
+            bpp = struct.unpack_from("<H", data, 28)[0]
+        if 0 < w <= 4096 and 0 < abs(h) <= 4096 and bpp in (1, 4, 8, 16, 24, 32):
+            return "BMP"
+        return None
+    if len(data) >= 22 and data[:4] in (b"\x00\x00\x01\x00",
+                                        b"\x00\x00\x02\x00"):
+        cnt = struct.unpack_from("<H", data, 4)[0]
+        if not (1 <= cnt <= 16 and 6 + 16 * cnt <= len(data)):
+            return None
+        for k in range(cnt):
+            sz, off = struct.unpack_from("<II", data, 6 + 16 * k + 8)
+            if sz == 0 or off + sz > len(data):
+                return None
+        return "ICO" if data[2] == 1 else "CUR"
+    if len(data) >= 13 and data[:6] in (b"GIF87a", b"GIF89a"):
+        w, h = struct.unpack_from("<HH", data, 6)
+        if 0 < w <= 4096 and 0 < h <= 4096:
+            return "GIF"
+        return None
+    if len(data) >= 4 and data[:3] == b"\xff\xd8\xff":
+        # 掃 marker 至 SOF0/1/2 確認尺寸，避免假命中
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                return None
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2):
+                if i + 9 > len(data):
+                    return None
+                h, w = struct.unpack_from(">HH", data, i + 5)
+                return "JPEG" if 0 < w <= 8192 and 0 < h <= 8192 else None
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            ln = struct.unpack_from(">H", data, i + 2)[0]
+            if ln < 2 or i + 2 + ln > len(data):
+                return None
+            i += 2 + ln
+        return None
+    if len(data) >= 40 and data[:4] == b"\xd7\xcd\xc6\x9a":
+        # placeable WMF：bbox + inch + checksum（前 10 word XOR）
+        words = struct.unpack_from("<11H", data, 0)
+        chk = 0
+        for wd in words[:10]:
+            chk ^= wd
+        left, top, right, bottom, inch = struct.unpack_from("<hhhhH", data, 6)
+        if chk == words[10] and inch and right > left and bottom > top:
+            return "WMF"
+        return None
+    if len(data) >= 18 and data[:4] in (b"\x01\x00\x09\x00",
+                                        b"\x02\x00\x09\x00"):
+        # 標準 WMF header：type 1/2、headerSize 9 words
+        fsize = struct.unpack_from("<I", data, 6)[0] * 2
+        if 18 <= fsize <= len(data) + 2:
+            return "WMF"
+        return None
+    return None
+
+
+def _fp_picture_spans2(stream, pos=0):
+    """圖片屬性 span 清單（dict）：start/end/prop/marker/format/
+    payload（bytes）/sentinel。循序掃描、跳過已認 payload，避免
+    BMP 資料內假命中；驗證不過不認（明標未解由呼叫端計數）。"""
+    out = []
+    i = pos
+    while i < len(stream) - 5:
+        prop = hdr = None
+        if stream[i] == 0xFF and stream[i + 1] in (2, 3, 6):
+            prop, hdr = stream[i + 1], 2
+        elif stream[i] == 0 and stream[i + 1] in (2, 3) and i > pos:
+            prop, hdr = stream[i + 1], 2      # 陣列變體 00 02/00 03
+        elif stream[i] in (0x11, 0x21, 0x23, 0x2B):
+            prop, hdr = stream[i], 1
+        if prop is None:
+            i += 1
+            continue
+        ln = struct.unpack_from("<i", stream, i + hdr)[0]
+        if ln == -1 and prop in (0x21, 0x23, 0x2B):
+            out.append(dict(start=i, end=i + hdr + 4, prop=prop,
+                            marker=stream[i:i + hdr].hex(), format=None,
+                            payload=None, sentinel=True))
+            i += hdr + 4
+            continue
+        if 22 <= ln and i + hdr + 4 + ln <= len(stream):
+            data = stream[i + hdr + 4:i + hdr + 4 + ln]
+            fmt = _fp_picture_format(data)
+            if fmt:
+                out.append(dict(start=i, end=i + hdr + 4 + ln, prop=prop,
+                                marker=stream[i:i + hdr].hex(), format=fmt,
+                                payload=bytes(data), sentinel=False))
+                i += hdr + 4 + ln
+                continue
+        i += 1
+    return out
+
+
+def _fp_picture_meta(pic, with_payload=False):
+    """圖片 dict 的可序列化 meta（解碼尺寸/錯誤明標）。"""
+    meta = {"prop": pic["prop"],
+            "prop_name": _FP_PICTURE_PROP_NAMES.get(
+                pic["prop"], f"prop_{pic['prop']:02x}（推定）"),
+            "marker": pic["marker"], "format": pic["format"],
+            "sentinel": bool(pic.get("sentinel")),
+            "bytes": len(pic["payload"]) if pic.get("payload") else 0,
+            "width": None, "height": None, "decode_ok": False,
+            "error": None}
+    if pic.get("payload"):
+        w, h, _rgba, _fmt, err = _fp_decode_picture(pic["payload"])
+        # 整合修正：WMF 部分記錄未支援時仍有圖（A 路明標），
+        # decode_ok 以有無像素為準、decode_partial 另標，不整張丟棄
+        meta.update(width=w, height=h, decode_ok=bool(_rgba),
+                    decode_partial=bool(_rgba and err), error=err)
+        if with_payload:
+            meta["payload"] = pic["payload"]
+    elif pic.get("sentinel"):
+        meta["error"] = "無圖哨兵 len=-1（設計時未設定）"
+    if pic["prop"] == 0x21:
+        # 第十四輪 A：經典 VB 表單 Picture 左上單張、不平鋪不縮放
+        # （平鋪為 Access PictureTiling/.NET BackgroundImage 行為；
+        # runtime 屬性表無 PictureTiling，表單 head 無平鋪屬性）
+        meta["display_mode"] = "crop-top-left"
+        meta["tile"] = False
+    if pic["prop"] == 0x2B:
+        # 第十五輪 D：DragIcon 第二張圖，預覽右下 inset 徽章
+        # 繪出（設計時標示；runtime 拖曳時才顯示，推定）
+        meta["display_mode"] = "inset-badge"
+    if pic["prop"] == 0x23:
+        # 表單 Icon：標題列 16x16 fit（近似，推定；原圖多為
+        # 32x32 ICO，縮小顯示）
+        meta["display_mode"] = "fit-titlebar-16"
+    if meta.get("format") in ("GIF", "JPEG"):
+        meta["native_vb13"] = False
+    return meta
+
+
+def _fp_decode_dib(data, off, height_div=1):
+    """DIB（BITMAPINFOHEADER/CORE）→ (w,h,rgba,err)。支援
+    bpp 1/4/8/16/24/32、comp 0/RLE8(1)/RLE4(2)；其餘明標未支援。"""
+    if off + 4 > len(data):
+        return None, None, None, "DIB 截斷"
+    dib = struct.unpack_from("<I", data, off)[0]
+    if dib == 12:
+        if off + 12 > len(data):
+            return None, None, None, "DIB CORE 截斷"
+        w, h = struct.unpack_from("<HH", data, off + 4)
+        bpp = struct.unpack_from("<H", data, off + 10)[0]
+        comp, clr_used, pal_entry = 0, 0, 3
+    elif dib >= 40:
+        if off + 40 > len(data):
+            return None, None, None, "DIB 截斷"
+        w, h = struct.unpack_from("<ii", data, off + 4)
+        bpp = struct.unpack_from("<H", data, off + 14)[0]
+        comp = struct.unpack_from("<I", data, off + 16)[0]
+        clr_used = struct.unpack_from("<I", data, off + 32)[0]
+        pal_entry = 4
+    else:
+        return None, None, None, f"不支援 DIB header size={dib}"
+    top_down = h < 0
+    h = abs(h) // height_div
+    if not (0 < w <= 4096 and 0 < h <= 4096):
+        return None, None, None, f"DIB 尺寸異常 {w}x{h}"
+    if bpp not in (1, 4, 8, 16, 24, 32):
+        return None, None, None, f"不支援 bpp={bpp}"
+    if comp not in (0, 1, 2):
+        return None, None, None, f"不支援壓縮 comp={comp}（明標未解）"
+    pal = []
+    if bpp <= 8:
+        n = clr_used or (1 << bpp)
+        p = off + dib
+        for k in range(n):
+            if p + pal_entry > len(data):
+                return None, None, None, "調色盤截斷"
+            b, g, r = data[p], data[p + 1], data[p + 2]
+            pal.append((r, g, b))
+            p += pal_entry
+        bits_off = p
+    else:
+        bits_off = off + dib
+        if comp == 3:
+            bits_off += 12
+    rgba = bytearray(w * h * 4)
+    def put(x, y, rgb):
+        if 0 <= x < w and 0 <= y < h:
+            yy = y if top_down else h - 1 - y
+            o = (yy * w + x) * 4
+            rgba[o:o + 4] = bytes((rgb[0], rgb[1], rgb[2], 255))
+    if comp in (1, 2):   # RLE8 / RLE4
+        p, x, y = bits_off, 0, 0
+        while p + 1 < len(data):
+            a, b = data[p], data[p + 1]
+            p += 2
+            if a:
+                for k in range(a):
+                    idx = b if comp == 1 else (b >> 4 if k % 2 == 0 else b & 15)
+                    if idx < len(pal):
+                        put(x, y, pal[idx])
+                    x += 1
+            elif b == 0:
+                x, y = 0, y + 1
+            elif b == 1:
+                break
+            elif b == 2:
+                if p + 1 >= len(data):
+                    break
+                x += data[p]; y += data[p + 1]; p += 2
+            else:
+                nbytes = b if comp == 1 else (b + 1) // 2
+                for k in range(b):
+                    if p + (k if comp == 1 else k // 2) >= len(data):
+                        break
+                    byte = data[p + (k if comp == 1 else k // 2)]
+                    idx = byte if comp == 1 else (byte >> 4 if k % 2 == 0
+                                                  else byte & 15)
+                    if idx < len(pal):
+                        put(x, y, pal[idx])
+                    x += 1
+                p += nbytes + (nbytes % 2)
+            if y > h:
+                break
+        return w, h, bytes(rgba), None
+    row_bits = w * bpp
+    row_bytes = ((row_bits + 31) // 32) * 4
+    for y in range(h):
+        base = bits_off + y * row_bytes
+        if base >= len(data):
+            return None, None, None, "像素資料截斷"
+        for x in range(w):
+            if bpp == 24:
+                o = base + x * 3
+                if o + 2 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                put(x, y, (data[o + 2], data[o + 1], data[o]))
+            elif bpp == 32:
+                o = base + x * 4
+                if o + 3 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                put(x, y, (data[o + 2], data[o + 1], data[o]))
+            elif bpp == 16:
+                o = base + x * 2
+                if o + 1 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                v = struct.unpack_from("<H", data, o)[0]
+                put(x, y, (((v >> 10) & 31) * 255 // 31,
+                           ((v >> 5) & 31) * 255 // 31,
+                           (v & 31) * 255 // 31))
+            elif bpp == 8:
+                o = base + x
+                if o >= len(data) or data[o] >= len(pal):
+                    continue
+                put(x, y, pal[data[o]])
+            elif bpp == 4:
+                o = base + x // 2
+                if o >= len(data):
+                    continue
+                idx = data[o] >> 4 if x % 2 == 0 else data[o] & 15
+                if idx < len(pal):
+                    put(x, y, pal[idx])
+            else:   # bpp == 1
+                o = base + x // 8
+                if o >= len(data):
+                    continue
+                idx = (data[o] >> (7 - x % 8)) & 1
+                if idx < len(pal):
+                    put(x, y, pal[idx])
+    return w, h, bytes(rgba), None
+
+
+def _fp_decode_gif(data):
+    """GIF87a/89a 首幀 → (w,h,rgba,err)。LZW/交錯/透明，純標準庫。"""
+    if len(data) < 13:
+        return None, None, None, "GIF 截斷"
+    w, h = struct.unpack_from("<HH", data, 6)
+    packed = data[10]
+    pos = 13
+    gct = None
+    if packed & 0x80:
+        n = 2 << (packed & 7)
+        gct = [tuple(data[pos + 3 * k:pos + 3 * k + 3]) for k in range(n)]
+        pos += 3 * n
+    trans_idx = None
+    while pos < len(data):
+        tag = data[pos]
+        pos += 1
+        if tag == 0x3B:
+            break
+        if tag == 0x21:                      # extension
+            if pos >= len(data):
+                break
+            label = data[pos]
+            pos += 1
+            first = True
+            while pos < len(data):
+                ln = data[pos]
+                pos += 1
+                if ln == 0:
+                    break
+                if label == 0xF9 and first and ln >= 4:
+                    if data[pos] & 1:
+                        trans_idx = data[pos + 3]
+                first = False
+                pos += ln
+            continue
+        if tag != 0x2C:
+            return None, None, None, f"GIF 未知區塊 0x{tag:02x}（明標未解）"
+        if pos + 9 > len(data):
+            return None, None, None, "GIF 影像描述截斷"
+        ix, iy, iw, ih = struct.unpack_from("<HHHH", data, pos)
+        ipacked = data[pos + 8]
+        pos += 9
+        pal = gct
+        if ipacked & 0x80:
+            n = 2 << (ipacked & 7)
+            pal = [tuple(data[pos + 3 * k:pos + 3 * k + 3])
+                   for k in range(n)]
+            pos += 3 * n
+        if not pal or pos >= len(data):
+            return None, None, None, "GIF 無調色盤（明標未解）"
+        min_code = data[pos]
+        pos += 1
+        comp = bytearray()
+        while pos < len(data):
+            ln = data[pos]
+            pos += 1
+            if ln == 0:
+                break
+            comp += data[pos:pos + ln]
+            pos += ln
+        # LZW 解碼
+        clear = 1 << min_code
+        eoi = clear + 1
+        table = None
+        code_size = min_code + 1
+        bitpos = 0
+        total_bits = len(comp) * 8
+        prev = None
+        out_idx = []
+
+        def read_code():
+            nonlocal bitpos
+            if bitpos + code_size > total_bits:
+                return None
+            byte_i, bit_i = divmod(bitpos, 8)
+            v = 0
+            for k in range(code_size):
+                p = bitpos + k
+                v |= ((comp[p // 8] >> (p % 8)) & 1) << k
+            bitpos += code_size
+            return v
+
+        while len(out_idx) < iw * ih:
+            code = read_code()
+            if code is None or code == eoi:
+                break
+            if code == clear:
+                table = [[k] for k in range(clear)] + [None, None]
+                code_size = min_code + 1
+                prev = None
+                continue
+            if table is None:
+                return None, None, None, "GIF LZW 無 clear code（明標未解）"
+            if code < len(table) and table[code] is not None:
+                entry = table[code]
+            elif code == len(table) and prev is not None:
+                entry = prev + [prev[0]]
+            else:
+                return None, None, None, "GIF LZW code 異常（明標未解）"
+            out_idx.extend(entry)
+            if prev is not None:
+                table.append(prev + [entry[0]])
+                if len(table) == (1 << code_size) and code_size < 12:
+                    code_size += 1
+            prev = entry
+        if len(out_idx) < iw * ih:
+            return None, None, None, "GIF 像素不足（截斷，明標未解）"
+        rgba = bytearray(w * h * 4)
+        rows = list(range(ih))
+        if ipacked & 0x40:                   # interlace
+            rows = (list(range(0, ih, 8)) + list(range(4, ih, 8))
+                    + list(range(2, ih, 4)) + list(range(1, ih, 2)))
+        for src_y, dst_y in enumerate(rows):
+            y = iy + dst_y
+            if y >= h:
+                continue
+            for x in range(iw):
+                xx = ix + x
+                if xx >= w:
+                    continue
+                idx = out_idx[src_y * iw + x]
+                if idx == trans_idx or idx >= len(pal):
+                    continue
+                r, g, b = pal[idx]
+                o = (y * w + xx) * 4
+                rgba[o:o + 4] = bytes((r, g, b, 255))
+        return w, h, bytes(rgba), None
+    return None, None, None, "GIF 無影像幀（明標未解）"
+
+
+def _fp_decode_jpeg(data):
+    """JPEG baseline（SOF0/1）→ (w,h,rgba,err)。Huffman+DCT 純標準庫；
+    progressive（SOF2）/算術編碼明標未支援。"""
+    import math
+    pos = 2
+    qtab = {}
+    huff = {}
+    comps = []
+    w = h = None
+    restart = 0
+    scan = None
+    while pos + 4 <= len(data):
+        if data[pos] != 0xFF:
+            return None, None, None, "JPEG marker 異常（明標未解）"
+        marker = data[pos + 1]
+        if marker == 0xDA:                   # SOS
+            ln = struct.unpack_from(">H", data, pos + 2)[0]
+            scan = data[pos + 2 + ln:]
+            break
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            pos += 2
+            continue
+        ln = struct.unpack_from(">H", data, pos + 2)[0]
+        seg = data[pos + 4:pos + 2 + ln]
+        if marker == 0xDB:                   # DQT
+            i = 0
+            while i < len(seg):
+                pq, tq = seg[i] >> 4, seg[i] & 15
+                i += 1
+                if pq:
+                    vals = [struct.unpack_from(">H", seg, i + 2 * k)[0]
+                            for k in range(64)]
+                    i += 128
+                else:
+                    vals = list(seg[i:i + 64])
+                    i += 64
+                qtab[tq] = vals
+        elif marker == 0xC4:                 # DHT
+            i = 0
+            while i < len(seg):
+                tc, th = seg[i] >> 4, seg[i] & 15
+                counts = list(seg[i + 1:i + 17])
+                syms = list(seg[i + 17:i + 17 + sum(counts)])
+                table = {}
+                code = 0
+                k = 0
+                for bits in range(1, 17):
+                    for _ in range(counts[bits - 1]):
+                        table[(bits, code)] = syms[k]
+                        k += 1
+                        code += 1
+                    code <<= 1
+                huff[(tc, th)] = table
+                i += 17 + sum(counts)
+        elif marker in (0xC0, 0xC1):         # SOF0/1
+            h, w = struct.unpack_from(">HH", seg, 1)
+            ncomp = seg[5]
+            comps = []
+            for k in range(ncomp):
+                cid, hv, tq = seg[6 + 3 * k:9 + 3 * k]
+                comps.append(dict(id=cid, hs=hv >> 4, vs=hv & 15, tq=tq,
+                                  dc_pred=0))
+        elif marker == 0xC2:
+            return None, None, None, "JPEG progressive（SOF2，明標未支援）"
+        elif marker == 0xDD:                 # DRI
+            restart = struct.unpack_from(">H", seg, 0)[0]
+        pos += 2 + ln
+    if scan is None or not comps or not w:
+        return None, None, None, "JPEG 無掃描資料（明標未解）"
+    # SOS 成分對映（掃描段前已讀 marker，成分表在 SOS segment 內）
+    # 由 scan 前回溯：SOS segment 位於 scan 起點前，重新解析
+    sos = data.rfind(b"\xff\xda", 0, len(data) - len(scan) + 2)
+    if sos >= 0:
+        ncomp = data[sos + 4]
+        for k in range(ncomp):
+            cid = data[sos + 5 + 2 * k]
+            tt = data[sos + 6 + 2 * k]
+            for c in comps:
+                if c["id"] == cid:
+                    c["dc_tab"] = tt >> 4
+                    c["ac_tab"] = tt & 15
+    for c in comps:
+        c.setdefault("dc_tab", 0)
+        c.setdefault("ac_tab", 0)
+    hmax = max(c["hs"] for c in comps)
+    vmax = max(c["vs"] for c in comps)
+    mcus_x = (w + 8 * hmax - 1) // (8 * hmax)
+    mcus_y = (h + 8 * vmax - 1) // (8 * vmax)
+    planes = []
+    for c in comps:
+        pw, ph = mcus_x * c["hs"] * 8, mcus_y * c["vs"] * 8
+        planes.append(bytearray(pw * ph))
+        c["pw"], c["ph"] = pw, ph
+    zig = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5,
+           12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
+           35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44,
+           51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55,
+           62, 63]
+    cos_t = [[math.cos((2 * x + 1) * u * math.pi / 16) for x in range(8)]
+             for u in range(8)]
+    bitpos = [0]
+    # 去除 byte stuffing 與 restart marker，保留 restart 位置（MCU 計數）
+    raw = bytearray()
+    i = 0
+    while i < len(scan):
+        b = scan[i]
+        if b == 0xFF and i + 1 < len(scan):
+            nxt = scan[i + 1]
+            if nxt == 0x00:
+                raw.append(0xFF)
+                i += 2
+                continue
+            if 0xD0 <= nxt <= 0xD7:
+                raw.append(0xFF)
+                raw.append(nxt)              # 保留為 restart 哨兵
+                i += 2
+                continue
+            break                            # EOI 或其他 marker
+        raw.append(b)
+        i += 1
+
+    def get_bit():
+        p = bitpos[0]
+        if p // 8 >= len(raw):
+            return 1
+        bit = (raw[p // 8] >> (7 - p % 8)) & 1
+        bitpos[0] += 1
+        return bit
+
+    def decode_sym(table):
+        code = 0
+        for bits in range(1, 17):
+            code = (code << 1) | get_bit()
+            if (bits, code) in table:
+                return table[(bits, code)]
+        return None
+
+    def receive(n):
+        v = 0
+        for _ in range(n):
+            v = (v << 1) | get_bit()
+        if n and v < (1 << (n - 1)):
+            v -= (1 << n) - 1
+        return v
+
+    def decode_block(c, plane, bx, by):
+        coef = [0] * 64
+        s = decode_sym(huff.get((0, c["dc_tab"]), {}))
+        if s is None:
+            return False
+        c["dc_pred"] += receive(s) if s else 0
+        coef[0] = c["dc_pred"]
+        k = 1
+        while k < 64:
+            rs = decode_sym(huff.get((1, c["ac_tab"]), {}))
+            if rs is None:
+                return False
+            run, size = rs >> 4, rs & 15
+            if size == 0:
+                if run != 15:
+                    break
+                k += 16
+                continue
+            k += run
+            if k >= 64:
+                break
+            coef[zig[k]] = receive(size)
+            k += 1
+        q = qtab.get(c["tq"])
+        if q is None:
+            return False
+        vals = [coef[zig[j]] * q[j] for j in range(64)]
+        # vals 已在 zigzag 序轉回 raster：coef[zig[j]] 為第 j 個 zigzag 係數
+        block = [0] * 64
+        for j in range(64):
+            block[zig[j]] = vals[j]
+        for y in range(8):
+            for x in range(8):
+                total = 0.0
+                for v_ in range(8):
+                    cv = 0.353553390593 if v_ == 0 else 0.5
+                    row = 0.0
+                    for u_ in range(8):
+                        cu = 0.353553390593 if u_ == 0 else 0.5
+                        row += cu * block[v_ * 8 + u_] * cos_t[u_][x]
+                    total += cv * row * cos_t[v_][y]
+                px = int(round(total)) + 128
+                plane[(by + y) * c["pw"] + bx + x] = max(0, min(255, px))
+        return True
+
+    mcu = 0
+    for my in range(mcus_y):
+        for mx in range(mcus_x):
+            if restart and mcu and mcu % restart == 0:
+                # 對齊 byte 並跳過 restart 哨兵 FF Dn
+                bitpos[0] = (bitpos[0] + 7) // 8 * 8
+                p = bitpos[0] // 8
+                if p + 1 < len(raw) and raw[p] == 0xFF \
+                        and 0xD0 <= raw[p + 1] <= 0xD7:
+                    bitpos[0] += 16
+                for c in comps:
+                    c["dc_pred"] = 0
+            for ci, c in enumerate(comps):
+                for vy in range(c["vs"]):
+                    for hx in range(c["hs"]):
+                        if not decode_block(
+                                c, planes[ci],
+                                (mx * c["hs"] + hx) * 8,
+                                (my * c["vs"] + vy) * 8):
+                            return None, None, None, \
+                                "JPEG 熵解碼失敗（明標未解）"
+            mcu += 1
+    rgba = bytearray(w * h * 4)
+    for y in range(h):
+        for x in range(w):
+            vals = []
+            for ci, c in enumerate(comps):
+                if c["hs"] == hmax and c["vs"] == vmax:
+                    vals.append(planes[ci][y * c["pw"] + x])
+                    continue
+                fx = (x + 0.5) * c["hs"] / hmax - 0.5
+                fy = (y + 0.5) * c["vs"] / vmax - 0.5
+                x0 = max(0, int(fx // 1)); y0 = max(0, int(fy // 1))
+                x1 = min(c["pw"] - 1, x0 + 1); y1 = min(c["ph"] - 1, y0 + 1)
+                ax = min(1.0, max(0.0, fx - x0)); ay = min(1.0, max(0.0, fy - y0))
+                pl = planes[ci]
+                vals.append(
+                    pl[y0 * c["pw"] + x0] * (1 - ax) * (1 - ay)
+                    + pl[y0 * c["pw"] + x1] * ax * (1 - ay)
+                    + pl[y1 * c["pw"] + x0] * (1 - ax) * ay
+                    + pl[y1 * c["pw"] + x1] * ax * ay)
+            if len(vals) == 1:
+                r = g = b = vals[0]
+            elif len(vals) >= 3:
+                yy, cb, cr = vals[0], vals[1] - 128, vals[2] - 128
+                r = yy + 1.402 * cr
+                g = yy - 0.34414 * cb - 0.71414 * cr
+                b = yy + 1.772 * cb
+            else:
+                r = g = b = vals[0]
+            o = (y * w + x) * 4
+            rgba[o:o + 4] = bytes((max(0, min(255, int(round(r)))),
+                                   max(0, min(255, int(round(g)))),
+                                   max(0, min(255, int(round(b)))), 255))
+    return w, h, bytes(rgba), None
+
+
+def _fp_decode_wmf(data):
+    """WMF（placeable/標準）→ (w,h,rgba,err)。第十五輪 D 擴充子集：
+    pen/brush（含 hatch）、polygon（alternate/winding）/rectangle/
+    ellipse/roundrect/arc/pie/chord/line/polyline/setpixel、文字
+    （CreateFontIndirect/TextOut/ExtTextOut，3x5 點陣字近似明標）、
+    region（Create/Paint/Fill/Frame/Invert/SelectClip、clip rect）、
+    ROP2（SetROP2 全 16 模式，pen）、ROP3（PatBlt/DIB blit 真值表）、
+    DIB blit 目標矩形（StretchDIBits/DIBBitBlt/SetDIBitsToDevice）、
+    flood fill、SaveDC/RestoreDC 狀態堆疊、Escape MFCOMMENT(15)
+    私有註解忽略（Microsoft Draw MrEd 實測）。其餘記錄跳過並於
+    error 明標（仍回圖）。記錄文法依 MS-WMF 參數序（多為 y,x 反序）。"""
+    pos = 0
+    bbox = None
+    inch = 1440
+    if data[:4] == b"\xd7\xcd\xc6\x9a":
+        left, top, right, bottom, inch = struct.unpack_from(
+            "<hhhhH", data, 6)
+        bbox = (left, top, right, bottom)
+        pos = 22
+    if pos + 18 > len(data):
+        return None, None, None, "WMF header 截斷"
+    _type, _hsize, _ver, _fsize, _nobj, _maxrec, _params = \
+        struct.unpack_from("<HHHIHHH", data, pos)
+    pos += 18
+    if bbox:
+        w = max(1, round((bbox[2] - bbox[0]) / inch * 96))
+        h = max(1, round((bbox[3] - bbox[1]) / inch * 96))
+    else:
+        w = h = 320
+    scale = min(1.0, 1024 / max(w, h))
+    w, h = max(1, int(w * scale)), max(1, int(h * scale))
+    rgba = bytearray(w * h * 4)
+    state = dict(
+        win_org=(0, 0), win_ext=(w, h), view_org=(0, 0), view_ext=None,
+        pen=dict(kind="pen", style=0, width=1, color=(0, 0, 0)),
+        brush=dict(kind="brush", style=0, color=(255, 255, 255),
+                   hatch=0),
+        font=dict(kind="font", height=0, face=""),
+        text_color=(0, 0, 0), bk_color=(255, 255, 255), bk_mode=1,
+        text_align=0, rop2=13, polyfill=1, cur=(0, 0),
+        clip=None)          # clip: None 或 (x0,y0,x1,y1) 裝置座標
+    objects = {}
+    dc_stack = []
+    unsupported = []
+
+    def map_pt(x, y):
+        vx, vy = state["view_org"]
+        vw, vh = state["view_ext"] if state["view_ext"] else (w, h)
+        wo, we = state["win_org"], state["win_ext"]
+        px = vx + (x - wo[0]) * vw / we[0] if we[0] else x
+        py = vy + (y - wo[1]) * vh / we[1] if we[1] else y
+        return px, py
+
+    def rop2_apply(dest, src, mode):
+        # R2_*：1 BLACK,2 NOTMERGEPEN,3 MASKNOTPEN,4 NOTCOPYPEN,
+        # 5 MASKPENNOT,6 NOT,7 XORPEN,8 NOTMASKPEN,9 MASKPEN,
+        # 10 NOTXORPEN,11 NOP,12 MERGENOTPEN,13 COPYPEN,
+        # 14 MERGEPENNOT,15 MERGEPEN,16 WHITE
+        if mode == 1:
+            return 0
+        if mode == 2:
+            return (~(dest | src)) & 0xFF
+        if mode == 3:
+            return dest & (~src & 0xFF)
+        if mode == 4:
+            return ~src & 0xFF
+        if mode == 5:
+            return (~dest & 0xFF) & src
+        if mode == 6:
+            return ~dest & 0xFF
+        if mode == 7:
+            return dest ^ src
+        if mode == 8:
+            return (~(dest & src)) & 0xFF
+        if mode == 9:
+            return dest & src
+        if mode == 10:
+            return (~(dest ^ src)) & 0xFF
+        if mode == 11:
+            return dest
+        if mode == 12:
+            return dest | (~src & 0xFF)
+        if mode == 14:
+            return (~dest & 0xFF) | src
+        if mode == 15:
+            return dest | src
+        if mode == 16:
+            return 0xFF
+        return src                      # 13 COPYPEN 與未知值
+
+    def put(x, y, color, use_rop2=False):
+        x, y = int(round(x)), int(round(y))
+        if color is None or not (0 <= x < w and 0 <= y < h):
+            return
+        clip = state["clip"]
+        if clip and not (clip[0] <= x < clip[2]
+                         and clip[1] <= y < clip[3]):
+            return
+        o = (y * w + x) * 4
+        if use_rop2 and state["rop2"] != 13:
+            dest = tuple(rgba[o:o + 3]) if rgba[o + 3] else (255, 255, 255)
+            rgba[o:o + 4] = bytes(
+                [rop2_apply(dest[c], color[c], state["rop2"])
+                 for c in range(3)] + [255])
+        else:
+            rgba[o:o + 4] = bytes((color[0], color[1], color[2], 255))
+
+    def brush_color_at(x, y):
+        """目前 brush 在裝置座標 (x,y) 的顏色（hatch 圖案/透明）。"""
+        br = state["brush"]
+        if br["color"] is None:
+            return None
+        if br.get("style") == 2:       # BS_HATCHED
+            hatch = br.get("hatch", 0)
+            on = {0: y % 8 == 0, 1: x % 8 == 0,
+                  2: (x + y) % 8 == 0, 3: (x - y) % 8 == 0,
+                  4: x % 8 == 0 or y % 8 == 0,
+                  5: (x + y) % 8 == 0 or (x - y) % 8 == 0}.get(
+                      hatch, True)
+            if on:
+                return br["color"]
+            return state["bk_color"] if state["bk_mode"] == 2 else None
+        return br["color"]
+
+    def fill_span(y, x0, x1):
+        for xx in range(max(0, x0), min(w, x1)):
+            put(xx, y, brush_color_at(xx, y))
+
+    def fill_poly(pts):
+        if len(pts) < 3 or state["brush"]["color"] is None:
+            return
+        ys = [p[1] for p in pts]
+        winding = state["polyfill"] == 2
+        for yy in range(max(0, int(min(ys))), min(h, int(max(ys)) + 1)):
+            nodes = []
+            for k in range(len(pts)):
+                x1, y1 = pts[k]
+                x2, y2 = pts[(k + 1) % len(pts)]
+                if y1 == y2:
+                    continue
+                if min(y1, y2) <= yy + 0.5 < max(y1, y2):
+                    nodes.append((x1 + (yy + 0.5 - y1) * (x2 - x1)
+                                  / (y2 - y1), 1 if y2 > y1 else -1))
+            nodes.sort()
+            if winding:
+                acc = 0
+                for k in range(len(nodes) - 1):
+                    acc += nodes[k][1]
+                    if acc != 0:
+                        fill_span(yy, int(round(nodes[k][0])),
+                                  int(round(nodes[k + 1][0])))
+            else:
+                for k in range(0, len(nodes) - 1, 2):
+                    fill_span(yy, int(round(nodes[k][0])),
+                              int(round(nodes[k + 1][0])))
+
+    def draw_line(p1, p2, color, width=1):
+        if color is None:
+            return
+        steps = max(1, int(max(abs(p2[0] - p1[0]), abs(p2[1] - p1[1]))))
+        for k in range(steps + 1):
+            x = p1[0] + (p2[0] - p1[0]) * k / steps
+            y = p1[1] + (p2[1] - p1[1]) * k / steps
+            for dy in range(width):
+                for dx in range(width):
+                    put(x + dx, y + dy, color, use_rop2=True)
+
+    def outline(pts, color, width=1, close=True):
+        rng = range(len(pts)) if close else range(len(pts) - 1)
+        for k in rng:
+            draw_line(pts[k], pts[(k + 1) % len(pts)], color, width)
+
+    def shape(pts):
+        fill_poly(pts)
+        pen = state["pen"]
+        if pen["color"] is not None:
+            outline(pts, pen["color"], pen["width"])
+
+    def ellipse_pts(l_, t_, r_, b_, a0=None, a1=None):
+        import math
+        cx, cy = map_pt((l_ + r_) / 2, (t_ + b_) / 2)
+        rx = abs(map_pt(r_, t_)[0] - map_pt(l_, t_)[0]) / 2
+        ry = abs(map_pt(l_, b_)[1] - map_pt(l_, t_)[1]) / 2
+        if a0 is None:
+            a0, a1 = 0.0, 2 * math.pi
+        steps = max(24, int(48 * abs(a1 - a0) / (2 * math.pi)) + 1)
+        return [(cx + rx * math.cos(a0 + (a1 - a0) * k / steps),
+                 cy + ry * math.sin(a0 + (a1 - a0) * k / steps))
+                for k in range(steps + 1)], (cx, cy)
+
+    def colorref(v):
+        return (v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF)
+
+    def alloc(obj):
+        slot = next((k for k in range(4096) if k not in objects), 0)
+        objects[slot] = obj
+        return slot
+
+    def rop3_apply(rop, pat, src, dest):
+        # ROP3 高位元組為 (P,S,D) 真值表
+        table = (rop >> 16) & 0xFF
+        out = []
+        for c in range(3):
+            val = 0
+            for bit in range(8):
+                idx = (((pat[c] >> bit) & 1) << 2
+                       | ((src[c] >> bit) & 1) << 1
+                       | ((dest[c] >> bit) & 1))
+                if (table >> idx) & 1:
+                    val |= 1 << bit
+            out.append(val)
+        return tuple(out)
+
+    def blit(dst_rect, src_rgba, src_w, src_h, src_rect, rop):
+        """DIB 貼上裝置矩形（最近鄰縮放＋ROP3）；src_rgba 可為 None
+        （僅 pattern/dest 型 ROP，如 PATCOPY/BLACKNESS）。"""
+        dx, dy, dw, dh = dst_rect
+        sx, sy, sw, sh = src_rect
+        pat = state["brush"]["color"] or (0, 0, 0)
+        for yy in range(max(0, dy), min(h, dy + dh)):
+            for xx in range(max(0, dx), min(w, dx + dw)):
+                if src_rgba is not None and sw and sh and dw and dh:
+                    ux = sx + int((xx - dx) * sw / dw)
+                    uy = sy + int((yy - dy) * sh / dh)
+                    if not (0 <= ux < src_w and 0 <= uy < src_h):
+                        continue
+                    o = (uy * src_w + ux) * 4
+                    if not src_rgba[o + 3]:
+                        continue
+                    src = tuple(src_rgba[o:o + 3])
+                else:
+                    src = (0, 0, 0)
+                oo = (yy * w + xx) * 4
+                dest = tuple(rgba[oo:oo + 3]) if rgba[oo + 3] \
+                    else (255, 255, 255)
+                put(xx, yy, rop3_apply(rop, pat, src, dest))
+
+    _FONT3X5 = {
+        " ": ("000", "000", "000", "000", "000"),
+        "A": ("010", "101", "111", "101", "101"),
+        "B": ("110", "101", "110", "101", "110"),
+        "C": ("011", "100", "100", "100", "011"),
+        "D": ("110", "101", "101", "101", "110"),
+        "E": ("111", "100", "110", "100", "111"),
+        "F": ("111", "100", "110", "100", "100"),
+        "G": ("011", "100", "101", "101", "011"),
+        "H": ("101", "101", "111", "101", "101"),
+        "I": ("111", "010", "010", "010", "111"),
+        "J": ("001", "001", "001", "101", "010"),
+        "K": ("101", "110", "100", "110", "101"),
+        "L": ("100", "100", "100", "100", "111"),
+        "M": ("101", "111", "111", "101", "101"),
+        "N": ("101", "111", "111", "111", "101"),
+        "O": ("010", "101", "101", "101", "010"),
+        "P": ("110", "101", "110", "100", "100"),
+        "Q": ("010", "101", "101", "110", "011"),
+        "R": ("110", "101", "110", "101", "101"),
+        "S": ("011", "100", "010", "001", "110"),
+        "T": ("111", "010", "010", "010", "010"),
+        "U": ("101", "101", "101", "101", "111"),
+        "V": ("101", "101", "101", "101", "010"),
+        "W": ("101", "101", "111", "111", "101"),
+        "X": ("101", "101", "010", "101", "101"),
+        "Y": ("101", "101", "010", "010", "010"),
+        "Z": ("111", "001", "010", "100", "111"),
+        "0": ("111", "101", "101", "101", "111"),
+        "1": ("010", "110", "010", "010", "111"),
+        "2": ("110", "001", "010", "100", "111"),
+        "3": ("110", "001", "010", "001", "110"),
+        "4": ("101", "101", "111", "001", "001"),
+        "5": ("111", "100", "110", "001", "110"),
+        "6": ("011", "100", "110", "101", "010"),
+        "7": ("111", "001", "010", "010", "010"),
+        "8": ("010", "101", "010", "101", "010"),
+        "9": ("010", "101", "011", "001", "110"),
+        ".": ("000", "000", "000", "000", "010"),
+        ",": ("000", "000", "000", "010", "100"),
+        ":": ("000", "010", "000", "010", "000"),
+        ";": ("000", "010", "000", "010", "100"),
+        "!": ("010", "010", "010", "000", "010"),
+        "?": ("110", "001", "010", "000", "010"),
+        "'": ("010", "010", "000", "000", "000"),
+        '"': ("101", "101", "000", "000", "000"),
+        "-": ("000", "000", "111", "000", "000"),
+        "+": ("000", "010", "111", "010", "000"),
+        "/": ("001", "001", "010", "100", "100"),
+        "\\": ("100", "100", "010", "001", "001"),
+        "(": ("001", "010", "010", "010", "001"),
+        ")": ("100", "010", "010", "010", "100"),
+        "%": ("101", "001", "010", "100", "101"),
+        "$": ("011", "110", "010", "011", "110"),
+        "#": ("101", "111", "101", "111", "101"),
+        "@": ("010", "101", "101", "100", "011"),
+        "&": ("010", "101", "010", "101", "011"),
+        "*": ("101", "010", "101", "000", "000"),
+        "=": ("000", "111", "000", "111", "000"),
+        "<": ("001", "010", "100", "010", "001"),
+        ">": ("100", "010", "001", "010", "100"),
+        "_": ("000", "000", "000", "000", "111"),
+        "|": ("010", "010", "010", "010", "010"),
+    }
+
+    def draw_text(x, y, text):
+        """文字近似繪製（3x5 點陣字；字型度量為近似，明標 partial）。
+        (x,y) 為邏輯座標；依 font height 換算裝置像素高。"""
+        if not text:
+            return
+        dx0, dy0 = map_pt(x, y)
+        fh = abs(state["font"].get("height") or 0)
+        vw, vh = state["view_ext"] if state["view_ext"] else (w, h)
+        sy = vh / state["win_ext"][1] if state["win_ext"][1] else 1
+        px_h = max(5, int(round(fh * abs(sy)))) if fh else 10
+        cell_h = max(1, px_h // 5)
+        cell_w = max(1, int(round(cell_h * 0.8)))
+        adv = cell_w * 4
+        total = adv * len(text) - cell_w
+        align = state["text_align"] & 6
+        if align == 6:                  # TA_CENTER
+            dx0 -= total / 2
+        elif align == 2:                # TA_RIGHT
+            dx0 -= total
+        if state["bk_mode"] == 2:       # OPAQUE
+            for yy in range(int(dy0), int(dy0) + cell_h * 5):
+                for xx in range(int(dx0), int(dx0) + total):
+                    put(xx, yy, state["bk_color"])
+        for ci, ch in enumerate(text.upper()):
+            glyph = _FONT3X5.get(ch, _FONT3X5["?"])
+            for gy in range(5):
+                for gx in range(3):
+                    if glyph[gy][gx] == "1":
+                        for yy in range(cell_h):
+                            for xx in range(cell_w):
+                                put(dx0 + ci * adv + gx * cell_w + xx,
+                                    dy0 + gy * cell_h + yy,
+                                    state["text_color"])
+        unsupported.append("text-approx-font")
+
+    while pos + 6 <= len(data):
+        size, func = struct.unpack_from("<IH", data, pos)
+        if size < 3 or pos + size * 2 > len(data):
+            unsupported.append("record-truncated")
+            break
+        params = data[pos + 6:pos + size * 2]
+        words = [struct.unpack_from("<h", params, 2 * k)[0]
+                 for k in range(len(params) // 2)]
+        pos += size * 2
+        if func == 0x0000:
+            break
+        elif func == 0x001E:            # SaveDC
+            dc_stack.append({k: (dict(v) if isinstance(v, dict) else v)
+                             for k, v in state.items()})
+        elif func == 0x0127:            # RestoreDC nSavedDC（-1=上一層）
+            n = words[0] if words else -1
+            pops = -n if n < 0 else max(0, len(dc_stack) - n + 1)
+            for _ in range(min(pops, len(dc_stack))):
+                state = dc_stack.pop()
+        elif func == 0x020B and len(words) >= 2:  # SetWindowOrg y,x
+            state["win_org"] = (words[1], words[0])
+        elif func == 0x020C and len(words) >= 2:  # SetWindowExt y,x
+            state["win_ext"] = (words[1], words[0])
+        elif func == 0x020D and len(words) >= 2:  # SetViewportOrg
+            state["view_org"] = (words[1], words[0])
+        elif func == 0x020E and len(words) >= 2:  # SetViewportExt
+            state["view_ext"] = (words[1], words[0])
+        elif func == 0x020F and len(words) >= 2:  # OffsetWindowOrg
+            wo = state["win_org"]
+            state["win_org"] = (wo[0] + words[1], wo[1] + words[0])
+        elif func == 0x0210 and len(words) >= 2:  # OffsetViewportOrg
+            vo = state["view_org"]
+            state["view_org"] = (vo[0] + words[1], vo[1] + words[0])
+        elif func == 0x0106:            # SetPolyFillMode
+            state["polyfill"] = words[0] if words else 1
+        elif func == 0x0104:            # SetROP2
+            state["rop2"] = words[0] if words else 13
+        elif func == 0x0102:            # SetBkMode 1=transparent 2=opaque
+            state["bk_mode"] = words[0] if words else 1
+        elif func == 0x012E:            # SetTextAlign
+            state["text_align"] = words[0] if words else 0
+        elif func == 0x0201 and len(params) >= 4:  # SetBkColor
+            state["bk_color"] = colorref(
+                struct.unpack_from("<I", params, 0)[0])
+        elif func == 0x0209 and len(params) >= 4:  # SetTextColor
+            state["text_color"] = colorref(
+                struct.unpack_from("<I", params, 0)[0])
+        elif func == 0x02FA:            # CreatePenIndirect
+            style = words[0] if words else 0
+            width = words[1] if len(words) > 1 else 1
+            col = struct.unpack_from("<I", params, 6)[0] \
+                if len(params) >= 10 else 0
+            alloc(dict(kind="pen", style=style, width=max(1, width),
+                       color=None if style == 5 else colorref(col)))
+        elif func == 0x02FC:            # CreateBrushIndirect
+            style = words[0] if words else 0
+            col = struct.unpack_from("<I", params, 2)[0] \
+                if len(params) >= 6 else 0
+            hatch = words[3] if len(words) > 3 else 0
+            alloc(dict(kind="brush", style=style, hatch=hatch,
+                       color=None if style == 1 else colorref(col)))
+        elif func == 0x02FB:            # CreateFontIndirect LOGFONT
+            height = words[0] if words else 0
+            face = params[18:50].split(b"\x00")[0].decode(
+                "latin1", "replace") if len(params) > 18 else ""
+            alloc(dict(kind="font", height=height,
+                       weight=words[4] if len(words) > 4 else 400,
+                       italic=bool(params[10]) if len(params) > 10
+                       else False, face=face))
+        elif func == 0x06FF:            # CreateRegion（Region 物件）
+            # 文法：Reserved,ObjectType=6,Count,RegionSize,
+            # Bound L,T,R,B，Rectangles[]（L,T,R,B）
+            rects = []
+            if len(words) >= 8:
+                cnt = words[2]
+                for k in range(cnt):
+                    at = 8 + 4 * k
+                    if at + 3 < len(words):
+                        rects.append(tuple(words[at:at + 4]))
+            if rects:
+                alloc(dict(kind="region", rects=rects))
+            else:
+                unsupported.append("createregion-parse")
+                alloc(dict(kind="region", rects=[]))
+        elif func == 0x012D:            # SelectObject
+            obj = objects.get(words[0]) if words else None
+            if obj and obj["kind"] in ("pen", "brush", "font"):
+                state[obj["kind"]] = obj
+        elif func == 0x01F0:            # DeleteObject
+            if words:
+                objects.pop(words[0], None)
+        elif func in (0x0324, 0x0538) and words:  # Polygon/PolyPolygon
+            if func == 0x0324:
+                counts = [words[0]]
+                pts_words = words[1:]
+            else:
+                counts = words[1:1 + words[0]]
+                pts_words = words[1 + words[0]:]
+            idx = 0
+            for cnt in counts:
+                pts = [map_pt(pts_words[idx + 2 * k],
+                              pts_words[idx + 2 * k + 1])
+                       for k in range(cnt)
+                       if idx + 2 * k + 1 < len(pts_words)]
+                idx += 2 * cnt
+                shape(pts)
+        elif func == 0x041B and len(words) >= 4:  # Rectangle b,r,t,l
+            b_, r_, t_, l_ = words[:4]
+            shape([map_pt(l_, t_), map_pt(r_, t_), map_pt(r_, b_),
+                   map_pt(l_, b_)])
+        elif func == 0x061C and len(words) >= 6:  # RoundRect
+            _eh, _ew, b_, r_, t_, l_ = words[:6]
+            shape([map_pt(l_, t_), map_pt(r_, t_), map_pt(r_, b_),
+                   map_pt(l_, b_)])     # 圓角近似直角（明標於報告）
+            unsupported.append("roundrect-corner-approx")
+        elif func == 0x0418 and len(words) >= 4:  # Ellipse
+            b_, r_, t_, l_ = words[:4]
+            pts, _c = ellipse_pts(l_, t_, r_, b_)
+            shape(pts)
+        elif func in (0x0817, 0x081A, 0x0830) and len(words) >= 8:
+            # Arc/Pie/Chord：yEnd,xEnd,yStart,xStart,b,r,t,l
+            import math
+            ye, xe, ys, xs, b_, r_, t_, l_ = words[:8]
+            cx, cy = (l_ + r_) / 2, (t_ + b_) / 2
+            a_start = math.atan2(ys - cy, xs - cx)
+            a_end = math.atan2(ye - cy, xe - cx)
+            # GDI 逆時針（邏輯座標 y 向下時視覺順時針）掃掠
+            while a_end <= a_start:
+                a_end += 2 * math.pi
+            pts, center = ellipse_pts(l_, t_, r_, b_, a_start, a_end)
+            if func == 0x0817:          # Arc：只描邊
+                pen = state["pen"]
+                if pen["color"] is not None:
+                    outline(pts, pen["color"], pen["width"], close=False)
+            elif func == 0x081A:        # Pie：扇形
+                shape([center] + pts)
+            else:                       # Chord：弦形
+                shape(pts)
+        elif func == 0x0214 and len(words) >= 2:  # MoveTo y,x
+            state["cur"] = (words[1], words[0])
+        elif func == 0x0213 and len(words) >= 2:  # LineTo y,x
+            nxt = (words[1], words[0])
+            pen = state["pen"]
+            draw_line(map_pt(*state["cur"]), map_pt(*nxt),
+                      pen["color"], pen["width"])
+            state["cur"] = nxt
+        elif func == 0x0325 and words:  # Polyline
+            cnt = words[0]
+            pts = [map_pt(words[1 + 2 * k], words[2 + 2 * k])
+                   for k in range(cnt) if 2 + 2 * k < len(words)]
+            pen = state["pen"]
+            outline(pts, pen["color"], pen["width"], close=False)
+        elif func == 0x041F and len(words) >= 4:  # SetPixel color,y,x
+            col = colorref(struct.unpack_from("<I", params, 0)[0])
+            put(*map_pt(words[3], words[2]), col, use_rop2=True)
+        elif func in (0x0419, 0x0548) and len(words) >= 4:
+            # FloodFill color,y,x / ExtFloodFill type,color,y,x
+            if func == 0x0419:
+                col = colorref(struct.unpack_from("<I", params, 0)[0])
+                sx, sy = map_pt(words[3], words[2])
+                fill_type = 0
+            else:
+                fill_type = words[0]
+                col = colorref(struct.unpack_from("<I", params, 2)[0])
+                sx, sy = map_pt(words[4], words[3]) \
+                    if len(words) >= 5 else (0, 0)
+            sx, sy = int(round(sx)), int(round(sy))
+            if 0 <= sx < w and 0 <= sy < h:
+                o0 = (sy * w + sx) * 4
+                target = tuple(rgba[o0:o0 + 3]) if rgba[o0 + 3] \
+                    else (255, 255, 255)
+                seen = {(sx, sy)}
+                stack = [(sx, sy)]
+                while stack:
+                    x, y = stack.pop()
+                    oo = (y * w + x) * 4
+                    cur_c = tuple(rgba[oo:oo + 3]) if rgba[oo + 3] \
+                        else (255, 255, 255)
+                    if fill_type == 1:  # FLOODFILLSURFACE：填同色面
+                        if cur_c != target:
+                            continue
+                    elif cur_c == col:  # FLOODFILLBORDER：至邊界色
+                        continue
+                    put(x, y, brush_color_at(x, y))
+                    for nx, ny in ((x + 1, y), (x - 1, y),
+                                   (x, y + 1), (x, y - 1)):
+                        if 0 <= nx < w and 0 <= ny < h \
+                                and (nx, ny) not in seen:
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+        elif func == 0x0521 and words:  # TextOut count,str,y,x
+            cnt = words[0]
+            text = params[2:2 + cnt].decode("latin1", "replace")
+            at = 2 + cnt + (cnt % 2)
+            if at + 4 <= len(params):
+                ty, tx = struct.unpack_from("<hh", params, at)
+                draw_text(tx, ty, text)
+        elif func == 0x0A32 and len(words) >= 4:  # ExtTextOut
+            ty, tx, cnt, options = words[:4]
+            at = 8
+            if options & 0x0006:        # ETO_OPAQUE|ETO_CLIPPED rect
+                at += 8
+            text = params[at:at + cnt].decode("latin1", "replace")
+            draw_text(tx, ty, text)
+        elif func in (0x012B, 0x012A, 0x0228, 0x0429, 0x012C):
+            # PaintRegion/InvertRegion/FillRegion/FrameRegion/
+            # SelectClipRegion
+            if func in (0x012B, 0x012A, 0x012C):
+                region = objects.get(words[0]) if words else None
+                brush_obj = state["brush"]
+            elif func == 0x0228:        # FillRegion brush,region
+                brush_obj = objects.get(words[0]) if words else None
+                region = objects.get(words[1]) if len(words) > 1 else None
+            else:                       # FrameRegion h,w,brush,region
+                brush_obj = objects.get(words[2]) if len(words) > 2 \
+                    else None
+                region = objects.get(words[3]) if len(words) > 3 else None
+            if not region or region.get("kind") != "region":
+                unsupported.append(hex(func) + "-no-region")
+            elif func == 0x012C:
+                if region["rects"]:
+                    pts = [map_pt(r[0], r[1]) + map_pt(r[2], r[3])
+                           for r in region["rects"]]
+                    state["clip"] = (int(min(p[0] for p in pts)),
+                                     int(min(p[1] for p in pts)),
+                                     int(max(p[2] for p in pts)),
+                                     int(max(p[3] for p in pts)))
+                    if len(region["rects"]) > 1:
+                        unsupported.append("clip-region-bbox-approx")
+                else:
+                    state["clip"] = None
+            else:
+                saved = state["brush"]
+                if brush_obj and brush_obj.get("kind") == "brush":
+                    state["brush"] = brush_obj
+                for (l_, t_, r_, b_) in region["rects"]:
+                    x0, y0 = map_pt(l_, t_)
+                    x1, y1 = map_pt(r_, b_)
+                    if func == 0x012A:  # InvertRegion
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            for xx in range(max(0, int(x0)),
+                                            min(w, int(x1))):
+                                oo = (yy * w + xx) * 4
+                                dest = tuple(rgba[oo:oo + 3]) \
+                                    if rgba[oo + 3] else (255, 255, 255)
+                                put(xx, yy, tuple(255 - c for c in dest))
+                    elif func == 0x0429:  # FrameRegion 邊框
+                        bw = max(1, int(round(abs(
+                            map_pt(words[1], 0)[0]
+                            - map_pt(0, 0)[0])))) if len(words) > 1 else 1
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            for xx in range(max(0, int(x0)),
+                                            min(w, int(x1))):
+                                if xx < x0 + bw or xx >= x1 - bw \
+                                        or yy < y0 + bw or yy >= y1 - bw:
+                                    put(xx, yy, brush_color_at(xx, yy))
+                    else:
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            fill_span(yy, int(x0), int(x1))
+                state["brush"] = saved
+        elif func in (0x0416, 0x0415) and len(words) >= 4:
+            # IntersectClipRect/ExcludeClipRect b,r,t,l（Exclude 近似
+            # 為不裁切並明標：矩形差集非單一 clip rect 可表）
+            b_, r_, t_, l_ = words[:4]
+            x0, y0 = map_pt(l_, t_)
+            x1, y1 = map_pt(r_, b_)
+            rect = (int(min(x0, x1)), int(min(y0, y1)),
+                    int(max(x0, x1)), int(max(y0, y1)))
+            if func == 0x0416:
+                clip = state["clip"]
+                state["clip"] = rect if not clip else (
+                    max(clip[0], rect[0]), max(clip[1], rect[1]),
+                    min(clip[2], rect[2]), min(clip[3], rect[3]))
+            else:
+                unsupported.append("excludecliprect-approx")
+        elif func == 0x061D and len(words) >= 6:  # PatBlt rop,h,w,y,x
+            rop = struct.unpack_from("<I", params, 0)[0]
+            dh, dw, dy, dx = words[2], words[3], words[4], words[5]
+            x0, y0 = map_pt(dx, dy)
+            x1, y1 = map_pt(dx + dw, dy + dh)
+            blit((int(x0), int(y0), int(x1 - x0), int(y1 - y0)),
+                 None, 0, 0, (0, 0, 0, 0), rop)
+        elif func in (0x0B41, 0x0940, 0x0D33):
+            # StretchDIBits/DIBBitBlt/SetDIBitsToDevice：真目標矩形
+            if func == 0x0B41 and len(words) >= 11:
+                rop = struct.unpack_from("<I", params, 0)[0]
+                _usage, sh, sw, sy, sx, dh, dw, dy, dx = words[2:11]
+                dib_at = 22
+            elif func == 0x0940 and len(words) >= 8:
+                rop = struct.unpack_from("<I", params, 0)[0]
+                sy, sx, dh, dw, dy, dx = words[2:8]
+                sw, sh = dw, dh
+                dib_at = 16
+            elif func == 0x0D33 and len(words) >= 7:
+                rop = 0x00CC0020        # SRCCOPY
+                _usage, start_scan, num_scans, sy, sx, dy, dx = \
+                    words[:7]
+                dib_at = 14
+                dw = dh = sw = sh = None
+            else:
+                unsupported.append(hex(func) + "-short")
+                continue
+            if dib_at + 4 > len(params) or struct.unpack_from(
+                    "<I", params, dib_at)[0] not in (40, 12, 108, 124):
+                unsupported.append(hex(func) + "-no-dib")
+                continue
+            src_w, src_h, src_rgba, derr = _fp_decode_dib(params, dib_at)
+            if derr or not src_rgba:
+                unsupported.append(hex(func) + "-dib-decode")
+                continue
+            if func == 0x0D33:
+                sw, sh = src_w, num_scans
+                dw, dh = src_w, num_scans
+                sy = start_scan
+            x0, y0 = map_pt(dx, dy)
+            x1, y1 = map_pt(dx + dw, dy + dh)
+            blit((int(round(x0)), int(round(y0)),
+                  int(round(x1 - x0)), int(round(y1 - y0))),
+                 src_rgba, src_w, src_h, (sx, sy, sw, sh), rop)
+        elif func in (0x0922, 0x0B23) and len(words) >= 8:
+            # BitBlt/StretchBlt 無來源 DC 資料：僅 pattern/dest 型
+            # ROP（BLACKNESS/WHITENESS/DSTINVERT/PATCOPY 等）可繪
+            rop = struct.unpack_from("<I", params, 0)[0]
+            if func == 0x0922:
+                _sy, _sx, dh, dw, dy, dx = words[2:8]
+            elif len(words) >= 10:
+                _sh, _sw, _sy, _sx, dh, dw, dy, dx = words[2:10]
+            else:
+                unsupported.append(hex(func))
+                continue
+            if (rop >> 16) & 0xFF in (0x00, 0xFF, 0x55, 0xF0, 0x0F,
+                                      0x5A, 0xA5):
+                x0, y0 = map_pt(dx, dy)
+                x1, y1 = map_pt(dx + dw, dy + dh)
+                blit((int(x0), int(y0), int(x1 - x0), int(y1 - y0)),
+                     None, 0, 0, (0, 0, 0, 0), rop)
+            else:
+                unsupported.append(hex(func) + "-no-source")
+        elif func == 0x0626 and words:  # Escape
+            if words[0] == 15:          # MFCOMMENT 私有註解，非繪圖
+                pass
+            else:
+                unsupported.append("escape-%d" % words[0])
+        elif func in (0x0103, 0x0105, 0x0107, 0x0108, 0x010A, 0x0202,
+                      0x0209, 0x0231, 0x0234, 0x0035, 0x00F7, 0x0436,
+                      0x0037, 0x0220):
+            pass                        # 狀態/調色盤類：不影響子集繪製
+        else:
+            unsupported.append(hex(func))
+    err = None
+    if unsupported:
+        err = "WMF 部分記錄未支援/近似：" + ",".join(
+            sorted(set(unsupported))[:8])
+    return w, h, bytes(rgba), err
+
+def _fp_decode_picture(data):
+    """BMP/ICO/CUR payload → (w,h,rgba,format,error)。純標準庫，
+    不執行樣本；ICO 取最大 entry 並套 AND mask 透明。"""
+    fmt = _fp_picture_format(data)
+    if fmt == "GIF":
+        w, h, rgba, err = _fp_decode_gif(data)
+        return w, h, rgba, fmt, err
+    if fmt == "JPEG":
+        w, h, rgba, err = _fp_decode_jpeg(data)
+        return w, h, rgba, fmt, err
+    if fmt == "WMF":
+        w, h, rgba, err = _fp_decode_wmf(data)
+        return w, h, rgba, fmt, err
+    if fmt == "BMP":
+        bits_off = struct.unpack_from("<I", data, 10)[0]
+        # DIB 自 14 起；像素偏移以 bfOffBits 為準時需校正調色盤後位置：
+        # _fp_decode_dib 以 header+palette 推 bits，語料 bfOffBits 與
+        # 推算一致（量化驗證）；不一致時仍以推算為準並不假裝。
+        w, h, rgba, err = _fp_decode_dib(data, 14)
+        return w, h, rgba, fmt, err
+    if fmt in ("ICO", "CUR"):
+        cnt = struct.unpack_from("<H", data, 4)[0]
+        best = None
+        for k in range(cnt):
+            ew, eh = data[6 + 16 * k], data[7 + 16 * k]
+            sz, off = struct.unpack_from("<II", data, 6 + 16 * k + 8)
+            score = (ew or 256) * (eh or 256)
+            if best is None or score > best[0]:
+                best = (score, sz, off)
+        _score, sz, off = best
+        entry = data[off:off + sz]
+        if entry[:8] == b"\x89PNG\r\n\x1a\n":
+            return None, None, None, fmt, "ICO 內嵌 PNG（明標未支援）"
+        w, h, rgba, err = _fp_decode_dib(entry, 0, height_div=2)
+        if err:
+            return w, h, rgba, fmt, err
+        # AND mask：XOR 之後，1bpp、列 4-byte 對齊、由下而上
+        dib = struct.unpack_from("<I", entry, 0)[0]
+        bpp = struct.unpack_from("<H", entry, 14)[0] if dib >= 40 else \
+            struct.unpack_from("<H", entry, 10)[0]
+        pal_n = (1 << bpp) if bpp <= 8 else 0
+        xor_row = (((w * bpp) + 31) // 32) * 4
+        mask_off = dib + pal_n * (4 if dib >= 40 else 3) + xor_row * h
+        mask_row = (((w) + 31) // 32) * 4
+        rgba = bytearray(rgba)
+        for y in range(h):
+            base = mask_off + y * mask_row
+            if base >= len(entry):
+                break
+            yy = h - 1 - y
+            for x in range(w):
+                o = base + x // 8
+                if o < len(entry) and (entry[o] >> (7 - x % 8)) & 1:
+                    rgba[(yy * w + x) * 4 + 3] = 0
+        return w, h, bytes(rgba), fmt, None
+    return None, None, None, None, "非 BMP/ICO/GIF/JPEG/WMF payload（明標未解）"
+
+
+def _fp_tail_after_geometry(stream, geometry):
+    """幾何 marker+4×i16 之後的屬性尾段（找不到回 b''）。"""
+    if not geometry:
+        return b""
+    for i in range(len(stream) - 9):
+        if stream[i] in (2, 3, 4, 5, 7) and \
+                list(struct.unpack_from("<4h", stream, i + 1)) == list(geometry):
+            return stream[i + 9:]
+    return b""
+
+
+def _fp_scan_tail_props(tail, sizes):
+    """尾段屬性掃描：sizes={prop_id: 值 byte 數或 'str'}，遇 ff 事件/
+    終止或未知 id 即停。回 {prop_id: int/str}。"""
+    out = {}
+    i = 0
+    while i < len(tail):
+        pid = tail[i]
+        if pid == 0xFF or pid not in sizes:
+            break
+        n = sizes[pid]
+        if n == "str":
+            if i + 1 >= len(tail):
+                break
+            ln = tail[i + 1]
+            out[pid] = tail[i + 2:i + 2 + ln].decode("latin1", "replace")
+            i += 2 + ln
+            continue
+        if i + 1 + n > len(tail):
+            break
+        out[pid] = int.from_bytes(tail[i + 1:i + 1 + n], "little")
+        i += 1 + n
+    return out
+
+
+_FP_CARDBACK_NAMES = ["Red Checks", "Blue Checks", "Red Hatch",
+                      "Blue Hatch", "Robot", "Roses", "Leaves 1",
+                      "Leaves 2", "Fish", "Conch", "Castle", "Beach",
+                      "Hand"]
+_FP_SUIT_NAMES = ["Clubs", "Diamonds", "Hearts", "Spades"]
+
+
+def _fp_picture_mode(stream, class_name, geometry, pictures):
+    """圖片顯示模式（第十四輪 A＋第十五輪 D，證據見
+    work_v14/picmode/report.md、work_v15/picresid/report.md）。
+
+    Image：prop 0x0a=0xff 為 Stretch=True（證實）。
+    PictureBox：左上原尺寸裁切；prop 0x23 AutoSize 候選推定；
+    prop 0x2b DragIcon 為第二張圖（TTT 循序解析 prop43=pic），
+    預覽以右下 inset 徽章繪出（設計時標示，非 runtime 顯示）。
+    PictureClip：prop 0x07=Rows、0x08=Cols 證實；GraphicCell
+    （PICCLIP.VBX PROPINFO：picture 型別、無儲存 offset、預設 0）
+    在語料 7/7 串流缺席（循序解析全走完），目前格=預設 0 推定；
+    若串流出現 prop 0x09 則採用儲存值。runtime 不可見。
+    MhCardDeck：prop 0x0b=CardBack（MHCD200.VBX 列舉 0-12：
+    Red Checks..Hand，PROPINFO 預設 0；ICICLE DeckPick 陣列
+    index 與值 1-12 逐一對應、index0 缺省=0），缺省有效值 0；
+    Value 預設 0=Back（牌背朝上）；真牌面/牌背圖集在同目錄
+    MHCARDS.DLL BITMAP 1（962x495，13x5 格、pitch 74x99、
+    牌 72x97；列 0-3 花色 A-K、列 4 牌背 0-12）。
+    SSRibbon：prop 0x14=AutoSize（THREED.VBX 屬性序 Value/
+    GroupNumber/GroupAllowAllUp/PictureUp=0x11/PictureDn/
+    PictureDnChange/AutoSize；列舉 0/1=Adjust Picture Size To
+    Button/2=Adjust Button Size To Picture，預設 2），語料
+    55/55 值 1 且圖與幾何同尺寸（32x32=480twips）。"""
+    pics = [p for p in pictures or [] if p.get("width")]
+    if class_name == "Image":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(tail, {0x08: 1, 0x0A: 1, 0x0F: 1})
+        stretch = props.get(0x0A) == 0xFF
+        return dict(kind="image", mode="stretch" if stretch else "natural",
+                    stretch=stretch, prop_0a=props.get(0x0A),
+                    confidence="證實（屬性+幾何互證）",
+                    evidence="prop 0x0a=0xff ⇔ Stretch=True；缺省 False")
+    if class_name == "PictureBox":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(
+            tail, {0x0A: 1, 0x12: 2, 0x1A: 2, 0x42: 1, 0x62: 1, 0x23: 1,
+                   0x24: 1, 0x2D: 1, 0x2E: "str", 0x1E: 1})
+        is_wmf = bool(pics and pics[0].get("format") == "WMF")
+        drag = [p for p in pictures or []
+                if p.get("prop") == 0x2B and p.get("width")]
+        return dict(kind="picturebox",
+                    mode="stretch-metafile" if is_wmf else "crop-top-left",
+                    autosize_candidate=props.get(0x23) == 0xFF,
+                    scale_mode=props.get(0x1A),
+                    dragicon=bool(drag),
+                    dragicon_size=([drag[0]["width"], drag[0]["height"]]
+                                   if drag else None),
+                    confidence="裁切證實；AutoSize 候選推定；"
+                               "DragIcon 循序解析 prop43=pic",
+                    evidence="prop 0x23=0xff 與幾何≈圖片相關（推定 AutoSize）；"
+                             "metafile 依 VB 語意縮放至控制項；"
+                             "DragIcon 第二張圖預覽以 inset 徽章繪出")
+    if class_name == "VBX:PictureClip":
+        rows = cols = 1
+        spans = _fp_picture_spans2(stream, 0)
+        start = max([p["end"] for p in spans if not p.get("sentinel")],
+                    default=None)
+        if start is None:
+            at = stream.find(b"\xff\x06")
+            start = at + 6 if at >= 0 and len(stream) >= at + 6 and \
+                struct.unpack_from("<i", stream, at + 2)[0] == 0 else 0
+        seg = stream[start:]
+        props = _fp_scan_tail_props(seg, {0x07: 2, 0x08: 2, 0x09: 2})
+        rows = props.get(0x07, 1) or 1
+        cols = props.get(0x08, 1) or 1
+        cell_w = cell_h = None
+        if pics:
+            cell_w = pics[0]["width"] // cols
+            cell_h = pics[0]["height"] // rows
+        stored = props.get(0x09)
+        return dict(kind="pictureclip", mode="graphic-cell",
+                    rows=rows, cols=cols, cell_width=cell_w,
+                    cell_height=cell_h,
+                    graphic_cell=stored if stored is not None else 0,
+                    graphic_cell_stored=stored is not None,
+                    runtime_visible=False,
+                    confidence="Rows/Cols 證實（格尺寸互證）；"
+                               "目前格推定（無儲存值，預設 0）",
+                    evidence="prop 0x07=Rows、0x08=Cols（u16，缺省 1）；"
+                             "GraphicCell 為 PICCLIP.VBX PROPINFO "
+                             "picture 型別無儲存 offset、預設 0，"
+                             "語料串流 7/7 缺席；runtime 不可見")
+    if class_name == "VBX:MhCardDeck":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(
+            tail, {0x06: 1, 0x07: 1, 0x09: 2, 0x0A: 1, 0x0B: 1})
+        back = props.get(0x0B)
+        effective = back if back is not None and 0 <= back <= 12 else 0
+        return dict(kind="mhcarddeck", mode="card-back",
+                    card_back=back,
+                    card_back_effective=effective,
+                    card_back_name=_FP_CARDBACK_NAMES[effective],
+                    card_back_default=back is None,
+                    autosize=props.get(0x0A) == 0xFF,
+                    value_suit_props={hex(k): props[k]
+                                      for k in (0x06, 0x07) if k in props},
+                    face="down（Value 預設 0=Back，MHCD200.VBX 列舉）",
+                    atlas=dict(file="MHCARDS.DLL", bitmap_id=1,
+                               cols=13, rows=5, pitch=[74, 99],
+                               card=[72, 97], back_row=4,
+                               back_col=effective),
+                    props={hex(k): v for k, v in props.items()},
+                    confidence="CardBack 證實（VBX 列舉+串流+DeckPick "
+                               "對應）；牌面圖集在 MHCARDS.DLL",
+                    evidence="prop 0x0b=CardBack 列舉 0-12（Red Checks.."
+                             "Hand，PROPINFO 預設 0，缺省有效值 0）；"
+                             "同目錄有 MHCARDS.DLL 時繪真牌背，"
+                             "無檔時序號近似明標")
+    if class_name == "VBX:SSRibbon":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = {}
+        i = 0
+        sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1, 0x15: 1,
+                 0x17: 4, 0x18: 2, 0x19: 1}
+        while i < len(tail):
+            pid = tail[i]
+            if pid == 0x11:             # PictureUp：<i32 len><payload>
+                if i + 5 > len(tail):
+                    break
+                ln = struct.unpack_from("<i", tail, i + 1)[0]
+                if ln < 0 or i + 5 + ln > len(tail):
+                    break
+                props[pid] = ln
+                i += 5 + ln
+                continue
+            if pid not in sizes or i + 1 + sizes[pid] > len(tail):
+                break
+            props[pid] = int.from_bytes(
+                tail[i + 1:i + 1 + sizes[pid]], "little")
+            i += 1 + sizes[pid]
+        autosize = props.get(0x14)
+        mode = {1: "stretch", 2: "natural", 0: "crop-top-left"}.get(
+            autosize, "crop-top-left")
+        return dict(kind="ssribbon", mode=mode, autosize=autosize,
+                    autosize_name={0: "0（不調整，推定）",
+                                   1: "1 - Adjust Picture Size To Button",
+                                   2: "2 - Adjust Button Size To Picture"}
+                    .get(autosize),
+                    group_number=props.get(0x0F),
+                    props={hex(k): v for k, v in props.items()},
+                    confidence="AutoSize 證實（THREED.VBX 屬性序+列舉）；"
+                               "圖與幾何同尺寸時模式等效",
+                    evidence="prop 0x11=PictureUp、0x14=AutoSize"
+                             "（預設 2）；語料 55/55 值 1、32x32 圖"
+                             "=480twips 幾何")
+    return None
+
+
+def _fp_ne_bitmap_rgba(data, bitmap_id=1):
+    """NE 檔案 BITMAP 資源 → (w,h,rgba,err)。靜態解析資源表
+    （只讀，不執行）；供 MHCARDS.DLL 牌面圖集等外部 VBX/DLL
+    bitmap 提取。找不到回 err 明標。"""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None, None, None, "非 MZ/NE 檔案"
+    ne = struct.unpack_from("<H", data, 0x3C)[0]
+    if data[ne:ne + 2] != b"NE":
+        return None, None, None, "找不到 NE 表頭"
+    res_off = struct.unpack_from("<H", data, ne + 0x24)[0]
+    p = ne + res_off
+    if p + 2 > len(data):
+        return None, None, None, "NE 資源表截斷"
+    shift = struct.unpack_from("<H", data, p)[0]
+    p += 2
+    while p + 8 <= len(data):
+        rtype, count = struct.unpack_from("<HH", data, p)
+        p += 8
+        if rtype == 0:
+            break
+        for _ in range(count):
+            if p + 12 > len(data):
+                return None, None, None, "NE 資源表截斷"
+            off, length, _flags, rid, _h, _u = struct.unpack_from(
+                "<HHHHHH", data, p)
+            p += 12
+            if (rtype & 0x7FFF) == 2 and (rid & 0x7FFF) == bitmap_id:
+                blob = data[off << shift:(off << shift) + (length << shift)]
+                return _fp_decode_dib(blob, 0)
+    return None, None, None, "NE 無 BITMAP id=%d 資源" % bitmap_id
+
+
+def _fp_mhcards_cell(atlas_rgba, atlas_w, atlas_h, row, col):
+    """MHCARDS.DLL 圖集格 → (72,97,rgba)。圖集 962x495、13x5 格、
+    pitch 74x99、牌面 72x97（靜態實測）；列 0-3 花色
+    （Clubs/Diamonds/Hearts/Spades）A-K、列 4 牌背 0-12。"""
+    cw, ch, pitch_x, pitch_y = 72, 97, 74, 99
+    if atlas_rgba is None or not (0 <= row < 5 and 0 <= col < 13):
+        return None, None, None
+    x0, y0 = col * pitch_x, row * pitch_y
+    if x0 + cw > atlas_w or y0 + ch > atlas_h:
+        return None, None, None
+    out = bytearray(cw * ch * 4)
+    for y in range(ch):
+        src = ((y0 + y) * atlas_w + x0) * 4
+        out[y * cw * 4:(y + 1) * cw * 4] = atlas_rgba[src:src + cw * 4]
+    return cw, ch, bytes(out)
+
+def _fp_parse_form_head_pictures(stream):
+    """表單 head 的 Picture(21)/Icon(23)（推定）：只在 head 前
+    512 B 找首個驗證通過或哨兵者，避免 caption/幾何位元組假命中。"""
+    out = []
+    seen = set()
+    for pic in _fp_picture_spans2(stream[:512] + stream[512:], 0):
+        if pic["prop"] not in (0x21, 0x23) or pic["start"] >= 512:
+            continue
+        if pic["prop"] in seen:
+            continue
+        seen.add(pic["prop"])
+        out.append(pic)
+        if len(seen) == 2:
+            break
+    return out
+
+
+def _fp_runtime_caption_candidates(report):
+    """runtime caption 指派對映（第十四輪 B，證據分級，不覆蓋設計值）。
+
+    掃偽 Basic 行首 `.prop_00 = ...` 全部指派（含非字面 RHS；
+    is_literal 區分第十三輪字面口徑）。分級：
+    D 描述子證實：目標 heap operand 在 id2 模組模板有控制項描述子
+      三元組 [0x40xx 類別字][0x8000+index][0] 結尾於 operand
+      （descriptor_off = operand-6），index 對到模組表單控制項；
+    D2 描述子索引：三元組存在但表單未歸屬，只知 index；
+    A 直接索引：ctl_<idx>（operand 0x8000+idx）同表單；
+    A2 跨模組 ctl：索引範圍+陣列性+caption 類別唯一歸屬表單（推定），
+      不唯一者只保留 index；A 具名控制項：VB2 operand 0x8000+idx
+      已由偽 Basic 命名還原真名且在本表單名單（第十五輪 A，
+      SL Label1 陣列 24 筆）；
+    B 唯一文字（推定）：正規化 & 後與同表單非選單控制項設計
+      caption 唯一相同；global_ 目標（他表單物件）不套 B
+      （BOGLE 選單同文假陽性實測）；
+    C 表單 caption 相同（推定）；G 全域物件身分未解；其餘未對映。
+    設計 caption（design_caption / 逐實例 design_captions_by_instance）
+    與 runtime 指派值（text/texts/rhs）分開欄位。陣列字面索引解析到
+    實例（instance_resolved），變數索引保留 array_index_expr。
+    回 {表單或模組名: [候選]}，候選含 segment 供同名模組去重。"""
+    import re as _re
+    forms_list = (report or {}).get("forms") or []
+    forms = {f.get("name"): f for f in forms_list}
+    out = {}
+
+    def _norm(s):
+        return (s or "").replace("&", "").strip()
+
+    def _design(form, idx, expr):
+        """回 (design_caption, by_instance, instance_resolved, array_index)。"""
+        recs = [r for r in (form.get("control_records") or [])
+                if r.get("index") == idx]
+        by_inst = {str(r.get("array_index")): r.get("caption")
+                   for r in recs if r.get("array_index") is not None}
+        arr = None
+        if expr is not None and _re.fullmatch(r"-?\d+", str(expr).strip()):
+            arr = int(str(expr).strip())
+            for r in recs:
+                if r.get("array_index") == arr:
+                    return r.get("caption"), by_inst, True, arr
+            return None, by_inst, False, arr
+        if expr is None and len(recs) == 1:
+            return recs[0].get("caption"), by_inst, True, \
+                recs[0].get("array_index")
+        if expr is None and recs and not by_inst:
+            return recs[0].get("caption"), by_inst, True, None
+        return None, by_inst, False, None
+
+    for mod in (report or {}).get("modules") or []:
+        desc_form_name = mod.get("descriptor_form") or (
+            mod.get("name") if mod.get("name") in forms else None)
+        form = forms.get(desc_form_name) or {}
+        recs = form.get("control_records") or []
+        cap_map = {}
+        for r in recs:
+            if r.get("caption") and "Menu" not in (r.get("class_guess") or ""):
+                cap_map.setdefault(_norm(r["caption"]), []).append(r)
+        descriptors = mod.get("control_descriptors") or {}
+        for proc, lines in (mod.get("pseudo_basic") or {}).items():
+            for line in lines:
+                m = _re.match(
+                    r"\s*([A-Za-z_][\w]*(?:\(([^)]*)\))?)\.prop_00\s*=\s*(.+)$",
+                    line)
+                if not m:
+                    continue
+                target, expr, rhs = m.group(1), m.group(2), m.group(3).strip()
+                texts = _re.findall(r'"([^"]*)"', rhs)
+                cand = {"target": target, "text": texts[0] if texts else "",
+                        "texts": texts, "rhs": rhs,
+                        "is_literal": bool(texts), "proc": proc,
+                        "segment": mod.get("segment"),
+                        "module": mod.get("name"),
+                        "form": desc_form_name, "tier": None,
+                        "confidence": "未解", "control": None,
+                        "index": None, "array_index": None,
+                        "array_index_expr": expr,
+                        "instance_resolved": False,
+                        "design_caption": None,
+                        "design_captions_by_instance": {},
+                        "control_class": None,
+                        "prop_semantic": None,
+                        "evidence": None}
+                base = target.split("(")[0]
+                heap_m = _re.fullmatch(
+                    r"(?:var_seg\d+|local|global)_([0-9a-fA-F]+)", base)
+                ctl_m = _re.fullmatch(r"ctl_(\d+)", base)
+                if heap_m and not base.startswith("global_"):
+                    desc = descriptors.get(str(int(heap_m.group(1), 16)))
+                    if desc:
+                        idx = desc.get("index")
+                        cand["index"] = idx
+                        cand["evidence"] = (
+                            f"id2 模板描述子 @{desc.get('descriptor_off')} "
+                            f"[{desc.get('class_word'):#06x}]"
+                            f"[{0x8000 + idx:#06x}][0000] 結尾於 operand "
+                            f"0x{int(heap_m.group(1), 16):x}"
+                            + (f"；{mod.get('descriptor_source')}"
+                               if mod.get("descriptor_source") else ""))
+                        names = form.get("controls") or []
+                        if form and idx and 1 <= idx <= len(names):
+                            cand.update(
+                                tier="D-描述子證實（id2 heap 三元組）",
+                                confidence="證實",
+                                control=names[idx - 1] or None)
+                            (cand["design_caption"],
+                             cand["design_captions_by_instance"],
+                             cand["instance_resolved"],
+                             cand["array_index"]) = _design(form, idx, expr)
+                        else:
+                            cand.update(
+                                tier="D2-描述子索引（表單未歸屬）",
+                                confidence="證實（僅 index）")
+                if cand["tier"] is None and ctl_m:
+                    idx = int(ctl_m.group(1))
+                    cand["index"] = idx
+                    names = form.get("controls") or []
+                    if form and 1 <= idx <= len(names) and names[idx - 1]:
+                        cand.update(tier="A-直接索引證實（operand 0x8000+idx）",
+                                    confidence="證實",
+                                    control=names[idx - 1],
+                                    evidence="ctl operand 0x8000+index 同表單")
+                        (cand["design_caption"],
+                         cand["design_captions_by_instance"],
+                         cand["instance_resolved"],
+                         cand["array_index"]) = _design(form, idx, expr)
+                    else:
+                        # 跨模組：索引範圍+陣列性+caption 類別唯一歸屬
+                        cands_f = []
+                        for f2 in forms_list:
+                            names2 = f2.get("controls") or []
+                            if not (1 <= idx <= len(names2)
+                                    and names2[idx - 1]):
+                                continue
+                            recs2 = [r for r in
+                                     f2.get("control_records") or []
+                                     if r.get("index") == idx]
+                            if not recs2:
+                                continue
+                            if expr is not None and not any(
+                                    r.get("array_index") is not None
+                                    for r in recs2):
+                                continue
+                            cls = recs2[0].get("class_guess") or ""
+                            if not any(k in cls for k in (
+                                    "Label", "CommandButton", "OptionButton",
+                                    "CheckBox", "Frame", "Menu", "SS")):
+                                continue
+                            cands_f.append(f2)
+                        if len(cands_f) == 1:
+                            f2 = cands_f[0]
+                            cand.update(
+                                tier="A2-跨模組 ctl 唯一歸屬（推定）",
+                                confidence="推定", form=f2.get("name"),
+                                control=f2["controls"][idx - 1],
+                                evidence="唯一表單具此 index+陣列性+"
+                                         "caption 類別")
+                            (cand["design_caption"],
+                             cand["design_captions_by_instance"],
+                             cand["instance_resolved"],
+                             cand["array_index"]) = _design(f2, idx, expr)
+                        else:
+                            cand.update(
+                                tier="A2-跨模組 ctl 索引（表單未歸屬）",
+                                confidence="證實（僅 index）",
+                                evidence=f"候選表單 {len(cands_f)} 個")
+                if cand["tier"] is None and form and \
+                        base in (form.get("controls") or []):
+                    # 第十五輪 A：具名控制項（VB2 真名還原）
+                    idx = (form.get("controls") or []).index(base) + 1
+                    cand["index"] = idx
+                    cand.update(
+                        tier="A-具名控制項證實（VB2 operand 索引真名）",
+                        confidence="證實", control=base,
+                        evidence="偽 Basic 目標為本表單控制項真名"
+                                 "（operand 0x8000+index 還原）")
+                    (cand["design_caption"],
+                     cand["design_captions_by_instance"],
+                     cand["instance_resolved"],
+                     cand["array_index"]) = _design(form, idx, expr)
+                if cand["tier"] is None and cand["text"] and \
+                        not base.startswith("global_") and \
+                        len(cap_map.get(_norm(cand["text"]), [])) == 1:
+                    r = cap_map[_norm(cand["text"])][0]
+                    cand.update(tier="B-唯一 caption 文字相同（推定）",
+                                confidence="推定",
+                                control=r.get("name"),
+                                index=r.get("index"),
+                                array_index=r.get("array_index"),
+                                design_caption=r.get("caption"),
+                                instance_resolved=True,
+                                evidence="runtime 字面值=設計 caption（唯一、"
+                                         "非選單）")
+                if cand["tier"] is None and cand["text"] and form and \
+                        form.get("caption") == cand["text"]:
+                    cand.update(tier="C-表單 caption 相同（推定）",
+                                confidence="推定", control="(表單本身)",
+                                design_caption=form.get("caption"),
+                                evidence="runtime 字面值=表單設計 caption")
+                if cand["tier"] is None and base.startswith("global_"):
+                    # 第十五輪 A 分帶（仍未解不升級）：字面值與某
+                    # 表單設計 caption 相等/為其前綴者，候選表單
+                    # 明列供判讀（多表單同 caption 時不唯一）
+                    _cand_forms = []
+                    if cand["text"]:
+                        for _f2 in forms_list:
+                            _fc = _f2.get("caption") or ""
+                            if _fc and (_fc == cand["text"] or
+                                        cand["text"].startswith(_fc) or
+                                        _fc.startswith(cand["text"])):
+                                _cand_forms.append(_f2.get("name"))
+                    cand.update(
+                        tier="G-全域物件（身分未解）",
+                        evidence="global_ 描述子指向他模組物件，"
+                                 "符號綁定未解，不猜"
+                                 + (f"；字面值近表單 caption，候選表單"
+                                    f"{_cand_forms}（推定分帶）"
+                                    if _cand_forms else ""))
+                    cand["candidate_forms"] = _cand_forms
+                # 第十五輪 A：對映類別與 prop_00 語意定案欄。
+                # 主+盲 D/A/A2 對映類別僅 Label/CommandButton/
+                # OptionButton/Frame（TextBox 0 例，Text 為
+                # prop_0b），prop_00=Caption 對此四類證實。
+                if cand.get("index") and form:
+                    _recs = [r for r in
+                             form.get("control_records") or []
+                             if r.get("index") == cand["index"]]
+                    if _recs:
+                        cand["control_class"] = (
+                            _recs[0].get("class_guess") or "").replace(
+                                "（推定）", "") or None
+                if cand.get("control") == "(表單本身)":
+                    cand["control_class"] = "Form"
+                if cand["control_class"] in (
+                        "Label", "CommandButton", "CheckBox",
+                        "OptionButton", "Frame", "Menu", "Form"):
+                    cand["prop_semantic"] = "Caption（證實）"
+                out.setdefault(cand["form"] or mod.get("name"),
+                               []).append(cand)
+    # B 一致性：同 (segment, 目標) 對到多個不同控制項者降級未對映
+    for cands in out.values():
+        by_target = {}
+        for cand in cands:
+            if cand["tier"] and cand["tier"].startswith("B-"):
+                key = (cand.get("segment"), cand["target"].split("(")[0])
+                by_target.setdefault(key, set()).add(cand["index"])
+        for cand in cands:
+            if cand["tier"] and cand["tier"].startswith("B-"):
+                key = (cand.get("segment"), cand["target"].split("(")[0])
+                if len(by_target.get(key, ())) > 1:
+                    cand.update(tier="B-矛盾降級（同目標多控制項，未對映）",
+                                confidence="未解", control=None,
+                                index=None, array_index=None,
+                                design_caption=None)
+    return out
+
+
+# --- 第十四輪 C2：外觀屬性循序解析（decoder/GUI 共用同一段）---
+# 證據：work_v14/appearance/report.md。屬性串流文法：[類別碼/VBX 名]
+# 後接屬性列，每項 [ff] <prop id> <值>，值型別依類別表；結尾
+# ff<n> + 2n bytes 事件尾段。循序解析成功（parse_ok）時屬性值為
+# 屬性槽錨定（證實）；語意對映（哪個 id 是 BackColor 等）依值域/
+# 語境分級，見 _fp_appearance 的 confidence 欄位，不硬猜。
+# 型別碼：u8/bool/u16/i16/i32/color/geom8/geom16/str/font/pic
+_FP_PROP_TYPES = {}
+def _fp_pt(classes, ids, typ):
+    for _c in classes:
+        for _i in ids:
+            _FP_PROP_TYPES[(_c, _i)] = typ
+_fp_pt(["Label", "Frame", "CommandButton", "CheckBox", "OptionButton",
+        "Form"], [0], "str")
+_fp_pt(["Menu"], [3], "str")
+_fp_pt(["TextBox", "ComboBox"], [11], "str")
+_fp_pt(["VBX:SSCommand", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSPanel"], [11], "str")
+_fp_pt(["Form"], [36], "str")
+_fp_pt(["FileListBox"], [13], "str")
+_fp_pt(["PictureBox"], [46], "str")
+_fp_pt(["VBX:SSPanel"], [15], "str")
+_fp_pt(["VBX:MhCardDeck"], [17], "str")
+_fp_pt(["VBX:MhCardDeck"], [15], "u8")
+_fp_pt(["Label", "Frame", "CheckBox", "OptionButton", "Form"], [3, 4],
+       "color")
+_fp_pt(["TextBox", "ListBox", "ComboBox", "DriveListBox", "DirListBox",
+        "FileListBox"], [2, 3], "color")
+_fp_pt(["PictureBox"], [1, 4, 31], "color")
+_fp_pt(["Shape"], [2, 3, 15], "color")
+_fp_pt(["Line", "CommandButton"], [2, 3], "color")
+_FP_PROP_TYPES[("CommandButton", 2)] = "u16"
+_fp_pt(["VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:SSRibbon"], [3], "color")
+_fp_pt(["VBX:SSPanel"], [22], "color")
+_fp_pt(["VBX:MhCardDeck"], [18], "color")
+_fp_pt(["Form"], [30], "color")
+_fp_pt(["Label", "Frame", "CheckBox", "OptionButton", "PictureBox"],
+       [5], "geom8")
+_fp_pt(["CommandButton", "TextBox", "ListBox", "ComboBox",
+        "DriveListBox", "DirListBox", "FileListBox", "Shape"], [4],
+       "geom8")
+_fp_pt(["Image"], [3], "geom8")
+_fp_pt(["HScrollBar", "VScrollBar"], [2], "geom8")
+_fp_pt(["Form"], [5], "geom16")
+_fp_pt(["Line"], [3, 4, 5, 6], "i32")
+_fp_pt(["Timer"], [3, 7, 8], "i32")
+# 第十五輪 E：ClfFld100/TxtWnd 幾何為 ff02 後 prop3（見下），
+# MhThreed 幾何 pid 未證（marker2 候選、文法 prop32 先失敗），
+# 三者移出 geom4 群組，避免 pid 表假證據。
+_fp_pt(["VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:Grid", "VBX:MhInvisible"], [4], "geom8")
+# 第十五輪 E：VBX ff02 <4B> 後接幾何（ClfFld100/TxtWnd/HMeter geom3、
+# Grid geom4；主+盲 5/5 對齊掃描幾何、HMeter 因此找回幾何）。
+# prop2 語意未解，i32 型別為對齊推定；幾何 confidence 因此只計推定
+# （文法亦未走完）。MhThreed 幾何 marker2 候選但文法在 prop32
+# 先失敗，不加表硬猜。見 work_v15/geom/report.md。
+_fp_pt(["VBX:ClfFld100", "VBX:TxtWnd", "VBX:HMeter", "VBX:Grid"],
+       [2], "i32")
+_fp_pt(["VBX:ClfFld100", "VBX:TxtWnd", "VBX:HMeter"], [3], "geom8")
+_fp_pt(["VBX:MMControl"], [7], "geom8")
+_fp_pt(["VBX:MhCardDeck", "VBX:GRAPH"], [2], "geom8")
+_fp_pt(["VBX:SSRibbon"], [4], "geom8")
+_fp_pt(["VBX:CommonDialog"], [37], "geom8")
+_fp_pt(["VBX:PictureClip"], [17], "geom16")
+_fp_pt(["Label", "TextBox", "Frame", "CheckBox", "OptionButton",
+        "PictureBox", "Form", "VBX:SSCommand", "VBX:SSCheck",
+        "VBX:SSOption", "VBX:SSPanel", "VBX:SSFrame"], [12], "font")
+_fp_pt(["CommandButton", "ListBox"], [11], "font")
+for _c, _i in [("Label", 2), ("Image", 1), ("Line", 1), ("Shape", 1),
+               ("Menu", 1), ("TextBox", 1), ("Frame", 2),
+               ("CheckBox", 2), ("OptionButton", 2), ("ListBox", 1),
+               ("ComboBox", 1), ("DriveListBox", 1), ("DirListBox", 1),
+               ("FileListBox", 1), ("HScrollBar", 1), ("VScrollBar", 1),
+               ("Timer", 1), ("PictureBox", 2), ("VBX:SSCheck", 1),
+               ("VBX:SSOption", 1), ("VBX:SSRibbon", 1),
+               ("VBX:SSCommand", 1), ("VBX:SSPanel", 1),
+               ("VBX:SSFrame", 1), ("VBX:MhCardDeck", 1),
+               ("VBX:Grid", 1), ("VBX:GRAPH", 1), ("VBX:MMControl", 1),
+               ("VBX:PictureClip", 1), ("VBX:MhInvisible", 1),
+               ("VBX:MhThreed", 1), ("VBX:CommonDialog", 1),
+               ("VBX:ClfFld100", 1), ("VBX:TxtWnd", 1)]:
+    _FP_PROP_TYPES[(_c, _i)] = "u16"
+for _c, _i in [("Label", 18), ("Frame", 18), ("CheckBox", 18),
+               ("OptionButton", 18), ("TextBox", 18),
+               ("CommandButton", 17), ("PictureBox", 18),
+               ("ComboBox", 18), ("ListBox", 17), ("DriveListBox", 11),
+               ("DirListBox", 11), ("FileListBox", 11),
+               ("HScrollBar", 9), ("VScrollBar", 9),
+               ("VBX:SSFrame", 20), ("VBX:SSCheck", 20),
+               ("VBX:SSOption", 20), ("VBX:SSPanel", 13),
+               ("VBX:MhInvisible", 12)]:
+    _FP_PROP_TYPES[(_c, _i)] = "u16"
+_fp_pt(["Image"], [2], "pic")
+_fp_pt(["PictureBox"], [3, 43], "pic")
+_fp_pt(["VBX:PictureClip"], [6], "pic")
+_fp_pt(["VBX:SSRibbon"], [17], "pic")
+_fp_pt(["Form"], [33, 35], "pic")
+_fp_pt(["Label"], [10, 19, 20, 31], "u8")
+_fp_pt(["Label"], [24, 30], "bool")
+_fp_pt(["Form"], [49], "bool")
+_FP_PROP_TYPES[("Form", 30)] = "color"
+_fp_pt(["CommandButton"], [8, 9, 10, 24], "u8")
+_fp_pt(["CommandButton"], [19, 20], "bool")
+_fp_pt(["CommandButton"], [25], "str")
+_fp_pt(["CommandButton"], [27], "i32")
+_fp_pt(["Frame"], [10, 20], "u8")
+_fp_pt(["CheckBox"], [10, 19], "u8")
+_fp_pt(["OptionButton"], [9, 10, 23], "u8")
+_fp_pt(["OptionButton"], [19], "bool")
+_fp_pt(["PictureBox"], [9, 10, 11, 28, 30, 36, 42, 45, 48, 64, 66,
+                       98], "u8")
+_fp_pt(["PictureBox"], [35], "bool")
+_fp_pt(["PictureBox"], [26], "u16")
+_fp_pt(["Image"], [7, 8, 15], "u8")
+_fp_pt(["Image"], [10], "bool")
+_fp_pt(["TextBox"], [8, 9, 19, 24, 32, 36, 0], "u8")
+_fp_pt(["TextBox"], [23], "bool")
+_fp_pt(["TextBox"], [35], "u8")
+_fp_pt(["Menu"], [4, 6, 7], "bool")
+_fp_pt(["Menu"], [2, 5], "u8")
+_fp_pt(["Menu"], [8], "u16")
+_fp_pt(["Line"], [7, 10], "u8")
+_fp_pt(["Line"], [12], "u16")
+_fp_pt(["Shape"], [8, 11, 13, 16, 17], "u8")
+_fp_pt(["Shape"], [14], "u16")
+_fp_pt(["Form"], [9, 11, 27, 29, 34, 37, 38, 39, 40, 46, 50, 64, 66,
+                  98], "u8")
+_fp_pt(["Form"], [25, 44, 45], "u16")
+_fp_pt(["Form"], [42], "u8")
+# 第二十輪 B：Form prop43 u8（推定；WinCraps aboutfrm 零控制項
+# 表單 head 尾 2a00 2b00 ff04，2b 後接 00 且其後恰為結束標記，
+# 型別比照相鄰 prop42/46 u8，語意未解不指派欄位）
+_fp_pt(["Form"], [43], "u8")
+_fp_pt(["Form"], [53, 54, 55, 56], "i32")
+# 第十七輪 B：Form 28=DrawWidth(u16)/31=DrawMode(u8)/
+# 51=HelpContextID(i32)，補齊後 FontMonster 12/12、
+# WavSorter 13/13 表單 head 循序走完（probe7 證實）
+_fp_pt(["Form"], [28], "u16")
+_fp_pt(["Form"], [31], "u8")
+_fp_pt(["Form"], [51], "i32")
+_fp_pt(["ListBox"], [9, 10, 29], "u8")
+_fp_pt(["ListBox"], [28], "u16")
+_fp_pt(["ListBox", "ComboBox"], [21, 22], "bool")
+_fp_pt(["ComboBox"], [9, 31], "u8")
+_fp_pt(["DriveListBox", "DirListBox", "FileListBox"], [9], "u8")
+_fp_pt(["HScrollBar", "VScrollBar"], [10, 11, 12, 13, 14], "i16")
+_fp_pt(["Timer"], [2], "bool")
+_fp_pt(["VBX:SSFrame"], [24, 25, 26], "u8")
+_fp_pt(["VBX:SSCommand"], [8, 9, 20, 24, 26, 29], "u8")
+# 第十五輪 A：SSCommand prop22=caption str（Subliminal 新版
+# THREED 10 例，舊版 prop11）；prop23=圖片（主語料恆 0 與
+# 舊 i32=0 相容，Subliminal Picture len>0 payload 走完串流）
+_fp_pt(["VBX:SSCommand"], [22], "str")
+_fp_pt(["VBX:SSCommand"], [23], "pic")
+_FP_PROP_TYPES[("VBX:SSCommand", 20)] = "u16"
+_FP_PROP_TYPES[("VBX:SSCommand", 24)] = "u16"
+_fp_pt(["VBX:SSOption", "VBX:SSCheck"], [21, 24, 26], "u8")
+_fp_pt(["VBX:SSPanel"], [8, 9, 20, 25, 26, 27, 30, 33, 34], "u8")
+_fp_pt(["VBX:SSPanel"], [23, 24], "u16")
+_fp_pt(["VBX:SSPanel"], [28], "bool")
+_fp_pt(["VBX:SSPanel"], [31], "i32")
+_fp_pt(["VBX:MhCardDeck"], [6, 7, 11], "u8")
+_fp_pt(["VBX:MhCardDeck"], [9], "u16")
+_fp_pt(["VBX:MhCardDeck"], [10], "bool")
+_fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
+_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
+_fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
+_fp_pt(["VBX:MMControl"], [6, 10], "u16")
+_fp_pt(["VBX:MMControl"], [14], "u8")
+_fp_pt(["VBX:PictureClip"], [7, 8], "u16")
+_fp_pt(["VBX:CommonDialog"], [26], "bool")
+_fp_pt(["VBX:Grid"], [16, 17, 18, 19, 23, 24, 25, 26, 42], "u16")
+_fp_pt(["VBX:Grid"], [8, 29, 40, 45], "u8")  # 08=u8 非 u16（v15）
+_fp_pt(["VBX:Grid"], [2], "i32")
+_fp_pt(["VBX:GRAPH"], [8, 16, 20, 22, 23, 24, 25, 29], "u16")
+_fp_pt(["VBX:GRAPH"], [19, 61, 79, 80], "i32")
+_fp_pt(["VBX:GRAPH"], [26], "u8")
+_fp_pt(["VBX:MhThreed"], [32, 34], "u8")
+_fp_pt(["VBX:MhThreed"], [37], "bool")
+_fp_pt(["VBX:MhThreed"], [18, 19, 21, 22, 23, 24, 35], "color")
+_fp_pt(["VBX:MhThreed"], [25, 26, 27, 28, 30, 39], "u16")
+_fp_pt(["Form"], [10, 11], "u8")  # WindowState/MousePointer（v15）
+_fp_pt(["Form"], [47], "str")  # VB1 表單尾段名稱字串（v15）
+_fp_pt(["TextBox"], [10], "u8")  # Visible 槽（v15）
+_fp_pt(["VBX:MhThreed"], [2], "geom8")
+_fp_pt(["PictureBox"], [67], "u8")  # ScaleMode=0 後尾槽（v15）
+_fp_pt(["PictureBox"], [38], "str")  # Tag 候選（SWATM，v15）
+_fp_pt(["Timer"], [6], "i32")  # VB1 設計位置打包（v15）
+_fp_pt(["HScrollBar", "VScrollBar"], [6], "u8")
+_fp_pt(["Label"], [31], "u8")  # BackStyle 槽（v15 更正，非 10）
+_fp_pt(["VBX:MhInvisible"], [5], "geom8")
+# 第十六輪：跨語料（主31+盲8+v15新9+v16新44）對齊驗證型別表。
+# 方法 work_v16/solve_props2.py：未知 pid 候選寬度試走被阻擋串流，
+# 走完數/pid 遞增/值域評分唯一最佳才入表；寬度推定，語意未定名者
+# 不指派欄位語意。證據 work_v16/proposed_props2.json。
+_fp_pt(["ComboBox"], [12], "font")
+_fp_pt(["DirListBox"], [16], "font")
+_fp_pt(["DriveListBox"], [16], "font")
+_fp_pt(["VBX:CommonDialog"], [5], "font")
+_fp_pt(["VBX:Grid"], [10], "font")
+_fp_pt(["VBX:SSPanel"], [16], "font")
+# 第十九輪 MODEL 更正：SSRibbon prop13=Tag(str)/14=Value(u8)，
+# 舊 font 型別為誤判（MODEL pprops 無 FontName）
+_fp_pt(["VBX:SSRibbon"], [13], "str")
+_fp_pt(["VBX:SSRibbon"], [14], "u8")
+_fp_pt(["VBX:vsPrinter"], [4], "font")
+_fp_pt(["VBX:MhFileList"], [27], "geom8")
+_fp_pt(["VBX:VideoSoftElastic"], [4], "geom8")
+_fp_pt(["ComboBox"], [35], "i32")
+_fp_pt(["DirListBox"], [28], "i32")
+_fp_pt(["DriveListBox"], [28], "i32")
+_fp_pt(["FileListBox"], [35], "i32")
+_fp_pt(["ListBox"], [35], "i32")
+_fp_pt(["Menu"], [12], "i32")
+_fp_pt(["PictureBox"], [49], "i32")
+_fp_pt(["TextBox"], [37, 38], "i32")
+_fp_pt(["VBX:CGroupBox"], [4], "i32")
+_fp_pt(["VBX:CommonDialog"], [10, 11], "i32")
+_fp_pt(["VBX:Label3D"], [3], "i32")
+_fp_pt(["VBX:SSDir"], [4], "i32")
+_fp_pt(["VScrollBar"], [21], "i32")
+_fp_pt(["CommandButton"], [23], "pic")
+_fp_pt(["DirListBox"], [24], "pic")
+_fp_pt(["FileListBox"], [31], "pic")
+_fp_pt(["Label"], [27], "pic")
+_fp_pt(["ListBox"], [25], "pic")
+_fp_pt(["CheckBox"], [24], "str")
+_fp_pt(["HScrollBar"], [19], "str")
+_fp_pt(["Label"], [29], "str")
+_fp_pt(["ListBox"], [27], "str")
+_fp_pt(["OptionButton"], [24], "str")
+_fp_pt(["Shape"], [10], "str")
+_fp_pt(["TextBox"], [33], "str")
+_fp_pt(["VBX:CGroupBox"], [0], "str")
+_fp_pt(["VBX:MsgBlaster"], [8], "str")
+_fp_pt(["VBX:SSCheck"], [22], "str")
+_fp_pt(["VBX:SSPanel"], [14], "str")
+_fp_pt(["PictureBox"], [29], "u16")
+_fp_pt(["VBX:Label3D"], [1], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [3], "u16")
+_fp_pt(["ComboBox"], [0, 65], "u8")
+_fp_pt(["Label"], [11, 26], "u8")
+_fp_pt(["Menu"], [11], "u8")
+_fp_pt(["PictureBox"], [32, 50], "u8")
+_fp_pt(["VBX:SSCommand"], [10, 25, 27], "u8")
+_fp_pt(["VBX:SSFrame"], [22], "u8")
+_fp_pt(["VBX:SSPanel"], [35, 36, 37], "u8")
+# 第十六輪手動定案（位元組判讀，見 integrate_report）：
+# SSOption/SSCheck prop23 u8（值 0，後接 prop24/26）；Option/Check
+# prop26 i32、Frame prop25 i32（小整數+ff 重置）；Frame prop24 u8；
+# Elastic prop12 help text str、prop36 標籤 str、prop50 底色 i32、
+# prop62 VideoSoft 常數尾塊；Label3D/Mh3dButn geom4/caption11/font12；
+# Spin/MDIChild geom3；Image prop12 u8、prop13 DragIcon pic。
+_fp_pt(["VBX:SSOption", "VBX:SSCheck"], [23], "u8")
+_fp_pt(["OptionButton", "CheckBox"], [26], "i32")
+_fp_pt(["Frame"], [25], "i32")
+_fp_pt(["Frame"], [24], "u8")
+_fp_pt(["HScrollBar"], [18], "u8")
+_fp_pt(["VBX:SSCommand"], [21], "u8")
+_fp_pt(["PictureBox"], [99], "u8")
+_fp_pt(["ListBox"], [26], "u8")
+_fp_pt(["VBX:SSFrame"], [9], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [12, 36], "str")
+_fp_pt(["VBX:VideoSoftElastic"], [50], "i32")
+_fp_pt(["VBX:VideoSoftElastic"], [62], "vsblob11")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [4], "geom8")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [11], "str")
+_fp_pt(["VBX:Label3D"], [12], "font")
+_fp_pt(["VBX:Spin", "VBX:MDIChild"], [3], "geom8")
+_fp_pt(["VBX:Spin", "VBX:MDIChild"], [2], "i32")
+_fp_pt(["VBX:MDIChild"], [7], "str")
+_fp_pt(["VBX:vsInForm"], [13], "str")
+_fp_pt(["VBX:MhThreed"], [33], "str")
+_fp_pt(["Image"], [12], "u8")
+_fp_pt(["Image"], [13], "pic")
+_FP_FORM_LEVEL_VBX = {"VBX:CSFORM", "VBX:vsInForm", "VBX:MDIChild"}
+# 第十六輪第二批（對齊求解第二輪+位元組判讀）：
+_fp_pt(["VBX:VideoSoftElastic"], [13, 26, 27, 31, 32], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [24, 29, 30, 37, 40, 41], "u8")
+_fp_pt(["Image"], [14], "str")
+_fp_pt(["VBX:Spin"], [1, 12, 13, 14, 16], "u16")
+_fp_pt(["VBX:Spin"], [15, 17], "u8")
+_fp_pt(["HScrollBar"], [21], "i32")
+_fp_pt(["VBX:Label3D"], [20, 26], "u16")
+_fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
+_fp_pt(["VBX:Label3D"], [27, 28], "i32")
+_fp_pt(["VBX:Mh3dButn"], [20], "u16")
+_fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
+_fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
+_fp_pt(["VBX:CGroupBox"], [5], "u16")
+_fp_pt(["VBX:CGroupBox"], [6], "geom8")
+_fp_pt(["VBX:vsInForm"], [2, 3], "i32")
+_fp_pt(["VBX:vsInForm"], [7], "font")
+_fp_pt(["VBX:vsInForm"], [53], "vsblob11")
+# 第十六輪第三批（位元組判讀）：
+_fp_pt(["VBX:Label3D"], [23], "i32")
+_fp_pt(["VBX:Label3D"], [9, 29], "u8")
+_fp_pt(["VBX:vsInForm"], [17, 25, 26, 27], "u8")
+_fp_pt(["VBX:vsInForm"], [28, 29, 30, 33], "i32")
+_fp_pt(["VBX:vsInForm"], [31], "u16")
+_fp_pt(["VBX:CGroupBox"], [15, 16], "u16")
+_fp_pt(["VBX:CGroupBox"], [17, 18, 20], "u8")
+_fp_pt(["VBX:CGroupBox"], [19], "i32")
+# 第十六輪第四批（位元組判讀）：
+_fp_pt(["VBX:Mh3dButn"], [25, 26], "u16")
+_fp_pt(["VBX:vsInForm"], [35, 36], "u8")
+_fp_pt(["VBX:vsInForm"], [37], "u16")
+_fp_pt(["VBX:vsInForm"], [38, 39], "i32")
+_fp_pt(["VBX:CommonDialog"], [3, 4, 5, 6, 7, 8, 9], "u8")
+_fp_pt(["VBX:csPicture"], [4], "geom8")
+_fp_pt(["VBX:csPicture"], [9, 10], "str")
+_fp_pt(["VBX:csPicture"], [17], "u16")
+# 第十五輪 C：runtime 屬性表（VBRUN100/200/300 類別 propmap，
+# index=串流 prop id）定案 Enabled/Visible 槽，補齊型別：
+# Label/Frame/CheckBox Enabled=9、Visible=10；ComboBox/ListBox
+# Enabled=8、Visible=9；Dir/Drive/File Enabled=9、Visible=10；
+# H/VScrollBar Enabled=6、Visible=7；Line Visible=7、
+# BorderStyle=11；Data(VB3) Enabled=6、Visible=7。
+_fp_pt(["Label", "Frame", "CheckBox"], [9], "u8")
+_fp_pt(["ComboBox", "ListBox"], [8], "u8")
+_fp_pt(["DirListBox", "DriveListBox", "FileListBox"], [10], "u8")
+_fp_pt(["HScrollBar", "VScrollBar"], [6, 7], "u8")
+_fp_pt(["Line"], [11], "u8")
+_fp_pt(["Data"], [6, 7], "u8")
+# 第十九輪 A：VBX MODEL pprops 盤點（58 支唯一 VBX 靜態解析，
+# work_v19/research_vbx_model.py）：pprops 陣列 index=串流 prop id，
+# 負值=共通代碼（-10 Enabled/-11 Visible/-13 Caption/-14 FontName/
+# -20 TabIndex）。Enabled/Visible 槽型別 u8（stored 值全語料僅 0，
+# 稀疏序列化同內建類別）；font/tab 槽依 MODEL 更正。
+_fp_pt(["VBX:SSCheck", "VBX:SSFrame", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:SSPanel", "VBX:SSRibbon",
+        "VBX:Label3D", "VBX:Mh3dButn", "VBX:Grid"], [8, 9], "u8")
+_fp_pt(["VBX:CGroupBox"], [8], "u8")
+_fp_pt(["VBX:MhCardDeck", "VBX:MhThreed", "VBX:GRAPH",
+        "VBX:Gauge"], [6, 7], "u8")
+_fp_pt(["VBX:Spin", "VBX:HMeter"], [7], "u8")
+_fp_pt(["VBX:MhInvisible"], [2], "u8")
+_fp_pt(["VBX:MMControl"], [4, 14], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [8, 15], "u8")
+_fp_pt(["VBX:VideoSoftIndexTab"], [7, 22], "u8")
+_fp_pt(["VBX:MDIChild"], [8, 11], "u8")
+_fp_pt(["VBX:MhInput"], [5, 32], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [17], "font")
+_fp_pt(["VBX:MhThreed"], [11], "font")
+_fp_pt(["VBX:MhCardDeck"], [9], "u16")
+_fp_pt(["VBX:Grid"], [16], "u16")
+_fp_pt(["VBX:MhThreed"], [39], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [13], "u16")
+_fp_pt(["VBX:VideoSoftIndexTab"], [20], "u16")
+_fp_pt(["VBX:MMControl"], [10], "u16")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [20], "u16")
+_fp_pt(["VBX:Mh3dButn"], [28], "bool")  # MODEL MultiLine（恆255候選定名）
+# 第二十輪 B：長尾 VBX MODEL Enabled/Visible 槽型別 u8（證據見
+# _FP_EV_MAP 第二十輪註解；stored 值語料盤點見 work_v20/b_form）
+_fp_pt(["VBX:vsPrinter"], [9, 12], "u8")
+_fp_pt(["VBX:MhTool"], [7, 8], "u8")
+_fp_pt(["VBX:MhCommand"], [8, 9], "u8")
+_fp_pt(["VBX:MhState"], [6, 7], "u8")
+_fp_pt(["VBX:Mh3dCalendar"], [6, 22], "u8")
+_fp_pt(["VBX:SSFile", "VBX:SSDir"], [10, 11], "u8")
+_fp_pt(["VBX:SSDrive"], [9, 10], "u8")
+_fp_pt(["VBX:ImageMan"], [7, 17], "u8")
+_fp_pt(["VBX:CurTimeCtl"], [8], "u8")
+_fp_pt(["VBX:StatusBar"], [7], "u8")
+_fp_pt(["VBX:MhSpread"], [8, 9], "u8")
+_fp_pt(["VBX:MhFileList"], [6, 7], "u8")
+_fp_pt(["VBX:MHChart"], [7, 21], "u8")
+_fp_pt(["VBX:csPicture"], [22, 25], "u8")
+_fp_pt(["VBX:VBMailslots"], [3], "u8")
+
+# 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
+# 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
+# 最佳（Combo30/Label22/TextBox21/SSFrame21 str 全走完）或整鏈
+# 走到 ff 尾段（ctCHECK/ctTIPS/SpinButton/MListBox/BL3DPush 等
+# 新 VBX 類別，幾何 pid 4/4/2/16/2、ctCHECK caption=24、
+# BL3DPush caption=12）。語意未定名者只定寬度。衝突未採：
+# MMControl prop1（VB1 MissileMaster u8 鏈 vs 表內 u16）、
+# CommonDialog prop5/8（SoundStage str 鏈 vs 表內 u8 鏈），
+# 疑廠商/版本變體，待版本感知型別表，見 report.md。
+_fp_pt(["ComboBox"], [30], "str")
+_fp_pt(["Label"], [22], "str")
+_fp_pt(["TextBox"], [21], "str")
+_fp_pt(["VBX:SSFrame"], [21], "str")
+_fp_pt(["VBX:Grid"], [3], "color")
+_fp_pt(["VScrollBar"], [18], "u8")
+_fp_pt(["OptionButton"], [25], "u8")
+_fp_pt(["TextBox"], [34], "u8")
+_fp_pt(["VBX:ctCHECK"], [1, 14], "u16")
+_fp_pt(["VBX:ctCHECK"], [2, 3, 30], "color")
+_fp_pt(["VBX:ctCHECK"], [4], "geom8")
+_fp_pt(["VBX:ctCHECK"], [12, 24], "str")
+_fp_pt(["VBX:ctCHECK"], [16, 28, 29, 31, 32], "u8")
+_fp_pt(["VBX:ctCHECK"], [17], "font")
+_fp_pt(["VBX:ctCHECK"], [26, 27], "i32")
+_fp_pt(["VBX:ctTIPS"], [4], "geom8")
+_fp_pt(["VBX:ctTIPS"], [6], "font")
+_fp_pt(["VBX:ctTIPS"], [12], "color")
+_fp_pt(["VBX:ctTIPS"], [13], "i32")
+_fp_pt(["VBX:ctTIPS"], [15, 18], "u16")
+_fp_pt(["VBX:ctTIPS"], [16, 17, 22, 23], "u8")
+_fp_pt(["VBX:ctTIPS"], [20, 21], "bool")
+_fp_pt(["VBX:SpinButton"], [1, 15, 20, 21], "u16")
+_fp_pt(["VBX:SpinButton"], [2], "geom8")
+_fp_pt(["VBX:SpinButton"], [12], "str")
+_fp_pt(["VBX:MMControl"], [16, 18, 20, 21, 22, 23, 24, 25, 27, 29,
+                           35], "u8")
+_fp_pt(["VBX:MMControl"], [17], "u16")
+_fp_pt(["VBX:MMControl"], [39, 40], "str")
+_fp_pt(["VBX:MListBox"], [25, 43, 60, 61, 74, 79], "i32")
+_fp_pt(["VBX:MListBox"], [26, 65, 66, 67, 73, 112], "bool")
+_fp_pt(["VBX:MListBox"], [27, 44, 51, 68, 69, 75, 76, 87, 97], "u8")
+_fp_pt(["VBX:MListBox"], [11, 64, 70, 71], "color")
+_fp_pt(["VBX:MListBox"], [16], "geom8")
+_fp_pt(["VBX:MListBox"], [19, 28, 45, 50, 52, 77, 78, 80, 81, 85,
+                          95, 96, 102, 104, 107, 108], "u16")
+_fp_pt(["VBX:MListBox"], [72], "str")
+_fp_pt(["VBX:BL3DPush"], [2], "geom8")
+_fp_pt(["VBX:BL3DPush"], [12], "str")
+_fp_pt(["VBX:BL3DPush"], [20, 22, 25], "u8")
+_fp_pt(["VBX:BL3DPush"], [23], "i32")
+_fp_pt(["VBX:BLFormEx"], [2], "geom8")
+_fp_pt(["VBX:BLCtl3D"], [2], "geom8")
+_fp_pt(["VBX:BLCtl3D"], [8, 13, 15, 17], "u8")
+
+
+# Win3.1 預設配色之系統色（0x80000000+COLOR_*）-> hex。
+# 值本身（系統色參照）為證實，hex 為標準配色對映（推定，使用者
+# 配色不同時實際 RGB 不同）。v15：runtime 描述子預設
+# BackColor=0x80000005（COLOR_WINDOW）、Fore/Border=0x80000008
+# （COLOR_WINDOWTEXT），見 work_v15/color/report.md。
+_FP_SYS_COLORS = {
+    0: "#c0c0c0", 1: "#008080", 2: "#000080", 3: "#808080",
+    4: "#ffffff", 5: "#ffffff", 6: "#000000", 7: "#000000",
+    8: "#000000", 9: "#ffffff", 10: "#c0c0c0", 11: "#c0c0c0",
+    12: "#808080", 13: "#000080", 14: "#ffffff", 15: "#c0c0c0",
+    16: "#808080", 17: "#808080", 18: "#000000", 19: "#c0c0c0",
+    20: "#ffffff"}
+
+
+def _fp_color_hex(value):
+    """VB color i32（0x00BBGGRR）-> #rrggbb；0x800000xx 系統色
+    依 Win3.1 預設配色對映；其他負值/超界回 None。"""
+    if not isinstance(value, int):
+        return None
+    if value < 0:
+        value &= 0xFFFFFFFF
+    if 0x80000000 <= value <= 0x80000014:
+        return _FP_SYS_COLORS[value - 0x80000000]
+    if value > 0xFFFFFF:
+        return None
+    return "#%02x%02x%02x" % (value & 0xFF, (value >> 8) & 0xFF,
+                              (value >> 16) & 0xFF)
+
+
+def _fp_parse_props(stream, class_name, want_pos=False):
+    """循序解析屬性列。回 (props dict, parse_ok, error)。
+    props 值：str/int/list/font tuple/pic ('pic',len)/TAIL (n,hex)。
+    VB1 表單 head 串流可能含後續控制項（呼叫端截斷問題），parse_ok
+    仍以整段走完為準，失敗時已解析 props 仍回傳供外觀使用，
+    但 confidence 降為推定。
+    want_pos=True 時多回 positions：{pid: [(pid_off, ff_prefix,
+    end_off), ...]}（第十五輪 E 幾何錨定證據；重複 pid 全列，
+    props 仍只留首值）。"""
+    cls = class_name
+    positions = {}
+    if not stream or not cls:
+        return ({}, False, "empty", positions) if want_pos \
+            else ({}, False, "empty")
+    if cls.startswith("VBX:"):
+        if stream[0] != 0xFF:
+            return ({}, False, "vbxhead", positions) if want_pos \
+                else ({}, False, "vbxhead")
+        if len(stream) > 2 and stream[1] in (4, 9):
+            end = stream.find(b"\xff", 2)
+            pos = end + 1 if end > 2 else 2 + stream[1]
+        else:
+            pos = 2 + stream[1]
+    else:
+        pos = 1
+    props = {}
+
+    def _ret(ok, err):
+        return (props, ok, err, positions) if want_pos \
+            else (props, ok, err)
+    while pos < len(stream):
+        if stream[pos] == 0xFF and pos + 2 <= len(stream):
+            n = stream[pos + 1]
+            if pos + 2 + 2 * n == len(stream):
+                props["TAIL"] = (n, stream[pos + 2:].hex())
+                positions.setdefault("TAIL", []).append(
+                    (pos + 1, True, len(stream)))
+                return _ret(True, None)
+        _ff_prefix = stream[pos] == 0xFF
+        if _ff_prefix:
+            if pos + 1 >= len(stream):
+                return _ret(False, "ff-eof")
+            pid = stream[pos + 1]
+            _pid_off = pos + 1
+            pos += 2
+        else:
+            pid = stream[pos]
+            _pid_off = pos
+            pos += 1
+        typ = _FP_PROP_TYPES.get((cls, pid))
+        if typ is None:
+            return _ret(False, "unknown %s prop %d @%d" % (cls, pid, pos))
+        try:
+            if typ in ("u8", "bool"):
+                val = stream[pos]
+                pos += 1
+            elif typ in ("u16", "i16"):
+                val = struct.unpack_from(
+                    "<H" if typ == "u16" else "<h", stream, pos)[0]
+                pos += 2
+            elif typ in ("i32", "color"):
+                val = struct.unpack_from("<i", stream, pos)[0]
+                pos += 4
+            elif typ == "geom8":
+                val = list(struct.unpack_from("<4h", stream, pos))
+                pos += 8
+            elif typ == "geom16":
+                val = list(struct.unpack_from("<4i", stream, pos))
+                pos += 16
+            elif typ == "scale4":
+                # PictureBox ScaleMode=0：ScaleLeft/Top/Width/Height
+                # 四個 f32（BALLCLIM/Rockford 恰走完串流，v15）
+                val = list(struct.unpack_from("<4f", stream, pos))
+                pos += 16
+            elif typ == "str":
+                if cls == "ComboBox" and pid == 11 \
+                        and stream[pos] == 0x12 \
+                        and pos + 3 == len(stream):
+                    # VB1 空 Text：0b 後直接接 TabIndex(0x12)+u16，
+                    # 無長度字節（Jigsawed/FONTER/WINWIS，v15）
+                    val = ""
+                    ln = 0
+                elif stream[pos] == 0xFF:
+                    ln = struct.unpack_from("<H", stream, pos + 1)[0]
+                    pos += 3
+                else:
+                    ln = stream[pos]
+                    pos += 1
+                if pos + ln > len(stream):
+                    return _ret(False, "str-overrun %d" % pid)
+                val = stream[pos:pos + ln].decode("latin1")
+                pos += ln
+            elif typ == "font":
+                ln = stream[pos]
+                name = stream[pos + 1:pos + 1 + ln].decode("latin1")
+                size = struct.unpack_from("<f", stream, pos + 1 + ln)[0]
+                flag = stream[pos + 5 + ln]
+                val = (name, round(size, 3), flag)
+                pos += 6 + ln
+            elif typ == "vsblob11":
+                # VideoSoft 常數尾塊（Elastic/vsInForm 等 5 類實測），
+                # 僅完全吻合跳過並保留 raw，語意未解
+                _blob = bytes.fromhex("1243545412545465781287")
+                if stream[pos:pos + 11] != _blob:
+                    return _ret(False, "vsblob11-mismatch %d" % pid)
+                val = ("vsblob11", _blob.hex())
+                pos += 11
+            elif typ == "pic":
+                ln = struct.unpack_from("<i", stream, pos)[0]
+                pos += 4
+                val = ("pic", ln)
+                if ln > 0:
+                    pos += ln
+            else:
+                return _ret(False, "badtype %s" % typ)
+        except Exception as exc:
+            return _ret(False, "trunc %d %s" % (pid, exc))
+        if pos > len(stream):
+            return _ret(False, "overrun %d" % pid)
+        positions.setdefault(pid, []).append(
+            (_pid_off, _ff_prefix, pos))
+        props.setdefault(pid, val)
+        if cls == "PictureBox" and pid == 26 and val == 0:
+            # ScaleMode=0（user）：緊接 ScaleLeft/Top/Width/Height
+            # 四個 f32、無 prop id（BALLCLIM 0/0/187.5/187.5、
+            # Rockford 恰走完，v15）
+            try:
+                props[0] = list(struct.unpack_from(
+                    "<4f", stream, pos))
+            except Exception as exc:
+                return _ret(False, "scale-floats %s" % exc)
+            pos += 16
+    return _ret(True, None)
+
+
+# 語意對映：(欄位, {類別: prop id}, 分級)
+# 證實=值域/語境多錨點吻合；推定=單一證據鏈；未解不列（欄位 None）
+# v15 runtime 類別屬性表證實：prop id = runtime 屬性陣列序號
+# （CommandButton 有 BackColor 無 ForeColor、Image/捲軸無顏色
+# 屬性、Shape 2=Back/3=Border/15=Fill、FillColor Form30/
+# PictureBox31/Shape15 皆序號吻合），見 work_v15/color/report.md。
+_FP_COLOR_MAP = {
+    "back_color": ({"Label": 3, "Frame": 3, "CheckBox": 3,
+                    "OptionButton": 3, "Form": 3, "TextBox": 2,
+                    "ListBox": 2, "ComboBox": 2, "DriveListBox": 2,
+                    "DirListBox": 2, "FileListBox": 2,
+                    "PictureBox": 1, "CommandButton": 3, "Shape": 2,
+                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3}, "證實"),
+    "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
+                    "OptionButton": 4, "Form": 4, "TextBox": 3,
+                    "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
+                    "DirListBox": 3, "FileListBox": 3,
+                    "PictureBox": 4, "VBX:SSCommand": 3,
+                    "VBX:SSFrame": 3, "VBX:SSCheck": 3,
+                    "VBX:SSOption": 3, "VBX:SSPanel": 22}, "證實"),
+    "border_color": ({"Shape": 3, "Line": 2}, "證實"),
+    "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
+                   "證實"),
+}
+# 顏色屬性適用類別（runtime 類別表，VB1/2/3 一致；VBX 預設未知
+# 不套用）。不在表內者（Image/HScrollBar/VScrollBar/Menu/Timer）
+# 無顏色屬性，缺色屬「不適用」非未解。
+_FP_COLOR_APPLICABLE = {
+    "Form": ("back_color", "fore_color", "fill_color"),
+    "PictureBox": ("back_color", "fore_color", "fill_color"),
+    "Label": ("back_color", "fore_color"),
+    "Frame": ("back_color", "fore_color"),
+    "CheckBox": ("back_color", "fore_color"),
+    "OptionButton": ("back_color", "fore_color"),
+    "TextBox": ("back_color", "fore_color"),
+    "ListBox": ("back_color", "fore_color"),
+    "ComboBox": ("back_color", "fore_color"),
+    "DriveListBox": ("back_color", "fore_color"),
+    "DirListBox": ("back_color", "fore_color"),
+    "FileListBox": ("back_color", "fore_color"),
+    "CommandButton": ("back_color",),
+    "Shape": ("back_color", "border_color", "fill_color"),
+    "Line": ("border_color",),
+}
+# 設計預設（runtime 屬性描述子 default 欄，VB1/2/3 同值）：
+# 串流文法走完且槽位缺席 = 預設未儲存（稀疏序列化），非未解。
+_FP_COLOR_DEFAULTS = {
+    "back_color": (0x80000005, "#ffffff", "COLOR_WINDOW"),
+    "fore_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
+    "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
+    "fill_color": (0, "#000000", "RGB(0,0,0)"),
+}
+_FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
+                 "VBX:VideoSoftElastic": 17,
+                 "VBX:MhThreed": 11}  # 第十九輪 MODEL
+# 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
+# （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
+# BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
+# BackStyle=31、BorderStyle=19。第十四輪 Frame/PictureBox
+# prop10 BorderStyle 與 Label prop10 BackStyle 皆誤指派。
+_FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
+    "Form": (34, "證實"), "Label": (19, "證實"),
+    "TextBox": (19, "證實"),
+    "PictureBox": (36, "證實"), "Image": (15, "證實"),
+}
+# 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
+# VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
+# Enabled、Timer 無 Visible）。描述子 default=-1（True），
+# 串流僅存非預設值（主 31 支 stored 值全為 0），缺存且循序
+# 解析走完時判預設 True 計推定；stored 值計證實。
+_FP_EV_MAP = {
+    "Form": (9, 46), "Label": (9, 10), "Frame": (9, 10),
+    "CheckBox": (9, 10), "OptionButton": (9, 10),
+    "CommandButton": (8, 9), "TextBox": (8, 9),
+    "ComboBox": (8, 9), "ListBox": (8, 9),
+    "PictureBox": (9, 10), "DirListBox": (9, 10),
+    "DriveListBox": (9, 10), "FileListBox": (9, 10),
+    "HScrollBar": (6, 7), "VScrollBar": (6, 7),
+    "Line": (None, 7), "Shape": (None, 8),
+    "Image": (7, 8), "Menu": (5, 2), "Timer": (2, None),
+    "Data": (6, 7),
+    # 第十九輪 A：VBX MODEL pprops 對映（證據同型別表註解；
+    # 跨版本變體 Enabled/Visible 位置一致，stored 全為 0）
+    "VBX:SSCheck": (8, 9), "VBX:SSFrame": (8, 9),
+    "VBX:SSOption": (8, 9), "VBX:SSCommand": (8, 9),
+    "VBX:SSPanel": (8, 9), "VBX:SSRibbon": (8, 9),
+    "VBX:Label3D": (8, 9), "VBX:Mh3dButn": (8, 9),
+    "VBX:Grid": (8, 9), "VBX:CGroupBox": (8, None),
+    "VBX:MhCardDeck": (6, 7), "VBX:MhThreed": (6, 7),
+    "VBX:GRAPH": (6, 7), "VBX:Gauge": (6, 7),
+    "VBX:Spin": (None, 7), "VBX:HMeter": (None, 7),
+    "VBX:MhInvisible": (2, None), "VBX:MMControl": (4, 14),
+    "VBX:VideoSoftElastic": (15, 8),
+    "VBX:VideoSoftIndexTab": (22, 7), "VBX:MDIChild": (11, 8),
+    "VBX:MhInput": (5, 32),
+    # 第二十輪 B：長尾類別 MODEL pprops 補齊。vsPrinter/MhTool/
+    # MhCommand/MhState/Mh3dCalendar/SSFile/SSDir/SSDrive/ImageMan
+    # 為第十九輪 MODEL 盤點已得但未入表者；CurTimeCtl（QPRO.DLL，
+    # Visible 8 無 Enabled）/StatusBar（STATUS.DLL，Visible 7 無
+    # Enabled）/ClfFld100（field100.dll，無 EV）為 .dll 內 MODEL
+    # （第十九輪盤點只走 *.vbx 而漏）；MhSpread(8,9)/MhFileList
+    # (6,7)/MHChart(7,21)/csPicture(22,25) 為 finder 因 PROPINFO
+    # 名稱驗證過嚴（名稱為空白/子字串）漏檢、手動解析 pprops
+    # 定案；VBMailslots Enabled 3 無 Visible。TxtWnd 語料無 VBX
+    # 檔，維持未解不入表。
+    "VBX:vsPrinter": (12, 9), "VBX:MhTool": (7, 8),
+    "VBX:MhCommand": (8, 9), "VBX:MhState": (6, 7),
+    "VBX:Mh3dCalendar": (6, 22), "VBX:SSFile": (10, 11),
+    "VBX:SSDir": (10, 11), "VBX:SSDrive": (9, 10),
+    "VBX:ImageMan": (17, 7), "VBX:CurTimeCtl": (None, 8),
+    "VBX:StatusBar": (None, 7), "VBX:MhSpread": (8, 9),
+    "VBX:MhFileList": (6, 7), "VBX:MHChart": (7, 21),
+    "VBX:csPicture": (22, 25), "VBX:VBMailslots": (3, None),
+}
+# MODEL 證實無 Enabled/Visible 屬性者（值 None，非未解）
+# 第二十輪 B 補：CommonDialog（CMDIALOG.VBX 三變體 MODEL
+# 36-38 props 皆無 -10/-11，finder 因 PROPINFO 名稱指向字串
+# 中段漏檢）、ClfFld100（field100.dll MODEL 14 props 無 EV）、
+# MsgBlaster/SSMenu/VBAScroll/VBMsg/Init/CSPict/VideoSoftAwk
+# （MODEL pprops 無 -10/-11）皆為 MODEL 證實無此屬性，非未解。
+_FP_EV_NO_PROP = {"VBX:PictureClip", "VBX:CSFORM", "VBX:vsInForm",
+                  "VBX:CommonDialog", "VBX:ClfFld100",
+                  "VBX:MsgBlaster", "VBX:SSMenu",
+                  "VBX:VBAScroll", "VBX:VBMsg", "VBX:Init",
+                  "VBX:CSPict", "VBX:VideoSoftAwk"}
+_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定")}
+
+
+def _fp_appearance(stream, class_name):
+    """外觀屬性 dict（JSON 可序列化）：顏色/字型/邊框/對齊/
+    Enabled/Visible/Default/Cancel/Value/TabIndex/ScaleMode/Tag，
+    每欄附 confidence（證實/推定/未解）；缺值欄位為 None，
+    不把預設值冒充解析值。props 原始值保留供判讀。"""
+    props, ok, err = _fp_parse_props(stream, class_name)
+    cls = class_name or ""
+    conf = {}
+    out = {"parse_ok": ok, "parse_error": err,
+           "props": {str(k): (list(v) if isinstance(v, tuple) else v)
+                     for k, v in props.items()},
+           "confidence": conf}
+    base = "證實" if ok else "推定"
+    applicable = _FP_COLOR_APPLICABLE.get(cls, ())
+    for field, (mp, tier) in _FP_COLOR_MAP.items():
+        pid = mp.get(cls)
+        val = props.get(pid) if pid is not None else None
+        out[field] = _fp_color_hex(val) if val is not None else None
+        out[field + "_raw"] = val
+        out[field + "_default"] = None
+        out[field + "_default_raw"] = None
+        if val is not None:
+            conf[field] = tier if ok else "推定"
+            out[field + "_source"] = "stored"
+        elif ok and field in applicable:
+            # 文法走完 + 槽位缺席 + runtime 描述子預設 = 預設未儲存
+            draw, dhex, _dname = _FP_COLOR_DEFAULTS[field]
+            out[field + "_default"] = dhex
+            out[field + "_default_raw"] = draw
+            conf[field] = "預設證實"
+            out[field + "_source"] = "default"
+        else:
+            conf[field] = "未解"
+            out[field + "_source"] = "none"
+    # 實例級顏色分類（v15）：stored/default/no_color_property/
+    # parse_fail/vbx_unknown
+    _srcs = [out[f + "_source"] for f in _FP_COLOR_MAP]
+    if "stored" in _srcs:
+        out["color_classification"] = "stored"
+    elif "default" in _srcs:
+        out["color_classification"] = "default"
+    elif cls in _FP_COLOR_APPLICABLE:
+        out["color_classification"] = "parse_fail"
+    elif cls.startswith("VBX:"):
+        out["color_classification"] = "vbx_unknown"
+    else:
+        out["color_classification"] = "no_color_property"
+    if cls == "VBX:MhCardDeck" and 18 in props:
+        out["back_color"] = _fp_color_hex(props[18])
+        out["back_color_raw"] = props[18]
+        conf["back_color"] = "推定"
+        out["back_color_source"] = "stored"
+        out["color_classification"] = "stored"
+    fpid = _FP_FONT_PROP.get(cls, 12)
+    font = props.get(fpid)
+    if isinstance(font, tuple) and len(font) == 3:
+        name, size, flag = font
+        out["font"] = {"name": name, "size": size, "flag": flag,
+                       "bold": bool(flag & 1), "italic": bool(flag & 2),
+                       "underline": bool(flag & 4),
+                       "strikethrough": bool(flag & 8),
+                       "style_bits": flag & 15,
+                       "flag_high": flag >> 4}
+        conf["font"] = base
+        # 第十五輪 C 定案：flag 低 nibble=樣式位元（bit0 粗體、
+        # bit1 斜體、bit2 底線、bit3 刪除線），與 runtime
+        # LOGFONT 佈局（lfWeight>550、lfItalic+0xa、
+        # lfUnderline+0xb、lfStrikeOut+0xc，VBRUN100/200/300
+        # CreateFontIndirect 前組裝 style byte 同序）及串流
+        # 分布（低 nibble 僅 0/1/2/3/5/7）吻合，計證實；
+        # 高 nibble 16 值全出現、逐 exe 聚集而與字型無關，
+        # 為保留/未初始化位元，不作樣式判讀（推定，見報告）。
+        conf["font_style"] = base
+    else:
+        out["font"] = None
+        conf["font"] = "未解"
+        conf["font_style"] = "未解"
+    if cls in _FP_BORDER_MAP:
+        pid, tier = _FP_BORDER_MAP[cls]
+        out["border_style"] = props.get(pid)
+        conf["border_style"] = tier if pid in props else "未解"
+    else:
+        out["border_style"] = None
+        conf["border_style"] = "未解"
+    if cls in _FP_ALIGN_MAP:
+        pid, tier = _FP_ALIGN_MAP[cls]
+        out["alignment"] = props.get(pid)
+        conf["alignment"] = tier if pid in props else "未解"
+    else:
+        out["alignment"] = None
+        conf["alignment"] = "未解"
+    # Enabled/Visible：第十五輪 C 依 runtime 屬性表指派；
+    # 第十九輪 A VBX 依 MODEL pprops 指派（同分級）。
+    # stored 值證實（循序解析走完）/推定（未走完）；缺存且
+    # 解析走完判預設 True 推定（描述子 default=-1、串流僅存
+    # 非預設值）；無此屬性或解析未走完且缺存回 None 未解。
+    # 無 MODEL 對映的 VBX 維持未解（MhInvisible MODEL 無
+    # Visible 屬性，設計時不可見推定 False）。
+    out["enabled"] = None
+    out["visible"] = None
+    conf["enabled"] = "未解"
+    conf["visible"] = "未解"
+    out["enabled_source"] = None
+    out["visible_source"] = None
+    _ev = _FP_EV_MAP.get(cls)
+    if _ev:
+        for _field, _pid in (("enabled", _ev[0]),
+                             ("visible", _ev[1])):
+            _label = "Enabled" if _field == "enabled" else "Visible"
+            if _pid is None:
+                conf[_field] = "不適用"
+                out[_field + "_source"] = (
+                    f"此類別無 {_label} 屬性"
+                    + ("（VBX MODEL pprops 盤點）"
+                       if cls.startswith("VBX:")
+                       else "（runtime 屬性表）"))
+            elif _pid in props:
+                out[_field] = bool(props[_pid])
+                conf[_field] = base
+                out[_field + "_source"] = (
+                    f"prop{_pid}={props[_pid]}"
+                    + ("（VBX MODEL pprops 定案）"
+                       if cls.startswith("VBX:")
+                       else "（runtime 屬性表定案）"))
+            elif ok:
+                out[_field] = True
+                conf[_field] = "推定"
+                out[_field + "_source"] = (
+                    "未存（預設 True，runtime 描述子 default=-1）")
+            else:
+                out[_field + "_source"] = (
+                    "屬性串流未走完且未存，預設值不可判")
+    if cls == "VBX:MhInvisible":
+        out["visible"] = False
+        conf["visible"] = "推定"
+        out["visible_source"] = (
+            "MODEL 無 Visible 屬性（設計時不可見，推定）")
+    if cls in _FP_EV_NO_PROP:
+        for _field in ("enabled", "visible"):
+            conf[_field] = "不適用"
+            out[_field + "_source"] = (
+                "MODEL 無此屬性（VBX MODEL pprops 盤點）")
+    # 候選已全數定案（第十四輪 141 實例候選 id 皆為上表
+    # Enabled/Visible 槽），保留空 dict 相容舊欄位。
+    out["enabled_visible_candidates"] = {}
+    # Label BackStyle=prop31（第十五輪 C 更正，prop10=Visible）；
+    # Shape BackStyle=prop16（runtime 表吻合，維持）。
+    out["back_style"] = props.get(31) if cls == "Label" else \
+        (props.get(16) if cls == "Shape" else None)
+    conf["back_style"] = ("證實" if ok else "推定") \
+        if out["back_style"] is not None else "未解"
+    out["default"] = bool(props[19]) if cls == "CommandButton" \
+        and 19 in props else None
+    out["cancel"] = bool(props[20]) if cls == "CommandButton" \
+        and 20 in props else None
+    conf["default"] = "證實" if out["default"] is not None else "未解"
+    conf["cancel"] = "證實" if out["cancel"] is not None else "未解"
+    if cls in ("CheckBox", "OptionButton") and 19 in props:
+        out["value"] = props[19]
+        conf["value"] = "推定"
+    elif cls == "Menu" and 4 in props:
+        out["value"] = props[4]
+        conf["value"] = "推定"
+    else:
+        out["value"] = None
+        conf["value"] = "未解"
+    tab_pid = {"CommandButton": 17, "ListBox": 17, "DriveListBox": 11,
+               "DirListBox": 11, "FileListBox": 11, "HScrollBar": 9,
+               "VScrollBar": 9, "VBX:SSFrame": 20, "VBX:SSCheck": 20,
+               "VBX:SSOption": 20, "VBX:SSPanel": 13,
+               "VBX:SSCommand": 20, "VBX:MhInvisible": 12,
+               # 第十九輪 A MODEL TabIndex 槽
+               "VBX:MhCardDeck": 9, "VBX:Grid": 16,
+               "VBX:MhThreed": 39, "VBX:VideoSoftElastic": 13,
+               "VBX:VideoSoftIndexTab": 20, "VBX:MMControl": 10,
+               "VBX:Label3D": 20, "VBX:Mh3dButn": 20}.get(cls, 18)
+    out["tab_index"] = props.get(tab_pid)
+    conf["tab_index"] = base if tab_pid in props else "未解"
+    out["scale_mode"] = props.get(25) if cls == "Form" else \
+        (props.get(26) if cls == "PictureBox" else None)
+    conf["scale_mode"] = "推定" if out["scale_mode"] is not None \
+        else "未解"
+    # 第十五輪 A：SSPanel prop15 定案為 Caption 槽（見
+    # _fp_parse_control_stream），不再列 Tag 候選
+    out["tag"] = props.get(46) if cls == "PictureBox" else \
+        (props.get(25) if cls == "CommandButton" else
+         (props.get(17) if cls == "VBX:MhCardDeck" else None))
+    conf["tag"] = "推定" if out["tag"] is not None else "未解"
+    # v15：Shape 形狀槽 11、BorderWidth Shape14/Line12（runtime
+    # 序號）、FillStyle Shape17/Form29/PictureBox29
+    out["shape"] = props.get(11) if cls == "Shape" else None
+    out["border_width"] = props.get(14) if cls == "Shape" else \
+        (props.get(12) if cls == "Line" else None)
+    out["fill_style"] = props.get(17) if cls == "Shape" else \
+        (props.get(29) if cls in ("Form", "PictureBox") else None)
+    # MhThreed 顏色候選槽（角色未證，不指派欄位）
+    out["color_candidates"] = {
+        str(pid): _fp_color_hex(props[pid])
+        for pid in (18, 19, 21, 22, 23, 24, 35)
+        if cls == "VBX:MhThreed" and pid in props}
+    return out
+
+
+# --- 第十五輪 E：幾何錨定證據 + z-order 證據（decoder/GUI 共用）---
+# 證據：work_v15/geom/report.md。幾何 prop id 即舊掃描 marker
+# （geom8=4×i16、Form/PictureClip geom16=4×i32、Line 端點
+# prop3-6 i32）；循序文法走完（parse_ok）且錨定值=採用幾何、
+# 類別幾何 pid 唯一、該 pid 只出現一次時計「證實」（屬性槽
+# 錨定，同第十四輪顏色/字型證實標準）；文法未走完但已走到
+# 幾何槽、雙 pid 歧義（MhInvisible 4/5）、ff02 文法擴充類別、
+# 純掃描（錨定缺席）皆計「推定」；無幾何計「未解」。
+# 掃描候選次佳邊距一併保存（scan 欄位），供低分帶稽核。
+_FP_GEOM_EXTENSION_CLASSES = {"VBX:ClfFld100", "VBX:TxtWnd",
+                              "VBX:HMeter", "VBX:Grid"}
+
+
+def _fp_geom_pids(class_name):
+    """類別的幾何 prop id 清單（型別表 geom8/geom16）。"""
+    return sorted(pid for (c, pid), t in _FP_PROP_TYPES.items()
+                  if c == class_name and t in ("geom8", "geom16"))
+
+
+def _fp_anchored_geometry(stream, class_name):
+    """循序文法錨定的幾何（無錨定值回 None）。
+
+    回 dict：pid/pids/vals/offset/ff_prefix/end/occurrences/
+    parse_ok/parse_error/fail_after_geometry/unique_pid_table/
+    extension_class。Line 回端點導出幾何 + endpoint_offsets。"""
+    if not stream or not class_name:
+        return None
+    props, ok, err, positions = _fp_parse_props(
+        stream, class_name, want_pos=True)
+    fail_pos = None
+    if err and "@" in err and err.rsplit("@", 1)[1].isdigit():
+        fail_pos = int(err.rsplit("@", 1)[1])
+    if class_name == "Line":
+        if not all(p in props for p in (3, 4, 5, 6)):
+            return None
+        x1, y1, x2, y2 = (props[p] for p in (3, 4, 5, 6))
+        ends = [positions[p][0][2] for p in (3, 4, 5, 6)]
+        return {"pid": None, "pids": [3, 4, 5, 6],
+                "vals": [min(x1, x2), min(y1, y2),
+                         abs(x2 - x1), abs(y2 - y1)],
+                "line_points": [x1, y1, x2, y2],
+                "offset": positions[3][0][0],
+                "ff_prefix": positions[3][0][1],
+                "end": max(ends),
+                "endpoint_offsets": {
+                    str(p): positions[p][0][0] for p in (3, 4, 5, 6)},
+                "occurrences": sum(len(positions[p])
+                                    for p in (3, 4, 5, 6)),
+                "parse_ok": ok, "parse_error": err,
+                "fail_after_geometry": bool(
+                    ok or (fail_pos is not None
+                           and fail_pos > max(ends))),
+                "unique_pid_table": True, "extension_class": False}
+    pids = _fp_geom_pids(class_name)
+    present = [(p, props[p]) for p in pids if p in props]
+    if not present:
+        return None
+    # 多 pid 同時有值（現語料無）：取首個並由 unique 旗標降級
+    pid, vals = present[0]
+    off, ff_prefix, end = positions[pid][0]
+    return {"pid": pid, "pids": pids,
+            "present_pids": [p for p, _v in present],
+            "vals": list(vals), "offset": off,
+            "ff_prefix": ff_prefix, "end": end,
+            "occurrences": len(positions[pid]),
+            "parse_ok": ok, "parse_error": err,
+            "fail_after_geometry": bool(
+                ok or (fail_pos is not None and fail_pos > end)),
+            "unique_pid_table": len(pids) == 1
+            and len(present) == 1,
+            "extension_class": class_name
+            in _FP_GEOM_EXTENSION_CLASSES and 2 in positions}
+
+
+def _fp_geometry_evidence(stream, class_name, geometry,
+                          geometry_source, scan=None):
+    """幾何證據 dict：kind/confidence（證實/推定/未解）/basis/
+    anchored/scan。分級規則見本段檔頭註解；不放寬第十四輪門檻。"""
+    src = geometry_source or ""
+    if src.startswith("marker"):
+        kind = "marker-scan"
+    elif src.startswith("anchored-prop"):
+        kind = "anchored-prop"
+    elif src == "line-endpoints":
+        kind = "line-endpoints"
+    elif "pictureclip" in src:
+        kind = "pictureclip-11"
+    elif src.startswith("non-visual"):
+        kind = "non-visual"
+    else:
+        kind = "none"
+    anchored = _fp_anchored_geometry(stream, class_name) \
+        if kind != "non-visual" else None
+    if not geometry:
+        confidence, basis = "未解", "無幾何"
+        if anchored:
+            basis = "錨定值存在但未採用（尺寸零/不合理，明標）"
+    elif anchored and list(anchored["vals"]) == list(geometry):
+        if anchored["parse_ok"] and anchored["unique_pid_table"] \
+                and anchored["occurrences"] == \
+                (4 if class_name == "Line" else 1) \
+                and not anchored["extension_class"]:
+            confidence = "證實"
+            basis = ("循序文法走完，幾何屬性槽錨定"
+                     "（prop %s @%d）" % (
+                         anchored["pid"] if anchored["pid"] is not None
+                         else "3-6", anchored["offset"]))
+        elif not anchored["unique_pid_table"]:
+            confidence = "推定"
+            basis = "錨定同意但類別幾何 pid 歧義（%s）" % (
+                anchored["pids"],)
+        elif anchored["extension_class"]:
+            confidence = "推定"
+            basis = "ff02 文法擴充錨定同意（prop2 語意未解）"
+        elif not anchored["parse_ok"]:
+            confidence = "推定"
+            basis = ("循序文法走到幾何槽且與掃描同意，"
+                     "但文法未走完（%s）" % anchored["parse_error"])
+        else:
+            confidence = "推定"
+            basis = "錨定同意但幾何 pid 重複出現"
+    elif anchored:
+        confidence = "推定"
+        basis = ("錨定值 %s 與採用幾何不一致，保留掃描值"
+                 "（歧義明標）" % (anchored["vals"],))
+    else:
+        confidence = "推定"
+        basis = "純掃描還原（錨定缺席：文法未走到幾何槽）"
+    return {"kind": kind, "confidence": confidence, "basis": basis,
+            "anchored": anchored, "scan": scan}
+
+
+def _fp_form_geometry_evidence(scan_stream, anchored_stream,
+                               geometry):
+    """表單幾何證據：head 05+4×i32 掃描候選 + Form prop5
+    geom16 循序錨定（分級同控制項幾何）。"""
+    head = (scan_stream or b"")[:300]
+    cands = []
+    for i in range(max(0, len(head) - 16)):
+        if head[i] == 5:
+            vals = struct.unpack_from("<4i", head, i + 1)
+            if 0 < vals[2] <= 60000 and 0 < vals[3] <= 60000 \
+                    and -6000 <= vals[0] <= 60000 \
+                    and -6000 <= vals[1] <= 60000:
+                cands.append([list(vals), i])
+    scan = {"n_candidates": len(cands),
+            "candidates": cands[:5],
+            "chosen_offset": cands[0][1] if cands else None,
+            "unique_candidate": len(cands) == 1}
+    ev = _fp_geometry_evidence(anchored_stream, "Form", geometry,
+                               "marker5 form-head" if geometry
+                               else None, scan=scan)
+    ev["kind"] = "form-head"
+    return ev
+
+
+def _fp_zorder_evidence(controls):
+    """逐控制項 z-order 證據（原地寫 ctl["zorder_evidence"]）。
+
+    第十九輪 A 查證：runtime 類別 propmap 與 58 支 VBX MODEL
+    pprops 全盤點皆無 ZOrder 屬性（VB1-3 只有 ZOrder 方法，
+    無設計時 z 欄位）；記錄串流為容器樹深度優先序列化
+    （VB1 ff mark 序列/VB2/VB3 mark，第十七/十九輪證實），
+    同層（同父容器）記錄序即設計 z-order、父先於子繪製。
+    故記錄序繪製維持推定（無顯式欄不晉級證實），但同層序
+    與父子序有樹序列化結構證據。TabIndex 與記錄序不一致
+    （Tab 序≠z 序），不作 z 證據。"""
+    drawn = [c for c in controls if c.get("geometry")]
+    sibling_counter = {}
+    for pos, ctl in enumerate(controls):
+        geom = ctl.get("geometry_abs") or ctl.get("geometry")
+        parent_name = ctl.get("parent_name")
+        if parent_name is None and ctl.get("parent_pos") is not None \
+                and 0 <= ctl["parent_pos"] < len(controls):
+            parent_name = controls[ctl["parent_pos"]].get("name")
+        sib_key = ctl.get("parent_pos")
+        sibling_index = sibling_counter.get(sib_key, 0)
+        sibling_counter[sib_key] = sibling_index + 1
+        overlap = 0
+        if geom:
+            for other in drawn:
+                if other is ctl:
+                    continue
+                og = other.get("geometry_abs") or other["geometry"]
+                if min(geom[0] + geom[2], og[0] + og[2]) > \
+                        max(geom[0], og[0]) and \
+                        min(geom[1] + geom[3], og[1] + og[3]) > \
+                        max(geom[1], og[1]):
+                    overlap += 1
+        app = ctl.get("appearance") or {}
+        ctl["zorder_evidence"] = {
+            "record_order": ctl.get("z_index", pos),
+            "tab_index": app.get("tab_index"),
+            "container_frame": parent_name,
+            "container_record_before": (
+                ctl["parent_pos"] < pos
+                if ctl.get("parent_pos") is not None else None),
+            "frame_contained": parent_name is not None,
+            "parent_name": parent_name,
+            "depth": ctl.get("depth") or 0,
+            "sibling_index": sibling_index,
+            "overlap_count": overlap,
+            "confidence": "推定",
+            "basis": ("記錄序=繪製序（無顯式 z 欄位；容器樹"
+                      "深度優先序列化，同層序/父子序有結構證據）"),
+        }
+    return controls
+
+
+# --- 第十四輪 D：選單屬性/階層 + VBX 外觀近似資訊（31 支實測）---
+# 選單串流文法（VB1/VB2/VB3 同形，work_v14/vbx_menu/report.md）：
+#   13 [ff01 <array u16> [02 00]] [ff02 <array u16>(VB1 分隔陣列)]
+#      (ff03 <len> <caption> | 03 <len> <caption>(陣列) |
+#       ff06(VB1 分隔線，無 caption) | 06 ff)
+#      屬性尾段*：04 ff=Checked（12/12 為預設勾選語意）、
+#        05 00=Enabled=False（推定，7 例皆 Undo/Open/Save 等
+#        初始停用語意；Visible=False 未排除，明標）、
+#        06 ff=分隔線（29/29 caption='-'）、07 ff=有子選單
+#        （62/62 為父選單）、08 <u16>=Shortcut（Ctrl+字母與
+#        caption 首字母吻合、F1=Help Index、Buffer 序號連續）
+#      結尾：ff01 <event operand>(VB2/3) | ff00(無事件) |
+#        ff03…(VB1 pop 階層標記，不屬串流)
+# 第十五輪 C 定案：runtime Menu propmap Visible=2、Caption=3、
+# Checked=4、Enabled=5、Separator=6、hidden(has_children)=7、
+# Shortcut=8（VB1/VB2/VB3 一致）。prop02=00 為 Visible=False
+# stored 值（主 31 支 8 例：3DXWD 隱藏項 3、VB1 陣列選單
+# uSize 4、分隔線 zSep2 1），prop05=00 為 Enabled=False
+# stored 值（8 例）；兩者缺存判預設 True 推定（描述子
+# default=-1）。Shortcut 75-79 無樣本，維持推定明標。
+# 階層：level[i]=level[i-1]+(prev 有子選單?1:0)-pops_before[i]；
+# VB2/3 pops=記錄前 03 前綴數、VB1 pops=前一串流後 ff03(+03*)。
+# 31 支驗證 level 不為負、父選單後必有子項、尾 pop=level+1。
+# Visible 無證據欄位（語料無對應屬性尾段），回 None 不假裝。
+def _fp_shortcut_name(code):
+    """Shortcut code → 名稱（推定表；語料實測 code 見 report）。"""
+    if not code:
+        return None
+    if 1 <= code <= 26:
+        return "Ctrl+" + chr(ord("A") + code - 1)
+    if 27 <= code <= 38:
+        return f"F{code - 26}"
+    if 39 <= code <= 50:
+        return f"Ctrl+F{code - 38}"
+    if 51 <= code <= 62:
+        return f"Shift+F{code - 50}"
+    if 63 <= code <= 74:
+        return f"Shift+Ctrl+F{code - 62}"
+    return {75: "Ctrl+Ins", 76: "Shift+Ins", 77: "Del",
+            78: "Shift+Del", 79: "Alt+Bksp"}.get(
+                code, f"code{code}（未解）")
+
+
+def _fp_parse_menu_stream(stream):
+    """Menu 控制項串流 → menu dict（非 Menu/解析失敗回 None）。
+
+    欄位：caption/checked/enabled/prop05_raw/visible/prop02_raw/
+    separator/has_children/shortcut_code/shortcut/array_index/
+    event/end/unknown_tail。enabled/visible stored 值證實
+    （prop05/prop02，runtime Menu 屬性表定案），缺存判預設
+    True 推定。"""
+    s = stream or b""
+    if len(s) < 2 or s[0] != 0x13:
+        return None
+    i = 1
+    arr = None
+    prop02 = None
+    if s[i:i + 2] == b"\xff\x02" and i + 3 < len(s):
+        prop02 = s[i + 2]       # ff02 <u8>：Visible stored 值
+        i += 3
+    elif s[i:i + 2] == b"\xff\x01" and i + 4 <= len(s):
+        arr = struct.unpack_from("<H", s, i + 2)[0]
+        i += 4
+        if s[i:i + 2] == b"\x02\x00" and s[i + 2:i + 3] in (b"\x03", b"\xff"):
+            prop02 = 0          # VB1 陣列選單 Visible=False stored
+            i += 2
+    caption = None
+    separator = False
+    if s[i:i + 2] == b"\xff\x03" and i + 3 <= len(s):
+        ln = s[i + 2]
+        txt = s[i + 3:i + 3 + ln]
+        if len(txt) != ln:
+            return None
+        caption = txt.decode("latin1")
+        i += 3 + ln
+    elif i < len(s) and s[i] == 3 and i + 2 <= len(s):
+        ln = s[i + 1]
+        txt = s[i + 2:i + 2 + ln]
+        if len(txt) != ln:
+            return None
+        caption = txt.decode("latin1")
+        i += 2 + ln
+    elif s[i:i + 2] == b"\xff\x06":
+        separator = True        # VB1 分隔線：無 caption 屬性
+        caption = "-"
+        i += 2
+        if s[i:i + 1] == b"\xff":
+            i += 1              # 06 的值 ff（VB2 形 06 ff 同）
+    checked = False
+    has_children = False
+    prop05 = None
+    shortcut = None
+    event = False
+    unknown = b""
+    while i < len(s):
+        b = s[i]
+        if b == 0xFF and i + 2 < len(s) and s[i + 1] in (4, 5, 6, 7, 8):
+            # 第十五輪 A：ff 前綴屬性（SL L1-L4 ff08 <Shortcut u16>；
+            # 其餘 ff04/05/06/07 同形推定，語料僅 ff08 實測）
+            pid = s[i + 1]
+            if pid == 4 and s[i + 2] in (0, 0xFF):
+                checked = s[i + 2] == 0xFF
+                i += 3
+            elif pid == 5:
+                prop05 = s[i + 2]
+                i += 3
+            elif pid == 6 and s[i + 2] == 0xFF:
+                separator = True
+                i += 3
+            elif pid == 7 and s[i + 2] == 0xFF:
+                has_children = True
+                i += 3
+            elif pid == 8 and i + 4 <= len(s):
+                shortcut = struct.unpack_from("<H", s, i + 2)[0]
+                i += 4
+            else:
+                unknown = s[i:i + 8]
+                break
+        elif b == 4 and i + 1 < len(s) and s[i + 1] in (0, 0xFF):
+            checked = s[i + 1] == 0xFF
+            i += 2
+        elif b == 2 and i + 1 < len(s) and s[i + 1] in (0, 0xFF):
+            prop02 = s[i + 1]   # Visible stored 值（尾段形）
+            i += 2
+        elif b == 5 and i + 1 < len(s):
+            prop05 = s[i + 1]
+            i += 2
+        elif b == 6 and i + 1 < len(s) and s[i + 1] == 0xFF:
+            separator = True
+            i += 2
+        elif b == 7 and i + 1 < len(s) and s[i + 1] == 0xFF:
+            has_children = True
+            i += 2
+        elif b == 8 and i + 3 <= len(s):
+            shortcut = struct.unpack_from("<H", s, i + 1)[0]
+            i += 3
+        elif s[i:i + 2] == b"\xff\x01" and i + 4 <= len(s):
+            event = True
+            i += 4
+            break
+        elif s[i:i + 2] == b"\xff\x00":
+            i += 2
+            break
+        elif s[i:i + 2] in (b"\xff\x03", b"\xff\x02"):
+            break               # VB1 pop/下一記錄標記，不屬本串流
+        else:
+            unknown = s[i:i + 8]
+            break
+    if caption == "-":
+        separator = True
+    caption_absent = caption is None and not separator
+    if separator and caption is None:
+        caption = "-"           # 分隔線 caption 推定（06 旗標證據）
+    elif caption_absent and not unknown:
+        # 第十五輪 A：串流走完但無 caption 槽 = 設計 caption 已清除
+        # （推定；caption=名稱者仍儲存，SL ETest/DTest 實測）
+        caption = ""
+    return {"caption": caption, "checked": checked,
+            "enabled": (True if prop05 is None else bool(prop05)),
+            "enabled_source": ("無 prop05（預設 True，推定）"
+                               if prop05 is None else
+                               f"prop05={prop05}"
+                               "（Enabled stored 值，證實）"),
+            "prop05_raw": prop05,
+            "visible": (True if prop02 is None else bool(prop02)),
+            "visible_source": ("無 prop02（預設 True，推定）"
+                               if prop02 is None else
+                               f"prop02={prop02}"
+                               "（Visible stored 值，證實）"),
+            "separator": separator, "has_children": has_children,
+            "shortcut_code": shortcut,
+            "shortcut": _fp_shortcut_name(shortcut),
+            "array_index": arr, "prop02_raw": prop02,
+            "caption_absent": caption_absent,
+            "event": event, "end": i,
+            "unknown_tail": unknown.hex() or None}
+
+
+def _fp_menu_levels(menus):
+    """選單序列 → level 清單。menus 每項需 has_children 與
+    pops_before（VB2/3）或 pops_after_prev 已換算的 pops_before。
+    回 (levels, parents)：parents 為父選單在序列中的位置或 None。
+    level 異常（負值）夾回 0 並由呼叫端以原值檢查（此處回 raw）。"""
+    levels, parents, stack = [], [], []
+    level = 0
+    for k, m in enumerate(menus):
+        if k:
+            prev = menus[k - 1]
+            level = level + (1 if prev.get("has_children") else 0) \
+                - int(m.get("pops_before") or 0)
+        levels.append(level)
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        parents.append(stack[-1][1] if stack else None)
+        stack.append((level, k))
+    return levels, parents
+
+
+# VBX 外觀近似：類別 → 繪製 kind（近似非證實，屬性欄明標）。
+# 顏色 03 <BGR i32> 為串流實測（SSPanel 灰/紅/綠/海軍藍、SSRibbon
+# 白、SSCommand 黑）；面板類推定 BackColor、按鈕/勾選類推定
+# ForeColor。Grid 17/18 <u16> 推定 Rows/Cols（AMAZONS 11x11）。
+# SSOption 18 ff 為勾選候選（OpTrStk 1 例，推定）；其餘無值屬性
+# 以未勾選近似明標。MhCardDeck 牌面不在串流（runtime/VBX 內部）。
+_FP_VBX_KIND = {
+    "VBX:SSPanel": "panel", "VBX:SSFrame": "frame",
+    "VBX:MhThreed": "panel", "VBX:SSCommand": "command",
+    "VBX:SSCheck": "check", "VBX:SSOption": "option",
+    "VBX:MhCardDeck": "carddeck", "VBX:MMControl": "mmcontrol",
+    "VBX:Grid": "grid", "VBX:GRAPH": "graph",
+    "VBX:SSRibbon": "ribbon", "VBX:PictureClip": "pictureclip",
+    "VBX:CommonDialog": "commondialog",
+    "VBX:MhInvisible": "invisible", "VBX:ClfFld100": "field",
+    "VBX:TxtWnd": "termwindow",
+}
+
+
+def _fp_vbx_info(class_name, stream):
+    """VBX 控制項 → 外觀近似資訊 dict（非 VBX 回 None）。"""
+    if not class_name or not class_name.startswith("VBX:"):
+        return None
+    s = stream or b""
+    kind = _FP_VBX_KIND.get(class_name, "generic")
+    info = {"kind": kind, "approx": True,
+            "approx_note": "VBX 外觀近似（依類別名/屬性推定，非證實）",
+            "color03": None, "color03_role": None,
+            "checked_candidate": None, "grid_rows": None,
+            "grid_cols": None}
+    # 串流頭：ff<len><類別名> [ff01 arr] [03 <BGR i32>]
+    i = 0
+    if s[:1] == b"\xff" and len(s) > 2:
+        i = 2 + s[1]
+        if s[i:i + 2] == b"\xff\x01":
+            i += 4
+        if s[i:i + 2] == b"\x1d\x00":
+            i += 2              # SSCommand 變體前綴（BCRYP 實測）
+        if s[i:i + 2] == b"\xff\x03":
+            i += 1              # ff03 <BGR>（SSPanel/SSCommand 實測）
+        if s[i:i + 1] == b"\x03" and i + 5 <= len(s):
+            bgr = s[i + 1:i + 5]
+            if bgr[3] in (0, 0xFF):
+                # v15：串流為 i32 0x00BBGGRR 小端，hex 序 R=bgr[0]
+                # （舊版紅藍互換，SSPanel 海軍藍誤作暗紅 4 例）
+                info["color03"] = "#%02x%02x%02x" % (
+                    bgr[0], bgr[1], bgr[2])
+                info["color03_role"] = (
+                    "BackColor（推定）" if kind in (
+                        "panel", "frame", "ribbon", "grid", "graph")
+                    else "ForeColor（推定）")
+    if kind == "grid":
+        for j in range(len(s) - 5):
+            if s[j] == 0x17 and s[j + 3] == 0x18:
+                rows = struct.unpack_from("<H", s, j + 1)[0]
+                cols = struct.unpack_from("<H", s, j + 4)[0]
+                if 0 < rows <= 200 and 0 < cols <= 200:
+                    info["grid_rows"], info["grid_cols"] = rows, cols
+                break
+    if kind == "option" and b"\x18\xff" in s:
+        info["checked_candidate"] = True
+    return info
+
+
+
+def _fp_menu_tree_lines(controls):
+    """選單樹文字行（階層縮排/勾選/快捷鍵/分隔線/停用，推定明標）。"""
+    lines = []
+    for ctl in controls or []:
+        m = ctl.get("menu")
+        if not m:
+            continue
+        level = ctl.get("menu_level") or 0
+        indent = "  " * (level + 1)
+        if m.get("separator"):
+            lines.append(f"{indent}────────（分隔線 {ctl.get('name')}）")
+            continue
+        cap = (m.get("caption") or ctl.get("caption") or "").replace(
+            "&", "")
+        mark = "✓ " if m.get("checked") else ""
+        arrow = " ▶" if m.get("has_children") else ""
+        sc = f"　{m['shortcut']}" if m.get("shortcut") else ""
+        dis = "（Enabled=False）" if m.get("enabled") is False \
+            else ""
+        if m.get("visible") is False:
+            dis += "（Visible=False）"
+        lines.append(f"{indent}{mark}{cap}{arrow}{sc}{dis}"
+                     f"　[{ctl.get('name')}]")
+    return lines
+def _fp_parse_control_stream(stream, form_geom=None):
+    out = dict(caption=None, caption_source=None, class_code=None,
+               class_name=None, geometry=None, geometry_source=None,
+               geometry_evidence=None,
+               font=None, font_detail=None, appearance=None,
+               outside_form=False, line_points=None, text=None,
+               pictures=[], picture_mode=None, menu=None, vbx=None)
+    if not stream:
+        return out
+    pos = 0
+    if stream[:2] in (b"\xff\x09", b"\xff\x04") and len(stream) > 2:
+        # VB1 VBX：ff09/ff04 <類別名以 ff 結束>（與 ff<len> 形相容時同結果）
+        end = stream.find(b"\xff", 2)
+        if end > 2 and _fp_printable(stream[2:end]):
+            out["class_name"] = "VBX:" + stream[2:end].decode("latin1")
+            pos = end
+    if out["class_name"] is None and stream[0] == 0xFF and len(stream) > 2:
+        ln = stream[1]
+        name = stream[2:2 + ln]
+        if 2 <= ln <= 32 and len(name) == ln and _fp_printable(name):
+            out["class_name"] = "VBX:" + name.decode("latin1")
+            pos = 2 + ln
+    if out["class_name"] is None and stream[0] <= 0x20:
+        out["class_code"] = stream[0]
+        out["class_name"] = _FP_CLASS_NAMES.get(stream[0],
+                                            f"未知類別 0x{stream[0]:02x}")
+        pos = 1
+    # 第十四輪 C2：外觀屬性循序解析（顏色/字型/邊框/對齊等）
+    if out["class_name"]:
+        out["appearance"] = _fp_appearance(stream, out["class_name"])
+        out["font_detail"] = out["appearance"].get("font")
+        if out["font_detail"]:
+            out["font"] = out["font_detail"]["name"]
+    if out["class_name"] == "Menu":
+        out["menu"] = _fp_parse_menu_stream(stream)
+    out["vbx"] = _fp_vbx_info(out["class_name"], stream)
+    _pics = _fp_picture_spans2(stream, pos)
+    out["pictures"] = [_fp_picture_meta(p, with_payload=True)
+                       for p in _pics]
+    spans = [(p["start"], p["end"]) for p in _pics
+             if not p.get("sentinel")]
+    def in_span(i):
+        return any(a <= i < b for a, b in spans)
+    # 第十五輪 A：caption 循序屬性槽錨定優先於掃描。槽位：
+    # intrinsic（Label/Command/Check/Option/Frame）prop0、
+    # SSCommand/SSFrame/SSCheck/SSOption prop11（新版 SSCommand
+    # prop22）、SSPanel prop15（值恆 Panel3D1/2、外部 .frm
+    # Caption="Panel3Dn" 對照，見 work_v15/caption/report.md）。
+    # 循序走完（parse_ok）時：槽有值=證實（含非 ASCII ©/½，
+    # 舊 printable 掃描漏 2+8 例）；槽缺席=設計 caption 未儲存，
+    # SS 類以空字串推定（同 exe 已存預設 caption 者對照，
+    # 如 DBLMATCH High_Scores 存 Panel3D2、Double_Match 缺席），
+    # intrinsic 保留 None 交 GUI default-name 分帶。舊掃描在
+    # 顏色位元組 ff00 00 假命中空 caption（主 8/盲 3 例假證實），
+    # parse_ok 時不再掃描；parse 失敗才退回舊掃描（推定）。
+    _cap_pid = {"Label": 0, "CommandButton": 0, "CheckBox": 0,
+                "OptionButton": 0, "Frame": 0,
+                "VBX:SSCommand": 11, "VBX:SSFrame": 11,
+                "VBX:SSCheck": 11, "VBX:SSOption": 11,
+                "VBX:SSPanel": 15, "VBX:Label3D": 11,
+                "VBX:Mh3dButn": 11, "VBX:CGroupBox": 0,
+                "VBX:MhThreed": 33, "VBX:MDIChild": 7,
+                "VBX:vsInForm": 13, "VBX:ctCHECK": 24,
+                "VBX:BL3DPush": 12}.get(out["class_name"])
+    _app = out.get("appearance") or {}
+    _props = _app.get("props") or {}
+    _seq_done = False
+    # 第十六輪：caption 槽已循序走到且值為字串時，即使後段未知
+    # prop 中斷也採用（seq-partial 推定分帶，不計證實）；槽缺席
+    # 且未走完不可判空，不採用。
+    if _cap_pid is not None and not _app.get("parse_ok"):
+        _pv = _props.get(str(_cap_pid))
+        if _pv is None and out["class_name"] == "VBX:SSCommand":
+            _pv = _props.get("22")
+            if isinstance(_pv, str):
+                _cap_pid = 22
+        if isinstance(_pv, str):
+            out["caption"] = _pv
+            out["caption_source"] = (
+                f"vbx-prop{_cap_pid}-seq-partial（推定）"
+                if _cap_pid else "ff00-seq-partial（推定）")
+            _seq_done = True
+    if _cap_pid is not None and _app.get("parse_ok"):
+        _seq_done = True
+        _val = _props.get(str(_cap_pid))
+        if _val is None and out["class_name"] == "VBX:SSCommand":
+            _val = _props.get("22")   # 新版 THREED caption 槽
+            if _val is not None:
+                _cap_pid = 22
+        if isinstance(_val, str):
+            out["caption"] = _val
+            out["caption_source"] = (
+                "ff00-seq" if _cap_pid == 0 else
+                f"vbx-prop{_cap_pid}-seq")
+        elif out["class_name"].startswith("VBX:SS"):
+            out["caption"] = ""
+            out["caption_source"] = (
+                f"vbx-prop{_cap_pid}-absent-empty（推定）")
+        else:
+            out["caption_source"] = "prop00-absent-seq（未儲存）"
+    if out["class_name"] == "VBX:VideoSoftElastic" \
+            and out["caption"] is None:
+        _ev = _props.get("36")
+        if isinstance(_ev, str) and 0 < len(_ev) <= 40:
+            out["caption"] = _ev
+            out["caption_source"] = "vbx-prop36-label（推定）"
+            _seq_done = True
+    # caption 掃描 fallback（parse 未走完時）：ff00 <len> /
+    # ff00 ff <len u16>；選單 ff03 <len>、陣列選單 03 <len>
+    cap_span = None
+    limit = spans[0][0] if spans else min(len(stream), pos + 64)
+    i = pos
+    while not _seq_done and i < limit - 2:
+        if stream[i:i + 2] == b"\xff\x00":
+            if stream[i + 2] == 0xFF and i + 5 <= len(stream):
+                ln = struct.unpack_from("<H", stream, i + 3)[0]
+                txt = stream[i + 5:i + 5 + ln]
+                if len(txt) == ln and _fp_printable(txt):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "ff00-ff-u16"
+                    cap_span = (i, i + 5 + ln)
+                    break
+            ln = stream[i + 2]
+            txt = stream[i + 3:i + 3 + ln]
+            if len(txt) == ln and (ln == 0 or _fp_printable(txt)):
+                out["caption"] = txt.decode("latin1") if ln else ""
+                out["caption_source"] = "ff00"
+                cap_span = (i, i + 3 + ln)
+                break
+        i += 1
+    if out["class_code"] == 0x13 and not out["caption"]:
+        # 選單：ff03 <len> <text>；陣列選單 ff01 <arr u16> 03 <len> <text>
+        for i in range(pos, min(len(stream) - 3, pos + 16)):
+            if stream[i:i + 2] == b"\xff\x03":
+                ln = stream[i + 2]; txt = stream[i + 3:i + 3 + ln]
+                if ln and len(txt) == ln and _fp_printable(txt):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "menu-ff03"
+                    break
+            if stream[i] == 3 and i > pos:
+                ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+                if ln and len(txt) == ln and _fp_printable(txt) and \
+                        (b"&" in txt or txt == b"-"):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "menu-array-03"
+                    break
+    if not _seq_done and out["caption"] is None and \
+            out["class_name"] and \
+            out["class_name"].startswith("VBX:"):
+        # VBX caption 屬性 0b <len> <text>（SSCommand/SSFrame 實測）
+        for i in range(pos, min(len(stream) - 2, pos + 80)):
+            if in_span(i):
+                continue
+            if stream[i] == 0x0B:
+                ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+                if 1 <= ln <= 60 and len(txt) == ln and _fp_printable(txt) \
+                        and txt.decode("latin1") not in (
+                            "Helv", "MS Sans Serif", "MS Serif",
+                            "System", "Courier", "Times New Roman",
+                            "Arial"):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "vbx-0b（推定）"
+                    break
+    if out.get("menu") and out["menu"].get("caption") is not None \
+            and not out["caption"]:
+        out["caption"] = out["menu"]["caption"]
+        out["caption_source"] = (
+            "menu-caption-absent-empty（推定）"
+            if out["menu"].get("caption_absent") else
+            "menu-stream（第十四輪 D，分隔線 '-' 推定）")
+    for i in range(pos, len(stream) - 3):
+        if out["font"]:
+            break  # C2 循序解析字型優先，0x0C 掃描僅 fallback
+        if in_span(i):
+            continue
+        if stream[i] == 0x0C:
+            ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+            if 3 <= ln <= 40 and len(txt) == ln and _fp_printable(txt) \
+                    and i + 2 + ln < len(stream) and stream[i + 2 + ln] == 0:
+                out["font"] = txt.decode("latin1")
+                break
+    # Line 端點：03/04/05/06 + i32
+    if out["class_code"] == 0x17:
+        pts = {}
+        pt_offs = {}
+        i = pos
+        while i < len(stream) - 4:
+            if stream[i] in (3, 4, 5, 6) and stream[i] not in pts:
+                v = struct.unpack_from("<i", stream, i + 1)[0]
+                if -3000 <= v <= 40000:
+                    pts[stream[i]] = v; pt_offs[stream[i]] = i
+                    i += 5; continue
+            i += 1
+        if len(pts) == 4:
+            x1, y1, x2, y2 = pts[3], pts[4], pts[5], pts[6]
+            out["line_points"] = [x1, y1, x2, y2]
+            out["geometry"] = [min(x1, x2), min(y1, y2),
+                               abs(x2 - x1), abs(y2 - y1)]
+            out["geometry_source"] = "line-endpoints"
+            out["geometry_evidence"] = _fp_geometry_evidence(
+                stream, out["class_name"], out["geometry"],
+                out["geometry_source"],
+                scan={"endpoint_offsets": {
+                    str(k): v for k, v in sorted(pt_offs.items())}})
+            return out
+    if out["class_name"] in ("Menu", "Timer", "VBX:CommonDialog"):
+        out["geometry_source"] = "non-visual（無座標）"
+        out["geometry_evidence"] = _fp_geometry_evidence(
+            stream, out["class_name"], None, out["geometry_source"])
+        return out
+    if out["class_name"] == "VBX:PictureClip":
+        # 尾段 11 <4xi32 twips>（7/7 實測；pc_BoardLogo 僅 3 值，第 4 值缺省）
+        for i in range(max(pos, len(stream) - 24), len(stream) - 12):
+            if stream[i] == 0x11:
+                vals = struct.unpack_from("<4i", stream, i + 1) \
+                    if i + 17 <= len(stream) else \
+                    struct.unpack_from("<3i", stream, i + 1) + (None,)
+                if all(v is None or -3000 <= v <= 40000 for v in vals) \
+                        and vals[2] and vals[2] > 0:
+                    out["geometry"] = list(vals)
+                    out["geometry_source"] = "pictureclip-11-i32（推定）"
+                    out["geometry_evidence"] = _fp_geometry_evidence(
+                        stream, out["class_name"], out["geometry"],
+                        out["geometry_source"],
+                        scan={"marker": 0x11, "marker_offset": i})
+                    out["picture_mode"] = _fp_picture_mode(
+                        stream, out["class_name"], out["geometry"],
+                        out["pictures"])
+                    return out
+    expected = _FP_GEOM_MARKER.get(out["class_code"])
+    is_vbx = bool(out["class_name"] and
+                  out["class_name"].startswith("VBX:"))
+    _geom_pids = _fp_geom_pids(out["class_name"])
+    if len(_geom_pids) == 1:
+        # 第十五輪 E：幾何 pid 即預期 marker（錨定表證據；
+        # GRAPH=2、ClfFld100/TxtWnd/HMeter=3 先前誤罰 -2）
+        expected = _geom_pids[0]
+    elif is_vbx:
+        expected = {"VBX:MhCardDeck": 2, "VBX:MMControl": 7}.get(
+            out["class_name"], 4)
+    best = None
+    _cands = []
+    for i in range(pos, len(stream) - 8):
+        m = stream[i]
+        if m not in (2, 3, 4, 5, 7) or in_span(i):
+            continue
+        if cap_span and cap_span[0] <= i < cap_span[1]:
+            continue
+        vals = struct.unpack_from("<4h", stream, i + 1)
+        if not _fp_geom_plausible(vals, form_geom):
+            continue
+        score = 0
+        if i > 0 and stream[i - 1] == 0xFF:
+            score += 3
+        if expected is not None and m == expected:
+            score += 3
+        elif is_vbx and m == 3 and i >= 6 and stream[i - 6] == 0xFF                 and stream[i - 5] == 2 and stream[i - 2:i] == b"\x00\x00":
+            # 第十三輪 C：VB1 VBX（ClfFld100/TxtWnd）幾何形
+            # ff02 ???? 0000 03 <4xi16>，舊 -2 使其低於門檻缺座標；
+            # 限定此形避免 SSPanel ff03 假候選（NOISY 迴歸實測）
+            score += 3
+        elif expected is not None:
+            score -= 2
+        if cap_span and i >= cap_span[1]:
+            score += 2
+        if spans and i >= spans[-1][1]:
+            score += 2
+        nxt = stream[i + 9] if i + 9 < len(stream) else None
+        if nxt in (0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x11, 0x12, 0x13, 0x14,
+                   0x18, 0x1A, 0xFF, 0x00, None):
+            score += 2
+        if all(v % 15 == 0 for v in vals):
+            score += 2
+        if i < 90 or (spans and i < spans[-1][1] + 40):
+            score += 1
+        _cands.append((score, list(vals), i))
+        if best is None or score > best[0]:
+            best = (score, list(vals), i)
+    _raw_best = best
+    _thin_fix = False
+    if best is not None and (best[1][2] < 30 or best[1][3] < 30):
+        # 第十四輪 A：假候選 marker 落在真幾何 9B span 內且分數接近時
+        # 取較早的預期 marker 候選（GOLF MhCardDeck 7 例 w=6、SSRibbon
+        # 5 例 h=15 幾何誤選根因；僅救薄幾何，避免誤傷正常候選）
+        for _score, _vals, _i in _cands:
+            if _i < best[2] <= _i + 8 and _score >= best[0] - 2 \
+                    and expected is not None and stream[_i] == expected:
+                best = (_score, _vals, _i)
+                _thin_fix = True
+                break
+    _sorted_cands = sorted(_cands, key=lambda c: (-c[0], c[2]))
+    _scan = None
+    if _sorted_cands:
+        _second = _sorted_cands[1][0] \
+            if len(_sorted_cands) > 1 else None
+        _distinct = [c for c in _sorted_cands
+                     if best is None or c[1] != best[1]]
+        _second_distinct = _distinct[0][0] if _distinct else None
+        _scan = {
+            "score": best[0] if best else None,
+            "second_score": _second,
+            "margin": (best[0] - _second)
+            if best and _second is not None else None,
+            "second_distinct_score": _second_distinct,
+            "margin_distinct": (best[0] - _second_distinct)
+            if best and _second_distinct is not None else None,
+            "n_candidates": len(_cands),
+            "n_candidates_ge4": sum(1 for c in _cands if c[0] >= 4),
+            "marker": stream[best[2]] if best else None,
+            "marker_offset": best[2] if best else None,
+            "expected_marker": expected,
+            "marker_matches_expected": bool(
+                best and expected is not None
+                and stream[best[2]] == expected),
+            "ff_prefix": bool(best and best[2] > 0
+                              and stream[best[2] - 1] == 0xFF),
+            "thin_fix": _thin_fix,
+            "raw_best": [list(_raw_best[1]), _raw_best[2],
+                         _raw_best[0]] if _raw_best else None,
+            "top_candidates": [[c[0], list(c[1]), c[2]]
+                               for c in _sorted_cands[:5]],
+        }
+    if best and best[0] >= 4:
+        out["geometry"] = best[1]
+        out["geometry_source"] = f"marker{stream[best[2]]}@{best[2]} score{best[0]}"
+    # 第十五輪 E：錨定覆寫/補救。文法走完、pid 唯一、錨定值合理
+    # 且與掃描不一致時以錨定為準（GOLF MhCardDeck 掃描誤選
+    # ff01 陣列值假候選）；掃描無幾何但錨定合理時補救。
+    # 雙 pid 歧義（MhInvisible）不覆寫，證據明標。
+    _anch = _fp_anchored_geometry(stream, out["class_name"])
+    if _anch and _fp_geom_plausible(_anch["vals"], form_geom) and (
+            out["geometry"] is None
+            or (_anch["parse_ok"] and _anch["unique_pid_table"]
+                and list(_anch["vals"]) != list(out["geometry"]))):
+        out["geometry"] = list(_anch["vals"])
+        out["geometry_source"] = (
+            "anchored-prop%s@%d（循序文法錨定）"
+            % (_anch["pid"], _anch["offset"]))
+    if out["geometry"]:
+        _g = out["geometry"]
+        if form_geom and (_g[0] > form_geom[2] or _g[1] > form_geom[3]
+                          or _g[0] + _g[2] > form_geom[2] + 1500
+                          or _g[1] + _g[3] > form_geom[3] + 1500):
+            out["outside_form"] = True
+    out["geometry_evidence"] = _fp_geometry_evidence(
+        stream, out["class_name"], out["geometry"],
+        out["geometry_source"], scan=_scan)
+    out["picture_mode"] = _fp_picture_mode(
+        stream, out["class_name"], out["geometry"], out["pictures"])
+    return out
+
+
+def _fp_parse_form_head(stream):
+    """表單 head 屬性串流（0d 開頭）：caption + 幾何（05 + 4×i32）。"""
+    caption, geometry = None, None
+    head = stream[:300]
+    geom_at = None
+    for i in range(len(head) - 16):
+        if head[i] == 5:
+            vals = struct.unpack_from("<4i", head, i + 1)
+            if 0 < vals[2] <= 60000 and 0 < vals[3] <= 60000 \
+                    and -6000 <= vals[0] <= 60000 and -6000 <= vals[1] <= 60000:
+                geometry = list(vals)
+                geom_at = i
+                break
+    # caption 只在幾何之前找，避免誤抓後面控制項的 ff00 文字
+    cap_limit = geom_at if geom_at is not None else min(len(head), 120)
+    for i in range(max(0, cap_limit - 2)):
+        if head[i:i + 2] == b"\xff\x00":
+            ln = head[i + 2]
+            txt = head[i + 3:i + 3 + ln]
+            if len(txt) == ln and (ln == 0 or _fp_printable(txt)):
+                caption = txt.decode("latin1") if ln else ""
+                break
+    return caption, geometry
+
+
+def _fp_vb1_record_at(blob, i, area_end, form_geom):
+    """VB1 記錄文法（第十九輪 A 破解）：FF <mark>+ <len u24>
+    <flag 00/80> <payload>，total=len+len(marks)。
+    mark 序列語意同 VB2/VB3 容器樹序列化：
+    (1,) 首子、(3,) 同層、(2,3)/(2,2,3) 彈出一/兩層同層、
+    (2,5)/(2,2,5) 選單區首項、(2,) 選單、(3,2)/(3,3,2)
+    選單彈出一/兩層。flag 0x80=陣列元素（payload[1]=索引）。
+    回 dict（marks/total/flag/ctl）或 None。"""
+    if i + 8 > area_end or blob[i] != 0xFF:
+        return None
+    j = i + 1
+    marks = []
+    while j < area_end and blob[j] in (1, 2, 3, 5) and len(marks) < 4:
+        marks.append(blob[j])
+        j += 1
+        if j + 5 > area_end:
+            break
+        ln = blob[j] | blob[j + 1] << 8 | blob[j + 2] << 16
+        flag = blob[j + 3]
+        total = ln + len(marks)
+        if flag not in (0, 0x80) or not (12 <= total) \
+                or i + total > area_end + 2:
+            continue
+        payload = blob[j + 4:i + total]
+        # 廉價預檢（head 圖片資料內 ff 假候選先濾掉）
+        name_ok = False
+        for cand in (1, 3):
+            if cand < len(payload):
+                nl = payload[cand]
+                if 1 <= nl <= 40 and cand + 1 + nl < len(payload):
+                    nb = payload[cand + 1:cand + 1 + nl]
+                    if _fp_printable(nb) and all(
+                            chr(c).isalnum() or chr(c) in "_"
+                            for c in nb):
+                        name_ok = True
+                        break
+        if not name_ok:
+            continue
+        ctl = _fp_vb1_payload(payload, form_geom)
+        if ctl is None:
+            continue
+        if flag & 0x80 and len(payload) > 2 and payload[2] == 0 \
+                and ctl.get("array_index") is None:
+            ctl["array_index"] = payload[1]
+        return {"off": i, "marks": tuple(marks), "total": total,
+                "flag": flag, "ctl": ctl}
+    return None
+
+
+def _fp_vb1_seq_records(blob, area_end, form_geom, head_start):
+    """循序走完整個記錄串流。回 (records, end_off, complete)；
+    complete=走到結尾標記 FF (02|03)+ 04 <u32> 或 area_end。"""
+    start = None
+    for i in range(head_start, max(head_start, area_end - 8)):
+        if blob[i] != 0xFF:
+            continue
+        rec = _fp_vb1_record_at(blob, i, area_end, form_geom)
+        if rec is None:
+            continue
+        nxt = i + rec["total"]
+        if nxt >= area_end - 8 or blob[nxt] == 0xFF:
+            start = i
+            break
+    if start is None:
+        # 第二十輪 B：零控制項表單（JREABOUT/aboutfrm/CSChange
+        # Form1）head 屬性串流恰填滿 area、尾為 FF 04 <u32>
+        # 結束標記（零 mark：無控制項可彈出）。head 循序解析
+        # 恰走到結束標記前才認 complete，不硬套掃描失敗表單。
+        if area_end - 6 >= head_start and \
+                blob[area_end - 6:area_end - 4] == b"\xff\x04":
+            _hp, _hok, _herr = _fp_parse_props(
+                blob[head_start:area_end - 6], "Form")
+            if _hok:
+                return [], area_end - 6, True
+        return [], head_start, False
+    records = []
+    i = start
+    while i < area_end - 4:
+        rec = _fp_vb1_record_at(blob, i, area_end, form_geom)
+        if rec is None:
+            break
+        records.append(rec)
+        i += rec["total"]
+    tail = blob[i:area_end]
+    # 結束標記 FF (02|03)* 04 <u32>（第二十輪 B：零 mark 為
+    # 零控制項表單形，225 張有 mark、3 張零 mark 全語料吻合）
+    complete = (tail == b"" or (
+        len(tail) >= 6 and tail[0] == 0xFF and tail[-5] == 4
+        and all(b in (2, 3) for b in tail[1:-5])))
+    return records, i, complete
+
+
+def _fp_parse_vb1_form(blob):
+    """VB1 表單 blob（23 cc 開頭）→ form dict。
+
+    第十九輪 A：記錄串流為容器樹序列化（mark 序列見
+    _fp_vb1_record_at），子控制項座標相對父容器；重建
+    parent_pos/depth/parent_name/geometry_abs，outside_form
+    改以 abs 判定。area 大小為 u32@5+9（舊 u16 截斷使
+    >64KB 表單漏掉大圖片記錄後段控制項）。循序解析失敗
+    時退回舊掃描法（明標 tree_source）。"""
+    ln = blob[14] if len(blob) > 14 else 0
+    name = blob[15:15 + ln].decode("latin1", "replace") if 0 < ln <= 40 else None
+    caption, geometry = _fp_parse_form_head(blob[15 + ln:])
+    # 第十七輪 B：空 caption（''）與缺席（None）保留原值，
+    # 不再以表單名冒充 caption（設計值三義未證）
+    area_end = struct.unpack_from("<I", blob, 5)[0] + 9 \
+        if len(blob) > 9 else len(blob)
+    if not (0 < area_end <= len(blob)):
+        area_end = len(blob)
+    records, seq_end, complete = _fp_vb1_seq_records(
+        blob, area_end, geometry, 15 + ln)
+    controls = []
+    tree_source = "record-tree（ff mark 序列，第十九輪）"
+    _zero_controls = complete and not records
+    if _zero_controls:
+        # 第二十輪 B：設計時零控制項（head+Picture/Icon+FF04
+        # 結束標記）；模組符號中的 Command1_Click 等為孤兒程序
+        # （控制項記錄不存在於 blob，不捏造控制項）
+        tree_source = ("record-tree（零控制項，FF04 結束標記，"
+                       "第二十輪）")
+    if complete:
+        stack, prev = [], None
+        for pos, rec in enumerate(records):
+            ctl = rec["ctl"]
+            marks = rec["marks"]
+            if marks == (1,):
+                parent = prev
+                if prev is not None:
+                    stack.append(prev)
+            elif marks == (3,):
+                parent = stack[-1] if stack else None
+            elif marks in ((2, 3), (2, 2, 3)):
+                for _ in range(len(marks) - 1):
+                    if stack:
+                        stack.pop()
+                parent = stack[-1] if stack else None
+            else:  # 選單區/選單：重置容器棧
+                stack = []
+                parent = None
+            ctl["record_off"] = rec["off"]
+            ctl["marks"] = list(marks)
+            ctl["parent_pos"] = parent
+            ctl["depth"] = (controls[parent]["depth"] + 1
+                            if parent is not None else 0)
+            ctl["parent_name"] = (controls[parent]["name"]
+                                  if parent is not None else None)
+            ctl["pops_before"] = (len(marks) - 1
+                                  if marks in ((3, 2), (3, 3, 2))
+                                  else 0)
+            g = ctl.get("geometry")
+            if g:
+                po = (controls[parent]["geometry_abs"][:2]
+                      if parent is not None
+                      and controls[parent].get("geometry_abs")
+                      else (0, 0))
+                ctl["geometry_abs"] = [po[0] + g[0], po[1] + g[1],
+                                       g[2], g[3]]
+                if geometry:
+                    a = ctl["geometry_abs"]
+                    ctl["outside_form"] = not (
+                        0 <= a[0] and 0 <= a[1]
+                        and a[0] + a[2] <= geometry[2]
+                        and a[1] + a[3] <= geometry[3])
+                    ctl["outside_form_full"] = (
+                        a[0] >= geometry[2] or a[1] >= geometry[3]
+                        or a[0] + a[2] <= 0 or a[1] + a[3] <= 0)
+            else:
+                ctl["geometry_abs"] = None
+            controls.append(ctl)
+            prev = pos
+    else:
+        # 退回舊掃描法（循序文法未走完，明標；座標維持相對值）
+        tree_source = "scan-fallback（循序解析未走完，樹未重建）"
+        seen_spans = []
+        i = 15 + ln
+        while i < area_end - 8:
+            if blob[i] == 0xFF and blob[i + 1] in (1, 2, 3):
+                rec_len = struct.unpack_from("<H", blob, i + 2)[0]
+                total = rec_len + 1
+                if 12 <= total and i + total <= area_end + 2 \
+                        and blob[i + 4] in (0, 0x80) \
+                        and blob[i + 5] in (0, 0x80):
+                    payload = blob[i + 6:i + total]
+                    ctl = _fp_vb1_payload(payload, geometry)
+                    if ctl:
+                        ctl["record_off"] = i
+                        controls.append(ctl)
+                        seen_spans.append((i, i + total))
+                        i += total
+                        continue
+            i += 1
+        for m in _fp_scan_named_controls(blob, area_end, geometry,
+                                         seen_spans):
+            if not any(c["name"] == m["name"]
+                       and c["record_off"] == m["record_off"]
+                       for c in controls):
+                controls.append(m)
+        controls.sort(key=lambda c: c["record_off"])
+        for ctl in controls:
+            ctl.setdefault("marks", None)
+            ctl.setdefault("parent_pos", None)
+            ctl.setdefault("depth", 0)
+            ctl.setdefault("parent_name", None)
+            ctl.setdefault("pops_before", 0)
+            ctl.setdefault("geometry_abs", ctl.get("geometry"))
+    # 選單階層：pops_before 來自 mark 序列（(3,2)=彈一層）；
+    # 退回掃描法時以串流後 ff03 推定（第十四輪 D 舊法）
+    _menus = [c for c in controls if c.get("class_name") == "Menu"]
+    if tree_source.startswith("scan-fallback"):
+        for _c in _menus:
+            _nb = _c["name"].encode("latin1")
+            _pos = blob.find(_nb, max(0, _c["record_off"] - 16))
+            _info = None
+            while _pos >= 0:
+                _so = _pos + len(_nb)
+                if _so < len(blob) and blob[_so] == 0x13:
+                    _info = _fp_parse_menu_stream(blob[_so:_so + 96])
+                    if _info:
+                        break
+                _pos = blob.find(_nb, _pos + 1)
+            if _info:
+                _c["menu"] = _info
+                if _info.get("array_index") is not None:
+                    _c["array_index"] = _info["array_index"]
+                if not _c.get("caption") and _info.get("caption"):
+                    _c["caption"] = _info["caption"]
+                    _c["caption_source"] = (
+                        "menu-stream（第十四輪 D，分隔線 '-' 推定）")
+                _tail = blob[_so + _info["end"]:_so + _info["end"] + 8]
+                _pops = 0
+                if _tail[:2] == b"\xff\x03":
+                    _pops = 1 + (len(_tail[2:]) - len(
+                        _tail[2:].lstrip(b"\x03")))
+                _c["menu_pops_after"] = _pops
+        for _k in range(1, len(_menus)):
+            _menus[_k]["pops_before"] = _menus[_k - 1].get(
+                "menu_pops_after") or 0
+    _levels, _parents = _fp_menu_levels([
+        {"has_children": bool(
+            (c.get("menu") or {}).get("has_children")),
+         "pops_before": c.get("pops_before") or 0} for c in _menus])
+    for _c, _lv, _par in zip(_menus, _levels, _parents):
+        _c["menu_level"] = _lv
+        _c["menu_parent"] = (_menus[_par]["name"]
+                             if _par is not None else None)
+    for _zi, _ctl in enumerate(controls):
+        _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
+    _fp_zorder_evidence(controls)
+    head_pics = [_fp_picture_meta(p, with_payload=True)
+                 for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
+    _head_end = min([c["record_off"] for c in controls
+                     if c["record_off"] > 15 + ln]
+                    or [seq_end if _zero_controls else area_end])
+    return {"name": name, "caption": caption, "geometry": geometry,
+            "geometry_evidence": _fp_form_geometry_evidence(
+                blob[15 + ln:], blob[15 + ln:_head_end], geometry),
+            "controls": controls, "area_end": area_end,
+            "tree_source": tree_source,
+            "appearance": _fp_appearance(blob[15 + ln:_head_end], "Form"),
+            "pictures": head_pics}
+
+
+def _fp_vb1_payload(payload, form_geom):
+    if len(payload) < 4:
+        return None
+    idx = payload[0]
+    # payload 變體：[index][namelen][name] 或 [index][arrayidx/00][00][namelen][name]
+    p = namelen = name_b = None
+    for cand in (1, 3):
+        if cand >= len(payload):
+            continue
+        nl = payload[cand]
+        if 1 <= nl <= 40 and cand + 1 + nl <= len(payload):
+            nb = payload[cand + 1:cand + 1 + nl]
+            if _fp_printable(nb) and all(
+                    chr(c).isalnum() or chr(c) in "_" for c in nb):
+                p, namelen, name_b = cand, nl, nb
+                break
+    if p is None:
+        return None
+    stream = payload[p + 1 + namelen:]
+    if not stream:
+        return None
+    info = _fp_parse_control_stream(stream, form_geom)
+    if info["class_name"] is None:
+        return None
+    return {"index": idx, "name": name_b.decode("latin1"),
+            "caption": info["caption"],
+            "caption_source": info.get("caption_source"),
+            "class_code": info["class_code"],
+            "class_name": info["class_name"], "geometry": info["geometry"],
+            "geometry_source": info.get("geometry_source"),
+            "geometry_evidence": info.get("geometry_evidence"),
+            "outside_form": info.get("outside_form", False),
+            "pictures": info.get("pictures") or [],
+            "picture_mode": info.get("picture_mode"),
+            "menu": info.get("menu"), "vbx": info.get("vbx"),
+            "array_index": (info["menu"] or {}).get("array_index")
+            if info.get("menu") else None,
+            "font": info["font"], "font_detail": info.get("font_detail"),
+            "appearance": info.get("appearance")}
+
+
+def _fp_scan_named_controls(blob, area_end, form_geom, seen_spans):
+    out = []
+    i = 0
+    while i < area_end - 6:
+        namelen = blob[i + 1] if i + 1 < area_end else 0
+        if 1 <= namelen <= 30 and i + 2 + namelen < area_end:
+            name_b = blob[i + 2:i + 2 + namelen]
+            cls_off = i + 2 + namelen
+            if _fp_printable(name_b) and all(
+                    chr(c).isalnum() or chr(c) in "_" for c in name_b) \
+                    and blob[cls_off] in (0x13, 0x0B) \
+                    and blob[cls_off + 1] == 0xFF:
+                if not any(a <= i < b for a, b in seen_spans):
+                    stream = blob[cls_off:cls_off + 56]
+                    info = _fp_parse_control_stream(stream, form_geom)
+                    out.append({"index": blob[i],
+                                "name": name_b.decode("latin1"),
+                                "caption": info["caption"],
+                                "caption_source": info.get("caption_source"),
+                                "class_code": info["class_code"],
+                                "class_name": info["class_name"],
+                                "geometry": info["geometry"],
+                                "geometry_source": info.get("geometry_source"),
+                                "geometry_evidence": info.get(
+                                    "geometry_evidence"),
+                                "outside_form": info.get("outside_form", False),
+                                "pictures": info.get("pictures") or [],
+                                "picture_mode": info.get("picture_mode"),
+                                "menu": info.get("menu"),
+                                "vbx": info.get("vbx"),
+                                "array_index": (info["menu"] or {}).get(
+                                    "array_index") if info.get("menu")
+                                else None,
+                                "font": info["font"],
+                                "font_detail": info.get("font_detail"),
+                                "appearance": info.get("appearance"),
+                                "record_off": i})
+                    i = cls_off + 4
+                    continue
+        i += 1
+    return out
+
+
+def _fp_parse_vb23_record_list(blob):
+    """VB2/VB3 表單 blob -> (records, anomalies, start, actual, end)。
+    record: off/mark/sub/total/index/flag/array_index/stream。"""
+    if len(blob) < 15:
+        return [], [], 0, len(blob), 0
+    count = blob[4]
+    actual = min(struct.unpack_from("<I", blob, 5)[0] + 5, len(blob))
+    start = struct.unpack_from("<I", blob, 9)[0] + 9
+    recs, anoms, i = [], [], start
+    _pops = 0          # 第十四輪 D：03 階層 pop 前綴累計
+    # 第十七輪 B：記錄串流是容器樹序列化。mark1=前一記錄首子、
+    # mark3=同層、02 03=彈出一層後同層、獨立 02=彈出一層、
+    # 02 05=選單區重置。子座標相對父容器左上角，parent_pos
+    # 為 recs 內父記錄位置（None=表單層），depth=祖先數。
+    _stack, _prev = [], None
+    while i < actual - 7:
+        mark = blob[i]
+        if mark == 2 and blob[i + 1] == 4:      # 結尾
+            recs.append(dict(off=i, mark=2, sub=4, total=actual - i,
+                             index=None, flag=0, array_index=None,
+                             pops_before=_pops, stream=b""))
+            i = actual
+            break
+        if mark == 2 and blob[i + 1] == 2:      # 獨立 02：彈出一層
+            if _stack:
+                _stack.pop()
+            i += 1
+            continue
+        if mark == 3 and blob[i + 1] in (2, 3) and \
+                (blob[i + 5] == 0 or blob[i + 1] == 3):
+            # 選單階層前綴 03 後接 mark02 選單記錄；03 03 04 為結尾變體
+            if blob[i + 1] == 3 and blob[i + 2] == 4:
+                recs.append(dict(off=i, mark=3, sub=4, total=actual - i,
+                                 index=None, flag=0, array_index=None,
+                                 pops_before=_pops + 1, stream=b""))
+                i = actual
+                break
+            _pops += 1
+            i += 1
+            continue
+        if mark == 2 and blob[i + 1] in (3, 5):  # 前綴型
+            sub = blob[i + 1]
+            ln = blob[i + 2] | blob[i + 3] << 8 | blob[i + 4] << 16
+            flag, idx = blob[i + 5], blob[i + 6]
+            hdr = 10 if flag & 0x80 else 8
+            total = ln + 2
+            arr = blob[i + 7] if flag & 0x80 else None
+        elif mark in (1, 2, 3):
+            sub = None
+            ln = blob[i + 1] | blob[i + 2] << 8 | blob[i + 3] << 16
+            flag, idx = blob[i + 4], blob[i + 5]
+            hdr = 9 if flag & 0x80 else 7
+            total = ln + 1
+            arr = blob[i + 6] if flag & 0x80 else None
+        else:
+            anoms.append((i, "mark", blob[i:i + 16].hex()))
+            break
+        if ln < 7 or i + total > actual or not (0 < idx <= count):
+            anoms.append((i, "range", mark, sub, ln, flag, idx))
+            break
+        if mark == 1:                       # 前一記錄的首子
+            _parent = _prev
+            if _prev is not None:
+                _stack.append(_prev)
+        elif mark == 2 and sub == 3:        # 彈出一層後同層
+            if _stack:
+                _stack.pop()
+            _parent = _stack[-1] if _stack else None
+        elif mark == 2:                     # 選單區（sub=5 重置）
+            if sub == 5:
+                _stack = []
+            _parent = None
+        else:                               # mark3 同層
+            _parent = _stack[-1] if _stack else None
+        _depth = (recs[_parent]["depth"] + 1
+                  if _parent is not None else 0)
+        recs.append(dict(off=i, mark=mark, sub=sub, total=total, index=idx,
+                         flag=flag, array_index=arr, pops_before=_pops,
+                         parent_pos=_parent, depth=_depth,
+                         stream=blob[i + hdr:i + total]))
+        _prev = len(recs) - 1
+        _pops = 0
+        i += total
+    return recs, anoms, start, actual, i
+
+
+def _fp_parse_vb23_records(blob, form_geom=None):
+    """相容舊介面：{index: 首個實例 info}（新程式請用 record list）。"""
+    out = {}
+    for rec in _fp_parse_vb23_record_list(blob)[0]:
+        if rec["index"] is None or rec["index"] in out:
+            continue
+        info = _fp_parse_control_stream(rec["stream"], form_geom)
+        info.update(record_off=rec["off"], array_index=rec["array_index"],
+                    mark=rec["mark"], sub=rec["sub"])
+        out[rec["index"]] = info
+    return out
+
+
+def _fp_valid_geometry(vals, form_geom=None):
+    """幾何合理性檢查（twips）：尺寸為正、位置不超出表單太多。"""
+    if not vals or len(vals) != 4:
+        return False
+    try:
+        vals = [int(v) for v in vals]
+    except (TypeError, ValueError):
+        return False
+    return _fp_geom_plausible(vals, form_geom)
+
+
+def _fp_clean_class(class_guess):
+    if not class_guess:
+        return None
+    return str(class_guess).replace("（推定）", "").strip() or None
+
+
+def form_preview_data(report, exe_path=None):
+    """統一表單預覽資料：[{name, caption, geometry, controls:[...]}]。
+
+    幾何單位 twips（15 twips = 1 px @96dpi）。控制項欄位：name/caption/
+    class_name/geometry/font/index/missing（缺漏原因，None 表示可畫）。
+    VB2/VB3 以報告 forms 為骨架、exe 資源串流重解析補幾何/類別；
+    VB1 報告無 forms，直接解析 exe 表單資源。exe 不可用時退回報告
+    資料並明標缺漏。"""
+    if not report or not is_supported_report(report):
+        return []
+    ver = report_vb_version(report)
+    blobs = {}
+    if exe_path and os.path.isfile(exe_path):
+        try:
+            with open(exe_path, "rb") as fh:
+                ne = core.NEFile(fh.read())
+            for res in ne.resources:
+                if res["type"] == "RCDATA":
+                    blobs[res["id"]] = ne.resource_bytes(res)
+        except Exception:
+            blobs = {}
+    forms = []
+    if ver == 1:
+        for rid in sorted(blobs):
+            blob = blobs[rid]
+            if blob[:2] != b"\x23\xcc":
+                continue
+            parsed = _fp_parse_vb1_form(blob)
+            controls = [_fp_finish_control(ctl)
+                        for ctl in parsed["controls"]]
+            _fg = parsed["geometry"]
+            for _ctl in controls:
+                # 第十九輪 A：VB1 容器樹已重建，geometry_abs/
+                # outside_form 由解析器以 abs 座標判定
+                _g = _ctl.get("geometry_abs") or _ctl.get("geometry")
+                _ctl.setdefault("geometry_abs", _g)
+                if _g and _fg and "outside_form_full" not in _ctl:
+                    _ctl["outside_form"] = not (
+                        0 <= _g[0] and 0 <= _g[1]
+                        and _g[0] + _g[2] <= _fg[2]
+                        and _g[1] + _g[3] <= _fg[3])
+                    _ctl["outside_form_full"] = (
+                        _g[0] >= _fg[2] or _g[1] >= _fg[3]
+                        or _g[0] + _g[2] <= 0 or _g[1] + _g[3] <= 0)
+            forms.append({"name": parsed["name"] or f"表單 id{rid}",
+                          "caption": parsed["caption"],
+                          "caption_source": (
+                              "ff00-head（幾何前 caption 槽）"
+                              if parsed["caption"] is not None
+                              else "prop00-absent（未儲存，設計值未證）"),
+                          "geometry": parsed["geometry"],
+                          "geometry_evidence": parsed.get(
+                              "geometry_evidence"),
+                          "pictures": parsed.get("pictures") or [],
+                          "appearance": parsed.get("appearance"),
+                          "rcdata_id": rid, "controls": controls,
+                          "source": "exe 表單資源串流解析（推定）"})
+        if not forms and report.get("forms"):
+            # 第十一輪 E：報告 forms 已含串流解析幾何，exe 不可用時退回
+            for parsed in report["forms"]:
+                controls = [_fp_finish_control(dict(ctl))
+                            for ctl in parsed.get("controls") or []]
+                forms.append({
+                    "name": parsed.get("name") or "表單",
+                    "caption": parsed.get("caption"),
+                    "geometry": parsed.get("geometry"),
+                    "geometry_evidence": parsed.get(
+                        "geometry_evidence"),
+                    "appearance": parsed.get("appearance"),
+                    "rcdata_id": parsed.get("rcdata_id"),
+                    "controls": controls,
+                    "source": "報告 forms（exe 不可用，串流解析推定）"})
+        if not forms:
+            for mod in report.get("modules") or []:
+                if mod.get("is_form"):
+                    forms.append({
+                        "name": mod.get("name") or "表單", "caption": None,
+                        "geometry": None, "rcdata_id": mod.get("rcdata_id"),
+                        "controls": [],
+                        "source": "報告（exe 不可用，幾何缺漏）"})
+        return forms
+    magic = b"\xff\xcc\x2b\x00" if ver == 2 else b"\xff\xcc\x2c\x00"
+    for form in report.get("forms") or []:
+        geometry = form.get("geometry")
+        caption = form.get("caption")
+        caption_source = form.get("caption_source") or (
+            "報告 forms（exe 不可用，未驗證）")
+        blob = blobs.get(form.get("rcdata_id"))
+        record_list = []
+        form_pictures = []
+        form_appearance = form.get("appearance")
+        form_geometry_evidence = form.get("geometry_evidence")
+        if blob and blob[:4] == magic:
+            form_pictures = [_fp_picture_meta(p, with_payload=True)
+                             for p in _fp_parse_form_head_pictures(blob[15:])]
+            head_caption, head_geometry = _fp_parse_form_head(blob[15:])
+            if not _fp_valid_geometry(geometry):
+                geometry = head_geometry
+            # 第十七輪 B：head ff00 槽為唯一證實來源；缺席=None
+            # 未儲存，不用報告舊 fallback 假值（控制項 caption）
+            caption = head_caption
+            caption_source = (
+                "ff00-head（幾何前 caption 槽）"
+                if head_caption is not None
+                else "prop00-absent（未儲存，設計值未證）")
+            _recs, _anoms, _rstart, _ract, _rend = \
+                _fp_parse_vb23_record_list(blob)
+            form_appearance = _fp_appearance(blob[15:_rstart], "Form")
+            form_geometry_evidence = _fp_form_geometry_evidence(
+                blob[15:], blob[15:_rstart], geometry)
+            for rec in _recs:
+                if rec["index"] is None:
+                    continue
+                info = _fp_parse_control_stream(rec["stream"], geometry)
+                info.update(index=rec["index"],
+                            array_index=rec["array_index"],
+                            mark=rec["mark"], sub=rec["sub"],
+                            pops_before=rec.get("pops_before") or 0,
+                            parent_pos=rec.get("parent_pos"),
+                            depth=rec.get("depth") or 0,
+                            record_off=rec["off"])
+                record_list.append(info)
+        if not _fp_valid_geometry(geometry):
+            geometry = None
+        report_records = form.get("control_records") or []
+        if not record_list and report_records:
+            record_list = [dict(r, class_name=_fp_clean_class(
+                r.get("class_guess"))) for r in report_records]
+        event_info = {}
+        for ev in form.get("events") or []:
+            if ev.get("control"):
+                event_info.setdefault(ev["control"], ev)
+        names = form.get("controls") or []
+        controls, seen_idx = [], set()
+        for rec in record_list:
+            idx = rec.get("index")
+            seen_idx.add(idx)
+            base = (names[idx - 1] if idx and 1 <= idx <= len(names)
+                    else rec.get("name"))
+            arr = rec.get("array_index")
+            ctl = {"index": idx, "array_index": arr,
+                   "name": (f"{base}[{arr}]" if base and arr is not None
+                            else base or f"（空名 #{idx}）"),
+                   "caption": rec.get("caption"),
+                   "caption_source": rec.get("caption_source"),
+                   "class_name": rec.get("class_name"),
+                   "geometry": rec.get("geometry"),
+                   "geometry_source": rec.get("geometry_source"),
+                   "geometry_evidence": rec.get("geometry_evidence"),
+                   "outside_form": rec.get("outside_form", False),
+                   "menu": rec.get("menu"), "vbx": rec.get("vbx"),
+                   "parent_pos": rec.get("parent_pos"),
+                   "depth": rec.get("depth") or 0,
+                   "pops_before": rec.get("pops_before") or 0,
+                   "menu_level": rec.get("menu_level"),
+                   "menu_parent": rec.get("menu_parent"),
+                   "line_points": rec.get("line_points"),
+                   "pictures": rec.get("pictures") or [],
+                   "picture_mode": rec.get("picture_mode"),
+                   "font": rec.get("font"),
+                   "font_detail": rec.get("font_detail"),
+                   "appearance": rec.get("appearance"),
+                   "z_index": len(controls)}
+            ev = event_info.get(base)
+            if ev:
+                if ctl["caption"] is None:
+                    ctl["caption"] = ev.get("caption")
+                if not ctl["class_name"]:
+                    ctl["class_name"] = _fp_clean_class(ev.get("class_guess"))
+            if ctl["caption"] is None and base and ctl["class_name"] in (
+                    "Label", "CommandButton", "CheckBox", "OptionButton",
+                    "Frame"):
+                # 第十五輪 A 分帶（皆推定不計證實）：循序解析證實
+                # caption 槽缺席（未儲存）+ 名稱為預設型態者，
+                # 值=名稱較可信；自訂名/陣列者設計 caption 可能
+                # 為空或建立時預設名，名稱僅作預覽標籤近似。
+                import re as _re_dn
+                ctl["caption"] = base
+                if ctl.get("caption_source") and \
+                        "absent-seq" in ctl["caption_source"] and \
+                        arr is None and _re_dn.fullmatch(
+                            r"(Label|Frame|Command|Check|Option)\d*",
+                            base):
+                    ctl["caption_source"] = (
+                        "default-name-seq-absent（推定）")
+                elif ctl.get("caption_source") and \
+                        "absent-seq" in ctl["caption_source"]:
+                    ctl["caption_source"] = (
+                        "default-name-custom-seq-absent（推定，"
+                        "設計值未證）")
+                else:
+                    ctl["caption_source"] = "default-name（推定）"
+            controls.append(_fp_finish_control(ctl))
+        # 第十七輪 B：容器相對座標累加為表單絕對座標。
+        # geometry 保留相對原值（證據對象），geometry_abs 供繪製；
+        # outside_form 改以 abs 判定（停放區整組在表單外）。
+        for _pos, _ctl in enumerate(controls):
+            _g = _ctl.get("geometry")
+            _pp = _ctl.get("parent_pos")
+            _parent = (controls[_pp] if _pp is not None
+                       and 0 <= _pp < _pos else None)
+            _ctl["parent_name"] = (_parent.get("name")
+                                   if _parent else None)
+            if _g:
+                _po = ((_parent.get("geometry_abs") or [0, 0])[:2]
+                       if _parent else (0, 0))
+                _ctl["geometry_abs"] = [_po[0] + _g[0], _po[1] + _g[1],
+                                        _g[2], _g[3]]
+                if geometry:
+                    _a = _ctl["geometry_abs"]
+                    _ctl["outside_form"] = not (
+                        0 <= _a[0] and 0 <= _a[1]
+                        and _a[0] + _a[2] <= geometry[2]
+                        and _a[1] + _a[3] <= geometry[3])
+                    _ctl["outside_form_full"] = (
+                        _a[0] >= geometry[2] or _a[1] >= geometry[3]
+                        or _a[0] + _a[2] <= 0 or _a[1] + _a[3] <= 0)
+            else:
+                _ctl["geometry_abs"] = None
+        _menus = [c for c in controls if c.get("menu")]
+        if _menus and any(c.get("menu_level") is None for c in _menus):
+            _levels, _parents = _fp_menu_levels([
+                {"has_children": c["menu"].get("has_children"),
+                 "pops_before": c.get("pops_before") or 0}
+                for c in _menus])
+            for _c, _lv, _par in zip(_menus, _levels, _parents):
+                _c["menu_level"] = _lv
+                _c["menu_parent"] = (_menus[_par]["name"]
+                                     if _par is not None else None)
+        for pos, name in enumerate(names):
+            if pos + 1 not in seen_idx:
+                controls.append(_fp_finish_control({
+                    "index": pos + 1, "array_index": None,
+                    "name": name or f"（空名槽 #{pos + 1}）",
+                    "caption": None, "class_name": None,
+                    "geometry": None, "font": None,
+                    "no_record": True, "empty_slot": not name}))
+        _fp_zorder_evidence(controls)  # 第十五輪 E：z-order 證據
+        forms.append({"name": form.get("name") or "表單",
+                      "caption": caption,
+                      "caption_source": caption_source,
+                      "geometry": geometry,
+                      "geometry_evidence": form_geometry_evidence,
+                      "pictures": form_pictures or form.get("pictures") or [],
+                      "runtime_captions": form.get("runtime_captions") or [],
+                      "appearance": form_appearance,
+                      "rcdata_id": form.get("rcdata_id"),
+                      "controls": controls,
+                      "source": "報告 forms + exe 資源串流解析（推定）"
+                      if record_list else "報告 forms（幾何經合理性檢查）"})
+    # 第十三輪 C：runtime caption 候選（報告未帶時即時算；證據分級）
+    _rt = _fp_runtime_caption_candidates(report)
+    for _f in forms:
+        cands = _f.get("runtime_captions") or _rt.get(_f["name"], [])
+        _f["runtime_captions"] = cands
+        for cand in cands:
+            if cand.get("index") is None:
+                continue
+            for ctl in _f["controls"]:
+                if ctl.get("index") == cand["index"] and (
+                        cand.get("array_index") is None
+                        or str(ctl.get("array_index")) ==
+                        str(cand["array_index"])):
+                    ctl.setdefault("runtime_captions", []).append(cand)
+    return forms
+
+
+def _fp_finish_control(ctl):
+    """補 missing 缺漏原因：None=可畫；選單/Timer 無幾何屬正常。"""
+    cls = ctl.get("class_name") or ""
+    _geom = ctl.get("geometry")
+    # 第十四輪 C2：水平/垂直 Line 寬或高為 0 是合法端點幾何，
+    # 舊 _fp_valid_geometry（寬高須為正）丟棄 33 支 Line（E 基線）
+    _line_ok = (cls == "Line" and ctl.get("line_points")
+                and _geom and len(_geom) == 4
+                and _geom[2] >= 0 and _geom[3] >= 0
+                and (_geom[2] > 0 or _geom[3] > 0))
+    if _geom is not None and (_fp_valid_geometry(_geom) or _line_ok):
+        ctl["missing"] = None
+    else:
+        ctl["geometry"] = None
+        if cls == "Menu":
+            ctl["missing"] = "選單（無視覺座標）"
+        elif cls == "Timer":
+            ctl["missing"] = "Timer（非視覺控制項，無座標）"
+        elif cls == "VBX:CommonDialog":
+            ctl["missing"] = "CommonDialog（非視覺控制項，無座標）"
+        elif ctl.get("empty_slot"):
+            ctl["missing"] = "空名槽（推定陣列預留/已刪除，無記錄）"
+        elif ctl.get("no_record"):
+            ctl["missing"] = "無控制項記錄（選單/圖片/VBX 或屬性未存）幾何缺漏"
+        elif ctl.get("geometry_rejected"):
+            ctl["missing"] = "報告幾何不合理（推定雜值）已棄用，幾何缺漏"
+        else:
+            ctl["missing"] = "記錄存在但幾何未解出"
+    ctl.pop("no_record", None)
+    return ctl
+
+
+def form_preview_summary(forms):
+    """(表單數, 有幾何表單數, 控制項總數, 有幾何控制項數)。"""
+    total = sum(len(f["controls"]) for f in forms)
+    drawable = sum(1 for f in forms for c in f["controls"]
+                   if c.get("geometry"))
+    return (len(forms),
+            sum(1 for f in forms if f.get("geometry")),
+            total, drawable)
+
+
+def control_property_text(form, ctl):
+    """點選控制項的屬性文字（推定值明標）。"""
+    lines = [f"名稱：{ctl.get('name')}",
+             f"類別：{ctl.get('class_name') or '未知（未解出）'}（推定）",
+             f"Caption：{ctl.get('caption')!r}"]
+    geom = ctl.get("geometry")
+    if geom:
+        left, top, width, height = geom
+        lines.append(f"幾何（twips，相對父容器）：Left={left} Top={top} "
+                     f"Width={width} Height={height}")
+        if ctl.get("parent_name"):
+            lines.append(f"父容器：{ctl['parent_name']}"
+                         f"（深度 {ctl.get('depth') or 0}，記錄樹）")
+        _abs = ctl.get("geometry_abs")
+        if _abs and _abs[:2] != [left, top]:
+            lines.append(f"表單絕對座標：Left={_abs[0]} Top={_abs[1]}")
+        if ctl.get("outside_form_full"):
+            lines.append("位置：表單外停放（runtime 裁切不可見）")
+        elif ctl.get("outside_form"):
+            lines.append("位置：部分超出表單（runtime 裁切）")
+        lines.append(f"換算 px（÷15）：({left / 15:.0f}, {top / 15:.0f}) "
+                     f"{width / 15:.0f}×{height / 15:.0f}")
+    else:
+        lines.append(f"幾何：缺漏（{ctl.get('missing') or '未解出'}）")
+    if ctl.get("caption_source"):
+        lines.append(f"Caption 來源：{ctl['caption_source']}")
+    if ctl.get("geometry_source"):
+        lines.append(f"幾何來源：{ctl['geometry_source']}")
+    if ctl.get("outside_form"):
+        lines.append("座標在表單外：以原座標繪於表單外展開區（紅虛框）；"
+                     "語料多為規則格狀停放（設計時 staging，推定），"
+                     "不搬移、不猜容器相對座標")
+    if ctl.get("line_points"):
+        lines.append(f"Line 端點（twips）：{ctl['line_points']}")
+    for pic in ctl.get("pictures") or []:
+        if pic.get("sentinel"):
+            lines.append(f"圖片：{pic['prop_name']} 無圖哨兵 len=-1")
+        elif pic.get("decode_ok"):
+            lines.append(f"圖片：{pic['prop_name']} {pic['format']} "
+                         f"{pic['width']}x{pic['height']} "
+                         f"({pic['bytes']} B，已解碼繪入預覽"
+                         + (f"；部分未支援：{pic.get('error')}）"
+                            if pic.get("decode_partial") else "）"))
+        else:
+            lines.append(f"圖片：{pic['prop_name']} {pic.get('format')} "
+                         f"解碼失敗（{pic.get('error')}，明標未繪）")
+    pm = ctl.get("picture_mode") or {}
+    if pm:
+        lines.append(f"圖片模式：{pm.get('mode')}（{pm.get('confidence')}）")
+        if pm.get("kind") == "image":
+            lines.append(f"Stretch：{pm.get('stretch')}"
+                         f"（prop 0x0a={pm.get('prop_0a')}）")
+        elif pm.get("kind") == "pictureclip":
+            lines.append(f"Rows={pm.get('rows')} Cols={pm.get('cols')} "
+                         f"格 {pm.get('cell_width')}x{pm.get('cell_height')}px "
+                         f"GraphicCell 目前格={pm.get('graphic_cell')}"
+                         "（無儲存值預設，推定；runtime 不可見）")
+        elif pm.get("kind") == "mhcarddeck":
+            lines.append(
+                f"CardBack：{pm.get('card_back_effective')} "
+                f"{pm.get('card_back_name')}"
+                + ("（缺省=預設 0）" if pm.get("card_back_default")
+                   else "")
+                + f"；牌面：{pm.get('face')}；真牌背圖集 "
+                  "MHCARDS.DLL BITMAP 1 列4（同目錄有檔時繪出）")
+        elif pm.get("kind") == "ssribbon":
+            lines.append(f"AutoSize：{pm.get('autosize_name')}"
+                         f"；GroupNumber={pm.get('group_number')}")
+        elif pm.get("kind") == "picturebox":
+            lines.append(f"AutoSize 候選（prop 0x23，推定）："
+                         f"{pm.get('autosize_candidate')}；"
+                         f"ScaleMode={pm.get('scale_mode')}")
+            if pm.get("dragicon"):
+                lines.append(f"DragIcon：{pm.get('dragicon_size')} "
+                             "（預覽右下 inset 徽章繪出）")
+        if pm.get("evidence"):
+            lines.append(f"模式證據：{pm['evidence']}")
+    for cand in ctl.get("runtime_captions") or []:
+        _rt_val = cand.get("text") if cand.get("is_literal") \
+            else cand.get("rhs")
+        lines.append(
+            f"runtime caption 指派：{_rt_val!r}"
+            f"（{cand.get('tier')}／{cand.get('confidence')}，"
+            f"目標 {cand.get('target')}，程序 {cand.get('proc')}；"
+            f"設計 caption {cand.get('design_caption')!r} 分開標、"
+            f"不覆蓋）")
+    _m = ctl.get("menu")
+    if _m:
+        lines.append(f"選單階層：level={ctl.get('menu_level')} "
+                     f"父選單={ctl.get('menu_parent')}")
+        lines.append(f"選單狀態：Checked={_m.get('checked')} "
+                     f"Enabled={_m.get('enabled')}"
+                     f"（{_m.get('enabled_source')}） "
+                     f"Visible={_m.get('visible')}"
+                     f"（{_m.get('visible_source')}）")
+        lines.append(f"分隔線={_m.get('separator')} "
+                     f"子選單={_m.get('has_children')} "
+                     f"Shortcut={_m.get('shortcut')}"
+                     f"（code={_m.get('shortcut_code')}，推定表）")
+        if _m.get("unknown_tail"):
+            lines.append(f"選單未知尾段：{_m['unknown_tail']}（未解）")
+    _v = ctl.get("vbx")
+    if _v:
+        lines.append(f"VBX 外觀：kind={_v.get('kind')}（{_v.get('approx_note')}）")
+        if _v.get("color03"):
+            lines.append(f"VBX 顏色 03：{_v['color03']}"
+                         f"（{_v.get('color03_role')}）")
+        if _v.get("grid_rows"):
+            lines.append(f"Grid 列/欄（推定）：{_v['grid_rows']}x"
+                         f"{_v['grid_cols']}")
+        if _v.get("checked_candidate"):
+            lines.append("SSOption 勾選候選：18 ff（推定）")
+    if ctl.get("array_index") is not None:
+        lines.append(f"控制項陣列實例：{ctl.get('name')}"
+                     f"（array_index={ctl['array_index']}，逐實例幾何）")
+    if ctl.get("font"):
+        lines.append(f"字型：{ctl['font']}")
+    # 第十四輪 C2：外觀屬性（證實/推定/未解分開標）
+    _app = ctl.get("appearance") or {}
+    if _app:
+        _conf = _app.get("confidence") or {}
+        for _field, _label in (("back_color", "BackColor"),
+                               ("fore_color", "ForeColor"),
+                               ("border_color", "BorderColor"),
+                               ("fill_color", "FillColor"),
+                               ("border_style", "BorderStyle"),
+                               ("alignment", "Alignment"),
+                               ("back_style", "BackStyle"),
+                               ("enabled", "Enabled"),
+                               ("visible", "Visible"),
+                               ("default", "Default"),
+                               ("cancel", "Cancel"),
+                               ("value", "Value"),
+                               ("tab_index", "TabIndex"),
+                               ("scale_mode", "ScaleMode"),
+                               ("tag", "Tag")):
+            if _app.get(_field) is not None:
+                lines.append(f"{_label}：{_app[_field]}"
+                             f"（{_conf.get(_field, '推定')}）")
+            elif _app.get(_field + "_default") is not None:
+                lines.append(
+                    f"{_label}：{_app[_field + '_default']}"
+                    "（預設證實，設計預設未儲存）")
+        _fd = _app.get("font")
+        if _fd:
+            _styles = [n for n in ("bold", "italic", "underline",
+                                   "strikethrough") if _fd.get(n)]
+            lines.append(
+                f"字型詳細：{_fd['name']} {_fd['size']}pt "
+                f"flag=0x{_fd['flag']:02x}"
+                f"（樣式 {'/'.join(_styles) or 'regular'} "
+                f"{_conf.get('font_style', '推定')}；"
+                f"flag 高位元 {_fd['flag_high']} 為保留位元，"
+                "不作樣式判讀）")
+        for _f, _lab in (("enabled_source", "Enabled 來源"),
+                         ("visible_source", "Visible 來源")):
+            if _app.get(_f):
+                lines.append(f"{_lab}：{_app[_f]}")
+        if not _app.get("parse_ok"):
+            lines.append(f"屬性串流循序解析未走完："
+                         f"{_app.get('parse_error')}（已解析值降推定）")
+    _gev = ctl.get("geometry_evidence") or {}
+    if _gev:
+        lines.append(f"幾何證據：{_gev.get('confidence')}"
+                     f"（{_gev.get('basis')}）")
+        _scan = _gev.get("scan") or {}
+        if _scan.get("score") is not None:
+            lines.append(
+                f"幾何掃描：score {_scan['score']}"
+                f" 次佳 {_scan.get('second_score')}"
+                f" 邊距 {_scan.get('margin')}"
+                f"（異值次佳 {_scan.get('second_distinct_score')}"
+                f" 邊距 {_scan.get('margin_distinct')}）"
+                f" 候選 {_scan.get('n_candidates')}")
+    if ctl.get("z_index") is not None:
+        lines.append(f"z-order：記錄序 #{ctl['z_index']}"
+                     "（繪製序=記錄序，推定；無顯式 z 欄位）")
+        _zev = ctl.get("zorder_evidence") or {}
+        if _zev.get("container_frame"):
+            lines.append(
+                f"容器 Frame：{_zev['container_frame']}"
+                f"（完全包含，記錄序在前="
+                f"{_zev.get('container_record_before')}，推定）")
+        if _zev.get("tab_index") is not None:
+            lines.append(f"TabIndex：{_zev['tab_index']}"
+                         "（循序解析；非 z-order 證據）")
+    if ctl.get("index") is not None:
+        lines.append(f"索引：{ctl['index']}")
+    lines.append(f"所屬表單：{form.get('name')}"
+                 f"（caption={form.get('caption')!r}）")
+    return "\n".join(lines)
+
+
+def _fp_picture_png(rgba, w, h, tw, th, mode="fit", src_rect=None):
+    """RGBA → PNG bytes（純標準庫）。mode=fit 等比縮放至 tw×th 內；
+    crop 左上裁切/補透明；stretch 直接縮放填滿；tile 原尺寸平鋪
+    （第十四輪 A：平鋪繪製器，經典 VB 表單/PictureBox 無平鋪屬性，
+    預覽不套用，僅供模式完整性與測試）。src_rect=(x,y,w,h) 先裁
+    來源（PictureClip GraphicCell）。最近鄰。"""
+    if src_rect:
+        sx0, sy0, sw, sh = src_rect
+        sw, sh = max(1, min(sw, w - sx0)), max(1, min(sh, h - sy0))
+        cropped = bytearray(sw * sh * 4)
+        for yy in range(sh):
+            cropped[yy * sw * 4:(yy + 1) * sw * 4] = \
+                rgba[((sy0 + yy) * w + sx0) * 4:
+                     ((sy0 + yy) * w + sx0 + sw) * 4]
+        rgba, w, h = bytes(cropped), sw, sh
+    tw, th = max(1, int(tw)), max(1, int(th))
+    if mode == "tile":
+        out = bytearray(tw * th * 4)
+        for ty in range(th):
+            sy = ty % h
+            for tx in range(tw):
+                sx = tx % w
+                out[(ty * tw + tx) * 4:(ty * tw + tx) * 4 + 4] = \
+                    rgba[(sy * w + sx) * 4:(sy * w + sx) * 4 + 4]
+    else:
+        if mode == "fit":
+            s = min(tw / w, th / h)
+            dw, dh = max(1, round(w * s)), max(1, round(h * s))
+        elif mode == "crop":
+            dw, dh = w, h
+        else:                                # stretch
+            dw, dh = tw, th
+        out = bytearray(tw * th * 4)
+        ox = (tw - dw) // 2 if mode == "fit" else 0
+        oy = (th - dh) // 2 if mode == "fit" else 0
+        for y in range(dh):
+            ty = oy + y
+            if not (0 <= ty < th):
+                continue
+            sy = min(h - 1, y * h // dh)
+            for x in range(dw):
+                tx = ox + x
+                if not (0 <= tx < tw):
+                    continue
+                sx = min(w - 1, x * w // dw)
+                out[(ty * tw + tx) * 4:(ty * tw + tx) * 4 + 4] = \
+                    rgba[(sy * w + sx) * 4:(sy * w + sx) * 4 + 4]
+    raw = b"".join(b"\x00" + bytes(out[y * tw * 4:(y + 1) * tw * 4])
+                   for y in range(th))
+    def chunk(tag, data):
+        c = tag + data
+        return struct.pack(">I", len(data)) + c + struct.pack(
+            ">I", binascii.crc32(c) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", tw, th, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"IEND", b""))
+
+
 # ---------------------------------------------------------------------------
 # GUI（tkinter/ttk）
 # ---------------------------------------------------------------------------
@@ -426,7 +5256,7 @@ class Vb1GuiApp:
         self._search_pos = {}   # text widget -> 下一次搜尋起點
         self._json_loaded = False
 
-        root.title("VB1/VB2/VB3 萬用解碼器")
+        root.title(f"VB1/VB2/VB3 萬用解碼器 {GUI_VERSION}")
         root.geometry("1180x760")
         root.minsize(900, 560)
 
@@ -437,7 +5267,7 @@ class Vb1GuiApp:
         self._build_statusbar()
         self._build_main()
 
-        self.set_status("就緒：請開啟 VB1/VB2/VB3 程式（.exe）。本工具只做靜態分析，不執行目標程式。")
+        self.set_status(f"就緒（{GUI_VERSION}）：請開啟 VB1/VB2/VB3 程式（.exe）。本工具只做靜態分析，不執行目標程式。")
         if initial_exe:
             self.set_exe(initial_exe)
         root.after(120, self._poll_queue)
@@ -554,6 +5384,7 @@ class Vb1GuiApp:
                                               "解碼後點選左側程序，這裡顯示還原的偽 Basic。")
         self.constants_text_w = self._add_text_tab("常數表", "尚未解碼。")
         self.forms_text_w = self._add_text_tab("表單/Declare", "尚未解碼。")
+        self._build_preview_tab()
 
         # 符號表分頁：表格
         symbols_tab = ttk.Frame(self.notebook, padding=6)
@@ -721,6 +5552,7 @@ class Vb1GuiApp:
             self._json_loaded = True
             self._fill_tree(report)
             self._fill_symbols(report)
+            self._fill_preview(report, exe)
             self.export_btn.configure(state="disabled")
             self.set_status("完成：此檔案不是 VB1/VB2/VB3 程式（完成度 0%）。")
             self.messagebox.showinfo("不是 VB1/VB2/VB3 程式",
@@ -738,6 +5570,7 @@ class Vb1GuiApp:
         self._set_text(self.json_text, "切換到此分頁時載入完整 JSON 報告…")
         self._fill_tree(report)
         self._fill_symbols(report)
+        self._fill_preview(report, exe)
         self.export_btn.configure(state="normal")
         totals = report.get("totals") or {}
         ver = report_vb_version(report)
@@ -782,6 +5615,1404 @@ class Vb1GuiApp:
                 name = proc_display_name(proc)
                 self.tree.insert(parent, "end", text=name,
                                  values=(mi, name))
+
+    # -- 表單預覽分頁 ------------------------------------------------------
+    def _build_preview_tab(self):
+        tk, ttk = self.tk, self.ttk
+        self.preview_forms = []
+        self.preview_current = None
+        self.preview_fit = True
+        self.preview_clean = True   # 第十七輪：乾淨 runtime 外觀
+        tab = ttk.Frame(self.notebook, padding=6)
+        self.notebook.add(tab, text="表單預覽")
+        paned = ttk.PanedWindow(tab, orient="horizontal")
+        paned.pack(fill="both", expand=True)
+        self._preview_paned = paned
+        tab.bind("<Configure>", self._preview_sash_once)
+
+        left = ttk.Frame(paned)
+        ttk.Label(left, text="表單清單", font=self.font_ui_bold).pack(
+            anchor="w", pady=(0, 4))
+        self.preview_list = tk.Listbox(left, font=self.font_ui,
+                                       exportselection=False, width=26)
+        self.preview_list.pack(fill="both", expand=True)
+        self.preview_list.bind("<<ListboxSelect>>",
+                               lambda _e: self._on_preview_select())
+        self.preview_info = ttk.Label(left, text="尚未解碼。",
+                                      style="Hint.TLabel", wraplength=190,
+                                      justify="left")
+        self.preview_info.pack(anchor="w", pady=(6, 0))
+        paned.add(left, weight=1)
+
+        center = ttk.Frame(paned)
+        bar = ttk.Frame(center)
+        bar.pack(fill="x", pady=(0, 4))
+        ttk.Label(bar, text=f"預覽 {GUI_VERSION}",
+                  font=self.font_ui_bold).pack(side="left")
+        self.preview_clean_btn = ttk.Button(
+            bar, text="除錯標記", command=self._toggle_preview_clean)
+        self.preview_clean_btn.pack(side="right", padx=(6, 0))
+        ttk.Button(bar, text="縮放適應",
+                   command=lambda: self._set_preview_fit(True)).pack(
+            side="right")
+        ttk.Button(bar, text="實際大小",
+                   command=lambda: self._set_preview_fit(False)).pack(
+            side="right", padx=(0, 6))
+        canvas_frame = ttk.Frame(center)
+        canvas_frame.pack(fill="both", expand=True)
+        self.preview_canvas = tk.Canvas(canvas_frame, background="#808080",
+                                        highlightthickness=0)
+        yscroll = ttk.Scrollbar(canvas_frame, orient="vertical",
+                                command=self.preview_canvas.yview)
+        xscroll = ttk.Scrollbar(canvas_frame, orient="horizontal",
+                                command=self.preview_canvas.xview)
+        self.preview_canvas.configure(yscrollcommand=yscroll.set,
+                                      xscrollcommand=xscroll.set)
+        self.preview_canvas.grid(row=0, column=0, sticky="nsew")
+        yscroll.grid(row=0, column=1, sticky="ns")
+        xscroll.grid(row=1, column=0, sticky="ew")
+        canvas_frame.rowconfigure(0, weight=1)
+        canvas_frame.columnconfigure(0, weight=1)
+        self.preview_canvas.bind("<Configure>",
+                                 lambda _e: self._draw_preview())
+        paned.add(center, weight=7)
+
+        right = ttk.Frame(paned)
+        ttk.Label(right, text="缺漏/非視覺控制項",
+                  font=self.font_ui_bold).pack(anchor="w", pady=(0, 4))
+        missing_frame = ttk.Frame(right)
+        missing_frame.pack(fill="both", expand=True)
+        self.preview_missing = tk.Listbox(missing_frame, font=self.font_ui,
+                                          exportselection=False, width=30)
+        missing_x = ttk.Scrollbar(missing_frame, orient="horizontal",
+                                  command=self.preview_missing.xview)
+        self.preview_missing.configure(xscrollcommand=missing_x.set)
+        self.preview_missing.grid(row=0, column=0, sticky="nsew")
+        missing_x.grid(row=1, column=0, sticky="ew")
+        missing_frame.rowconfigure(0, weight=1)
+        missing_frame.columnconfigure(0, weight=1)
+        self.preview_missing.bind("<<ListboxSelect>>",
+                                  lambda _e: self._on_missing_select())
+        ttk.Label(right, text="控制項屬性", font=self.font_ui_bold).pack(
+            anchor="w", pady=(8, 4))
+        self.preview_prop = tk.Text(right, font=self.font_ui, height=9,
+                                    width=30, wrap="word")
+        self.preview_prop.pack(fill="x")
+        self._set_text(self.preview_prop,
+                       "點選畫布上的控制項或左側缺漏清單，"
+                       "這裡顯示名稱/類別/座標/caption（推定明標）。")
+        paned.add(right, weight=2)
+
+    def _set_preview_fit(self, fit):
+        self.preview_fit = fit
+        self._draw_preview()
+
+    def _preview_sash_once(self, _event=None):
+        # 預覽窗格佔最大比例（表單清單/屬性欄收窄）
+        if getattr(self, "_preview_sash_done", False):
+            return
+        paned = getattr(self, "_preview_paned", None)
+        if paned is None or paned.winfo_width() < 600:
+            return
+        self._preview_sash_done = True
+        w = paned.winfo_width()
+        try:
+            paned.sashpos(0, int(w * 0.17))
+            paned.sashpos(1, int(w * 0.82))
+        except Exception:
+            pass
+
+    def _toggle_preview_clean(self):
+        self.preview_clean = not getattr(self, "preview_clean", True)
+        self.preview_clean_btn.configure(
+            text="乾淨外觀" if not self.preview_clean else "除錯標記")
+        self._draw_preview()
+
+    def _fill_preview(self, report, exe):
+        try:
+            self.preview_forms = form_preview_data(report, exe)
+        except Exception as exc:
+            self.preview_forms = []
+            self.preview_info.configure(text=f"表單預覽解析失敗：{exc}")
+        self.preview_list.delete(0, "end")
+        for form in self.preview_forms:
+            drawn = sum(1 for c in form["controls"] if c.get("geometry"))
+            self.preview_list.insert(
+                "end", f"{form['name']}（{drawn}/{len(form['controls'])}）")
+        if self.preview_forms:
+            forms_n, geom_n, total, drawable = form_preview_summary(
+                self.preview_forms)
+            self.preview_info.configure(
+                text=f"表單 {forms_n} 張（有幾何 {geom_n}）\n"
+                     f"控制項 {total} 個，有座標 {drawable} 個\n"
+                     "座標單位 twips（15=1px），類別/幾何為推定。")
+            _sel = 0
+            for _want in ("MainForm", "Form1", "frmMain", "Main"):
+                _hit = [i for i, f in enumerate(self.preview_forms)
+                        if f["name"] == _want and f.get("geometry")]
+                if _hit:
+                    _sel = _hit[0]
+                    break
+            self.preview_list.selection_set(_sel)
+            self.preview_list.see(_sel)
+            self._on_preview_select()
+        else:
+            self.preview_current = None
+            self.preview_info.configure(text="此檔案沒有可預覽的表單。")
+            self.preview_missing.delete(0, "end")
+            self._draw_preview()
+
+    def _on_preview_select(self):
+        selection = self.preview_list.curselection()
+        if not selection or not self.preview_forms:
+            return
+        self.preview_current = self.preview_forms[selection[0]]
+        self._preview_menu_open = None
+        form = self.preview_current
+        self.preview_missing.delete(0, "end")
+        self._preview_missing_ctls = []
+        for ctl in form["controls"]:
+            if not ctl.get("geometry"):
+                self._preview_missing_ctls.append(ctl)
+                label = ctl["name"]
+                if ctl.get("caption"):
+                    label += f"「{ctl['caption']}」"
+                self.preview_missing.insert(
+                    "end", f"{label}：{ctl.get('missing') or '幾何缺漏'}")
+        self._set_text(
+            self.preview_prop,
+            f"表單 {form['name']}（caption={form.get('caption')!r}）\n"
+            f"幾何（twips，推定）：{form.get('geometry')}\n"
+            f"來源：{form.get('source')}\n"
+            "點選控制項看屬性。")
+        self._draw_preview()
+
+    def _on_missing_select(self):
+        selection = self.preview_missing.curselection()
+        if not selection or not self.preview_current:
+            return
+        ctl = self._preview_missing_ctls[selection[0]]
+        self._set_text(self.preview_prop,
+                       control_property_text(self.preview_current, ctl))
+
+    def _pick_family(self, candidates):
+        """依 tkinter 可用字族選第一個存在的（快取）；全無回首選。"""
+        fams = getattr(self, "_font_families", None)
+        if fams is None:
+            try:
+                from tkinter import font as _tkfont
+                fams = set(_tkfont.families())
+            except Exception:
+                fams = set()
+            self._font_families = fams
+        for cand in candidates:
+            if cand in fams:
+                return cand
+        return candidates[0]
+
+    def _preview_font(self, app, scale, label=""):
+        """第十七輪 C：字型 px 換算。VB size(pt)*20=twips，
+        *scale=canvas px；tkinter 負數=像素（正數=point 會再
+        放大 dpi/72 倍，是舊版文字換行裁切根因）。無解析字型
+        用 VB 預設 MS Sans Serif 8.25pt 同公式隨 scale。"""
+        _fd = (app or {}).get("font")
+        # 第十九輪 A 字型度量校準：AutoSize Label 儲存寬度中位
+        # 為 Arial(Liberation) 文字寬 1.16 倍、DejaVu Sans
+        # 1.04 倍（534 例），MS Sans Serif 度量較 Arial 寬；
+        # 依可用字族選度量接近者（MS Sans Serif/Tahoma 優先，
+        # Linux 退 Arial 度量 Liberation Sans；DejaVu 雖度量
+        # 最接近但 OptionButton 等含方框寬度會裁字，列最後）。
+        _sans = self._pick_family(
+            ("MS Sans Serif", "Tahoma", "Arial",
+             "Liberation Sans", "DejaVu Sans"))
+        _fam, _size, _style = _sans, 8.25, ""
+        if _fd:
+            _low = (_fd.get("name") or "").lower()
+            # 第二十一輪字族度量：依解析字型名（證實）選度量接近的
+            # 字族（替代為推定）。126 支普查：Helv 608、Chicago 44、
+            # System 61、Wingdings/Dingbats 20、Impact 3、MS Serif/
+            # Tms Rmn 23、Monotype Corsiva 11 等舊對映全落 sans，
+            # 窄字族（Impact/narrow）與襯線/符號字寬度差異造成溢出
+            # 或誤裁；逐類對映如下，無對應字族時退回既有 sans。
+            if "narrow" in _low or "condensed" in _low or \
+                    "impact" in _low:
+                _fam = self._pick_family(
+                    ("Arial Narrow", "Liberation Sans Narrow",
+                     "Impact", "Arial", "Liberation Sans"))
+            elif "wingding" in _low or "dingbat" in _low or \
+                    "symbol" in _low:
+                _fam = self._pick_family(
+                    ("Wingdings", "DejaVu Sans"))
+            elif "corsiva" in _low or "script" in _low or \
+                    "chancery" in _low:
+                _fam = self._pick_family(
+                    ("Monotype Corsiva", "URW Chancery L",
+                     "DejaVu Serif"))
+            elif "serif" in _low and "sans" not in _low \
+                    or "times" in _low or "roman" in _low \
+                    or "tms rmn" in _low or "cg times" in _low:
+                _fam = self._pick_family(
+                    ("Times New Roman", "Liberation Serif",
+                     "DejaVu Serif"))
+            elif "courier" in _low or "fixedsys" in _low or \
+                    "terminal" in _low or "modern" in _low:
+                _fam = self._pick_family(
+                    ("Courier New", "Liberation Mono",
+                     "DejaVu Sans Mono"))
+            elif "helv" in _low or "arial" in _low or \
+                    "chicago" in _low or "gillsans" in _low or \
+                    "gill sans" in _low:
+                # Helv=Helvetica 別名，度量同 Arial 系（推定）
+                _fam = self._pick_family(
+                    ("Arial", "Liberation Sans", "DejaVu Sans"))
+            elif "system" in _low or "small fonts" in _low:
+                _fam = self._pick_family(
+                    ("MS Sans Serif", "Tahoma", "Arial",
+                     "Liberation Sans"))
+            _size = _fd.get("size") or 8.25
+            _style = " ".join(
+                n for n in ("bold", "italic", "underline",
+                            "overstrike")
+                if _fd.get(n if n != "overstrike"
+                           else "strikethrough"))
+        if any(ord(ch) > 127 for ch in (label or "")):
+            _fam = self._pick_family(
+                ("Microsoft JhengHei UI", "Noto Sans CJK TC",
+                 "DejaVu Sans"))
+        _px = max(7, min(64, int(round(_size * 20 * scale))))
+        return ((_fam, -_px, _style) if _style else (_fam, -_px))
+
+    def _text_measure(self, font, text):
+        try:
+            from tkinter import font as _tkfont
+            cache = getattr(self, "_font_cache", None)
+            if cache is None:
+                cache = self._font_cache = {}
+            f = cache.get(font)
+            if f is None:
+                f = cache[font] = _tkfont.Font(font=font)
+            return f.measure(text), f.metrics("linespace")
+        except Exception:
+            return len(text) * 6, 13
+
+    def _clip_single(self, text, font, width):
+        """單行置中裁切（按鈕語意）：超寬截字不換行、不加省略號。"""
+        if not text or width <= 4:
+            return text or ""
+        if self._text_measure(font, text)[0] <= width:
+            return text
+        lo, hi = 0, len(text)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self._text_measure(font, text[:mid])[0] <= width:
+                lo = mid
+            else:
+                hi = mid - 1
+        return text[:lo]
+
+    def _wrap_clip(self, text, font, width, max_h):
+        """Label 換行+垂直裁切：字詞換行（VB Label 語意，
+        第十九輪 A 由逐字改字詞，長字才逐字斷），超高截斷。"""
+        if not text:
+            return ""
+        _w, line_h = self._text_measure(font, "Ag")
+        max_lines = max(1, int(max_h // max(line_h, 1)))
+        lines = []
+        for para in str(text).split("\n"):
+            cur = ""
+            for word in para.split(" "):
+                trial = (cur + " " + word) if cur else word
+                if cur and self._text_measure(
+                        font, trial)[0] > width:
+                    lines.append(cur)
+                    cur = word
+                    while cur and self._text_measure(
+                            font, cur)[0] > width:
+                        # 單字超寬：逐字斷到合寬
+                        cut = len(cur)
+                        while cut > 1 and self._text_measure(
+                                font, cur[:cut])[0] > width:
+                            cut -= 1
+                        lines.append(cur[:cut])
+                        cur = cur[cut:]
+                    if len(lines) >= max_lines:
+                        return "\n".join(lines[:max_lines])
+                else:
+                    cur = trial
+            lines.append(cur)
+            if len(lines) >= max_lines:
+                break
+        return "\n".join(lines[:max_lines])
+
+    def _draw_preview(self):
+        canvas = getattr(self, "preview_canvas", None)
+        if canvas is None:
+            return
+        canvas.delete("all")
+        self._preview_images = []   # PhotoImage 參照保留
+        form = getattr(self, "preview_current", None)
+        if not form:
+            canvas.create_text(20, 20, anchor="nw", fill="white",
+                               font=self.font_ui,
+                               text="尚未解碼，或此檔案沒有表單。")
+            return
+        geom = form.get("geometry")
+        if not geom:
+            canvas.create_text(
+                20, 20, anchor="nw", fill="white", font=self.font_ui,
+                text=f"表單 {form['name']} 幾何缺漏，無法照座標繪製；"
+                     "控制項見右側缺漏清單。")
+            return
+        _fl, _ft, form_w, form_h = geom
+        cw = max(canvas.winfo_width(), 200)
+        ch = max(canvas.winfo_height(), 200)
+        clean = getattr(self, "preview_clean", True)
+        title_h = 18
+        menus = [c for c in form["controls"] if c.get("menu")]
+        menu_h = 18 if any((c.get("menu_level") or 0) == 0
+                           and (c.get("menu") or {}).get("visible")
+                           is not False for c in menus) else 0
+        if self.preview_fit:
+            scale = min((cw - 32) / max(form_w, 1),
+                        (ch - 56 - title_h - menu_h) / max(form_h, 1))
+        else:
+            scale = 1.0 / 15.0  # 實際大小：15 twips = 1 px
+        ox, oy = 16, 16 + title_h
+        win_w, win_h = form_w * scale, form_h * scale
+        _fapp = form.get("appearance") or {}
+        client_y = oy + menu_h
+        _cap = form.get("caption")
+        if _cap is None:
+            title_text = f"{form['name']}（caption 未儲存）"
+        elif _cap == "":
+            title_text = f"（空 caption）（{form['name']}）"
+        elif _cap == form["name"]:
+            title_text = _cap
+        else:
+            title_text = f"{_cap}（{form['name']}）"
+
+        def draw_chrome():
+            # Win3.1 原生層：灰框、深藍標題置中、白底選單列
+            # 外框只畫邊條，不填滿（填滿會蓋掉已繪控制項）
+            for _r in ((ox - 3, oy - title_h - 3, ox, client_y + win_h + 3),
+                       (ox + win_w, oy - title_h - 3, ox + win_w + 3,
+                        client_y + win_h + 3),
+                       (ox - 3, oy - title_h - 3, ox + win_w + 3,
+                        oy - title_h),
+                       (ox - 3, client_y + win_h, ox + win_w + 3,
+                        client_y + win_h + 3)):
+                canvas.create_rectangle(*_r, fill="#c0c0c0",
+                                        outline="")
+            canvas.create_rectangle(ox - 3, oy - title_h - 3,
+                                    ox + win_w + 3,
+                                    client_y + win_h + 3,
+                                    fill="", outline="black")
+            canvas.create_rectangle(ox, oy - title_h, ox + win_w, oy,
+                                    fill="#000080", outline="")
+            # 控制選單框 + 最小/最大三角鈕（Win3.1，無 X 關閉鈕）
+            canvas.create_rectangle(ox, oy - title_h, ox + 18, oy,
+                                    fill="#c0c0c0", outline="black")
+            canvas.create_line(ox + 4, oy - title_h / 2,
+                               ox + 14, oy - title_h / 2,
+                               fill="black", width=2)
+            for _k, _up in ((1, False), (0, True)):
+                _bx = ox + win_w - 18 * (_k + 1)
+                canvas.create_rectangle(_bx, oy - title_h,
+                                        _bx + 18, oy,
+                                        fill="#c0c0c0", outline="black")
+                _cx, _cy = _bx + 9, oy - title_h / 2
+                if _up:
+                    canvas.create_polygon(_cx - 4, _cy + 3, _cx + 4,
+                                          _cy + 3, _cx, _cy - 4,
+                                          fill="black")
+                else:
+                    canvas.create_polygon(_cx - 4, _cy - 3, _cx + 4,
+                                          _cy - 3, _cx, _cy + 4,
+                                          fill="black")
+            _tf = ("Microsoft JhengHei UI", -11, "bold") \
+                if any(ord(c) > 127 for c in title_text) \
+                else ("Arial", -11, "bold")
+            canvas.create_text(ox + win_w / 2, oy - title_h / 2,
+                               anchor="center", fill="white",
+                               font=_tf, text=title_text)
+            if menu_h:
+                canvas.create_rectangle(ox, oy, ox + win_w,
+                                        oy + menu_h, fill="white",
+                                        outline="")
+                canvas.create_line(ox, oy + menu_h, ox + win_w,
+                                   oy + menu_h, fill="black")
+                mx = ox + 6
+                for ctl in menus:
+                    if (ctl.get("menu_level") or 0) != 0:
+                        continue
+                    if (ctl.get("menu") or {}).get(
+                            "visible") is False:
+                        continue
+                    m = ctl["menu"]
+                    text = (m.get("caption")
+                            or ctl["name"]).replace("&", "")
+                    tag = f"menu_{id(ctl)}"
+                    fill = "#808080" if m.get("enabled") is False \
+                        else "black"
+                    _mf = ("Microsoft JhengHei UI", -11) \
+                        if any(ord(c) > 127 for c in text) \
+                        else ("Arial", -11)
+                    item = canvas.create_text(
+                        mx, oy + menu_h / 2, anchor="w", text=text,
+                        font=_mf, fill=fill, tags=tag)
+                    bbox = canvas.bbox(item) or (mx, oy, mx + 40, oy)
+                    canvas.tag_bind(
+                        tag, "<Button-1>",
+                        lambda _e, c=ctl: self._on_menu_click(c))
+                    if getattr(self, "_preview_menu_open",
+                               None) is ctl:
+                        canvas.create_rectangle(
+                            bbox[0] - 4, oy + 1, bbox[2] + 4,
+                            oy + menu_h - 1, fill="#000080",
+                            outline="", tags=tag)
+                        canvas.tag_raise(item)
+                        canvas.itemconfigure(item, fill="white")
+                        self._menu_dropdown_x = bbox[0] - 4
+                    mx = bbox[2] + 14
+
+        canvas.create_rectangle(
+            ox, client_y, ox + win_w, client_y + win_h,
+            fill=_fapp.get("back_color")
+            or _fapp.get("back_color_default") or "#c0c0c0",
+            outline="")
+        # 表單 Picture 背景（左上裁切，無平鋪）與 Icon
+        for pic in form.get("pictures") or []:
+            if pic.get("prop") == 0x21 and pic.get("payload"):
+                self._draw_picture(canvas, pic, ox, client_y,
+                                   ox + win_w, client_y + win_h,
+                                   "crop", "form_picture")
+        max_x, max_y = ox + win_w, client_y + win_h
+        _staging = _hidden = 0
+        # 第二十輪 B：Visible=False 容器子孫跟隨隱藏（runtime
+        # 行為；舊版只隱藏本體，FontMonster 隱藏頁/FS picHidden
+        # 子項全疊繪，285 個子孫涉及 1,128 對假重疊）。祖先鏈
+        # 以 parent_pos 為準（form_preview_data 已重建）。
+        _ctls = form["controls"]
+        _hidden_anc = set()
+        _disabled_anc = set()
+        for _i, _c in enumerate(_ctls):
+            _p = _c.get("parent_pos")
+            _seen = set()
+            while _p is not None and 0 <= _p < len(_ctls) \
+                    and _p not in _seen:
+                _seen.add(_p)
+                _pa = _ctls[_p].get("appearance") or {}
+                if _pa.get("visible") is False:
+                    _hidden_anc.add(_i)
+                if _pa.get("enabled") is False:
+                    _disabled_anc.add(_i)
+                _p = _ctls[_p].get("parent_pos")
+        self._preview_disabled_anc = {
+            id(_ctls[_i]) for _i in _disabled_anc}
+        for _ci, ctl in enumerate(form["controls"]):
+            if not ctl.get("geometry"):
+                continue
+            _app = ctl.get("appearance") or {}
+            if clean and (_app.get("visible") is False
+                          or _ci in _hidden_anc):
+                _hidden += 1
+                continue
+            if clean and ctl.get("outside_form_full"):
+                _staging += 1
+                continue
+            self._draw_control(canvas, ctl, ox, client_y, scale)
+            if not clean:
+                _ag = ctl.get("geometry_abs") or ctl["geometry"]
+                max_x = max(max_x, ox + (_ag[0] + _ag[2]) * scale)
+                max_y = max(max_y,
+                            client_y + (_ag[1] + _ag[3]) * scale)
+        if clean:
+            # 表單 client 裁切：遮罩窗外溢出（runtime 行為）
+            _bg = "#808080"
+            canvas.create_rectangle(0, 0, ox - 3, max_y + 60,
+                                    fill=_bg, outline="")
+            canvas.create_rectangle(ox + win_w + 3, 0, max_x + 400,
+                                    max_y + 60, fill=_bg, outline="")
+            canvas.create_rectangle(0, client_y + win_h + 3,
+                                    max_x + 400, max_y + 60,
+                                    fill=_bg, outline="")
+            canvas.create_rectangle(0, 0, max_x + 400,
+                                    oy - title_h - 3,
+                                    fill=_bg, outline="")
+        draw_chrome()
+        for pic in form.get("pictures") or []:
+            if pic.get("prop") == 0x23 and pic.get("payload"):
+                self._draw_picture(canvas, pic, ox + 2,
+                                   oy - title_h + 2, ox + 16,
+                                   oy - 2, "fit", "form_icon")
+        if menu_h and getattr(self, "_preview_menu_open", None):
+            self._draw_menu_dropdown(canvas, form, menus, ox,
+                                     oy + menu_h)
+        _notes = []
+        if clean and _staging:
+            _notes.append(f"表單外停放 {_staging} 個"
+                          "（runtime 裁切，除錯模式可看）")
+        if clean and _hidden:
+            _notes.append(f"Visible=False {_hidden} 個已隱藏")
+        if _notes:
+            canvas.create_text(ox, client_y + win_h + 14,
+                               anchor="nw", fill="white",
+                               font=("Microsoft JhengHei UI", -11),
+                               text="；".join(_notes))
+            max_y += 22
+        canvas.configure(scrollregion=(0, 0, max_x + 24, max_y + 24))
+
+
+    def _on_menu_click(self, ctl):
+        self._preview_menu_open = None if \
+            getattr(self, "_preview_menu_open", None) is ctl else ctl
+        if self.preview_current:
+            self._set_text(self.preview_prop, control_property_text(
+                self.preview_current, ctl))
+        self._draw_preview()
+
+    def _draw_menu_dropdown(self, canvas, form, menus, ox, top_y):
+        """展開的下拉選單（子階層縮排；勾選/快捷鍵/分隔線/
+        子選單箭頭/停用灰字。近似外觀，狀態來源見屬性欄）。"""
+        open_ctl = self._preview_menu_open
+        try:
+            start = menus.index(open_ctl)
+        except ValueError:
+            return
+        rows = []
+        for ctl in menus[start + 1:]:
+            if (ctl.get("menu_level") or 0) == 0:
+                break
+            if (ctl.get("menu") or {}).get("visible") is False:
+                continue  # Visible=False 下拉項不繪（屬性欄明標）
+            rows.append(ctl)
+        if not rows:
+            return
+        row_h, width = 18, 250
+        x0 = getattr(self, "_menu_dropdown_x", ox + 2)
+        x1, y1 = x0 + width, top_y + row_h * len(rows) + 4
+        canvas.create_rectangle(x0 + 3, top_y + 3, x1 + 3, y1 + 3,
+                                fill="#808080", outline="")
+        canvas.create_rectangle(x0, top_y, x1, y1, fill="white",
+                                outline="black")
+        font = ("Arial", -11)
+        for k, ctl in enumerate(rows):
+            m = ctl["menu"]
+            ry = top_y + 2 + k * row_h
+            tag = f"menuitem_{id(ctl)}"
+            if m.get("separator"):
+                canvas.create_line(x0 + 4, ry + row_h / 2,
+                                   x1 - 4, ry + row_h / 2,
+                                   fill="#808080", tags=tag)
+                canvas.create_line(x0 + 4, ry + row_h / 2 + 1,
+                                   x1 - 4, ry + row_h / 2 + 1,
+                                   fill="white", tags=tag)
+            else:
+                indent = ((ctl.get("menu_level") or 1) - 1) * 14
+                fill = "#808080" if m.get("enabled") is False \
+                    else "black"
+                if m.get("checked"):
+                    canvas.create_text(x0 + 8 + indent,
+                                       ry + row_h / 2, text="✓",
+                                       font=font, fill=fill, tags=tag)
+                text = (m.get("caption") or ctl["name"]).replace(
+                    "&", "")
+                canvas.create_text(x0 + 22 + indent, ry + row_h / 2,
+                                   anchor="w", text=text, font=font,
+                                   fill=fill, tags=tag)
+                if m.get("shortcut"):
+                    canvas.create_text(x1 - 22, ry + row_h / 2,
+                                       anchor="e",
+                                       text=m["shortcut"], font=font,
+                                       fill=fill, tags=tag)
+                if m.get("has_children"):
+                    canvas.create_text(x1 - 8, ry + row_h / 2,
+                                       text="▶", font=font,
+                                       fill=fill, tags=tag)
+            canvas.tag_bind(
+                tag, "<Button-1>",
+                lambda _e, c=ctl: self._on_control_click(c))
+
+    def _draw_picture(self, canvas, pic, x0, y0, x1, y1, mode, tag,
+                      src_rect=None):
+        """解碼圖片 span 並繪入矩形；失敗回 False（呼叫端明標）。"""
+        if not pic.get("payload"):
+            return False
+        w, h, rgba, _fmt, err = _fp_decode_picture(pic["payload"])
+        if not rgba:  # WMF 部分未支援仍繪已解部分（屬性欄明標）
+            return False
+        tw, th = max(1, round(x1 - x0)), max(1, round(y1 - y0))
+        if mode == "natural":
+            # PictureBox 等：原尺寸（以預覽 scale 換算由呼叫端給矩形
+            # 尺寸上限，超出裁切）——此處 tw/th 即控制項矩形，crop
+            mode = "crop"
+        try:
+            img = self.tk.PhotoImage(
+                data=_fp_picture_png(rgba, w, h, tw, th, mode,
+                                     src_rect=src_rect))
+        except Exception:
+            return False
+        self._preview_images.append(img)
+        canvas.create_image(x0, y0, anchor="nw", image=img, tags=tag)
+        return True
+
+    def _mhcards_atlas(self):
+        """同目錄 MHCARDS.DLL 牌面圖集（靜態提取 BITMAP 1，不執行）；
+        快取於實例；無檔/解析失敗回 None（呼叫端近似明標）。"""
+        cached = getattr(self, "_mhcards_cache", "unset")
+        if cached != "unset":
+            return cached
+        result = None
+        exe = getattr(self, "exe_path", "") or ""
+        folder = os.path.dirname(os.path.abspath(exe)) if exe else ""
+        if folder and os.path.isdir(folder):
+            for name in os.listdir(folder):
+                if name.lower() == "mhcards.dll":
+                    try:
+                        with open(os.path.join(folder, name), "rb") as fh:
+                            data = fh.read()
+                        w, h, rgba, err = _fp_ne_bitmap_rgba(data, 1)
+                        if rgba and (w, h) == (962, 495):
+                            result = (w, h, rgba)
+                    except OSError:
+                        result = None
+                    break
+        self._mhcards_cache = result
+        return result
+
+    def _draw_control(self, canvas, ctl, ox, oy, scale):
+        # 第十七輪 B：以容器累加絕對座標繪製（geometry 為相對值）
+        left, top, width, height = ctl.get("geometry_abs") \
+            or ctl["geometry"]
+        clean = getattr(self, "preview_clean", True)
+        x0, y0 = ox + left * scale, oy + top * scale
+        x1, y1 = x0 + max(width * scale, 4), y0 + max(height * scale, 4)
+        cls = ctl.get("class_name") or ""
+        caption = (ctl.get("caption") or "").replace("&", "")
+        # 乾淨模式 caption 缺失畫空白（runtime 真值），不拿名稱冒充
+        label = caption if clean else (caption or ctl["name"])
+        tag = f"ctl_{id(ctl)}"
+        # 第十四輪 C2：依解析外觀屬性繪製（缺值才用舊近似色盤）。
+        # 注意 D patch 合併點：VBX:SSPanel/SSFrame/SSCommand/SSCheck/
+        # SSOption 分支顏色改讀 appearance（SSPanel back=prop3、
+        # fore=prop22），與 D 的 color03 填色同義，勿重複疊加。
+        app = ctl.get("appearance") or {}
+        back = app.get("back_color")
+        if back is None and cls not in (
+                "CommandButton", "Label", "Frame", "CheckBox",
+                "OptionButton", "Image"):
+            back = app.get("back_color_default")
+        fore = app.get("fore_color") or app.get("fore_color_default") \
+            or "black"
+        if app.get("enabled") is False or id(ctl) in getattr(
+                self, "_preview_disabled_anc", ()):
+            # 第二十輪 B：Enabled=False 容器子孫同灰（94 個）
+            fore = "#808080"
+        font = self._preview_font(app, scale, label)
+        if cls == "VBX:MhInvisible":
+            # C2：類別名證據為設計時不可見控制項（推定），虛框明標
+            canvas.create_rectangle(x0, y0, x1, y1, fill="",
+                                    outline="#808080", dash=(4, 2),
+                                    tags=tag)
+            canvas.create_text((x0 + x1) / 2, (y0 + y1) / 2,
+                               text=f"{ctl['name']}\n（設計時不可見，推定）",
+                               font=font, fill="#808080",
+                               justify="center",
+                               width=max(x1 - x0 - 4, 10), tags=tag)
+        elif False:
+            pass
+        elif cls == "CommandButton":
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#c0c0c0",
+                outline="black",
+                width=2 if app.get("default") else 1, tags=tag)
+            canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                               fill="white", tags=tag)
+            canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                               fill="white", tags=tag)
+            canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
+                               fill="#808080", tags=tag)
+            canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
+                               fill="#808080", tags=tag)
+            canvas.create_text(
+                (x0 + x1) / 2, (y0 + y1) / 2,
+                text=self._clip_single(label, font, x1 - x0 - 6),
+                font=font, fill=fore, tags=tag)
+        elif cls == "Line" and ctl.get("line_points"):
+            lx1, ly1, lx2, ly2 = ctl["line_points"]
+            _off = (left - ctl["geometry"][0],
+                    top - ctl["geometry"][1])
+            lx1, ly1 = lx1 + _off[0], ly1 + _off[1]
+            lx2, ly2 = lx2 + _off[0], ly2 + _off[1]
+            canvas.create_line(
+                ox + lx1 * scale, oy + ly1 * scale,
+                ox + lx2 * scale, oy + ly2 * scale,
+                fill=app.get("border_color")
+                or app.get("border_color_default") or "black",
+                width=max(1, min(5, app.get("border_width") or 1)),
+                tags=tag)
+        elif cls == "Label":
+            _transparent = app.get("back_style") == 0
+            _bordered = app.get("border_style") == 1
+            canvas.create_rectangle(
+                x0, y0, x1, y1,
+                fill="" if _transparent else (back or "#c0c0c0"),
+                outline="black" if _bordered else
+                ("" if clean else "#a0a0a0"),
+                dash=() if (_bordered or clean) else (2, 2),
+                tags=tag)
+            _align = app.get("alignment") or 0
+            _tx, _anchor, _just = ((x0 + 2, "nw", "left") if _align == 0
+                                   else (x1 - 2, "ne", "right")
+                                   if _align == 1 else
+                                   ((x0 + x1) / 2, "n", "center"))
+            canvas.create_text(
+                _tx, y0 + 1, anchor=_anchor,
+                text=self._wrap_clip(label, font,
+                                     max(x1 - x0 - 4, 10),
+                                     max(y1 - y0 - 2, 8)),
+                font=font, justify=_just,
+                fill=fore if caption else "#606060", tags=tag)
+        elif cls in ("TextBox", "ListBox", "ComboBox", "DriveListBox",
+                     "DirListBox", "FileListBox"):
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "white",
+                outline="" if app.get("border_style") == 0 else "black",
+                tags=tag)
+            _align = app.get("alignment") or 0
+            _tx, _anchor, _just = ((x0 + 3, "nw", "left") if _align == 0
+                                   else (x1 - 3, "ne", "right")
+                                   if _align == 1 else
+                                   ((x0 + x1) / 2, "n", "center"))
+            _txt = caption if clean else label
+            canvas.create_text(
+                _tx, y0 + 2, anchor=_anchor,
+                text=self._wrap_clip(_txt, font,
+                                     max(x1 - x0 - 6, 10),
+                                     max(y1 - y0 - 4, 8)),
+                font=font,
+                fill=fore if app.get("fore_color") else "#404040",
+                justify=_just, tags=tag)
+            if cls == "ComboBox":
+                _bw = max(12, min(18, y1 - y0))
+                canvas.create_rectangle(x1 - _bw, y0, x1, y1,
+                                        fill="#c0c0c0", outline="black",
+                                        tags=tag)
+                canvas.create_line(x1 - _bw + 1, y0 + 1, x1 - 1,
+                                   y0 + 1, fill="white", tags=tag)
+                canvas.create_polygon(
+                    x1 - _bw / 2 - 4, (y0 + y1) / 2 - 2,
+                    x1 - _bw / 2 + 4, (y0 + y1) / 2 - 2,
+                    x1 - _bw / 2, (y0 + y1) / 2 + 3,
+                    fill="black", tags=tag)
+        elif cls in ("PictureBox", "Image", "VBX:PictureClip",
+                     "VBX:SSRibbon") or \
+                (cls.startswith("VBX:") and ctl.get("pictures")):
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#e8e8e8",
+                outline="" if app.get("border_style") == 0 else "black",
+                tags=tag)
+            pic = next((p for p in ctl.get("pictures") or []
+                        if p.get("payload")), None)
+            drawn = False
+            if pic:
+                # 第十四輪 A 模式繪製：Image Stretch=True 填滿縮放、
+                # False 原尺寸左上；PictureBox 左上裁切（WMF 縮放）；
+                # PictureClip 整表+格線+目前格（GraphicCell 0）框選，
+                # runtime 不可見以虛線框明標
+                pm = ctl.get("picture_mode") or {}
+                if cls == "Image":
+                    mode = "stretch" if pm.get("stretch") else "crop"
+                elif pm.get("mode") in ("stretch-metafile",
+                                        "stretch"):
+                    mode = "stretch"
+                else:
+                    mode = "crop"
+                drawn = self._draw_picture(
+                    canvas, pic, x0, y0, x1, y1, mode, tag)
+                if drawn and not clean and cls == "VBX:PictureClip":
+                    rows = pm.get("rows") or 1
+                    cols = pm.get("cols") or 1
+                    for c_ in range(1, cols):
+                        gx = x0 + (x1 - x0) * c_ / cols
+                        canvas.create_line(gx, y0, gx, y1,
+                                           fill="#c00000", dash=(3, 3),
+                                           tags=tag)
+                    for r_ in range(1, rows):
+                        gy = y0 + (y1 - y0) * r_ / rows
+                        canvas.create_line(x0, gy, x1, gy,
+                                           fill="#c00000", dash=(3, 3),
+                                           tags=tag)
+                    cell = pm.get("graphic_cell") or 0
+                    ccx, ccy = cell % cols, cell // cols
+                    canvas.create_rectangle(
+                        x0 + (x1 - x0) * ccx / cols,
+                        y0 + (y1 - y0) * ccy / rows,
+                        x0 + (x1 - x0) * (ccx + 1) / cols,
+                        y0 + (y1 - y0) * (ccy + 1) / rows,
+                        outline="#c00000", width=2, tags=tag)
+                    canvas.create_rectangle(x0, y0, x1, y1, fill="",
+                                            outline="#808080",
+                                            dash=(4, 2), tags=tag)
+                    canvas.create_text(
+                        x0 + 3, y1 - 3, anchor="sw", font=font,
+                        fill="#c00000", tags=tag,
+                        text=f"PictureClip {rows}x{cols} 格"
+                             f"（目前格 {cell} 推定，runtime 不可見）")
+            # 第十五輪 D：多圖 payload 選擇修正——主圖（第一張）
+            # 之外的圖（DragIcon prop 0x2b 等）以右下 inset 徽章
+            # 繪出並標 prop 名，不再未繪（TTT 2 張 DragIcon）
+            _extras = [] if clean else [
+                p for p in ctl.get("pictures") or []
+                if p.get("payload") and p is not pic]
+            for _k, _extra in enumerate(_extras):
+                _sz = max(16, min(36, int(min(x1 - x0, y1 - y0) * 0.55)))
+                _ex1 = x1 - 2 - _k * (_sz + 14)
+                _ey1 = y1 - 2
+                canvas.create_rectangle(
+                    _ex1 - _sz - 1, _ey1 - _sz - 13, _ex1 + 1, _ey1 + 1,
+                    fill="white", outline="#c00000", tags=tag)
+                if self._draw_picture(canvas, _extra, _ex1 - _sz,
+                                      _ey1 - _sz, _ex1, _ey1,
+                                      "fit", tag):
+                    drawn = True
+                canvas.create_text(
+                    _ex1 - _sz / 2, _ey1 - _sz - 7,
+                    font=("Microsoft JhengHei UI", 7),
+                    fill="#c00000", tags=tag,
+                    text="DragIcon" if _extra.get("prop") == 0x2B
+                    else "附圖")
+            if not drawn and not clean:
+                canvas.create_line(x0, y0, x1, y1, fill="#a0a0a0", tags=tag)
+                canvas.create_line(x0, y1, x1, y0, fill="#a0a0a0", tags=tag)
+                note = ctl["name"]
+                if pic and not pic.get("payload"):
+                    note += "\n（圖片 payload 不可用，見屬性）"
+                elif ctl.get("pictures"):
+                    note += "\n（圖片解碼失敗，見屬性）"
+                if not clean:
+                    canvas.create_text(
+                        x0 + 3, y0 + 3, anchor="nw", text=note[:40],
+                        justify="left",
+                        font=("Microsoft JhengHei UI", -10),
+                        fill="#606060",
+                        width=max(x1 - x0 - 6, 10), tags=tag)
+        elif cls == "Frame":
+            _no_border = app.get("border_style") == 0
+            if back:
+                canvas.create_rectangle(x0, y0, x1, y1, fill=back,
+                                        outline="", tags=tag)
+            _fh = self._text_measure(font, "Ag")[1] / 2
+            canvas.create_rectangle(
+                x0, y0 + _fh, x1, y1, fill="",
+                outline="" if _no_border else "black", tags=tag)
+            if caption:
+                _tw = self._text_measure(font, caption)[0] + 6
+                canvas.create_rectangle(
+                    x0 + 6, y0, x0 + 6 + _tw,
+                    y0 + _fh * 2, fill=back or "#c0c0c0",
+                    outline="", tags=tag)
+            canvas.create_text(x0 + 9, y0 + _fh, anchor="w",
+                               text=self._clip_single(
+                                   label, font, x1 - x0 - 16),
+                               font=font, fill=fore, tags=tag)
+        elif cls in ("CheckBox", "OptionButton"):
+            if back:
+                canvas.create_rectangle(x0, y0, x1, y1, fill=back,
+                                        outline="", tags=tag)
+            box = max(8, min(13, round(13 * scale * 15),
+                              max(y1 - y0 - 2, 8)))
+            _by = y0 + max(0, (y1 - y0 - box) / 2)
+            if cls == "CheckBox":
+                canvas.create_rectangle(x0, _by, x0 + box, _by + box,
+                                        fill="white", outline="black",
+                                        tags=tag)
+            else:
+                canvas.create_oval(x0, _by, x0 + box, _by + box,
+                                   fill="white", outline="black", tags=tag)
+            if app.get("value"):
+                if cls == "CheckBox":
+                    # Win3.1 勾選是對角 X，不是 ✓
+                    canvas.create_line(x0 + 2, _by + 2, x0 + box - 2,
+                                       _by + box - 2, fill=fore,
+                                       width=2, tags=tag)
+                    canvas.create_line(x0 + box - 2, _by + 2, x0 + 2,
+                                       _by + box - 2, fill=fore,
+                                       width=2, tags=tag)
+                else:
+                    canvas.create_oval(x0 + box * 0.3, _by + box * 0.3,
+                                       x0 + box * 0.7, _by + box * 0.7,
+                                       fill=fore, outline="", tags=tag)
+            canvas.create_text(
+                x0 + box + 4, (y0 + y1) / 2, anchor="w",
+                text=self._clip_single(label, font,
+                                       x1 - x0 - box - 6),
+                font=font, fill=fore, tags=tag)
+        elif cls == "Shape":
+            # v15：FillStyle=0 實心用 FillColor、BackStyle=1 不透明
+            # 用 BackColor；缺值用 runtime 預設（Fill 黑/Back 白/
+            # Border 黑）；形狀槽 11（2/3 橢圓、4/5 圓角近似矩形）
+            if app.get("fill_style") == 0:
+                _fill = app.get("fill_color") \
+                    or app.get("fill_color_default") or ""
+            elif app.get("back_style") == 1:
+                _fill = back or ""
+            else:
+                _fill = ""
+            _outline = app.get("border_color") \
+                or app.get("border_color_default") or "black"
+            _bw = max(1, min(5, app.get("border_width") or 1))
+            if app.get("shape") in (2, 3):
+                canvas.create_oval(x0, y0, x1, y1, fill=_fill,
+                                   outline=_outline, width=_bw,
+                                   tags=tag)
+            else:
+                canvas.create_rectangle(x0, y0, x1, y1,
+                                        fill=_fill,
+                                        outline=_outline, width=_bw,
+                                        tags=tag)
+        elif cls in ("VBX:SSPanel", "VBX:MhThreed"):
+            # 3D 面板近似：底色讀 appearance back（C2 prop3，
+            # 與 D color03 同義，缺值才 fallback color03，不疊加）
+            fill = back or (ctl.get("vbx") or {}).get("color03") \
+                or "#c0c0c0"
+            canvas.create_rectangle(x0, y0, x1, y1, fill=fill,
+                                    outline="#808080", tags=tag)
+            canvas.create_line(x0, y0, x1, y0, fill="white", tags=tag)
+            canvas.create_line(x0, y0, x0, y1, fill="white", tags=tag)
+            canvas.create_line(x0, y1, x1, y1, fill="#404040", tags=tag)
+            canvas.create_line(x1, y0, x1, y1, fill="#404040", tags=tag)
+            canvas.create_line(x0 + 2, y0 + 2, x1 - 2, y0 + 2,
+                               fill="#e8e8e8", tags=tag)
+            canvas.create_line(x0 + 2, y1 - 2, x1 - 2, y1 - 2,
+                               fill="#606060", tags=tag)
+            if caption:
+                canvas.create_text(
+                    (x0 + x1) / 2, (y0 + y1) / 2,
+                    text=self._wrap_clip(caption, font,
+                                         max(x1 - x0 - 6, 10),
+                                         max(y1 - y0 - 4, 8)),
+                    font=font, fill=fore, justify="center", tags=tag)
+        elif cls == "VBX:SSFrame":
+            # SSFrame 近似：斜邊框 + 左上 caption（非置中面板）
+            canvas.create_rectangle(x0, y0 + 6, x1, y1, fill="",
+                                    outline="#808080", tags=tag)
+            canvas.create_rectangle(x0 + 1, y0 + 7, x1 - 1, y1 - 1,
+                                    fill="", outline="white", tags=tag)
+            if caption:
+                tw = min(max(len(caption) * 7 + 8, 30), x1 - x0 - 8)
+                canvas.create_rectangle(x0 + 6, y0, x0 + 6 + tw,
+                                        y0 + 13,
+                                        fill=back or "#c0c0c0",
+                                        outline="", tags=tag)
+                canvas.create_text(
+                    x0 + 8, y0 + 6, anchor="w",
+                    text=self._clip_single(caption, font,
+                                           x1 - x0 - 16),
+                    font=font, fill=fore, tags=tag)
+        elif cls == "VBX:SSCommand":
+            canvas.create_rectangle(x0, y0, x1, y1,
+                                    fill=back or "#c0c0c0",
+                                    outline="black", tags=tag)
+            canvas.create_line(x0, y0, x1, y0, fill="white", tags=tag)
+            canvas.create_line(x0, y0, x0, y1, fill="white", tags=tag)
+            canvas.create_line(x0, y1, x1, y1, fill="#404040", tags=tag)
+            canvas.create_line(x1, y0, x1, y1, fill="#404040", tags=tag)
+            if not caption and (ctl.get("font") or "") == "Wingdings":
+                # 方向按鈕（NEDWORLD）：原字元未解，依名稱方向近似
+                arrow = {"NW": "↖", "NE": "↗", "SW": "↙", "SE": "↘",
+                         "N": "↑", "S": "↓", "W": "←", "E": "→"}.get(
+                             ctl["name"].replace("Button", ""), "◆")
+                label = arrow
+            canvas.create_text(
+                (x0 + x1) / 2, (y0 + y1) / 2,
+                text=self._clip_single(label, font, x1 - x0 - 6),
+                font=font, fill=fore, tags=tag)
+        elif cls in ("VBX:SSCheck", "VBX:SSOption"):
+            box = min(13, max(y1 - y0 - 2, 8))
+            if cls == "VBX:SSCheck":
+                canvas.create_rectangle(x0, y0 + 1, x0 + box, y0 + 1 + box,
+                                        fill="white", outline="black",
+                                        tags=tag)
+            else:
+                canvas.create_oval(x0, y0 + 1, x0 + box, y0 + 1 + box,
+                                   fill="white", outline="black", tags=tag)
+            if (ctl.get("vbx") or {}).get("checked_candidate"):
+                canvas.create_oval(x0 + 3, y0 + 4, x0 + box - 3,
+                                   y0 + box - 2, fill="black",
+                                   outline="", tags=tag)
+            canvas.create_text(
+                x0 + box + 4, (y0 + y1) / 2, anchor="w",
+                # 第二十輪 B：比照 CheckBox 單行裁切（舊版不裁，
+                # DBLMATCH/NEDWORLD 5 例文字溢出框外）
+                text=self._clip_single(label, font,
+                                       x1 - x0 - box - 6),
+                font=font, fill=fore, tags=tag)
+        elif cls == "VBX:MhCardDeck":
+            # 第十五輪 D：牌背朝上（Value 預設 0=Back）；同目錄有
+            # MHCARDS.DLL 時靜態提取圖集真牌背繪出（不執行 DLL），
+            # 無檔才以序號近似色盤+斜紋明標
+            pm = ctl.get("picture_mode") or {}
+            back = pm.get("card_back_effective")
+            if back is None:
+                back = pm.get("card_back") or 0
+            back_name = pm.get("card_back_name") or ""
+            atlas = self._mhcards_atlas()
+            drawn_card = False
+            if atlas:
+                _aw, _ah, _argba = atlas
+                _cw, _ch, _crgba = _fp_mhcards_cell(
+                    _argba, _aw, _ah, 4, back)
+                if _crgba:
+                    try:
+                        _img = self.tk.PhotoImage(data=_fp_picture_png(
+                            _crgba, _cw, _ch,
+                            max(1, round(x1 - x0)),
+                            max(1, round(y1 - y0)), "stretch"))
+                        self._preview_images.append(_img)
+                        canvas.create_image(x0, y0, anchor="nw",
+                                            image=_img, tags=tag)
+                        drawn_card = True
+                    except Exception:
+                        drawn_card = False
+            if drawn_card:
+                canvas.create_text(
+                    x0 + 2, y1 - 2, anchor="sw", font=font,
+                    fill="#c00000", tags=tag,
+                    text=f"CardBack={back}")
+            else:
+                palette = ["#3050a0", "#a03030", "#308050", "#7050a0",
+                           "#a07030", "#307080", "#803060", "#506030",
+                           "#304070", "#906020", "#206050", "#602040",
+                           "#405060"]
+                fill = palette[back % len(palette)]
+                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                        outline="black", tags=tag)
+                canvas.create_rectangle(x0 + 3, y0 + 3, x1 - 3, y1 - 3,
+                                        fill=fill, outline="white",
+                                        tags=tag)
+                step = 10
+                k = -int(y1 - y0)
+                while k < int(x1 - x0):
+                    canvas.create_line(max(x0 + 3, x0 + k), y1 - 3,
+                                       min(x1 - 3, x0 + k + (y1 - y0)),
+                                       y0 + 3, fill="#ffffff", tags=tag)
+                    k += step
+                canvas.create_text(
+                    (x0 + x1) / 2, (y0 + y1) / 2, font=font,
+                    fill="white", width=max(x1 - x0 - 4, 10), tags=tag,
+                    text=f"{ctl['name']}\nCardBack={back} {back_name}"
+                         f"（無 MHCARDS.DLL，近似）")
+        elif cls == "VBX:MMControl":
+            # 多媒體按鈕列近似：9 顆分段斜邊按鈕 + 符號
+            canvas.create_rectangle(x0, y0, x1, y1, fill="#c0c0c0",
+                                    outline="black", tags=tag)
+            glyphs = ["|◀", "◀◀", "▶", "❚❚", "■", "●", "▶▶", "▶|", "⏏"]
+            bw = (x1 - x0) / len(glyphs)
+            for k, glyph in enumerate(glyphs):
+                bx0, bx1 = x0 + k * bw, x0 + (k + 1) * bw
+                canvas.create_rectangle(bx0 + 1, y0 + 2, bx1 - 1,
+                                        y1 - 2, fill="#c0c0c0",
+                                        outline="#808080", tags=tag)
+                canvas.create_line(bx0 + 1, y0 + 2, bx1 - 1, y0 + 2,
+                                   fill="white", tags=tag)
+                canvas.create_text((bx0 + bx1) / 2, (y0 + y1) / 2,
+                                   text=glyph, font=font, tags=tag)
+        elif cls in ("VBX:Grid", "VBX:ClfFld100"):
+            vbx = ctl.get("vbx") or {}
+            rows = vbx.get("grid_rows") or 6
+            cols = vbx.get("grid_cols") or 6
+            canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                    outline="black", tags=tag)
+            for k in range(1, cols):
+                gx = x0 + (x1 - x0) * k / cols
+                canvas.create_line(gx, y0, gx, y1, fill="#c0c0c0",
+                                   tags=tag)
+            for k in range(1, rows):
+                gy = y0 + (y1 - y0) * k / rows
+                canvas.create_line(x0, gy, x1, gy, fill="#c0c0c0",
+                                   tags=tag)
+            canvas.create_rectangle(x0, y0, x1,
+                                    y0 + min(16, (y1 - y0) / rows),
+                                    fill="#c0c0c0", outline="",
+                                    tags=tag)
+            canvas.create_text(x0 + 3, y0 + 3, anchor="nw",
+                               text=f"{ctl['name']} {cls}",
+                               font=font, fill="#404040", tags=tag)
+        elif cls == "VBX:GRAPH":
+            canvas.create_rectangle(x0, y0, x1, y1, fill="white",
+                                    outline="black", tags=tag)
+            ax, ay = x0 + 24, y1 - 18
+            canvas.create_line(ax, y0 + 8, ax, ay, fill="black",
+                               tags=tag)
+            canvas.create_line(ax, ay, x1 - 8, ay, fill="black",
+                               tags=tag)
+            for k, frac in enumerate((0.45, 0.7, 0.3, 0.85, 0.55)):
+                bx0 = ax + 8 + k * max((x1 - ax - 16) / 5, 6)
+                bw = max((x1 - ax - 16) / 5 - 6, 4)
+                canvas.create_rectangle(
+                    bx0, ay - (ay - y0 - 16) * frac, bx0 + bw, ay,
+                    fill="#3050a0", outline="black", tags=tag)
+            canvas.create_text(x0 + 3, y0 + 3, anchor="nw",
+                               text=f"{ctl['name']} GRAPH（近似）",
+                               font=font, fill="#404040", tags=tag)
+        elif cls == "VBX:TxtWnd":
+            canvas.create_rectangle(x0, y0, x1, y1, fill="#000000",
+                                    outline="black", tags=tag)
+            for k in range(4):
+                ly = y0 + 12 + k * 14
+                if ly < y1 - 6:
+                    canvas.create_line(x0 + 8, ly,
+                                       x0 + 8 + (x1 - x0) * 0.55,
+                                       ly, fill="#00c000", tags=tag)
+            canvas.create_text(x0 + 3, y1 - 12, anchor="sw",
+                               text=f"{ctl['name']} TxtWnd（近似）",
+                               font=font, fill="#00c000", tags=tag)
+        elif cls in ("HScrollBar", "VScrollBar"):
+            canvas.create_rectangle(x0, y0, x1, y1, fill="#e8e8e8",
+                                    outline="black", tags=tag)
+            _horiz = cls == "HScrollBar"
+            _btn = min(16, (x1 - x0) / 2 if _horiz else (y1 - y0) / 2)
+            for _end in (0, 1):
+                if _horiz:
+                    _bx0 = x0 if _end == 0 else x1 - _btn
+                    canvas.create_rectangle(
+                        _bx0, y0, _bx0 + _btn, y1, fill="#c0c0c0",
+                        outline="black", tags=tag)
+                    _cx, _cy = _bx0 + _btn / 2, (y0 + y1) / 2
+                    _d = -1 if _end == 0 else 1
+                    canvas.create_polygon(
+                        _cx + 4 * _d, _cy, _cx - 3 * _d, _cy - 4,
+                        _cx - 3 * _d, _cy + 4, fill="black", tags=tag)
+                else:
+                    _by0 = y0 if _end == 0 else y1 - _btn
+                    canvas.create_rectangle(
+                        x0, _by0, x1, _by0 + _btn, fill="#c0c0c0",
+                        outline="black", tags=tag)
+                    _cx, _cy = (x0 + x1) / 2, _by0 + _btn / 2
+                    _d = -1 if _end == 0 else 1
+                    canvas.create_polygon(
+                        _cx, _cy + 4 * _d, _cx - 4, _cy - 3 * _d,
+                        _cx + 4, _cy - 3 * _d, fill="black", tags=tag)
+            # 滑塊（位置未知，置於起端，推定）
+            if _horiz and x1 - x0 > _btn * 2 + 8:
+                canvas.create_rectangle(
+                    x0 + _btn, y0, x0 + _btn + 16, y1,
+                    fill="#c0c0c0", outline="black", tags=tag)
+            elif not _horiz and y1 - y0 > _btn * 2 + 8:
+                canvas.create_rectangle(
+                    x0, y0 + _btn, x1, y0 + _btn + 16,
+                    fill="#c0c0c0", outline="black", tags=tag)
+        elif cls == "VBX:Label3D":
+            if back:
+                canvas.create_rectangle(x0, y0, x1, y1, fill=back,
+                                        outline="", tags=tag)
+            canvas.create_text(
+                x0 + 2, y0 + 1, anchor="nw",
+                text=self._wrap_clip(label, font,
+                                     max(x1 - x0 - 4, 10),
+                                     max(y1 - y0 - 2, 8)),
+                font=font, fill=fore, tags=tag)
+        elif cls == "VBX:Mh3dButn":
+            canvas.create_rectangle(x0, y0, x1, y1,
+                                    fill=back or "#c0c0c0",
+                                    outline="black", tags=tag)
+            canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                               fill="white", tags=tag)
+            canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                               fill="white", tags=tag)
+            canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
+                               fill="#808080", tags=tag)
+            canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
+                               fill="#808080", tags=tag)
+            canvas.create_text(
+                (x0 + x1) / 2, (y0 + y1) / 2,
+                text=self._clip_single(label, font, x1 - x0 - 6),
+                font=font, fill=fore, tags=tag)
+        elif cls == "VBX:VideoSoftElastic":
+            # 第十六輪：Elastic 為可縮放容器，容器框+左上小標
+            # （parent 階層無證據，僅呈現推定）
+            canvas.create_rectangle(x0, y0, x1, y1,
+                                    fill=back or "#c0c0c0",
+                                    outline="#808080", tags=tag)
+            if not clean:
+                canvas.create_rectangle(x0 + 2, y0 + 2, x1 - 2,
+                                        y1 - 2, fill="",
+                                        outline="#a0a0a0",
+                                        dash=(3, 3), tags=tag)
+            canvas.create_text(
+                x0 + 4, y0 + 3, anchor="nw",
+                text=(caption or ctl["name"])[:40], font=font,
+                fill=fore if caption else "#606060",
+                width=max(x1 - x0 - 8, 10), tags=tag)
+        elif cls in ("VBX:ctCHECK", "VBX:SpinButton", "VBX:Spin",
+                     "VBX:MListBox", "VBX:BL3DPush",
+                     "VBX:AniPushButton", "VBX:PicBtn",
+                     "VBX:ctTIPS", "VBX:CGroupBox", "VBX:BLCtl3D",
+                     "VBX:BLFormEx", "VBX:vsInForm"):
+            # 第二十一輪 VBX 外觀逼近（類別語意推定，caption/幾何/
+            # 顏色為解析證實值）：ctCHECK 核取方塊、SpinButton/Spin
+            # 上下箭頭、MListBox 清單、BL3DPush/AniPushButton/
+            # PicBtn 按鈕、ctTIPS 提示標籤、CGroupBox 群組框、
+            # BLCtl3D/BLFormEx/vsInForm 容器面板。126 支普查實例：
+            # ctCHECK 68、ctTIPS 46、SpinButton 38、Spin 6、
+            # CGroupBox 9、vsInForm 7、MListBox 5、BL3DPush 4 等，
+            # 舊版全落通用灰框。
+            if cls == "VBX:ctCHECK":
+                _bw = min(13, max(8, y1 - y0 - 4))
+                canvas.create_rectangle(
+                    x0 + 1, (y0 + y1) / 2 - _bw / 2, x0 + 1 + _bw,
+                    (y0 + y1) / 2 + _bw / 2, fill="white",
+                    outline="black", tags=tag)
+                canvas.create_text(
+                    x0 + _bw + 5, (y0 + y1) / 2, anchor="w",
+                    text=self._clip_single(label, font,
+                                           x1 - x0 - _bw - 8),
+                    font=font, fill=fore, tags=tag)
+            elif cls in ("VBX:SpinButton", "VBX:Spin"):
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#c0c0c0",
+                    outline="black", tags=tag)
+                _mid = (y0 + y1) / 2
+                canvas.create_line(x0, _mid, x1, _mid,
+                                   fill="#808080", tags=tag)
+                _cx = (x0 + x1) / 2
+                canvas.create_polygon(
+                    _cx - 4, _mid - 3, _cx + 4, _mid - 3,
+                    _cx, y0 + 3, fill="black", tags=tag)
+                canvas.create_polygon(
+                    _cx - 4, _mid + 3, _cx + 4, _mid + 3,
+                    _cx, y1 - 3, fill="black", tags=tag)
+            elif cls == "VBX:MListBox":
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "white",
+                    outline="black", tags=tag)
+                _lh = max(12, self._text_measure(font, "Ag")[1])
+                _row = y0 + 2
+                while _row + _lh < y1 - 2:
+                    canvas.create_line(x0 + 3, _row + _lh - 3,
+                                       x1 - 3, _row + _lh - 3,
+                                       fill="#d0d0d0", tags=tag)
+                    _row += _lh
+                if caption:
+                    canvas.create_text(
+                        x0 + 3, y0 + 2, anchor="nw",
+                        text=self._clip_single(caption, font,
+                                               x1 - x0 - 6),
+                        font=font, fill=fore, tags=tag)
+            elif cls in ("VBX:BL3DPush", "VBX:AniPushButton",
+                         "VBX:PicBtn"):
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#c0c0c0",
+                    outline="black", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
+                                   fill="#808080", tags=tag)
+                canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
+                                   fill="#808080", tags=tag)
+                canvas.create_text(
+                    (x0 + x1) / 2, (y0 + y1) / 2,
+                    text=self._clip_single(label, font, x1 - x0 - 6),
+                    font=font, fill=fore, tags=tag)
+            elif cls == "VBX:ctTIPS":
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#ffffe1",
+                    outline="#808080", tags=tag)
+                canvas.create_text(
+                    x0 + 3, y0 + 2, anchor="nw",
+                    text=self._wrap_clip(label, font,
+                                         max(x1 - x0 - 6, 10),
+                                         max(y1 - y0 - 4, 8)),
+                    font=font, fill=fore, tags=tag)
+            elif cls == "VBX:CGroupBox":
+                canvas.create_rectangle(
+                    x0, y0 + 6, x1, y1, fill="",
+                    outline="#808080", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 7, x1 - 1, y0 + 7,
+                                   fill="white", tags=tag)
+                if label:
+                    _tw = self._text_measure(font, label)[0] + 6
+                    canvas.create_rectangle(
+                        x0 + 6, y0, x0 + 6 + _tw, y0 + 12,
+                        fill=back or "#c0c0c0", outline="", tags=tag)
+                    canvas.create_text(
+                        x0 + 9, y0 + 1, anchor="nw",
+                        text=self._clip_single(label, font,
+                                               x1 - x0 - 12),
+                        font=font, fill=fore, tags=tag)
+            else:  # BLCtl3D / BLFormEx / vsInForm 容器面板
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#c0c0c0",
+                    outline="#808080", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                                   fill="white", tags=tag)
+                if label:
+                    canvas.create_text(
+                        x0 + 4, y0 + 3, anchor="nw",
+                        text=self._clip_single(label, font,
+                                               x1 - x0 - 8),
+                        font=font, fill=fore, tags=tag)
+        else:
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#c0c0c0",
+                outline="#808080",
+                dash=() if clean else (4, 2), tags=tag)
+            # 第十六輪：有 caption 顯示 caption（左上小標截斷，
+            # 避免窄控制項名稱逐字直排）；無 caption 才顯示名稱
+            if caption:
+                canvas.create_text(
+                    x0 + 3, y0 + 3, anchor="nw", text=caption[:60],
+                    font=font, fill=fore,
+                    width=max(x1 - x0 - 6, 10), tags=tag)
+                if not clean:
+                    canvas.create_text(
+                        x0 + 3, y1 - 3, anchor="sw",
+                        text=f"{ctl['name']} {cls}"[:40],
+                        font=("Microsoft JhengHei UI", -10),
+                        fill="#606060",
+                        width=max(x1 - x0 - 6, 10), tags=tag)
+            else:
+                if not clean:
+                    canvas.create_text(
+                        x0 + 3, y0 + 3, anchor="nw",
+                        text=f"{ctl['name']}\n{cls or '未知類別'}"[:60],
+                        font=("Microsoft JhengHei UI", -10),
+                        fill="#606060",
+                        width=max(x1 - x0 - 6, 10), tags=tag)
+        # 第十五輪 C：Visible=False 通用虛框明標（與 MhInvisible
+        # 處理一致，設計時仍可見其位置）；Enabled=False 灰虛框
+        # （文字已灰化，見 fore 處理）。
+        if not clean and app.get("visible") is False \
+                and cls != "VBX:MhInvisible":
+            canvas.create_rectangle(x0, y0, x1, y1, fill="",
+                                    outline="#808080", dash=(4, 2),
+                                    tags=tag)
+            canvas.create_text(x0 + 3, y0 + 3, anchor="nw",
+                               text="（Visible=False）",
+                               font=font, fill="#808080", tags=tag)
+        elif not clean and app.get("enabled") is False:
+            canvas.create_rectangle(x0, y0, x1, y1, fill="",
+                                    outline="#a0a0a0", dash=(2, 2),
+                                    tags=tag)
+        if not clean and ctl.get("outside_form"):
+            canvas.create_rectangle(x0 - 2, y0 - 2, x1 + 2, y1 + 2,
+                                    fill="", outline="#c00000",
+                                    dash=(4, 2), tags=tag)
+        canvas.tag_bind(tag, "<Button-1>",
+                        lambda _e, c=ctl: self._on_control_click(c))
+
+    def _on_control_click(self, ctl):
+        if self.preview_current:
+            self._set_text(self.preview_prop,
+                           control_property_text(self.preview_current, ctl))
+            self.set_status(f"控制項：{ctl['name']}"
+                            f"（{ctl.get('class_name') or '未知類別'}，推定）")
+
 
     def _fill_symbols(self, report):
         self.symbols_tree.delete(*self.symbols_tree.get_children())
@@ -844,7 +7075,7 @@ class Vb1GuiApp:
         widget = self._current_text_widget()
         if widget is None:
             self.search_info.configure(
-                text="符號表分頁請用表格捲動查看；搜尋適用於文字分頁。")
+                text="符號表/表單預覽分頁不支援文字搜尋；搜尋適用於文字分頁。")
             return
         start = self._search_pos.get(widget, "1.0")
         pos = widget.search(needle, start, stopindex="end", nocase=True)

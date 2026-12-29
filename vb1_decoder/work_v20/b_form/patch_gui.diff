@@ -1,0 +1,230 @@
+--- work_v20/b_form/gui_v19_copy.py	2026-12-29 07:49:47.806041848 +0000
++++ work_v20/b_form/gui_v20.py	2026-12-29 07:56:17.610559213 +0000
+@@ -2543,6 +2543,10 @@
+                   98], "u8")
+ _fp_pt(["Form"], [25, 44, 45], "u16")
+ _fp_pt(["Form"], [42], "u8")
++# 第二十輪 B：Form prop43 u8（推定；WinCraps aboutfrm 零控制項
++# 表單 head 尾 2a00 2b00 ff04，2b 後接 00 且其後恰為結束標記，
++# 型別比照相鄰 prop42/46 u8，語意未解不指派欄位）
++_fp_pt(["Form"], [43], "u8")
+ _fp_pt(["Form"], [53, 54, 55, 56], "i32")
+ # 第十七輪 B：Form 28=DrawWidth(u16)/31=DrawMode(u8)/
+ # 51=HelpContextID(i32)，補齊後 FontMonster 12/12、
+@@ -2762,6 +2766,23 @@
+ _fp_pt(["VBX:MMControl"], [10], "u16")
+ _fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [20], "u16")
+ _fp_pt(["VBX:Mh3dButn"], [28], "bool")  # MODEL MultiLine（恆255候選定名）
++# 第二十輪 B：長尾 VBX MODEL Enabled/Visible 槽型別 u8（證據見
++# _FP_EV_MAP 第二十輪註解；stored 值語料盤點見 work_v20/b_form）
++_fp_pt(["VBX:vsPrinter"], [9, 12], "u8")
++_fp_pt(["VBX:MhTool"], [7, 8], "u8")
++_fp_pt(["VBX:MhCommand"], [8, 9], "u8")
++_fp_pt(["VBX:MhState"], [6, 7], "u8")
++_fp_pt(["VBX:Mh3dCalendar"], [6, 22], "u8")
++_fp_pt(["VBX:SSFile", "VBX:SSDir"], [10, 11], "u8")
++_fp_pt(["VBX:SSDrive"], [9, 10], "u8")
++_fp_pt(["VBX:ImageMan"], [7, 17], "u8")
++_fp_pt(["VBX:CurTimeCtl"], [8], "u8")
++_fp_pt(["VBX:StatusBar"], [7], "u8")
++_fp_pt(["VBX:MhSpread"], [8, 9], "u8")
++_fp_pt(["VBX:MhFileList"], [6, 7], "u8")
++_fp_pt(["VBX:MHChart"], [7, 21], "u8")
++_fp_pt(["VBX:csPicture"], [22, 25], "u8")
++_fp_pt(["VBX:VBMailslots"], [3], "u8")
+ 
+ 
+ # Win3.1 預設配色之系統色（0x80000000+COLOR_*）-> hex。
+@@ -3023,9 +3044,36 @@
+     "VBX:VideoSoftElastic": (15, 8),
+     "VBX:VideoSoftIndexTab": (22, 7), "VBX:MDIChild": (11, 8),
+     "VBX:MhInput": (5, 32),
++    # 第二十輪 B：長尾類別 MODEL pprops 補齊。vsPrinter/MhTool/
++    # MhCommand/MhState/Mh3dCalendar/SSFile/SSDir/SSDrive/ImageMan
++    # 為第十九輪 MODEL 盤點已得但未入表者；CurTimeCtl（QPRO.DLL，
++    # Visible 8 無 Enabled）/StatusBar（STATUS.DLL，Visible 7 無
++    # Enabled）/ClfFld100（field100.dll，無 EV）為 .dll 內 MODEL
++    # （第十九輪盤點只走 *.vbx 而漏）；MhSpread(8,9)/MhFileList
++    # (6,7)/MHChart(7,21)/csPicture(22,25) 為 finder 因 PROPINFO
++    # 名稱驗證過嚴（名稱為空白/子字串）漏檢、手動解析 pprops
++    # 定案；VBMailslots Enabled 3 無 Visible。TxtWnd 語料無 VBX
++    # 檔，維持未解不入表。
++    "VBX:vsPrinter": (12, 9), "VBX:MhTool": (7, 8),
++    "VBX:MhCommand": (8, 9), "VBX:MhState": (6, 7),
++    "VBX:Mh3dCalendar": (6, 22), "VBX:SSFile": (10, 11),
++    "VBX:SSDir": (10, 11), "VBX:SSDrive": (9, 10),
++    "VBX:ImageMan": (17, 7), "VBX:CurTimeCtl": (None, 8),
++    "VBX:StatusBar": (None, 7), "VBX:MhSpread": (8, 9),
++    "VBX:MhFileList": (6, 7), "VBX:MHChart": (7, 21),
++    "VBX:csPicture": (22, 25), "VBX:VBMailslots": (3, None),
+ }
+ # MODEL 證實無 Enabled/Visible 屬性者（值 None，非未解）
+-_FP_EV_NO_PROP = {"VBX:PictureClip", "VBX:CSFORM", "VBX:vsInForm"}
++# 第二十輪 B 補：CommonDialog（CMDIALOG.VBX 三變體 MODEL
++# 36-38 props 皆無 -10/-11，finder 因 PROPINFO 名稱指向字串
++# 中段漏檢）、ClfFld100（field100.dll MODEL 14 props 無 EV）、
++# MsgBlaster/SSMenu/VBAScroll/VBMsg/Init/CSPict/VideoSoftAwk
++# （MODEL pprops 無 -10/-11）皆為 MODEL 證實無此屬性，非未解。
++_FP_EV_NO_PROP = {"VBX:PictureClip", "VBX:CSFORM", "VBX:vsInForm",
++                  "VBX:CommonDialog", "VBX:ClfFld100",
++                  "VBX:MsgBlaster", "VBX:SSMenu",
++                  "VBX:VBAScroll", "VBX:VBMsg", "VBX:Init",
++                  "VBX:CSPict", "VBX:VideoSoftAwk"}
+ _FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定")}
+ 
+ 
+@@ -3139,8 +3187,12 @@
+                              ("visible", _ev[1])):
+             _label = "Enabled" if _field == "enabled" else "Visible"
+             if _pid is None:
++                conf[_field] = "不適用"
+                 out[_field + "_source"] = (
+-                    f"此類別無 {_label} 屬性（runtime 屬性表）")
++                    f"此類別無 {_label} 屬性"
++                    + ("（VBX MODEL pprops 盤點）"
++                       if cls.startswith("VBX:")
++                       else "（runtime 屬性表）"))
+             elif _pid in props:
+                 out[_field] = bool(props[_pid])
+                 conf[_field] = base
+@@ -3164,6 +3216,7 @@
+             "MODEL 無 Visible 屬性（設計時不可見，推定）")
+     if cls in _FP_EV_NO_PROP:
+         for _field in ("enabled", "visible"):
++            conf[_field] = "不適用"
+             out[_field + "_source"] = (
+                 "MODEL 無此屬性（VBX MODEL pprops 盤點）")
+     # 候選已全數定案（第十四輪 141 實例候選 id 皆為上表
+@@ -4163,6 +4216,16 @@
+             start = i
+             break
+     if start is None:
++        # 第二十輪 B：零控制項表單（JREABOUT/aboutfrm/CSChange
++        # Form1）head 屬性串流恰填滿 area、尾為 FF 04 <u32>
++        # 結束標記（零 mark：無控制項可彈出）。head 循序解析
++        # 恰走到結束標記前才認 complete，不硬套掃描失敗表單。
++        if area_end - 6 >= head_start and \
++                blob[area_end - 6:area_end - 4] == b"\xff\x04":
++            _hp, _hok, _herr = _fp_parse_props(
++                blob[head_start:area_end - 6], "Form")
++            if _hok:
++                return [], area_end - 6, True
+         return [], head_start, False
+     records = []
+     i = start
+@@ -4173,8 +4236,10 @@
+         records.append(rec)
+         i += rec["total"]
+     tail = blob[i:area_end]
++    # 結束標記 FF (02|03)* 04 <u32>（第二十輪 B：零 mark 為
++    # 零控制項表單形，225 張有 mark、3 張零 mark 全語料吻合）
+     complete = (tail == b"" or (
+-        len(tail) >= 7 and tail[0] == 0xFF and tail[-5] == 4
++        len(tail) >= 6 and tail[0] == 0xFF and tail[-5] == 4
+         and all(b in (2, 3) for b in tail[1:-5])))
+     return records, i, complete
+ 
+@@ -4201,7 +4266,14 @@
+         blob, area_end, geometry, 15 + ln)
+     controls = []
+     tree_source = "record-tree（ff mark 序列，第十九輪）"
+-    if records and complete:
++    _zero_controls = complete and not records
++    if _zero_controls:
++        # 第二十輪 B：設計時零控制項（head+Picture/Icon+FF04
++        # 結束標記）；模組符號中的 Command1_Click 等為孤兒程序
++        # （控制項記錄不存在於 blob，不捏造控制項）
++        tree_source = ("record-tree（零控制項，FF04 結束標記，"
++                       "第二十輪）")
++    if complete:
+         stack, prev = [], None
+         for pos, rec in enumerate(records):
+             ctl = rec["ctl"]
+@@ -4332,7 +4404,8 @@
+     head_pics = [_fp_picture_meta(p, with_payload=True)
+                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
+     _head_end = min([c["record_off"] for c in controls
+-                     if c["record_off"] > 15 + ln] or [area_end])
++                     if c["record_off"] > 15 + ln]
++                    or [seq_end if _zero_controls else area_end])
+     return {"name": name, "caption": caption, "geometry": geometry,
+             "geometry_evidence": _fp_form_geometry_evidence(
+                 blob[15 + ln:], blob[15 + ln:_head_end], geometry),
+@@ -5929,11 +6002,33 @@
+                                    "crop", "form_picture")
+         max_x, max_y = ox + win_w, client_y + win_h
+         _staging = _hidden = 0
+-        for ctl in form["controls"]:
++        # 第二十輪 B：Visible=False 容器子孫跟隨隱藏（runtime
++        # 行為；舊版只隱藏本體，FontMonster 隱藏頁/FS picHidden
++        # 子項全疊繪，285 個子孫涉及 1,128 對假重疊）。祖先鏈
++        # 以 parent_pos 為準（form_preview_data 已重建）。
++        _ctls = form["controls"]
++        _hidden_anc = set()
++        _disabled_anc = set()
++        for _i, _c in enumerate(_ctls):
++            _p = _c.get("parent_pos")
++            _seen = set()
++            while _p is not None and 0 <= _p < len(_ctls) \
++                    and _p not in _seen:
++                _seen.add(_p)
++                _pa = _ctls[_p].get("appearance") or {}
++                if _pa.get("visible") is False:
++                    _hidden_anc.add(_i)
++                if _pa.get("enabled") is False:
++                    _disabled_anc.add(_i)
++                _p = _ctls[_p].get("parent_pos")
++        self._preview_disabled_anc = {
++            id(_ctls[_i]) for _i in _disabled_anc}
++        for _ci, ctl in enumerate(form["controls"]):
+             if not ctl.get("geometry"):
+                 continue
+             _app = ctl.get("appearance") or {}
+-            if clean and _app.get("visible") is False:
++            if clean and (_app.get("visible") is False
++                          or _ci in _hidden_anc):
+                 _hidden += 1
+                 continue
+             if clean and ctl.get("outside_form_full"):
+@@ -6123,7 +6218,9 @@
+             back = app.get("back_color_default")
+         fore = app.get("fore_color") or app.get("fore_color_default") \
+             or "black"
+-        if app.get("enabled") is False:
++        if app.get("enabled") is False or id(ctl) in getattr(
++                self, "_preview_disabled_anc", ()):
++            # 第二十輪 B：Enabled=False 容器子孫同灰（94 個）
+             fore = "#808080"
+         font = self._preview_font(app, scale, label)
+         if cls == "VBX:MhInvisible":
+@@ -6422,9 +6519,11 @@
+                                         y0 + 13,
+                                         fill=back or "#c0c0c0",
+                                         outline="", tags=tag)
+-                canvas.create_text(x0 + 8, y0 + 6, anchor="w",
+-                                   text=caption, font=font, fill=fore,
+-                                   tags=tag)
++                canvas.create_text(
++                    x0 + 8, y0 + 6, anchor="w",
++                    text=self._clip_single(caption, font,
++                                           x1 - x0 - 16),
++                    font=font, fill=fore, tags=tag)
+         elif cls == "VBX:SSCommand":
+             canvas.create_rectangle(x0, y0, x1, y1,
+                                     fill=back or "#c0c0c0",
+@@ -6456,8 +6555,13 @@
+                 canvas.create_oval(x0 + 3, y0 + 4, x0 + box - 3,
+                                    y0 + box - 2, fill="black",
+                                    outline="", tags=tag)
+-            canvas.create_text(x0 + box + 4, (y0 + y1) / 2, anchor="w",
+-                               text=label, font=font, fill=fore, tags=tag)
++            canvas.create_text(
++                x0 + box + 4, (y0 + y1) / 2, anchor="w",
++                # 第二十輪 B：比照 CheckBox 單行裁切（舊版不裁，
++                # DBLMATCH/NEDWORLD 5 例文字溢出框外）
++                text=self._clip_single(label, font,
++                                       x1 - x0 - box - 6),
++                font=font, fill=fore, tags=tag)
+         elif cls == "VBX:MhCardDeck":
+             # 第十五輪 D：牌背朝上（Value 預設 0=Back）；同目錄有
+             # MHCARDS.DLL 時靜態提取圖集真牌背繪出（不執行 DLL），

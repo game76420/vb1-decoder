@@ -1,0 +1,619 @@
+--- vb1_decoder.py
++++ vb1_decoder_v20a.py
+@@ -5690,6 +5690,476 @@
+     0x3C55: 'STR_GT_CMP', 0x3C5E: 'STR_LT_CMP',
+     0x3FC6: 'VARIANT_MUL',
+ })
++# 第二十輪 A：全 92 支 unknown/family 長尾逐類攻（handler/thunk/
++# kind 入口/陣列尾形/desc 尾形/dispatch 定案證據；Tier B 為
++# *_GUESS 推定明標，step explicit 不計 restored；見
++# work_v20/a_longtail/report.md 與 proposals.json）
++VB2_LABELS.update({
++    0x003C: 'LOAD_ARRAY_ELEM_Q',
++    0x009C: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x00D4: 'STORE_ARRAY_ELEM_INT',
++    0x0111: 'LOAD_ARRAY_ELEM_LONG',
++    0x0114: 'LOAD_ARRAY_ELEM_LONG',
++    0x015E: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0172: 'LOAD_ARRAY_ELEM_SINGLE',
++    0x0175: 'LOAD_ARRAY_ELEM_SINGLE',
++    0x018A: 'LOAD_ARRAY_ELEM_SINGLE',
++    0x019B: 'LOAD_ARRAY_ELEM_SINGLE',
++    0x019E: 'LOAD_ARRAY_ELEM_SINGLE',
++    0x01D1: 'STORE_ARRAY_ELEM',
++    0x01D4: 'STORE_ARRAY_ELEM',
++    0x01FA: 'STORE_ARRAY_ELEM',
++    0x01FD: 'STORE_ARRAY_ELEM',
++    0x0232: 'STORE_ARRAY_ELEM_SINGLE',
++    0x0235: 'STORE_ARRAY_ELEM_SINGLE',
++    0x024A: 'STORE_ARRAY_ELEM_SINGLE',
++    0x025E: 'STORE_ARRAY_ELEM_SINGLE',
++    0x0307: 'LOAD_ARRAY_ELEM_DOUBLE',
++    0x0339: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x03C4: 'STORE_ARRAY_ELEM_DOUBLE',
++    0x03F6: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x040D: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0422: 'LOAD_ARRAY_ELEM_H',
++    0x0452: 'STORE_ARRAY_TYPED',
++    0x0469: 'STORE_ARRAY_STRING',
++    0x047E: 'STORE_ARRAY_ELEM_I',
++    0x0492: 'STORE_ARRAY_STRING',
++    0x04E3: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0523: 'LOAD_ARRAY_STRING_GUESS',
++    0x0543: 'LOAD_ARRAY_STRING_GUESS',
++    0x055B: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0586: 'STORE_ARRAY_STRING',
++    0x05A6: 'STORE_ARRAY_STRING',
++    0x05A9: 'STORE_ARRAY_STRING',
++    0x05F8: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0609: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x064A: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x065B: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0688: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0696: 'STORE_ARRAY_RECORD',
++    0x06A2: 'STORE_ARRAY_RECORD',
++    0x06A8: 'STORE_ARRAY_RECORD',
++    0x06B9: 'STORE_ARRAY_RECORD',
++    0x06DF: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x06E8: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0745: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0751: 'LOAD_ARRAY_ELEM_VARIANT',
++    0x0768: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0771: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0774: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x07E0: 'MARK_ARRAY_DEREF',
++    0x0808: 'MARK_ARRAY_DEREF',
++    0x0813: 'MARK_ARRAY_DEREF',
++    0x0816: 'MARK_ARRAY_DEREF',
++    0x09C2: 'ERASE_ARRAY_DESC',
++    0x0AEF: 'UBOUND_FN',
++    0x0AF4: 'UBOUND_FN_DIM',
++    0x0CBD: 'LODS_OP_GUESS',
++    0x0D76: 'END_SELECT_CLEANUP_H',
++    0x0D98: 'END_SELECT_CLEANUP_D',
++    0x0DB0: 'END_SELECT_CLEANUP_E',
++    0x0DDC: 'LODS_OP_GUESS',
++    0x0E72: 'EXPR_MARK',
++    0x0EC5: 'LONG_TO_INT_CHECK',
++    0x0F52: 'PRECISION_ROUND',
++    0x0F76: 'SINGLE_TO_INT',
++    0x0F8D: 'SINGLE_TO_LONG_FRAME',
++    0x104B: 'PRINT_DISPATCH_GUESS',
++    0x1055: 'PRINT_DISPATCH_GUESS',
++    0x105F: 'VARIANT_DISPATCH',
++    0x10B2: 'COERCE_VARIANT_STRING_B',
++    0x117A: 'DISPATCH_74_GUESS',
++    0x1439: 'DISPATCH_73_GUESS',
++    0x19B4: 'LOAD_ERR',
++    0x19BD: 'STORE_ERR',
++    0x19F2: 'DISPATCH_51_GUESS',
++    0x1A8C: 'FOR_LONG_SETUP_B',
++    0x1A94: 'LODS_OP_GUESS',
++    0x1CEB: 'NEXT_LONG',
++    0x1D46: 'LOAD_DESC_SINGLE_LOCAL',
++    0x1FAA: 'ON_ERROR_GOTO_B',
++    0x1FC6: 'ON_ERROR_GUESS',
++    0x22F8: 'GRAPHICS_COORD_GUESS',
++    0x28E3: 'TEXT_HEIGHT_FN',
++    0x2950: 'TEXT_WIDTH_FN',
++    0x2AAF: 'LOAD_DESC_SINGLE',
++    0x2AB2: 'LOAD_DESC_SINGLE',
++    0x2ACA: 'LOAD_DESC_DOUBLE',
++    0x2ACD: 'LOAD_DESC_DOUBLE',
++    0x2B78: 'LOAD_DESC_SINGLE',
++    0x2B87: 'LOAD_DESC_DOUBLE',
++    0x2BEE: 'LOAD_LOCAL_FAR_DWORD',
++    0x2CE2: 'LOAD_DESC_DOUBLE_LOCAL',
++    0x2CE5: 'LOAD_DESC_DOUBLE_LOCAL',
++    0x2D90: 'STORE_DESC_SINGLE',
++    0x2D93: 'STORE_DESC_SINGLE',
++    0x2DAD: 'STORE_DESC_DOUBLE',
++    0x2DB0: 'STORE_DESC_DOUBLE',
++    0x2EC9: 'STORE_DESC_DWORD',
++    0x2EF1: 'STORE_DESC_SINGLE',
++    0x2F02: 'STORE_DESC_DOUBLE',
++    0x2F6B: 'STORE_LOCAL_CURRENCY',
++    0x2F6E: 'STORE_LOCAL_CURRENCY',
++    0x2F95: 'STORE_RECORD_DESC',
++    0x3021: 'DESC_OP_GUESS',
++    0x30A0: 'STORE_DESC_DWORD',
++    0x311D: 'STORE_DESC_STRING',
++    0x314E: 'LOAD_DESC_FARREF',
++    0x319D: 'LOAD_DESC_ADDR',
++    0x31B3: 'LOAD_DESC_DWORD',
++    0x31DB: 'LOAD_LOCAL_ADDR_B',
++    0x3245: 'LOAD_DESC_VARIANT_REF',
++    0x3282: 'LOAD_FIELD_STRING_GUESS',
++    0x3293: 'LOAD_FIELD_STRING_GUESS',
++    0x32A9: 'STORE_DESC_STRING',
++    0x32AC: 'STORE_DESC_STRING',
++    0x32BF: 'STORE_DESC_STRING',
++    0x3359: 'INT_BINOP_GUESS',
++    0x335C: 'INT_BINOP_GUESS',
++    0x335F: 'INT_BINOP_GUESS',
++    0x349F: 'DISPATCH_94_GUESS',
++    0x34A5: 'DISPATCH_96_GUESS',
++    0x351E: 'DISPATCH_134_GUESS',
++    0x3524: 'DISPATCH_126_GUESS',
++    0x3536: 'FILE_INPUT_VAR_B_GUESS',
++    0x353C: 'DISPATCH_139_GUESS',
++    0x3559: 'FILE_INPUT_VAR_GUESS',
++    0x35BA: 'OPEN_FILE_LEN',
++    0x35C3: 'DISPATCH_128_GUESS',
++    0x35C9: 'DISPATCH_129_GUESS',
++    0x35DB: 'LODS_OP_GUESS',
++    0x3636: 'PUSH_SINGLE_VALUE',
++    0x3644: 'PUSH_SINGLE_VALUE',
++    0x364B: 'PUSH_SINGLE_VALUE',
++    0x3652: 'PUSH_SINGLE_VALUE',
++    0x36D8: 'PUSH_SINGLE_INLINE_VALUE',
++    0x379E: 'LONG_DIV',
++    0x37B8: 'LONG_MUL',
++    0x392F: 'INT_BINOP_GUESS',
++    0x3940: 'INT_BINOP_GUESS',
++    0x3995: 'LONG_LT_CMP',
++    0x39A4: 'VARIANT_OP_GUESS',
++    0x39B9: 'LONG_GT_CMP',
++    0x39C8: 'LONG_EQ_CMP',
++    0x3A0C: 'DISPATCH_150_GUESS',
++    0x3A27: 'DISPATCH_143_GUESS',
++    0x3A33: 'DISPATCH_149_GUESS',
++    0x3A3E: 'DISPATCH_149_GUESS',
++    0x3A50: 'NEG_SINGLE',
++    0x3A59: 'ABS_SINGLE',
++    0x3A8E: 'SGN_FN',
++    0x3AA4: 'SGN_FN',
++    0x3AB7: 'FCMP_GT',
++    0x3ACA: 'FCMP_GE',
++    0x3ADA: 'FCMP_LE',
++    0x3ADD: 'FCMP_LE',
++    0x3AED: 'FCMP_LT',
++    0x3AF0: 'FCMP_LT',
++    0x3C4C: 'STR_GE_CMP',
++    0x3C67: 'STR_LE_CMP',
++    0x40DC: 'VARIANT_UNARY_GUESS',
++    0x4117: 'FAR_STUB_GUESS',
++    0x4137: 'VARIANT_NOT',
++    0x4582: 'TABLE_DISPATCH_GUESS',
++    0x459A: 'TABLE_DISPATCH_GUESS',
++    0x4702: 'BOS_ENTRY',
++    0x4705: 'BOS_OP',
++    0x4714: 'BOS_OP',
++    0x4724: 'BOS80',
++    0x4727: 'BOS80',
++    0x472A: 'BOS80',
++    0x473A: 'BOS64',
++    0x473D: 'BOS64',
++    0x4740: 'BOS64',
++    0x4743: 'BOS64',
++    0x4753: 'BOS48',
++    0x4756: 'BOS48',
++    0x4759: 'BOS48',
++    0x4772: 'BOS32',
++    0x479E: 'BOS0',
++    0x47FC: 'BOS_OP',
++    0x488C: 'LODS_OP_GUESS',
++    0x4A56: 'GET_PROP_IDX_D',
++    0x4B7A: 'GET_PROP_IDX_D',
++    0x4CE9: 'GET_PROP_IDX_D',
++    0x4CFF: 'GET_PROP_IDX_D',
++    0x4FB9: 'DISPATCH_64_GUESS',
++    0x4FD9: 'DISPATCH_7_GUESS',
++    0x4FEB: 'FAR_STUB_GUESS',
++    0x5081: 'CHDRIVE_STMT',
++    0x508D: 'DISPATCH_84_GUESS',
++    0x50D1: 'DISPATCH_86_GUESS',
++    0x50D7: 'DISPATCH_87_GUESS',
++    0x50DD: 'DISPATCH_88_GUESS',
++    0x50E9: 'DISPATCH_90_GUESS',
++    0x50FB: 'KILL_STMT',
++    0x5101: 'DISPATCH_105_GUESS',
++    0x5107: 'NAME_STMT',
++    0x510D: 'DISPATCH_125_GUESS',
++    0x534B: 'RUNTIME_STMT_AL6C_GUESS',
++    0x5382: 'PRINT_ITEM_DOUBLE',
++    0x539E: 'PRINT_ITEM_VARIANT',
++    0x53B6: 'PRINT_ITEM_SINGLE',
++    0x53BD: 'PRINT_ITEM_VARIANT',
++    0x53C7: 'PRINT_ITEM_SINGLE',
++    0x5416: 'PRINT_EMPTY_SEMI_GUESS',
++    0x5458: 'PRINT_TAB_GUESS',
++    0x55B4: 'CALL_PROC_C',
++    0x5AA2: 'EXPR_MARK',
++    0x5C42: 'GRAPHICS_FRAME_GUESS',
++    0x5C9D: 'ARG_FRAME_STORE_C',
++    0x5D02: 'ARG_FRAME_GUESS',
++    0x5DC5: 'ARG_FRAME_STORE_B',
++    0x5EEE: 'LOAD_FIELD_DWORD',
++    0x5F52: 'LOAD_DESC_DOUBLE',
++    0x605C: 'STORE_FIELD_DOUBLE',
++    0x608A: 'OBJECT_ASSIGN_GUESS',
++    0x6231: 'LODS_OP_GUESS',
++    0x626E: 'LOAD_FIELD_DWORD',
++    0x64D4: 'LOAD_ARRAY_ELEM_DWORD',
++    0x6587: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x659F: 'STORE_ARRAY_ELEM_INT',
++    0x666B: 'STR_REGISTER_GUESS',
++    0x66B3: 'LOAD_FIELD_STRING_GUESS',
++    0x66C2: 'DISPATCH_20_GUESS',
++    0x66EC: 'DISPATCH_33_GUESS',
++    0x6807: 'DISPATCH_13_GUESS',
++    0x681A: 'LCASE_FN',
++    0x6826: 'LOAD_VARIANT_DESC_B',
++    0x6838: 'COERCE_VARIANT_LONG_B',
++    0x686A: 'MID_FN_2ARG',
++    0x68E4: 'DISPATCH_47_GUESS',
++    0x69F0: 'STACK_CLEANUP_GUESS',
++    0x6A15: 'FORMAT_VARIANT_GUESS',
++})
++VB3_SEMANTICS.update({
++    0x0034: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
++    0x004C: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
++    0x004E: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
++    0x0052: ('LOAD', "LOAD_ARRAY_ELEM_G（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0055）"),
++    0x0060: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
++    0x0062: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
++    0x0067: ('LOAD', "LOAD_ARRAY_ELEM_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 006A）"),
++    0x0078: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
++    0x007B: ('LOAD', "LOAD_ARRAY_ELEM_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 007E）"),
++    0x00B4: ('STORE', "STORE_ARRAY_ELEM_M（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00B7）"),
++    0x00C4: ('STORE', 'STORE_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：pop [bx] Integer 元素存入）'),
++    0x00C9: ('STORE', "STORE_ARRAY_ELEM（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00CC）"),
++    0x00DD: ('STORE', "STORE_ARRAY_ELEM_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00E0）"),
++    0x0114: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（第二十輪A 陣列元素尾形 Tier A：push [bx+2]/push [bx] dword 元素 load）'),
++    0x0129: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（第二十輪A 陣列元素尾形 Tier A：push [bx+2]/push [bx] dword 元素 load）'),
++    0x0187: ('LOAD', "LOAD_ARRAY_ELEM_H（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 018A）"),
++    0x01E9: ('STORE', 'STORE_ARRAY_ELEM（第二十輪A 陣列元素尾形 Tier A：pop [bx]/pop [bx+2] dword 元素存入）'),
++    0x01F8: ('STORE', 'STORE_ARRAY_ELEM（第二十輪A 陣列元素尾形 Tier A：pop [bx]/pop [bx+2] dword 元素存入）'),
++    0x0214: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
++    0x0247: ('STORE', "STORE_ARRAY_SINGLE_ELEM（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 024A）"),
++    0x0258: ('STORE', 'STORE_ARRAY_ELEM_SINGLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp dword [bx]）'),
++    0x02AB: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
++    0x02BF: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
++    0x02C2: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x02D0: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
++    0x02EF: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fld qword [bx]）'),
++    0x0366: ('STORE', 'STORE_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：add bx,4 後 pop dword Currency 元素存入）'),
++    0x037A: ('STORE', 'STORE_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：add bx,4 後 pop dword Currency 元素存入）'),
++    0x0392: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
++    0x03AC: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp qword [bx]）'),
++    0x03C0: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp qword [bx]）'),
++    0x040D: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
++    0x0410: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
++    0x0422: ('LOAD', "LOAD_ARRAY_ELEM_ADDR（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0425）"),
++    0x0436: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0439）"),
++    0x0462: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
++    0x0469: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id31 字串指派）'),
++    0x046C: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id31 字串指派）'),
++    0x047E: ('STORE', "STORE_ARRAY_ELEM_RT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 0481）"),
++    0x0492: ('STORE', "STORE_ARRAY_STRING（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 0495）"),
++    0x04C0: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
++    0x050E: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
++    0x051E: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
++    0x0520: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
++    0x0523: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
++    0x0586: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id20 定長字串存入）'),
++    0x05A8: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id20 定長字串存入）'),
++    0x05E6: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
++    0x0638: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
++    0x069A: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
++    0x06A8: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
++    0x06B9: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
++    0x06DF: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=080E', 'ax=0C0E', 'ax=000E'] 收斂本體 06E8）"),
++    0x0700: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 0709）"),
++    0x0768: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=140E', 'ax=100E', 'ax=080E', 'ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 077A）"),
++    0x076E: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=080E', 'ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 077A）"),
++    0x0777: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 077A）"),
++    0x07E0: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：陣列解參照標記入口）'),
++    0x0808: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：陣列解參照標記入口）'),
++    0x0813: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：ax=1A 收斂 0816 本體）'),
++    0x0AE4: ('RUNTIME', 'DISPATCH_16_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id16 身分未證）'),
++    0x0AEF: ('EXPR', 'UBOUND_FN（第二十輪A 手動定案 Tier A：push 1 維度 dispatch id40=UBound）'),
++    0x0CBD: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 59 0b c9 75 04 96 b8 56 00 5b 8b c3 03 db）'),
++    0x0D43: ('BRANCH', 'IF_FALSE_INT_C（第二十輪A 模板尾形定案 Tier A：pop cx; jcxz skip operand）'),
++    0x0D86: ('EXPR', 'FCOMPP_CLEANUP（第二十輪A 跨版同token Tier A：另一版同 token 已定案且 handler head 相似）'),
++    0x0DA4: ('EXPR', 'END_SELECT_CLEANUP_F（第二十輪A 模板尾形定案 Tier A：add sp,imm; NEXT）'),
++    0x0DDC: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 2b e0 8b fc 68 f2 0d e9 cf 59 6b 00 26 ad）'),
++    0x0DFA: ('LOAD', 'LOAD_PICTURE_FN（第二十輪A 手動定案 Tier A：lods x2 farcall 載圖（跨版同 token+handler 形））'),
++    0x0E66: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad ff e0 ab 08 b8 6a 00 58 99 52 50 26 ad ff）'),
++    0x0E78: ('EXPR', "INT_TO_LONG（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0E7B）"),
++    0x0E9D: ('RUNTIME', 'CURRENCY_OP_GUESS（第二十輪A 手動定案 Tier B：pop ax farcall Currency 運算推定）'),
++    0x0EB9: ('RUNTIME', 'DISPATCH_69_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id69 身分未證）'),
++    0x0EC2: ('EXPR', "LONG_TO_INT_CHECK（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0EC5）"),
++    0x0EFD: ('EXPR', 'CURRENCY_FROM_DOUBLE（第二十輪A 手動定案 Tier A：fmul 常數 fistp qword Double->Currency identity）'),
++    0x0FC7: ('EXPR', "STR_DOUBLE_FN（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0FCA）"),
++    0x1039: ('RUNTIME', 'PRINT_DISPATCH_GUESS（第二十輪A 模板推定 Tier B：Print 分派表）'),
++    0x10A0: ('EXPR', "COERCE_DISPATCH_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 10A3）"),
++    0x10D4: ('RUNTIME', 'COERCE_TAG_GUESS（第二十輪A 模板推定 Tier B：Variant tag dispatch identity 寬度未定）'),
++    0x10D7: ('EXPR', 'COERCE_VARIANT_INT_B（第二十輪A 手動定案 Tier A：bx=1009 pop tag 表分派 Variant->Integer）'),
++    0x1139: ('EXPR', 'CURRENCY_TO_DOUBLE（第二十輪A 手動定案 Tier A：fild qword fdiv 常數 Currency->Double identity）'),
++    0x1168: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
++    0x1170: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
++    0x1189: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
++    0x1A0C: ('RUNTIME', 'DISPATCH_51_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id51 身分未證）'),
++    0x1AAE: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 8f 03 8f 43 02 8f 43 04 8f 43 06 59 5a）'),
++    0x1CBE: ('BRANCH', "NEXT_LONG（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=004E'] 收斂本體 1CC1）"),
++    0x1D08: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 5b 1f 8b 0b 8b 53 02 03 0f 13 57 02 70）'),
++    0x1ED2: ('RUNTIME', 'STR_REGISTER_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id31 身分未證）'),
++    0x1FC6: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 56 8b f0 36 ff 36 3c 1e 36 89 26 3c 1e 36）'),
++    0x1FE2: ('BRANCH', 'ON_ERROR_GUESS（第二十輪A 手動定案 Tier B：錯誤鏈操作推定）'),
++    0x249E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
++    0x255E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
++    0x2A36: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
++    0x2AA0: ('EXPR', "LOAD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2AA3）"),
++    0x2AB7: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x2ACB: ('EXPR', "LOAD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2ACE）"),
++    0x2B66: ('LOAD', "LOAD_DESC_DWORD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=1C0B', 'ax=000B'] 收斂本體 2B6C）"),
++    0x2B7D: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x2B91: ('LOAD', "LOAD_DESC_SINGLE_B2（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2B94）"),
++    0x2C0A: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x2C0D: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x2CD7: ('LOAD', 'LOAD_DESC_CURRENCY（第二十輪A desc/field尾形 Tier A：push [di+2]x3/push [di] Currency desc load）'),
++    0x2D6C: ('STORE', "STORE_GLOBAL_DWORD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2D6F）"),
++    0x2DAC: ('STORE', "STORE_DESC_SINGLE_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2DAF）"),
++    0x2EE2: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
++    0x2EE5: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
++    0x2EF6: ('STORE', 'STORE_DESC_VARIANT_C（第二十輪A desc/field尾形 Tier A：pop desc Variant 四字）'),
++    0x2F0A: ('STORE', "STORE_DESC_SINGLE（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2F0D）"),
++    0x2F5E: ('STORE', 'STORE_LOCAL_VARIANT_C（第二十輪A desc/field尾形 Tier A：pop [bp+di]+2/+4/+6 Variant 存入）'),
++    0x301A: ('RUNTIME', 'STR_REGISTER_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id31 身分未證）'),
++    0x30BC: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
++    0x3136: ('STORE', "STORE_DESC_STRING_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 3139）"),
++    0x3164: ('LOAD', "LOAD_DESC_FARREF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 316D）"),
++    0x316A: ('LOAD', "LOAD_DESC_FARREF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 316D）"),
++    0x317D: ('STORE', "STORE_GLOBAL_VARIANT（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 3180）"),
++    0x31B0: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=140B', 'ax=100B', 'ax=080B', 'ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 31C2）"),
++    0x31BF: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 31C2）"),
++    0x31CF: ('LOAD', 'LOAD_DESC_DWORD（第二十輪A desc/field尾形 Tier A：push [bx+2]/push [bx] desc dword）'),
++    0x31F7: ('LOAD', "LOAD_LOCAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 3200）"),
++    0x324E: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
++    0x3272: ('LOAD', "LOAD_DESC_VARIANT_REF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 3275）"),
++    0x32AF: ('LOAD', "LOAD_FIELD_STRING_GUESS（第二十輪A kind入口收斂本體 Tier B：入口鏈 ['ax=000B'] 收斂本體 32B2）"),
++    0x32EC: ('RUNTIME', "DISPATCH_20_GUESS（第二十輪A kind入口收斂本體 Tier B：入口鏈 ['ax=000C'] 收斂本體 32EF）"),
++    0x32F8: ('RUNTIME', 'DISPATCH_20_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id20 身分未證）'),
++    0x339E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
++    0x3496: ('RUNTIME', 'FPU_CMP_GUESS（第二十輪A 模板推定 Tier B：fxch/fldz FPU 比較族）'),
++    0x34E5: ('RUNTIME', 'INT_BINOP_GUESS（第二十輪A 模板推定 Tier B：pop2 形狀 head=58 5a 0b c2 75 1b 26 8b 34 26 ad ff e0 5a 00 b8）'),
++    0x360D: ('RUNTIME', 'DISPATCH_82_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id82 身分未證）'),
++    0x3670: ('EXPR', 'ASSIGN_REF_MODE5（第二十輪A dispatch模板推定 Tier B：dispatch id121 模板提案未逐一驗證，降 Tier B）'),
++    0x36A4: ('RUNTIME', 'DISPATCH_134_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id134 身分未證）'),
++    0x36B0: ('RUNTIME', 'DISPATCH_138_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id138 身分未證）'),
++    0x36C2: ('RUNTIME', 'DISPATCH_139_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id139 身分未證）'),
++    0x3708: ('RUNTIME', 'DISPATCH_103_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id103 身分未證）'),
++    0x374F: ('RUNTIME', 'DISPATCH_129_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id129 身分未證）'),
++    0x3761: ('EXPR', 'EXPR_MARK（第二十輪A 手動定案 Tier A：mov ax kind 鏈收斂 NEXT identity）'),
++    0x37D1: ('LOAD', 'PUSH_SINGLE_VALUE（第二十輪A 模板尾形定案 Tier A：常數表 fld dword）'),
++    0x3924: ('EXPR', 'LONG_DIV（第二十輪A 手動定案 Tier A：pop4/push4 farcall Long 除）'),
++    0x3990: ('EXPR', "CMP_LE_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00E2'] 收斂本體 3993）"),
++    0x39B6: ('EXPR', "CMP_GT_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00DF'] 收斂本體 39B9）"),
++    0x3A63: ('RUNTIME', 'LONG_ADD_GUESS（第二十輪A 手動定案 Tier B：farcall Long 加減方向未定）'),
++    0x3A88: ('RUNTIME', 'INT_BINOP_GUESS（第二十輪A 模板推定 Tier B：pop2 形狀 head=58 5a 0b d2 79 0a f7 d8 f5 f7 d2 83 d2 00 70 c6）'),
++    0x3B1E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
++    0x3B4E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
++    0x3B51: ('EXPR', 'LONG_TO_BOOL（第二十輪A 手動定案 Tier A：call Long 測零 je push 0）'),
++    0x3B61: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
++    0x3BB3: ('RUNTIME', 'DISPATCH_145_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id145 身分未證）'),
++    0x3BC4: ('RUNTIME', 'DISPATCH_149_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id149 身分未證）'),
++    0x3BD0: ('EXPR', 'FIX_FN（第二十輪A dispatch模板推定 Tier B：dispatch id146 模板提案未逐一驗證，降 Tier B）'),
++    0x3C14: ('EXPR', "SGN_FN（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00A6'] 收斂本體 3C17）"),
++    0x3C8C: ('RUNTIME', 'DISPATCH_157_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id157 身分未證）'),
++    0x3C92: ('RUNTIME', 'DISPATCH_156_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id156 身分未證）'),
++    0x3C98: ('RUNTIME', 'DISPATCH_154_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id154 身分未證）'),
++    0x3C9E: ('RUNTIME', 'DISPATCH_158_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id158 身分未證）'),
++    0x3CB0: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
++    0x3CC4: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
++    0x3CFC: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
++    0x3D0D: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
++    0x3DDB: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
++    0x3DE4: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
++    0x4255: ('RUNTIME', 'DISPATCH_150_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id150 身分未證）'),
++    0x43E8: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
++    0x43F9: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
++    0x440A: ('EXPR', "VARIANT_EQ_CMP_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0026'] 收斂本體 440D）"),
++    0x472C: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
++    0x4841: ('EXPR', 'VARIANT_BOOL（第二十輪A 手動定案 Tier A：pop tag 型別分派轉布林（tag8 字串轉數值測零））'),
++    0x48AC: ('BRANCH', "BOS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0001'] 收斂本體 48AF）"),
++    0x48BE: ('BRANCH', 'BOS_OP（第二十輪A 手動定案 Tier A：add si,6 dec 事件計數 BOS 邊界）'),
++    0x49CB: ('EXPR', "EXPR_MARK（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00EE'] 收斂本體 49CE）"),
++    0x4A08: ('LOAD', 'PUSH_NULL_OBJECT（第二十輪A 手動定案 Tier A：push 0,push 0 空物件參照）'),
++    0x4A12: ('LOAD', "LOAD_FAR_OBJECT_THIS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0077'] 收斂本體 4A15）"),
++    0x4A3A: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 5b 07 83 ec 02 8b cc 06 53 80 e4 01 50 16）'),
++    0x4B28: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 83 ec 04 8b dc 50 16 53 16 1f 9a 86 0b fd）'),
++    0x4BC0: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
++    0x4C6B: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
++    0x4CC1: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 50 26 ad 93 8b 3f 83 7b 02 00 74 23 c4 1b）'),
++    0x4D7D: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 50 26 ad 93 8b 1f 36 8e 1e fa 1c 83 7f 02）'),
++    0x4EA9: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 手動定案 Tier A：dx=1 入口，49E0 讀 es:[si+2]、4EEA lods+add si,2，operand=[dim,desc]）'),
++    0x4EC0: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 手動定案 Tier A：dx=1 入口同 4EA9 形，operand=[dim,desc]）'),
++    0x4ED6: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
++    0x4FA6: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 83 7b 02 00 74 7e b8 14 00 c4 1b c7 43）'),
++    0x5170: ('RUNTIME', 'FPU_CMP_GUESS（第二十輪A 模板推定 Tier B：FPU 比較/入口）'),
++    0x5289: ('RUNTIME', 'DISPATCH_75_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id75 身分未證）'),
++    0x52A9: ('RUNTIME', 'DISPATCH_8_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id8 身分未證）'),
++    0x52B5: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
++    0x5381: ('RUNTIME', 'CHDRIVE_STMT（第二十輪A 手動定案 Tier A：dispatch id78 ChDrive）'),
++    0x53C6: ('RUNTIME', 'DISPATCH_85_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id85 身分未證）'),
++    0x53CC: ('RUNTIME', 'DISPATCH_86_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id86 身分未證）'),
++    0x53D7: ('RUNTIME', 'DISPATCH_87_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id87 身分未證）'),
++    0x5407: ('RUNTIME', 'NAME_STMT（第二十輪A 手動定案 Tier A：dispatch id106 Name As）'),
++    0x6012: ('RUNTIME', 'PRINT_ITEM_VARIANT（第二十輪A 手動定案 Tier A：pop tag jmp Print 分派表）'),
++    0x603F: ('RUNTIME', 'RUNTIME_STMT_AL87_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
++    0x6045: ('RUNTIME', 'RUNTIME_STMT_AL75_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
++    0x609D: ('RUNTIME', 'PRINT_ITEM_SINGLE（第二十輪A 手動定案 Tier A：ax=184 fstp Single Print 項目）'),
++    0x60FD: ('RUNTIME', 'PRINT_EMPTY_SEMI_GUESS（第二十輪A 手動定案 Tier B：push 0,0 al78 Print 空字串分號推定）'),
++    0x6138: ('RUNTIME', 'RUNTIME_STMT_AL61_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
++    0x613F: ('RUNTIME', 'PRINT_TAB_GUESS（第二十輪A 手動定案 Tier B：Print al62 推定）'),
++    0x614D: ('RUNTIME', 'RUNTIME_STMT_AL6F_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
++    0x6298: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，inc si x2+lods operand=[nargs,slot]）'),
++    0x629B: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，operand=[nargs,slot]）'),
++    0x62A1: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，operand=[nargs,slot]）'),
++    0x67A2: ('EXPR', 'EXPR_MARK（第二十輪A 手動定案 Tier A：handler 純 NEXT identity）'),
++    0x6834: ('EXPR', 'DOUBLE_ARG_FRAME_B（第二十輪A 手動定案 Tier A：sub sp,8 fstpl [bx] Double 引數框 identity）'),
++    0x6AC5: ('CALL', 'ARG_FRAME_STORE_B（第二十輪A 手動定案 Tier A：frame 槽 pop dword 存入 identity）'),
++    0x6AE2: ('CALL', 'ARG_FRAME_GUESS（第二十輪A 手動定案 Tier B：引數框變體推定）'),
++    0x6B1B: ('CALL', 'ARG_FRAME_GUESS（第二十輪A 手動定案 Tier B：引數框變體推定）'),
++    0x6BEB: ('LOAD', "LOAD_FIELD_DWORD_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0811', 'ax=0011'] 收斂本體 6BF1）"),
++    0x6CE6: ('EXPR', 'FIELD_ADDR（第二十輪A desc/field尾形 Tier A：field 位址計算 identity（pop ax/push ax））'),
++    0x6D1C: ('STORE', 'STORE_FIELD_DWORD（第二十輪A desc/field尾形 Tier A：pop field dword）'),
++    0x6FB6: ('LOAD', 'LOAD_FIELD_DWORD（第二十輪A desc/field尾形 Tier A：pop base+offset push field dword）'),
++    0x6FE8: ('STORE', 'STORE_DESC_STRING（第二十輪A desc/field尾形 Tier A：push desc dword+dispatch id31 字串指派）'),
++    0x6FEB: ('STORE', 'STORE_DESC_STRING（第二十輪A desc/field尾形 Tier A：push desc dword+dispatch id31 字串指派）'),
++    0x74B2: ('RUNTIME', 'ASC_FN_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id5 身分未證）'),
++    0x74F6: ('RUNTIME', 'DISPATCH_66_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id66 身分未證）'),
++    0x7535: ('RUNTIME', 'VARIANT_COERCE_GUESS（第二十輪A 手動定案 Tier B：Variant 轉換推定）'),
++    0x7564: ('EXPR', 'LCASE_FN（第二十輪A 手動定案 Tier A：dispatch id17 LCase$）'),
++    0x7610: ('RUNTIME', 'CSTR_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id46 身分未證）'),
++    0x762E: ('RUNTIME', 'DISPATCH_47_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id47 身分未證）'),
++    0x7731: ('RUNTIME', 'MID_ASSIGN_GUESS（第二十輪A 手動定案 Tier B：Mid$ 指派省略長度推定）'),
++    0x7753: ('RUNTIME', 'DISPATCH_29_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id29 身分未證）'),
++    0x7A0A: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
++    0x7A11: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
++    0x7A1F: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
++    0x7A26: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：vtable+10 release 物件清理推定）'),
++})
++VB2_OVERRIDE.update({10576: 2, 26680: 2, 10467: 2, 21940: 4, 25812: 4, 26015: 4, 25991: 4})
++VB3_OVERRIDE.update({25240: 4, 20137: 4, 3578: 4, 25249: 4, 20160: 4, 20182: 4, 19563: 4, 25243: 4, 52: 4})
++
+ VB2_BOS_RANGE = (0x4700, 0x4827)
+ VB3_BOS_RANGE = (0x4800, 0x49D0)
+ VB2_TYPE_TOKENS = {0x0EB0, 0x11D5, 0x35E1, 0x35E4, 0x35E7}
+@@ -10699,6 +11169,10 @@
+                      "LONG_EQ_CMP": "=", "LONG_NE_CMP": "<>",
+                      "STR_GT_CMP": ">", "STR_LT_CMP": "<"})
+ _VB23_BINOP_WIDTH.update({"LONG_OR": 2})
++# 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
++_VB23_BINOPS.update({"LONG_MUL": "*", "LONG_DIV": "\\",
++                     "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
++_VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2})
+ _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
+                          "BREAK_CHECK", "ARG_FRAME_", "SINGLE_ARG_FRAME",
+                          "END_SELECT_CLEANUP", "DO_MARK", "END_MARK_KIND",
+@@ -12134,7 +12608,88 @@
+                 return f"file_input -> {target}"
+             elif m == "FAR_STUB_GUESS":
+                 push("far_stub_call()")
++            elif m == "PRINT_TAB_GUESS":
++                _n = pop("print_tab_guess")
++                _obj = (gfx or {}).get("obj", "?")
++                return f"{_obj}.Print Tab({_n});"
++            elif m == "PRINT_EMPTY_SEMI_GUESS":
++                _obj = (gfx or {}).get("obj", "?")
++                return f'{_obj}.Print "";'
++            elif m in ("VARIANT_UNARY_GUESS", "FORMAT_VARIANT_GUESS",
++                       "VARIANT_COERCE_GUESS", "TABLE_DISPATCH_GUESS",
++                       "VARIANT_OP_GUESS", "ARG_FRAME_GUESS",
++                       "OBJECT_RELEASE_GUESS", "ON_ERROR_GUESS",
++                       "STACK_CLEANUP_GUESS"):
++                stats["guess_identity"] += 1
++            elif m == "LOAD_ARRAY_STRING_GUESS":
++                _dim = ops[0] if ops and ops[0] <= 8 else 1
++                _idx = [pop("array_idx_guess") for _ in range(_dim)]
++                push(f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
++                     f"({', '.join(reversed(_idx))})", 2)
++            elif m in ("CURRENCY_CMP_GUESS", "LONG_ADD_GUESS"):
++                _b, _a = pop("guess_binop"), pop("guess_binop")
++                push(f"({_a} ? {_b})", 2)
++            elif m == "CURRENCY_OP_GUESS":
++                stats["guess_identity"] += 1
++            elif m == "OBJECT_ASSIGN_GUESS":
++                _src = pop("object_assign_guess")
++                _dst = pop("object_assign_guess")
++                return f"Set {_dst} = {_src}"
++            elif m == "MID_ASSIGN_GUESS":
++                _src = pop("mid_assign_guess")
++                return f"Mid$ assign guess = {_src}"
++            elif m.startswith("DISPATCH_"):
++                # dispatch 身分未定案：依命名後綴無從得知回傳寬度，
++                # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
++                push("dispatch_guess()", 2)
+             stats["tier_b_guess"] += 1
++        elif m == "UBOUND_FN":
++            _arr = pop("ubound")
++            push(f"UBound({_arr})")
++            stats["ubound_fn"] += 1
++        elif m == "UBOUND_FN_DIM":
++            _dim = pop("ubound_dim")
++            _arr = pop("ubound")
++            push(f"UBound({_arr}, {_dim})")
++            stats["ubound_fn"] += 1
++        elif m == "LCASE_FN":
++            push(f"LCase$({pop('lcase')})", 2)
++            stats["dispatch_string_fn"] += 1
++        elif m == "KILL_STMT":
++            return f"Kill {pop('kill')}"
++        elif m == "NAME_STMT":
++            _new, _old = pop("name_new"), pop("name_old")
++            return f"Name {_old} As {_new}"
++        elif m == "CHDRIVE_STMT":
++            return f"ChDrive {pop('chdrive')}"
++        elif m == "LOAD_VARIANT_DESC_B":
++            pop("variant_desc_addr")
++            push(desc_expr(m, ops[0] if ops else None), 3)
++            stats["load_variant_desc"] += 1
++        elif m == "FOR_LONG_SETUP_B":
++            _limit, _start = pop("for_long"), pop("for_long")
++            _var = desc_expr(m, ops[1] if len(ops) > 1 else None)
++            stats["for_setup"] += 1
++            return f"For {_var} = {_start} To {_limit}"
++        elif m == "ON_ERROR_GOTO_B":
++            tgt = ops[0] if ops else None
++            stats["on_error"] += 1
++            return (f"On Error GoTo @{tgt:#x}"
++                    if tgt is not None else "On Error GoTo")
++        elif m in ("VARIANT_BOOL", "LONG_TO_BOOL"):
++            push(f"({pop('bool_coerce')} <> 0)")
++            stats["bool_coerce"] += 1
++        elif m == "PUSH_SINGLE_VALUE":
++            push("single_const#", 2)
++        elif m == "PUSH_SINGLE_INLINE_VALUE":
++            _raw = struct.pack("<2H", *(ops + [0, 0])[:2])
++            push(repr(struct.unpack("<f", _raw)[0]) + "#", 2)
++        elif m == "PUSH_NULL_OBJECT":
++            push("Nothing", 2)
++        elif m in ("FIELD_ADDR", "CURRENCY_FROM_DOUBLE",
++                   "CURRENCY_TO_DOUBLE"):
++            stats["identity_modelled"] += 1
++            return None
+         elif m == "INSTR_FN":
+             sub = pop("instr")
+             push(f"InStr({pop('instr')}, {sub})", 2)
+@@ -12351,7 +12906,10 @@
+             idx = [pop("array_idx") for _ in range(dim)]
+             push(f"{desc_expr('ARRAY', desc)}"
+                  f"({', '.join(reversed(idx))})",
+-                 3 if "VARIANT" in m else 1)
++                 3 if "VARIANT" in m else
++                 2 if any(k in m for k in ("SINGLE", "DOUBLE",
++                          "CURRENCY", "LONG", "STRING", "DWORD"))
++                 else 1)
+         elif m == "STORE_ARRAY_TYPED":
+             dim = ops[0] if ops and ops[0] <= 8 else 1
+             desc = ops[1] if len(ops) > 1 else None
+@@ -12531,7 +13089,8 @@
+             gfx = None
+             stats["circle_stmt"] += 1
+             return f"{obj}.Circle ({coords}), {radius}, {color}"
+-        elif m == "PRINT_ITEM":
++        elif m in ("PRINT_ITEM", "PRINT_ITEM_SINGLE",
++                   "PRINT_ITEM_DOUBLE"):
+             item = pop("print_item")
+             if gfx is None:
+                 gfx = {"obj": "?", "coords": []}
+@@ -12549,7 +13108,7 @@
+             stats["print_stmt"] += 1
+             return f"{obj}.Print"
+         # --- 呼叫（真呼叫家族；operand=[nargs, 描述子/slot]）---
+-        elif tok in direct_tokens or tok == indirect_token:
++        elif tok in direct_tokens or m == "CALL_PROC_C":
+             nargs = ops[0] if ops else 0
+             desc = ops[1] if len(ops) > 1 else None
+             # 引數依 nargs 自堆疊頂收集（第九輪：不只收 arg_ref 前綴，
+@@ -12569,7 +13128,7 @@
+             call_args = [a[8:-1] if a.startswith("arg_ref(")
+                          and a.endswith(")") else a for a in call_args]
+             args.clear()
+-            if tok == indirect_token:
++            if m == "CALL_PROC_C":
+                 resolved = indirect_map.get((seg_idx, desc))
+                 if resolved is not None:
+                     # id2 模組資料模板命中：目標描述子證實，計 restored

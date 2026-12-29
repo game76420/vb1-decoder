@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VB1/VB2/VB3 萬用解碼器 — Visual Basic 1.0/2.0/3.0 p-code 反編譯器</title>
-<meta name="description" content="純 Python 標準函式庫的 VB1/VB2/VB3（VBRUN100/200/300）p-code 靜態解碼器，附繁體中文 GUI；VB1 11 支樣本 100.0%、VB2 8 支 90.3–98.2%、VB3 8 支 87.7–99.5%（第九輪：VB2 restored 76.95%、VB3 85.54%、結構化 If 82.16%，程序名直接還原 0% 誠實揭露），附《老鼠復仇記》HTML 重製版試玩。">
+<title>VB1/VB2/VB3 萬用解碼器 v21 — Visual Basic 1.0/2.0/3.0 p-code 反編譯器</title>
+<meta name="description" content="純 Python 標準函式庫的 VB1/VB2/VB3（VBRUN100/200/300）p-code 靜態解碼器，附繁體中文 GUI 與表單預覽；126 支真樣本語料偽 Basic restored 90.06%、desync 4，主 31 支 VB2 96.70%/VB3 98.75%（第二十一輪），附《老鼠復仇記》HTML 重製版試玩。">
 <style>
 :root{--bg:#0f1420;--card:#1a2233;--card2:#141b2a;--line:#2b3850;--text:#e8edf5;--muted:#9fb0c7;--accent:#ffb340;--accent2:#4cc38a;--code:#0b0f18}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -56,132 +56,112 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
 <body>
 <header>
   <div class="wrap">
-    <div class="tag">開源專案 · MIT 授權 · 純 Python 標準函式庫 · 第九輪：method／間接呼叫／結構化 If</div>
+    <div class="tag">開源專案 · MIT 授權 · 純 Python 標準函式庫 · 第二十一輪 v21：126 支語料</div>
     <h1>VB1/VB2/VB3 <span class="hl">萬用解碼器</span></h1>
-    <p class="sub">Visual Basic 1.0/2.0/3.0（VBRUN100/200/300）p-code 靜態反編譯器。把 Win3.1 時代的 VB 程式解回可讀的偽 Basic、常數表與符號表，附繁體中文 GUI。只做靜態分析，絕不執行原版程式。</p>
+    <p class="sub">Visual Basic 1.0/2.0/3.0（VBRUN100/200/300）p-code 靜態反編譯器。把 Win3.1 時代的 VB 程式解回可讀的偽 Basic、常數表、符號表與表單預覽，附繁體中文 GUI。只做靜態分析，絕不執行原版程式。</p>
     <div class="btns">
-      <a class="btn btn-play" href="game/">▶ 試玩《老鼠復仇記》重製版</a>
+      <a class="btn btn-play" href="vb1-decoder-v21-%E8%BC%95%E9%87%8F.zip">下載輕量包 v21（0.31 MB）</a>
+      <a class="btn btn-src" href="vb1-decoder-v21.zip">下載完整包 v21（20.3 MB）</a>
       <a class="btn btn-src" href="https://github.com/game76420/vb1-decoder">GitHub 原始碼</a>
-      <a class="btn btn-src" href="vb1-decoder-v9.zip">下載第九輪 ZIP（2.5 MB）</a>
+      <a class="btn btn-src" href="game/">▶ 試玩《老鼠復仇記》</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>100.0%</b><span>VB1 11 支樣本完成度（公式口徑）</span></div>
-      <div class="stat"><b>90.3–98.2%</b><span>VB2 8 支完成度（第九輪）</span></div>
-      <div class="stat"><b>87.7–99.5%</b><span>VB3 8 支完成度（第九輪）</span></div>
-      <div class="stat"><b>0</b><span>三版樣本 token 失步</span></div>
-      <div class="stat"><b>0</b><span>pip 依賴，純標準函式庫</span></div>
-      <div class="stat"><b>繁中</b><span>GUI 介面全繁體中文</span></div>
+      <div class="stat"><b>126 支</b><span>真樣本語料（VB1 41/VB2 41/VB3 44）</span></div>
+      <div class="stat"><b>90.06%</b><span>全語料偽 Basic restored</span></div>
+      <div class="stat"><b>96.70%</b><span>主語料 VB2 restored</span></div>
+      <div class="stat"><b>98.75%</b><span>主語料 VB3 restored</span></div>
+      <div class="stat"><b>4</b><span>全語料 token 失步（desync）</span></div>
+      <div class="stat"><b>99.66%</b><span>語意抽查加權可接受（n=210）</span></div>
     </div>
   </div>
 </header>
 
 <section><div class="wrap">
   <h2><span class="no">01</span>它做什麼</h2>
-  <p class="lead">VB1/VB2/VB3 程式的邏輯編譯成 p-code 藏在 exe 裡，市面上幾乎沒有現成的反編譯工具。本解碼器由 NE import 判定版本、逐 token 解讀 p-code、對照對應 runtime（vbrun100/200/300.dll）的 handler 反組譯定案語意，還原出接近原始碼的偽 Basic。</p>
+  <p class="lead">VB1/VB2/VB3 程式的邏輯編譯成 p-code 藏在 exe 裡，市面上幾乎沒有現成的反編譯工具。本解碼器由 NE import 判定版本、逐 token 解讀 p-code、對照對應 runtime handler 反組譯定案語意，還原接近原始碼的偽 Basic，並解析表單/控制項做 Win3.1 外觀預覽。推定與未解逐項明標，不灌分。</p>
   <div class="grid">
-    <div class="card"><h3>偽 Basic 還原</h3><p>If/ElseIf/Else、Select Case、Do/While、GoSub/Return、屬性方法、圖形 Line/Step 座標，附原始 offset 註記。</p></div>
-    <div class="card"><h3>常數與符號表</h3><p>陣列常數表、純量、Declare、模組與程序清單、slot 命名；VB2/VB3 另列表單與控制項名，遊戲參數一目了然。</p></div>
-    <div class="card"><h3>繁體中文 GUI</h3><p>開啟 exe 即判 VB1/VB2/VB3、自動找對應 runtime、背景解碼不卡畫面、程序樹點選看偽 Basic、搜尋標記、匯出報告。</p></div>
-    <div class="card"><h3>完成度量化</h3><p>七元件加權覆蓋率、精確／家族語意分開統計，不灌水；非 VBRUN100/200/300 檔案正確拒絕、完成度 0。</p></div>
+    <div class="card"><h3>偽 Basic 還原</h3><p>If/ElseIf/Else、Select Case、Do/While/For、屬性方法、圖形 Line/Step，逐行附 offset；還原不了的敘述標 partial，不自行補完。</p></div>
+    <div class="card"><h3>表單預覽</h3><p>1,068 張表單、23,762 個控制項（126 支語料）：容器樹絕對座標、caption/顏色/字型/圖片、Visible=False 隱藏、乾淨/除錯雙模式。</p></div>
+    <div class="card"><h3>繁體中文 GUI</h3><p>開啟 exe 即判版本、自動找 runtime、程序樹點選看偽 Basic、搜尋、匯出報告。標題含版號 v21，防開到舊版。</p></div>
+    <div class="card"><h3>給 AI 用</h3><p>CLI 輸出 report.txt/report.json/pseudo_basic.txt 可程式化判讀；README 有「給 AI 的使用說明」節（跑法、判讀、證據分級、口徑）。</p></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">02</span>中文 GUI</h2>
-  <p class="lead">tkinter/ttk 全繁中介面，<code>python3 vb1_gui.py</code> 直接開，不用裝套件。</p>
+  <h2><span class="no">02</span>第二十一輪畫面（GUI 實跑，逐張分開）</h2>
+  <p class="lead">截圖為模擬顯示環境（Xvfb，無視窗管理員標題列不入鏡；視窗標題程式驗證「VB1/VB2/VB3 萬用解碼器 v21（第二十一輪）」）。Windows 真機字型/主題未測。</p>
   <div class="shots">
-    <figure><img src="screenshots/gui-overview.png" alt="GUI 總覽"><figcaption>總覽：完成度與七元件覆蓋率</figcaption></figure>
-    <figure><img src="screenshots/gui-pseudo.png" alt="GUI 偽 Basic"><figcaption>偽 Basic：程序樹點選檢視</figcaption></figure>
-    <figure><img src="screenshots/gui-constants.png" alt="GUI 常數表"><figcaption>常數表：遊戲參數直接讀出</figcaption></figure>
-  </div>
-  <p class="lead" style="margin-top:26px">第九輪 VB2/VB3 偽 Basic 分頁（GUI 實跑截圖，結構化 If/ElseIf 縮排，分開呈現）：</p>
-  <div class="shots">
-    <figure><img src="screenshots/gui-vb2-v9.png" alt="GUI VB2 偽 Basic"><figcaption>VB2：Hangem 98.2%，結構化 If/ElseIf 鏈與縮排</figcaption></figure>
-    <figure><img src="screenshots/gui-vb3-v9.png" alt="GUI VB3 偽 Basic"><figcaption>VB3：BCRYP 99.5%，結構化 If/ElseIf 鏈</figcaption></figure>
+    <figure><img src="screenshots/formpreview-vb1-v21.png" alt="VB1 表單預覽"><figcaption>VB1 表單預覽（BBRRW PrefList）</figcaption></figure>
+    <figure><img src="screenshots/formpreview-vb2-v21.png" alt="VB2 表單預覽"><figcaption>VB2 表單預覽（WavSorter MainForm）</figcaption></figure>
+    <figure><img src="screenshots/formpreview-fontmonster-v21.png" alt="FontMonster 表單預覽"><figcaption>VB3 FontMonster MainForm（隱藏頁子項不再疊繪，隱藏 80）</figcaption></figure>
+    <figure><img src="screenshots/pseudo-basic-v21.png" alt="偽 Basic"><figcaption>偽 Basic（BCRYP）</figcaption></figure>
+    <figure><img src="screenshots/formpreview-hebrew-vbx-v21.png" alt="HebrewCalendar VBX"><figcaption>新盲測 HebrewCalendar（ctCHECK 核取方塊外觀）</figcaption></figure>
+    <figure><img src="screenshots/formpreview-wincraps-about-v21.png" alt="WinCraps 零控制項表單"><figcaption>VB1 WinCraps aboutfrm（零控制項表單破解，背景圖照繪）</figcaption></figure>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">03</span>解碼器使用畫面</h2>
-  <p class="lead">實際解碼《老鼠復仇記》rodent.exe：命令列一行完成，輸出報告、偽 Basic 與 JSON；GUI 開檔後按「開始解碼」即得上方總覽。</p>
-  <div class="shots" style="grid-template-columns:1fr">
-    <figure><img src="screenshots/decoder-cli.png" alt="命令列解碼 rodent.exe"><figcaption>命令列實跑：完成度 100.0%、失步 0、產出三檔報告</figcaption></figure>
-  </div>
-</div></section>
-
-<section><div class="wrap">
-  <h2><span class="no">04</span>完成度：VB1 11 支／VB2、VB3 各 8 支</h2>
-  <p class="lead">VB1 含 6 支先前未解過的程式盲測後修正；100.0% 指已測樣本與已定義七元件範圍內，不宣稱所有 VB1 程式絕對 100%。VB2/VB3 第六輪新增、第七輪修正口徑：描述子計身分對應（真名另報）、呼叫分母改真呼叫（第六輪 VB3 分母誤把陣列存取當呼叫），下表為第八輪→第九輪逐支對照；第九輪攻 method/間接呼叫（RCDATA id2 模板命中 39/255 渲染真名）、dispatch 字串族（Left$/Right$/String$ 等）、Variant 運算子與結構化 If/Else/ElseIf 第一期（2,745/3,341，82.16%）。含盲測 20 支 restored：VB2 5,463/7,099（76.95%）、VB3 17,664/20,651（85.54%），失步全 0。VB1 三口徑：寬鬆 19,773/19,773（100%）、Strict-A 同分母 14,356/19,773（72.60%）、可執行分母 14,356/15,686（91.52%）——口徑變嚴、非解碼退步。語意人工抽查分層加權可接受 85.6%（第七輪基線 41.2%，點估計、非精確宣稱）。</p>
+  <h2><span class="no">03</span>量化對照（v19 → v21，同口徑）</h2>
+  <p class="lead">分母變大是 operand 長度修正使失步段重新同步、露出原未計敘述，非灌水；主 31 支百分比微降是語意守衛誠實降級（口徑變嚴）。語意抽查 n=210 加權可接受 99.66%、Wilson 95% CI 97.4–99.9%，是 restored 子集身分名口徑，不是語意正確率。表單九維度（92 支）等權證實 48.61%、覆蓋 99.91%（字型/邊框/z-order/選單證實 0% 為推定覆蓋，逐維度為準）。</p>
   <div class="tblwrap"><table>
-    <tr><th>樣本</th><th>完成度</th><th>精確語意</th><th>家族/generic/未知</th><th>偽 Basic</th><th>失步</th></tr>
-    <tr><td>rodent（老鼠復仇記）</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1097/1097</td><td>0</td></tr>
-    <tr><td>Rattler</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1145/1145</td><td>0</td></tr>
-    <tr><td>Jigsawed</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1266/1266</td><td>0</td></tr>
-    <tr><td>Rockford</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>3588/3588</td><td>0</td></tr>
-    <tr><td>Filer</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>663/663</td><td>0</td></tr>
-    <tr><td>BBRRW</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>2995/2995</td><td>0</td></tr>
-    <tr><td>FONTER</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>279/279</td><td>0</td></tr>
-    <tr><td>GAPS</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>3216/3216</td><td>0</td></tr>
-    <tr><td>SOTCALC</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>905/905</td><td>0</td></tr>
-    <tr><td>VBDIAL</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>2792/2792</td><td>0</td></tr>
-    <tr><td>WINWIS</td><td class="ok">100.0%</td><td>100%</td><td>0/0/0</td><td>1827/1827</td><td>0</td></tr>
+    <tr><th>組</th><th>v19 restored</th><th>v21 restored</th><th>desync</th></tr>
+    <tr><td>全 92 支</td><td>149,522/169,802＝88.06%</td><td class="ok">164,422/180,769＝90.96%</td><td>30→4</td></tr>
+    <tr><td>主 31 支</td><td>43,179/46,528＝92.80%</td><td>43,175/46,532＝92.79%</td><td>0</td></tr>
+    <tr><td>主 31 VB2</td><td>96.51%</td><td class="ok">6,651/6,878＝96.70%</td><td>0</td></tr>
+    <tr><td>主 31 VB3</td><td>98.85%</td><td>19,632/19,881＝98.75%</td><td>0</td></tr>
+    <tr><td>主 31 VB1</td><td>85.43%</td><td>85.43%</td><td>0</td></tr>
+    <tr><td>新盲測 34 支</td><td>43,587/52,051＝83.74%</td><td class="ok">47,668/54,719＝87.11%</td><td>13→0</td></tr>
+    <tr><td>全 126 支</td><td>—</td><td class="ok">212,090/235,488＝90.06%</td><td>4</td></tr>
   </table></div>
-  <p class="lead" style="margin-top:26px">VB2／VB3 16 支樣本（程序切分 VB2 410/410、VB3 664/664，失步皆 0；精確語意 VB2 92.50%／含家族 99.32%、VB3 95.49%；描述子身分 34,958/35,093、真名 163/35,093；真呼叫 VB2 442/568、VB3 1,082/1,211）：</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="no">04</span>126 支樣本語料</h2>
+  <p class="lead">主語料 31 支＋盲測 8 支＋v15 新盲測 9 支＋v16 全新盲測 35 支＋非全新 9 支（合計 92）＋第二十輪新盲測 34 支＝126 支，皆 archive.org 真樣本、NE import 驗證版本。樣本本體不打包、不上傳，下表為新盲測 34 支清單（來源/hash 見 repo 內 sources.json）。</p>
   <div class="tblwrap"><table>
-    <tr><th>樣本</th><th>版</th><th>第八輪</th><th>第九輪</th><th>偽 Basic 第八輪</th><th>偽 Basic 第九輪</th></tr>
-    <tr><td>Hangem</td><td>VB2</td><td>98.0%</td><td class="ok">98.2%</td><td>1,043/1,176</td><td>1,052/1,176</td></tr>
-    <tr><td>Ball Climber</td><td>VB2</td><td>92.4%</td><td class="ok">92.7%</td><td>109/210</td><td>113/210</td></tr>
-    <tr><td>Four Seasons</td><td>VB2</td><td>91.3%</td><td class="ok">91.3%</td><td>840/1,188</td><td>836/1,188</td></tr>
-    <tr><td>Double Match</td><td>VB2</td><td>92.9%</td><td class="ok">93.3%</td><td>571/910</td><td>586/910</td></tr>
-    <tr><td>Neural Ned</td><td>VB2</td><td>95.1%</td><td class="ok">95.3%</td><td>1,367/1,640</td><td>1,373/1,640</td></tr>
-    <tr><td>Zanti!</td><td>VB2</td><td>96.3%</td><td class="ok">96.5%</td><td>447/570</td><td>455/570</td></tr>
-    <tr><td>King's Corners</td><td>VB2</td><td>94.2%</td><td class="ok">96.4%</td><td>764/985</td><td>788/985</td></tr>
-    <tr><td>Icicle Solitaire</td><td>VB2</td><td>90.1%</td><td class="ok">90.3%</td><td>137/270</td><td>140/270</td></tr>
-    <tr><td>Cyberspace Crossword</td><td>VB3</td><td>97.1%</td><td class="ok">97.1%</td><td>7,793/9,125</td><td>7,811/9,125</td></tr>
-    <tr><td>Bogle</td><td>VB3</td><td>94.0%</td><td class="ok">95.0%</td><td>679/1,025</td><td>740/1,025</td></tr>
-    <tr><td>Noisy Video Poker</td><td>VB3</td><td>90.2%</td><td class="ok">91.9%</td><td>675/1,043</td><td>723/1,043</td></tr>
-    <tr><td>Game of the Amazons</td><td>VB3</td><td>92.2%</td><td class="ok">92.3%</td><td>420/681</td><td>421/681</td></tr>
-    <tr><td>Accordion Solitaire</td><td>VB3</td><td>86.9%</td><td class="ok">87.7%</td><td>137/257</td><td>149/257</td></tr>
-    <tr><td>SWATM</td><td>VB3</td><td>93.5%</td><td class="ok">94.8%</td><td>1,104/1,443</td><td>1,209/1,443</td></tr>
-    <tr><td>WinTriv</td><td>VB3</td><td>96.7%</td><td class="ok">97.2%</td><td>187/228</td><td>193/228</td></tr>
-    <tr><td>BCRYP</td><td>VB3</td><td>99.5%</td><td class="ok">99.5%</td><td>5,108/5,249</td><td>5,117/5,249</td></tr>
+    <tr><th>樣本</th><th>版</th><th>類別</th><th>Archive ID</th><th>主 exe</th></tr>
+<tr><td>CodeBreaker</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>CODEBRK.EXE</td></tr>
+<tr><td>NCC1701</td><td>VB1</td><td>game</td><td>NCC1701_1020</td><td>NCC1701.EXE</td></tr>
+<tr><td>Tang</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>TANG.EXE</td></tr>
+<tr><td>FlipOut30</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>FLIPOUT.EXE</td></tr>
+<tr><td>MissileMaster</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>MISSILE.EXE</td></tr>
+<tr><td>PatienceSolitaire</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>PATIENCE.EXE</td></tr>
+<tr><td>WinWumpus</td><td>VB1</td><td>game</td><td>630-windows-3x-games</td><td>WUMPUS.EXE</td></tr>
+<tr><td>DialWord</td><td>VB1</td><td>tool</td><td>win31_festival_DIALWORD</td><td>DIALWORD.EXE</td></tr>
+<tr><td>InContact</td><td>VB1</td><td>app</td><td>INCT100_ZIP</td><td>CONTACT.EXE</td></tr>
+<tr><td>DayCross</td><td>VB1</td><td>app</td><td>DAYCROSS_ZIP</td><td>DAYCROSS.EXE</td></tr>
+<tr><td>WinEKG</td><td>VB1</td><td>tool</td><td>WINEKG21_ZIP</td><td>WINEKG.EXE</td></tr>
+<tr><td>Winvelope41</td><td>VB1</td><td>app</td><td>WNVEL41_ZIP</td><td>WNVEL41E.EXE</td></tr>
+<tr><td>Nails</td><td>VB2</td><td>game</td><td>win3_nails</td><td>NAILS.EXE</td></tr>
+<tr><td>Parsec</td><td>VB2</td><td>game</td><td>win3_parsecnd</td><td>PARSEC.EXE</td></tr>
+<tr><td>HomersDoe</td><td>VB2</td><td>game</td><td>win3_homrdoe_</td><td>DOE!.EXE</td></tr>
+<tr><td>CatsCount</td><td>VB2</td><td>app</td><td>win3_catcnt10</td><td>CATCOUNT.EXE</td></tr>
+<tr><td>WinFin25</td><td>VB2</td><td>app</td><td>win3_winfin25</td><td>WINFIN.EXE</td></tr>
+<tr><td>WealthPartner</td><td>VB2</td><td>app</td><td>win3_wealth11</td><td>WP.EXE</td></tr>
+<tr><td>SoundStage</td><td>VB2</td><td>app</td><td>SNDSTAG1_ZIP</td><td>SNDSTGE.EXE</td></tr>
+<tr><td>OkFont</td><td>VB2</td><td>tool</td><td>OKFONT</td><td>OKFONTS.EXE</td></tr>
+<tr><td>ScrollVB</td><td>VB2</td><td>tool</td><td>SCROLVB_ZIP</td><td>SCROLL-1.EXE</td></tr>
+<tr><td>Pcx2Bmp</td><td>VB2</td><td>tool</td><td>PCX2BMP_ZIP</td><td>PCX2BMP.EXE</td></tr>
+<tr><td>Cloner</td><td>VB2</td><td>tool</td><td>CLONER_ZIP</td><td>CLONER.EXE</td></tr>
+<tr><td>PrintVB</td><td>VB2</td><td>tool</td><td>PRVB13C_ZIP</td><td>PRINTVB.EXE</td></tr>
+<tr><td>WordsearchMania</td><td>VB3</td><td>game</td><td>WSRCH113</td><td>WS.EXE</td></tr>
+<tr><td>MegaJatsy</td><td>VB3</td><td>game</td><td>JATZY</td><td>MEGAJAT.EXE</td></tr>
+<tr><td>TwoHandedSpades</td><td>VB3</td><td>game</td><td>HSPAD</td><td>2hspades.exe</td></tr>
+<tr><td>Notebook23</td><td>VB3</td><td>app</td><td>NOTEBK23_ZIP</td><td>NOTEBOOK.EXE</td></tr>
+<tr><td>ZipCodeBook</td><td>VB3</td><td>app</td><td>ZCB32_ZIP</td><td>ZCB.EXE</td></tr>
+<tr><td>HebrewCalendar</td><td>VB3</td><td>app</td><td>HBCL75A_ZIP</td><td>HEBCALW.EXE</td></tr>
+<tr><td>CripForWindows</td><td>VB3</td><td>tool</td><td>CRIPWIN2_ZIP</td><td>CRIPWIN.EXE</td></tr>
+<tr><td>CtDiskCopy</td><td>VB3</td><td>tool</td><td>CTDISK12_ZIP</td><td>DISKCOPY.EXE</td></tr>
+<tr><td>AsciiConvert</td><td>VB3</td><td>tool</td><td>ASCIIC13_ZIP</td><td>ASCIICON.EXE</td></tr>
+<tr><td>VbIconBrowser</td><td>VB3</td><td>tool</td><td>ICONB220_ZIP</td><td>ICONBROW.EXE</td></tr>
   </table></div>
-  <div class="note" style="margin-top:16px">
-    口徑修正與誠實邊界：第七輪描述子元件計<b>身分對應</b>（穩定 id 命名，34,958/35,093）並另報<b>真名對應</b>（163/35,093）；呼叫分母改真呼叫家族（第六輪 VB3 10,161 分母實為陣列存取、誤分類）。VB2/VB3 程序名／變數名本體不在 exe 內，<b>直接還原仍 0%</b>；事件處理器 209 筆以「控制項真名_事件推定名」命名（參照證實、事件名推定），其餘模組+序號推定。完成度跳升主要來自口徑修正與偽 Basic 角色修正，不代表原名還原跳升。分母定義見 README 第七輪。
-  </div>
 </div></section>
 
 <section><div class="wrap">
-  <h2><span class="no">05</span>偽 Basic 範例</h2>
-  <p class="lead">《老鼠復仇記》推磚塊函式 FPushBlock 的解碼結果（節錄），每行附原始 offset：</p>
-<pre><span class="kw">Function</span> FPushBlock(chDraw, x, y, dx, dy)  <span class="cm">' desc=1400</span>
-    <span class="kw">While</span> (-1)  <span class="cm">' @4d10</span>
-        x = (x + dx)  <span class="cm">' @4d1a</span>
-        : y = (y + dy)  <span class="cm">' @4d2a</span>
-        ch = FldGet(fld, x, y)  <span class="cm">' @4d40</span>
-        <span class="kw">If</span> (ch = chOPEN) <span class="kw">Then</span>  <span class="cm">' @4d60</span>
-            FldDraw(fld, x, y, chDraw)  <span class="cm">' @4d70</span>
-            FPushBlock = (-1)  <span class="cm">' @4d8e</span>
-            <span class="kw">Exit Do</span>  <span class="cm">' @4d98</span>
-    <span class="kw">ElseIf</span> (ch = chHOLE) <span class="kw">Then</span>  <span class="cm">' @4d9e</span>
-            <span class="kw">If</span> (chDraw &lt;&gt; chBLOCK) <span class="kw">Then</span> FldDraw(fld, x, y, chDraw)
-            FPushBlock = (-1)
-            <span class="kw">Exit Do</span>
-    <span class="kw">ElseIf</span> (ch = chBLOCK) <span class="kw">Then</span>  <span class="cm">' @4f24</span>
-            <span class="cm">' …整排磚塊遞迴推…</span>
-        <span class="kw">Else</span>
-            <span class="kw">Exit Do</span>  <span class="cm">' @4faa 碰牆回傳 False，推不動</span>
-    <span class="kw">Wend</span>
-<span class="kw">End Function</span></pre>
-</div></section>
-
-<section><div class="wrap">
-  <h2><span class="no">06</span>用遊戲實測稽核解碼器</h2>
-  <p class="lead">驗證方式不是自己測自己：用解碼器輸出獨立重製一款遊戲，實測抓到的 bug 回頭查解碼器，修正後 11 樣本回歸不退步。</p>
-  <div class="audit">
-    <div class="card"><h3>案例一：磚推到底消失了</h3><p>老鼠把磚推到底應該推不動，這版卻穿牆、磚消失。查出偽 Basic <b>Else 本體漏標</b>：碰牆的 <code>Else: Exit Do</code> 被誤讀為越過牆繼續掃描。同時定案 <b>Integer 比較方向舊表全錯位</b>（&gt;= / &gt; / &lt; / &lt;=）。</p></div>
-    <div class="card"><h3>案例二：時鐘座標不一樣</h3><p>原版時鐘 HUD 置中公式 <code>pixTime.left = (ScaleWidth - pixTime.width) \ 2</code> 讀不出來。查出五類系統性錯誤：<b>限定屬性名未解析、Sin/Cos 誤列、Variant 運算誤列、單行 If 本體遺失、控制項陣列與 Step 座標誤呈</b>，全部依 handler 反組譯定案修正。</p></div>
-  </div>
+  <h2><span class="no">05</span>給 AI 的使用說明（摘要）</h2>
+  <pre>python3 vb1_decoder.py &lt;程式.exe&gt; --out &lt;輸出目錄&gt;   <span class="cm"># CLI，版本自動判定</span>
+python3 vb1_gui.py [程式.exe]                      <span class="cm"># 繁中 GUI</span></pre>
+  <p class="lead" style="margin-top:16px">AI agent 先讀 README「給 AI 的使用說明」節：絕不執行被解碼的 exe/dll；判讀以 report.json 數字為準；partial 標記不要自行補完；證實/推定/未解分開引用；還原率註明語料口徑不外推；VB2/VB3 程序/變數真名不在 exe 內，顯示名為推定。輕量包只有根目錄兩支程式，work_vXX 是研究報告不是入口。</p>
 </div></section>
 
 <section><div class="wrap">
@@ -200,22 +180,21 @@ footer{padding:48px 0 56px;color:var(--muted);font-size:14px;text-align:center}
   </div>
 </div></section>
 
+
 <section><div class="wrap">
   <h2><span class="no">08</span>開始使用</h2>
-  <pre>git clone https://github.com/game76420/vb1-decoder.git
-cd vb1-decoder/vb1_decoder
-python3 vb1_gui.py [VB程式.exe]          <span class="cm"># 繁中 GUI（VB1/VB2/VB3）</span>
-python3 vb1_decoder.py &lt;VB程式.exe&gt;      <span class="cm"># 命令列，版本自動判定</span>
-python3 vb1_decoder.py &lt;VB程式.exe&gt; --vb-version 3 --runtime vbrun300.dll</pre>
-  <p style="margin-top:16px"><a class="btn btn-play" href="vb1-decoder-v9.zip">下載第九輪 vb1-decoder-v9.zip</a>
-  <span style="color:var(--muted)">2,628,054 B · SHA-256 32b2cf26…db41</span></p>
+  <p class="lead">Windows：下載輕量包解壓到<b>全新資料夾</b>（勿覆蓋舊版、勿在壓縮檔內直接點開），雙擊「啟動GUI.bat」，確認視窗標題是「VB1/VB2/VB3 萬用解碼器 v21（第二十一輪）」，按「開啟檔案…」選 VB 程式 .exe，再按「開始解碼」，切到「表單預覽」分頁。需 Python 3 並勾選 tcl/tk。</p>
+  <p style="margin-top:16px"><a class="btn btn-play" href="vb1-decoder-v21-%E8%BC%95%E9%87%8F.zip">下載輕量包 vb1-decoder-v21-輕量.zip</a>
+  <span style="color:var(--muted)">329,948 B · SHA-256 93f89e88…bc1f</span></p>
+  <p style="margin-top:12px"><a class="btn btn-src" href="vb1-decoder-v21.zip">下載完整包 vb1-decoder-v21.zip</a>
+  <span style="color:var(--muted)">21,324,031 B · SHA-256 d215f850…6f80</span></p>
   <div class="note" style="margin-top:16px">
-    本 repo 不含原版程式二進位（樣本 exe / vbrun100/200/300.dll 版權屬原權利人），請自備合法取得的 VB1/VB2/VB3 程式檔案與對應 runtime；解碼器只做靜態分析、絕不執行原版程式。證據邊界：VB2/VB3 程序名直接還原 0%、描述子真名對應 163/35,093（身分對應另計）、間接呼叫 slot 未對應；VB1 DECL Currency/Variant 順序零實例維持推定、約 50 條 VB 名稱為推測標明；完成度為公式口徑不冒充逐字原始碼還原。詳見 <a href="https://github.com/game76420/vb1-decoder#readme">README</a> 與證據報告。
+    本 repo 不含原版程式二進位（樣本 exe / vbrun100/200/300.dll / VBX 版權屬原權利人），請自備合法取得的 VB1/VB2/VB3 程式檔案與對應 runtime；解碼器只做靜態分析、絕不執行原版程式。授權：自寫程式碼 MIT（見 <a href="LICENSE">LICENSE</a>，著作權人 game76420）。證據邊界：VB2/VB3 真名不在 exe、Tier B 推定不計 restored、z-order 與疊頁預設頁推定不猜、完成度為公式口徑。詳見 <a href="https://github.com/game76420/vb1-decoder#readme">README</a>。
   </div>
 </div></section>
 
 <footer><div class="wrap">
-  VB1/VB2/VB3 萬用解碼器（第九輪）· MIT 授權（自寫程式碼）· 原版遊戲素材版權屬原權利人，僅供研究保存<br>
+  VB1/VB2/VB3 萬用解碼器 v21（第二十一輪）· MIT 授權（自寫程式碼）· 原版遊戲素材版權屬原權利人，僅供研究保存<br>
   <a href="https://github.com/game76420/vb1-decoder">github.com/game76420/vb1-decoder</a>
 </div></footer>
 </body>

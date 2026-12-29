@@ -1,8 +1,681 @@
-# VB1/VB2/VB3 萬用解碼器（Python 版，第九輪）
+# VB1/VB2/VB3 萬用解碼器（Python 版，第二十一輪）
 
 Visual Basic 1.0/2.0/3.0（VBRUN100/200/300）p-code 靜態解碼器／
 反編譯器，純 Python 標準函式庫，不依賴 pip 套件。
 **只做靜態分析，絕不執行原版 exe/dll。**
+
+## 第二十＋二十一輪（2026-12-29）：長尾/表單/語意/盲測整合＋126 支語料
+
+四路研究（`work_v20/a_longtail|b_form|c_semantic|d_blind/report.md`）
+整合為 v21（第二十一輪），整合報告 `work_v21/integrate_report.md`。
+語料由 92 支擴至 **126 支**（新增盲測 34 支：VB1 12/VB2 12/VB3 10，
+archive.org 真樣本、NE import 驗版本；樣本只靜態分析、不打包、
+不上傳）。輕量包 `vb1-decoder-v21-輕量.zip`（核心+GUI+啟動檔+
+說明+LICENSE）、完整包 `vb1-decoder-v21.zip`（含歷輪研究證據）。
+LICENSE 原文（MIT，著作權人 game76420）補入兩包與 repo。
+
+### 量化對照（同口徑，v19 → v21）
+
+| 組 | v19 | v21 | desync |
+|---|---|---|---|
+| 全 92 支 restored | 149,522/169,802＝88.06% | **164,422/180,769＝90.96%** | 30→**4** |
+| 主 31 支 | 43,179/46,528＝92.80% | 43,175/46,532＝92.79% | 0→0 |
+| 主 31 VB2 | 96.51% | **6,651/6,878＝96.70%** | 0 |
+| 主 31 VB3 | 98.85% | 19,632/19,881＝98.75% | 0 |
+| 主 31 VB1 | 85.43% | 85.43%（不變） | 0 |
+| 新盲測 34 支 | 43,587/52,051＝83.74% | **47,668/54,719＝87.11%** | 13→**0** |
+| 全 126 支 | — | **212,090/235,488＝90.06%** | 4 |
+
+分母變大是 operand 長度修正使失步段重新同步、露出原未計敘述
+（A 路全 92 支分母 +8,417），非灌水；主 31 支百分比微降是
+C 路守衛誠實降級（口徑變嚴），逐支與 C 報告副本驗證吻合。
+partial reason：family 7,037→221、unknown 6,263→178（A 路，
+全 92 支）；整合後全 126 支 unknown 913、family 759（含盲測
+新露出）。
+
+### 攻下（證據）
+
+- A 長尾：operand 長度根因（VB3 索引屬性/間接呼叫、VB2
+  TextWidth/TextHeight、陣列元素 operand 等）、dispatch id
+  定案（UBound/LCase$/Kill/Name As/ChDrive/Erase/Open Len/
+  Mid$ 省略長度）、陣列/desc 尾形、kind 入口收斂、跨版同
+  token（handler head 相似才採）。Tier B 推定明標不計 restored。
+- B 表單：VB1 剩 3 張零控制項表單破解（結束標記 `FF04<u32>`
+  零 mark 形），VB1 循序 225/228→**228/228**；VBX
+  Enabled/Visible 未對映 26 類→1 類（TxtWnd 無 VBX 檔）；
+  GUI 隱藏祖先子孫真 bug 修復（285 個），重疊對
+  3,218→**2,090**（再排除祖孫口徑假象剩 881，互動-互動
+  候選 60）；文字溢出換行感知 3.67%→**3.56%**（92 支）。
+  九維度全 92 支等權證實/覆蓋 48.60/99.91→**48.61/99.91**。
+- C 語意：Single 常數 bits 誤讀修正（fild word 常數表，
+  37 句字面值更正）、運算元遺失守衛、Exit 歧義守衛補洞；
+  整合時補 DUP_SELECT 豁免（合法 dup 非遺失）。
+- D 盲測：新 VBX 屬性文法（ctCHECK/ctTIPS/SpinButton/
+  MListBox/BL3DPush 等對齊求解+位元組判讀）、token operand
+  override（ARG_FRAME 家族等，身分未定標 GUESS 不計 restored）。
+- 第二十一輪追加：字族度量對映擴充（Helv/Chicago/System/
+  Wingdings/Impact 窄字族/MS Serif/Tms Rmn/Corsiva 等依解析
+  字型名選度量接近字族，替代為推定）；VBX 外觀分支
+  （ctCHECK 核取、SpinButton 上下箭頭、MListBox 清單、
+  BL3DPush 按鈕、ctTIPS 提示、CGroupBox 群組框等，類別語意
+  推定、caption/幾何/顏色為解析值）；疊頁預設頁探索：全語料
+  偽 Basic 無 `.Visible` 指派行（屬性名為身分名），無證據
+  不猜，維持設計時 Visible=False 全隱藏。
+- 全 126 支表單：1,068 表單、23,762 控制項、有幾何 16,739；
+  重疊（新口徑）2,938、排除祖孫 1,449；文字溢出換行感知
+  312/9,547＝3.27%、單行 1,250/9,547＝13.09%。
+
+### 語意抽查擴大（第二十一輪，seed 20270111）
+
+VB2+VB3 分層配額三倍：**n=210**（VB2 108、VB3 102），
+加權可接受 **99.66%**（VB2 100%、VB3 99.55%），未加權
+209/210，Wilson 95% CI **97.4–99.9%**。唯一錯誤
+`E_EXPR_OPERAND_LOST_RESID1`（Crossword ElseIf Sgn 運算元
+遺失，resid=1 守衛漏網，列未解）。對照第二十輪 n=70
+98.5%（CI 92.3–100%），母體口徑已變（守衛降級），
+不宣稱顯著進步；此為 restored 子集身分名可接受口徑，
+不是語意正確率。VB1 n=36 雙軌：舊母體 74.73%、新母體
+87.48%（exit 層 0/4 小樣本波動，Return/Exit 已知未解）。
+
+### 測試與仍未解
+
+回歸 test_decoder **252 PASS**、test_samples **215 PASS**、
+test_gui（Xvfb）**86 PASS**，0 FAIL。截圖 49–54（VB1/VB2/
+FontMonster 修後/偽 Basic/HebrewCalendar VBX/WinCraps
+零控制項表單，逐張分開；Xvfb 無視窗管理員標題列不入鏡，
+標題程式驗證 v21）。
+仍未解：Tier B 推定 2,503 occ（Print Tab/Spc、Currency
+方向、dispatch 身分等）；desync 剩 4（全 126 支）；
+resid=1 運算元遺失形狀；VB1 Return/Exit 種類；TxtWnd
+Enabled/Visible；MMControl/CommonDialog 版本變體衝突
+（待版本感知型別表）；z-order 全域序推定；執行期疊頁
+預設頁不猜；VB2/VB3 程序/變數真名不在 exe；Windows
+真機 GUI 未測（見先看我.txt 驗證步驟）。
+
+## 第十九輪（2026-12-29）：VB1 容器樹破解＋偽 Basic 殘留歸零＋輕量包
+
+三路並行（A 視覺/B 偽 Basic/C 輕量包與文件），整合報告
+`work_v19/integrate_report.md`，分路報告 `work_v19/report_a.md`、
+`work_v19/report_b.md`、`work_v19/light_package_manifest.md`。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+新增輕量使用者包 `vb1-decoder-v19-輕量.zip`（約 0.30 MB，
+核心+GUI+啟動檔+說明 6 檔）；完整包 `vb1-decoder-v19.zip`
+含歷輪研究證據。README 新增「給 AI 的使用說明」節（見「用法」
+節之後）。
+
+### A：VB1 容器樹與 VBX Visible/Enabled（92 支、760 表單）
+
+- VB1 表單記錄文法破解：與 VB2/VB3 同構的容器樹序列化
+  `FF <mark>+ <len u24> <flag> <payload>`，mark 序列表首子/
+  同層/彈出/選單區；連帶修正表單區大小 u32+9（舊 u16 截斷
+  使 >64KB 表單大圖片後控制項遺失）與記錄長度 u24。
+  29 支 VB1、228 表單循序解析 3,411 筆，225/228 走到結束
+  標記；新找到約 +290 個控制項（總數 16,250→16,540）；
+  子座標相對父容器 491/493 落在父內。循序未走完者退回舊
+  掃描並明標 tree_source，不硬套。
+- 量化：非父子重疊對 4,393→3,218（−1,175；VB1 子集約
+  533→57）；有父容器 3,008→3,520；staging 隱藏 173→218
+  （子控制項正確跟隨表單外父容器，屬正確行為）。
+- VBX Visible/Enabled：靜態解析 58 支 VBX 的 MODEL pprops
+  （索引＝prop id、負值＝共通屬性碼）定出 20 類別槽位
+  （如 SS* Enabled 8/Visible 9、MhCardDeck 6/7），儲存值
+  只有 0 從無 255，證實稀疏序列化（0=False、缺席+解析
+  成功=預設 True 推定）。Visible=False 隱藏 787→945
+  （VBX 1→125）。PictureClip/CSFORM/vsInForm MODEL 無此
+  屬性明標；無 MODEL 證據類別（CommonDialog、ClfFld100、
+  TxtWnd、CurTimeCtl、StatusBar、MhSpread、MHChart 等）
+  維持未解。執行期切換疊放不猜預設頁。
+- 文字溢出：第十七輪單行口徑 971/6,394=15.18%→
+  971/6,432=15.10%（分子不變，不宣稱改口徑修掉）；
+  換行感知口徑 237/6,394=3.71%→236/6,432=3.67%，
+  15.2% 主體是量測模型對換行 Label 的高估。GUI 字族改依
+  度量接近選族、`_wrap_clip` 改字詞換行。
+- z-order：runtime/VBX MODEL 無 ZOrder 設計時屬性（是
+  method 非序列化屬性）；同父同層記錄序與父先於子有結構
+  證據，全域記錄序維持推定明標。
+- 九維度等權證實/覆蓋：全 92 支 48.42/99.91→
+  **48.60/99.91**；主 31 支 48.15/100→**48.26/100**；
+  主 31 VB1 49.29→49.75。截圖 46（VB1 PrefList 修前）/
+  47（修後，控制項 15/21→19/25）、48（輕量包實跑，標題 v19）。
+
+### B：偽 Basic 殘留（主 31 支）
+
+- bare 殘留根因：EXPR_MARK（VB3 0x49CE/VB2 0x4824）handler
+  純 NEXT 無事件計數遞減，卻被當敘述邊界誤切運算式；
+  移除後 bare_residual_unconsumed 301→0、not_rendered 59→0。
+- unknown 108→0：26 個 token 逐 handler 定案（Resume/
+  Resume Next、Error$、Mid$ 指派、FCMP_GE/LE、VARIANT_NOT
+  等）＋三處 operand 長度 bug；證據不足者（393E/7570）
+  只分類 explicit 不計 restored。
+- Tier B 升級：InStr（舊 GET_PROP_FIELD_GUESS 三 token）、
+  Asc、Timer（舊誤名 RND_FN_GUESS）、Randomize（舊誤名
+  DOEVENTS_GUESS）、VARIANT_OP_GUESS 分拆比較/乘法。
+- restored 主 31：43,700/47,682=91.65%→
+  **43,179/46,528=92.80%**（VB2 6,634/6,874=96.51%、
+  VB3 19,653/19,881=98.85%、VB1 85.43% 不變）。
+  **分母 −1,154 全數來自 EXPR_MARK 誤切分合併的誠實修正，
+  restored 句數淨降 −521，百分比上升不宣稱為純增益**；
+  同分母真增益（unknown+Tier B 建模）主 31 +167 句、
+  全 92 支 +2,179 句（85.90%→88.06%）。desync 全組不變
+  （主 31 為 0、全 92 為 30）。test_samples 十支下限已依
+  新分母實測調整並註明口徑（百分比皆上升，非退步）。
+
+### C：輕量包與文件
+
+- 輕量包 6 檔（vb1_decoder.py、vb1_gui.py、啟動GUI.bat、
+  先看我.txt、README.md、GUI_README.md），約 0.30 MB，
+  約為完整包 1/56；不帶截圖/研究報告/測試/樣本/runtime。
+  打包腳本 `work_v19/make_light_package.py` 檢查版號三處
+  一致才打包。**LICENSE 缺檔**：公開 repo 宣稱 MIT 但目錄
+  無原文，本輪未自行新增，待張書維確認後放入。
+- 「給 AI 的使用說明」節併入 README（CLI/GUI 跑法、輸出
+  判讀、證據分級、還原率口徑、硬邊界）；GitHub 展示頁/
+  Release 稿備於 `work_v19/github_release_draft.md`，
+  數字已更新 v19，未上傳待指示。
+
+### 測試與仍未解
+
+回歸 test_decoder/test_samples/test_gui（Xvfb）全 PASS
+（數字見整合報告）；decoder/GUI 共用 `_fp_*` 函式逐字一致。
+仍未解：3 張 VB1 表單無循序記錄起點（JREABOUT、aboutfrm、
+CSChange Form1）；LabStats Spread 子幾何疑似損壞 1 例；
+無 MODEL 證據 VBX 類別 Enabled/Visible；執行期切換疊放
+預設頁不猜；z-order 全域序推定；換行感知溢出約 3.7%；
+全 92 支 unknown 6,263、family 7,037 長尾；print 家族/
+OBJECT_ASSIGN/TABLE_DISPATCH 等 Tier B 推定；
+VB2/VB3 程序/變數真名不在 exe；Windows 真機 GUI 未測。
+
+## 第十八輪（2026-12-29）：「完全沒變」查證＋防開到舊版
+
+張書維指著第十六輪 FontMonster 截圖 39 說「這個完全沒變」。
+查證：v17 zip 全新解壓實跑，MainForm/PrintFrm 截圖與交付
+42/43 逐位元組相同（SHA-256 一致），預覽區與截圖 39 有
+24.8% 像素不同，預設乾淨模式、預設選 MainForm 皆正確，
+zip 內 GUI 與開發目錄一致——第十七輪修正確實在包內。
+但交付有三個會讓人開到舊版/看不出差別的缺陷，本輪修：
+(1) 視窗標題無版號，開到舊版不自知——標題與狀態列顯示
+v18（第十八輪）；(2) 包內有 9 份 vb1_gui.py（8 份舊版在
+work_vXX）——v18 包移除巢狀舊程式副本，根目錄只留一份入口；
+(3) 無雙擊啟動檔與開啟說明——新增根目錄「啟動GUI.bat」與
+「先看我.txt」（解壓到全新資料夾、勿覆蓋舊版、標題驗版號）。
+查證報告 `work_v18/verify_report.md`，截圖 44（v18 預設
+MainForm，標題含 v18）、45（v18 PrintFrm）。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+## 第十七輪（2026-12-29）：GUI 表單預覽視覺還原品質
+
+張書維看 FontMonster 截圖回報還原很差。先承認：九維度數字
+量的是屬性解析覆蓋，不是畫出來像不像。主因五項全修：
+(1) 容器相對座標被當絕對座標（記錄串流是容器樹序列化，
+mark1 首子/mark3 同層/02 彈出；FontMonster 556/624 控制項
+需偏移）——樹重建 parent/depth、geometry_abs 累加繪製；
+(2) 字型像素當 point 傳 tkinter 放大 1.333 倍——改負數像素、
+預設 8.25pt 隨縮放、按鈕單行裁切、Label 換行垂直裁切；
+(3) 除錯標記混雜——乾淨/除錯雙模式（預設乾淨：Visible=False
+與表單外停放不繪、caption 缺失畫空白、去虛線名稱小標）；
+(4) 表單 caption fallback 假值 40 例刪除，缺席明標未儲存，
+標題不重複名稱；(5) Win3.1 原生外觀（標題置中三角鈕、
+白底選單、Frame 黑框、CheckBox 對角 X、捲軸按鈕滑塊）。
+量化（全 92 支）：重疊對 13,975→7,023、文字溢出率
+32.5%→15.2%（估計）、九維度等權 48.32→48.42 不退步、
+主 31 不變。整合報告 `work_v17/integrate_report.md`。
+測試 test_decoder 246、test_samples 215、test_gui 86 全 PASS。
+截圖 40–43（43 PrintFrm 修後，修前 39）。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+## 第十六輪（2026-12-29）：範例檔案大幅擴大＋預覽正確率精進
+
+張書維指示「繼續再做一輪，範例檔案多一點」。新增全新盲測
+35 支（VB1 12、VB2 10、VB3 13，遊戲+應用+工具混，archive.org
+真樣本、NE import 驗證、來源/hash 登記於
+`work_v16/blind_vb{1,2,3}/sources.json`），另非全新 9 支分開計；
+總語料 92 支。先以第十五輪本體盲測、再修通用缺口；口徑升 v4
+（caption-bearing 擴充 Label3D/Mh3dButn/CGroupBox，基線同分母
+重跑）。整合報告 `work_v16/integrate_report.md`、量化
+`work_v16/stats_v16.json`。樣本只靜態分析不執行、不打包。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+修前→修後（證實%）：v16 全新 35 支等權 41.26→48.12、座標
+79.35→98.43、caption 65.95→74.53、顏色 63.03→78.04；
+主 31 支逐維度不變（等權 48.15、座標 99.75、caption 76.47、
+顏色 70.86、圖片模式 86.56）；全 92 支等權 43.56→48.32。
+偽 Basic restored：全新 35 支 61326/72792＝84.25%、desync
+7/5274；主 31 支 91.65%、desync 0 不退步。
+
+攻下：對齊求解型別表（13,680 串流，blocked 1,868→殘餘約
+127 種；Menu prop12、TextBox prop37/38、SSPanel prop35/36/37
+等全走完證據，負分/單例不採用）；caption 槽擴充
+Label3D/Mh3dButn prop11、CGroupBox prop0、MhThreed prop33 等
+＋seq-partial 推定採用；Spin/MDIChild geom8 找回、CSFORM
+表單級不硬造幾何、Elastic 容器框小標、PictureBox 名稱小標；
+VideoSoft blob11 完全吻合才跳過。仍未解：z-order/字族/邊框
+推定、VBX Enabled/Visible 無名稱對映、default-name 三義、
+表單 caption 缺失、SSRibbon/Label3D pic 長度不一致、
+CGroupBox ff00 後幾何、Windows 真機 GUI 未測。
+測試：test_decoder ALL PASS、test_samples ALL PASS、
+test_gui（Xvfb）86 PASS/0 FAIL。截圖 37–39 新樣本表單預覽。
+
+## 第十五輪（2026-12-29）：GUI 預覽正確率精進（幾何錨定證實/顏色預設證實/caption 循序錨定/字型樣式與 Enabled/Visible/圖片殘餘/新盲測）
+
+研究證據：`work_v15/{caption,color,fontstate,picresid,geom,blind}/report.md`；
+整合量化 `work_v15/stats_v15.json`、報告
+`work_v15/integrate_report.md`、修後量測 `work_v15/preview_v15.json`
+（量測鏡像升 v3：分母/headline 九維度同 v1/v2，分級改讀
+幾何錨定證據、caption seq 錨定、顏色預設證實、字型樣式、
+Enabled/Visible、選單狀態、DragIcon inset）。
+樣本與 runtime 只靜態分析、絕不執行。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+### 修前修後對照（主 31 支，證實/推定/未解）
+
+| 維度 | 分母 | 第十四輪 | 第十五輪 |
+|---|---:|---|---|
+| 座標 | 2758 | 0/2758/0 | 2751/7/0（99.75% 證實） |
+| 尺寸 | 2758 | 0/2758/0 | 2751/7/0（99.75%） |
+| caption | 1653 | 1176/477/0（71.14%） | 1264/389/0（76.47%） |
+| 顏色 | 2931 | 1237/1694/0（42.20%） | 2077/854/0（70.86%） |
+| 字型 | 1928 | 0/1928/0 | 0/1928/0（樣式解析證實 581，字族替代計推定） |
+| 邊框樣式 | 2655 | 0/2655/0 | 0/2655/0（解析使用 577，全推定） |
+| z-order | 2758 | 0/2758/0 | 0/2758/0（無顯式 z 欄，維持推定） |
+| 圖片模式 | 387 | 335/50/2（86.56%） | 335/52/0（86.56%，覆蓋 100%） |
+| 選單呈現 | 667 | 0/667/0 | 0/667/0（Visible/Enabled 已解析，見子指標） |
+
+等權證實 22.21%→48.15%、等權覆蓋 99.94%→100%。
+盲測 8 支：座標證實 0→97.03%、caption 84.47%→87.93%、
+顏色 27.22%→71.99%、圖片模式 77.68%→78.57%（覆蓋
+100%）、等權證實 21.04%→48.06%。
+子指標（主 31）：caption 解析 1176/405/72→1264/388/1；
+顏色解析 1294/27/1610→2449/16/466（儲存+預設證實分帶）；
+字型樣式解析（新）581/0/1347；Visible 解析
+0/57/3368→329/2733/363；Enabled 0/667/2758→103/2901/421；
+選單 Visible 9/658/0、Enabled 8/659/0（stored 證實+
+預設推定）；表單幾何 0/173/0→172/1/0；圖片繪出
+385→387/387。runtime caption 主 31 不變（字面 99/119、
+全部 1051/1074 證實），盲測全部 157/19/85→181/19/61。
+
+### 攻下什麼（證據）
+
+- **E 幾何錨定證實**：循序文法本含幾何屬性槽（geom8/
+  geom16/Line prop3–6），舊掃描 marker 即 prop id；文法
+  全走完＋錨定同意＋pid 唯一＋出現一次＋非 ff02 擴充
+  才計證實，門檻不放寬。候選次佳邊距逐實例保存
+  （主異值邊距中位 7）；真錯誤修正 2 例（GOLF
+  MhCardDeck 掃描誤選錨定覆寫、HMETER ff02+geom3 找回
+  幾何）。z-order 無顯式欄不晉級；Frame 內 267 例統計
+  判別儲存值為表單座標，現畫法不偏移正確。
+- **B 顏色預設證實**：三支 runtime 屬性描述子表定位
+  （12B 記錄、default 欄以 Enabled=-1 等驗證），
+  BackColor 預設 COLOR_WINDOW、Fore/Border
+  COLOR_WINDOWTEXT、Fill 0，三版同值；稀疏序列化證明
+  缺席＝預設。舊未解析 1610 切分：預設未儲存 1144、
+  無顏色屬性 301（分母適用性瑕疵明標）、VBX 預設未知
+  165，無「有值被丟棄」者。五類底色預設塗色語意未證
+  不套繪、render 計推定；Shape 槽位更正
+  2=Back/3=Border/15=Fill；文法殘餘 29→6。
+- **A caption 循序錨定**：SSPanel caption 槽=prop15
+  （非 prop11）、SSCommand 新版 prop22、vbx-0b 64 全數
+  升級證實、假 ff00 空 caption 扣除（主 8/盲 3）、
+  非 ASCII caption 回收；default-name 三義不可分維持
+  推定精確分帶；SimpleLauncher 選單 ff08 Shortcut 解出。
+- **C 字型樣式/Enabled/Visible**：runtime 類別 propmap
+  index＝串流 prop id，逐類 Enabled/Visible id 定案
+  （stored 證實、缺存預設推定、VBX 未解）；字型 flag
+  低 nibble=粗/斜/底線/刪除線定案（LOGFONT 佈局證據），
+  高 nibble 保留位元不判讀；選單 Visible=prop02、
+  Enabled=prop05，預覽隱藏/灰化反映。
+- **D 圖片殘餘**：MhCardDeck 真牌背 148/148（同目錄
+  MHCARDS.DLL 靜態提取圖集，缺檔近似明標）；
+  DragIcon 未繪 2→0（inset 徽章推定）；WMF 盲測
+  partial 清除（SaveDC/RestoreDC、Escape MFCOMMENT、
+  Pie）並擴充文字/region/ROP；PictureClip 目前格
+  定案為 runtime 屬性維持推定；SSRibbon AutoSize 證實。
+- **F 新盲測 9 支**（VB1/VB2/VB3 各 3、148 表單，
+  第十四輪本體量測）：覆蓋 98.72%，缺口集中無幾何
+  VBX 三類 10 例＋DragIcon 7 張；證實率落差為組成
+  效應（VBX 重、表單 Icon fit），標準類別三組一致，
+  非過擬合。樣本未打包。
+
+### 測試與仍未解
+
+測試：test_decoder **245 PASS**、test_gui Xvfb **86 PASS**、
+test_samples **215 PASS**（VB2 restored 94.45%、VB3
+96.62% 不退步）。截圖 `gui_screenshots/34–36`（VB1/VB2/
+VB3 表單預覽，選單下拉展開、Visible=False 虛框可見）。
+仍未解：z-order 全域序推定、字型字族替代與邊框全
+推定、VBX Enabled/Visible 與顏色預設（MhCardDeck 133
+為主）、五類底色預設塗色語意、default-name 三義、
+runtime 全域物件 G、PictureClip 目前格標註推定、
+表單 Icon fit 推定 74 例、新盲測無幾何 VBX 三類與
+caption-bearing 集擴充（Label3D 等）、Windows 真機
+GUI 未測。
+第十五輪打包 `vb1-decoder-v15.zip`（本地，未上傳 GitHub）。
+
+---
+
+## 第十四輪（2026-12-29）：GUI 表單預覽正確率（圖片模式/caption 描述子/外觀循序解析/選單列與 VBX/量化口徑）
+
+研究證據：`work_v14/{picmode,caption,appearance,vbx_menu}/report.md`、
+口徑與基線 `work_v14/preview_metric.md`＋`baseline_preview.json`；
+整合量化 `work_v14/stats_v14.json`、報告
+`work_v14/integrate_report.md`、修後量測 `work_v14/preview_v14.json`。
+樣本與 runtime 只靜態分析、絕不執行。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+### 口徑（先分母、後分級）
+
+E 口徑：主 31 支＋盲測 8 支，每維度先定義適用實例（分母），
+再切證實/推定/未解三桶（合計＝分母）；近似（硬編 palette/
+字型/邊框、VBX kind、選單狀態推定）永不計證實；掃描式還原
+（幾何 marker、表單 head）計推定。第十三輪基線以 v13 本體
+釘版量測；本輪繪製分支改動，量測鏡像升 v2（分母/headline
+九維度不變，分級定義見 `preview_metric.md` §7）。
+覆蓋率＝（證實＋推定）/分母，與證實率分開讀；複合分數僅供
+同口徑輪次對照，逐維度數字為準，不宣稱單一「預覽正確率」。
+
+### 修前修後對照（主 31 支，證實/推定/未解）
+
+| 維度 | 分母 | 第十三輪 | 第十四輪 |
+|---|---:|---|---|
+| 座標 | 2758 | 0/2725/33 | 0/2758/0 |
+| 尺寸 | 2758 | 0/2725/33 | 0/2758/0 |
+| caption | 1653 | 564/1089/0（34.12% 證實） | 1176/477/0（71.14%） |
+| 顏色 | 2931 | 0/2898/33 | 1237/1694/0（42.20%） |
+| 字型 | 1928 | 0/1928/0 | 0/1928/0（解析字型使用 581，字族替代計推定） |
+| 邊框樣式 | 2655 | 0/2622/33 | 0/2655/0（解析使用 576，全推定） |
+| z-order | 2758 | 0/2725/33 | 0/2758/0 |
+| 圖片模式 | 387 | 155/230/2（40.05%） | 335/50/2（86.56%） |
+| 選單呈現 | 667 | 0/0/667 | 0/667/0（選單列+下拉，狀態推定） |
+
+等權證實 8.24%→22.21%、等權覆蓋 88.17%→99.94%。
+盲測 8 支：座標覆蓋 97.61%→99.90%、顏色證實 0→27.22%、
+圖片模式證實 35.14%→77.68%（分母 111→112，新辨識 WMF
+partial）、選單呈現未解 100%→0。子指標：runtime caption
+字面對映 99/119 證實（VB2 37/49、VB3 62/70）、全部
+prop_00 1051/1074 證實；顏色解析 1294 證實/27 推定/1610
+未解；字型名稱+大小解析證實 581/1928；選單 caption
+538 證實/129 推定/0 未解（分隔線 88 計推定）。
+
+### 攻下什麼（證據）
+
+- **A 圖片模式**：Image Stretch 旗標證實（有圖 107/107，
+  修前等比 fit 畫錯 9）；表單 Picture 定案不平鋪裁切；
+  PictureClip Rows/Cols 7/7 格尺寸互證（目前格推定）；
+  MhCardDeck CardBack 序號推定（真牌面在 DLL 未解）；
+  WMF 真樣本解碼繪入（partial 明標仍繪）、GIF/JPEG
+  合成解碼（非 VB1–3 原生明標）；幾何假候選修正 12 例。
+- **B caption 描述子**：id2 heap 三元組
+  `[0x40xx][0x8000+idx][0]` 證實鏈，字面對映 VB2
+  嚴格 5/49→證實 37/49、VB3 分母修正 113→70 後
+  62/70；設計/runtime caption 分欄不覆蓋。
+- **C2 外觀循序解析**：屬性串流文法 3547/3576（99.2%）
+  走完（基線 1176）；字型結構更正（名稱後無 NUL）；
+  顏色（Back 1177 證實+30 推定、Fore 400、Border 24）、
+  字型名稱+大小 605、邊框 701（推定）、Label 對齊 496
+  證實、TabIndex 2257；Line 零寬高 33 支補繪、
+  MhInvisible 虛框明標。預覽依解析屬性繪色/字型/對齊/邊框。
+- **D 選單/VBX**：選單 667 項文法全解析（caption
+  667/667、階層 pop 演算法、父選單 120/120、Checked
+  21、Shortcut 79、分隔線 88、停用推定 8），預覽新增
+  選單列+點按下拉；VBX 368 實例 16 類近似繪製
+  （364 有幾何，近似明標）；陣列實例視覺 792/792 逐實例。
+  SSPanel 底色讀 appearance 與 color03 同義不疊加。
+
+### 測試與仍未解
+
+測試：test_decoder **204 PASS**、test_gui Xvfb **81 PASS**、
+test_samples **215 PASS**（VB2 restored 94.45%、VB3
+96.62% 不退步）。截圖 `gui_screenshots/31–33`（VB1/VB2/
+VB3 表單預覽，選單下拉展開）。
+仍未解：幾何/z-order 證實率 0（掃描/記錄序推定）、
+caption 解析未解 72（SSPanel 等）、runtime 全域物件
+G 未解、顏色未解析 1610（多為預設未儲存）、字型樣式
+flag 高位元與字族替代、邊框全推定、Enabled/Visible
+多數未指派、選單 Visible 未解、PictureClip 目前格、
+MhCardDeck 真牌面、DragIcon 2 未繪、WMF 子集、
+Windows 真機 GUI 未測。
+第十四輪打包 `vb1-decoder-v14.zip`（本地，未上傳 GitHub）。
+
+---
+
+## 第十三輪（2026-12-29）：bare 根因/盲測覆蓋/表單圖片繪製/Tier B 定案/VB1 口徑收緊
+
+研究證據：`work_v13/{bare,blind,form,tierb,audit}/report.md`；
+整合量化 `work_v13/stats_v13.json`、報告
+`work_v13/integrate_report.md`。樣本與 runtime 只靜態分析、
+絕不執行；第十二輪備份在 `work_v13/backup_v12/`。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+- **A bare 根因**：1,095 句中 1,089 句是 store handler 被誤名
+  LOAD/PUSH（kind0c/0f/0x12），修正後副本 +1,085。
+- **B 盲測**：PIM 59.46%→**97.30%**、Bubble 80.32%→**94.45%**、
+  Calendar 83.12%→**96.33%**；新盲測 4 支 88.2–91.9%。
+  PIM call_unresolved 23→0（seg3 w13 鏈分段）。
+- **C 表單圖片**：span **387/387** 解碼繪入預覽（BMP/ICO
+  純標準庫）；座標 VB1 889/889、VB2/VB3 100%。
+- **D Tier B**：AppActivate/RGB/Dir$/Command$/UCase$ 等定案，
+  desc_???? 75→7 行，Select 測試 **769/769**，BOS F2 整合。
+- **E 抽查/VB1 口徑**：第十二輪輸出可接受 **95.1%**（n=70）；
+  守衛 R1–R9 整合；VB1 註解 2,881 行不計 restored，寬鬆
+  100%→**85.43%**（分母不變，legacy 保留），Strict-A
+  72.60%、可執行 91.52% 不變。
+
+量化：VB2/VB3 restored 26,045/27,909（93.32%）→
+**26,808/27,909（96.06%）**，淨增 +763，分母不變、主語料
+失步 0。VB2 6,844→**6,839/7,241（94.45%，E 守衛誠實降級
+微降）**；VB3 19,201→**19,969/20,668（96.62%）**。
+partial 前列：bare 301、unknown 108、comment_only 101。
+測試：test_decoder **165 PASS**、test_samples **215 PASS**、
+test_gui Xvfb **67 PASS**。截圖 `gui_screenshots/26–30`。
+仍未解：bare 301、caption heap 對映、Picture 平鋪/Stretch、
+Exit 歧義、盲測 desync 各 1、Windows 真機 GUI 未測。
+第十三輪打包 `vb1-decoder-v13.zip`（本地，未上傳 GitHub）。
+
+---
+
+## 第十二輪（2026-12-29）：盲測覆蓋/Tier B 身分定案/表單記錄鏈/Select-Do 結構化/抽查守衛
+
+研究證據：`work_v12/{blind,tierb_graphics,form_preview,structure,
+audit}/report.md`；整合量化 `work_v12/stats_v12.json`、報告
+`work_v12/integrate_report.md`。樣本與 runtime 只靜態分析、
+絕不執行；第十一輪備份在 `work_v12/backup_v11/`。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+### 攻下什麼
+
+- **A 盲測非遊戲覆蓋**：PIM 51.35%→**59.46%**、Subliminal
+  50.57%→**93.18%**、Bubble Chart 70.13%→**80.32%**、Calendar
+  Master 73.98%→**83.12%**（通用規則：Line 無 color、id31 字串
+  指派、日期 kind 族中性名、Err、Print dispatch、Mid$ 兩引數；
+  Tier B 明標不計 restored）。
+- **B Tier B 身分定案（副本 +332）**：NE FARADDR chain 還原
+  FAR_STUB 目標，Shell/SendKeys/InputBox/MsgBox/Timer/DoEvents、
+  LoadPicture、Val、QBColor、Circle 半徑 Tier A；LODS/DESC
+  定案子集。**BOS 不啟用**（+15 但分母 +33 全 bare 碎片）。
+- **C 表單記錄鏈根因**：記錄 len u24、flag 0x80 陣列元素、
+  選單記錄、VBX `ff<len><類別名>` 四處誤讀修正。視覺座標
+  VB2 **878/878=100%**、VB3 **991/991=100%**（具名全有記錄，
+  空名槽另計）、VB1 886/889；表單幾何 173/173。外觀近似、
+  圖片未繪、outside_form 另標，與座標分開計。
+- **D 結構化**：Select 測試 713→**765/769**（Case Range/Is、
+  join goto 三型）、Do 區塊 **22**、Exit For/Do 分類、kind46
+  註記；剩 4 FPU 範圍與程序尾歧義明標。
+- **E 語意抽查（第十一輪輸出）**：VB2+VB3 加權可接受
+  **95.2%**（n=70，seed 20270101，配對 seed 亦 95.2%）、VB1
+  **80.1%**（n=36）；小樣本點估計、CI 寬，不宣稱顯著進步。
+  守衛整合：MARK-only 虛構字面值降 16、bare 未渲染降 21、
+  `?` 占位守衛（命中 0）。
+
+### 量化（31 支，第十一→第十二）
+
+VB2/VB3 restored **25,681/27,909（92.02%）→ 26,045/27,909
+（93.32%）**，淨增 +364，分母不變、失步全 0。VB2
+6,694→**6,844/7,241（94.52%）**；VB3 18,987→**19,201/20,668
+（92.90%）**。逐支 19 升 1 降（ICICLE −1 為 E 守衛誠實降級）。
+完成度 VB2 96.7–99.7%、VB3 94.7–99.9%。VB1 三口徑不變：
+寬鬆 100%、Strict-A 72.60%、可執行 91.52%。partial 前列：
+bare_residual_unconsumed 1,095、unknown 186、family 48；
+FAR_STUB/LODS/VAL GUESS 事件全消。
+
+### 仍未解 / 部分修
+
+BOS 入口變體、Tier B 殘餘（AppActivate/PACK_RGB/dispatch
+長尾）、desc_???? 63 行、PIM call_unresolved、Select 剩 4、
+Exit 程序尾歧義、表單圖片繪製/VBX 外觀/caption runtime 對映、
+VB1 註解行計 restored、第十二輪語意抽查、GUI Windows 真機未測。
+
+### 回歸與測試
+
+`test_decoder.py` **162 PASS**（新增第十二輪 8 項）；
+`test_samples.py` **215 PASS**（下限第十二輪實測）；
+`test_gui.py` Xvfb **67 PASS**。截圖 `gui_screenshots/21–25`
+（表單預覽三版＋偽 Basic VB2/VB3）。第十二輪打包
+`vb1-decoder-v12.zip`（本地交付，未上傳 GitHub）。
+
+---
+
+## 第十一輪（2026-12-29）：長尾第二期/圖形 Print Tier A/間接全命中/bare 誠實降級/表單預覽
+
+研究證據：`work_v11/{longtail,underflow_tierb,indirect_structure,
+audit_blind,form_preview}/report.md`；整合量化
+`work_v11/stats_v11.json`、報告 `work_v11/integrate_report.md`。
+樣本與 runtime 只靜態分析、絕不執行；第十輪備份在
+`work_v11/backup_v10/`。**本輪只做本地交付，未上傳 GitHub／展示頁，
+待指示再傳。**
+
+### 攻下什麼
+
+- **A 長尾第二期（+1,007 句）**：Tier A 定案 148 token 建模
+  （Int/Fix、Open/Close、Precision、field/assign ref、method VT28
+  等）；Tier B 192 token 明標 explicit、不計 restored。BOS 入口
+  變體 4 token 未啟用（改變分母，模擬約 +15），留待下輪。
+- **B underflow/Tier B 升級（+837）**：For/Next Variant 變數還原
+  （`INIT_LOCAL_DESC` push）、Select 整數左值 `select_expr` 身分名、
+  typed 陣列多 pop 修正；**圖形/Print frame Tier A**（Line/PSet/
+  Print 渲染物件方法；組成含 `desc_????` 顏色 276、`frame_words`
+  隱含物件 62 句身分名口徑，拆分揭露；**Circle 排除 restored**，
+  半徑未建模明標）；`Str$` Tier A。smart/no rollback 不整合（灌水）。
+- **C 間接/結構（+208）**：間接呼叫 **44/255→255/255 全命中**
+  （id2 byte-packed 奇數 offset 過濾 bug＋w7 放寬，後者推定明標）；
+  Select 鏈 43→**93**、結構化測試 444→**713**（多值 Case/前綴
+  截斷/dual 推回左值）；LoopCond 定案（Loop While/Until 極性）；
+  結構化 If 86.11%→**89.54%**，保留分支 1,052→**769**。
+- **D 抽查修法（bare 誠實降級 −1,089）**：bare 殘留未被下一敘述
+  消費時回溯降 partial，**降級 1,089 句**（口徑變嚴非退步）；
+  字串字面值引數不遺失；VB1 `VARIANT_CMP_NE` 誤名更正（渲染 `=`
+  本有 handler 證據）；VB1 Exit 落點證據裁決＋不可區分明標規則。
+  語意抽查（第十輪輸出）VB2+VB3 **89.3%**、VB1 **81.1%**；
+  第十一輪輸出待下輪同 seed 重跑。
+- **E 表單預覽**：GUI 新增表單預覽分頁（Canvas 照 twips 座標畫
+  表單/控制項、caption/class 明標推定）；decoder patch 併入共用
+  串流解析（report.json 幾何與 GUI 一致，VB1 報告新增 `forms`），
+  回歸 ±0。覆蓋：表單幾何 **173/173**；控制項座標 VB1 70.4%
+  （扣 Menu/Timer **99.3%**）、VB2 38.0%、VB3 64.1%（分母含無
+  記錄控制項，為下限；外觀近似非像素還原）。
+- **盲測 4 支重跑**：PIM 49.55%→**51.35%**、Subliminal
+  39.77%→**50.57%**、Bubble Chart 67.98%→**70.13%**、Calendar
+  Master 68.81%→**73.98%** 且**失步 1→0**（VB3 `0x0CC8`
+  DUP_SELECT 未登錄，連帶 `0x0D2F`/`0x440D` 查證；分母
+  808→1,007 為正確切分）。
+
+### 量化（31 支，第十→第十一）
+
+VB2/VB3 restored **24,718/27,907（88.57%）→ 25,681/27,909
+（92.02%）**，淨增 +963（真增益 +2,052 − bare 誠實降級 1,089；
+分母 +2 為 kind46 operand 對齊）。VB2 6,076→**6,694/7,241
+（92.45%）**；VB3 18,642→**18,987/20,668（91.87%）**。下降 4 支
+（BOGLE/SWATM/BCRYP/CLOCKSOL）全由 bare 降級造成，A/B/C 段逐支
+無退步、失步全 0。完成度 VB2 95.4–99.4%、VB3 94.3–99.9%。
+VB1 三口徑不變：寬鬆 100%、Strict-A 72.60%、可執行 91.52%。
+partial 前列：bare_residual_unconsumed 1,089、FAR_STUB_GUESS 227、
+unknown 211（第十輪 2,391）、family 54（第十輪 1,030）。
+
+### 仍未解 / 部分修
+
+BOS 入口變體、Tier B 身分（FAR_STUB/Val/LODS/MsgBox 等）、
+`desc_????` 顏色、`frame_words`、Circle 半徑、Select 殘餘、
+Do Until 區塊、Exit 身分、VBX/無記錄控制項幾何、盲測非遊戲類
+unknown、VB1 註解行計 restored、第十一輪語意抽查、GUI Windows
+真機未測。
+
+### 回歸與測試
+
+`test_decoder.py` **154 PASS**（新增第十一輪迴歸 14 項）；
+`test_samples.py` **215 PASS**（下限第十一輪實測，bare 降級明標）；
+`test_gui.py` Xvfb **65 PASS**。截圖 `gui_screenshots/16–20`
+（表單預覽三版＋偽 Basic VB2/VB3）。第十一輪打包
+`vb1-decoder-v11.zip`（本地交付，未上傳 GitHub）。
+
+---
+
+## 第十輪（2026-12-29）：長尾 Tier A/結構化第二期/Format$ 定案/間接呼叫真模組鏈
+
+研究證據：`work_v10/indirect/report.md`、`work_v10/structure/report.md`、
+`work_v10/longtail/report.md`、`work_v10/format_method/report.md`；
+整合量化 `work_v10/stats_v10.json`、報告 `work_v10/integrate_report.md`。
+樣本與 runtime 只靜態分析、絕不執行；第九輪備份在 `work_v10/backup_v9/`。
+**本輪只做本地交付，未上傳 GitHub／展示頁，待指示再傳。**
+
+### 攻下什麼
+
+- **長尾 Tier A**：VB2 50 種、VB3 51 種 token handler 定案建模
+  （IF_FALSE_VARIANT/INT、整數比較/乘除 Mod、Long 運算、字串比較、
+  Variant 除/串接、描述子 Variant/String/Single 載入存入、typed
+  陣列存入、陣列元素變體、PUSH_DOUBLE inline、Rnd、coerce 寬度、
+  Declare frame VB2 整族、索引屬性變體、On Error/Break/arg frame）。
+  三個 operand 長度 bug 修正：VB3 `0D57` Select 字串 dispatch 應 4、
+  `1DA2/1F41` BRANCH_ABS 應 2；VB2 `1A64` For Setup Int 6→4。
+- **誤名修正**：VB3 `1E08` 是 Next Variant（原 SELECT_CASE，140 次
+  誤呈）、VB2 `332E/3331` 是 Variant ElseIf/If（原 CASE_BRANCH）、
+  VB3 `0D4D` 是 Select 雙目標 dispatch（原誤渲染無條件 GoTo 丟真目標）、
+  `0DA1` 等是 End Select 清理（原 STACK_CLEANUP2 pop2 誤彈）。
+- **結構化第二期**（呈現層，不灌 restored）：Select Case 鏈
+  **43 鏈、444 測試**結構化（真運算式沿 dup 傳遞，缺失時
+  `select_expr` 明標；Case 多值合併、Case Else 41 鏈）；
+  For 配對 **494**（第九輪 140，含 Variant/Long/Step 顯式）；
+  While/DoWhile **25/25** 配對；Loop 尾條件 kind46/48/4c 明標推定
+  （While/Until 未定案）；Exit kind 0x3c 明標推定。結構化 If
+  3,081/3,578（86.11%，第九輪 82.16%）；保留分支 1,799→1,052。
+- **Format$ 定案**：使用者 Format$ 不是 dispatch stub，而是多指令
+  handler（VB2 `6A1C`、VB3 `7766`）尾呼叫 dispatch id50；擴充語料
+  28 支 83 次、格式字串證據（`hh:mm:ss` 等）。渲染
+  `Format$(value, format)` Tier A。
+- **間接呼叫**：真模組描述子鏈（seg3 offset72、w15/w13 累計對應
+  code seg，含跨 seg 模組）+ 泛化 id2 模板 `[md][size][0][30]`，
+  命中 **39→44/255**（KINGCORN 24/24 全命中）；211 次所屬模組無
+  模板，heap 填入機制未定位，明標未解不猜。
+- **method 推定名擴充**（Tier B 註解）：id3=RemoveItem、id12=Clear
+  強推定（與 AddItem 同物件三件組）；真名仍無 runtime 名表，不證實。
+- **語意抽查**（第九輪輸出，seed 20261230，同分層方法）：
+  VB2+VB3 加權可接受 **88.9%**（85.6%）、VB1 78.4%（75.6%）；
+  小樣本、收集池子集限制明標，不宣稱顯著進步。
+
+### 量化（31 支，第九→第十）
+
+VB2/VB3 restored **23,127/27,750（83.34%）→ 24,718/27,907
+（88.57%）**，淨增 +1,591 句。分母 +157：operand 長度修正使
+BOS/標籤不再被吞、敘述切分更正確（口徑變化明標，逐支見整合報告）。
+VB2 5,463→**6,076/7,241（83.91%）**（第九輪 76.95%）；
+VB3 17,664→**18,642/20,666（90.21%）**（第九輪 85.54%）。
+20 支逐支 restored 全上升、失步全 0。完成度 VB2 90.4–98.5%、
+VB3 90.9–99.8%。VB1 三口徑不變：寬鬆 100%、Strict-A 72.60%、
+可執行 91.52%。
+
+### 仍未解 / 部分修
+
+間接呼叫 211 次（無模板模組 heap 填入未定位）、Select 非嚴格鏈
+（325 測試保留，含 partial/左值不一致）、LoopCond kind 命名、
+method 真名、Tier B 身分（Print/MsgBox/Int/圖形/Str$，待裁決是否
+升級）、VB2 family/VB3 unknown 殘餘長尾（多為 kind 入口變體，
+建議整族歸納）、underflow 連鎖殘餘、GUI Windows 真機未測。
+
+### 回歸與測試
+
+`test_decoder.py` 新增第十輪迴歸（Format$/PUSH_DOUBLE/Select/For
+Variant/operand override）ALL PASS；`test_samples.py` 下限更新
+第十輪實測；`test_gui.py` 邏輯 PASS（UI 無顯示環境 SKIP）。
+第十輪打包 `vb1-decoder-v10.zip`（本地交付，未上傳 GitHub）。
+
+---
 
 ## 第九輪（2026-12-28）：method/間接呼叫/結構化/VB1 Strict-A
 
@@ -648,6 +1321,141 @@ python3 test_gui.py       # GUI 邏輯測試（xvfb-run 含 UI）
 - `--module N`：VB1 為 RCDATA id，VB2/VB3 為 segment 編號。
 - `--out 目錄`：寫 `report.txt`、`report.json`（完整指令清單）、
   `pseudo_basic.txt`（全部程序偽 Basic 還原）。
+
+## 給 AI 的使用說明
+
+你（AI agent）拿到本工具時，先讀本節再動手。本工具是
+VB1/VB2/VB3（VBRUN100/200/300）p-code **靜態**解碼器，
+純 Python 標準函式庫，不需 pip 安裝。**絕不執行被解碼的
+exe/dll**，只讀檔案位元組解析；也不要為了驗證去執行
+原版程式或 runtime。
+
+### 怎麼跑
+
+```bash
+# CLI（建議 AI 使用：輸出可程式化判讀）
+python3 vb1_decoder.py <程式.exe> --out <輸出目錄>
+python3 vb1_decoder.py <程式.exe> --runtime <vbrun200.dll> --out <輸出目錄>
+python3 vb1_decoder.py <程式.exe> --module N        # VB1=RCDATA id，VB2/VB3=segment
+python3 vb1_decoder.py <程式.exe> --proc <關鍵字>    # 符號表過濾
+python3 vb1_decoder.py --help
+
+# GUI（給人看；AI 無顯示環境時不要硬開）
+python3 vb1_gui.py [程式.exe]
+```
+
+- 版本由 NE import 自動判定（`--vb-version auto/1/2/3`
+  可覆寫）。非 VB1/2/3 程式會明示不支援、完成度 0%，
+  不要把 fallback 模組清單當解碼成功。
+- runtime：未給 `--runtime` 時自動找 exe 同目錄對應版
+  vbrun100/200/300.dll 並驗證常駐名，配錯版不使用。
+  VB2/VB3 無 runtime 時 token 層未解碼、完成度歸零——
+  這是缺檔，不是程式壞掉，先向使用者要對應 runtime。
+  VB1 無 runtime 以內建表解碼，覆蓋率可能降低，報告會明示。
+- Windows 使用者：解壓到全新資料夾（勿覆蓋舊版），雙擊
+  `啟動GUI.bat`，確認視窗標題含目前版號（如 v21（第二十一輪））；
+  標題無版號或版號舊，就是開到舊版，先排除再談功能問題。
+- 輕量包只有根目錄 `vb1_decoder.py`+`vb1_gui.py` 兩支
+  程式；全包的 `work_vXX/` 是研究報告，不是程式入口，
+  不要執行或 import 裡面的舊副本。
+
+### 怎麼讀輸出
+
+`--out` 產出三檔（GUI「匯出報告」同格式）：
+
+- `report.txt`：人讀總覽。先看 VB 版本、完成度與各元件
+  權重（程序切分/token 對齊/語意命名/型別分類/描述子
+  對應/呼叫 Declare/偽 Basic），再看逐模組程序清單與
+  失步（desync）數；desync 不為 0 時該程序後段不可信。
+- `report.json`：機讀完整報告。常用鍵：`vb_version`、
+  `supported`、`runtime_warning`、`modules`、`totals`
+  （procs/tokens/desyncs/pseudo_statements/
+  pseudo_restored）、`completion`（percent+components）。
+  AI 判讀以 json 數字為準，不要只憑 txt 印象轉述。
+- `pseudo_basic.txt`：全部程序的偽 Basic 還原。逐行有
+  `@offset` 可回溯 p-code 位置；還原不了的敘述逐行標
+  `partial`/token，**不要自行補完語意**，引用時保留標記。
+
+GUI 分頁對應：總覽報告、模組/程序樹（點程序跳偽
+Basic）、偽 Basic、表單/Declare（VB2/VB3）、表單預覽、
+常數表、符號表、原始 JSON；搜尋框在目前文字分頁找字。
+
+### 表單預覽怎麼讀
+
+- 預設「乾淨」模式：照解析出的座標/尺寸（twips，
+  15 twips=1px）與容器樹絕對座標繪製 Win3.1 外觀，
+  Visible=False 與表單外停放控制項不繪（下方註記數量）、
+  caption 缺失畫空白。預設選 MainForm/Form1。
+- 「除錯標記」模式才顯示虛線框、控制項名小標、隱藏與
+  表單外控制項——除錯標記不是原版外觀，不要拿除錯截圖
+  向使用者宣稱還原效果。
+- caption 空白或標題註記「caption 未儲存」是設計值未存
+  或 runtime 指派，屬正常，不代表解析失敗；不要拿控制項
+  名冒充 caption。缺座標的控制項（選單/Timer/部分 VBX）
+  列在缺漏清單，不會亂畫。
+- 預覽是近似外觀：字族以本機字型替代（MS Sans Serif
+  無本機字型）、邊框/z-order/選單呈現為推定；疊頁面板
+  （選項頁切換）可能重疊顯示。引用預覽結論時分開講
+  「座標/caption 解析」與「畫出來像不像」。
+
+### 證據分級（引用數字時必須分開）
+
+- **證實**：有格式/串流/runtime 描述子等直接證據者。
+  例：九維度預覽量測中座標/尺寸/caption/顏色/圖片模式
+  的證實桶；偽 Basic restored（堆疊平衡+handler 角色
+  口徑，partial 不計）。
+- **推定**：明標的近似或身分名。例：字型字族替代、
+  邊框樣式、z-order、選單呈現（九維度證實 0%、全推定
+  覆蓋）；`method_<id>`、`indirect_<seg>_<slot>`、
+  `ctl_<idx>` 等身分名；Tier B 語意只作註解、不計
+  restored。推定不可轉述為原版事實。
+- **未解**：明列未解清單者（見 README 各輪「仍未解」），
+  例：TxtWnd Enabled/Visible 槽（語料無 VBX 檔）、
+  MMControl/CommonDialog 版本變體衝突、表單 caption 設計值
+  三義、default-name 三義。未解就說未解，
+  不要用常識補規則。
+
+覆蓋率＝（證實+推定）/分母，與證實率是兩回事；引用時
+兩者分開給，不要只報覆蓋率當正確率。
+
+### 還原率的樣本口徑（不要外推）
+
+- 偽 Basic restored 主語料（VB2/VB3 20 支，第二十一輪）：
+  VB2 6,651/6,878＝96.70%、VB3 19,632/19,881＝98.75%
+  （主 31 支含 VB1 為 92.79%；守衛降級使口徑變嚴，
+  百分比微降非退步）。這是該語料的敘述還原率，不是
+  「任意 VB 程式還原率」；全 126 支語料 90.06%
+  （212,090/235,488，desync 4），第二十輪新盲測 34 支
+  87.11%（大型應用較低），引用時註明語料。語意抽查
+  （n=210，seed 20270111）加權可接受 99.66%、Wilson
+  95% CI 97.4–99.9%，是 restored 子集身分名口徑，
+  不是語意正確率。
+- 表單預覽九維度（全 92 支語料）：等權證實 48.61%、
+  等權覆蓋 99.91%（第二十一輪）；主 31 支證實 48.26%、
+  覆蓋 100%。全 126 支表單 1,068 張、控制項 23,762。等權是九維度平均，逐維度數字為準
+  （字型/邊框/z-order/選單證實 0% 拉低平均），不要宣稱
+  單一「預覽正確率 99.91%」。
+- VB1 另有寬鬆/Strict-A 兩口徑，數字低是口徑變嚴，
+  不是退步；跨輪比較須同口徑、同分母。
+
+### 硬邊界
+
+- **VB2/VB3 程序名/變數名真名不在 exe 內**，無法直接
+  還原；畫面上的程序顯示名是「模組+序號」推定，事件名
+  （控制項_事件）亦為推定。不要向使用者宣稱還原出真名，
+  也不要拿推定名當搜尋原版原始碼的依據。VB1 有符號池，
+  名稱還原情形不同，兩者不要混講。
+- 只靜態分析：不執行樣本、不載入 runtime 執行、不繞過
+  任何授權；樣本與 runtime 不隨工具散布。
+- 完成度百分比是本工具的加權覆蓋指標，不是與原版
+  原始碼的相似度；不要宣稱「100% 還原」。
+- Windows 真機 GUI（字型/主題/雙擊啟動）尚未實測，
+  Xvfb 截圖為模擬環境；使用者回報畫面異常時，先請他
+  截圖含視窗標題列確認版號，再判讀。
+- 改程式前先跑回歸：`python3 test_decoder.py`、
+  `python3 test_samples.py`、`python3 test_gui.py`
+  （需樣本語料與顯示環境者會 SKIP，SKIP 不是 PASS，
+  回報時分開計）。
 
 ## VB1 格式（靜態反組譯歸納，證據見研究文件）
 

@@ -863,7 +863,7 @@ TOKEN_SEMANTICS.update({
     0x2fe2: ('FCMP_NE', 'Double <> 比較（call 2fcd fcompp，jne push -1）'),
     0x3190: ('CMP_STRING_EQ', 'String = 比較（call 3126 字串比較，je push -1）'),
     0x3199: ('CMP_STRING_NE', 'String <> 比較（call 3126，jne push -1）'),
-    0x349d: ('VARIANT_CMP_NE', 'Variant <> 分派（tag6 字串走 3190，數值走 2fe2）'),
+    0x349d: ('VARIANT_CMP_EQ_C', 'Variant = 分派（tag6 字串走 3190 String EQ，數值走 2fe2 FCMP_EQ；第十一輪 D 更正舊誤名 VARIANT_CMP_NE）'),
     0x34c4: ('VARIANT_CMP_EQ', 'Variant = 分派（dx=3199/cx=302e，推測）'),
     0x34e9: ('VARIANT_CMP_GT', 'Variant >（cx=3008 Double GT/dx=3175 String GT）'),
     0x352e: ('VARIANT_OP_35', 'Variant 運算分派（mov bx,3500; jmp 3b9d）'),
@@ -2407,6 +2407,9 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
             "desyncs": len(desyncs),
             "pseudo_statements": pseudo_stats["statements"],
             "pseudo_restored": pseudo_stats["restored"],
+            "pseudo_comment_only": pseudo_stats["comment_only"],
+            "pseudo_restored_legacy_incl_comment":
+                pseudo_stats["restored_legacy_incl_comment"],
             "pseudo_restored_strict": pseudo_stats["restored_strict"],
             "pseudo_statements_exec": pseudo_stats["statements_exec"],
             "pseudo_restored_strict_exec":
@@ -2476,6 +2479,30 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
     completion_strict_exec = _completion_with_pseudo(ratio(
         total_stats["pseudo_restored_strict_exec"],
         total_stats["pseudo_statements_exec"]))
+    # 第十一輪 E：VB1 表單資源解析（23cc blob），與 GUI 共用 _fp_*
+    vb1_forms = []
+    for res in ne.resources:
+        if res["type"] != "RCDATA":
+            continue
+        blob = ne.resource_bytes(res)
+        if blob[:2] == b"\x23\xcc":
+            parsed = _fp_parse_vb1_form(blob)
+            for _c in parsed["controls"]:
+                _c["pictures"] = [{k: v for k, v in p.items()
+                                   if k != "payload"}
+                                  for p in _c.get("pictures") or []]
+            parsed["pictures"] = [{k: v for k, v in p.items()
+                                   if k != "payload"}
+                                  for p in parsed.get("pictures") or []]
+            parsed["rcdata_id"] = res["id"]
+            vb1_forms.append(parsed)
+    total_stats["forms"] = len(vb1_forms)
+    total_stats["form_geometry"] = sum(
+        1 for f in vb1_forms if f.get("geometry"))
+    total_stats["control_records"] = sum(
+        len(f["controls"]) for f in vb1_forms)
+    total_stats["control_geometry"] = sum(
+        1 for f in vb1_forms for c in f["controls"] if c.get("geometry"))
     return {
         "vb_version": 1,
         "vb_runtime_import": vb_runtime,
@@ -2485,6 +2512,7 @@ def analyze(exe_path, runtime_path=None, module_filter=None, proc_filter=None,
         "ne": ne.summary(), "project": project, "runtime": runtime_info,
         "skipped_resources": skipped_resources,
         "modules": module_reports,
+        "forms": vb1_forms,
         "naming": naming_info,
         "proc_names": {str(k): {"name": v[0], "source": v[1]}
                        for k, v in sorted(proc_names.items())},
@@ -2546,6 +2574,13 @@ def render_text(report):
                          f"，caption={form.get('caption')!r}"
                          f"，幾何={form.get('geometry')}）: "
                          + ", ".join(ctls[:20]))
+            _menu_ctls = form.get("control_records") or \
+                form.get("controls") or []
+            _tree = _fp_menu_tree_lines(_menu_ctls)
+            if _tree:
+                lines.append("    選單列（階層/勾選/快捷鍵還原，"
+                             "Enabled/Visible 推定明標）:")
+                lines.extend("  " + _ln for _ln in _tree)
             for e in (form.get("events") or [])[:30]:
                 lines.append(
                     f"    事件 seg{e['seg']} Proc{e['proc_index']} <- "
@@ -2574,7 +2609,7 @@ def render_text(report):
         _n = _t["pseudo_statements"]
         lines.append(
             f"VB1 偽 Basic 三口徑（口徑變嚴非退步，見 README 第九輪）: "
-            f"寬鬆（舊） {_t.get('pseudo_restored', 0)}/{_n} "
+            f"寬鬆（註解不計） {_t.get('pseudo_restored', 0)}/{_n} "
             f"({_t.get('pseudo_restored', 0) / _n:.1%})；"
             f"Strict-A 同分母 {_t.get('pseudo_restored_strict', 0)}/{_n} "
             f"({_t.get('pseudo_restored_strict', 0) / _n:.1%})；"
@@ -3643,6 +3678,7 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
                   f"({', '.join(params)})  ' desc={proc['desc']}")
     lines = [header]
     stats = {"statements": 0, "restored": 0, "partial": 0,
+             "comment_only": 0, "restored_legacy_incl_comment": 0,
              "restored_strict": 0, "statements_exec": 0,
              "restored_strict_exec": 0, "identity_name_stmts": 0,
              "unknown_tokens": 0, "structured": 0,
@@ -3831,6 +3867,16 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
                     else_stmts.add(t)
                     break
 
+    # 條件式迴圈尾範圍（第十一輪 D）：向後 IF 分支（Loop While/
+    # Do While 尾）head=目標敘述、tail=分支敘述，供 Exit 落點判定
+    cond_loop_ranges = []
+    for _i, _s in enumerate(stmts):
+        for _insn in _s["insns"]:
+            if _insn["token"] in IF_TOKENS and _insn["operands"]:
+                _h = stmt_at(tgt_off(_insn["operands"][0]))
+                if _h < _i:
+                    cond_loop_ranges.append((_h, _i))
+
     # Exit 種類依跳躍目標判定（Rattler 稽核：舊版一律 Exit Do，
     # 且守衛 If 本體為 Exit 時整行被覆寫、條件遺失）
     def exit_kind(label, idx):
@@ -3860,6 +3906,22 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
                               {0x2A5F, 0x366B, 0x3FD6, 0x135E}]
                 if not meaningful:
                     return kind
+            # 第十一輪 D：所在條件式迴圈尾落點同為 Return 時，
+            # Exit Sub/Function 與 Exit Do 編譯目標相同、不可區分，
+            # 明標推測，不一律宣稱 Exit Sub（VBDIAL ComLineInput）
+            for _h, _tail in cond_loop_ranges:
+                if _h <= idx <= _tail:
+                    _after = [s for s in stmts[_tail + 1:t]
+                              if not set(s["toks"]) <=
+                              {0x2A5F, 0x366B, 0x3FD6, 0x135E,
+                               0x18F9, 0x187A}
+                              and not (len(s["toks"]) == 1 and
+                                       s["toks"][0] in BRANCH_TOKENS)]
+                    if not _after:
+                        return ("Exit Function/Do ' 落點 Return，"
+                                "種類推測" if entry.get("is_function")
+                                else "Exit Sub/Do ' 落點 Return，"
+                                "種類推測")
             return "Exit Function" if entry.get("is_function") \
                 else "Exit Sub"
         return min(cands)[1] if cands else None
@@ -4053,11 +4115,15 @@ def pseudo_basic_proc_v5(mod, proc, insns, proc_names, scalar_values):
             stats["goto_labels"] += 1
         lines.append(f"{prefix}{text}  ' @{s['off']:04x}"
                      if s["off"] is not None else prefix + text)
+        _flags = classify_vb1_strict(text)
         if restored:
+            stats["restored_legacy_incl_comment"] += 1
+        if "comment_only" in _flags:
+            stats["comment_only"] += 1
+        elif restored:
             stats["restored"] += 1
         else:
             stats["partial"] += 1
-        _flags = classify_vb1_strict(text)
         for _f in _flags:
             stats[f"strict_reason_{_f}"] = \
                 stats.get(f"strict_reason_{_f}", 0) + 1
@@ -4437,7 +4503,7 @@ VB3_SEMANTICS = {224: ('STORE', 'STORE_ARRAY_ELEM_B（陣列元素 store）'),
  204: ('STORE', 'STORE_ARRAY_ELEM（全域陣列元素 store）'),
  586: ('STORE', 'STORE_ARRAY_SINGLE_ELEM（fstps [bx]）'),
  1061: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR（元素位址 far ptr）'),
- 1153: ('LOAD', 'LOAD_ARRAY_ELEM_RT_B（字串/Variant 元素 load，型別未定案）'),
+ 1153: ('STORE', 'STORE_ARRAY_ELEM_RT_B（kind0f 字串元素 store，dispatch id31；第十三輪 A）'),
  1295: ('LOAD', 'LOAD_ARRAY_ELEM_RT（型別分派元素 load，型別未定案）'),
  1545: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（Variant 元素 load）'),
  3405: ('BRANCH', 'BRANCH2（雙標籤）'),
@@ -4472,18 +4538,18 @@ VB3_SEMANTICS = {224: ('STORE', 'STORE_ARRAY_ELEM_B（陣列元素 store）'),
  11501: ('LOAD', 'LOAD_LOCAL_SINGLE（flds [bp+di]）'),
  11553: ('LOAD', 'LOAD_LOCAL_TYPED（型別分派）'),
  11605: ('STORE', 'STORE_GLOBAL_WORD'),
- 11695: ('LOAD', 'LOAD 變體（推定）'),
- 11918: ('LOAD', 'LOAD 變體（推定）'),
+ 11695: ('STORE', 'STORE_DESC_SINGLE_B（kind0c fstps [bx]；第十三輪 A）'),
+ 11918: ('STORE', 'STORE_DESC_VARIANT_B（kind0c Variant 描述子 store pop type；第十三輪 A）'),
  11980: ('STORE', 'STORE_DESC_WORD'),
  12088: ('STORE', 'STORE_LOCAL_INT'),
  12186: ('STORE', 'STORE_DESC_VAR（描述子字串/Variant 存入）'),
- 12244: ('LOAD', 'LOAD 變體（推定）'),
+ 12244: ('STORE', 'STORE_LOCAL_VARIANT_B（kind0c Variant 本機 store pop type；第十三輪 A）'),
  12797: ('LOAD', 'PUSH_LOCAL_ADDR（push ss:bp+slot）'),
  12815: ('LOAD', 'LOAD_DESC_INIT（推定）'),
  12852: ('LOAD', 'LOAD_DESC_REF（描述子參照載入）'),
  12939: ('LOAD', 'PUSH_DESC_FARREF'),
  12961: ('LOAD', 'PUSH_DESC_FARREF_B'),
- 13022: ('LOAD', 'PUSH_DESC_FARREF_C'),
+ 13022: ('STORE', 'STORE_DESC_STRING_C（kind0c 字串描述子 store dispatch id20；第十三輪 A）'),
  13495: ('BRANCH', 'BRANCH_TYPED'),
  13568: ('BRANCH', 'IF_FALSE_BRANCH'),
  13804: ('MARK', 'MARK_35（空敘述/標籤標記，推定）'),
@@ -4612,8 +4678,7 @@ VB3_BOS_STATIC = [18694,
  18789,
  18805,
  18817,
- 18829,
- 18894]
+ 18829]
 
 # ===========================================================================
 # 第六輪整合（2026-12-28）：VB2（VBRUN200）/ VB3（VBRUN300）支援
@@ -4744,7 +4809,1379 @@ VB3_SEMANTICS.update({
     0x231E: ('CALL', 'GRAPHICS_COORD_32_B（座標對槽 0x32 變體，Tier B）'),
     0x2332: ('CALL', 'GRAPHICS_COORD_32_C（座標對槽 0x32 變體，Tier B）'),
 })
+# 第十輪整合（2026-12-29）：長尾 Tier A（work_v10/longtail）、結構化
+# 第二期誤名修正與 kind 群組（work_v10/structure）、Format$ 定案
+# （work_v10/format_method：VB2 6A1C/VB3 7766 多指令 handler 尾呼叫
+# dispatch id50，格式字串證據）、method 推定名擴充（id3/id12）。
+# Tier B（Print/MsgBox/Int/圖形/Str$）維持明標不計 restored。
+VB2_LABELS.update({
+    # 誤名修正：1A64 For Setup Int（原 FOR_NEXT_STORE，oplen 6->4）；
+    # 332E/3331 Variant ElseIf/If（原 CASE_BRANCH，非 Select）
+    0x1A64: 'FOR_SETUP_INT', 0x332E: 'IF_FALSE_VARIANT_ELSEIF',
+    0x3331: 'IF_FALSE_VARIANT',
+    0x0D39: 'IF_BRANCH2_D', 0x0D43: 'IF_BRANCH2_E',
+    0x0D57: 'IF_BRANCH2_F', 0x0CC8: 'DUP_SELECT', 0x0CFF: 'DUP_SELECT_B',
+    0x0D73: 'END_SELECT_CLEANUP', 0x0DAD: 'END_SELECT_CLEANUP_B',
+    # 0DA1 原 STACK_CLEANUP2 實為 End Select 清理（kind 0x25，identity）
+    0x0DA1: 'END_SELECT_CLEANUP_C',
+    0x1B24: 'FOR_VARIANT_CODE', 0x1DEE: 'NEXT_VARIANT',
+    0x1DF1: 'NEXT_VARIANT_B', 0x1C6D: 'NEXT_INT_B', 0x1C70: 'NEXT_INT',
+    0x1D85: 'EXIT_BRANCH', 0x1D88: 'EXIT_BRANCH_B',
+    # 長尾 Tier A
+    0x1958: 'DECLARE_FARCALL', 0x5DE2: 'DECLARE_ARG_FRAME',
+    0x5E1B: 'DECLARE_RETURN', 0x19DB: 'RND_FN', 0x3A03: 'FDIV_SINGLE',
+    0x3792: 'MOD_INT', 0x3779: 'DIV_INT', 0x380D: 'CMP_LE_INT_B',
+    0x38B4: 'ADD_LONG', 0x38C7: 'SUB_LONG',
+    0x692D: 'COERCE_VARIANT_STRING', 0x10B5: 'COERCE_VARIANT_STRING_B',
+    0x1072: 'COERCE_VARIANT_INT', 0x107F: 'COERCE_VARIANT_LONG',
+    0x4CF0: 'GET_PROP_IDX_B', 0x4CD2: 'SET_PROP_IDX_B',
+    0x4D06: 'GET_PROP_IDX_C', 0x4ABF: 'SET_PROP_IDX_C',
+    0x6E0E: 'ON_ERROR_GOTO', 0x0E35: 'BREAK_CHECK',
+    0x2D53: 'STORE_DESC_VARIANT', 0x2F81: 'STORE_DESC_STRING',
+    0x32D3: 'STORE_DESC_STRING_B', 0x3C3A: 'STR_EQ_SELECT',
+    0x1103: 'PUSH_TYPE_8004', 0x1114: 'PUSH_TYPE_8005',
+    0x11CD: 'PUSH_TYPE_8', 0x3602: 'PUSH_SINGLE_0',
+    0x2E72: 'STORE_DESC_VARIANT_B', 0x3463: 'DO_MARK', 0x5B23: 'SINGLE_ARG_FRAME',
+    0x3C79: 'STR_NE', 0x0DEA: 'ARG_FRAME_PUSH', 0x6A1C: 'FORMAT_FN',
+    0x0425: 'LOAD_ARRAY_ELEM_H', 0x0481: 'STORE_ARRAY_ELEM_I',
+    0x0129: 'LOAD_ARRAY_ELEM_J', 0x01E9: 'STORE_ARRAY_ELEM_K',
+    0x4C13: 'LOAD_ARRAY_ELEM_L', 0x00B7: 'STORE_ARRAY_ELEM_M',
+    0x0439: 'LOAD_ARRAY_ELEM_N', 0x013D: 'LOAD_ARRAY_ELEM_O',
+    0x0572: 'STORE_ARRAY_ELEM_P', 0x003F: 'LOAD_ARRAY_ELEM_Q',
+    0x00A1: 'STORE_ARRAY_ELEM_R', 0x04AC: 'LOAD_ARRAY_ELEM_S',
+    0x050F: 'LOAD_ARRAY_ELEM_T',
+})
+VB3_SEMANTICS.update({
+    # 誤名修正：1E08 Next Variant（原 SELECT_CASE，140 次誤呈）；
+    # 0D4D Select 雙目標 dispatch（原 BRANCH2 誤渲染無條件 GoTo）
+    0x1E08: ('LOOP', 'NEXT_VARIANT（Next Variant，kind 0x4d）'),
+    0x1E0B: ('LOOP', 'NEXT_VARIANT_B（Next Variant code 入口）'),
+    0x0D4D: ('BRANCH', 'IF_BRANCH2_C（Select 雙目標 dispatch）'),
+    0x0D39: ('BRANCH', 'IF_BRANCH2_D（Select 雙目標，浮點清理）'),
+    0x0D57: ('BRANCH', 'IF_BRANCH2_F（Select 雙目標，字串清理）'),
+    0x0D09: ('BRANCH', 'IF_BRANCH_DUP（複製條件+分支）'),
+    0x0CFF: ('BRANCH', 'DUP_SELECT_B（Select 值 dup）'),
+    0x0D83: ('MARK', 'END_SELECT_CLEANUP（kind 0x25）'),
+    0x0D98: ('MARK', 'END_SELECT_CLEANUP_D（kind 0x25）'),
+    0x0DA1: ('MARK', 'END_SELECT_CLEANUP_C（kind 0x25）'),
+    0x0DAD: ('MARK', 'END_SELECT_CLEANUP_B（kind 0x25）'),
+    0x0DB0: ('MARK', 'END_SELECT_CLEANUP_E（kind 0x25）'),
+    0x1B37: ('LOOP', 'FOR_VARIANT（For Variant marker，Step 隱含 1）'),
+    0x1B3E: ('LOOP', 'FOR_VARIANT_CODE（For Variant，Step 顯式）'),
+    0x1C87: ('LOOP', 'NEXT_INT_B（Next Integer kind 入口）'),
+    0x1D9F: ('BRANCH', 'EXIT_BRANCH（Exit kind 0x3c）'),
+    0x1DA2: ('BRANCH', 'BRANCH_ABS（無條件跳躍，oplen 修正 2）'),
+    0x1F41: ('BRANCH', 'BRANCH_ABS_B（無條件跳躍，oplen 修正 2）'),
+    # 長尾 Tier A
+    0x34B4: ('BRANCH', 'IF_FALSE_VARIANT（Variant ElseIf 條件假跳）'),
+    0x3503: ('BRANCH', 'IF_FALSE_INT（Integer 條件假跳）'),
+    0x34FD: ('BRANCH', 'IF_FALSE_INT_B（Integer ElseIf 假跳）'),
+    0x3515: ('BRANCH', 'LOOP_COND_46（kind 0x46）'),
+    0x39B9: ('ARITH', 'CMP_GT_INT_B（Integer >）'),
+    0x3980: ('ARITH', 'CMP_NE_INT_B（Integer <>）'),
+    0x39A6: ('ARITH', 'CMP_GE_INT_B（Integer >=）'),
+    0x3993: ('ARITH', 'CMP_LE_INT_B（Integer <=）'),
+    0x38EF: ('ARITH', 'MUL_INT（Integer *）'),
+    0x3918: ('ARITH', 'MOD_INT（Integer Mod）'),
+    0x38FF: ('ARITH', 'DIV_INT（Integer \\）'),
+    0x39DC: ('ARITH', 'NOT_INT（Integer Not）'),
+    0x3A3A: ('ARITH', 'ADD_LONG（Long +）'),
+    0x3A4D: ('ARITH', 'SUB_LONG（Long -）'),
+    0x3AB5: ('ARITH', 'AND_LONG（Long And）'),
+    0x3DF6: ('ARITH', 'STR_EQ（字串 =）'),
+    0x3DFF: ('ARITH', 'STR_NE（字串 <>）'),
+    0x4241: ('COERCE', 'VARIANT_DIV（Variant /）'),
+    0x77B8: ('COERCE', 'VARIANT_CONCAT（Variant &）'),
+    0x4C14: ('STORE', 'STORE_DESC_VARIANT（Variant 描述子存入）'),
+    0x4BA3: ('LOAD', 'LOAD_DESC_VARIANT（Variant 描述子載入）'),
+    0x2B15: ('LOAD', 'LOAD_DESC_VARIANT_B（Variant 描述子載入）'),
+    0x2AE9: ('LOAD', 'LOAD_DESC_SINGLE_B（Single 描述子載入）'),
+    0x065B: ('STORE', 'STORE_ARRAY_TYPED（typed 陣列存入）'),
+    0x018A: ('LOAD', 'LOAD_ARRAY_ELEM_H（陣列元素 load）'),
+    0x0572: ('STORE', 'STORE_ARRAY_ELEM_P（kind0f 字串元素 store；第十三輪 A）'),
+    0x0055: ('LOAD', 'LOAD_ARRAY_ELEM_G（陣列元素 load）'),
+    0x019E: ('LOAD', 'LOAD_ARRAY_ELEM_U（陣列元素 load）'),
+    0x025E: ('STORE', 'STORE_ARRAY_ELEM_V（kind0f Single 元素 store fstps；第十三輪 A）'),
+    0x00B7: ('STORE', 'STORE_ARRAY_ELEM_M（kind0f Integer 元素 store pop [bx]；第十三輪 A）'),
+    0x0729: ('LOAD', 'LOAD_ARRAY_ELEM_E（陣列元素 load）'),
+    0x32C8: ('STORE', 'STORE_DESC_STRING（字串描述子存入）'),
+    0x387A: ('PUSH', 'PUSH_DOUBLE（inline Double 8B）'),
+    0x3788: ('PUSH', 'PUSH_SINGLE_0（fldz）'),
+    0x10F1: ('TYPE', 'PUSH_TYPE_8004'),
+    0x1102: ('TYPE', 'PUSH_TYPE_8005'),
+    0x19F5: ('PUSH', 'RND_FN（Rnd）'),
+    0x1060: ('COERCE', 'COERCE_VARIANT_LONG（Variant->Long）'),
+    0x7677: ('COERCE', 'COERCE_VARIANT_STRING（Variant->String）'),
+    0x0F67: ('COERCE', 'SINGLE_TO_INT_B（fistp）'),
+    0x0F64: ('COERCE', 'SINGLE_TO_INT_C（fistp）'),
+    0x3BD6: ('ARITH', 'NEG_SINGLE（fchs）'),
+    0x3BDF: ('ARITH', 'ABS_SINGLE（fabs）'),
+    0x3DC0: ('ARITH', 'STR_EQ_SELECT（Select 字串等值測試）'),
+    0x7EB6: ('BRANCH', 'ON_ERROR_GOTO（On Error 標籤）'),
+    0x0E35: ('MARK', 'BREAK_CHECK（中斷旗標檢查 identity）'),
+    0x0DEA: ('CALL', 'ARG_FRAME_PUSH（引數框 identity）'),
+    0x6AD5: ('CALL', 'ARG_FRAME_STORE（引數框存入 identity）'),
+    0x7766: ('STRING', 'FORMAT_FN（Format$，dispatch id50 證實）'),
+})
+# 第十一輪 A 長尾（work_v11/longtail/report.md）：Tier A 148 token
+# handler 形狀整族定案計 restored；Tier B 192 token 推定明標
+# explicit 不計。BOS 入口變體 4 token 改變分母，留待下輪未啟用。
+VB2_LABELS.update({
+    0x003A: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 3 kind 入口陣列元素位址
+    0x0052: 'LOAD_ARRAY_ELEM_G',  # stmt 4 入口 ['ax=000E'] 收斂本體 0055=LOAD_ARRAY_ELEM_G
+    0x009E: 'STORE_ARRAY_ELEM_R',  # stmt 2 入口 ['ax=000F'] 收斂本體 00A1=LOAD_ARRAY_ELEM_R
+    0x00B4: 'STORE_ARRAY_ELEM_M',  # stmt 2 入口 ['ax=000F'] 收斂本體 00B7=LOAD_ARRAY_ELEM_M
+    0x00DD: 'STORE_ARRAY_ELEM',  # stmt 10 入口 ['ax=000F'] 收斂本體 00E0=STORE_ARRAY_ELEM
+    0x00F0: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 2 kind 入口陣列元素位址
+    0x0132: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 14 kind 入口陣列元素位址
+    0x02B4: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 1 kind 入口陣列元素位址
+    0x0436: 'LOAD_ARRAY_ELEM_N',  # stmt 4 入口 ['ax=000E'] 收斂本體 0439=LOAD_ARRAY_ELEM_N
+    0x0777: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 6 lods desc; call 元素解析; push far addr
+    0x077A: 'LOAD_ARRAY_ELEM_ADDR_B',  # stmt 3 lods desc; call 元素解析; push far addr
+    0x0D83: 'FCOMPP_CLEANUP',  # stmt 1 FPU 二元/清理
+    0x0D86: 'FCOMPP_CLEANUP',  # stmt 1 FPU 二元/清理
+    0x0DA4: 'END_SELECT_CLEANUP_F',  # stmt 7 add sp,imm; NEXT
+    0x0ED9: 'LONG_TO_SINGLE',  # stmt 6 fild dword [sp]; add sp,4
+    0x2A57: 'CALL_METHOD_VT28',  # stmt 11 pop obj; push obj; ax=0x28 vtable dispatch
+    0x2A67: 'LOAD_GLOBAL_INT_DEREF',  # stmt 3 入口 ['ax=000B'] 收斂本體 2A6A=LOAD_GLOBAL_INT_DEREF
+    0x2A84: 'LOAD_GLOBAL_VARIANT_C',  # stmt 2 入口 ['ax=000B'] 收斂本體 2A87=LOAD_GLOBAL_VARIANT_C
+    0x2B50: 'LOAD_DESC_DWORD',  # stmt 17 push [bx+2],[bx]
+    0x2BD4: 'LOAD_LOCAL_STRING_DEREF',  # stmt 14 入口 ['ax=000B'] 收斂本體 2BD7=LOAD_LOCAL_STRING_DEREF
+    0x2C2E: 'LOAD_LOCAL_SINGLE_B',  # stmt 1 fld dword [bp+di] far
+    0x2C31: 'LOAD_LOCAL_SINGLE_B',  # stmt 15 fld dword [bp+di] far
+    0x2C64: 'LOAD_LOCAL_VARIANT_C',  # stmt 2 local Variant tag dispatch load
+    0x2C9C: 'LOAD_LOCAL_LONG',  # stmt 13 入口 ['ax=0C0B', 'ax=040B', 'ax=080B', 'ax=000B'] 收斂本體 2CA8=LOAD_LOCAL_LONG
+    0x2CA2: 'LOAD_LOCAL_LONG',  # stmt 1 入口 ['ax=080B', 'ax=000B'] 收斂本體 2CA8=LOAD_LOCAL_LONG
+    0x2D36: 'STORE_GLOBAL_INT',  # stmt 2 入口 ['ax=000C'] 收斂本體 2D39=STORE_GLOBAL_INT
+    0x2D50: 'STORE_DESC_VARIANT',  # stmt 2 入口 ['ax=000C'] 收斂本體 2D53=STORE_DESC_VARIANT
+    0x2EBB: 'STORE_DESC_WORD_B',  # stmt 13 pop word 存 desc
+    0x2F58: 'STORE_LOCAL_SINGLE_B',  # stmt 1 fstp dword [bp+di]
+    0x2F5B: 'STORE_LOCAL_SINGLE_B',  # stmt 4 fstp dword [bp+di]
+    0x3086: 'STORE_LOCAL_WORD_C',  # stmt 5 pop word 存 far [bp+di]
+    0x3089: 'STORE_LOCAL_WORD_C',  # stmt 6 pop word 存 far [bp+di]
+    0x30E3: 'STORE_LOCAL_SINGLE_C',  # stmt 4 fstp dword far [bp+di]
+    0x3151: 'LOAD_DESC_FARREF',  # stmt 16 push seg,[bx] far 參照
+    0x3161: 'LOAD_GLOBAL_VALUE',  # stmt 2 入口 ['ax=000B'] 收斂本體 3164=LOAD_GLOBAL_VALUE
+    0x31D2: 'LOAD_LOCAL_ADDR_B',  # stmt 9 入口 ['ax=140B', 'ax=100B', 'ax=080B', 'ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 31E4=LOAD_LOCAL_ADDR_B
+    0x3232: 'LOAD_DESC_FARREF_B',  # stmt 9 push seg,[bx],[bx-2]
+    0x3256: 'LOAD_DESC_VARIANT_REF',  # stmt 7 push ss,bp+desc,type Variant 引數參照
+    0x3259: 'LOAD_DESC_VARIANT_REF',  # stmt 17 push ss,bp+desc,type Variant 引數參照
+    0x32D0: 'STORE_DESC_STRING_B',  # stmt 7 入口 ['ax=000C'] 收斂本體 32D3=STORE_DESC_STRING_B
+    0x34AB: 'CLOSE_FILES',  # stmt 23 id80 helper=6C07 ret=none prefix=[26 ad 50]
+    0x34CE: 'ASSIGN_REF_MODE4',  # stmt 5 id100 helper=6C07 ret=none prefix=[26 ad 83 f8 ff 74 01 50]
+    0x34DC: 'ASSIGN_REF_MODE6',  # stmt 2 id101 helper=6C07 ret=none prefix=[26 ad 83 f8 ff 74 01 50]
+    0x34EA: 'ASSIGN_REF_MODE5',  # stmt 5 id121 helper=6C07 ret=none prefix=[26 ad 83 f8 ff 74 01 50]
+    0x34F8: 'ASSIGN_REF_MODE7',  # stmt 2 id122 helper=6C07 ret=none prefix=[26 ad 83 f8 ff 74 01 50]
+    0x35B5: 'OPEN_FILE_DEFAULT',  # stmt 23 id107 helper=6C07 ret=none prefix=[6a ff b8 8f 00 26 ad 50]
+    0x3614: 'PUSH_SINGLE_CONST_00030002',  # stmt 10 常數表 fld dword
+    0x3621: 'PUSH_SINGLE_CONST_00040003',  # stmt 3 常數表 fld dword
+    0x3628: 'PUSH_SINGLE_CONST_00050004',  # stmt 4 常數表 fld dword
+    0x362F: 'PUSH_SINGLE_CONST_00060005',  # stmt 1 常數表 fld dword
+    0x363D: 'PUSH_SINGLE_CONST_00080007',  # stmt 2 常數表 fld dword
+    0x36AB: 'PUSH_IMM16',  # stmt 18 入口 ['ax=00E5'] 收斂本體 36AE=PUSH_IMM16
+    0x36F4: 'PUSH_DOUBLE',  # stmt 15 fld qword es:[si]; si+=8
+    0x380A: 'CMP_LE_INT_B',  # stmt 1 入口 ['ax=00E2'] 收斂本體 380D=CMP_LE_INT_B
+    0x381D: 'CMP_GE2_INT',  # stmt 1 入口 ['ax=00DE'] 收斂本體 3820=CMP_GE2_INT
+    0x3830: 'CMP_GT_INT',  # stmt 3 入口 ['ax=00DF'] 收斂本體 3833=CMP_GT_INT
+    0x3843: 'CMP_LT_INT_B',  # stmt 6 入口 ['ax=00E3'] 收斂本體 3846=CMP_LT_INT_B
+    0x39F1: 'FSUB_SINGLE_B',  # stmt 5 FPU 二元/清理
+    0x3A44: 'INT_FN',  # stmt 37 id148 helper=6C07 ret=none prefix=[]
+    0x3A4A: 'FIX_FN',  # stmt 8 id146 helper=6C07 ret=none prefix=[]
+    0x3A91: 'SGN_FN',  # stmt 3 call FPU 比較; push -1/0/1 符號
+    0x4270: 'CMP_VARIANT_TEST',  # stmt 4 入口 ['ax=0026'] 收斂本體 4273=CMP_VARIANT_TEST
+    0x4864: 'PUSH_FRAME_WORDS',  # stmt 11 入口 ['ax=0077'] 收斂本體 4867=PUSH_FRAME_WORDS
+    0x487C: 'CALL_METHOD_VT2C',  # stmt 10 pop obj; push obj; ax=0x2c vtable dispatch
+    0x49F7: 'LOAD_OBJECT_DESC_GUESS',  # stmt 5 desc 物件參照 load 身分未定
+    0x4A68: 'LOAD_OBJECT_DESC_GUESS',  # stmt 2 desc 物件參照 load 身分未定
+    0x55B1: 'CALL_PROC_C',  # stmt 5 入口 ['ax=080E', 'ax=100E', 'ax=040E', 'ax=0C0E', 'ax=000E'] 收斂本體 55C0=CALL_PROC_C
+    0x55BA: 'CALL_PROC_C',  # stmt 1 入口 ['ax=0C0E', 'ax=000E'] 收斂本體 55C0=CALL_PROC_C
+    0x5DAB: 'SINGLE_ARG_FRAME_B',  # stmt 14 call frame resolve; fstp dword [bp+di]; push far arg
+    0x5EF1: 'LOAD_FIELD_DWORD',  # stmt 33 pop far ptr; push [bx+2],[bx]
+    0x5F35: 'LOAD_FIELD_SINGLE',  # stmt 7 pop far ptr; fld dword [bx]
+    0x5FC3: 'STORE_FIELD_DWORD_B',  # stmt 7 pop far ptr 後 pop dword 存 field
+    0x5FF9: 'STORE_FIELD_DWORD',  # stmt 19 pop far ptr; pop dword 存入
+    0x603D: 'STORE_FIELD_SINGLE',  # stmt 14 pop far ptr; fstp 存入
+    0x64D4: 'LOAD_DESC_DWORD_B',  # stmt 4 call desc resolve; push dword
+    0x659F: 'STORE_DESC_WORD_C',  # stmt 8 call desc resolve; pop word 存入
+})
+VB2_LABELS.update({
+    0x079D: 'GET_PROP_FIELD_GUESS',  # stmt 4 屬性 field 參照 load
+    0x0DFA: 'FAR_STUB_GUESS',  # stmt 17 call fixup + lcall 佔位 selector，身分未證
+    0x10A6: 'LODS_OP_GUESS',  # stmt 3 lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 8a 10 ab 1c b8 6a 00 bf
+    0x19E1: 'DISPATCH_26_GUESS',  # stmt 1 id26 helper=6BDA ret=fld_single prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
+    0x1A5E: 'DISPATCH_61_GUESS',  # stmt 6 id61 helper=6BE9 ret=push_variant_double prefix=[]
+    0x1A75: 'LODS_OP_GUESS',  # stmt 4 lods operand 未匹配 head=26 ad 97 59 89 0b 58 89 43 02 5a 5b 1f 89 17 26
+    0x1CA4: 'LODS_OP_GUESS',  # stmt 2 lods operand 未匹配 head=26 ad 97 8b 0b 8b 43 02 5b 1f 01 0f 70 e4 0b c9
+    0x1CA7: 'LODS_OP_GUESS',  # stmt 2 lods operand 未匹配 head=26 ad 97 8b 0b 8b 43 02 5b 1f 01 0f 70 e4 0b c9
+    0x1CEE: 'LODS_OP_GUESS',  # stmt 1 lods operand 未匹配 head=26 ad 97 5b 1f 8b 0b 8b 53 02 03 0f 13 57 02 70
+    0x2108: 'GRAPHICS_FRAME_GUESS',  # stmt 35 圖形/Print frame 設定
+    0x211B: 'GRAPHICS_FRAME_GUESS',  # stmt 84 圖形/Print frame 設定
+    0x22CD: 'GRAPHICS_COORD_GUESS',  # stmt 2 座標對槽
+    0x22DA: 'GRAPHICS_COORD_GUESS',  # stmt 3 座標對槽
+    0x23BE: 'FPU_CMP_GUESS',  # stmt 4 FPU 比較/入口
+    0x23C7: 'FPU_CMP_GUESS',  # stmt 5 FPU 比較/入口
+    0x2BF1: 'DESC_OP_GUESS',  # stmt 3 lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8b 1b 8e 5b 02 ff 77 02 ff 37 36
+    0x2CD1: 'DESC_OP_GUESS',  # stmt 1 lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 9b d9 03 26 ad ff e0 0b 10 b8 0b
+    0x2CD4: 'DESC_OP_GUESS',  # stmt 2 lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 9b d9 03 26 ad ff e0 0b 10 b8 0b
+    0x2DCA: 'DESC_OP_GUESS',  # stmt 1 lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8b 5f fe 36 ff 36 1a 1d e9 bf 32
+    0x2E4F: 'STR_REGISTER_GUESS',  # stmt 5 id31 helper=6C07 ret=none prefix=[26 ad 93 8b 0f e3 51 ff 77 02 51]
+    0x2F10: 'LODS_OP_GUESS',  # stmt 1 lods operand 未匹配 head=26 ad 97 8b 5d fe 1e e9 7f 31 0c 04 b8 0c 00 26
+    0x2F2F: 'DESC_OP_GUESS',  # stmt 2 lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8f 03 8f 43 02 26 ad ff e0 0c 14
+    0x311A: 'STR_REGISTER_GUESS',  # stmt 1 id31 helper=6C07 ret=none prefix=[b8 0c 00 26 ad 93 8b 3f ff 73 02 ff 33]
+    0x3194: 'LODS_OP_GUESS',  # stmt 1 lods operand 未匹配 head=26 ad 1e 50 26 ad ff e0 0b 1c b8 0b 00 26 ad 93
+    0x31A6: 'LODS_OP_GUESS',  # stmt 6 lods operand 未匹配 head=26 ad 1e 50 26 ad ff e0 0b 1c b8 0b 00 26 ad 93
+    0x326F: 'LOAD_FIELD_STRING_GUESS',  # stmt 2 id18 helper=6BEE ret=push_dword prefix=[26 ad 93 36 ff 36 1a 1d ff 37 ff 77 fe]
+    0x3296: 'LOAD_FIELD_STRING_GUESS',  # stmt 9 id18 helper=6BEE ret=push_dword prefix=[26 ad 93 8b 47 fe 8b 1f 03 dd 16 53 50]
+    0x3481: 'DISPATCH_91_GUESS',  # stmt 2 id91 helper=6BF3 ret=push_word prefix=[]
+    0x348D: 'DISPATCH_95_GUESS',  # stmt 6 id95 helper=6BF3 ret=push_word prefix=[]
+    0x3493: 'DISPATCH_92_GUESS',  # stmt 1 id92 helper=6BEE ret=push_dword prefix=[]
+    0x3506: 'FILE_FINALIZE_GUESS',  # stmt 16 id114 helper=6C07 ret=none prefix=[]
+    0x350C: 'FILE_INPUT_SETUP_GUESS',  # stmt 22 id81 helper=6C07 ret=none prefix=[]
+    0x3512: 'FILE_INPUT_VAR_GUESS',  # stmt 6 id123 helper=6C07 ret=none prefix=[]
+    0x3518: 'DISPATCH_124_GUESS',  # stmt 2 id124 helper=6C07 ret=none prefix=[]
+    0x3530: 'FILE_INPUT_VAR_B_GUESS',  # stmt 8 id127 helper=6C07 ret=none prefix=[33 c0 50 b8 82 00]
+    0x357C: 'PRINT_FRAME_GUESS',  # stmt 6 push 0,0,cx,dx,bx,ax frame
+    0x35D5: 'FILE_PRINT_SETUP_GUESS',  # stmt 35 id79 helper=6C07 ret=none prefix=[]
+    0x3704: 'LODS_OP_GUESS',  # stmt 14 lods operand 未匹配 head=26 ad 92 26 ad 50 52 26 ad ff e0 ed 00 26 ad 26
+    0x3707: 'LODS_OP_GUESS',  # stmt 3 lods operand 未匹配 head=26 ad 92 26 ad 50 52 26 ad ff e0 ed 00 26 ad 26
+    0x389E: 'LODS_OP_GUESS',  # stmt 1 lods operand 未匹配 head=26 ad ff e0 d1 00 58 99 f7 d8 13 d2 52 26 ad ff
+    0x3998: 'VARIANT_OP_GUESS',  # stmt 4 Variant 運算表入口（and/or/xor 族）
+    0x39BC: 'VARIANT_OP_GUESS',  # stmt 5 Variant 運算表入口（and/or/xor 族）
+    0x39CB: 'VARIANT_OP_GUESS',  # stmt 3 Variant 運算表入口（and/or/xor 族）
+    0x39DB: 'VARIANT_OP_GUESS',  # stmt 2 Variant 運算表入口（and/or/xor 族）
+    0x3AF0: 'DISPATCH_155_GUESS',  # stmt 1 id155 helper=6C07 ret=none prefix=[e8 89 ff b8 ff ff 72 01 40 50 26 ad ff e0 a3 00]
+    0x3C55: 'VARIANT_OP_GUESS',  # stmt 2 Variant 運算表入口（and/or/xor 族）
+    0x3C5E: 'VARIANT_OP_GUESS',  # stmt 2 Variant 運算表入口（and/or/xor 族）
+    0x3C8B: 'CASE_RANGE_INT',  # 第十二輪 D：pop hi/lo/val 範圍比較
+    0x3CA0: 'CASE_RANGE_SINGLE',  # 第十二輪 D：FPU 範圍比較
+    0x3FC6: 'VARIANT_OP_GUESS',  # stmt 11 Variant 運算表入口（and/or/xor 族）
+    0x4163: 'VARIANT_OP_GUESS',  # stmt 8 Variant 運算表入口（and/or/xor 族）
+    0x4178: 'VARIANT_OP_GUESS',  # stmt 3 Variant 運算表入口（and/or/xor 族）
+    0x4576: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
+    0x458E: 'TABLE_DISPATCH_GUESS',  # stmt 3 pop bx; jmp cs:[bx+table]
+    0x4D4C: 'OBJECT_ASSIGN_GUESS',  # stmt 7 vtable 0x10/0x14 物件指派/參照解析
+    0x4FAD: 'DISPATCH_68_GUESS',  # stmt 1 id68 helper=6BEE ret=push_dword prefix=[]
+    0x4FB3: 'DISPATCH_62_GUESS',  # stmt 1 id62 helper=6BEE ret=push_dword prefix=[]
+    0x4FBF: 'DISPATCH_75_GUESS',  # stmt 1 id75 helper=6BE9 ret=push_variant_double prefix=[6a 01]
+    0x4FDF: 'DISPATCH_8_GUESS',  # stmt 1 id8 helper=6BEE ret=push_dword prefix=[]
+    0x4FE5: 'RND_FN_GUESS',  # stmt 10 id39 helper=6BDA ret=fld_single prefix=[]
+    0x4FF0: 'FAR_STUB_GUESS',  # stmt 1 call fixup + lcall 佔位 selector，身分未證
+    0x5002: 'FAR_STUB_GUESS',  # stmt 7 call fixup + lcall 佔位 selector，身分未證
+    0x501E: 'FAR_STUB_GUESS',  # stmt 51 call fixup + lcall 佔位 selector，身分未證
+    0x502A: 'FAR_STUB_GUESS',  # stmt 17 call fixup + lcall 佔位 selector，身分未證
+    0x5036: 'FAR_STUB_GUESS',  # stmt 2 call fixup + lcall 佔位 selector，身分未證
+    0x5051: 'FAR_STUB_GUESS',  # stmt 2 call fixup + lcall 佔位 selector，身分未證
+    0x507B: 'DISPATCH_77_GUESS',  # stmt 1 id77 helper=6C07 ret=none prefix=[]
+    0x5087: 'DISPATCH_83_GUESS',  # stmt 1 id83 helper=6BEE ret=push_dword prefix=[]
+    0x50CC: 'DISPATCH_86_GUESS',  # stmt 7 id86 helper=6BEE ret=push_dword prefix=[6a 00 b8 4b 01]
+    0x50E3: 'DISPATCH_89_GUESS',  # stmt 2 id89 helper=6BEE ret=push_dword prefix=[]
+    0x532B: 'PRINT_DISPATCH_GUESS',  # stmt 4 Print 分派表
+    0x53A8: 'RUNTIME_STMT_AL71_GUESS',  # stmt 2 al 分派 runtime 敘述（Print/Cls 族）
+    0x53F7: 'PRINT_DISPATCH_GUESS',  # stmt 10 Print 分派表
+    0x541D: 'RUNTIME_STMT_AL78_GUESS',  # stmt 4 al 分派 runtime 敘述（Print/Cls 族）
+    0x5423: 'RUNTIME_STMT_AL72_GUESS',  # stmt 16 al 分派 runtime 敘述（Print/Cls 族）
+    0x544B: 'RUNTIME_STMT_AL74_GUESS',  # stmt 86 al 分派 runtime 敘述（Print/Cls 族）
+    0x5466: 'RUNTIME_STMT_AL6F_GUESS',  # stmt 6 al 分派 runtime 敘述（Print/Cls 族）
+    0x54AC: 'PRINT_MODE_GUESS',  # stmt 6 id130 helper=6C1B ret=continuation prefix=[]
+    0x5AA8: 'FAR_STUB_GUESS',  # stmt 10 call fixup + lcall 佔位 selector，身分未證
+    0x5F6C: 'LODS_OP_GUESS',  # stmt 2 lods operand 未匹配 head=26 ad 97 36 8e 1e 1a 1d 5b 03 5d 06 1f 8b 07 8b
+    0x6078: 'LODS_OP_GUESS',  # stmt 1 lods operand 未匹配 head=26 ad 97 36 8e 1e 1a 1d 5b 03 5d 06 1f e9 8b cd
+    0x62A3: 'LODS_OP_GUESS',  # stmt 7 lods operand 未匹配 head=26 ad 8c da 97 36 8e 1e 1a 1d 5b 03 5d 06 1f 8b
+    0x6399: 'LOAD_FIELD_STRING_GUESS',  # stmt 7 id18 helper=6BEE ret=push_dword prefix=[26 ad 93 58 36 8e 1e 1a 1d 03 47 06 50 ff 77 fe]
+    0x63B2: 'DISPATCH_20_GUESS',  # stmt 9 id20 helper=6C07 ret=none prefix=[26 ad 93 58 36 8e 1e 1a 1d 03 47 06 50 ff 77 fe]
+    0x6587: 'LOAD_RECORD_REF_GUESS',  # stmt 14 call resolve; push ds,bx 記錄參照
+    0x66FE: 'DOEVENTS_GUESS',  # stmt 6 id27 helper=6C07 ret=none prefix=[]
+    0x6704: 'DISPATCH_28_GUESS',  # stmt 5 id28 helper=6C07 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]
+    0x6787: 'ASC_FN_GUESS',  # stmt 3 id5 helper=6BF3 ret=push_word prefix=[]
+    0x67C0: 'GET_PROP_FIELD_GUESS',  # stmt 7 屬性 field 參照 load
+    0x67EB: 'GET_PROP_FIELD_GUESS',  # stmt 5 屬性 field 參照 load
+    0x68C6: 'CSTR_GUESS',  # stmt 14 id46 helper=6BEE ret=push_dword prefix=[]
+    0x68CC: 'DISPATCH_48_GUESS',  # stmt 2 id48 helper=6BEE ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]
+    0x6952: 'DISPATCH_41_GUESS',  # stmt 6 id41 helper=6BEE ret=push_dword prefix=[]
+    0x6958: 'VAL_FN_GUESS',  # stmt 12 id11 helper=6BDF ret=fld_double prefix=[]
+    0x6D9C: 'LODS_OP_GUESS',  # stmt 9 lods operand 未匹配 head=26 ad 83 f8 ff 74 18 83 7e f6 00 74 05 89 46 f6
+})
+VB3_SEMANTICS.update({
+    0x0070: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind 入口陣列元素位址）'),  # stmt 1
+    0x04AC: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]; call 元素位址解析; push far addr）'),  # stmt 10
+    0x04B6: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind 入口陣列元素位址）'),  # stmt 2
+    0x0506: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind 入口陣列元素位址）'),  # stmt 2
+    0x068C: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind 入口陣列元素位址）'),  # stmt 2
+    0x06E8: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]; call 元素位址解析; push far addr）'),  # stmt 32
+    0x0709: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]; call 元素位址解析; push far addr）'),  # stmt 44
+    0x077A: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（lods desc; call 元素解析; push far addr）'),  # stmt 5
+    0x0ED9: ('COERCE', 'LONG_TO_SINGLE（fild dword [sp]; add sp,4）'),  # stmt 11
+    0x0F2E: ('COERCE', 'PRECISION_SINGLE（fld1;fldcw;fmulp 精度捨入 identity）'),  # stmt 25
+    0x0F49: ('COERCE', 'PRECISION_DOUBLE（fld1;fldcw;fmulp 精度捨入 identity）'),  # stmt 36
+    0x104D: ('COERCE', "COERCE_DISPATCH（入口 ['ax=006A'] 收斂本體 1050=COERCE_DISPATCH）"),  # stmt 3
+    0x2A73: ('CALL', 'CALL_METHOD_VT28（pop obj; push obj; ax=0x28 vtable dispatch）'),  # stmt 29
+    0x2A83: ('LOAD', "LOAD_GLOBAL_WORD（入口 ['ax=000B'] 收斂本體 2A86=LOAD_GLOBAL_WORD）"),  # stmt 16
+    0x2A9D: ('LOAD', "LOAD（入口 ['ax=080B', 'ax=000B'] 收斂本體 2AA3=LOAD）"),  # stmt 18
+    0x2B69: ('LOAD', "LOAD_DESC_DWORD（入口 ['ax=000B'] 收斂本體 2B6C=LOAD_DESC_DWORD）"),  # stmt 3
+    0x2B94: ('LOAD', 'LOAD_DESC_SINGLE_B2（fld dword [bx]）'),  # stmt 5
+    0x2BF0: ('LOAD', "LOAD_LOCAL_FAR（入口 ['ax=000B'] 收斂本體 2BF3=LOAD_LOCAL_FAR）"),  # stmt 19
+    0x2C4A: ('LOAD', 'LOAD_LOCAL_SINGLE_B（fld dword [bp+di] far）'),  # stmt 5
+    0x2C4D: ('LOAD', 'LOAD_LOCAL_SINGLE_B（fld dword [bp+di] far）'),  # stmt 17
+    0x2C68: ('LOAD', 'LOAD_LOCAL_DOUBLE_B（fld qword far [bp+di]）'),  # stmt 11
+    0x2C80: ('LOAD', 'LOAD_LOCAL_VARIANT_C（local Variant tag dispatch load）'),  # stmt 15
+    0x2CB8: ('LOAD', "LOAD_DESC_C（入口 ['ax=0C0B', 'ax=040B', 'ax=080B', 'ax=000B'] 收斂本體 2CC4=LOAD_DESC_C）"),  # stmt 1
+    0x2CBE: ('LOAD', "LOAD_DESC_C（入口 ['ax=080B', 'ax=000B'] 收斂本體 2CC4=LOAD_DESC_C）"),  # stmt 3
+    0x2CC1: ('LOAD', "LOAD_DESC_C（入口 ['ax=000B'] 收斂本體 2CC4=LOAD_DESC_C）"),  # stmt 4
+    0x2CFE: ('LOAD', 'LOAD_LOCAL_DOUBLE（fld qword [bp+di]）'),  # stmt 17
+    0x2D52: ('STORE', "STORE_GLOBAL_WORD（入口 ['ax=000C'] 收斂本體 2D55=STORE_GLOBAL_WORD）"),  # stmt 17
+    0x2D6F: ('STORE', 'STORE_GLOBAL_DWORD（pop dword 存全域）'),  # stmt 15
+    0x2DF8: ('STORE', 'STORE_GLOBAL_VARIANT（全域 Variant tag 指派）'),  # stmt 8
+    0x2E25: ('STORE', 'STORE_GLOBAL_VARIANT_B（全域 Variant 指派變體）'),  # stmt 14
+    0x2ED7: ('STORE', 'STORE_DESC_WORD_B（pop word 存 desc）'),  # stmt 14
+    0x30A2: ('STORE', 'STORE_LOCAL_WORD_C（pop word 存 far [bp+di]）'),  # stmt 4
+    0x30A5: ('STORE', 'STORE_LOCAL_WORD_C（pop word 存 far [bp+di]）'),  # stmt 11
+    0x30FF: ('STORE', 'STORE_LOCAL_SINGLE_C（fstp dword far [bp+di]）'),  # stmt 14
+    0x315B: ('LOAD', 'LOAD_DESC_FARREF（push seg,[bx] far 參照）'),  # stmt 47
+    0x316D: ('LOAD', 'LOAD_DESC_FARREF（push seg,[bx] far 參照）'),  # stmt 39
+    0x3180: ('STORE', 'STORE_GLOBAL_VARIANT（全域 Variant tag 指派）'),  # stmt 1
+    0x31FA: ('LOAD', "LOAD_LOCAL_ADDR_C（入口 ['ax=040B', 'ax=000B'] 收斂本體 3200=LOAD_LOCAL_ADDR_C）"),  # stmt 11
+    0x3237: ('LOAD', 'LOAD_DESC_FARREF_C（push seg,bp 偏移 far 參照）'),  # stmt 18
+    0x3275: ('LOAD', 'LOAD_DESC_VARIANT_REF（push ss,bp+desc,type Variant 引數參照）'),  # stmt 7
+    0x3631: ('CALL', 'CLOSE_FILES（id80 helper=7958 ret=none prefix=[26 ad 50]）'),  # stmt 32
+    0x3662: ('STORE', 'ASSIGN_REF_MODE6（id101 helper=7958 ret=none prefix=[26 ad 83 f8 ff 74 01 50]）'),  # stmt 45
+    0x367E: ('STORE', 'ASSIGN_REF_MODE7（id122 helper=7958 ret=none prefix=[26 ad 83 f8 ff 74 01 50]）'),  # stmt 34
+    0x373B: ('CALL', 'OPEN_FILE_DEFAULT（id107 helper=7958 ret=none prefix=[6a ff b8 8f 00 26 ad 50]）'),  # stmt 29
+    0x3740: ('CALL', 'OPEN_FILE_LEN（id107 helper=7958 ret=none prefix=[26 ad 50]）'),  # stmt 22
+    0x37A7: ('PUSH', 'PUSH_SINGLE_CONST_00040003（常數表 fld dword）'),  # stmt 1
+    0x37AE: ('PUSH', 'PUSH_SINGLE_CONST_00050004（常數表 fld dword）'),  # stmt 13
+    0x37B5: ('PUSH', 'PUSH_SINGLE_CONST_00060005（常數表 fld dword）'),  # stmt 1
+    0x37BC: ('PUSH', 'PUSH_SINGLE_CONST_00070006（常數表 fld dword）'),  # stmt 9
+    0x37C3: ('PUSH', 'PUSH_SINGLE_CONST_00080007（常數表 fld dword）'),  # stmt 6
+    0x37CA: ('PUSH', 'PUSH_SINGLE_CONST_00090008（常數表 fld dword）'),  # stmt 1
+    0x37DF: ('PUSH', "PUSH_0（入口 ['ax=012B', 'ax=00E4'] 收斂本體 37E5=PUSH_0）"),  # stmt 36
+    0x3831: ('PUSH', "PUSH_IMM16（入口 ['ax=00E5'] 收斂本體 3834=PUSH_IMM16）"),  # stmt 3
+    0x3844: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind 入口陣列元素位址）'),  # stmt 39
+    0x3BCA: ('ARITH', 'INT_FN（id148 helper=7958 ret=none prefix=[]）'),  # stmt 37
+    0x3C17: ('ARITH', 'SGN_FN（call FPU 比較; push -1/0/1 符號）'),  # stmt 10
+    0x3C2A: ('ARITH', 'SGN_FN（call FPU 比較; push -1/0/1 符號）'),  # stmt 8
+    0x4A15: ('LOAD', 'LOAD_FAR_OBJECT_THIS（push ss:[8],ss:[6] 目前物件 far 參照）'),  # stmt 14
+    0x4A2A: ('CALL', 'CALL_METHOD_VT2C（pop obj; push obj; ax=0x2c vtable dispatch）'),  # stmt 16
+    0x4BCC: ('LOAD', 'LOAD_FAR_OBJECT_LOCAL（local 物件 far 參照 load）'),  # stmt 18
+    0x4D51: ('EXPR', 'GET_PROP_IDX_D（kind 入口索引屬性參照（比照 GET_PROP_IDX））'),  # stmt 14
+    0x4EC7: ('EXPR', 'GET_PROP_IDX_D（kind 入口索引屬性參照（比照 GET_PROP_IDX））'),  # stmt 4
+    0x4EDD: ('STORE', 'SET_PROP_IDX_D（索引屬性 store dx=0 尾 dispatch kind0x12；第十三輪 A）'),  # stmt 4
+    0x6845: ('CALL', 'ARG_FRAME_B（引數框建立/清理 identity（pop far ptr push frame addr））'),  # stmt 16
+    0x68FF: ('CALL', 'ARG_FRAME_B（引數框建立/清理 identity（pop far ptr push frame addr））'),  # stmt 16
+    0x6AAB: ('CALL', 'SINGLE_ARG_FRAME_B（call frame resolve; fstp dword [bp+di]; push far arg）'),  # stmt 33
+    0x6AB5: ('CALL', 'DOUBLE_ARG_FRAME_B（call frame resolve; fstp qword [bp+di]; push far arg）'),  # stmt 1
+    0x6D00: ('STORE', 'STORE_FIELD_WORD（pop far ptr; pop word 存入）'),  # stmt 28
+    0x7210: ('LOAD', 'LOAD_DESC_DWORD_B（call desc resolve; push dword）'),  # stmt 9
+    0x72DB: ('STORE', 'STORE_DESC_WORD_C（call desc resolve; pop word 存入）'),  # stmt 9
+    0x7582: ('ARITH', 'LEN_FN（id9 helper=796C ret=continuation prefix=[5b 83 fb 01 74 f1 bf 94 75 d1 e3 2e ff a7 69 12 c2 00 46 46]）'),  # stmt 2
+    0x75AE: ('ARITH', 'LTRIM_FN（id21 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+})
+VB3_SEMANTICS.update({
+    0x079D: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 5
+    0x106D: ('COERCE', 'COERCE_TAG_GUESS（Variant tag dispatch identity 寬度未定）'),  # stmt 10
+    0x1094: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 5b 03 db 2e ff a7 78 10 ab 1c b8 6a 00 bf）'),  # stmt 2
+    0x1A12: ('EXPR', 'DISPATCH_53_GUESS（id53 helper=793A ret=push_variant_double prefix=[]）'),  # stmt 1
+    0x1A1E: ('EXPR', 'DISPATCH_52_GUESS（id52 helper=793A ret=push_variant_double prefix=[6a 01]）'),  # stmt 1
+    0x1A71: ('EXPR', 'FOR_KIND_GUESS（cx=0x3c For 迴圈 kind 入口）'),  # stmt 17
+    0x1A78: ('EXPR', 'DISPATCH_61_GUESS（id61 helper=793A ret=push_variant_double prefix=[]）'),  # stmt 2
+    0x1A8F: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 97 59 89 0b 58 89 43 02 5a 5b 1f 89 17 26）'),  # stmt 1
+    0x1CC1: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 97 8b 0b 8b 43 02 5b 1f 01 0f 70 e4 0b c9）'),  # stmt 1
+    0x2124: ('EXPR', 'GRAPHICS_FRAME_GUESS（圖形/Print frame 設定）'),  # stmt 9
+    0x2130: ('EXPR', 'GRAPHICS_FRAME_GUESS（kind 入口圖形 frame）'),  # stmt 8
+    0x23DA: ('EXPR', 'FPU_CMP_GUESS（FPU 比較/入口）'),  # stmt 2
+    0x23E3: ('EXPR', 'FPU_CMP_GUESS（FPU 比較/入口）'),  # stmt 2
+    0x26C7: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 1
+    0x27BE: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 16
+    0x27C4: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 4
+    0x2B5B: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 ff 37 26 ad ff e0 0b 08 b8 0b 1c b8 0b）'),  # stmt 10
+    0x2DCC: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 1f 36 8e 1e fa 1c 9b dd 1f 36 8e 1e）'),  # stmt 2
+    0x2DFB: ('EXPR', 'STR_REGISTER_GUESS（id31 helper=7958 ret=none prefix=[26 ad 93 8b 1f 36 8e 1e fa 1c 8b 0f e3 58 ff 77 02 51]）'),  # stmt 15
+    0x2E68: ('EXPR', 'STR_REGISTER_GUESS（id31 helper=7958 ret=none prefix=[b8 0c 00 26 ad 93 8b 0f e3 51 ff 77 02 51]）'),  # stmt 3
+    0x2E6B: ('EXPR', 'STR_REGISTER_GUESS（id31 helper=7958 ret=none prefix=[26 ad 93 8b 0f e3 51 ff 77 02 51]）'),  # stmt 1
+    0x2F0D: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 9b d9 1f 90 9b 26 ad ff e0 0c 10 b8 0c）'),  # stmt 6
+    0x2F48: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8f 03 8f 43 02 26 ad ff e0 0c 14）'),  # stmt 3
+    0x2F4B: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8f 03 8f 43 02 26 ad ff e0 0c 14）'),  # stmt 4
+    0x2F87: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 9b dd 1b 90 9b 26 ad ff e0 0c 1c）'),  # stmt 1
+    0x2F8A: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 9b dd 1b 90 9b 26 ad ff e0 0c 1c）'),  # stmt 6
+    0x2F9D: ('EXPR', 'STR_REGISTER_GUESS（id31 helper=7958 ret=none prefix=[26 ad 93 8b 1f 03 5e ea 36 ff 36 22 0e 53]）'),  # stmt 9
+    0x303D: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 3f 8b 1b 8e 5b 02 58 50 32 e4 8b f8）'),  # stmt 3
+    0x31CC: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 8b 0f e3 08 ff 77 02 51 26 ad ff e0 e8）'),  # stmt 1
+    0x3264: ('EXPR', 'DESC_OP_GUESS（lods bx,desc 未匹配模板 head=26 ad 93 1e 53 ff 77 fe 26 ad ff e0 0b 1c b8 0b）'),  # stmt 3
+    0x32B2: ('LOAD', 'LOAD_FIELD_STRING_GUESS（id18 helper=793F ret=push_dword prefix=[26 ad 93 8b 47 fe 8b 1f 03 dd 16 53 50]）'),  # stmt 10
+    0x32EF: ('EXPR', 'DISPATCH_20_GUESS（id20 helper=7958 ret=none prefix=[26 ad 93 8b 47 fe 8b 1f 03 dd 16 53 50]）'),  # stmt 4
+    0x344E: ('EXPR', 'INT_BINOP_GUESS（pop2 形狀 head=5b 59 83 ec 02 51 53 16 8b dc 83 c3 06 53 50 52）'),  # stmt 1
+    0x3607: ('EXPR', 'DISPATCH_91_GUESS（id91 helper=7944 ret=push_word prefix=[]）'),  # stmt 5
+    0x3613: ('EXPR', 'DISPATCH_95_GUESS（id95 helper=7944 ret=push_word prefix=[]）'),  # stmt 2
+    0x3625: ('EXPR', 'DISPATCH_94_GUESS（id94 helper=793F ret=push_dword prefix=[]）'),  # stmt 10
+    0x368C: ('EXPR', 'FILE_FINALIZE_GUESS（id114 helper=7958 ret=none prefix=[]）'),  # stmt 4
+    0x3692: ('EXPR', 'FILE_INPUT_SETUP_GUESS（id81 helper=7958 ret=none prefix=[]）'),  # stmt 17
+    0x3698: ('EXPR', 'FILE_INPUT_VAR_GUESS（id123 helper=7958 ret=none prefix=[]）'),  # stmt 3
+    0x36B6: ('EXPR', 'FILE_INPUT_VAR_B_GUESS（id127 helper=7958 ret=none prefix=[33 c0 50 b8 82 00]）'),  # stmt 1
+    0x36C8: ('EXPR', 'DISPATCH_139_GUESS（id139 helper=7958 ret=none prefix=[09 73 0f 83 c3 0a 83 3f 00 75 03 e8 6b 39]）'),  # stmt 1
+    0x3702: ('EXPR', 'PRINT_FRAME_GUESS（push 0,0,cx,dx,bx,ax frame）'),  # stmt 7
+    0x3749: ('EXPR', 'DISPATCH_128_GUESS（id128 helper=7958 ret=none prefix=[]）'),  # stmt 2
+    0x375B: ('EXPR', 'FILE_PRINT_SETUP_GUESS（id79 helper=7958 ret=none prefix=[]）'),  # stmt 8
+    0x3764: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad ff e0 02 00 03 00 04 00 05 00 06 00 07 00）'),  # stmt 1
+    0x388A: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 92 26 ad 50 52 26 ad ff e0 ed 00 26 ad 26）'),  # stmt 8
+    0x388D: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 92 26 ad 50 52 26 ad ff e0 ed 00 26 ad 26）'),  # stmt 2
+    0x3A24: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad ff e0 d1 00 58 99 f7 d8 13 d2 52 26 ad ff）'),  # stmt 1
+    0x3B42: ('EXPR', 'VARIANT_OP_GUESS（Variant 運算表入口（and/or/xor 族））'),  # stmt 1
+    0x3B92: ('EXPR', 'DISPATCH_150_GUESS（id150 helper=7958 ret=none prefix=[9b d9 c9]）'),  # stmt 17
+    0x3B9B: ('EXPR', 'DISPATCH_152_GUESS（id152 helper=7958 ret=none prefix=[]）'),  # stmt 6
+    0x3BA1: ('EXPR', 'DISPATCH_144_GUESS（id144 helper=7958 ret=none prefix=[]）'),  # stmt 6
+    0x3BA7: ('EXPR', 'DISPATCH_153_GUESS（id153 helper=7958 ret=none prefix=[]）'),  # stmt 1
+    0x3BAD: ('EXPR', 'DISPATCH_143_GUESS（id143 helper=7958 ret=none prefix=[]）'),  # stmt 6
+    0x3BB9: ('EXPR', 'DISPATCH_149_GUESS（id149 helper=7958 ret=none prefix=[9b d9 fa 90 9b 26 ad ff e0 c5 00]）'),  # stmt 9
+    0x3BE8: ('EXPR', 'FPU_CMP_GUESS（fxch/fldz FPU 比較族）'),  # stmt 4
+    0x3E11: ('EXPR', 'CASE_RANGE_INT（第十二輪 D）'),
+    0x3E26: ('EXPR', 'CASE_RANGE_SINGLE（第十二輪 D）'),
+    0x4276: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 3
+    0x42B1: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 2
+    0x4720: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 7
+    0x4738: ('EXPR', 'TABLE_DISPATCH_GUESS（pop bx; jmp cs:[bx+table]）'),  # stmt 10
+    0x4A57: ('EXPR', 'CONTROL_REF_GUESS（operand 控制項索引物件參照解析）'),  # stmt 27
+    0x4F69: ('EXPR', 'OBJECT_ASSIGN_GUESS（vtable 0x10/0x14 物件指派/參照解析）'),  # stmt 27
+    0x527D: ('EXPR', 'DISPATCH_62_GUESS（id62 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+    0x5283: ('EXPR', 'DISPATCH_64_GUESS（id64 helper=793F ret=push_dword prefix=[]）'),  # stmt 1
+    0x52AF: ('EXPR', 'RND_FN_GUESS（id39 helper=792B ret=fld_single prefix=[]）'),  # stmt 15
+    0x52BA: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 1
+    0x52D8: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 8
+    0x52F4: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 58
+    0x5308: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 6
+    0x5314: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 19
+    0x5340: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 14
+    0x535D: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 1
+    0x53FB: ('EXPR', 'DISPATCH_102_GUESS（id102 helper=7958 ret=none prefix=[]）'),  # stmt 10
+    0x5401: ('EXPR', 'DISPATCH_105_GUESS（id105 helper=7958 ret=none prefix=[]）'),  # stmt 1
+    0x6032: ('EXPR', 'RUNTIME_STMT_AL6C_GUESS（al 分派 runtime 敘述（Print/Cls 族））'),  # stmt 3
+    0x608F: ('EXPR', 'RUNTIME_STMT_AL71_GUESS（al 分派 runtime 敘述（Print/Cls 族））'),  # stmt 1
+    0x60A4: ('EXPR', 'PRINT_DISPATCH_GUESS（Print 分派表）'),  # stmt 1
+    0x60DE: ('EXPR', 'PRINT_DISPATCH_GUESS（Print 分派表）'),  # stmt 9
+    0x6104: ('EXPR', 'RUNTIME_STMT_AL78_GUESS（al 分派 runtime 敘述（Print/Cls 族））'),  # stmt 3
+    0x610A: ('EXPR', 'RUNTIME_STMT_AL72_GUESS（al 分派 runtime 敘述（Print/Cls 族））'),  # stmt 37
+    0x6132: ('EXPR', 'RUNTIME_STMT_AL74_GUESS（al 分派 runtime 敘述（Print/Cls 族））'),  # stmt 71
+    0x6193: ('EXPR', 'PRINT_MODE_GUESS（id130 helper=796C ret=continuation prefix=[]）'),  # stmt 1
+    0x67A8: ('EXPR', 'FAR_STUB_GUESS（call fixup + lcall 佔位 selector，身分未證）'),  # stmt 3
+    0x70D5: ('LOAD', 'LOAD_FIELD_STRING_GUESS（id18 helper=793F ret=push_dword prefix=[26 ad 93 58 36 8e 1e fa 1c 03 47 06 50 ff 77 fe]）'),  # stmt 11
+    0x70EE: ('EXPR', 'DISPATCH_20_GUESS（id20 helper=7958 ret=none prefix=[26 ad 93 58 36 8e 1e fa 1c 03 47 06 50 ff 77 fe]）'),  # stmt 2
+    0x742E: ('EXPR', 'FAR_IMPORT_GUESS（push imm; lcall import（USER ordinal 未查證））'),  # stmt 21
+    0x743A: ('EXPR', 'DOEVENTS_GUESS（id27 helper=7958 ret=none prefix=[]）'),  # stmt 10
+    0x7440: ('EXPR', 'DISPATCH_28_GUESS（id28 helper=7958 ret=none prefix=[83 ec 08 8b dc 9b 36 dd 1f 90 9b]）'),  # stmt 6
+    0x74C3: ('EXPR', 'ASC_FN_GUESS（id5 helper=7944 ret=push_word prefix=[]）'),  # stmt 15
+    0x750A: ('EXPR', 'GET_PROP_FIELD_GUESS（屬性 field 參照 load）'),  # stmt 3
+    0x7616: ('EXPR', 'DISPATCH_48_GUESS（id48 helper=793F ret=push_dword prefix=[83 ec 04 8b dc 9b 36 d9 1f 90 9b]）'),  # stmt 8
+    0x769C: ('EXPR', 'DISPATCH_41_GUESS（id41 helper=793F ret=push_dword prefix=[]）'),  # stmt 2
+    0x76A2: ('EXPR', 'VAL_FN_GUESS（id11 helper=7930 ret=fld_double prefix=[]）'),  # stmt 50
+    0x775F: ('EXPR', 'FORMAT_VARIANT_GUESS（push 0,0; ax=0106 Format 族變體）'),  # stmt 16
+    0x7E44: ('EXPR', 'LODS_OP_GUESS（lods operand 未匹配 head=26 ad 83 f8 ff 74 18 83 7e f6 00 74 05 89 46 f6）'),  # stmt 8
+})
+# 第十一輪 B 圖形/Print frame Tier A 改名（覆寫 A Tier B 標籤）：
+# frame 開啟 handler 同構、Line/PSet closer operand flag、Print
+# al=0x74 項目/al=0x72 換行、顏色設定 call 存 frame；Circle
+# closer 身分證實但半徑 FPU 值未建模，維持 partial 不認增益。
+VB2_LABELS.update({0x211B: 'GFX_FRAME_OPEN', 0x544B: 'PRINT_ITEM',
+    0x5423: 'PRINT_NEWLINE', 0x26A5: 'LINE_CLOSER',
+    0x27A2: 'PSET_CLOSER', 0x23BE: 'GFX_COLOR_SET',
+    0x23C7: 'CIRCLE_CLOSER', 0x68C0: 'STR_FN'})
+VB3_SEMANTICS.update({
+    0x2137: ('CALL', 'GFX_FRAME_OPEN（圖形/Print frame 開啟）'),
+    0x26C1: ('CALL', 'LINE_CLOSER（Line closer，operand B flag）'),
+    0x27BE: ('CALL', 'PSET_CLOSER（PSet closer）'),
+    0x23DA: ('CALL', 'GFX_COLOR_SET（顏色存 frame）'),
+    0x23E3: ('CALL', 'CIRCLE_CLOSER（Circle closer，半徑未建模）'),
+    0x6132: ('CALL', 'PRINT_ITEM（Print 項目 al=0x74）'),
+    0x610A: ('CALL', 'PRINT_NEWLINE（Print 換行 al=0x72）'),
+    0x760A: ('STRING', 'STR_FN（Str$，dispatch id45）')})
+# 第十二輪 D：Case Range 其餘型別（handler 與 int/single 同尾 push bool；
+# long/string/variant 語料出現 VB2 long 5/string 1，其餘 0 次未驗證）
+VB2_LABELS.update({0x3CB1: 'CASE_RANGE_LONG',
+                   0x3CD2: 'CASE_RANGE_VARIANT',
+                   0x3CFF: 'CASE_RANGE_STRING'})
+VB3_SEMANTICS.update({
+    0x3E37: ('EXPR', 'CASE_RANGE_LONG（第十二輪 D，語料 0 次）'),
+    0x3E58: ('EXPR', 'CASE_RANGE_VARIANT（第十二輪 D，語料 0 次）'),
+    0x3E85: ('EXPR', 'CASE_RANGE_STRING（第十二輪 D，語料 0 次）')})
+# --- 第十二輪盲測 A：通用 handler 覆蓋（work_v12/blind/report.md）---
+# VB2：frame/Line 無 color 入口與已知入口共用本體；日期 kind 入口
+# 共用 dispatch 本體（中性 DATE_PART 名）；id31 字串指派核心的
+# desc/array 形；desc dword load/store 與 local Long 入口收斂本體。
+VB2_LABELS.update({
+    0x2114: 'GFX_FRAME_OPEN',          # cx=0，fallthrough 同 211B 本體
+    0x26AB: 'LINE_CLOSER_NOCOLOR',     # 26A5 call color 後 fallthrough 本體
+    0x1A2D: 'DATE_PART_54', 0x1A34: 'DATE_PART_55',
+    0x1A42: 'DATE_PART_56', 0x1A3B: 'DATE_PART_57',
+    0x1A49: 'DATE_PART_58', 0x1A50: 'DATE_PART_59',
+    0x1A57: 'DATE_PART_60',
+    0x0495: 'STORE_ARRAY_STRING',      # operand=[dim,desc]，dispatch id31
+    0x2B4A: 'LOAD_DESC_DWORD', 0x2B4D: 'LOAD_DESC_DWORD',
+    0x2CA5: 'LOAD_LOCAL_LONG_B',
+    0x2E4C: 'STORE_DESC_STRING_B',     # id31 desc 形
+    0x2EC6: 'STORE_DESC_DWORD',
+    0x22CD: 'GRAPHICS_COORD_10_E',     # di=0x10 座標對槽
+    0x230C: 'GRAPHICS_COORD_32_E',     # di=0x32 座標對槽
+    0x28BE: 'PACK_RGB_GUESS',          # Tier B：三 byte clamp 組值推定
+})
+VB2_OVERRIDE.update({0x26AB: 2})       # Line B flag operand
+
+# VB3：同上通用族；Err 載入/存入、Print dispatch 表項、coerce tag
+# dispatch、Mid$ 兩引數、End Select cleanup、array/desc 存取、
+# FreeFile/EOF dispatch 中性角色、型別轉換表 identity。
+VB3_SEMANTICS.update({
+    0x2130: ('CALL', 'GFX_FRAME_OPEN（cx=0 入口，同 2137 本體）'),
+    0x26C7: ('CALL', 'LINE_CLOSER_NOCOLOR（Line 無 color，operand B flag）'),
+    0x36DF: ('CALL', 'FILE_INPUT_VAR_ID102_GUESS（Input 變數 dispatch id102，Tier B）'),
+    0x19CE: ('EXPR', 'LOAD_ERR（push ss:[0DD6]）'),
+    0x19D7: ('STORE', 'STORE_ERR（pop 後存 ss:[0DD6]）'),
+    0x7ED1: ('EXPR', 'ERROR_STRING_GUESS（Err 值轉字串推定，Tier B）'),
+    0x60A4: ('CALL', 'PRINT_ITEM_VARIANT（Print dispatch 表，換行形）'),
+    0x60DE: ('CALL', 'PRINT_ITEM_VARIANT_B（Print dispatch 表 al=0x70）'),
+    0x6085: ('CALL', 'PRINT_ITEM_VARIANT_SEMI（Print dispatch 表，分號形）'),
+    0x6104: ('CALL', 'PRINT_ITEM_STRING_SEMI（Print 字串 al=0x78，分號形）'),
+    0x106D: ('COERCE', 'COERCE_DISPATCH_C（Variant tag dispatch 表 1257）'),
+    0x1043: ('COERCE', 'COERCE_DISPATCH_D（Variant tag dispatch 表 10C0）'),
+    0x148A: ('COERCE', 'COERCE_DISPATCH_TYPE7（型別轉換表 cx=7）'),
+    0x1480: ('COERCE', 'COERCE_DISPATCH_TYPE_M1（型別轉換表 cx=-1）'),
+    0x1A26: ('EXPR', 'DATE_PART_54（日期 kind36/dispatch id54）'),
+    0x1A4E: ('EXPR', 'DATE_PART_55（日期 kind37/dispatch id55）'),
+    0x1A5C: ('EXPR', 'DATE_PART_56（日期 kind38/dispatch id56）'),
+    0x1A55: ('EXPR', 'DATE_PART_57（日期 kind39/dispatch id57）'),
+    0x1A63: ('EXPR', 'DATE_PART_58（日期 kind3A/dispatch id58）'),
+    0x1A6A: ('EXPR', 'DATE_PART_59（日期 kind3B/dispatch id59）'),
+    0x1A71: ('EXPR', 'DATE_PART_60（日期 kind3C/dispatch id60）'),
+    0x1A18: ('EXPR', 'DATE_CONVERT_ID52（dispatch id52 日期轉換角色）'),
+    0x1A78: ('EXPR', 'DATE_NOW_ID61（dispatch id61 日期時間角色）'),
+    0x3613: ('EXPR', 'FREEFILE_FN（dispatch id95 找空檔案槽）'),
+    0x3607: ('EXPR', 'FILE_EOF_ID91（dispatch id91 檔案狀態角色）'),
+    0x75B4: ('STRING', 'MID_FN_2ARG（Mid$ 兩引數，dispatch id10）'),
+    0x0D73: ('BRANCH', 'END_SELECT_CLEANUP_G（Select 值清理表）'),
+    0x0D76: ('BRANCH', 'END_SELECT_CLEANUP_H（Select 值清理本體）'),
+    0x0495: ('STORE', 'STORE_ARRAY_STRING（operand=[dim,desc]，dispatch id31）'),
+    0x2F9D: ('STORE', 'STORE_DESC_STRING_B（dispatch id31 desc 形）'),
+    0x2DFB: ('STORE', 'STORE_DESC_STRING_B（dispatch id31 desc 形）'),
+    0x2E6B: ('STORE', 'STORE_DESC_STRING_B（dispatch id31 desc 形）'),
+    0x05F8: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]）'),
+    0x064A: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]）'),
+    0x0439: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（operand=[dim,desc]）'),
+    0x2F77: ('STORE', 'STORE_LOCAL_SINGLE_B（fstp dword [bp+di]）'),
+    0x2D01: ('LOAD', 'LOAD_LOCAL_DOUBLE_B（fld qword [bp+di]）'),
+    0x2D8C: ('STORE', 'STORE_GLOBAL_DWORD（pop dword 存全域描述子）'),
+    0x2F8A: ('STORE', 'STORE_LOCAL_DOUBLE_B（fstp qword [bp+di]）'),
+    0x2F0D: ('STORE', 'STORE_LOCAL_SINGLE_B（fstp dword [bp+di]）'),
+    0x6BD2: ('LOAD', 'LOAD_FIELD_WORD（field word 載入）'),
+    0x2BA0: ('LOAD', 'LOAD_DESC_DOUBLE（desc Double 載入）'),
+    0x28DA: ('EXPR', 'PACK_RGB_GUESS（三 byte clamp 組值推定，Tier B）'),
+    # 以下僅把 unknown 分類為 explicit Tier B，不計 restored：
+    0x5277: ('EXPR', 'DISPATCH_68_GUESS（dispatch id68，Tier B）'),
+    0x53E3: ('EXPR', 'DISPATCH_89_GUESS（dispatch id89，Tier B）'),
+    0x53F3: ('EXPR', 'DISPATCH_90_GUESS（dispatch id90，Tier B）'),
+    0x09C2: ('EXPR', 'DISPATCH_4_GUESS（dispatch id4，Tier B）'),
+    0x3C86: ('EXPR', 'DISPATCH_155_GUESS（dispatch id155，Tier B）'),
+    0x0F97: ('EXPR', 'DISPATCH_71_GUESS（dispatch id71，Tier B）'),
+    0x0FCA: ('EXPR', 'DISPATCH_72_GUESS（dispatch id72，Tier B）'),
+    0x1156: ('EXPR', 'DISPATCH_73_GUESS（dispatch id73，Tier B）'),
+})
+VB3_OVERRIDE.update({0x26C7: 2, 0x36DF: 2})
+# --- 第十三輪盲測 B：通用 handler 覆蓋（work_v13/blind/report.md）---
+# VB2：vtable offset 8=GET / 0xC=SET（49F7/4A68/4B26）；Variant And/Or
+# dword 運算本體；desc 字串 far ptr 載入；Long 比較；body-known 入口；
+# dispatch id41/68/77/83/85/86/95 thunk 身分（見 report 證據鏈）；
+# field 字串 load/store（dispatch id18/20 thunk 複製/補空白證實）。
+VB2_LABELS.update({
+    0x4B26: 'SET_PROP_IDX_D',       # inc si x2 跳 dim、lods desc、vtable+0xC
+    0x4A68: 'SET_PROP_DESC_B',      # lods desc、vtable+0xC（同 4B26 本體尾）
+    0x49F7: 'GET_PROP_DESC_C',      # lods desc、結果緩衝、vtable+8
+    0x4163: 'VARIANT_AND',          # and dword [sp] 本體
+    0x4178: 'VARIANT_OR_B',         # or dword [sp] 本體（入口變體）
+    0x31B0: 'LOAD_DESC_STRING_FAR', # ax=0xB、lods desc、push [desc+2],[desc]
+    0x39B0: 'LONG_GE_CMP',          # call Long 比較、jae 推 -1 否則 0
+    0x2F2C: 'STORE_LOCAL_DWORD_DESC',  # ax=0xC 入口收斂 2F2F 本體
+    0x322F: 'LOAD_DESC_FARREF_B',   # ax=0xB 入口收斂 3232 本體
+    0x326C: 'LOAD_FIELD_STRING_GUESS',  # ax=0xB 入口收斂 326F（Tier B 維持）
+    0x2302: 'GRAPHICS_COORD_32_F',  # di=0x32 座標對槽（同 230C 族）
+    0x6399: 'LOAD_FIELD_STRING',    # dispatch id18 field 字串複製
+    0x63B2: 'STORE_FIELD_STRING',   # dispatch id20 field 字串存入補空白
+    0x637C: 'LOAD_FIELD_DWORD_B',   # pop base far ptr、push field dword（Declare 引數語境）
+    0x6952: 'UCASE_FN',             # dispatch id41 AnsiUpper/Lower 族（見 report）
+    0x348D: 'FREEFILE_FN',          # dispatch id95 找空檔案槽（同 VB3 3613）
+    0x507B: 'CHDIR_STMT',           # dispatch id77 DOS ah=3B ChDir
+    0x50CC: 'DIR_FN',               # dispatch id86 Dir$（DTA/find-next 本體）
+    0x50C6: 'DIR_FN_B',             # dispatch id85 Dir$ 變體（al=1 入口）
+    0x5087: 'CURDIR_FN',            # dispatch id83 磁碟機字母解析、回字串（CurDir$）
+    0x4FAD: 'COMMAND_FN',           # dispatch id68 命令列字串複製
+    0x350C: 'FILE_INPUT_SETUP',     # dispatch id81 Input # 設定
+    0x3530: 'FILE_INPUT_VAR_B',     # dispatch id127 Input 變數
+    0x357C: 'PRINT_FRAME_B',        # Print # frame（push 0,0,cx,dx,bx,ax）
+})
+VB2_OVERRIDE.update({0x357C: 2})
+
+# VB3：SET 索引屬性（4CFD vtable+0xC，與 GET 4D51 offset 8 對照）；
+# TextWidth/TextHeight（296C/28FF，尾端 inc si x2 = operand 2 bytes，
+# 消除假 token 4000/0000）；control ref（4A57/4C02，dx=1 call 49EE
+# pop 物件 far ptr、vtable+0 結果）；Long Or；Beep（push 0 +
+# USER.104 MessageBeep 重定位證實）；1094 coerce tag 表 identity；
+# Input #/Print # 設定；dispatch id41/68/77/83/85/86/150 thunk 身分；
+# prop ref 入口（4CD5）；id31 desc 字串指派另一入口（3139）。
+VB3_SEMANTICS.update({
+    0x4CFD: ('STORE', 'SET_PROP_IDX_D（lods dim/desc、vtable+0xC）'),
+    0x296C: ('EXPR', 'TEXT_WIDTH_FN（字串逐行量寬、operand 2）'),
+    0x28FF: ('EXPR', 'TEXT_HEIGHT_FN（字串行數乘高、operand 2）'),
+    0x4A57: ('EXPR', 'CONTROL_REF（dx=1、operand 控制項索引）'),
+    0x4C02: ('EXPR', 'CONTROL_REF_B（dx=1 入口變體、operand 控制項索引）'),
+    0x3AC6: ('EXPR', 'LONG_OR（or dword [sp] 本體）'),
+    0x742E: ('CALL', 'BEEP_STMT（push 0、USER.104 MessageBeep）'),
+    0x1094: ('COERCE', 'COERCE_DISPATCH_E（lods 型別碼、tag 表 1078 identity）'),
+    0x3692: ('CALL', 'FILE_INPUT_SETUP（dispatch id81 Input # 設定）'),
+    0x36DF: ('CALL', 'FILE_INPUT_VAR（dispatch id102 Input 變數）'),
+    0x375B: ('CALL', 'FILE_PRINT_SETUP（dispatch id79 Print # 設定）'),
+    0x3702: ('CALL', 'PRINT_FRAME_B（Print frame、operand 2）'),
+    0x769C: ('EXPR', 'UCASE_FN（dispatch id41 AnsiUpper/Lower 族）'),
+    0x5277: ('EXPR', 'COMMAND_FN（dispatch id68 命令列字串）'),
+    0x537B: ('CALL', 'CHDIR_STMT（dispatch id77 DOS ah=3B）'),
+    0x5387: ('EXPR', 'CURDIR_FN（dispatch id83 磁碟機字母、回字串）'),
+    0x3B92: ('EXPR', 'LOG_FN（dispatch id150 fyl2x 本體）'),
+    0x4CD5: ('EXPR', 'LOAD_PROP_REF_B（lods dim/desc、屬性參照）'),
+    0x3139: ('STORE', 'STORE_DESC_STRING_C（dispatch id31 desc 形）'),
+    0x31EE: ('EXPR', 'LOAD_LOCAL_ADDR_C（ax 型別入口收斂 3200 本體）'),
+    0x6BF1: ('EXPR', 'LOAD_FIELD_DWORD_B（pop far ptr、push [bx+2],[bx]）'),
+})
+VB3_OVERRIDE.update({0x296C: 2, 0x28FF: 2, 0x4C02: 2, 0x3702: 2})
+# kind-marker 群組（work_v10/structure/kind_groups.py）：token 值編碼
+# 敘述 kind。While/DoWhile 假跳 exit、Wend/Loop 向後跳、LoopCond
+# 尾條件真跳回頭（kind46/48/4c 對應 While/Until 未定案，明標推定）、
+# DoMark/EndMark identity。oplen 全 2（EndMark/DoMark 依群組 operand）。
+_VB23_KIND_GROUPS = [
+    (3, [(0x346C,0x4B),(0x346F,0x31),(0x3472,0x36),(0x3475,0x45),(0x3478,0x49)],
+     0x347B), (3, [(0x3487,0x4B),(0x348A,0x31),(0x348D,0x36),(0x3490,0x45),
+     (0x3493,0x49)], 0x3496),
+    (3, [(0x34A8,0x4B),(0x34AB,0x31),(0x34AE,0x36),(0x34B1,0x45)], 0x34B7),
+    (3, [(0x34D6,0x4B),(0x34D9,0x31),(0x34DC,0x36),(0x34DF,0x45),(0x34E2,0x49)],
+     0x34E5),
+    (3, [(0x34F4,0x4B),(0x34F7,0x31),(0x34FA,0x36),(0x3500,0x45)], None),
+    (3, [(0x350F,0x4C),(0x3512,0x48),(0x3515,0x46)], 0x3518),
+    (3, [(0x3577,0x4C),(0x357A,0x48),(0x357D,0x46)], 0x3580),
+    (3, [(0x358B,0x4C),(0x358E,0x48),(0x3591,0x46)], 0x3594),
+    (3, [(0x359F,0x4C),(0x35A2,0x48),(0x35A5,0x46)], 0x35A8),
+    (3, [(0x35B8,0x4C),(0x35BB,0x48),(0x35BE,0x46)], 0x35C1),
+    (3, [(0x35E9,0x38),(0x35EC,0x35)], 0x35EF),
+    (3, [(0x35F5,0x4A),(0x35F8,0x33),(0x35FB,0x32)], 0x35FE),
+    (2, [(0x3301,0x4B),(0x3304,0x31),(0x3307,0x36),(0x330A,0x45),(0x330D,0x49)],
+     0x3310), (2, [(0x3322,0x4B),(0x3325,0x31),(0x3328,0x36),(0x332B,0x45)],
+     None),
+    (2, [(0x336E,0x4B),(0x3371,0x31),(0x3374,0x36),(0x3377,0x49),(0x337A,0x45)],
+     0x337D),
+    (2, [(0x3389,0x4C),(0x338C,0x48),(0x338F,0x46)], 0x3392),
+    (2, [(0x33F1,0x4C),(0x33F4,0x48),(0x33F7,0x46)], 0x33FA),
+    (2, [(0x3405,0x4C),(0x3408,0x48),(0x340B,0x46)], 0x340E),
+    (2, [(0x3419,0x4C),(0x341C,0x48),(0x341F,0x46)], 0x3422),
+    (2, [(0x3432,0x4C),(0x3435,0x48),(0x3438,0x46)], 0x343B),
+    (2, [(0x3460,0x2F),(0x3466,0x35)], 0x3469),
+    (2, [(0x346F,0x4A),(0x3472,0x33),(0x3475,0x32)], 0x3478),
+]
+_VB23_KIND_MN = {0x4B: 'WHILE_HEAD', 0x36: 'DO_WHILE_HEAD',
+                 0x45: 'IF_FALSE_KIND', 0x49: 'IF_FALSE_KIND_ELSEIF',
+                 0x31: 'IF_FALSE_COND31', 0x4C: 'LOOP_COND_4C',
+                 0x48: 'LOOP_COND_48', 0x46: 'LOOP_COND_46',
+                 0x4A: 'WEND_BRANCH', 0x33: 'LOOP_BRANCH',
+                 0x32: 'BRANCH_KIND32', 0x38: 'DO_MARK',
+                 0x35: 'END_MARK_KIND', 0x2F: 'MARK_2F'}
+for _ver, _entries, _code in _VB23_KIND_GROUPS:
+    for _tok, _kind in _entries:
+        _mn = _VB23_KIND_MN[_kind]
+        if _ver == 2:
+            VB2_LABELS.setdefault(_tok, _mn)
+            if _kind not in (0x2F, 0x38, 0x35):
+                VB2_OVERRIDE.setdefault(_tok, 2)
+        else:
+            VB3_SEMANTICS.setdefault(
+                _tok, ('BRANCH', f'{_mn}（kind {_kind:#x}）'))
+            if _kind not in (0x2F, 0x38, 0x35):
+                VB3_OVERRIDE.setdefault(_tok, 2)
+# operand 長度修正（第十輪）：VB3 0D57 Select 字串 dispatch 應 4、
+# 1DA2/1F41 BRANCH_ABS 應 2、dual 0D39 應 4、dup 0D09 應 2；
+# VB2 1A64 For Setup Int 6->4、dual 0D39/0D43/0D57 應 4、
+# Next Variant/Exit 應 4、For Variant code 應 4。
+# 第十一輪 D 盲測定位：VB3 0CC8 DUP_SELECT（handler 與 VB2 同構，
+# CALMAST 失步根因）、0D2F IF_BRANCH2 Variant Select dual
+# （pop cx/jcxz dup）、440D Variant = 測試（cx=3c1a 分派）
+VB3_SEMANTICS.update({
+    0x0CC8: ('BRANCH', 'DUP_SELECT（Select 值 dup，依型別）'),
+    0x0D2F: ('BRANCH', 'IF_BRANCH2（Select 雙目標 dispatch，Variant）'),
+    0x440D: ('COERCE', 'VARIANT_EQ_CMP_B（Variant = 測試）')})
+# 第十二輪 B：Tier B 身分證據升級（NE FARADDR chain 目標 +
+# 目標函式反組譯 + 樣本語境，證據見 work_v12/tierb_graphics/report.md）
+VB2_LABELS.update({
+    0x501E: 'MSGBOX_STMT', 0x502A: 'MSGBOX_FN', 0x5002: 'INPUTBOX_FN',
+    0x4FF0: 'SHELL_FN', 0x5036: 'TIMER_FN', 0x5051: 'DOEVENTS_STMT',
+    0x505D: 'SENDKEYS_STMT', 0x5045: 'APPACTIVATE_GUESS',
+    0x0DFA: 'LOAD_PICTURE_FN', 0x5AA8: 'FPU_SAVE', 0x29F1: 'QBCOLOR_FN',
+    0x6958: 'VAL_FN', 0x2108: 'GFX_FRAME_FILE',
+    0x22CD: 'GRAPHICS_COORD_10_E', 0x22DA: 'GRAPHICS_COORD_10_F'})
+VB3_SEMANTICS.update({
+    0x52F4: ('RUNTIME', 'MSGBOX_STMT（kind 126，seg49:0000）'),
+    0x5308: ('RUNTIME', 'MSGBOX_FN（kind 127，seg49:0000）'),
+    0x52D8: ('RUNTIME', 'INPUTBOX_FN（kind 124，seg49:0244）'),
+    0x52BA: ('RUNTIME', 'SHELL_FN（kind 121，seg51:030A）'),
+    0x5314: ('RUNTIME', 'TIMER_FN（kind 128，seg49:12D8）'),
+    0x5340: ('RUNTIME', 'DOEVENTS_STMT（kind 129，seg49:1294）'),
+    0x535D: ('RUNTIME', 'SENDKEYS_STMT（kind 122，seg49:06CC）'),
+    0x5334: ('RUNTIME', 'APPACTIVATE_GUESS（kind 123，推定 Tier B）'),
+    0x67A8: ('RUNTIME', 'FPU_SAVE（FPU 堆疊保存前綴，WIN87EM.1）'),
+    0x2A0D: ('RUNTIME', 'QBCOLOR_FN（pop 0-15，cs 表格 Long）'),
+    0x76A2: ('RUNTIME', 'VAL_FN（dispatch id11，寬鬆解析）'),
+    0x2124: ('RUNTIME', 'GFX_FRAME_FILE（隱含檔案/Print frame）'),
+    0x2130: ('RUNTIME', 'GFX_FRAME_OPEN（cx=0 變體）'),
+    0x26C7: ('RUNTIME', 'LINE_CLOSER_NOCOLOR（省略顏色）'),
+    0x27C4: ('RUNTIME', 'PSET_CLOSER_NOCOLOR（省略顏色）'),
+    0x4276: ('RUNTIME', 'VARIANT_IDIV_LONG（Variant Long 商）'),
+    0x42B1: ('RUNTIME', 'VARIANT_MOD_LONG（Variant Long 餘）'),
+    0x3764: ('RUNTIME', 'TYPE_DESC_65（型別標記前綴 ax=65）')})
+VB3_OVERRIDE.update({0x26C7: 2})  # Line 無色本體 lods B/BF 旗標
+# 第十二輪 BV2：LODS/DESC 定案子集（handler 反組譯證實堆疊效果）
+VB2_LABELS.update({
+    0x3704: 'PUSH_LONG_CONST', 0x3707: 'PUSH_LONG_CONST',
+    0x31A6: 'LOAD_DESC_ADDR', 0x3194: 'LOAD_DESC_ADDR',
+    0x1A75: 'FOR_LONG_SETUP', 0x1CA4: 'NEXT_LONG', 0x1CA7: 'NEXT_LONG',
+    0x1CEE: 'NEXT_LONG', 0x389E: 'MARK_B6', 0x6D9C: 'ERR_HANDLER_MARK',
+    0x2BF1: 'LOAD_LOCAL_FAR_DWORD', 0x2CD1: 'LOAD_LOCAL_SINGLE_DESC',
+    0x2CD4: 'LOAD_LOCAL_SINGLE_DESC', 0x2F2F: 'STORE_LOCAL_DWORD_DESC'})
+VB3_SEMANTICS.update({
+    0x388A: ('RUNTIME', 'PUSH_LONG_CONST（operand 字對）'),
+    0x388D: ('RUNTIME', 'PUSH_LONG_CONST（operand 字對）'),
+    0x1A8F: ('RUNTIME', 'FOR_LONG_SETUP（For Long 設定）'),
+    0x1CC1: ('RUNTIME', 'NEXT_LONG（Next Long）'),
+    0x3A24: ('RUNTIME', 'MARK_B6（kind b6 前綴）'),
+    0x7E44: ('RUNTIME', 'ERR_HANDLER_MARK（錯誤處理標記）'),
+    0x2B5B: ('RUNTIME', 'LOAD_DESC_WORD（push [desc]）'),
+    0x2DCC: ('RUNTIME', 'STORE_DESC_DOUBLE（fstpl [desc ptr]）'),
+    0x2F0D: ('RUNTIME', 'STORE_DESC_SINGLE（fstps [desc]）'),
+    0x2F48: ('RUNTIME', 'STORE_LOCAL_DWORD_DESC（pop2 [bp+di]）'),
+    0x2F4B: ('RUNTIME', 'STORE_LOCAL_DWORD_DESC（pop2 [bp+di]）'),
+    0x2F87: ('RUNTIME', 'STORE_LOCAL_DOUBLE_DESC（fstpl [bp+di]）'),
+    0x2F8A: ('RUNTIME', 'STORE_LOCAL_DOUBLE_DESC（fstpl [bp+di]）'),
+    0x303D: ('RUNTIME', 'STORE_VARIANT_DESC（Variant 存描述子）'),
+    0x31CC: ('RUNTIME', 'LOAD_DESC_STRING（push [desc+2],[desc]）'),
+    0x3264: ('RUNTIME', 'LOAD_DESC_VARIANT_REF（push ds,desc,type）')})
+VB3_OVERRIDE.update({0x0CC8: 2, 0x0CFF: 2, 0x1CC1: 4, 0x7582: 2,
+                     0x0D2F: 4, 0x0D57: 4, 0x1DA2: 2, 0x1F41: 2, 0x0D39: 4,
+                     0x0D09: 2, 0x1E0B: 4, 0x1B37: 4, 0x1B3E: 4,
+                     0x1C87: 4, 0x1D9F: 2, 0x387A: 8, 0x065B: 4,
+                     0x018A: 4, 0x0572: 4, 0x0055: 4, 0x019E: 4,
+                     0x025E: 4, 0x00B7: 4, 0x0729: 4})
+VB2_OVERRIDE.update({0x1A64: 4, 0x0D39: 4, 0x0D43: 4, 0x0D57: 4,
+                     0x0CC8: 2, 0x0CFF: 2, 0x1B24: 4, 0x1DEE: 4,
+                     0x1DF1: 4, 0x1C6D: 4, 0x1D85: 2, 0x1D88: 2,
+                     0x0425: 4, 0x0481: 4, 0x0129: 4, 0x01E9: 4,
+                     0x4C13: 4, 0x00B7: 4, 0x0439: 4, 0x013D: 4,
+                     0x0572: 4, 0x003F: 4, 0x00A1: 4, 0x04AC: 4,
+                     0x050F: 4, 0x4CF0: 4, 0x4CD2: 4, 0x4D06: 4})
+
+# 第二十輪盲測（work_v20/d_blind）：desync 根因 token operand
+# 長度 override。VB3 686D/6877/6895 為 ARG_FRAME_B 家族變體
+# （handler mov dx,imm/mov cx,n/jmp 共通段，同 6845 型態，
+# operand 4）；6926/692D 同族 mov cx,n 型態 operand 2
+# （HebrewCalendar desync 8->0）；1CBE/1AA6 handler 尾
+# mov si,es:[si] 消費分支目標字，模擬器未計（WordsearchMania/
+# Notebook23 desync 1->0，1AA6 長度 2/4 皆重同步，採分支
+# 目標判讀 4，明標未證）。語意身分未定案者標 GUESS Tier B，
+# 不計 restored。VB2 28E3 operand 恆 4000、長度 2
+# （WealthPartner/PrintVB desync 3->0），語意未解不命名。
+VB3_OVERRIDE.update({0x686D: 4, 0x6877: 4, 0x6895: 4,
+                     0x6926: 2, 0x692D: 2, 0x1CBE: 4, 0x1AA6: 4})
+VB3_SEMANTICS.update({
+    0x686D: ('CALL', 'ARG_FRAME_B_GUESS（引數框家族變體推定 Tier B）'),
+    0x6877: ('CALL', 'ARG_FRAME_B_GUESS（引數框家族變體推定 Tier B）'),
+    0x6895: ('CALL', 'ARG_FRAME_B_GUESS（引數框家族變體推定 Tier B）'),
+    0x6926: ('CALL', 'ARG_FRAME_B_GUESS（引數框家族變體推定 Tier B）'),
+    0x692D: ('CALL', 'ARG_FRAME_B_GUESS（引數框家族變體推定 Tier B）'),
+    0x1CBE: ('LOOP', 'LOOP_NEXT_BRANCH_GUESS（迴圈比較+分支目標推定 Tier B）'),
+    0x1AA6: ('STORE', 'STORE_LOCAL_VARIANT_BRANCH_GUESS（Variant 存本機+分支目標推定 Tier B）')})
+VB2_OVERRIDE.update({0x28E3: 2})
 # VB2 BOS 家族區（handler 區段分類，推定）與型別標記 token
+# 第十三輪 D A：Tier B 身分定案（handler/thunk 反組譯+語境，見
+# work_v13/tierb/report.md）。AppActivate occ0、GetAttr/SetAttr/
+# Erase/Str 型別形/Currency 加 occ0（20 支），堆疊模型未經樣本驗證。
+VB2_LABELS.update({
+    0x5045: 'APPACTIVATE_STMT',   # FindWindow(NULL,title)+SetActiveWindow
+    0x28BE: 'RGB_FN',             # 三 byte clamp，blue<<16|green<<8|red
+    0x50E3: 'DIR_FN',             # dispatch id89，DOS AH=4E FindFirst
+    0x4FAD: 'COMMAND_FN',         # dispatch id68，runtime 全域字串複製
+    0x6952: 'UCASE_FN',           # dispatch id41，USER.437 AnsiUpper
+    0x3AF0: 'FCMP_LT',            # 非 dispatch：fcompp+jb（同 VB3 3C76）
+    0x0F2E: 'PRECISION_SINGLE',   # fldcw 精度捨入（同 VB3 0F2E）
+})
+VB3_SEMANTICS.update({
+    0x5334: ('RUNTIME', 'APPACTIVATE_STMT（kind123 FindWindow+啟用）'),
+    0x28DA: ('EXPR', 'RGB_FN（三 byte clamp 組 Long 色值）'),
+    0x53E3: ('EXPR', 'DIR_FN（dispatch id89 FindFirst）'),
+    0x5277: ('EXPR', 'COMMAND_FN（dispatch id68 全域字串複製）'),
+    0x769C: ('EXPR', 'UCASE_FN（dispatch id41 AnsiUpper）'),
+    0x53EB: ('EXPR', 'GETATTR_FN（dispatch id90 mode0 AH=43 取屬性）'),
+    0x53F3: ('EXPR', 'SETATTR_STMT（dispatch id90 mode1 AH=43 設屬性）'),
+    0x09C2: ('EXPR', 'ERASE_ARRAY_DESC（dispatch id4 陣列描述子釋放，中性名）'),
+    0x3C86: ('EXPR', 'CURRENCY_ADD_ID155（dispatch id155 64-bit 加，中性名）'),
+    0x0F97: ('EXPR', 'STR_SINGLE_FN（dispatch id71 Single 轉字串）'),
+    0x0FCA: ('EXPR', 'STR_DOUBLE_FN（dispatch id72 Double 轉字串）'),
+    0x1156: ('EXPR', 'PUSH_TYPE_8006（Currency 型別標記 push 8006）'),
+    0x1162: ('EXPR', 'STR_CURRENCY_FN（dispatch id73 Currency 轉字串）'),
+})
+# 第十三輪 D B：coerce 分派 E（pop Variant tag、表跳轉轉換，
+# 同既有 COERCE_DISPATCH 族 identity 模型；operand 疑暫存框位元組數，
+# 推定明標、不呈現目標型別）。
+VB2_LABELS.update({0x10A6: 'COERCE_DISPATCH_E'})
+VB3_SEMANTICS.update({
+    0x1094: ('COERCE', 'COERCE_DISPATCH_E（Variant tag dispatch 表 1078）')})
+# 第十三輪 D C：record/欄位存取（handler 反組譯，見 report.md）。
+# 欄位名 field_xxxx 為身分名（operand 偏移），非原欄位名。
+VB2_LABELS.update({
+    0x5F6C: 'LOAD_FIELD_VARIANT',    # base+desc 欄位 Variant 載入
+    0x6078: 'STORE_FIELD_VARIANT',   # Variant 存入欄位（舊值清理）
+    0x62A3: 'STORE_FIELD_STRING',    # dispatch id31 字串存入欄位
+    0x2F10: 'STORE_RECORD_DESC',     # UDT/record 複製指派（desc 形）
+    0x2DCA: 'STORE_RECORD_DESC',     # 同上（另一入口）
+    0x6587: 'LOAD_RECORD_REF',       # record 陣列參照解析（operand=維度）
+    0x0132: 'LOAD_RECORD_ELEM_REF',  # record 元素 far 參照解參照
+})
+# 第十三輪 D D：VB3 3844 handler=mov ax,0FFFFh;push ax（PUSH_-1），
+# 原標 LOAD_ARRAY_ELEM_ADDR_B 誤標致 desc_????(0) 污染 MsgBox 引數。
+VB3_SEMANTICS.update({
+    0x3844: ('EXPR', 'PUSH_-1（mov ax,-1; push ax）')})
+# 第十三輪 D E：VB2 0CF8 fld st(0) Select 值 dup（operand=首測試
+# 標籤），同 VB3 DUP_SELECT 模型。
+VB2_LABELS.update({0x0CF8: 'DUP_SELECT'})
+# 第十三輪 D F2：BOS 入口變體非切分 identity 版（handler 無堆疊
+# 效果、事件計數遞減；中運算式出現，切分造 bare 片段）。
+VB3_SEMANTICS.update({
+    0x48CE: ('BRANCH', 'STMT_ENTRY_VAR（BOS 入口變體 identity）'),
+    0x48D1: ('BRANCH', 'STMT_ENTRY_VAR（BOS 入口變體 identity）'),
+    0x48D4: ('BRANCH', 'STMT_ENTRY_VAR（BOS 入口變體 identity）'),
+    0x48E4: ('BRANCH', 'STMT_ENTRY_VAR（BOS 入口變體 identity）'),
+    0x48EA: ('BRANCH', 'STMT_ENTRY_VAR（BOS 入口變體 identity）')})
+# 第十九輪 B：bare/unknown/Tier B 再攻（handler/thunk 反組譯證據，
+# 見 work_v19/report_b.md）。EXPR_MARK（VB3 49CE/VB2 4824）handler
+# 純 NEXT、無事件計數遞減，語境恆在運算式中段，非敘述邊界；
+# 舊切分造 bare 片段（主31 bare 301 主因）。Resume Next di=sp、
+# Resume di=0（清 [bp-10] 錯誤處理+Err 全域、跳回保存 si）；
+# Error$ 目前形 di=Err 全域 cx=1、Error$(n) 形 pop di cx=0，
+# 同收斂字串本體。Mid$ 指派 dispatch id139/138：堆疊序
+# start,length,source,target_ref。ARG_FRAME_STORE 變體 call
+# 6B53 算框槽、依 tag 表存入，identity。FCMP_GE/LE fxch+fcompp
+# +jae/ja。4958 僅 dec 事件計數（冒號/敘述入口 identity）。
+VB2_LABELS.update({
+    0x6DB5: 'RESUME_NEXT_STMT', 0x6DBB: 'RESUME_STMT',
+    0x6E1D: 'ERROR_STR_CURRENT_FN', 0x6E29: 'ERROR_STR_FN',
+    0x69E7: 'MID_ASSIGN_STMT',
+    0x6A6E: 'MARK_VARIANT_TAGCHECK',
+})
+VB3_SEMANTICS.update({
+    0x49CE: ('MARK', 'EXPR_MARK（handler 純 NEXT，運算式中段標記）'),
+    0x4958: ('MARK', 'STMT_ENTRY_VAR（僅 dec 事件計數，identity）'),
+    0x49A3: ('MARK', 'EXPR_MARK_OP（mov 鏈跳 2 operand word，identity）'),
+    0x49A6: ('MARK', 'EXPR_MARK_OP（mov 鏈跳 2 operand word，identity）'),
+    0x7E5D: ('RUNTIME', 'RESUME_NEXT_STMT（di=sp 清錯誤狀態跳回）'),
+    0x7E63: ('RUNTIME', 'RESUME_STMT（di=0 清錯誤狀態跳回）'),
+    0x7EC5: ('EXPR', 'ERROR_STR_CURRENT_FN（di=Err 全域，Error$）'),
+    0x7ED1: ('EXPR', 'ERROR_STR_FN（pop di，Error$(n)）'),
+    0x7737: ('RUNTIME', 'MID_ASSIGN_STMT（dispatch id139 Mid$ 指派）'),
+    0x6A02: ('CALL', 'ARG_FRAME_STORE_B（框槽依 tag 存入 identity）'),
+    0x699D: ('CALL', 'ARG_FRAME_STORE_C（框槽依 tag 存入 identity）'),
+    0x3C50: ('ARITH', 'FCMP_GE（Single 比較 >=，fcompp+jae）'),
+    0x3C63: ('ARITH', 'FCMP_LE（Single 比較 <=，fcompp+ja）'),
+    0x0F7B: ('COERCE', 'SINGLE_TO_LONG_FPU（fistpl 堆疊槽）'),
+    0x0EC5: ('COERCE', 'LONG_TO_INT_CHECK（cwd 高字檢查 push 低字）'),
+    0x42D1: ('COERCE', 'VARIANT_NOT（pop/push tag 後 not dword）'),
+    0x0CF8: ('BRANCH', 'DUP_SELECT（fld st(0) Select Single dup）'),
+    0x0816: ('MARK', 'MARK_ARRAY_DEREF（陣列元素型別解參照 identity）'),
+    0x393E: ('EXPR', 'LONG_OP_393E_GUESS（far call 長整數運算，Tier B）'),
+    0x7570: ('EXPR', 'VARIANT_LOAD_7570_GUESS（lods operand，Tier B）'),
+})
+VB2_LABELS.update({
+    0x67C0: 'INSTR_FN', 0x67EB: 'INSTR_FN_3ARG',
+    0x6787: 'ASC_FN', 0x4FE5: 'TIMER_FN',
+    0x66FE: 'RANDOMIZE_STMT', 0x6704: 'RANDOMIZE_SEED_STMT',
+})
+VB3_SEMANTICS.update({
+    0x750A: ('EXPR', 'INSTR_FN（InStr 二引數，thunk id13 字串搜尋）'),
+    0x7536: ('EXPR', 'INSTR_FN_3ARG（InStr 三引數 start 形）'),
+    0x74C3: ('EXPR', 'ASC_FN（dispatch id5 首 byte）'),
+    0x52AF: ('EXPR', 'TIMER_FN（dispatch id39 時間 Single 秒數）'),
+    0x743A: ('RUNTIME', 'RANDOMIZE_STMT（dispatch id27 Timer 種子）'),
+    0x7440: ('RUNTIME', 'RANDOMIZE_SEED_STMT（dispatch id28 引數種子）'),
+})
+VB2_LABELS.update({
+    0x3998: 'LONG_LT_CMP', 0x39BC: 'LONG_GT_CMP',
+    0x39CB: 'LONG_EQ_CMP', 0x39DB: 'LONG_NE_CMP',
+    0x3C55: 'STR_GT_CMP', 0x3C5E: 'STR_LT_CMP',
+    0x3FC6: 'VARIANT_MUL',
+})
+# 第二十輪 A：全 92 支 unknown/family 長尾逐類攻（handler/thunk/
+# kind 入口/陣列尾形/desc 尾形/dispatch 定案證據；Tier B 為
+# *_GUESS 推定明標，step explicit 不計 restored；見
+# work_v20/a_longtail/report.md 與 proposals.json）
+VB2_LABELS.update({
+    0x003C: 'LOAD_ARRAY_ELEM_Q',
+    0x009C: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x00D4: 'STORE_ARRAY_ELEM_INT',
+    0x0111: 'LOAD_ARRAY_ELEM_LONG',
+    0x0114: 'LOAD_ARRAY_ELEM_LONG',
+    0x015E: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0172: 'LOAD_ARRAY_ELEM_SINGLE',
+    0x0175: 'LOAD_ARRAY_ELEM_SINGLE',
+    0x018A: 'LOAD_ARRAY_ELEM_SINGLE',
+    0x019B: 'LOAD_ARRAY_ELEM_SINGLE',
+    0x019E: 'LOAD_ARRAY_ELEM_SINGLE',
+    0x01D1: 'STORE_ARRAY_ELEM',
+    0x01D4: 'STORE_ARRAY_ELEM',
+    0x01FA: 'STORE_ARRAY_ELEM',
+    0x01FD: 'STORE_ARRAY_ELEM',
+    0x0232: 'STORE_ARRAY_ELEM_SINGLE',
+    0x0235: 'STORE_ARRAY_ELEM_SINGLE',
+    0x024A: 'STORE_ARRAY_ELEM_SINGLE',
+    0x025E: 'STORE_ARRAY_ELEM_SINGLE',
+    0x0307: 'LOAD_ARRAY_ELEM_DOUBLE',
+    0x0339: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x03C4: 'STORE_ARRAY_ELEM_DOUBLE',
+    0x03F6: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x040D: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x0422: 'LOAD_ARRAY_ELEM_H',
+    0x0452: 'STORE_ARRAY_TYPED',
+    0x0469: 'STORE_ARRAY_STRING',
+    0x047E: 'STORE_ARRAY_ELEM_I',
+    0x0492: 'STORE_ARRAY_STRING',
+    0x04E3: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x0523: 'LOAD_ARRAY_STRING_GUESS',
+    0x0543: 'LOAD_ARRAY_STRING_GUESS',
+    0x055B: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0586: 'STORE_ARRAY_STRING',
+    0x05A6: 'STORE_ARRAY_STRING',
+    0x05A9: 'STORE_ARRAY_STRING',
+    0x05F8: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0609: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x064A: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x065B: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0688: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0696: 'STORE_ARRAY_RECORD',
+    0x06A2: 'STORE_ARRAY_RECORD',
+    0x06A8: 'STORE_ARRAY_RECORD',
+    0x06B9: 'STORE_ARRAY_RECORD',
+    0x06DF: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x06E8: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x0745: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0751: 'LOAD_ARRAY_ELEM_VARIANT',
+    0x0768: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x0771: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x0774: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x07E0: 'MARK_ARRAY_DEREF',
+    0x0808: 'MARK_ARRAY_DEREF',
+    0x0813: 'MARK_ARRAY_DEREF',
+    0x0816: 'MARK_ARRAY_DEREF',
+    0x09C2: 'ERASE_ARRAY_DESC',
+    0x0AEF: 'UBOUND_FN',
+    0x0AF4: 'UBOUND_FN_DIM',
+    0x0CBD: 'LODS_OP_GUESS',
+    0x0D76: 'END_SELECT_CLEANUP_H',
+    0x0D98: 'END_SELECT_CLEANUP_D',
+    0x0DB0: 'END_SELECT_CLEANUP_E',
+    0x0DDC: 'LODS_OP_GUESS',
+    0x0E72: 'EXPR_MARK',
+    0x0EC5: 'LONG_TO_INT_CHECK',
+    0x0F52: 'PRECISION_ROUND',
+    0x0F76: 'SINGLE_TO_INT',
+    0x0F8D: 'SINGLE_TO_LONG_FRAME',
+    0x104B: 'PRINT_DISPATCH_GUESS',
+    0x1055: 'PRINT_DISPATCH_GUESS',
+    0x105F: 'VARIANT_DISPATCH',
+    0x10B2: 'COERCE_VARIANT_STRING_B',
+    0x117A: 'DISPATCH_74_GUESS',
+    0x1439: 'DISPATCH_73_GUESS',
+    0x19B4: 'LOAD_ERR',
+    0x19BD: 'STORE_ERR',
+    0x19F2: 'DISPATCH_51_GUESS',
+    0x1A8C: 'FOR_LONG_SETUP_B',
+    0x1A94: 'LODS_OP_GUESS',
+    0x1CEB: 'NEXT_LONG',
+    0x1D46: 'LOAD_DESC_SINGLE_LOCAL',
+    0x1FAA: 'ON_ERROR_GOTO_B',
+    0x1FC6: 'ON_ERROR_GUESS',
+    0x22F8: 'GRAPHICS_COORD_GUESS',
+    0x28E3: 'TEXT_HEIGHT_FN',
+    0x2950: 'TEXT_WIDTH_FN',
+    0x2AAF: 'LOAD_DESC_SINGLE',
+    0x2AB2: 'LOAD_DESC_SINGLE',
+    0x2ACA: 'LOAD_DESC_DOUBLE',
+    0x2ACD: 'LOAD_DESC_DOUBLE',
+    0x2B78: 'LOAD_DESC_SINGLE',
+    0x2B87: 'LOAD_DESC_DOUBLE',
+    0x2BEE: 'LOAD_LOCAL_FAR_DWORD',
+    0x2CE2: 'LOAD_DESC_DOUBLE_LOCAL',
+    0x2CE5: 'LOAD_DESC_DOUBLE_LOCAL',
+    0x2D90: 'STORE_DESC_SINGLE',
+    0x2D93: 'STORE_DESC_SINGLE',
+    0x2DAD: 'STORE_DESC_DOUBLE',
+    0x2DB0: 'STORE_DESC_DOUBLE',
+    0x2EC9: 'STORE_DESC_DWORD',
+    0x2EF1: 'STORE_DESC_SINGLE',
+    0x2F02: 'STORE_DESC_DOUBLE',
+    0x2F6B: 'STORE_LOCAL_CURRENCY',
+    0x2F6E: 'STORE_LOCAL_CURRENCY',
+    0x2F95: 'STORE_RECORD_DESC',
+    0x3021: 'DESC_OP_GUESS',
+    0x30A0: 'STORE_DESC_DWORD',
+    0x311D: 'STORE_DESC_STRING',
+    0x314E: 'LOAD_DESC_FARREF',
+    0x319D: 'LOAD_DESC_ADDR',
+    0x31B3: 'LOAD_DESC_DWORD',
+    0x31DB: 'LOAD_LOCAL_ADDR_B',
+    0x3245: 'LOAD_DESC_VARIANT_REF',
+    0x3282: 'LOAD_FIELD_STRING_GUESS',
+    0x3293: 'LOAD_FIELD_STRING_GUESS',
+    0x32A9: 'STORE_DESC_STRING',
+    0x32AC: 'STORE_DESC_STRING',
+    0x32BF: 'STORE_DESC_STRING',
+    0x3359: 'INT_BINOP_GUESS',
+    0x335C: 'INT_BINOP_GUESS',
+    0x335F: 'INT_BINOP_GUESS',
+    0x349F: 'DISPATCH_94_GUESS',
+    0x34A5: 'DISPATCH_96_GUESS',
+    0x351E: 'DISPATCH_134_GUESS',
+    0x3524: 'DISPATCH_126_GUESS',
+    0x3536: 'FILE_INPUT_VAR_B_GUESS',
+    0x353C: 'DISPATCH_139_GUESS',
+    0x3559: 'FILE_INPUT_VAR_GUESS',
+    0x35BA: 'OPEN_FILE_LEN',
+    0x35C3: 'DISPATCH_128_GUESS',
+    0x35C9: 'DISPATCH_129_GUESS',
+    0x35DB: 'LODS_OP_GUESS',
+    0x3636: 'PUSH_SINGLE_VALUE',
+    0x3644: 'PUSH_SINGLE_VALUE',
+    0x364B: 'PUSH_SINGLE_VALUE',
+    0x3652: 'PUSH_SINGLE_VALUE',
+    0x36D8: 'PUSH_SINGLE_INLINE_VALUE',
+    0x379E: 'LONG_DIV',
+    0x37B8: 'LONG_MUL',
+    0x392F: 'INT_BINOP_GUESS',
+    0x3940: 'INT_BINOP_GUESS',
+    0x3995: 'LONG_LT_CMP',
+    0x39A4: 'VARIANT_OP_GUESS',
+    0x39B9: 'LONG_GT_CMP',
+    0x39C8: 'LONG_EQ_CMP',
+    0x3A0C: 'DISPATCH_150_GUESS',
+    0x3A27: 'DISPATCH_143_GUESS',
+    0x3A33: 'DISPATCH_149_GUESS',
+    0x3A3E: 'DISPATCH_149_GUESS',
+    0x3A50: 'NEG_SINGLE',
+    0x3A59: 'ABS_SINGLE',
+    0x3A8E: 'SGN_FN',
+    0x3AA4: 'SGN_FN',
+    0x3AB7: 'FCMP_GT',
+    0x3ACA: 'FCMP_GE',
+    0x3ADA: 'FCMP_LE',
+    0x3ADD: 'FCMP_LE',
+    0x3AED: 'FCMP_LT',
+    0x3AF0: 'FCMP_LT',
+    0x3C4C: 'STR_GE_CMP',
+    0x3C67: 'STR_LE_CMP',
+    0x40DC: 'VARIANT_UNARY_GUESS',
+    0x4117: 'FAR_STUB_GUESS',
+    0x4137: 'VARIANT_NOT',
+    0x4582: 'TABLE_DISPATCH_GUESS',
+    0x459A: 'TABLE_DISPATCH_GUESS',
+    0x4702: 'BOS_ENTRY',
+    0x4705: 'BOS_OP',
+    0x4714: 'BOS_OP',
+    0x4724: 'BOS80',
+    0x4727: 'BOS80',
+    0x472A: 'BOS80',
+    0x473A: 'BOS64',
+    0x473D: 'BOS64',
+    0x4740: 'BOS64',
+    0x4743: 'BOS64',
+    0x4753: 'BOS48',
+    0x4756: 'BOS48',
+    0x4759: 'BOS48',
+    0x4772: 'BOS32',
+    0x479E: 'BOS0',
+    0x47FC: 'BOS_OP',
+    0x488C: 'LODS_OP_GUESS',
+    0x4A56: 'GET_PROP_IDX_D',
+    0x4B7A: 'GET_PROP_IDX_D',
+    0x4CE9: 'GET_PROP_IDX_D',
+    0x4CFF: 'GET_PROP_IDX_D',
+    0x4FB9: 'DISPATCH_64_GUESS',
+    0x4FD9: 'DISPATCH_7_GUESS',
+    0x4FEB: 'FAR_STUB_GUESS',
+    0x5081: 'CHDRIVE_STMT',
+    0x508D: 'DISPATCH_84_GUESS',
+    0x50D1: 'DISPATCH_86_GUESS',
+    0x50D7: 'DISPATCH_87_GUESS',
+    0x50DD: 'DISPATCH_88_GUESS',
+    0x50E9: 'DISPATCH_90_GUESS',
+    0x50FB: 'KILL_STMT',
+    0x5101: 'DISPATCH_105_GUESS',
+    0x5107: 'NAME_STMT',
+    0x510D: 'DISPATCH_125_GUESS',
+    0x534B: 'RUNTIME_STMT_AL6C_GUESS',
+    0x5382: 'PRINT_ITEM_DOUBLE',
+    0x539E: 'PRINT_ITEM_VARIANT',
+    0x53B6: 'PRINT_ITEM_SINGLE',
+    0x53BD: 'PRINT_ITEM_VARIANT',
+    0x53C7: 'PRINT_ITEM_SINGLE',
+    0x5416: 'PRINT_EMPTY_SEMI_GUESS',
+    0x5458: 'PRINT_TAB_GUESS',
+    0x55B4: 'CALL_PROC_C',
+    0x5AA2: 'EXPR_MARK',
+    0x5C42: 'GRAPHICS_FRAME_GUESS',
+    0x5C9D: 'ARG_FRAME_STORE_C',
+    0x5D02: 'ARG_FRAME_GUESS',
+    0x5DC5: 'ARG_FRAME_STORE_B',
+    0x5EEE: 'LOAD_FIELD_DWORD',
+    0x5F52: 'LOAD_DESC_DOUBLE',
+    0x605C: 'STORE_FIELD_DOUBLE',
+    0x608A: 'OBJECT_ASSIGN_GUESS',
+    0x6231: 'LODS_OP_GUESS',
+    0x626E: 'LOAD_FIELD_DWORD',
+    0x64D4: 'LOAD_ARRAY_ELEM_DWORD',
+    0x6587: 'LOAD_ARRAY_ELEM_ADDR_B',
+    0x659F: 'STORE_ARRAY_ELEM_INT',
+    0x666B: 'STR_REGISTER_GUESS',
+    0x66B3: 'LOAD_FIELD_STRING_GUESS',
+    0x66C2: 'DISPATCH_20_GUESS',
+    0x66EC: 'DISPATCH_33_GUESS',
+    0x6807: 'DISPATCH_13_GUESS',
+    0x681A: 'LCASE_FN',
+    0x6826: 'LOAD_VARIANT_DESC_B',
+    0x6838: 'COERCE_VARIANT_LONG_B',
+    0x686A: 'MID_FN_2ARG',
+    0x68E4: 'DISPATCH_47_GUESS',
+    0x69F0: 'STACK_CLEANUP_GUESS',
+    0x6A15: 'FORMAT_VARIANT_GUESS',
+})
+VB3_SEMANTICS.update({
+    0x0034: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
+    0x004C: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
+    0x004E: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
+    0x0052: ('LOAD', "LOAD_ARRAY_ELEM_G（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0055）"),
+    0x0060: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
+    0x0062: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
+    0x0067: ('LOAD', "LOAD_ARRAY_ELEM_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 006A）"),
+    0x0078: ('LOAD', 'LOAD_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：push [bx] Integer 元素 load）'),
+    0x007B: ('LOAD', "LOAD_ARRAY_ELEM_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 007E）"),
+    0x00B4: ('STORE', "STORE_ARRAY_ELEM_M（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00B7）"),
+    0x00C4: ('STORE', 'STORE_ARRAY_ELEM_INT（第二十輪A 陣列元素尾形 Tier A：pop [bx] Integer 元素存入）'),
+    0x00C9: ('STORE', "STORE_ARRAY_ELEM（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00CC）"),
+    0x00DD: ('STORE', "STORE_ARRAY_ELEM_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 00E0）"),
+    0x0114: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（第二十輪A 陣列元素尾形 Tier A：push [bx+2]/push [bx] dword 元素 load）'),
+    0x0129: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（第二十輪A 陣列元素尾形 Tier A：push [bx+2]/push [bx] dword 元素 load）'),
+    0x0187: ('LOAD', "LOAD_ARRAY_ELEM_H（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 018A）"),
+    0x01E9: ('STORE', 'STORE_ARRAY_ELEM（第二十輪A 陣列元素尾形 Tier A：pop [bx]/pop [bx+2] dword 元素存入）'),
+    0x01F8: ('STORE', 'STORE_ARRAY_ELEM（第二十輪A 陣列元素尾形 Tier A：pop [bx]/pop [bx+2] dword 元素存入）'),
+    0x0214: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
+    0x0247: ('STORE', "STORE_ARRAY_SINGLE_ELEM（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 024A）"),
+    0x0258: ('STORE', 'STORE_ARRAY_ELEM_SINGLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp dword [bx]）'),
+    0x02AB: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
+    0x02BF: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
+    0x02C2: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x02D0: ('LOAD', 'LOAD_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：push [bx+6]/[bx+4]/[bx+2]/[bx] Currency 元素 load）'),
+    0x02EF: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fld qword [bx]）'),
+    0x0366: ('STORE', 'STORE_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：add bx,4 後 pop dword Currency 元素存入）'),
+    0x037A: ('STORE', 'STORE_ARRAY_ELEM_CURRENCY（第二十輪A 陣列元素尾形 Tier A：add bx,4 後 pop dword Currency 元素存入）'),
+    0x0392: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
+    0x03AC: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp qword [bx]）'),
+    0x03C0: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（第二十輪A 陣列元素尾形 Tier A：元素解析後 fstp qword [bx]）'),
+    0x040D: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
+    0x0410: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
+    0x0422: ('LOAD', "LOAD_ARRAY_ELEM_ADDR（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0425）"),
+    0x0436: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 0439）"),
+    0x0462: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 元素解析入口（型別檢查 je 尾））'),
+    0x0469: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id31 字串指派）'),
+    0x046C: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id31 字串指派）'),
+    0x047E: ('STORE', "STORE_ARRAY_ELEM_RT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 0481）"),
+    0x0492: ('STORE', "STORE_ARRAY_STRING（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000F'] 收斂本體 0495）"),
+    0x04C0: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（第二十輪A 陣列元素尾形 Tier A：push dx,bx 元素 far 位址）'),
+    0x050E: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
+    0x051E: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
+    0x0520: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
+    0x0523: ('LOAD', 'LOAD_ARRAY_STRING_GUESS（第二十輪A 陣列元素尾形 Tier B：dispatch id18 字串元素 load 推定）'),
+    0x0586: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id20 定長字串存入）'),
+    0x05A8: ('STORE', 'STORE_ARRAY_STRING（第二十輪A 陣列元素尾形 Tier A：元素位址+dispatch id20 定長字串存入）'),
+    0x05E6: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
+    0x0638: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（第二十輪A 陣列元素尾形 Tier A：kind0E 型別表分派 Variant 元素 load）'),
+    0x069A: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
+    0x06A8: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
+    0x06B9: ('STORE', 'STORE_ARRAY_RECORD（第二十輪A 陣列元素尾形 Tier A：rep movsb 記錄元素複製存入）'),
+    0x06DF: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=080E', 'ax=0C0E', 'ax=000E'] 收斂本體 06E8）"),
+    0x0700: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 0709）"),
+    0x0768: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=140E', 'ax=100E', 'ax=080E', 'ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 077A）"),
+    0x076E: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=080E', 'ax=0C0E', 'ax=040E', 'ax=000E'] 收斂本體 077A）"),
+    0x0777: ('LOAD', "LOAD_ARRAY_ELEM_ADDR_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000E'] 收斂本體 077A）"),
+    0x07E0: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：陣列解參照標記入口）'),
+    0x0808: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：陣列解參照標記入口）'),
+    0x0813: ('EXPR', 'MARK_ARRAY_DEREF（第二十輪A 手動定案 Tier A：ax=1A 收斂 0816 本體）'),
+    0x0AE4: ('RUNTIME', 'DISPATCH_16_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id16 身分未證）'),
+    0x0AEF: ('EXPR', 'UBOUND_FN（第二十輪A 手動定案 Tier A：push 1 維度 dispatch id40=UBound）'),
+    0x0CBD: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 59 0b c9 75 04 96 b8 56 00 5b 8b c3 03 db）'),
+    0x0D43: ('BRANCH', 'IF_FALSE_INT_C（第二十輪A 模板尾形定案 Tier A：pop cx; jcxz skip operand）'),
+    0x0D86: ('EXPR', 'FCOMPP_CLEANUP（第二十輪A 跨版同token Tier A：另一版同 token 已定案且 handler head 相似）'),
+    0x0DA4: ('EXPR', 'END_SELECT_CLEANUP_F（第二十輪A 模板尾形定案 Tier A：add sp,imm; NEXT）'),
+    0x0DDC: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 2b e0 8b fc 68 f2 0d e9 cf 59 6b 00 26 ad）'),
+    0x0DFA: ('LOAD', 'LOAD_PICTURE_FN（第二十輪A 手動定案 Tier A：lods x2 farcall 載圖（跨版同 token+handler 形））'),
+    0x0E66: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad ff e0 ab 08 b8 6a 00 58 99 52 50 26 ad ff）'),
+    0x0E78: ('EXPR', "INT_TO_LONG（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0E7B）"),
+    0x0E9D: ('RUNTIME', 'CURRENCY_OP_GUESS（第二十輪A 手動定案 Tier B：pop ax farcall Currency 運算推定）'),
+    0x0EB9: ('RUNTIME', 'DISPATCH_69_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id69 身分未證）'),
+    0x0EC2: ('EXPR', "LONG_TO_INT_CHECK（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0EC5）"),
+    0x0EFD: ('EXPR', 'CURRENCY_FROM_DOUBLE（第二十輪A 手動定案 Tier A：fmul 常數 fistp qword Double->Currency identity）'),
+    0x0FC7: ('EXPR', "STR_DOUBLE_FN（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0FCA）"),
+    0x1039: ('RUNTIME', 'PRINT_DISPATCH_GUESS（第二十輪A 模板推定 Tier B：Print 分派表）'),
+    0x10A0: ('EXPR', "COERCE_DISPATCH_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 10A3）"),
+    0x10D4: ('RUNTIME', 'COERCE_TAG_GUESS（第二十輪A 模板推定 Tier B：Variant tag dispatch identity 寬度未定）'),
+    0x10D7: ('EXPR', 'COERCE_VARIANT_INT_B（第二十輪A 手動定案 Tier A：bx=1009 pop tag 表分派 Variant->Integer）'),
+    0x1139: ('EXPR', 'CURRENCY_TO_DOUBLE（第二十輪A 手動定案 Tier A：fild qword fdiv 常數 Currency->Double identity）'),
+    0x1168: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
+    0x1170: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
+    0x1189: ('RUNTIME', 'DISPATCH_74_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id74 身分未證）'),
+    0x1A0C: ('RUNTIME', 'DISPATCH_51_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id51 身分未證）'),
+    0x1AAE: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 8f 03 8f 43 02 8f 43 04 8f 43 06 59 5a）'),
+    0x1CBE: ('BRANCH', "NEXT_LONG（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=004E'] 收斂本體 1CC1）"),
+    0x1D08: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 5b 1f 8b 0b 8b 53 02 03 0f 13 57 02 70）'),
+    0x1ED2: ('RUNTIME', 'STR_REGISTER_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id31 身分未證）'),
+    0x1FC6: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 56 8b f0 36 ff 36 3c 1e 36 89 26 3c 1e 36）'),
+    0x1FE2: ('BRANCH', 'ON_ERROR_GUESS（第二十輪A 手動定案 Tier B：錯誤鏈操作推定）'),
+    0x249E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
+    0x255E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
+    0x2A36: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
+    0x2AA0: ('EXPR', "LOAD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2AA3）"),
+    0x2AB7: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x2ACB: ('EXPR', "LOAD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2ACE）"),
+    0x2B66: ('LOAD', "LOAD_DESC_DWORD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=1C0B', 'ax=000B'] 收斂本體 2B6C）"),
+    0x2B7D: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x2B91: ('LOAD', "LOAD_DESC_SINGLE_B2（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 2B94）"),
+    0x2C0A: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x2C0D: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x2CD7: ('LOAD', 'LOAD_DESC_CURRENCY（第二十輪A desc/field尾形 Tier A：push [di+2]x3/push [di] Currency desc load）'),
+    0x2D6C: ('STORE', "STORE_GLOBAL_DWORD（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2D6F）"),
+    0x2DAC: ('STORE', "STORE_DESC_SINGLE_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2DAF）"),
+    0x2EE2: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
+    0x2EE5: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
+    0x2EF6: ('STORE', 'STORE_DESC_VARIANT_C（第二十輪A desc/field尾形 Tier A：pop desc Variant 四字）'),
+    0x2F0A: ('STORE', "STORE_DESC_SINGLE（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 2F0D）"),
+    0x2F5E: ('STORE', 'STORE_LOCAL_VARIANT_C（第二十輪A desc/field尾形 Tier A：pop [bp+di]+2/+4/+6 Variant 存入）'),
+    0x301A: ('RUNTIME', 'STR_REGISTER_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id31 身分未證）'),
+    0x30BC: ('STORE', 'STORE_DESC_DWORD（第二十輪A desc/field尾形 Tier A：pop [bx]/pop [bx+2] desc dword）'),
+    0x3136: ('STORE', "STORE_DESC_STRING_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000C'] 收斂本體 3139）"),
+    0x3164: ('LOAD', "LOAD_DESC_FARREF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 316D）"),
+    0x316A: ('LOAD', "LOAD_DESC_FARREF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 316D）"),
+    0x317D: ('STORE', "STORE_GLOBAL_VARIANT（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 3180）"),
+    0x31B0: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=140B', 'ax=100B', 'ax=080B', 'ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 31C2）"),
+    0x31BF: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 31C2）"),
+    0x31CF: ('LOAD', 'LOAD_DESC_DWORD（第二十輪A desc/field尾形 Tier A：push [bx+2]/push [bx] desc dword）'),
+    0x31F7: ('LOAD', "LOAD_LOCAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 3200）"),
+    0x324E: ('LOAD', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）'),
+    0x3272: ('LOAD', "LOAD_DESC_VARIANT_REF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 3275）"),
+    0x32AF: ('LOAD', "LOAD_FIELD_STRING_GUESS（第二十輪A kind入口收斂本體 Tier B：入口鏈 ['ax=000B'] 收斂本體 32B2）"),
+    0x32EC: ('RUNTIME', "DISPATCH_20_GUESS（第二十輪A kind入口收斂本體 Tier B：入口鏈 ['ax=000C'] 收斂本體 32EF）"),
+    0x32F8: ('RUNTIME', 'DISPATCH_20_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id20 身分未證）'),
+    0x339E: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
+    0x3496: ('RUNTIME', 'FPU_CMP_GUESS（第二十輪A 模板推定 Tier B：fxch/fldz FPU 比較族）'),
+    0x34E5: ('RUNTIME', 'INT_BINOP_GUESS（第二十輪A 模板推定 Tier B：pop2 形狀 head=58 5a 0b c2 75 1b 26 8b 34 26 ad ff e0 5a 00 b8）'),
+    0x360D: ('RUNTIME', 'DISPATCH_82_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id82 身分未證）'),
+    0x3670: ('EXPR', 'ASSIGN_REF_MODE5（第二十輪A dispatch模板推定 Tier B：dispatch id121 模板提案未逐一驗證，降 Tier B）'),
+    0x36A4: ('RUNTIME', 'DISPATCH_134_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id134 身分未證）'),
+    0x36B0: ('RUNTIME', 'DISPATCH_138_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id138 身分未證）'),
+    0x36C2: ('RUNTIME', 'DISPATCH_139_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id139 身分未證）'),
+    0x3708: ('RUNTIME', 'DISPATCH_103_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id103 身分未證）'),
+    0x374F: ('RUNTIME', 'DISPATCH_129_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id129 身分未證）'),
+    0x3761: ('EXPR', 'EXPR_MARK（第二十輪A 手動定案 Tier A：mov ax kind 鏈收斂 NEXT identity）'),
+    0x37D1: ('LOAD', 'PUSH_SINGLE_VALUE（第二十輪A 模板尾形定案 Tier A：常數表 fld dword）'),
+    0x3924: ('EXPR', 'LONG_DIV（第二十輪A 手動定案 Tier A：pop4/push4 farcall Long 除）'),
+    0x3990: ('EXPR', "CMP_LE_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00E2'] 收斂本體 3993）"),
+    0x39B6: ('EXPR', "CMP_GT_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00DF'] 收斂本體 39B9）"),
+    0x3A63: ('RUNTIME', 'LONG_ADD_GUESS（第二十輪A 手動定案 Tier B：farcall Long 加減方向未定）'),
+    0x3A88: ('RUNTIME', 'INT_BINOP_GUESS（第二十輪A 模板推定 Tier B：pop2 形狀 head=58 5a 0b d2 79 0a f7 d8 f5 f7 d2 83 d2 00 70 c6）'),
+    0x3B1E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+    0x3B4E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+    0x3B51: ('EXPR', 'LONG_TO_BOOL（第二十輪A 手動定案 Tier A：call Long 測零 je push 0）'),
+    0x3B61: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+    0x3BB3: ('RUNTIME', 'DISPATCH_145_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id145 身分未證）'),
+    0x3BC4: ('RUNTIME', 'DISPATCH_149_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id149 身分未證）'),
+    0x3BD0: ('EXPR', 'FIX_FN（第二十輪A dispatch模板推定 Tier B：dispatch id146 模板提案未逐一驗證，降 Tier B）'),
+    0x3C14: ('EXPR', "SGN_FN（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00A6'] 收斂本體 3C17）"),
+    0x3C8C: ('RUNTIME', 'DISPATCH_157_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id157 身分未證）'),
+    0x3C92: ('RUNTIME', 'DISPATCH_156_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id156 身分未證）'),
+    0x3C98: ('RUNTIME', 'DISPATCH_154_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id154 身分未證）'),
+    0x3C9E: ('RUNTIME', 'DISPATCH_158_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id158 身分未證）'),
+    0x3CB0: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+    0x3CC4: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+    0x3CFC: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+    0x3D0D: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+    0x3DDB: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+    0x3DE4: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+    0x4255: ('RUNTIME', 'DISPATCH_150_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id150 身分未證）'),
+    0x43E8: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
+    0x43F9: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 手動定案 Tier B：Variant 運算表入口推定）'),
+    0x440A: ('EXPR', "VARIANT_EQ_CMP_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0026'] 收斂本體 440D）"),
+    0x472C: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
+    0x4841: ('EXPR', 'VARIANT_BOOL（第二十輪A 手動定案 Tier A：pop tag 型別分派轉布林（tag8 字串轉數值測零））'),
+    0x48AC: ('BRANCH', "BOS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0001'] 收斂本體 48AF）"),
+    0x48BE: ('BRANCH', 'BOS_OP（第二十輪A 手動定案 Tier A：add si,6 dec 事件計數 BOS 邊界）'),
+    0x49CB: ('EXPR', "EXPR_MARK（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00EE'] 收斂本體 49CE）"),
+    0x4A08: ('LOAD', 'PUSH_NULL_OBJECT（第二十輪A 手動定案 Tier A：push 0,push 0 空物件參照）'),
+    0x4A12: ('LOAD', "LOAD_FAR_OBJECT_THIS（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0077'] 收斂本體 4A15）"),
+    0x4A3A: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 5b 07 83 ec 02 8b cc 06 53 80 e4 01 50 16）'),
+    0x4B28: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 83 ec 04 8b dc 50 16 53 16 1f 9a 86 0b fd）'),
+    0x4BC0: ('RUNTIME', 'TABLE_DISPATCH_GUESS（第二十輪A 手動定案 Tier B：pop tag 表分派推定）'),
+    0x4C6B: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
+    0x4CC1: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 50 26 ad 93 8b 3f 83 7b 02 00 74 23 c4 1b）'),
+    0x4D7D: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 50 26 ad 93 8b 1f 36 8e 1e fa 1c 83 7f 02）'),
+    0x4EA9: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 手動定案 Tier A：dx=1 入口，49E0 讀 es:[si+2]、4EEA lods+add si,2，operand=[dim,desc]）'),
+    0x4EC0: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 手動定案 Tier A：dx=1 入口同 4EA9 形，operand=[dim,desc]）'),
+    0x4ED6: ('EXPR', 'GET_PROP_IDX_D（第二十輪A 索引屬性形 Tier A：dx=1 入口 prop idx 解析，operand=[dim,desc]）'),
+    0x4FA6: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad 97 83 7b 02 00 74 7e b8 14 00 c4 1b c7 43）'),
+    0x5170: ('RUNTIME', 'FPU_CMP_GUESS（第二十輪A 模板推定 Tier B：FPU 比較/入口）'),
+    0x5289: ('RUNTIME', 'DISPATCH_75_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id75 身分未證）'),
+    0x52A9: ('RUNTIME', 'DISPATCH_8_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id8 身分未證）'),
+    0x52B5: ('RUNTIME', 'FAR_STUB_GUESS（第二十輪A 模板推定 Tier B：call fixup + lcall 佔位 selector，身分未證）'),
+    0x5381: ('RUNTIME', 'CHDRIVE_STMT（第二十輪A 手動定案 Tier A：dispatch id78 ChDrive）'),
+    0x53C6: ('RUNTIME', 'DISPATCH_85_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id85 身分未證）'),
+    0x53CC: ('RUNTIME', 'DISPATCH_86_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id86 身分未證）'),
+    0x53D7: ('RUNTIME', 'DISPATCH_87_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id87 身分未證）'),
+    0x5407: ('RUNTIME', 'NAME_STMT（第二十輪A 手動定案 Tier A：dispatch id106 Name As）'),
+    0x6012: ('RUNTIME', 'PRINT_ITEM_VARIANT（第二十輪A 手動定案 Tier A：pop tag jmp Print 分派表）'),
+    0x603F: ('RUNTIME', 'RUNTIME_STMT_AL87_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
+    0x6045: ('RUNTIME', 'RUNTIME_STMT_AL75_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
+    0x609D: ('RUNTIME', 'PRINT_ITEM_SINGLE（第二十輪A 手動定案 Tier A：ax=184 fstp Single Print 項目）'),
+    0x60FD: ('RUNTIME', 'PRINT_EMPTY_SEMI_GUESS（第二十輪A 手動定案 Tier B：push 0,0 al78 Print 空字串分號推定）'),
+    0x6138: ('RUNTIME', 'RUNTIME_STMT_AL61_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
+    0x613F: ('RUNTIME', 'PRINT_TAB_GUESS（第二十輪A 手動定案 Tier B：Print al62 推定）'),
+    0x614D: ('RUNTIME', 'RUNTIME_STMT_AL6F_GUESS（第二十輪A 模板推定 Tier B：al 分派 runtime 敘述（Print/Cls 族））'),
+    0x6298: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，inc si x2+lods operand=[nargs,slot]）'),
+    0x629B: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，operand=[nargs,slot]）'),
+    0x62A1: ('CALL', 'CALL_PROC_C（第二十輪A 手動定案 Tier A：kind 入口鏈收斂 62A7，operand=[nargs,slot]）'),
+    0x67A2: ('EXPR', 'EXPR_MARK（第二十輪A 手動定案 Tier A：handler 純 NEXT identity）'),
+    0x6834: ('EXPR', 'DOUBLE_ARG_FRAME_B（第二十輪A 手動定案 Tier A：sub sp,8 fstpl [bx] Double 引數框 identity）'),
+    0x6AC5: ('CALL', 'ARG_FRAME_STORE_B（第二十輪A 手動定案 Tier A：frame 槽 pop dword 存入 identity）'),
+    0x6AE2: ('CALL', 'ARG_FRAME_GUESS（第二十輪A 手動定案 Tier B：引數框變體推定）'),
+    0x6B1B: ('CALL', 'ARG_FRAME_GUESS（第二十輪A 手動定案 Tier B：引數框變體推定）'),
+    0x6BEB: ('LOAD', "LOAD_FIELD_DWORD_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0811', 'ax=0011'] 收斂本體 6BF1）"),
+    0x6CE6: ('EXPR', 'FIELD_ADDR（第二十輪A desc/field尾形 Tier A：field 位址計算 identity（pop ax/push ax））'),
+    0x6D1C: ('STORE', 'STORE_FIELD_DWORD（第二十輪A desc/field尾形 Tier A：pop field dword）'),
+    0x6FB6: ('LOAD', 'LOAD_FIELD_DWORD（第二十輪A desc/field尾形 Tier A：pop base+offset push field dword）'),
+    0x6FE8: ('STORE', 'STORE_DESC_STRING（第二十輪A desc/field尾形 Tier A：push desc dword+dispatch id31 字串指派）'),
+    0x6FEB: ('STORE', 'STORE_DESC_STRING（第二十輪A desc/field尾形 Tier A：push desc dword+dispatch id31 字串指派）'),
+    0x74B2: ('RUNTIME', 'ASC_FN_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id5 身分未證）'),
+    0x74F6: ('RUNTIME', 'DISPATCH_66_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id66 身分未證）'),
+    0x7535: ('RUNTIME', 'VARIANT_COERCE_GUESS（第二十輪A 手動定案 Tier B：Variant 轉換推定）'),
+    0x7564: ('EXPR', 'LCASE_FN（第二十輪A 手動定案 Tier A：dispatch id17 LCase$）'),
+    0x7610: ('RUNTIME', 'CSTR_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id46 身分未證）'),
+    0x762E: ('RUNTIME', 'DISPATCH_47_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id47 身分未證）'),
+    0x7731: ('RUNTIME', 'MID_ASSIGN_GUESS（第二十輪A 手動定案 Tier B：Mid$ 指派省略長度推定）'),
+    0x7753: ('RUNTIME', 'DISPATCH_29_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id29 身分未證）'),
+    0x7A0A: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
+    0x7A11: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
+    0x7A1F: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：物件清理 kind 入口推定）'),
+    0x7A26: ('RUNTIME', 'OBJECT_RELEASE_GUESS（第二十輪A 手動定案 Tier B：vtable+10 release 物件清理推定）'),
+})
+VB2_OVERRIDE.update({10576: 2, 26680: 2, 10467: 2, 21940: 4, 25812: 4, 26015: 4, 25991: 4})
+VB3_OVERRIDE.update({25240: 4, 20137: 4, 3578: 4, 25249: 4, 20160: 4, 20182: 4, 19563: 4, 25243: 4, 52: 4})
+
 VB2_BOS_RANGE = (0x4700, 0x4827)
 VB3_BOS_RANGE = (0x4800, 0x49D0)
 VB2_TYPE_TOKENS = {0x0EB0, 0x11D5, 0x35E1, 0x35E4, 0x35E7}
@@ -4869,7 +6306,8 @@ class Vb23Handler:
     每條證據見格式報告。"""
 
     # VB2：呼叫後不再回到 NEXT 的 runtime dispatch helper
-    VB2_DISPATCH = {0x6C07, 0x6C1B, 0x6BEE, 0x6BF3}
+    VB2_DISPATCH = {0x6C07, 0x6C1B, 0x6BEE, 0x6BF3,
+                    0x6BDA, 0x6BDF, 0x6BE4, 0x6BE9}  # 第十三輪補齊 fld Single/Double、push Variant/Variant Double 入口
 
     def __init__(self, dll_data, version):
         self.version = version
@@ -5100,9 +6538,31 @@ def _vb23_parse_seg3(ne, version, proc_counts):
     modules, desc_owner = {}, {}
     for seg_idx, table in sorted(rel.items()):
         cnt = proc_counts.get(seg_idx, 0)
+        # 第十三輪：描述子以 w13 鏈串連全域清單，模組段 = 自其 table
+        # 起至下一模組 table 之前；段內非 ext 記錄依鏈序即程序描述子
+        # （code_off 遞增、首筆 0）。舊「table+i*56 連續」假設在描述子
+        # 亂序時（PIM/KINGCORN/3DXWD）對錯程序，call_unresolved 誤報。
+        # 守衛：段內候選數 == 程序數且 code_off 首筆 0、嚴格遞增、
+        # next_code_off 與次筆 code_off 相接，才用鏈序；否則退回舊法。
+        others = {t for s, t in rel.items() if s != seg_idx}
+        chain, cur, seen = [], table, set()
+        while (cur is not None and cur != 0xFFFF and cur not in seen
+               and cur + 56 <= len(seg3)):
+            if chain and cur in others:
+                break
+            seen.add(cur)
+            chain.append(cur)
+            cur = struct.unpack_from("<28H", seg3, cur)[13]
+        cand = [c for c in chain if c not in ext_recs]
+        cand_w = [struct.unpack_from("<28H", seg3, c) for c in cand]
+        chain_ok = (
+            cnt > 0 and len(cand) == cnt and cand_w[0][12] == 0 and
+            all(cand_w[i][12] < cand_w[i + 1][12] and
+                cand_w[i][18] == cand_w[i + 1][12]
+                for i in range(len(cand_w) - 1)))
+        offs = cand if chain_ok else [table + i * 56 for i in range(cnt)]
         procs = []
-        for i in range(cnt):
-            off = table + i * 56
+        for i, off in enumerate(offs):
             if off + 56 > len(seg3):
                 break
             w = struct.unpack_from("<28H", seg3, off)
@@ -5180,6 +6640,40 @@ def _vb23_relocations(ne, seg):
     return out
 
 
+# --- 第十四輪 B：id2 模組 heap 模板控制項描述子 ---
+def _vb23_id2_control_descriptors(blob):
+    """解析 id2 模組 heap 模板記錄 [module_desc_off][size][0][30]
+    + size bytes heap 初值影像（間接呼叫模板同格式，第十輪）。
+    影像內控制項描述子三元組 [0x40xx 類別字][0x8000+index][0]，
+    p-code heap operand = 三元組結尾（descriptor_off+6）。
+    證據（work_v14/caption/report.md）：Noisy Label1/cmdDeal/
+    cmdRegister、Hangem Label4、3DXWD Label1-5 等多例 index 與
+    設計 caption/事件程序吻合；類別字與控制項類別相關
+    （0x401c/4016/4017=Label、0x4022=CommandButton、
+    0x4026=OptionButton，類別字本身只作證據附註）。
+    回 {module_desc_off: {str(operand): {index, class_word,
+    descriptor_off}}}，同 md 多模板者棄用（不猜）。"""
+    if not blob:
+        return {}
+    found = {}
+    for o in range(len(blob) - 8):
+        md, size, c, d = struct.unpack_from("<4H", blob, o)
+        if not (size and size % 2 == 0 and 20 <= size <= 16384
+                and c == 0 and d == 30 and o + 8 + size <= len(blob)):
+            continue
+        dat = blob[o + 8:o + 8 + size]
+        desc = {}
+        for i in range(0, len(dat) - 5, 2):
+            a, b, cc = struct.unpack_from("<3H", dat, i)
+            if 0x4000 <= a < 0x4100 and 0x8000 < b < 0x8200 and cc == 0:
+                desc[str(i + 6)] = {"index": b - 0x8000,
+                                    "class_word": a,
+                                    "descriptor_off": i}
+        if desc:
+            found.setdefault(md, []).append(desc)
+    return {md: v[0] for md, v in found.items() if len(v) == 1}
+
+
 # --- 第七輪：Declare 字串池（id2）---
 def _vb23_parse_declare_pool(blob):
     """解析 id2 Declare 字串池：[len u8][name][link u16][00] 串列；
@@ -5240,6 +6734,4249 @@ def _vb23_form_strings(stream):
                 continue
         i += 1
     return out
+
+
+# --- 第十一輪 E：表單資源串流解析（與 vb1_gui.py _fp_* 共用同一套
+# 證據，work_v11/form_preview/report.md；類別/幾何皆推定明標）---
+_FP_CLASS_NAMES = {
+    0x00: "PictureBox", 0x01: "Label", 0x02: "TextBox", 0x03: "Frame",
+    0x04: "CommandButton", 0x05: "CheckBox", 0x06: "OptionButton",
+    0x07: "ComboBox", 0x08: "ListBox", 0x09: "HScrollBar",
+    0x0A: "VScrollBar", 0x0B: "Timer", 0x0C: "DriveListBox",
+    0x0D: "DirListBox", 0x0E: "FileListBox", 0x0F: "Shape",
+    0x10: "DriveListBox", 0x11: "DirListBox", 0x12: "FileListBox",
+    0x13: "Menu", 0x14: "MDIForm", 0x16: "Shape",
+    0x17: "Line", 0x18: "Image",
+}
+# 幾何 marker 預期值（依 class，樣本實測）
+_FP_GEOM_MARKER = {0x00: 5, 0x01: 5, 0x02: 4, 0x03: 5, 0x04: 4, 0x05: 5,
+               0x06: 5, 0x07: 4, 0x08: 4, 0x09: 2, 0x0A: 2,
+               0x10: 4, 0x11: 4, 0x12: 4, 0x16: 4, 0x18: 3}
+
+
+def _fp_printable(bs):
+    if len(bs) > 20:
+        return bool(bs) and all(32 <= c < 127 or c in (9, 10, 13)
+                                for c in bs)
+    return bool(bs) and all(32 <= c < 127 for c in bs)
+
+
+def _fp_geom_plausible(vals, form_geom=None, allow_zero_h=False):
+    left, top, width, height = vals
+    if not (0 < width <= 40000 and height <= 40000
+            and (0 <= height if allow_zero_h else 0 < height)):
+        return False
+    if not (-3000 <= left <= 40000 and -3000 <= top <= 40000):
+        return False
+    # 第十二輪 C：不再以表單範圍硬拒（停放表單外座標仍是還原值，
+    # outside_form 另標）；舊硬拒是 Label/Picture nogeom 主因之一
+    return True
+
+
+def _fp_picture_spans(stream, pos):
+    """圖片屬性 span（start,end）清單；第十三輪 C 擴充 00 02 陣列
+    Image、2b DragIcon 等，證據見 _fp_picture_spans2。"""
+    return [(p["start"], p["end"]) for p in _fp_picture_spans2(stream, pos)
+            if not p.get("sentinel")]
+
+# --- 第十三輪 C：圖片 span 解碼（31 支實測證據，work_v13/form/report.md）---
+# 屬性形：ff02/ff03/ff06 <i32 len> <BMP|ICO>（Image/PictureBox/
+# PictureClip Picture）、00 02/00 03 陣列變體（前有 ff01 <arr>）、
+# 11 <i32>（SSRibbon Picture 推定）、表單 head 21=Picture/23=Icon
+# （推定）、2b=DragIcon（推定，TTT PictureBox 尾段 ICO）。
+# len=-1（ffffffff）為無圖哨兵。payload 全為 BMP/ICO（語料無
+# WMF/GIF/JPEG，通用掃描驗證）；解不出者明標 error，不捏造。
+_FP_PICTURE_PROP_NAMES = {
+    0x02: "Picture（Image，推定）", 0x03: "Picture（PictureBox，推定）",
+    0x06: "Picture（PictureClip，推定）",
+    0x11: "Picture（SSRibbon，推定）",
+    0x21: "Form.Picture（推定）", 0x23: "Form.Icon（推定）",
+    0x2B: "DragIcon（推定）",
+}
+
+
+# 第十四輪 A：圖片模式與 WMF/GIF/JPEG 解碼（純標準庫，靜態分析）
+# 證據：work_v14/picmode/report.md。VB1-3 原生圖片格式為 BMP/ICO/WMF/RLE
+# （Jigsawed 檔案篩選 *.bmp;*.dib;*.wmf;*.ico、THREED.VBX 字串
+# "Only Picture Formats '.BMP' & '.ICO'"）；GIF/JPEG 為 VB4+ OLE 格式，
+# 語料零例，解碼器仍支援並明標非原生，不宣稱 VB1-3 可載入。
+
+def _fp_picture_format(data):
+    """嚴格驗證圖片 payload，回 BMP/ICO/CUR/GIF/JPEG/WMF/None。"""
+    if len(data) >= 54 and data[:2] == b"BM":
+        dib = struct.unpack_from("<I", data, 14)[0]
+        if dib not in (12, 40, 108, 124) or 14 + dib > len(data):
+            return None
+        if dib == 12:
+            w, h = struct.unpack_from("<HH", data, 18)
+            bpp = struct.unpack_from("<H", data, 24)[0]
+        else:
+            w, h = struct.unpack_from("<ii", data, 18)
+            bpp = struct.unpack_from("<H", data, 28)[0]
+        if 0 < w <= 4096 and 0 < abs(h) <= 4096 and bpp in (1, 4, 8, 16, 24, 32):
+            return "BMP"
+        return None
+    if len(data) >= 22 and data[:4] in (b"\x00\x00\x01\x00",
+                                        b"\x00\x00\x02\x00"):
+        cnt = struct.unpack_from("<H", data, 4)[0]
+        if not (1 <= cnt <= 16 and 6 + 16 * cnt <= len(data)):
+            return None
+        for k in range(cnt):
+            sz, off = struct.unpack_from("<II", data, 6 + 16 * k + 8)
+            if sz == 0 or off + sz > len(data):
+                return None
+        return "ICO" if data[2] == 1 else "CUR"
+    if len(data) >= 13 and data[:6] in (b"GIF87a", b"GIF89a"):
+        w, h = struct.unpack_from("<HH", data, 6)
+        if 0 < w <= 4096 and 0 < h <= 4096:
+            return "GIF"
+        return None
+    if len(data) >= 4 and data[:3] == b"\xff\xd8\xff":
+        # 掃 marker 至 SOF0/1/2 確認尺寸，避免假命中
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                return None
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2):
+                if i + 9 > len(data):
+                    return None
+                h, w = struct.unpack_from(">HH", data, i + 5)
+                return "JPEG" if 0 < w <= 8192 and 0 < h <= 8192 else None
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            ln = struct.unpack_from(">H", data, i + 2)[0]
+            if ln < 2 or i + 2 + ln > len(data):
+                return None
+            i += 2 + ln
+        return None
+    if len(data) >= 40 and data[:4] == b"\xd7\xcd\xc6\x9a":
+        # placeable WMF：bbox + inch + checksum（前 10 word XOR）
+        words = struct.unpack_from("<11H", data, 0)
+        chk = 0
+        for wd in words[:10]:
+            chk ^= wd
+        left, top, right, bottom, inch = struct.unpack_from("<hhhhH", data, 6)
+        if chk == words[10] and inch and right > left and bottom > top:
+            return "WMF"
+        return None
+    if len(data) >= 18 and data[:4] in (b"\x01\x00\x09\x00",
+                                        b"\x02\x00\x09\x00"):
+        # 標準 WMF header：type 1/2、headerSize 9 words
+        fsize = struct.unpack_from("<I", data, 6)[0] * 2
+        if 18 <= fsize <= len(data) + 2:
+            return "WMF"
+        return None
+    return None
+
+
+def _fp_picture_spans2(stream, pos=0):
+    """圖片屬性 span 清單（dict）：start/end/prop/marker/format/
+    payload（bytes）/sentinel。循序掃描、跳過已認 payload，避免
+    BMP 資料內假命中；驗證不過不認（明標未解由呼叫端計數）。"""
+    out = []
+    i = pos
+    while i < len(stream) - 5:
+        prop = hdr = None
+        if stream[i] == 0xFF and stream[i + 1] in (2, 3, 6):
+            prop, hdr = stream[i + 1], 2
+        elif stream[i] == 0 and stream[i + 1] in (2, 3) and i > pos:
+            prop, hdr = stream[i + 1], 2      # 陣列變體 00 02/00 03
+        elif stream[i] in (0x11, 0x21, 0x23, 0x2B):
+            prop, hdr = stream[i], 1
+        if prop is None:
+            i += 1
+            continue
+        ln = struct.unpack_from("<i", stream, i + hdr)[0]
+        if ln == -1 and prop in (0x21, 0x23, 0x2B):
+            out.append(dict(start=i, end=i + hdr + 4, prop=prop,
+                            marker=stream[i:i + hdr].hex(), format=None,
+                            payload=None, sentinel=True))
+            i += hdr + 4
+            continue
+        if 22 <= ln and i + hdr + 4 + ln <= len(stream):
+            data = stream[i + hdr + 4:i + hdr + 4 + ln]
+            fmt = _fp_picture_format(data)
+            if fmt:
+                out.append(dict(start=i, end=i + hdr + 4 + ln, prop=prop,
+                                marker=stream[i:i + hdr].hex(), format=fmt,
+                                payload=bytes(data), sentinel=False))
+                i += hdr + 4 + ln
+                continue
+        i += 1
+    return out
+
+
+def _fp_picture_meta(pic, with_payload=False):
+    """圖片 dict 的可序列化 meta（解碼尺寸/錯誤明標）。"""
+    meta = {"prop": pic["prop"],
+            "prop_name": _FP_PICTURE_PROP_NAMES.get(
+                pic["prop"], f"prop_{pic['prop']:02x}（推定）"),
+            "marker": pic["marker"], "format": pic["format"],
+            "sentinel": bool(pic.get("sentinel")),
+            "bytes": len(pic["payload"]) if pic.get("payload") else 0,
+            "width": None, "height": None, "decode_ok": False,
+            "error": None}
+    if pic.get("payload"):
+        w, h, _rgba, _fmt, err = _fp_decode_picture(pic["payload"])
+        # 整合修正：WMF 部分記錄未支援時仍有圖（A 路明標），
+        # decode_ok 以有無像素為準、decode_partial 另標，不整張丟棄
+        meta.update(width=w, height=h, decode_ok=bool(_rgba),
+                    decode_partial=bool(_rgba and err), error=err)
+        if with_payload:
+            meta["payload"] = pic["payload"]
+    elif pic.get("sentinel"):
+        meta["error"] = "無圖哨兵 len=-1（設計時未設定）"
+    if pic["prop"] == 0x21:
+        # 第十四輪 A：經典 VB 表單 Picture 左上單張、不平鋪不縮放
+        # （平鋪為 Access PictureTiling/.NET BackgroundImage 行為；
+        # runtime 屬性表無 PictureTiling，表單 head 無平鋪屬性）
+        meta["display_mode"] = "crop-top-left"
+        meta["tile"] = False
+    if pic["prop"] == 0x2B:
+        # 第十五輪 D：DragIcon 第二張圖，預覽右下 inset 徽章
+        # 繪出（設計時標示；runtime 拖曳時才顯示，推定）
+        meta["display_mode"] = "inset-badge"
+    if pic["prop"] == 0x23:
+        # 表單 Icon：標題列 16x16 fit（近似，推定；原圖多為
+        # 32x32 ICO，縮小顯示）
+        meta["display_mode"] = "fit-titlebar-16"
+    if meta.get("format") in ("GIF", "JPEG"):
+        meta["native_vb13"] = False
+    return meta
+
+
+def _fp_decode_dib(data, off, height_div=1):
+    """DIB（BITMAPINFOHEADER/CORE）→ (w,h,rgba,err)。支援
+    bpp 1/4/8/16/24/32、comp 0/RLE8(1)/RLE4(2)；其餘明標未支援。"""
+    if off + 4 > len(data):
+        return None, None, None, "DIB 截斷"
+    dib = struct.unpack_from("<I", data, off)[0]
+    if dib == 12:
+        if off + 12 > len(data):
+            return None, None, None, "DIB CORE 截斷"
+        w, h = struct.unpack_from("<HH", data, off + 4)
+        bpp = struct.unpack_from("<H", data, off + 10)[0]
+        comp, clr_used, pal_entry = 0, 0, 3
+    elif dib >= 40:
+        if off + 40 > len(data):
+            return None, None, None, "DIB 截斷"
+        w, h = struct.unpack_from("<ii", data, off + 4)
+        bpp = struct.unpack_from("<H", data, off + 14)[0]
+        comp = struct.unpack_from("<I", data, off + 16)[0]
+        clr_used = struct.unpack_from("<I", data, off + 32)[0]
+        pal_entry = 4
+    else:
+        return None, None, None, f"不支援 DIB header size={dib}"
+    top_down = h < 0
+    h = abs(h) // height_div
+    if not (0 < w <= 4096 and 0 < h <= 4096):
+        return None, None, None, f"DIB 尺寸異常 {w}x{h}"
+    if bpp not in (1, 4, 8, 16, 24, 32):
+        return None, None, None, f"不支援 bpp={bpp}"
+    if comp not in (0, 1, 2):
+        return None, None, None, f"不支援壓縮 comp={comp}（明標未解）"
+    pal = []
+    if bpp <= 8:
+        n = clr_used or (1 << bpp)
+        p = off + dib
+        for k in range(n):
+            if p + pal_entry > len(data):
+                return None, None, None, "調色盤截斷"
+            b, g, r = data[p], data[p + 1], data[p + 2]
+            pal.append((r, g, b))
+            p += pal_entry
+        bits_off = p
+    else:
+        bits_off = off + dib
+        if comp == 3:
+            bits_off += 12
+    rgba = bytearray(w * h * 4)
+    def put(x, y, rgb):
+        if 0 <= x < w and 0 <= y < h:
+            yy = y if top_down else h - 1 - y
+            o = (yy * w + x) * 4
+            rgba[o:o + 4] = bytes((rgb[0], rgb[1], rgb[2], 255))
+    if comp in (1, 2):   # RLE8 / RLE4
+        p, x, y = bits_off, 0, 0
+        while p + 1 < len(data):
+            a, b = data[p], data[p + 1]
+            p += 2
+            if a:
+                for k in range(a):
+                    idx = b if comp == 1 else (b >> 4 if k % 2 == 0 else b & 15)
+                    if idx < len(pal):
+                        put(x, y, pal[idx])
+                    x += 1
+            elif b == 0:
+                x, y = 0, y + 1
+            elif b == 1:
+                break
+            elif b == 2:
+                if p + 1 >= len(data):
+                    break
+                x += data[p]; y += data[p + 1]; p += 2
+            else:
+                nbytes = b if comp == 1 else (b + 1) // 2
+                for k in range(b):
+                    if p + (k if comp == 1 else k // 2) >= len(data):
+                        break
+                    byte = data[p + (k if comp == 1 else k // 2)]
+                    idx = byte if comp == 1 else (byte >> 4 if k % 2 == 0
+                                                  else byte & 15)
+                    if idx < len(pal):
+                        put(x, y, pal[idx])
+                    x += 1
+                p += nbytes + (nbytes % 2)
+            if y > h:
+                break
+        return w, h, bytes(rgba), None
+    row_bits = w * bpp
+    row_bytes = ((row_bits + 31) // 32) * 4
+    for y in range(h):
+        base = bits_off + y * row_bytes
+        if base >= len(data):
+            return None, None, None, "像素資料截斷"
+        for x in range(w):
+            if bpp == 24:
+                o = base + x * 3
+                if o + 2 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                put(x, y, (data[o + 2], data[o + 1], data[o]))
+            elif bpp == 32:
+                o = base + x * 4
+                if o + 3 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                put(x, y, (data[o + 2], data[o + 1], data[o]))
+            elif bpp == 16:
+                o = base + x * 2
+                if o + 1 >= len(data):
+                    return None, None, None, "像素資料截斷"
+                v = struct.unpack_from("<H", data, o)[0]
+                put(x, y, (((v >> 10) & 31) * 255 // 31,
+                           ((v >> 5) & 31) * 255 // 31,
+                           (v & 31) * 255 // 31))
+            elif bpp == 8:
+                o = base + x
+                if o >= len(data) or data[o] >= len(pal):
+                    continue
+                put(x, y, pal[data[o]])
+            elif bpp == 4:
+                o = base + x // 2
+                if o >= len(data):
+                    continue
+                idx = data[o] >> 4 if x % 2 == 0 else data[o] & 15
+                if idx < len(pal):
+                    put(x, y, pal[idx])
+            else:   # bpp == 1
+                o = base + x // 8
+                if o >= len(data):
+                    continue
+                idx = (data[o] >> (7 - x % 8)) & 1
+                if idx < len(pal):
+                    put(x, y, pal[idx])
+    return w, h, bytes(rgba), None
+
+
+def _fp_decode_gif(data):
+    """GIF87a/89a 首幀 → (w,h,rgba,err)。LZW/交錯/透明，純標準庫。"""
+    if len(data) < 13:
+        return None, None, None, "GIF 截斷"
+    w, h = struct.unpack_from("<HH", data, 6)
+    packed = data[10]
+    pos = 13
+    gct = None
+    if packed & 0x80:
+        n = 2 << (packed & 7)
+        gct = [tuple(data[pos + 3 * k:pos + 3 * k + 3]) for k in range(n)]
+        pos += 3 * n
+    trans_idx = None
+    while pos < len(data):
+        tag = data[pos]
+        pos += 1
+        if tag == 0x3B:
+            break
+        if tag == 0x21:                      # extension
+            if pos >= len(data):
+                break
+            label = data[pos]
+            pos += 1
+            first = True
+            while pos < len(data):
+                ln = data[pos]
+                pos += 1
+                if ln == 0:
+                    break
+                if label == 0xF9 and first and ln >= 4:
+                    if data[pos] & 1:
+                        trans_idx = data[pos + 3]
+                first = False
+                pos += ln
+            continue
+        if tag != 0x2C:
+            return None, None, None, f"GIF 未知區塊 0x{tag:02x}（明標未解）"
+        if pos + 9 > len(data):
+            return None, None, None, "GIF 影像描述截斷"
+        ix, iy, iw, ih = struct.unpack_from("<HHHH", data, pos)
+        ipacked = data[pos + 8]
+        pos += 9
+        pal = gct
+        if ipacked & 0x80:
+            n = 2 << (ipacked & 7)
+            pal = [tuple(data[pos + 3 * k:pos + 3 * k + 3])
+                   for k in range(n)]
+            pos += 3 * n
+        if not pal or pos >= len(data):
+            return None, None, None, "GIF 無調色盤（明標未解）"
+        min_code = data[pos]
+        pos += 1
+        comp = bytearray()
+        while pos < len(data):
+            ln = data[pos]
+            pos += 1
+            if ln == 0:
+                break
+            comp += data[pos:pos + ln]
+            pos += ln
+        # LZW 解碼
+        clear = 1 << min_code
+        eoi = clear + 1
+        table = None
+        code_size = min_code + 1
+        bitpos = 0
+        total_bits = len(comp) * 8
+        prev = None
+        out_idx = []
+
+        def read_code():
+            nonlocal bitpos
+            if bitpos + code_size > total_bits:
+                return None
+            byte_i, bit_i = divmod(bitpos, 8)
+            v = 0
+            for k in range(code_size):
+                p = bitpos + k
+                v |= ((comp[p // 8] >> (p % 8)) & 1) << k
+            bitpos += code_size
+            return v
+
+        while len(out_idx) < iw * ih:
+            code = read_code()
+            if code is None or code == eoi:
+                break
+            if code == clear:
+                table = [[k] for k in range(clear)] + [None, None]
+                code_size = min_code + 1
+                prev = None
+                continue
+            if table is None:
+                return None, None, None, "GIF LZW 無 clear code（明標未解）"
+            if code < len(table) and table[code] is not None:
+                entry = table[code]
+            elif code == len(table) and prev is not None:
+                entry = prev + [prev[0]]
+            else:
+                return None, None, None, "GIF LZW code 異常（明標未解）"
+            out_idx.extend(entry)
+            if prev is not None:
+                table.append(prev + [entry[0]])
+                if len(table) == (1 << code_size) and code_size < 12:
+                    code_size += 1
+            prev = entry
+        if len(out_idx) < iw * ih:
+            return None, None, None, "GIF 像素不足（截斷，明標未解）"
+        rgba = bytearray(w * h * 4)
+        rows = list(range(ih))
+        if ipacked & 0x40:                   # interlace
+            rows = (list(range(0, ih, 8)) + list(range(4, ih, 8))
+                    + list(range(2, ih, 4)) + list(range(1, ih, 2)))
+        for src_y, dst_y in enumerate(rows):
+            y = iy + dst_y
+            if y >= h:
+                continue
+            for x in range(iw):
+                xx = ix + x
+                if xx >= w:
+                    continue
+                idx = out_idx[src_y * iw + x]
+                if idx == trans_idx or idx >= len(pal):
+                    continue
+                r, g, b = pal[idx]
+                o = (y * w + xx) * 4
+                rgba[o:o + 4] = bytes((r, g, b, 255))
+        return w, h, bytes(rgba), None
+    return None, None, None, "GIF 無影像幀（明標未解）"
+
+
+def _fp_decode_jpeg(data):
+    """JPEG baseline（SOF0/1）→ (w,h,rgba,err)。Huffman+DCT 純標準庫；
+    progressive（SOF2）/算術編碼明標未支援。"""
+    import math
+    pos = 2
+    qtab = {}
+    huff = {}
+    comps = []
+    w = h = None
+    restart = 0
+    scan = None
+    while pos + 4 <= len(data):
+        if data[pos] != 0xFF:
+            return None, None, None, "JPEG marker 異常（明標未解）"
+        marker = data[pos + 1]
+        if marker == 0xDA:                   # SOS
+            ln = struct.unpack_from(">H", data, pos + 2)[0]
+            scan = data[pos + 2 + ln:]
+            break
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            pos += 2
+            continue
+        ln = struct.unpack_from(">H", data, pos + 2)[0]
+        seg = data[pos + 4:pos + 2 + ln]
+        if marker == 0xDB:                   # DQT
+            i = 0
+            while i < len(seg):
+                pq, tq = seg[i] >> 4, seg[i] & 15
+                i += 1
+                if pq:
+                    vals = [struct.unpack_from(">H", seg, i + 2 * k)[0]
+                            for k in range(64)]
+                    i += 128
+                else:
+                    vals = list(seg[i:i + 64])
+                    i += 64
+                qtab[tq] = vals
+        elif marker == 0xC4:                 # DHT
+            i = 0
+            while i < len(seg):
+                tc, th = seg[i] >> 4, seg[i] & 15
+                counts = list(seg[i + 1:i + 17])
+                syms = list(seg[i + 17:i + 17 + sum(counts)])
+                table = {}
+                code = 0
+                k = 0
+                for bits in range(1, 17):
+                    for _ in range(counts[bits - 1]):
+                        table[(bits, code)] = syms[k]
+                        k += 1
+                        code += 1
+                    code <<= 1
+                huff[(tc, th)] = table
+                i += 17 + sum(counts)
+        elif marker in (0xC0, 0xC1):         # SOF0/1
+            h, w = struct.unpack_from(">HH", seg, 1)
+            ncomp = seg[5]
+            comps = []
+            for k in range(ncomp):
+                cid, hv, tq = seg[6 + 3 * k:9 + 3 * k]
+                comps.append(dict(id=cid, hs=hv >> 4, vs=hv & 15, tq=tq,
+                                  dc_pred=0))
+        elif marker == 0xC2:
+            return None, None, None, "JPEG progressive（SOF2，明標未支援）"
+        elif marker == 0xDD:                 # DRI
+            restart = struct.unpack_from(">H", seg, 0)[0]
+        pos += 2 + ln
+    if scan is None or not comps or not w:
+        return None, None, None, "JPEG 無掃描資料（明標未解）"
+    # SOS 成分對映（掃描段前已讀 marker，成分表在 SOS segment 內）
+    # 由 scan 前回溯：SOS segment 位於 scan 起點前，重新解析
+    sos = data.rfind(b"\xff\xda", 0, len(data) - len(scan) + 2)
+    if sos >= 0:
+        ncomp = data[sos + 4]
+        for k in range(ncomp):
+            cid = data[sos + 5 + 2 * k]
+            tt = data[sos + 6 + 2 * k]
+            for c in comps:
+                if c["id"] == cid:
+                    c["dc_tab"] = tt >> 4
+                    c["ac_tab"] = tt & 15
+    for c in comps:
+        c.setdefault("dc_tab", 0)
+        c.setdefault("ac_tab", 0)
+    hmax = max(c["hs"] for c in comps)
+    vmax = max(c["vs"] for c in comps)
+    mcus_x = (w + 8 * hmax - 1) // (8 * hmax)
+    mcus_y = (h + 8 * vmax - 1) // (8 * vmax)
+    planes = []
+    for c in comps:
+        pw, ph = mcus_x * c["hs"] * 8, mcus_y * c["vs"] * 8
+        planes.append(bytearray(pw * ph))
+        c["pw"], c["ph"] = pw, ph
+    zig = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5,
+           12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
+           35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44,
+           51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55,
+           62, 63]
+    cos_t = [[math.cos((2 * x + 1) * u * math.pi / 16) for x in range(8)]
+             for u in range(8)]
+    bitpos = [0]
+    # 去除 byte stuffing 與 restart marker，保留 restart 位置（MCU 計數）
+    raw = bytearray()
+    i = 0
+    while i < len(scan):
+        b = scan[i]
+        if b == 0xFF and i + 1 < len(scan):
+            nxt = scan[i + 1]
+            if nxt == 0x00:
+                raw.append(0xFF)
+                i += 2
+                continue
+            if 0xD0 <= nxt <= 0xD7:
+                raw.append(0xFF)
+                raw.append(nxt)              # 保留為 restart 哨兵
+                i += 2
+                continue
+            break                            # EOI 或其他 marker
+        raw.append(b)
+        i += 1
+
+    def get_bit():
+        p = bitpos[0]
+        if p // 8 >= len(raw):
+            return 1
+        bit = (raw[p // 8] >> (7 - p % 8)) & 1
+        bitpos[0] += 1
+        return bit
+
+    def decode_sym(table):
+        code = 0
+        for bits in range(1, 17):
+            code = (code << 1) | get_bit()
+            if (bits, code) in table:
+                return table[(bits, code)]
+        return None
+
+    def receive(n):
+        v = 0
+        for _ in range(n):
+            v = (v << 1) | get_bit()
+        if n and v < (1 << (n - 1)):
+            v -= (1 << n) - 1
+        return v
+
+    def decode_block(c, plane, bx, by):
+        coef = [0] * 64
+        s = decode_sym(huff.get((0, c["dc_tab"]), {}))
+        if s is None:
+            return False
+        c["dc_pred"] += receive(s) if s else 0
+        coef[0] = c["dc_pred"]
+        k = 1
+        while k < 64:
+            rs = decode_sym(huff.get((1, c["ac_tab"]), {}))
+            if rs is None:
+                return False
+            run, size = rs >> 4, rs & 15
+            if size == 0:
+                if run != 15:
+                    break
+                k += 16
+                continue
+            k += run
+            if k >= 64:
+                break
+            coef[zig[k]] = receive(size)
+            k += 1
+        q = qtab.get(c["tq"])
+        if q is None:
+            return False
+        vals = [coef[zig[j]] * q[j] for j in range(64)]
+        # vals 已在 zigzag 序轉回 raster：coef[zig[j]] 為第 j 個 zigzag 係數
+        block = [0] * 64
+        for j in range(64):
+            block[zig[j]] = vals[j]
+        for y in range(8):
+            for x in range(8):
+                total = 0.0
+                for v_ in range(8):
+                    cv = 0.353553390593 if v_ == 0 else 0.5
+                    row = 0.0
+                    for u_ in range(8):
+                        cu = 0.353553390593 if u_ == 0 else 0.5
+                        row += cu * block[v_ * 8 + u_] * cos_t[u_][x]
+                    total += cv * row * cos_t[v_][y]
+                px = int(round(total)) + 128
+                plane[(by + y) * c["pw"] + bx + x] = max(0, min(255, px))
+        return True
+
+    mcu = 0
+    for my in range(mcus_y):
+        for mx in range(mcus_x):
+            if restart and mcu and mcu % restart == 0:
+                # 對齊 byte 並跳過 restart 哨兵 FF Dn
+                bitpos[0] = (bitpos[0] + 7) // 8 * 8
+                p = bitpos[0] // 8
+                if p + 1 < len(raw) and raw[p] == 0xFF \
+                        and 0xD0 <= raw[p + 1] <= 0xD7:
+                    bitpos[0] += 16
+                for c in comps:
+                    c["dc_pred"] = 0
+            for ci, c in enumerate(comps):
+                for vy in range(c["vs"]):
+                    for hx in range(c["hs"]):
+                        if not decode_block(
+                                c, planes[ci],
+                                (mx * c["hs"] + hx) * 8,
+                                (my * c["vs"] + vy) * 8):
+                            return None, None, None, \
+                                "JPEG 熵解碼失敗（明標未解）"
+            mcu += 1
+    rgba = bytearray(w * h * 4)
+    for y in range(h):
+        for x in range(w):
+            vals = []
+            for ci, c in enumerate(comps):
+                if c["hs"] == hmax and c["vs"] == vmax:
+                    vals.append(planes[ci][y * c["pw"] + x])
+                    continue
+                fx = (x + 0.5) * c["hs"] / hmax - 0.5
+                fy = (y + 0.5) * c["vs"] / vmax - 0.5
+                x0 = max(0, int(fx // 1)); y0 = max(0, int(fy // 1))
+                x1 = min(c["pw"] - 1, x0 + 1); y1 = min(c["ph"] - 1, y0 + 1)
+                ax = min(1.0, max(0.0, fx - x0)); ay = min(1.0, max(0.0, fy - y0))
+                pl = planes[ci]
+                vals.append(
+                    pl[y0 * c["pw"] + x0] * (1 - ax) * (1 - ay)
+                    + pl[y0 * c["pw"] + x1] * ax * (1 - ay)
+                    + pl[y1 * c["pw"] + x0] * (1 - ax) * ay
+                    + pl[y1 * c["pw"] + x1] * ax * ay)
+            if len(vals) == 1:
+                r = g = b = vals[0]
+            elif len(vals) >= 3:
+                yy, cb, cr = vals[0], vals[1] - 128, vals[2] - 128
+                r = yy + 1.402 * cr
+                g = yy - 0.34414 * cb - 0.71414 * cr
+                b = yy + 1.772 * cb
+            else:
+                r = g = b = vals[0]
+            o = (y * w + x) * 4
+            rgba[o:o + 4] = bytes((max(0, min(255, int(round(r)))),
+                                   max(0, min(255, int(round(g)))),
+                                   max(0, min(255, int(round(b)))), 255))
+    return w, h, bytes(rgba), None
+
+
+def _fp_decode_wmf(data):
+    """WMF（placeable/標準）→ (w,h,rgba,err)。第十五輪 D 擴充子集：
+    pen/brush（含 hatch）、polygon（alternate/winding）/rectangle/
+    ellipse/roundrect/arc/pie/chord/line/polyline/setpixel、文字
+    （CreateFontIndirect/TextOut/ExtTextOut，3x5 點陣字近似明標）、
+    region（Create/Paint/Fill/Frame/Invert/SelectClip、clip rect）、
+    ROP2（SetROP2 全 16 模式，pen）、ROP3（PatBlt/DIB blit 真值表）、
+    DIB blit 目標矩形（StretchDIBits/DIBBitBlt/SetDIBitsToDevice）、
+    flood fill、SaveDC/RestoreDC 狀態堆疊、Escape MFCOMMENT(15)
+    私有註解忽略（Microsoft Draw MrEd 實測）。其餘記錄跳過並於
+    error 明標（仍回圖）。記錄文法依 MS-WMF 參數序（多為 y,x 反序）。"""
+    pos = 0
+    bbox = None
+    inch = 1440
+    if data[:4] == b"\xd7\xcd\xc6\x9a":
+        left, top, right, bottom, inch = struct.unpack_from(
+            "<hhhhH", data, 6)
+        bbox = (left, top, right, bottom)
+        pos = 22
+    if pos + 18 > len(data):
+        return None, None, None, "WMF header 截斷"
+    _type, _hsize, _ver, _fsize, _nobj, _maxrec, _params = \
+        struct.unpack_from("<HHHIHHH", data, pos)
+    pos += 18
+    if bbox:
+        w = max(1, round((bbox[2] - bbox[0]) / inch * 96))
+        h = max(1, round((bbox[3] - bbox[1]) / inch * 96))
+    else:
+        w = h = 320
+    scale = min(1.0, 1024 / max(w, h))
+    w, h = max(1, int(w * scale)), max(1, int(h * scale))
+    rgba = bytearray(w * h * 4)
+    state = dict(
+        win_org=(0, 0), win_ext=(w, h), view_org=(0, 0), view_ext=None,
+        pen=dict(kind="pen", style=0, width=1, color=(0, 0, 0)),
+        brush=dict(kind="brush", style=0, color=(255, 255, 255),
+                   hatch=0),
+        font=dict(kind="font", height=0, face=""),
+        text_color=(0, 0, 0), bk_color=(255, 255, 255), bk_mode=1,
+        text_align=0, rop2=13, polyfill=1, cur=(0, 0),
+        clip=None)          # clip: None 或 (x0,y0,x1,y1) 裝置座標
+    objects = {}
+    dc_stack = []
+    unsupported = []
+
+    def map_pt(x, y):
+        vx, vy = state["view_org"]
+        vw, vh = state["view_ext"] if state["view_ext"] else (w, h)
+        wo, we = state["win_org"], state["win_ext"]
+        px = vx + (x - wo[0]) * vw / we[0] if we[0] else x
+        py = vy + (y - wo[1]) * vh / we[1] if we[1] else y
+        return px, py
+
+    def rop2_apply(dest, src, mode):
+        # R2_*：1 BLACK,2 NOTMERGEPEN,3 MASKNOTPEN,4 NOTCOPYPEN,
+        # 5 MASKPENNOT,6 NOT,7 XORPEN,8 NOTMASKPEN,9 MASKPEN,
+        # 10 NOTXORPEN,11 NOP,12 MERGENOTPEN,13 COPYPEN,
+        # 14 MERGEPENNOT,15 MERGEPEN,16 WHITE
+        if mode == 1:
+            return 0
+        if mode == 2:
+            return (~(dest | src)) & 0xFF
+        if mode == 3:
+            return dest & (~src & 0xFF)
+        if mode == 4:
+            return ~src & 0xFF
+        if mode == 5:
+            return (~dest & 0xFF) & src
+        if mode == 6:
+            return ~dest & 0xFF
+        if mode == 7:
+            return dest ^ src
+        if mode == 8:
+            return (~(dest & src)) & 0xFF
+        if mode == 9:
+            return dest & src
+        if mode == 10:
+            return (~(dest ^ src)) & 0xFF
+        if mode == 11:
+            return dest
+        if mode == 12:
+            return dest | (~src & 0xFF)
+        if mode == 14:
+            return (~dest & 0xFF) | src
+        if mode == 15:
+            return dest | src
+        if mode == 16:
+            return 0xFF
+        return src                      # 13 COPYPEN 與未知值
+
+    def put(x, y, color, use_rop2=False):
+        x, y = int(round(x)), int(round(y))
+        if color is None or not (0 <= x < w and 0 <= y < h):
+            return
+        clip = state["clip"]
+        if clip and not (clip[0] <= x < clip[2]
+                         and clip[1] <= y < clip[3]):
+            return
+        o = (y * w + x) * 4
+        if use_rop2 and state["rop2"] != 13:
+            dest = tuple(rgba[o:o + 3]) if rgba[o + 3] else (255, 255, 255)
+            rgba[o:o + 4] = bytes(
+                [rop2_apply(dest[c], color[c], state["rop2"])
+                 for c in range(3)] + [255])
+        else:
+            rgba[o:o + 4] = bytes((color[0], color[1], color[2], 255))
+
+    def brush_color_at(x, y):
+        """目前 brush 在裝置座標 (x,y) 的顏色（hatch 圖案/透明）。"""
+        br = state["brush"]
+        if br["color"] is None:
+            return None
+        if br.get("style") == 2:       # BS_HATCHED
+            hatch = br.get("hatch", 0)
+            on = {0: y % 8 == 0, 1: x % 8 == 0,
+                  2: (x + y) % 8 == 0, 3: (x - y) % 8 == 0,
+                  4: x % 8 == 0 or y % 8 == 0,
+                  5: (x + y) % 8 == 0 or (x - y) % 8 == 0}.get(
+                      hatch, True)
+            if on:
+                return br["color"]
+            return state["bk_color"] if state["bk_mode"] == 2 else None
+        return br["color"]
+
+    def fill_span(y, x0, x1):
+        for xx in range(max(0, x0), min(w, x1)):
+            put(xx, y, brush_color_at(xx, y))
+
+    def fill_poly(pts):
+        if len(pts) < 3 or state["brush"]["color"] is None:
+            return
+        ys = [p[1] for p in pts]
+        winding = state["polyfill"] == 2
+        for yy in range(max(0, int(min(ys))), min(h, int(max(ys)) + 1)):
+            nodes = []
+            for k in range(len(pts)):
+                x1, y1 = pts[k]
+                x2, y2 = pts[(k + 1) % len(pts)]
+                if y1 == y2:
+                    continue
+                if min(y1, y2) <= yy + 0.5 < max(y1, y2):
+                    nodes.append((x1 + (yy + 0.5 - y1) * (x2 - x1)
+                                  / (y2 - y1), 1 if y2 > y1 else -1))
+            nodes.sort()
+            if winding:
+                acc = 0
+                for k in range(len(nodes) - 1):
+                    acc += nodes[k][1]
+                    if acc != 0:
+                        fill_span(yy, int(round(nodes[k][0])),
+                                  int(round(nodes[k + 1][0])))
+            else:
+                for k in range(0, len(nodes) - 1, 2):
+                    fill_span(yy, int(round(nodes[k][0])),
+                              int(round(nodes[k + 1][0])))
+
+    def draw_line(p1, p2, color, width=1):
+        if color is None:
+            return
+        steps = max(1, int(max(abs(p2[0] - p1[0]), abs(p2[1] - p1[1]))))
+        for k in range(steps + 1):
+            x = p1[0] + (p2[0] - p1[0]) * k / steps
+            y = p1[1] + (p2[1] - p1[1]) * k / steps
+            for dy in range(width):
+                for dx in range(width):
+                    put(x + dx, y + dy, color, use_rop2=True)
+
+    def outline(pts, color, width=1, close=True):
+        rng = range(len(pts)) if close else range(len(pts) - 1)
+        for k in rng:
+            draw_line(pts[k], pts[(k + 1) % len(pts)], color, width)
+
+    def shape(pts):
+        fill_poly(pts)
+        pen = state["pen"]
+        if pen["color"] is not None:
+            outline(pts, pen["color"], pen["width"])
+
+    def ellipse_pts(l_, t_, r_, b_, a0=None, a1=None):
+        import math
+        cx, cy = map_pt((l_ + r_) / 2, (t_ + b_) / 2)
+        rx = abs(map_pt(r_, t_)[0] - map_pt(l_, t_)[0]) / 2
+        ry = abs(map_pt(l_, b_)[1] - map_pt(l_, t_)[1]) / 2
+        if a0 is None:
+            a0, a1 = 0.0, 2 * math.pi
+        steps = max(24, int(48 * abs(a1 - a0) / (2 * math.pi)) + 1)
+        return [(cx + rx * math.cos(a0 + (a1 - a0) * k / steps),
+                 cy + ry * math.sin(a0 + (a1 - a0) * k / steps))
+                for k in range(steps + 1)], (cx, cy)
+
+    def colorref(v):
+        return (v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF)
+
+    def alloc(obj):
+        slot = next((k for k in range(4096) if k not in objects), 0)
+        objects[slot] = obj
+        return slot
+
+    def rop3_apply(rop, pat, src, dest):
+        # ROP3 高位元組為 (P,S,D) 真值表
+        table = (rop >> 16) & 0xFF
+        out = []
+        for c in range(3):
+            val = 0
+            for bit in range(8):
+                idx = (((pat[c] >> bit) & 1) << 2
+                       | ((src[c] >> bit) & 1) << 1
+                       | ((dest[c] >> bit) & 1))
+                if (table >> idx) & 1:
+                    val |= 1 << bit
+            out.append(val)
+        return tuple(out)
+
+    def blit(dst_rect, src_rgba, src_w, src_h, src_rect, rop):
+        """DIB 貼上裝置矩形（最近鄰縮放＋ROP3）；src_rgba 可為 None
+        （僅 pattern/dest 型 ROP，如 PATCOPY/BLACKNESS）。"""
+        dx, dy, dw, dh = dst_rect
+        sx, sy, sw, sh = src_rect
+        pat = state["brush"]["color"] or (0, 0, 0)
+        for yy in range(max(0, dy), min(h, dy + dh)):
+            for xx in range(max(0, dx), min(w, dx + dw)):
+                if src_rgba is not None and sw and sh and dw and dh:
+                    ux = sx + int((xx - dx) * sw / dw)
+                    uy = sy + int((yy - dy) * sh / dh)
+                    if not (0 <= ux < src_w and 0 <= uy < src_h):
+                        continue
+                    o = (uy * src_w + ux) * 4
+                    if not src_rgba[o + 3]:
+                        continue
+                    src = tuple(src_rgba[o:o + 3])
+                else:
+                    src = (0, 0, 0)
+                oo = (yy * w + xx) * 4
+                dest = tuple(rgba[oo:oo + 3]) if rgba[oo + 3] \
+                    else (255, 255, 255)
+                put(xx, yy, rop3_apply(rop, pat, src, dest))
+
+    _FONT3X5 = {
+        " ": ("000", "000", "000", "000", "000"),
+        "A": ("010", "101", "111", "101", "101"),
+        "B": ("110", "101", "110", "101", "110"),
+        "C": ("011", "100", "100", "100", "011"),
+        "D": ("110", "101", "101", "101", "110"),
+        "E": ("111", "100", "110", "100", "111"),
+        "F": ("111", "100", "110", "100", "100"),
+        "G": ("011", "100", "101", "101", "011"),
+        "H": ("101", "101", "111", "101", "101"),
+        "I": ("111", "010", "010", "010", "111"),
+        "J": ("001", "001", "001", "101", "010"),
+        "K": ("101", "110", "100", "110", "101"),
+        "L": ("100", "100", "100", "100", "111"),
+        "M": ("101", "111", "111", "101", "101"),
+        "N": ("101", "111", "111", "111", "101"),
+        "O": ("010", "101", "101", "101", "010"),
+        "P": ("110", "101", "110", "100", "100"),
+        "Q": ("010", "101", "101", "110", "011"),
+        "R": ("110", "101", "110", "101", "101"),
+        "S": ("011", "100", "010", "001", "110"),
+        "T": ("111", "010", "010", "010", "010"),
+        "U": ("101", "101", "101", "101", "111"),
+        "V": ("101", "101", "101", "101", "010"),
+        "W": ("101", "101", "111", "111", "101"),
+        "X": ("101", "101", "010", "101", "101"),
+        "Y": ("101", "101", "010", "010", "010"),
+        "Z": ("111", "001", "010", "100", "111"),
+        "0": ("111", "101", "101", "101", "111"),
+        "1": ("010", "110", "010", "010", "111"),
+        "2": ("110", "001", "010", "100", "111"),
+        "3": ("110", "001", "010", "001", "110"),
+        "4": ("101", "101", "111", "001", "001"),
+        "5": ("111", "100", "110", "001", "110"),
+        "6": ("011", "100", "110", "101", "010"),
+        "7": ("111", "001", "010", "010", "010"),
+        "8": ("010", "101", "010", "101", "010"),
+        "9": ("010", "101", "011", "001", "110"),
+        ".": ("000", "000", "000", "000", "010"),
+        ",": ("000", "000", "000", "010", "100"),
+        ":": ("000", "010", "000", "010", "000"),
+        ";": ("000", "010", "000", "010", "100"),
+        "!": ("010", "010", "010", "000", "010"),
+        "?": ("110", "001", "010", "000", "010"),
+        "'": ("010", "010", "000", "000", "000"),
+        '"': ("101", "101", "000", "000", "000"),
+        "-": ("000", "000", "111", "000", "000"),
+        "+": ("000", "010", "111", "010", "000"),
+        "/": ("001", "001", "010", "100", "100"),
+        "\\": ("100", "100", "010", "001", "001"),
+        "(": ("001", "010", "010", "010", "001"),
+        ")": ("100", "010", "010", "010", "100"),
+        "%": ("101", "001", "010", "100", "101"),
+        "$": ("011", "110", "010", "011", "110"),
+        "#": ("101", "111", "101", "111", "101"),
+        "@": ("010", "101", "101", "100", "011"),
+        "&": ("010", "101", "010", "101", "011"),
+        "*": ("101", "010", "101", "000", "000"),
+        "=": ("000", "111", "000", "111", "000"),
+        "<": ("001", "010", "100", "010", "001"),
+        ">": ("100", "010", "001", "010", "100"),
+        "_": ("000", "000", "000", "000", "111"),
+        "|": ("010", "010", "010", "010", "010"),
+    }
+
+    def draw_text(x, y, text):
+        """文字近似繪製（3x5 點陣字；字型度量為近似，明標 partial）。
+        (x,y) 為邏輯座標；依 font height 換算裝置像素高。"""
+        if not text:
+            return
+        dx0, dy0 = map_pt(x, y)
+        fh = abs(state["font"].get("height") or 0)
+        vw, vh = state["view_ext"] if state["view_ext"] else (w, h)
+        sy = vh / state["win_ext"][1] if state["win_ext"][1] else 1
+        px_h = max(5, int(round(fh * abs(sy)))) if fh else 10
+        cell_h = max(1, px_h // 5)
+        cell_w = max(1, int(round(cell_h * 0.8)))
+        adv = cell_w * 4
+        total = adv * len(text) - cell_w
+        align = state["text_align"] & 6
+        if align == 6:                  # TA_CENTER
+            dx0 -= total / 2
+        elif align == 2:                # TA_RIGHT
+            dx0 -= total
+        if state["bk_mode"] == 2:       # OPAQUE
+            for yy in range(int(dy0), int(dy0) + cell_h * 5):
+                for xx in range(int(dx0), int(dx0) + total):
+                    put(xx, yy, state["bk_color"])
+        for ci, ch in enumerate(text.upper()):
+            glyph = _FONT3X5.get(ch, _FONT3X5["?"])
+            for gy in range(5):
+                for gx in range(3):
+                    if glyph[gy][gx] == "1":
+                        for yy in range(cell_h):
+                            for xx in range(cell_w):
+                                put(dx0 + ci * adv + gx * cell_w + xx,
+                                    dy0 + gy * cell_h + yy,
+                                    state["text_color"])
+        unsupported.append("text-approx-font")
+
+    while pos + 6 <= len(data):
+        size, func = struct.unpack_from("<IH", data, pos)
+        if size < 3 or pos + size * 2 > len(data):
+            unsupported.append("record-truncated")
+            break
+        params = data[pos + 6:pos + size * 2]
+        words = [struct.unpack_from("<h", params, 2 * k)[0]
+                 for k in range(len(params) // 2)]
+        pos += size * 2
+        if func == 0x0000:
+            break
+        elif func == 0x001E:            # SaveDC
+            dc_stack.append({k: (dict(v) if isinstance(v, dict) else v)
+                             for k, v in state.items()})
+        elif func == 0x0127:            # RestoreDC nSavedDC（-1=上一層）
+            n = words[0] if words else -1
+            pops = -n if n < 0 else max(0, len(dc_stack) - n + 1)
+            for _ in range(min(pops, len(dc_stack))):
+                state = dc_stack.pop()
+        elif func == 0x020B and len(words) >= 2:  # SetWindowOrg y,x
+            state["win_org"] = (words[1], words[0])
+        elif func == 0x020C and len(words) >= 2:  # SetWindowExt y,x
+            state["win_ext"] = (words[1], words[0])
+        elif func == 0x020D and len(words) >= 2:  # SetViewportOrg
+            state["view_org"] = (words[1], words[0])
+        elif func == 0x020E and len(words) >= 2:  # SetViewportExt
+            state["view_ext"] = (words[1], words[0])
+        elif func == 0x020F and len(words) >= 2:  # OffsetWindowOrg
+            wo = state["win_org"]
+            state["win_org"] = (wo[0] + words[1], wo[1] + words[0])
+        elif func == 0x0210 and len(words) >= 2:  # OffsetViewportOrg
+            vo = state["view_org"]
+            state["view_org"] = (vo[0] + words[1], vo[1] + words[0])
+        elif func == 0x0106:            # SetPolyFillMode
+            state["polyfill"] = words[0] if words else 1
+        elif func == 0x0104:            # SetROP2
+            state["rop2"] = words[0] if words else 13
+        elif func == 0x0102:            # SetBkMode 1=transparent 2=opaque
+            state["bk_mode"] = words[0] if words else 1
+        elif func == 0x012E:            # SetTextAlign
+            state["text_align"] = words[0] if words else 0
+        elif func == 0x0201 and len(params) >= 4:  # SetBkColor
+            state["bk_color"] = colorref(
+                struct.unpack_from("<I", params, 0)[0])
+        elif func == 0x0209 and len(params) >= 4:  # SetTextColor
+            state["text_color"] = colorref(
+                struct.unpack_from("<I", params, 0)[0])
+        elif func == 0x02FA:            # CreatePenIndirect
+            style = words[0] if words else 0
+            width = words[1] if len(words) > 1 else 1
+            col = struct.unpack_from("<I", params, 6)[0] \
+                if len(params) >= 10 else 0
+            alloc(dict(kind="pen", style=style, width=max(1, width),
+                       color=None if style == 5 else colorref(col)))
+        elif func == 0x02FC:            # CreateBrushIndirect
+            style = words[0] if words else 0
+            col = struct.unpack_from("<I", params, 2)[0] \
+                if len(params) >= 6 else 0
+            hatch = words[3] if len(words) > 3 else 0
+            alloc(dict(kind="brush", style=style, hatch=hatch,
+                       color=None if style == 1 else colorref(col)))
+        elif func == 0x02FB:            # CreateFontIndirect LOGFONT
+            height = words[0] if words else 0
+            face = params[18:50].split(b"\x00")[0].decode(
+                "latin1", "replace") if len(params) > 18 else ""
+            alloc(dict(kind="font", height=height,
+                       weight=words[4] if len(words) > 4 else 400,
+                       italic=bool(params[10]) if len(params) > 10
+                       else False, face=face))
+        elif func == 0x06FF:            # CreateRegion（Region 物件）
+            # 文法：Reserved,ObjectType=6,Count,RegionSize,
+            # Bound L,T,R,B，Rectangles[]（L,T,R,B）
+            rects = []
+            if len(words) >= 8:
+                cnt = words[2]
+                for k in range(cnt):
+                    at = 8 + 4 * k
+                    if at + 3 < len(words):
+                        rects.append(tuple(words[at:at + 4]))
+            if rects:
+                alloc(dict(kind="region", rects=rects))
+            else:
+                unsupported.append("createregion-parse")
+                alloc(dict(kind="region", rects=[]))
+        elif func == 0x012D:            # SelectObject
+            obj = objects.get(words[0]) if words else None
+            if obj and obj["kind"] in ("pen", "brush", "font"):
+                state[obj["kind"]] = obj
+        elif func == 0x01F0:            # DeleteObject
+            if words:
+                objects.pop(words[0], None)
+        elif func in (0x0324, 0x0538) and words:  # Polygon/PolyPolygon
+            if func == 0x0324:
+                counts = [words[0]]
+                pts_words = words[1:]
+            else:
+                counts = words[1:1 + words[0]]
+                pts_words = words[1 + words[0]:]
+            idx = 0
+            for cnt in counts:
+                pts = [map_pt(pts_words[idx + 2 * k],
+                              pts_words[idx + 2 * k + 1])
+                       for k in range(cnt)
+                       if idx + 2 * k + 1 < len(pts_words)]
+                idx += 2 * cnt
+                shape(pts)
+        elif func == 0x041B and len(words) >= 4:  # Rectangle b,r,t,l
+            b_, r_, t_, l_ = words[:4]
+            shape([map_pt(l_, t_), map_pt(r_, t_), map_pt(r_, b_),
+                   map_pt(l_, b_)])
+        elif func == 0x061C and len(words) >= 6:  # RoundRect
+            _eh, _ew, b_, r_, t_, l_ = words[:6]
+            shape([map_pt(l_, t_), map_pt(r_, t_), map_pt(r_, b_),
+                   map_pt(l_, b_)])     # 圓角近似直角（明標於報告）
+            unsupported.append("roundrect-corner-approx")
+        elif func == 0x0418 and len(words) >= 4:  # Ellipse
+            b_, r_, t_, l_ = words[:4]
+            pts, _c = ellipse_pts(l_, t_, r_, b_)
+            shape(pts)
+        elif func in (0x0817, 0x081A, 0x0830) and len(words) >= 8:
+            # Arc/Pie/Chord：yEnd,xEnd,yStart,xStart,b,r,t,l
+            import math
+            ye, xe, ys, xs, b_, r_, t_, l_ = words[:8]
+            cx, cy = (l_ + r_) / 2, (t_ + b_) / 2
+            a_start = math.atan2(ys - cy, xs - cx)
+            a_end = math.atan2(ye - cy, xe - cx)
+            # GDI 逆時針（邏輯座標 y 向下時視覺順時針）掃掠
+            while a_end <= a_start:
+                a_end += 2 * math.pi
+            pts, center = ellipse_pts(l_, t_, r_, b_, a_start, a_end)
+            if func == 0x0817:          # Arc：只描邊
+                pen = state["pen"]
+                if pen["color"] is not None:
+                    outline(pts, pen["color"], pen["width"], close=False)
+            elif func == 0x081A:        # Pie：扇形
+                shape([center] + pts)
+            else:                       # Chord：弦形
+                shape(pts)
+        elif func == 0x0214 and len(words) >= 2:  # MoveTo y,x
+            state["cur"] = (words[1], words[0])
+        elif func == 0x0213 and len(words) >= 2:  # LineTo y,x
+            nxt = (words[1], words[0])
+            pen = state["pen"]
+            draw_line(map_pt(*state["cur"]), map_pt(*nxt),
+                      pen["color"], pen["width"])
+            state["cur"] = nxt
+        elif func == 0x0325 and words:  # Polyline
+            cnt = words[0]
+            pts = [map_pt(words[1 + 2 * k], words[2 + 2 * k])
+                   for k in range(cnt) if 2 + 2 * k < len(words)]
+            pen = state["pen"]
+            outline(pts, pen["color"], pen["width"], close=False)
+        elif func == 0x041F and len(words) >= 4:  # SetPixel color,y,x
+            col = colorref(struct.unpack_from("<I", params, 0)[0])
+            put(*map_pt(words[3], words[2]), col, use_rop2=True)
+        elif func in (0x0419, 0x0548) and len(words) >= 4:
+            # FloodFill color,y,x / ExtFloodFill type,color,y,x
+            if func == 0x0419:
+                col = colorref(struct.unpack_from("<I", params, 0)[0])
+                sx, sy = map_pt(words[3], words[2])
+                fill_type = 0
+            else:
+                fill_type = words[0]
+                col = colorref(struct.unpack_from("<I", params, 2)[0])
+                sx, sy = map_pt(words[4], words[3]) \
+                    if len(words) >= 5 else (0, 0)
+            sx, sy = int(round(sx)), int(round(sy))
+            if 0 <= sx < w and 0 <= sy < h:
+                o0 = (sy * w + sx) * 4
+                target = tuple(rgba[o0:o0 + 3]) if rgba[o0 + 3] \
+                    else (255, 255, 255)
+                seen = {(sx, sy)}
+                stack = [(sx, sy)]
+                while stack:
+                    x, y = stack.pop()
+                    oo = (y * w + x) * 4
+                    cur_c = tuple(rgba[oo:oo + 3]) if rgba[oo + 3] \
+                        else (255, 255, 255)
+                    if fill_type == 1:  # FLOODFILLSURFACE：填同色面
+                        if cur_c != target:
+                            continue
+                    elif cur_c == col:  # FLOODFILLBORDER：至邊界色
+                        continue
+                    put(x, y, brush_color_at(x, y))
+                    for nx, ny in ((x + 1, y), (x - 1, y),
+                                   (x, y + 1), (x, y - 1)):
+                        if 0 <= nx < w and 0 <= ny < h \
+                                and (nx, ny) not in seen:
+                            seen.add((nx, ny))
+                            stack.append((nx, ny))
+        elif func == 0x0521 and words:  # TextOut count,str,y,x
+            cnt = words[0]
+            text = params[2:2 + cnt].decode("latin1", "replace")
+            at = 2 + cnt + (cnt % 2)
+            if at + 4 <= len(params):
+                ty, tx = struct.unpack_from("<hh", params, at)
+                draw_text(tx, ty, text)
+        elif func == 0x0A32 and len(words) >= 4:  # ExtTextOut
+            ty, tx, cnt, options = words[:4]
+            at = 8
+            if options & 0x0006:        # ETO_OPAQUE|ETO_CLIPPED rect
+                at += 8
+            text = params[at:at + cnt].decode("latin1", "replace")
+            draw_text(tx, ty, text)
+        elif func in (0x012B, 0x012A, 0x0228, 0x0429, 0x012C):
+            # PaintRegion/InvertRegion/FillRegion/FrameRegion/
+            # SelectClipRegion
+            if func in (0x012B, 0x012A, 0x012C):
+                region = objects.get(words[0]) if words else None
+                brush_obj = state["brush"]
+            elif func == 0x0228:        # FillRegion brush,region
+                brush_obj = objects.get(words[0]) if words else None
+                region = objects.get(words[1]) if len(words) > 1 else None
+            else:                       # FrameRegion h,w,brush,region
+                brush_obj = objects.get(words[2]) if len(words) > 2 \
+                    else None
+                region = objects.get(words[3]) if len(words) > 3 else None
+            if not region or region.get("kind") != "region":
+                unsupported.append(hex(func) + "-no-region")
+            elif func == 0x012C:
+                if region["rects"]:
+                    pts = [map_pt(r[0], r[1]) + map_pt(r[2], r[3])
+                           for r in region["rects"]]
+                    state["clip"] = (int(min(p[0] for p in pts)),
+                                     int(min(p[1] for p in pts)),
+                                     int(max(p[2] for p in pts)),
+                                     int(max(p[3] for p in pts)))
+                    if len(region["rects"]) > 1:
+                        unsupported.append("clip-region-bbox-approx")
+                else:
+                    state["clip"] = None
+            else:
+                saved = state["brush"]
+                if brush_obj and brush_obj.get("kind") == "brush":
+                    state["brush"] = brush_obj
+                for (l_, t_, r_, b_) in region["rects"]:
+                    x0, y0 = map_pt(l_, t_)
+                    x1, y1 = map_pt(r_, b_)
+                    if func == 0x012A:  # InvertRegion
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            for xx in range(max(0, int(x0)),
+                                            min(w, int(x1))):
+                                oo = (yy * w + xx) * 4
+                                dest = tuple(rgba[oo:oo + 3]) \
+                                    if rgba[oo + 3] else (255, 255, 255)
+                                put(xx, yy, tuple(255 - c for c in dest))
+                    elif func == 0x0429:  # FrameRegion 邊框
+                        bw = max(1, int(round(abs(
+                            map_pt(words[1], 0)[0]
+                            - map_pt(0, 0)[0])))) if len(words) > 1 else 1
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            for xx in range(max(0, int(x0)),
+                                            min(w, int(x1))):
+                                if xx < x0 + bw or xx >= x1 - bw \
+                                        or yy < y0 + bw or yy >= y1 - bw:
+                                    put(xx, yy, brush_color_at(xx, yy))
+                    else:
+                        for yy in range(max(0, int(y0)),
+                                        min(h, int(y1))):
+                            fill_span(yy, int(x0), int(x1))
+                state["brush"] = saved
+        elif func in (0x0416, 0x0415) and len(words) >= 4:
+            # IntersectClipRect/ExcludeClipRect b,r,t,l（Exclude 近似
+            # 為不裁切並明標：矩形差集非單一 clip rect 可表）
+            b_, r_, t_, l_ = words[:4]
+            x0, y0 = map_pt(l_, t_)
+            x1, y1 = map_pt(r_, b_)
+            rect = (int(min(x0, x1)), int(min(y0, y1)),
+                    int(max(x0, x1)), int(max(y0, y1)))
+            if func == 0x0416:
+                clip = state["clip"]
+                state["clip"] = rect if not clip else (
+                    max(clip[0], rect[0]), max(clip[1], rect[1]),
+                    min(clip[2], rect[2]), min(clip[3], rect[3]))
+            else:
+                unsupported.append("excludecliprect-approx")
+        elif func == 0x061D and len(words) >= 6:  # PatBlt rop,h,w,y,x
+            rop = struct.unpack_from("<I", params, 0)[0]
+            dh, dw, dy, dx = words[2], words[3], words[4], words[5]
+            x0, y0 = map_pt(dx, dy)
+            x1, y1 = map_pt(dx + dw, dy + dh)
+            blit((int(x0), int(y0), int(x1 - x0), int(y1 - y0)),
+                 None, 0, 0, (0, 0, 0, 0), rop)
+        elif func in (0x0B41, 0x0940, 0x0D33):
+            # StretchDIBits/DIBBitBlt/SetDIBitsToDevice：真目標矩形
+            if func == 0x0B41 and len(words) >= 11:
+                rop = struct.unpack_from("<I", params, 0)[0]
+                _usage, sh, sw, sy, sx, dh, dw, dy, dx = words[2:11]
+                dib_at = 22
+            elif func == 0x0940 and len(words) >= 8:
+                rop = struct.unpack_from("<I", params, 0)[0]
+                sy, sx, dh, dw, dy, dx = words[2:8]
+                sw, sh = dw, dh
+                dib_at = 16
+            elif func == 0x0D33 and len(words) >= 7:
+                rop = 0x00CC0020        # SRCCOPY
+                _usage, start_scan, num_scans, sy, sx, dy, dx = \
+                    words[:7]
+                dib_at = 14
+                dw = dh = sw = sh = None
+            else:
+                unsupported.append(hex(func) + "-short")
+                continue
+            if dib_at + 4 > len(params) or struct.unpack_from(
+                    "<I", params, dib_at)[0] not in (40, 12, 108, 124):
+                unsupported.append(hex(func) + "-no-dib")
+                continue
+            src_w, src_h, src_rgba, derr = _fp_decode_dib(params, dib_at)
+            if derr or not src_rgba:
+                unsupported.append(hex(func) + "-dib-decode")
+                continue
+            if func == 0x0D33:
+                sw, sh = src_w, num_scans
+                dw, dh = src_w, num_scans
+                sy = start_scan
+            x0, y0 = map_pt(dx, dy)
+            x1, y1 = map_pt(dx + dw, dy + dh)
+            blit((int(round(x0)), int(round(y0)),
+                  int(round(x1 - x0)), int(round(y1 - y0))),
+                 src_rgba, src_w, src_h, (sx, sy, sw, sh), rop)
+        elif func in (0x0922, 0x0B23) and len(words) >= 8:
+            # BitBlt/StretchBlt 無來源 DC 資料：僅 pattern/dest 型
+            # ROP（BLACKNESS/WHITENESS/DSTINVERT/PATCOPY 等）可繪
+            rop = struct.unpack_from("<I", params, 0)[0]
+            if func == 0x0922:
+                _sy, _sx, dh, dw, dy, dx = words[2:8]
+            elif len(words) >= 10:
+                _sh, _sw, _sy, _sx, dh, dw, dy, dx = words[2:10]
+            else:
+                unsupported.append(hex(func))
+                continue
+            if (rop >> 16) & 0xFF in (0x00, 0xFF, 0x55, 0xF0, 0x0F,
+                                      0x5A, 0xA5):
+                x0, y0 = map_pt(dx, dy)
+                x1, y1 = map_pt(dx + dw, dy + dh)
+                blit((int(x0), int(y0), int(x1 - x0), int(y1 - y0)),
+                     None, 0, 0, (0, 0, 0, 0), rop)
+            else:
+                unsupported.append(hex(func) + "-no-source")
+        elif func == 0x0626 and words:  # Escape
+            if words[0] == 15:          # MFCOMMENT 私有註解，非繪圖
+                pass
+            else:
+                unsupported.append("escape-%d" % words[0])
+        elif func in (0x0103, 0x0105, 0x0107, 0x0108, 0x010A, 0x0202,
+                      0x0209, 0x0231, 0x0234, 0x0035, 0x00F7, 0x0436,
+                      0x0037, 0x0220):
+            pass                        # 狀態/調色盤類：不影響子集繪製
+        else:
+            unsupported.append(hex(func))
+    err = None
+    if unsupported:
+        err = "WMF 部分記錄未支援/近似：" + ",".join(
+            sorted(set(unsupported))[:8])
+    return w, h, bytes(rgba), err
+
+def _fp_decode_picture(data):
+    """BMP/ICO/CUR payload → (w,h,rgba,format,error)。純標準庫，
+    不執行樣本；ICO 取最大 entry 並套 AND mask 透明。"""
+    fmt = _fp_picture_format(data)
+    if fmt == "GIF":
+        w, h, rgba, err = _fp_decode_gif(data)
+        return w, h, rgba, fmt, err
+    if fmt == "JPEG":
+        w, h, rgba, err = _fp_decode_jpeg(data)
+        return w, h, rgba, fmt, err
+    if fmt == "WMF":
+        w, h, rgba, err = _fp_decode_wmf(data)
+        return w, h, rgba, fmt, err
+    if fmt == "BMP":
+        bits_off = struct.unpack_from("<I", data, 10)[0]
+        # DIB 自 14 起；像素偏移以 bfOffBits 為準時需校正調色盤後位置：
+        # _fp_decode_dib 以 header+palette 推 bits，語料 bfOffBits 與
+        # 推算一致（量化驗證）；不一致時仍以推算為準並不假裝。
+        w, h, rgba, err = _fp_decode_dib(data, 14)
+        return w, h, rgba, fmt, err
+    if fmt in ("ICO", "CUR"):
+        cnt = struct.unpack_from("<H", data, 4)[0]
+        best = None
+        for k in range(cnt):
+            ew, eh = data[6 + 16 * k], data[7 + 16 * k]
+            sz, off = struct.unpack_from("<II", data, 6 + 16 * k + 8)
+            score = (ew or 256) * (eh or 256)
+            if best is None or score > best[0]:
+                best = (score, sz, off)
+        _score, sz, off = best
+        entry = data[off:off + sz]
+        if entry[:8] == b"\x89PNG\r\n\x1a\n":
+            return None, None, None, fmt, "ICO 內嵌 PNG（明標未支援）"
+        w, h, rgba, err = _fp_decode_dib(entry, 0, height_div=2)
+        if err:
+            return w, h, rgba, fmt, err
+        # AND mask：XOR 之後，1bpp、列 4-byte 對齊、由下而上
+        dib = struct.unpack_from("<I", entry, 0)[0]
+        bpp = struct.unpack_from("<H", entry, 14)[0] if dib >= 40 else \
+            struct.unpack_from("<H", entry, 10)[0]
+        pal_n = (1 << bpp) if bpp <= 8 else 0
+        xor_row = (((w * bpp) + 31) // 32) * 4
+        mask_off = dib + pal_n * (4 if dib >= 40 else 3) + xor_row * h
+        mask_row = (((w) + 31) // 32) * 4
+        rgba = bytearray(rgba)
+        for y in range(h):
+            base = mask_off + y * mask_row
+            if base >= len(entry):
+                break
+            yy = h - 1 - y
+            for x in range(w):
+                o = base + x // 8
+                if o < len(entry) and (entry[o] >> (7 - x % 8)) & 1:
+                    rgba[(yy * w + x) * 4 + 3] = 0
+        return w, h, bytes(rgba), fmt, None
+    return None, None, None, None, "非 BMP/ICO/GIF/JPEG/WMF payload（明標未解）"
+
+
+def _fp_tail_after_geometry(stream, geometry):
+    """幾何 marker+4×i16 之後的屬性尾段（找不到回 b''）。"""
+    if not geometry:
+        return b""
+    for i in range(len(stream) - 9):
+        if stream[i] in (2, 3, 4, 5, 7) and \
+                list(struct.unpack_from("<4h", stream, i + 1)) == list(geometry):
+            return stream[i + 9:]
+    return b""
+
+
+def _fp_scan_tail_props(tail, sizes):
+    """尾段屬性掃描：sizes={prop_id: 值 byte 數或 'str'}，遇 ff 事件/
+    終止或未知 id 即停。回 {prop_id: int/str}。"""
+    out = {}
+    i = 0
+    while i < len(tail):
+        pid = tail[i]
+        if pid == 0xFF or pid not in sizes:
+            break
+        n = sizes[pid]
+        if n == "str":
+            if i + 1 >= len(tail):
+                break
+            ln = tail[i + 1]
+            out[pid] = tail[i + 2:i + 2 + ln].decode("latin1", "replace")
+            i += 2 + ln
+            continue
+        if i + 1 + n > len(tail):
+            break
+        out[pid] = int.from_bytes(tail[i + 1:i + 1 + n], "little")
+        i += 1 + n
+    return out
+
+
+_FP_CARDBACK_NAMES = ["Red Checks", "Blue Checks", "Red Hatch",
+                      "Blue Hatch", "Robot", "Roses", "Leaves 1",
+                      "Leaves 2", "Fish", "Conch", "Castle", "Beach",
+                      "Hand"]
+_FP_SUIT_NAMES = ["Clubs", "Diamonds", "Hearts", "Spades"]
+
+
+def _fp_picture_mode(stream, class_name, geometry, pictures):
+    """圖片顯示模式（第十四輪 A＋第十五輪 D，證據見
+    work_v14/picmode/report.md、work_v15/picresid/report.md）。
+
+    Image：prop 0x0a=0xff 為 Stretch=True（證實）。
+    PictureBox：左上原尺寸裁切；prop 0x23 AutoSize 候選推定；
+    prop 0x2b DragIcon 為第二張圖（TTT 循序解析 prop43=pic），
+    預覽以右下 inset 徽章繪出（設計時標示，非 runtime 顯示）。
+    PictureClip：prop 0x07=Rows、0x08=Cols 證實；GraphicCell
+    （PICCLIP.VBX PROPINFO：picture 型別、無儲存 offset、預設 0）
+    在語料 7/7 串流缺席（循序解析全走完），目前格=預設 0 推定；
+    若串流出現 prop 0x09 則採用儲存值。runtime 不可見。
+    MhCardDeck：prop 0x0b=CardBack（MHCD200.VBX 列舉 0-12：
+    Red Checks..Hand，PROPINFO 預設 0；ICICLE DeckPick 陣列
+    index 與值 1-12 逐一對應、index0 缺省=0），缺省有效值 0；
+    Value 預設 0=Back（牌背朝上）；真牌面/牌背圖集在同目錄
+    MHCARDS.DLL BITMAP 1（962x495，13x5 格、pitch 74x99、
+    牌 72x97；列 0-3 花色 A-K、列 4 牌背 0-12）。
+    SSRibbon：prop 0x14=AutoSize（THREED.VBX 屬性序 Value/
+    GroupNumber/GroupAllowAllUp/PictureUp=0x11/PictureDn/
+    PictureDnChange/AutoSize；列舉 0/1=Adjust Picture Size To
+    Button/2=Adjust Button Size To Picture，預設 2），語料
+    55/55 值 1 且圖與幾何同尺寸（32x32=480twips）。"""
+    pics = [p for p in pictures or [] if p.get("width")]
+    if class_name == "Image":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(tail, {0x08: 1, 0x0A: 1, 0x0F: 1})
+        stretch = props.get(0x0A) == 0xFF
+        return dict(kind="image", mode="stretch" if stretch else "natural",
+                    stretch=stretch, prop_0a=props.get(0x0A),
+                    confidence="證實（屬性+幾何互證）",
+                    evidence="prop 0x0a=0xff ⇔ Stretch=True；缺省 False")
+    if class_name == "PictureBox":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(
+            tail, {0x0A: 1, 0x12: 2, 0x1A: 2, 0x42: 1, 0x62: 1, 0x23: 1,
+                   0x24: 1, 0x2D: 1, 0x2E: "str", 0x1E: 1})
+        is_wmf = bool(pics and pics[0].get("format") == "WMF")
+        drag = [p for p in pictures or []
+                if p.get("prop") == 0x2B and p.get("width")]
+        return dict(kind="picturebox",
+                    mode="stretch-metafile" if is_wmf else "crop-top-left",
+                    autosize_candidate=props.get(0x23) == 0xFF,
+                    scale_mode=props.get(0x1A),
+                    dragicon=bool(drag),
+                    dragicon_size=([drag[0]["width"], drag[0]["height"]]
+                                   if drag else None),
+                    confidence="裁切證實；AutoSize 候選推定；"
+                               "DragIcon 循序解析 prop43=pic",
+                    evidence="prop 0x23=0xff 與幾何≈圖片相關（推定 AutoSize）；"
+                             "metafile 依 VB 語意縮放至控制項；"
+                             "DragIcon 第二張圖預覽以 inset 徽章繪出")
+    if class_name == "VBX:PictureClip":
+        rows = cols = 1
+        spans = _fp_picture_spans2(stream, 0)
+        start = max([p["end"] for p in spans if not p.get("sentinel")],
+                    default=None)
+        if start is None:
+            at = stream.find(b"\xff\x06")
+            start = at + 6 if at >= 0 and len(stream) >= at + 6 and \
+                struct.unpack_from("<i", stream, at + 2)[0] == 0 else 0
+        seg = stream[start:]
+        props = _fp_scan_tail_props(seg, {0x07: 2, 0x08: 2, 0x09: 2})
+        rows = props.get(0x07, 1) or 1
+        cols = props.get(0x08, 1) or 1
+        cell_w = cell_h = None
+        if pics:
+            cell_w = pics[0]["width"] // cols
+            cell_h = pics[0]["height"] // rows
+        stored = props.get(0x09)
+        return dict(kind="pictureclip", mode="graphic-cell",
+                    rows=rows, cols=cols, cell_width=cell_w,
+                    cell_height=cell_h,
+                    graphic_cell=stored if stored is not None else 0,
+                    graphic_cell_stored=stored is not None,
+                    runtime_visible=False,
+                    confidence="Rows/Cols 證實（格尺寸互證）；"
+                               "目前格推定（無儲存值，預設 0）",
+                    evidence="prop 0x07=Rows、0x08=Cols（u16，缺省 1）；"
+                             "GraphicCell 為 PICCLIP.VBX PROPINFO "
+                             "picture 型別無儲存 offset、預設 0，"
+                             "語料串流 7/7 缺席；runtime 不可見")
+    if class_name == "VBX:MhCardDeck":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = _fp_scan_tail_props(
+            tail, {0x06: 1, 0x07: 1, 0x09: 2, 0x0A: 1, 0x0B: 1})
+        back = props.get(0x0B)
+        effective = back if back is not None and 0 <= back <= 12 else 0
+        return dict(kind="mhcarddeck", mode="card-back",
+                    card_back=back,
+                    card_back_effective=effective,
+                    card_back_name=_FP_CARDBACK_NAMES[effective],
+                    card_back_default=back is None,
+                    autosize=props.get(0x0A) == 0xFF,
+                    value_suit_props={hex(k): props[k]
+                                      for k in (0x06, 0x07) if k in props},
+                    face="down（Value 預設 0=Back，MHCD200.VBX 列舉）",
+                    atlas=dict(file="MHCARDS.DLL", bitmap_id=1,
+                               cols=13, rows=5, pitch=[74, 99],
+                               card=[72, 97], back_row=4,
+                               back_col=effective),
+                    props={hex(k): v for k, v in props.items()},
+                    confidence="CardBack 證實（VBX 列舉+串流+DeckPick "
+                               "對應）；牌面圖集在 MHCARDS.DLL",
+                    evidence="prop 0x0b=CardBack 列舉 0-12（Red Checks.."
+                             "Hand，PROPINFO 預設 0，缺省有效值 0）；"
+                             "同目錄有 MHCARDS.DLL 時繪真牌背，"
+                             "無檔時序號近似明標")
+    if class_name == "VBX:SSRibbon":
+        tail = _fp_tail_after_geometry(stream, geometry)
+        props = {}
+        i = 0
+        sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1, 0x15: 1,
+                 0x17: 4, 0x18: 2, 0x19: 1}
+        while i < len(tail):
+            pid = tail[i]
+            if pid == 0x11:             # PictureUp：<i32 len><payload>
+                if i + 5 > len(tail):
+                    break
+                ln = struct.unpack_from("<i", tail, i + 1)[0]
+                if ln < 0 or i + 5 + ln > len(tail):
+                    break
+                props[pid] = ln
+                i += 5 + ln
+                continue
+            if pid not in sizes or i + 1 + sizes[pid] > len(tail):
+                break
+            props[pid] = int.from_bytes(
+                tail[i + 1:i + 1 + sizes[pid]], "little")
+            i += 1 + sizes[pid]
+        autosize = props.get(0x14)
+        mode = {1: "stretch", 2: "natural", 0: "crop-top-left"}.get(
+            autosize, "crop-top-left")
+        return dict(kind="ssribbon", mode=mode, autosize=autosize,
+                    autosize_name={0: "0（不調整，推定）",
+                                   1: "1 - Adjust Picture Size To Button",
+                                   2: "2 - Adjust Button Size To Picture"}
+                    .get(autosize),
+                    group_number=props.get(0x0F),
+                    props={hex(k): v for k, v in props.items()},
+                    confidence="AutoSize 證實（THREED.VBX 屬性序+列舉）；"
+                               "圖與幾何同尺寸時模式等效",
+                    evidence="prop 0x11=PictureUp、0x14=AutoSize"
+                             "（預設 2）；語料 55/55 值 1、32x32 圖"
+                             "=480twips 幾何")
+    return None
+
+
+def _fp_ne_bitmap_rgba(data, bitmap_id=1):
+    """NE 檔案 BITMAP 資源 → (w,h,rgba,err)。靜態解析資源表
+    （只讀，不執行）；供 MHCARDS.DLL 牌面圖集等外部 VBX/DLL
+    bitmap 提取。找不到回 err 明標。"""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None, None, None, "非 MZ/NE 檔案"
+    ne = struct.unpack_from("<H", data, 0x3C)[0]
+    if data[ne:ne + 2] != b"NE":
+        return None, None, None, "找不到 NE 表頭"
+    res_off = struct.unpack_from("<H", data, ne + 0x24)[0]
+    p = ne + res_off
+    if p + 2 > len(data):
+        return None, None, None, "NE 資源表截斷"
+    shift = struct.unpack_from("<H", data, p)[0]
+    p += 2
+    while p + 8 <= len(data):
+        rtype, count = struct.unpack_from("<HH", data, p)
+        p += 8
+        if rtype == 0:
+            break
+        for _ in range(count):
+            if p + 12 > len(data):
+                return None, None, None, "NE 資源表截斷"
+            off, length, _flags, rid, _h, _u = struct.unpack_from(
+                "<HHHHHH", data, p)
+            p += 12
+            if (rtype & 0x7FFF) == 2 and (rid & 0x7FFF) == bitmap_id:
+                blob = data[off << shift:(off << shift) + (length << shift)]
+                return _fp_decode_dib(blob, 0)
+    return None, None, None, "NE 無 BITMAP id=%d 資源" % bitmap_id
+
+
+def _fp_mhcards_cell(atlas_rgba, atlas_w, atlas_h, row, col):
+    """MHCARDS.DLL 圖集格 → (72,97,rgba)。圖集 962x495、13x5 格、
+    pitch 74x99、牌面 72x97（靜態實測）；列 0-3 花色
+    （Clubs/Diamonds/Hearts/Spades）A-K、列 4 牌背 0-12。"""
+    cw, ch, pitch_x, pitch_y = 72, 97, 74, 99
+    if atlas_rgba is None or not (0 <= row < 5 and 0 <= col < 13):
+        return None, None, None
+    x0, y0 = col * pitch_x, row * pitch_y
+    if x0 + cw > atlas_w or y0 + ch > atlas_h:
+        return None, None, None
+    out = bytearray(cw * ch * 4)
+    for y in range(ch):
+        src = ((y0 + y) * atlas_w + x0) * 4
+        out[y * cw * 4:(y + 1) * cw * 4] = atlas_rgba[src:src + cw * 4]
+    return cw, ch, bytes(out)
+
+def _fp_parse_form_head_pictures(stream):
+    """表單 head 的 Picture(21)/Icon(23)（推定）：只在 head 前
+    512 B 找首個驗證通過或哨兵者，避免 caption/幾何位元組假命中。"""
+    out = []
+    seen = set()
+    for pic in _fp_picture_spans2(stream[:512] + stream[512:], 0):
+        if pic["prop"] not in (0x21, 0x23) or pic["start"] >= 512:
+            continue
+        if pic["prop"] in seen:
+            continue
+        seen.add(pic["prop"])
+        out.append(pic)
+        if len(seen) == 2:
+            break
+    return out
+
+
+def _fp_runtime_caption_candidates(report):
+    """runtime caption 指派對映（第十四輪 B，證據分級，不覆蓋設計值）。
+
+    掃偽 Basic 行首 `.prop_00 = ...` 全部指派（含非字面 RHS；
+    is_literal 區分第十三輪字面口徑）。分級：
+    D 描述子證實：目標 heap operand 在 id2 模組模板有控制項描述子
+      三元組 [0x40xx 類別字][0x8000+index][0] 結尾於 operand
+      （descriptor_off = operand-6），index 對到模組表單控制項；
+    D2 描述子索引：三元組存在但表單未歸屬，只知 index；
+    A 直接索引：ctl_<idx>（operand 0x8000+idx）同表單；
+    A2 跨模組 ctl：索引範圍+陣列性+caption 類別唯一歸屬表單（推定），
+      不唯一者只保留 index；A 具名控制項：VB2 operand 0x8000+idx
+      已由偽 Basic 命名還原真名且在本表單名單（第十五輪 A，
+      SL Label1 陣列 24 筆）；
+    B 唯一文字（推定）：正規化 & 後與同表單非選單控制項設計
+      caption 唯一相同；global_ 目標（他表單物件）不套 B
+      （BOGLE 選單同文假陽性實測）；
+    C 表單 caption 相同（推定）；G 全域物件身分未解；其餘未對映。
+    設計 caption（design_caption / 逐實例 design_captions_by_instance）
+    與 runtime 指派值（text/texts/rhs）分開欄位。陣列字面索引解析到
+    實例（instance_resolved），變數索引保留 array_index_expr。
+    回 {表單或模組名: [候選]}，候選含 segment 供同名模組去重。"""
+    import re as _re
+    forms_list = (report or {}).get("forms") or []
+    forms = {f.get("name"): f for f in forms_list}
+    out = {}
+
+    def _norm(s):
+        return (s or "").replace("&", "").strip()
+
+    def _design(form, idx, expr):
+        """回 (design_caption, by_instance, instance_resolved, array_index)。"""
+        recs = [r for r in (form.get("control_records") or [])
+                if r.get("index") == idx]
+        by_inst = {str(r.get("array_index")): r.get("caption")
+                   for r in recs if r.get("array_index") is not None}
+        arr = None
+        if expr is not None and _re.fullmatch(r"-?\d+", str(expr).strip()):
+            arr = int(str(expr).strip())
+            for r in recs:
+                if r.get("array_index") == arr:
+                    return r.get("caption"), by_inst, True, arr
+            return None, by_inst, False, arr
+        if expr is None and len(recs) == 1:
+            return recs[0].get("caption"), by_inst, True, \
+                recs[0].get("array_index")
+        if expr is None and recs and not by_inst:
+            return recs[0].get("caption"), by_inst, True, None
+        return None, by_inst, False, None
+
+    for mod in (report or {}).get("modules") or []:
+        desc_form_name = mod.get("descriptor_form") or (
+            mod.get("name") if mod.get("name") in forms else None)
+        form = forms.get(desc_form_name) or {}
+        recs = form.get("control_records") or []
+        cap_map = {}
+        for r in recs:
+            if r.get("caption") and "Menu" not in (r.get("class_guess") or ""):
+                cap_map.setdefault(_norm(r["caption"]), []).append(r)
+        descriptors = mod.get("control_descriptors") or {}
+        for proc, lines in (mod.get("pseudo_basic") or {}).items():
+            for line in lines:
+                m = _re.match(
+                    r"\s*([A-Za-z_][\w]*(?:\(([^)]*)\))?)\.prop_00\s*=\s*(.+)$",
+                    line)
+                if not m:
+                    continue
+                target, expr, rhs = m.group(1), m.group(2), m.group(3).strip()
+                texts = _re.findall(r'"([^"]*)"', rhs)
+                cand = {"target": target, "text": texts[0] if texts else "",
+                        "texts": texts, "rhs": rhs,
+                        "is_literal": bool(texts), "proc": proc,
+                        "segment": mod.get("segment"),
+                        "module": mod.get("name"),
+                        "form": desc_form_name, "tier": None,
+                        "confidence": "未解", "control": None,
+                        "index": None, "array_index": None,
+                        "array_index_expr": expr,
+                        "instance_resolved": False,
+                        "design_caption": None,
+                        "design_captions_by_instance": {},
+                        "control_class": None,
+                        "prop_semantic": None,
+                        "evidence": None}
+                base = target.split("(")[0]
+                heap_m = _re.fullmatch(
+                    r"(?:var_seg\d+|local|global)_([0-9a-fA-F]+)", base)
+                ctl_m = _re.fullmatch(r"ctl_(\d+)", base)
+                if heap_m and not base.startswith("global_"):
+                    desc = descriptors.get(str(int(heap_m.group(1), 16)))
+                    if desc:
+                        idx = desc.get("index")
+                        cand["index"] = idx
+                        cand["evidence"] = (
+                            f"id2 模板描述子 @{desc.get('descriptor_off')} "
+                            f"[{desc.get('class_word'):#06x}]"
+                            f"[{0x8000 + idx:#06x}][0000] 結尾於 operand "
+                            f"0x{int(heap_m.group(1), 16):x}"
+                            + (f"；{mod.get('descriptor_source')}"
+                               if mod.get("descriptor_source") else ""))
+                        names = form.get("controls") or []
+                        if form and idx and 1 <= idx <= len(names):
+                            cand.update(
+                                tier="D-描述子證實（id2 heap 三元組）",
+                                confidence="證實",
+                                control=names[idx - 1] or None)
+                            (cand["design_caption"],
+                             cand["design_captions_by_instance"],
+                             cand["instance_resolved"],
+                             cand["array_index"]) = _design(form, idx, expr)
+                        else:
+                            cand.update(
+                                tier="D2-描述子索引（表單未歸屬）",
+                                confidence="證實（僅 index）")
+                if cand["tier"] is None and ctl_m:
+                    idx = int(ctl_m.group(1))
+                    cand["index"] = idx
+                    names = form.get("controls") or []
+                    if form and 1 <= idx <= len(names) and names[idx - 1]:
+                        cand.update(tier="A-直接索引證實（operand 0x8000+idx）",
+                                    confidence="證實",
+                                    control=names[idx - 1],
+                                    evidence="ctl operand 0x8000+index 同表單")
+                        (cand["design_caption"],
+                         cand["design_captions_by_instance"],
+                         cand["instance_resolved"],
+                         cand["array_index"]) = _design(form, idx, expr)
+                    else:
+                        # 跨模組：索引範圍+陣列性+caption 類別唯一歸屬
+                        cands_f = []
+                        for f2 in forms_list:
+                            names2 = f2.get("controls") or []
+                            if not (1 <= idx <= len(names2)
+                                    and names2[idx - 1]):
+                                continue
+                            recs2 = [r for r in
+                                     f2.get("control_records") or []
+                                     if r.get("index") == idx]
+                            if not recs2:
+                                continue
+                            if expr is not None and not any(
+                                    r.get("array_index") is not None
+                                    for r in recs2):
+                                continue
+                            cls = recs2[0].get("class_guess") or ""
+                            if not any(k in cls for k in (
+                                    "Label", "CommandButton", "OptionButton",
+                                    "CheckBox", "Frame", "Menu", "SS")):
+                                continue
+                            cands_f.append(f2)
+                        if len(cands_f) == 1:
+                            f2 = cands_f[0]
+                            cand.update(
+                                tier="A2-跨模組 ctl 唯一歸屬（推定）",
+                                confidence="推定", form=f2.get("name"),
+                                control=f2["controls"][idx - 1],
+                                evidence="唯一表單具此 index+陣列性+"
+                                         "caption 類別")
+                            (cand["design_caption"],
+                             cand["design_captions_by_instance"],
+                             cand["instance_resolved"],
+                             cand["array_index"]) = _design(f2, idx, expr)
+                        else:
+                            cand.update(
+                                tier="A2-跨模組 ctl 索引（表單未歸屬）",
+                                confidence="證實（僅 index）",
+                                evidence=f"候選表單 {len(cands_f)} 個")
+                if cand["tier"] is None and form and \
+                        base in (form.get("controls") or []):
+                    # 第十五輪 A：具名控制項（VB2 真名還原）
+                    idx = (form.get("controls") or []).index(base) + 1
+                    cand["index"] = idx
+                    cand.update(
+                        tier="A-具名控制項證實（VB2 operand 索引真名）",
+                        confidence="證實", control=base,
+                        evidence="偽 Basic 目標為本表單控制項真名"
+                                 "（operand 0x8000+index 還原）")
+                    (cand["design_caption"],
+                     cand["design_captions_by_instance"],
+                     cand["instance_resolved"],
+                     cand["array_index"]) = _design(form, idx, expr)
+                if cand["tier"] is None and cand["text"] and \
+                        not base.startswith("global_") and \
+                        len(cap_map.get(_norm(cand["text"]), [])) == 1:
+                    r = cap_map[_norm(cand["text"])][0]
+                    cand.update(tier="B-唯一 caption 文字相同（推定）",
+                                confidence="推定",
+                                control=r.get("name"),
+                                index=r.get("index"),
+                                array_index=r.get("array_index"),
+                                design_caption=r.get("caption"),
+                                instance_resolved=True,
+                                evidence="runtime 字面值=設計 caption（唯一、"
+                                         "非選單）")
+                if cand["tier"] is None and cand["text"] and form and \
+                        form.get("caption") == cand["text"]:
+                    cand.update(tier="C-表單 caption 相同（推定）",
+                                confidence="推定", control="(表單本身)",
+                                design_caption=form.get("caption"),
+                                evidence="runtime 字面值=表單設計 caption")
+                if cand["tier"] is None and base.startswith("global_"):
+                    # 第十五輪 A 分帶（仍未解不升級）：字面值與某
+                    # 表單設計 caption 相等/為其前綴者，候選表單
+                    # 明列供判讀（多表單同 caption 時不唯一）
+                    _cand_forms = []
+                    if cand["text"]:
+                        for _f2 in forms_list:
+                            _fc = _f2.get("caption") or ""
+                            if _fc and (_fc == cand["text"] or
+                                        cand["text"].startswith(_fc) or
+                                        _fc.startswith(cand["text"])):
+                                _cand_forms.append(_f2.get("name"))
+                    cand.update(
+                        tier="G-全域物件（身分未解）",
+                        evidence="global_ 描述子指向他模組物件，"
+                                 "符號綁定未解，不猜"
+                                 + (f"；字面值近表單 caption，候選表單"
+                                    f"{_cand_forms}（推定分帶）"
+                                    if _cand_forms else ""))
+                    cand["candidate_forms"] = _cand_forms
+                # 第十五輪 A：對映類別與 prop_00 語意定案欄。
+                # 主+盲 D/A/A2 對映類別僅 Label/CommandButton/
+                # OptionButton/Frame（TextBox 0 例，Text 為
+                # prop_0b），prop_00=Caption 對此四類證實。
+                if cand.get("index") and form:
+                    _recs = [r for r in
+                             form.get("control_records") or []
+                             if r.get("index") == cand["index"]]
+                    if _recs:
+                        cand["control_class"] = (
+                            _recs[0].get("class_guess") or "").replace(
+                                "（推定）", "") or None
+                if cand.get("control") == "(表單本身)":
+                    cand["control_class"] = "Form"
+                if cand["control_class"] in (
+                        "Label", "CommandButton", "CheckBox",
+                        "OptionButton", "Frame", "Menu", "Form"):
+                    cand["prop_semantic"] = "Caption（證實）"
+                out.setdefault(cand["form"] or mod.get("name"),
+                               []).append(cand)
+    # B 一致性：同 (segment, 目標) 對到多個不同控制項者降級未對映
+    for cands in out.values():
+        by_target = {}
+        for cand in cands:
+            if cand["tier"] and cand["tier"].startswith("B-"):
+                key = (cand.get("segment"), cand["target"].split("(")[0])
+                by_target.setdefault(key, set()).add(cand["index"])
+        for cand in cands:
+            if cand["tier"] and cand["tier"].startswith("B-"):
+                key = (cand.get("segment"), cand["target"].split("(")[0])
+                if len(by_target.get(key, ())) > 1:
+                    cand.update(tier="B-矛盾降級（同目標多控制項，未對映）",
+                                confidence="未解", control=None,
+                                index=None, array_index=None,
+                                design_caption=None)
+    return out
+
+# --- 第十四輪 C2：外觀屬性循序解析（decoder/GUI 共用同一段）---
+# 證據：work_v14/appearance/report.md。屬性串流文法：[類別碼/VBX 名]
+# 後接屬性列，每項 [ff] <prop id> <值>，值型別依類別表；結尾
+# ff<n> + 2n bytes 事件尾段。循序解析成功（parse_ok）時屬性值為
+# 屬性槽錨定（證實）；語意對映（哪個 id 是 BackColor 等）依值域/
+# 語境分級，見 _fp_appearance 的 confidence 欄位，不硬猜。
+# 型別碼：u8/bool/u16/i16/i32/color/geom8/geom16/str/font/pic
+_FP_PROP_TYPES = {}
+def _fp_pt(classes, ids, typ):
+    for _c in classes:
+        for _i in ids:
+            _FP_PROP_TYPES[(_c, _i)] = typ
+_fp_pt(["Label", "Frame", "CommandButton", "CheckBox", "OptionButton",
+        "Form"], [0], "str")
+_fp_pt(["Menu"], [3], "str")
+_fp_pt(["TextBox", "ComboBox"], [11], "str")
+_fp_pt(["VBX:SSCommand", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSPanel"], [11], "str")
+_fp_pt(["Form"], [36], "str")
+_fp_pt(["FileListBox"], [13], "str")
+_fp_pt(["PictureBox"], [46], "str")
+_fp_pt(["VBX:SSPanel"], [15], "str")
+_fp_pt(["VBX:MhCardDeck"], [17], "str")
+_fp_pt(["VBX:MhCardDeck"], [15], "u8")
+_fp_pt(["Label", "Frame", "CheckBox", "OptionButton", "Form"], [3, 4],
+       "color")
+_fp_pt(["TextBox", "ListBox", "ComboBox", "DriveListBox", "DirListBox",
+        "FileListBox"], [2, 3], "color")
+_fp_pt(["PictureBox"], [1, 4, 31], "color")
+_fp_pt(["Shape"], [2, 3, 15], "color")
+_fp_pt(["Line", "CommandButton"], [2, 3], "color")
+_FP_PROP_TYPES[("CommandButton", 2)] = "u16"
+_fp_pt(["VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:SSRibbon"], [3], "color")
+_fp_pt(["VBX:SSPanel"], [22], "color")
+_fp_pt(["VBX:MhCardDeck"], [18], "color")
+_fp_pt(["Form"], [30], "color")
+_fp_pt(["Label", "Frame", "CheckBox", "OptionButton", "PictureBox"],
+       [5], "geom8")
+_fp_pt(["CommandButton", "TextBox", "ListBox", "ComboBox",
+        "DriveListBox", "DirListBox", "FileListBox", "Shape"], [4],
+       "geom8")
+_fp_pt(["Image"], [3], "geom8")
+_fp_pt(["HScrollBar", "VScrollBar"], [2], "geom8")
+_fp_pt(["Form"], [5], "geom16")
+_fp_pt(["Line"], [3, 4, 5, 6], "i32")
+_fp_pt(["Timer"], [3, 7, 8], "i32")
+# 第十五輪 E：ClfFld100/TxtWnd 幾何為 ff02 後 prop3（見下），
+# MhThreed 幾何 pid 未證（marker2 候選、文法 prop32 先失敗），
+# 三者移出 geom4 群組，避免 pid 表假證據。
+_fp_pt(["VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:Grid", "VBX:MhInvisible"], [4], "geom8")
+# 第十五輪 E：VBX ff02 <4B> 後接幾何（ClfFld100/TxtWnd/HMeter geom3、
+# Grid geom4；主+盲 5/5 對齊掃描幾何、HMeter 因此找回幾何）。
+# prop2 語意未解，i32 型別為對齊推定；幾何 confidence 因此只計推定
+# （文法亦未走完）。MhThreed 幾何 marker2 候選但文法在 prop32
+# 先失敗，不加表硬猜。見 work_v15/geom/report.md。
+_fp_pt(["VBX:ClfFld100", "VBX:TxtWnd", "VBX:HMeter", "VBX:Grid"],
+       [2], "i32")
+_fp_pt(["VBX:ClfFld100", "VBX:TxtWnd", "VBX:HMeter"], [3], "geom8")
+_fp_pt(["VBX:MMControl"], [7], "geom8")
+_fp_pt(["VBX:MhCardDeck", "VBX:GRAPH"], [2], "geom8")
+_fp_pt(["VBX:SSRibbon"], [4], "geom8")
+_fp_pt(["VBX:CommonDialog"], [37], "geom8")
+_fp_pt(["VBX:PictureClip"], [17], "geom16")
+_fp_pt(["Label", "TextBox", "Frame", "CheckBox", "OptionButton",
+        "PictureBox", "Form", "VBX:SSCommand", "VBX:SSCheck",
+        "VBX:SSOption", "VBX:SSPanel", "VBX:SSFrame"], [12], "font")
+_fp_pt(["CommandButton", "ListBox"], [11], "font")
+for _c, _i in [("Label", 2), ("Image", 1), ("Line", 1), ("Shape", 1),
+               ("Menu", 1), ("TextBox", 1), ("Frame", 2),
+               ("CheckBox", 2), ("OptionButton", 2), ("ListBox", 1),
+               ("ComboBox", 1), ("DriveListBox", 1), ("DirListBox", 1),
+               ("FileListBox", 1), ("HScrollBar", 1), ("VScrollBar", 1),
+               ("Timer", 1), ("PictureBox", 2), ("VBX:SSCheck", 1),
+               ("VBX:SSOption", 1), ("VBX:SSRibbon", 1),
+               ("VBX:SSCommand", 1), ("VBX:SSPanel", 1),
+               ("VBX:SSFrame", 1), ("VBX:MhCardDeck", 1),
+               ("VBX:Grid", 1), ("VBX:GRAPH", 1), ("VBX:MMControl", 1),
+               ("VBX:PictureClip", 1), ("VBX:MhInvisible", 1),
+               ("VBX:MhThreed", 1), ("VBX:CommonDialog", 1),
+               ("VBX:ClfFld100", 1), ("VBX:TxtWnd", 1)]:
+    _FP_PROP_TYPES[(_c, _i)] = "u16"
+for _c, _i in [("Label", 18), ("Frame", 18), ("CheckBox", 18),
+               ("OptionButton", 18), ("TextBox", 18),
+               ("CommandButton", 17), ("PictureBox", 18),
+               ("ComboBox", 18), ("ListBox", 17), ("DriveListBox", 11),
+               ("DirListBox", 11), ("FileListBox", 11),
+               ("HScrollBar", 9), ("VScrollBar", 9),
+               ("VBX:SSFrame", 20), ("VBX:SSCheck", 20),
+               ("VBX:SSOption", 20), ("VBX:SSPanel", 13),
+               ("VBX:MhInvisible", 12)]:
+    _FP_PROP_TYPES[(_c, _i)] = "u16"
+_fp_pt(["Image"], [2], "pic")
+_fp_pt(["PictureBox"], [3, 43], "pic")
+_fp_pt(["VBX:PictureClip"], [6], "pic")
+_fp_pt(["VBX:SSRibbon"], [17], "pic")
+_fp_pt(["Form"], [33, 35], "pic")
+_fp_pt(["Label"], [10, 19, 20, 31], "u8")
+_fp_pt(["Label"], [24, 30], "bool")
+_fp_pt(["Form"], [49], "bool")
+_FP_PROP_TYPES[("Form", 30)] = "color"
+_fp_pt(["CommandButton"], [8, 9, 10, 24], "u8")
+_fp_pt(["CommandButton"], [19, 20], "bool")
+_fp_pt(["CommandButton"], [25], "str")
+_fp_pt(["CommandButton"], [27], "i32")
+_fp_pt(["Frame"], [10, 20], "u8")
+_fp_pt(["CheckBox"], [10, 19], "u8")
+_fp_pt(["OptionButton"], [9, 10, 23], "u8")
+_fp_pt(["OptionButton"], [19], "bool")
+_fp_pt(["PictureBox"], [9, 10, 11, 28, 30, 36, 42, 45, 48, 64, 66,
+                       98], "u8")
+_fp_pt(["PictureBox"], [35], "bool")
+_fp_pt(["PictureBox"], [26], "u16")
+_fp_pt(["Image"], [7, 8, 15], "u8")
+_fp_pt(["Image"], [10], "bool")
+_fp_pt(["TextBox"], [8, 9, 19, 24, 32, 36, 0], "u8")
+_fp_pt(["TextBox"], [23], "bool")
+_fp_pt(["TextBox"], [35], "u8")
+_fp_pt(["Menu"], [4, 6, 7], "bool")
+_fp_pt(["Menu"], [2, 5], "u8")
+_fp_pt(["Menu"], [8], "u16")
+_fp_pt(["Line"], [7, 10], "u8")
+_fp_pt(["Line"], [12], "u16")
+_fp_pt(["Shape"], [8, 11, 13, 16, 17], "u8")
+_fp_pt(["Shape"], [14], "u16")
+_fp_pt(["Form"], [9, 11, 27, 29, 34, 37, 38, 39, 40, 46, 50, 64, 66,
+                  98], "u8")
+_fp_pt(["Form"], [25, 44, 45], "u16")
+_fp_pt(["Form"], [42], "u8")
+# 第二十輪 B：Form prop43 u8（推定；WinCraps aboutfrm 零控制項
+# 表單 head 尾 2a00 2b00 ff04，2b 後接 00 且其後恰為結束標記，
+# 型別比照相鄰 prop42/46 u8，語意未解不指派欄位）
+_fp_pt(["Form"], [43], "u8")
+_fp_pt(["Form"], [53, 54, 55, 56], "i32")
+# 第十七輪 B：Form 28=DrawWidth(u16)/31=DrawMode(u8)/
+# 51=HelpContextID(i32)，補齊後 FontMonster 12/12、
+# WavSorter 13/13 表單 head 循序走完（probe7 證實）
+_fp_pt(["Form"], [28], "u16")
+_fp_pt(["Form"], [31], "u8")
+_fp_pt(["Form"], [51], "i32")
+_fp_pt(["ListBox"], [9, 10, 29], "u8")
+_fp_pt(["ListBox"], [28], "u16")
+_fp_pt(["ListBox", "ComboBox"], [21, 22], "bool")
+_fp_pt(["ComboBox"], [9, 31], "u8")
+_fp_pt(["DriveListBox", "DirListBox", "FileListBox"], [9], "u8")
+_fp_pt(["HScrollBar", "VScrollBar"], [10, 11, 12, 13, 14], "i16")
+_fp_pt(["Timer"], [2], "bool")
+_fp_pt(["VBX:SSFrame"], [24, 25, 26], "u8")
+_fp_pt(["VBX:SSCommand"], [8, 9, 20, 24, 26, 29], "u8")
+# 第十五輪 A：SSCommand prop22=caption str（Subliminal 新版
+# THREED 10 例，舊版 prop11）；prop23=圖片（主語料恆 0 與
+# 舊 i32=0 相容，Subliminal Picture len>0 payload 走完串流）
+_fp_pt(["VBX:SSCommand"], [22], "str")
+_fp_pt(["VBX:SSCommand"], [23], "pic")
+_FP_PROP_TYPES[("VBX:SSCommand", 20)] = "u16"
+_FP_PROP_TYPES[("VBX:SSCommand", 24)] = "u16"
+_fp_pt(["VBX:SSOption", "VBX:SSCheck"], [21, 24, 26], "u8")
+_fp_pt(["VBX:SSPanel"], [8, 9, 20, 25, 26, 27, 30, 33, 34], "u8")
+_fp_pt(["VBX:SSPanel"], [23, 24], "u16")
+_fp_pt(["VBX:SSPanel"], [28], "bool")
+_fp_pt(["VBX:SSPanel"], [31], "i32")
+_fp_pt(["VBX:MhCardDeck"], [6, 7, 11], "u8")
+_fp_pt(["VBX:MhCardDeck"], [9], "u16")
+_fp_pt(["VBX:MhCardDeck"], [10], "bool")
+_fp_pt(["VBX:SSRibbon"], [15, 24], "u16")
+_fp_pt(["VBX:SSRibbon"], [18, 23], "i32")
+_fp_pt(["VBX:SSRibbon"], [19, 20, 21, 25], "u8")
+_fp_pt(["VBX:MMControl"], [6, 10], "u16")
+_fp_pt(["VBX:MMControl"], [14], "u8")
+_fp_pt(["VBX:PictureClip"], [7, 8], "u16")
+_fp_pt(["VBX:CommonDialog"], [26], "bool")
+_fp_pt(["VBX:Grid"], [16, 17, 18, 19, 23, 24, 25, 26, 42], "u16")
+_fp_pt(["VBX:Grid"], [8, 29, 40, 45], "u8")  # 08=u8 非 u16（v15）
+_fp_pt(["VBX:Grid"], [2], "i32")
+_fp_pt(["VBX:GRAPH"], [8, 16, 20, 22, 23, 24, 25, 29], "u16")
+_fp_pt(["VBX:GRAPH"], [19, 61, 79, 80], "i32")
+_fp_pt(["VBX:GRAPH"], [26], "u8")
+_fp_pt(["VBX:MhThreed"], [32, 34], "u8")
+_fp_pt(["VBX:MhThreed"], [37], "bool")
+_fp_pt(["VBX:MhThreed"], [18, 19, 21, 22, 23, 24, 35], "color")
+_fp_pt(["VBX:MhThreed"], [25, 26, 27, 28, 30, 39], "u16")
+_fp_pt(["Form"], [10, 11], "u8")  # WindowState/MousePointer（v15）
+_fp_pt(["Form"], [47], "str")  # VB1 表單尾段名稱字串（v15）
+_fp_pt(["TextBox"], [10], "u8")  # Visible 槽（v15）
+_fp_pt(["VBX:MhThreed"], [2], "geom8")
+_fp_pt(["PictureBox"], [67], "u8")  # ScaleMode=0 後尾槽（v15）
+_fp_pt(["PictureBox"], [38], "str")  # Tag 候選（SWATM，v15）
+_fp_pt(["Timer"], [6], "i32")  # VB1 設計位置打包（v15）
+_fp_pt(["HScrollBar", "VScrollBar"], [6], "u8")
+_fp_pt(["Label"], [31], "u8")  # BackStyle 槽（v15 更正，非 10）
+_fp_pt(["VBX:MhInvisible"], [5], "geom8")
+# 第十六輪：跨語料（主31+盲8+v15新9+v16新44）對齊驗證型別表。
+# 方法 work_v16/solve_props2.py：未知 pid 候選寬度試走被阻擋串流，
+# 走完數/pid 遞增/值域評分唯一最佳才入表；寬度推定，語意未定名者
+# 不指派欄位語意。證據 work_v16/proposed_props2.json。
+_fp_pt(["ComboBox"], [12], "font")
+_fp_pt(["DirListBox"], [16], "font")
+_fp_pt(["DriveListBox"], [16], "font")
+_fp_pt(["VBX:CommonDialog"], [5], "font")
+_fp_pt(["VBX:Grid"], [10], "font")
+_fp_pt(["VBX:SSPanel"], [16], "font")
+# 第十九輪 MODEL 更正：SSRibbon prop13=Tag(str)/14=Value(u8)，
+# 舊 font 型別為誤判（MODEL pprops 無 FontName）
+_fp_pt(["VBX:SSRibbon"], [13], "str")
+_fp_pt(["VBX:SSRibbon"], [14], "u8")
+_fp_pt(["VBX:vsPrinter"], [4], "font")
+_fp_pt(["VBX:MhFileList"], [27], "geom8")
+_fp_pt(["VBX:VideoSoftElastic"], [4], "geom8")
+_fp_pt(["ComboBox"], [35], "i32")
+_fp_pt(["DirListBox"], [28], "i32")
+_fp_pt(["DriveListBox"], [28], "i32")
+_fp_pt(["FileListBox"], [35], "i32")
+_fp_pt(["ListBox"], [35], "i32")
+_fp_pt(["Menu"], [12], "i32")
+_fp_pt(["PictureBox"], [49], "i32")
+_fp_pt(["TextBox"], [37, 38], "i32")
+_fp_pt(["VBX:CGroupBox"], [4], "i32")
+_fp_pt(["VBX:CommonDialog"], [10, 11], "i32")
+_fp_pt(["VBX:Label3D"], [3], "i32")
+_fp_pt(["VBX:SSDir"], [4], "i32")
+_fp_pt(["VScrollBar"], [21], "i32")
+_fp_pt(["CommandButton"], [23], "pic")
+_fp_pt(["DirListBox"], [24], "pic")
+_fp_pt(["FileListBox"], [31], "pic")
+_fp_pt(["Label"], [27], "pic")
+_fp_pt(["ListBox"], [25], "pic")
+_fp_pt(["CheckBox"], [24], "str")
+_fp_pt(["HScrollBar"], [19], "str")
+_fp_pt(["Label"], [29], "str")
+_fp_pt(["ListBox"], [27], "str")
+_fp_pt(["OptionButton"], [24], "str")
+_fp_pt(["Shape"], [10], "str")
+_fp_pt(["TextBox"], [33], "str")
+_fp_pt(["VBX:CGroupBox"], [0], "str")
+_fp_pt(["VBX:MsgBlaster"], [8], "str")
+_fp_pt(["VBX:SSCheck"], [22], "str")
+_fp_pt(["VBX:SSPanel"], [14], "str")
+_fp_pt(["PictureBox"], [29], "u16")
+_fp_pt(["VBX:Label3D"], [1], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [3], "u16")
+_fp_pt(["ComboBox"], [0, 65], "u8")
+_fp_pt(["Label"], [11, 26], "u8")
+_fp_pt(["Menu"], [11], "u8")
+_fp_pt(["PictureBox"], [32, 50], "u8")
+_fp_pt(["VBX:SSCommand"], [10, 25, 27], "u8")
+_fp_pt(["VBX:SSFrame"], [22], "u8")
+_fp_pt(["VBX:SSPanel"], [35, 36, 37], "u8")
+# 第十六輪手動定案（位元組判讀，見 integrate_report）：
+# SSOption/SSCheck prop23 u8（值 0，後接 prop24/26）；Option/Check
+# prop26 i32、Frame prop25 i32（小整數+ff 重置）；Frame prop24 u8；
+# Elastic prop12 help text str、prop36 標籤 str、prop50 底色 i32、
+# prop62 VideoSoft 常數尾塊；Label3D/Mh3dButn geom4/caption11/font12；
+# Spin/MDIChild geom3；Image prop12 u8、prop13 DragIcon pic。
+_fp_pt(["VBX:SSOption", "VBX:SSCheck"], [23], "u8")
+_fp_pt(["OptionButton", "CheckBox"], [26], "i32")
+_fp_pt(["Frame"], [25], "i32")
+_fp_pt(["Frame"], [24], "u8")
+_fp_pt(["HScrollBar"], [18], "u8")
+_fp_pt(["VBX:SSCommand"], [21], "u8")
+_fp_pt(["PictureBox"], [99], "u8")
+_fp_pt(["ListBox"], [26], "u8")
+_fp_pt(["VBX:SSFrame"], [9], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [12, 36], "str")
+_fp_pt(["VBX:VideoSoftElastic"], [50], "i32")
+_fp_pt(["VBX:VideoSoftElastic"], [62], "vsblob11")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [4], "geom8")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [11], "str")
+_fp_pt(["VBX:Label3D"], [12], "font")
+_fp_pt(["VBX:Spin", "VBX:MDIChild"], [3], "geom8")
+_fp_pt(["VBX:Spin", "VBX:MDIChild"], [2], "i32")
+_fp_pt(["VBX:MDIChild"], [7], "str")
+_fp_pt(["VBX:vsInForm"], [13], "str")
+_fp_pt(["VBX:MhThreed"], [33], "str")
+_fp_pt(["Image"], [12], "u8")
+_fp_pt(["Image"], [13], "pic")
+_FP_FORM_LEVEL_VBX = {"VBX:CSFORM", "VBX:vsInForm", "VBX:MDIChild"}
+# 第十六輪第二批（對齊求解第二輪+位元組判讀）：
+_fp_pt(["VBX:VideoSoftElastic"], [13, 26, 27, 31, 32], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [24, 29, 30, 37, 40, 41], "u8")
+_fp_pt(["Image"], [14], "str")
+_fp_pt(["VBX:Spin"], [1, 12, 13, 14, 16], "u16")
+_fp_pt(["VBX:Spin"], [15, 17], "u8")
+_fp_pt(["HScrollBar"], [21], "i32")
+_fp_pt(["VBX:Label3D"], [20, 26], "u16")
+_fp_pt(["VBX:Label3D"], [21, 24, 25], "u8")
+_fp_pt(["VBX:Label3D"], [27, 28], "i32")
+_fp_pt(["VBX:Mh3dButn"], [20], "u16")
+_fp_pt(["VBX:Mh3dButn"], [27, 29], "u8")
+_fp_pt(["VBX:Mh3dButn"], [23, 24], "pic")
+_fp_pt(["VBX:CGroupBox"], [5], "u16")
+_fp_pt(["VBX:CGroupBox"], [6], "geom8")
+_fp_pt(["VBX:vsInForm"], [2, 3], "i32")
+_fp_pt(["VBX:vsInForm"], [7], "font")
+_fp_pt(["VBX:vsInForm"], [53], "vsblob11")
+# 第十六輪第三批（位元組判讀）：
+_fp_pt(["VBX:Label3D"], [23], "i32")
+_fp_pt(["VBX:Label3D"], [9, 29], "u8")
+_fp_pt(["VBX:vsInForm"], [17, 25, 26, 27], "u8")
+_fp_pt(["VBX:vsInForm"], [28, 29, 30, 33], "i32")
+_fp_pt(["VBX:vsInForm"], [31], "u16")
+_fp_pt(["VBX:CGroupBox"], [15, 16], "u16")
+_fp_pt(["VBX:CGroupBox"], [17, 18, 20], "u8")
+_fp_pt(["VBX:CGroupBox"], [19], "i32")
+# 第十六輪第四批（位元組判讀）：
+_fp_pt(["VBX:Mh3dButn"], [25, 26], "u16")
+_fp_pt(["VBX:vsInForm"], [35, 36], "u8")
+_fp_pt(["VBX:vsInForm"], [37], "u16")
+_fp_pt(["VBX:vsInForm"], [38, 39], "i32")
+_fp_pt(["VBX:CommonDialog"], [3, 4, 5, 6, 7, 8, 9], "u8")
+_fp_pt(["VBX:csPicture"], [4], "geom8")
+_fp_pt(["VBX:csPicture"], [9, 10], "str")
+_fp_pt(["VBX:csPicture"], [17], "u16")
+# 第十五輪 C：runtime 屬性表（VBRUN100/200/300 類別 propmap，
+# index=串流 prop id）定案 Enabled/Visible 槽，補齊型別：
+# Label/Frame/CheckBox Enabled=9、Visible=10；ComboBox/ListBox
+# Enabled=8、Visible=9；Dir/Drive/File Enabled=9、Visible=10；
+# H/VScrollBar Enabled=6、Visible=7；Line Visible=7、
+# BorderStyle=11；Data(VB3) Enabled=6、Visible=7。
+_fp_pt(["Label", "Frame", "CheckBox"], [9], "u8")
+_fp_pt(["ComboBox", "ListBox"], [8], "u8")
+_fp_pt(["DirListBox", "DriveListBox", "FileListBox"], [10], "u8")
+_fp_pt(["HScrollBar", "VScrollBar"], [6, 7], "u8")
+_fp_pt(["Line"], [11], "u8")
+_fp_pt(["Data"], [6, 7], "u8")
+# 第十九輪 A：VBX MODEL pprops 盤點（58 支唯一 VBX 靜態解析，
+# work_v19/research_vbx_model.py）：pprops 陣列 index=串流 prop id，
+# 負值=共通代碼（-10 Enabled/-11 Visible/-13 Caption/-14 FontName/
+# -20 TabIndex）。Enabled/Visible 槽型別 u8（stored 值全語料僅 0，
+# 稀疏序列化同內建類別）；font/tab 槽依 MODEL 更正。
+_fp_pt(["VBX:SSCheck", "VBX:SSFrame", "VBX:SSOption",
+        "VBX:SSCommand", "VBX:SSPanel", "VBX:SSRibbon",
+        "VBX:Label3D", "VBX:Mh3dButn", "VBX:Grid"], [8, 9], "u8")
+_fp_pt(["VBX:CGroupBox"], [8], "u8")
+_fp_pt(["VBX:MhCardDeck", "VBX:MhThreed", "VBX:GRAPH",
+        "VBX:Gauge"], [6, 7], "u8")
+_fp_pt(["VBX:Spin", "VBX:HMeter"], [7], "u8")
+_fp_pt(["VBX:MhInvisible"], [2], "u8")
+_fp_pt(["VBX:MMControl"], [4, 14], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [8, 15], "u8")
+_fp_pt(["VBX:VideoSoftIndexTab"], [7, 22], "u8")
+_fp_pt(["VBX:MDIChild"], [8, 11], "u8")
+_fp_pt(["VBX:MhInput"], [5, 32], "u8")
+_fp_pt(["VBX:VideoSoftElastic"], [17], "font")
+_fp_pt(["VBX:MhThreed"], [11], "font")
+_fp_pt(["VBX:MhCardDeck"], [9], "u16")
+_fp_pt(["VBX:Grid"], [16], "u16")
+_fp_pt(["VBX:MhThreed"], [39], "u16")
+_fp_pt(["VBX:VideoSoftElastic"], [13], "u16")
+_fp_pt(["VBX:VideoSoftIndexTab"], [20], "u16")
+_fp_pt(["VBX:MMControl"], [10], "u16")
+_fp_pt(["VBX:Label3D", "VBX:Mh3dButn"], [20], "u16")
+_fp_pt(["VBX:Mh3dButn"], [28], "bool")  # MODEL MultiLine（恆255候選定名）
+# 第二十輪 B：長尾 VBX MODEL Enabled/Visible 槽型別 u8（證據見
+# _FP_EV_MAP 第二十輪註解；stored 值語料盤點見 work_v20/b_form）
+_fp_pt(["VBX:vsPrinter"], [9, 12], "u8")
+_fp_pt(["VBX:MhTool"], [7, 8], "u8")
+_fp_pt(["VBX:MhCommand"], [8, 9], "u8")
+_fp_pt(["VBX:MhState"], [6, 7], "u8")
+_fp_pt(["VBX:Mh3dCalendar"], [6, 22], "u8")
+_fp_pt(["VBX:SSFile", "VBX:SSDir"], [10, 11], "u8")
+_fp_pt(["VBX:SSDrive"], [9, 10], "u8")
+_fp_pt(["VBX:ImageMan"], [7, 17], "u8")
+_fp_pt(["VBX:CurTimeCtl"], [8], "u8")
+_fp_pt(["VBX:StatusBar"], [7], "u8")
+_fp_pt(["VBX:MhSpread"], [8, 9], "u8")
+_fp_pt(["VBX:MhFileList"], [6, 7], "u8")
+_fp_pt(["VBX:MHChart"], [7, 21], "u8")
+_fp_pt(["VBX:csPicture"], [22, 25], "u8")
+_fp_pt(["VBX:VBMailslots"], [3], "u8")
+
+# 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
+# 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
+# 最佳（Combo30/Label22/TextBox21/SSFrame21 str 全走完）或整鏈
+# 走到 ff 尾段（ctCHECK/ctTIPS/SpinButton/MListBox/BL3DPush 等
+# 新 VBX 類別，幾何 pid 4/4/2/16/2、ctCHECK caption=24、
+# BL3DPush caption=12）。語意未定名者只定寬度。衝突未採：
+# MMControl prop1（VB1 MissileMaster u8 鏈 vs 表內 u16）、
+# CommonDialog prop5/8（SoundStage str 鏈 vs 表內 u8 鏈），
+# 疑廠商/版本變體，待版本感知型別表，見 report.md。
+_fp_pt(["ComboBox"], [30], "str")
+_fp_pt(["Label"], [22], "str")
+_fp_pt(["TextBox"], [21], "str")
+_fp_pt(["VBX:SSFrame"], [21], "str")
+_fp_pt(["VBX:Grid"], [3], "color")
+_fp_pt(["VScrollBar"], [18], "u8")
+_fp_pt(["OptionButton"], [25], "u8")
+_fp_pt(["TextBox"], [34], "u8")
+_fp_pt(["VBX:ctCHECK"], [1, 14], "u16")
+_fp_pt(["VBX:ctCHECK"], [2, 3, 30], "color")
+_fp_pt(["VBX:ctCHECK"], [4], "geom8")
+_fp_pt(["VBX:ctCHECK"], [12, 24], "str")
+_fp_pt(["VBX:ctCHECK"], [16, 28, 29, 31, 32], "u8")
+_fp_pt(["VBX:ctCHECK"], [17], "font")
+_fp_pt(["VBX:ctCHECK"], [26, 27], "i32")
+_fp_pt(["VBX:ctTIPS"], [4], "geom8")
+_fp_pt(["VBX:ctTIPS"], [6], "font")
+_fp_pt(["VBX:ctTIPS"], [12], "color")
+_fp_pt(["VBX:ctTIPS"], [13], "i32")
+_fp_pt(["VBX:ctTIPS"], [15, 18], "u16")
+_fp_pt(["VBX:ctTIPS"], [16, 17, 22, 23], "u8")
+_fp_pt(["VBX:ctTIPS"], [20, 21], "bool")
+_fp_pt(["VBX:SpinButton"], [1, 15, 20, 21], "u16")
+_fp_pt(["VBX:SpinButton"], [2], "geom8")
+_fp_pt(["VBX:SpinButton"], [12], "str")
+_fp_pt(["VBX:MMControl"], [16, 18, 20, 21, 22, 23, 24, 25, 27, 29,
+                           35], "u8")
+_fp_pt(["VBX:MMControl"], [17], "u16")
+_fp_pt(["VBX:MMControl"], [39, 40], "str")
+_fp_pt(["VBX:MListBox"], [25, 43, 60, 61, 74, 79], "i32")
+_fp_pt(["VBX:MListBox"], [26, 65, 66, 67, 73, 112], "bool")
+_fp_pt(["VBX:MListBox"], [27, 44, 51, 68, 69, 75, 76, 87, 97], "u8")
+_fp_pt(["VBX:MListBox"], [11, 64, 70, 71], "color")
+_fp_pt(["VBX:MListBox"], [16], "geom8")
+_fp_pt(["VBX:MListBox"], [19, 28, 45, 50, 52, 77, 78, 80, 81, 85,
+                          95, 96, 102, 104, 107, 108], "u16")
+_fp_pt(["VBX:MListBox"], [72], "str")
+_fp_pt(["VBX:BL3DPush"], [2], "geom8")
+_fp_pt(["VBX:BL3DPush"], [12], "str")
+_fp_pt(["VBX:BL3DPush"], [20, 22, 25], "u8")
+_fp_pt(["VBX:BL3DPush"], [23], "i32")
+_fp_pt(["VBX:BLFormEx"], [2], "geom8")
+_fp_pt(["VBX:BLCtl3D"], [2], "geom8")
+_fp_pt(["VBX:BLCtl3D"], [8, 13, 15, 17], "u8")
+
+
+
+# Win3.1 預設配色之系統色（0x80000000+COLOR_*）-> hex。
+# 值本身（系統色參照）為證實，hex 為標準配色對映（推定，使用者
+# 配色不同時實際 RGB 不同）。v15：runtime 描述子預設
+# BackColor=0x80000005（COLOR_WINDOW）、Fore/Border=0x80000008
+# （COLOR_WINDOWTEXT），見 work_v15/color/report.md。
+_FP_SYS_COLORS = {
+    0: "#c0c0c0", 1: "#008080", 2: "#000080", 3: "#808080",
+    4: "#ffffff", 5: "#ffffff", 6: "#000000", 7: "#000000",
+    8: "#000000", 9: "#ffffff", 10: "#c0c0c0", 11: "#c0c0c0",
+    12: "#808080", 13: "#000080", 14: "#ffffff", 15: "#c0c0c0",
+    16: "#808080", 17: "#808080", 18: "#000000", 19: "#c0c0c0",
+    20: "#ffffff"}
+
+
+def _fp_color_hex(value):
+    """VB color i32（0x00BBGGRR）-> #rrggbb；0x800000xx 系統色
+    依 Win3.1 預設配色對映；其他負值/超界回 None。"""
+    if not isinstance(value, int):
+        return None
+    if value < 0:
+        value &= 0xFFFFFFFF
+    if 0x80000000 <= value <= 0x80000014:
+        return _FP_SYS_COLORS[value - 0x80000000]
+    if value > 0xFFFFFF:
+        return None
+    return "#%02x%02x%02x" % (value & 0xFF, (value >> 8) & 0xFF,
+                              (value >> 16) & 0xFF)
+
+
+def _fp_parse_props(stream, class_name, want_pos=False):
+    """循序解析屬性列。回 (props dict, parse_ok, error)。
+    props 值：str/int/list/font tuple/pic ('pic',len)/TAIL (n,hex)。
+    VB1 表單 head 串流可能含後續控制項（呼叫端截斷問題），parse_ok
+    仍以整段走完為準，失敗時已解析 props 仍回傳供外觀使用，
+    但 confidence 降為推定。
+    want_pos=True 時多回 positions：{pid: [(pid_off, ff_prefix,
+    end_off), ...]}（第十五輪 E 幾何錨定證據；重複 pid 全列，
+    props 仍只留首值）。"""
+    cls = class_name
+    positions = {}
+    if not stream or not cls:
+        return ({}, False, "empty", positions) if want_pos \
+            else ({}, False, "empty")
+    if cls.startswith("VBX:"):
+        if stream[0] != 0xFF:
+            return ({}, False, "vbxhead", positions) if want_pos \
+                else ({}, False, "vbxhead")
+        if len(stream) > 2 and stream[1] in (4, 9):
+            end = stream.find(b"\xff", 2)
+            pos = end + 1 if end > 2 else 2 + stream[1]
+        else:
+            pos = 2 + stream[1]
+    else:
+        pos = 1
+    props = {}
+
+    def _ret(ok, err):
+        return (props, ok, err, positions) if want_pos \
+            else (props, ok, err)
+    while pos < len(stream):
+        if stream[pos] == 0xFF and pos + 2 <= len(stream):
+            n = stream[pos + 1]
+            if pos + 2 + 2 * n == len(stream):
+                props["TAIL"] = (n, stream[pos + 2:].hex())
+                positions.setdefault("TAIL", []).append(
+                    (pos + 1, True, len(stream)))
+                return _ret(True, None)
+        _ff_prefix = stream[pos] == 0xFF
+        if _ff_prefix:
+            if pos + 1 >= len(stream):
+                return _ret(False, "ff-eof")
+            pid = stream[pos + 1]
+            _pid_off = pos + 1
+            pos += 2
+        else:
+            pid = stream[pos]
+            _pid_off = pos
+            pos += 1
+        typ = _FP_PROP_TYPES.get((cls, pid))
+        if typ is None:
+            return _ret(False, "unknown %s prop %d @%d" % (cls, pid, pos))
+        try:
+            if typ in ("u8", "bool"):
+                val = stream[pos]
+                pos += 1
+            elif typ in ("u16", "i16"):
+                val = struct.unpack_from(
+                    "<H" if typ == "u16" else "<h", stream, pos)[0]
+                pos += 2
+            elif typ in ("i32", "color"):
+                val = struct.unpack_from("<i", stream, pos)[0]
+                pos += 4
+            elif typ == "geom8":
+                val = list(struct.unpack_from("<4h", stream, pos))
+                pos += 8
+            elif typ == "geom16":
+                val = list(struct.unpack_from("<4i", stream, pos))
+                pos += 16
+            elif typ == "scale4":
+                # PictureBox ScaleMode=0：ScaleLeft/Top/Width/Height
+                # 四個 f32（BALLCLIM/Rockford 恰走完串流，v15）
+                val = list(struct.unpack_from("<4f", stream, pos))
+                pos += 16
+            elif typ == "str":
+                if cls == "ComboBox" and pid == 11 \
+                        and stream[pos] == 0x12 \
+                        and pos + 3 == len(stream):
+                    # VB1 空 Text：0b 後直接接 TabIndex(0x12)+u16，
+                    # 無長度字節（Jigsawed/FONTER/WINWIS，v15）
+                    val = ""
+                    ln = 0
+                elif stream[pos] == 0xFF:
+                    ln = struct.unpack_from("<H", stream, pos + 1)[0]
+                    pos += 3
+                else:
+                    ln = stream[pos]
+                    pos += 1
+                if pos + ln > len(stream):
+                    return _ret(False, "str-overrun %d" % pid)
+                val = stream[pos:pos + ln].decode("latin1")
+                pos += ln
+            elif typ == "font":
+                ln = stream[pos]
+                name = stream[pos + 1:pos + 1 + ln].decode("latin1")
+                size = struct.unpack_from("<f", stream, pos + 1 + ln)[0]
+                flag = stream[pos + 5 + ln]
+                val = (name, round(size, 3), flag)
+                pos += 6 + ln
+            elif typ == "vsblob11":
+                # VideoSoft 常數尾塊（Elastic/vsInForm 等 5 類實測），
+                # 僅完全吻合跳過並保留 raw，語意未解
+                _blob = bytes.fromhex("1243545412545465781287")
+                if stream[pos:pos + 11] != _blob:
+                    return _ret(False, "vsblob11-mismatch %d" % pid)
+                val = ("vsblob11", _blob.hex())
+                pos += 11
+            elif typ == "pic":
+                ln = struct.unpack_from("<i", stream, pos)[0]
+                pos += 4
+                val = ("pic", ln)
+                if ln > 0:
+                    pos += ln
+            else:
+                return _ret(False, "badtype %s" % typ)
+        except Exception as exc:
+            return _ret(False, "trunc %d %s" % (pid, exc))
+        if pos > len(stream):
+            return _ret(False, "overrun %d" % pid)
+        positions.setdefault(pid, []).append(
+            (_pid_off, _ff_prefix, pos))
+        props.setdefault(pid, val)
+        if cls == "PictureBox" and pid == 26 and val == 0:
+            # ScaleMode=0（user）：緊接 ScaleLeft/Top/Width/Height
+            # 四個 f32、無 prop id（BALLCLIM 0/0/187.5/187.5、
+            # Rockford 恰走完，v15）
+            try:
+                props[0] = list(struct.unpack_from(
+                    "<4f", stream, pos))
+            except Exception as exc:
+                return _ret(False, "scale-floats %s" % exc)
+            pos += 16
+    return _ret(True, None)
+
+
+# 語意對映：(欄位, {類別: prop id}, 分級)
+# 證實=值域/語境多錨點吻合；推定=單一證據鏈；未解不列（欄位 None）
+# v15 runtime 類別屬性表證實：prop id = runtime 屬性陣列序號
+# （CommandButton 有 BackColor 無 ForeColor、Image/捲軸無顏色
+# 屬性、Shape 2=Back/3=Border/15=Fill、FillColor Form30/
+# PictureBox31/Shape15 皆序號吻合），見 work_v15/color/report.md。
+_FP_COLOR_MAP = {
+    "back_color": ({"Label": 3, "Frame": 3, "CheckBox": 3,
+                    "OptionButton": 3, "Form": 3, "TextBox": 2,
+                    "ListBox": 2, "ComboBox": 2, "DriveListBox": 2,
+                    "DirListBox": 2, "FileListBox": 2,
+                    "PictureBox": 1, "CommandButton": 3, "Shape": 2,
+                    "VBX:SSPanel": 3, "VBX:SSRibbon": 3}, "證實"),
+    "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
+                    "OptionButton": 4, "Form": 4, "TextBox": 3,
+                    "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
+                    "DirListBox": 3, "FileListBox": 3,
+                    "PictureBox": 4, "VBX:SSCommand": 3,
+                    "VBX:SSFrame": 3, "VBX:SSCheck": 3,
+                    "VBX:SSOption": 3, "VBX:SSPanel": 22}, "證實"),
+    "border_color": ({"Shape": 3, "Line": 2}, "證實"),
+    "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
+                   "證實"),
+}
+# 顏色屬性適用類別（runtime 類別表，VB1/2/3 一致；VBX 預設未知
+# 不套用）。不在表內者（Image/HScrollBar/VScrollBar/Menu/Timer）
+# 無顏色屬性，缺色屬「不適用」非未解。
+_FP_COLOR_APPLICABLE = {
+    "Form": ("back_color", "fore_color", "fill_color"),
+    "PictureBox": ("back_color", "fore_color", "fill_color"),
+    "Label": ("back_color", "fore_color"),
+    "Frame": ("back_color", "fore_color"),
+    "CheckBox": ("back_color", "fore_color"),
+    "OptionButton": ("back_color", "fore_color"),
+    "TextBox": ("back_color", "fore_color"),
+    "ListBox": ("back_color", "fore_color"),
+    "ComboBox": ("back_color", "fore_color"),
+    "DriveListBox": ("back_color", "fore_color"),
+    "DirListBox": ("back_color", "fore_color"),
+    "FileListBox": ("back_color", "fore_color"),
+    "CommandButton": ("back_color",),
+    "Shape": ("back_color", "border_color", "fill_color"),
+    "Line": ("border_color",),
+}
+# 設計預設（runtime 屬性描述子 default 欄，VB1/2/3 同值）：
+# 串流文法走完且槽位缺席 = 預設未儲存（稀疏序列化），非未解。
+_FP_COLOR_DEFAULTS = {
+    "back_color": (0x80000005, "#ffffff", "COLOR_WINDOW"),
+    "fore_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
+    "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
+    "fill_color": (0, "#000000", "RGB(0,0,0)"),
+}
+_FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
+                 "VBX:VideoSoftElastic": 17,
+                 "VBX:MhThreed": 11}  # 第十九輪 MODEL
+# 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
+# （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
+# BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
+# BackStyle=31、BorderStyle=19。第十四輪 Frame/PictureBox
+# prop10 BorderStyle 與 Label prop10 BackStyle 皆誤指派。
+_FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
+    "Form": (34, "證實"), "Label": (19, "證實"),
+    "TextBox": (19, "證實"),
+    "PictureBox": (36, "證實"), "Image": (15, "證實"),
+}
+# 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
+# VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
+# Enabled、Timer 無 Visible）。描述子 default=-1（True），
+# 串流僅存非預設值（主 31 支 stored 值全為 0），缺存且循序
+# 解析走完時判預設 True 計推定；stored 值計證實。
+_FP_EV_MAP = {
+    "Form": (9, 46), "Label": (9, 10), "Frame": (9, 10),
+    "CheckBox": (9, 10), "OptionButton": (9, 10),
+    "CommandButton": (8, 9), "TextBox": (8, 9),
+    "ComboBox": (8, 9), "ListBox": (8, 9),
+    "PictureBox": (9, 10), "DirListBox": (9, 10),
+    "DriveListBox": (9, 10), "FileListBox": (9, 10),
+    "HScrollBar": (6, 7), "VScrollBar": (6, 7),
+    "Line": (None, 7), "Shape": (None, 8),
+    "Image": (7, 8), "Menu": (5, 2), "Timer": (2, None),
+    "Data": (6, 7),
+    # 第十九輪 A：VBX MODEL pprops 對映（證據同型別表註解；
+    # 跨版本變體 Enabled/Visible 位置一致，stored 全為 0）
+    "VBX:SSCheck": (8, 9), "VBX:SSFrame": (8, 9),
+    "VBX:SSOption": (8, 9), "VBX:SSCommand": (8, 9),
+    "VBX:SSPanel": (8, 9), "VBX:SSRibbon": (8, 9),
+    "VBX:Label3D": (8, 9), "VBX:Mh3dButn": (8, 9),
+    "VBX:Grid": (8, 9), "VBX:CGroupBox": (8, None),
+    "VBX:MhCardDeck": (6, 7), "VBX:MhThreed": (6, 7),
+    "VBX:GRAPH": (6, 7), "VBX:Gauge": (6, 7),
+    "VBX:Spin": (None, 7), "VBX:HMeter": (None, 7),
+    "VBX:MhInvisible": (2, None), "VBX:MMControl": (4, 14),
+    "VBX:VideoSoftElastic": (15, 8),
+    "VBX:VideoSoftIndexTab": (22, 7), "VBX:MDIChild": (11, 8),
+    "VBX:MhInput": (5, 32),
+    # 第二十輪 B：長尾類別 MODEL pprops 補齊。vsPrinter/MhTool/
+    # MhCommand/MhState/Mh3dCalendar/SSFile/SSDir/SSDrive/ImageMan
+    # 為第十九輪 MODEL 盤點已得但未入表者；CurTimeCtl（QPRO.DLL，
+    # Visible 8 無 Enabled）/StatusBar（STATUS.DLL，Visible 7 無
+    # Enabled）/ClfFld100（field100.dll，無 EV）為 .dll 內 MODEL
+    # （第十九輪盤點只走 *.vbx 而漏）；MhSpread(8,9)/MhFileList
+    # (6,7)/MHChart(7,21)/csPicture(22,25) 為 finder 因 PROPINFO
+    # 名稱驗證過嚴（名稱為空白/子字串）漏檢、手動解析 pprops
+    # 定案；VBMailslots Enabled 3 無 Visible。TxtWnd 語料無 VBX
+    # 檔，維持未解不入表。
+    "VBX:vsPrinter": (12, 9), "VBX:MhTool": (7, 8),
+    "VBX:MhCommand": (8, 9), "VBX:MhState": (6, 7),
+    "VBX:Mh3dCalendar": (6, 22), "VBX:SSFile": (10, 11),
+    "VBX:SSDir": (10, 11), "VBX:SSDrive": (9, 10),
+    "VBX:ImageMan": (17, 7), "VBX:CurTimeCtl": (None, 8),
+    "VBX:StatusBar": (None, 7), "VBX:MhSpread": (8, 9),
+    "VBX:MhFileList": (6, 7), "VBX:MHChart": (7, 21),
+    "VBX:csPicture": (22, 25), "VBX:VBMailslots": (3, None),
+}
+# MODEL 證實無 Enabled/Visible 屬性者（值 None，非未解）
+# 第二十輪 B 補：CommonDialog（CMDIALOG.VBX 三變體 MODEL
+# 36-38 props 皆無 -10/-11，finder 因 PROPINFO 名稱指向字串
+# 中段漏檢）、ClfFld100（field100.dll MODEL 14 props 無 EV）、
+# MsgBlaster/SSMenu/VBAScroll/VBMsg/Init/CSPict/VideoSoftAwk
+# （MODEL pprops 無 -10/-11）皆為 MODEL 證實無此屬性，非未解。
+_FP_EV_NO_PROP = {"VBX:PictureClip", "VBX:CSFORM", "VBX:vsInForm",
+                  "VBX:CommonDialog", "VBX:ClfFld100",
+                  "VBX:MsgBlaster", "VBX:SSMenu",
+                  "VBX:VBAScroll", "VBX:VBMsg", "VBX:Init",
+                  "VBX:CSPict", "VBX:VideoSoftAwk"}
+_FP_ALIGN_MAP = {"Label": (20, "證實"), "TextBox": (36, "推定")}
+
+
+def _fp_appearance(stream, class_name):
+    """外觀屬性 dict（JSON 可序列化）：顏色/字型/邊框/對齊/
+    Enabled/Visible/Default/Cancel/Value/TabIndex/ScaleMode/Tag，
+    每欄附 confidence（證實/推定/未解）；缺值欄位為 None，
+    不把預設值冒充解析值。props 原始值保留供判讀。"""
+    props, ok, err = _fp_parse_props(stream, class_name)
+    cls = class_name or ""
+    conf = {}
+    out = {"parse_ok": ok, "parse_error": err,
+           "props": {str(k): (list(v) if isinstance(v, tuple) else v)
+                     for k, v in props.items()},
+           "confidence": conf}
+    base = "證實" if ok else "推定"
+    applicable = _FP_COLOR_APPLICABLE.get(cls, ())
+    for field, (mp, tier) in _FP_COLOR_MAP.items():
+        pid = mp.get(cls)
+        val = props.get(pid) if pid is not None else None
+        out[field] = _fp_color_hex(val) if val is not None else None
+        out[field + "_raw"] = val
+        out[field + "_default"] = None
+        out[field + "_default_raw"] = None
+        if val is not None:
+            conf[field] = tier if ok else "推定"
+            out[field + "_source"] = "stored"
+        elif ok and field in applicable:
+            # 文法走完 + 槽位缺席 + runtime 描述子預設 = 預設未儲存
+            draw, dhex, _dname = _FP_COLOR_DEFAULTS[field]
+            out[field + "_default"] = dhex
+            out[field + "_default_raw"] = draw
+            conf[field] = "預設證實"
+            out[field + "_source"] = "default"
+        else:
+            conf[field] = "未解"
+            out[field + "_source"] = "none"
+    # 實例級顏色分類（v15）：stored/default/no_color_property/
+    # parse_fail/vbx_unknown
+    _srcs = [out[f + "_source"] for f in _FP_COLOR_MAP]
+    if "stored" in _srcs:
+        out["color_classification"] = "stored"
+    elif "default" in _srcs:
+        out["color_classification"] = "default"
+    elif cls in _FP_COLOR_APPLICABLE:
+        out["color_classification"] = "parse_fail"
+    elif cls.startswith("VBX:"):
+        out["color_classification"] = "vbx_unknown"
+    else:
+        out["color_classification"] = "no_color_property"
+    if cls == "VBX:MhCardDeck" and 18 in props:
+        out["back_color"] = _fp_color_hex(props[18])
+        out["back_color_raw"] = props[18]
+        conf["back_color"] = "推定"
+        out["back_color_source"] = "stored"
+        out["color_classification"] = "stored"
+    fpid = _FP_FONT_PROP.get(cls, 12)
+    font = props.get(fpid)
+    if isinstance(font, tuple) and len(font) == 3:
+        name, size, flag = font
+        out["font"] = {"name": name, "size": size, "flag": flag,
+                       "bold": bool(flag & 1), "italic": bool(flag & 2),
+                       "underline": bool(flag & 4),
+                       "strikethrough": bool(flag & 8),
+                       "style_bits": flag & 15,
+                       "flag_high": flag >> 4}
+        conf["font"] = base
+        # 第十五輪 C 定案：flag 低 nibble=樣式位元（bit0 粗體、
+        # bit1 斜體、bit2 底線、bit3 刪除線），與 runtime
+        # LOGFONT 佈局（lfWeight>550、lfItalic+0xa、
+        # lfUnderline+0xb、lfStrikeOut+0xc，VBRUN100/200/300
+        # CreateFontIndirect 前組裝 style byte 同序）及串流
+        # 分布（低 nibble 僅 0/1/2/3/5/7）吻合，計證實；
+        # 高 nibble 16 值全出現、逐 exe 聚集而與字型無關，
+        # 為保留/未初始化位元，不作樣式判讀（推定，見報告）。
+        conf["font_style"] = base
+    else:
+        out["font"] = None
+        conf["font"] = "未解"
+        conf["font_style"] = "未解"
+    if cls in _FP_BORDER_MAP:
+        pid, tier = _FP_BORDER_MAP[cls]
+        out["border_style"] = props.get(pid)
+        conf["border_style"] = tier if pid in props else "未解"
+    else:
+        out["border_style"] = None
+        conf["border_style"] = "未解"
+    if cls in _FP_ALIGN_MAP:
+        pid, tier = _FP_ALIGN_MAP[cls]
+        out["alignment"] = props.get(pid)
+        conf["alignment"] = tier if pid in props else "未解"
+    else:
+        out["alignment"] = None
+        conf["alignment"] = "未解"
+    # Enabled/Visible：第十五輪 C 依 runtime 屬性表指派；
+    # 第十九輪 A VBX 依 MODEL pprops 指派（同分級）。
+    # stored 值證實（循序解析走完）/推定（未走完）；缺存且
+    # 解析走完判預設 True 推定（描述子 default=-1、串流僅存
+    # 非預設值）；無此屬性或解析未走完且缺存回 None 未解。
+    # 無 MODEL 對映的 VBX 維持未解（MhInvisible MODEL 無
+    # Visible 屬性，設計時不可見推定 False）。
+    out["enabled"] = None
+    out["visible"] = None
+    conf["enabled"] = "未解"
+    conf["visible"] = "未解"
+    out["enabled_source"] = None
+    out["visible_source"] = None
+    _ev = _FP_EV_MAP.get(cls)
+    if _ev:
+        for _field, _pid in (("enabled", _ev[0]),
+                             ("visible", _ev[1])):
+            _label = "Enabled" if _field == "enabled" else "Visible"
+            if _pid is None:
+                conf[_field] = "不適用"
+                out[_field + "_source"] = (
+                    f"此類別無 {_label} 屬性"
+                    + ("（VBX MODEL pprops 盤點）"
+                       if cls.startswith("VBX:")
+                       else "（runtime 屬性表）"))
+            elif _pid in props:
+                out[_field] = bool(props[_pid])
+                conf[_field] = base
+                out[_field + "_source"] = (
+                    f"prop{_pid}={props[_pid]}"
+                    + ("（VBX MODEL pprops 定案）"
+                       if cls.startswith("VBX:")
+                       else "（runtime 屬性表定案）"))
+            elif ok:
+                out[_field] = True
+                conf[_field] = "推定"
+                out[_field + "_source"] = (
+                    "未存（預設 True，runtime 描述子 default=-1）")
+            else:
+                out[_field + "_source"] = (
+                    "屬性串流未走完且未存，預設值不可判")
+    if cls == "VBX:MhInvisible":
+        out["visible"] = False
+        conf["visible"] = "推定"
+        out["visible_source"] = (
+            "MODEL 無 Visible 屬性（設計時不可見，推定）")
+    if cls in _FP_EV_NO_PROP:
+        for _field in ("enabled", "visible"):
+            conf[_field] = "不適用"
+            out[_field + "_source"] = (
+                "MODEL 無此屬性（VBX MODEL pprops 盤點）")
+    # 候選已全數定案（第十四輪 141 實例候選 id 皆為上表
+    # Enabled/Visible 槽），保留空 dict 相容舊欄位。
+    out["enabled_visible_candidates"] = {}
+    # Label BackStyle=prop31（第十五輪 C 更正，prop10=Visible）；
+    # Shape BackStyle=prop16（runtime 表吻合，維持）。
+    out["back_style"] = props.get(31) if cls == "Label" else \
+        (props.get(16) if cls == "Shape" else None)
+    conf["back_style"] = ("證實" if ok else "推定") \
+        if out["back_style"] is not None else "未解"
+    out["default"] = bool(props[19]) if cls == "CommandButton" \
+        and 19 in props else None
+    out["cancel"] = bool(props[20]) if cls == "CommandButton" \
+        and 20 in props else None
+    conf["default"] = "證實" if out["default"] is not None else "未解"
+    conf["cancel"] = "證實" if out["cancel"] is not None else "未解"
+    if cls in ("CheckBox", "OptionButton") and 19 in props:
+        out["value"] = props[19]
+        conf["value"] = "推定"
+    elif cls == "Menu" and 4 in props:
+        out["value"] = props[4]
+        conf["value"] = "推定"
+    else:
+        out["value"] = None
+        conf["value"] = "未解"
+    tab_pid = {"CommandButton": 17, "ListBox": 17, "DriveListBox": 11,
+               "DirListBox": 11, "FileListBox": 11, "HScrollBar": 9,
+               "VScrollBar": 9, "VBX:SSFrame": 20, "VBX:SSCheck": 20,
+               "VBX:SSOption": 20, "VBX:SSPanel": 13,
+               "VBX:SSCommand": 20, "VBX:MhInvisible": 12,
+               # 第十九輪 A MODEL TabIndex 槽
+               "VBX:MhCardDeck": 9, "VBX:Grid": 16,
+               "VBX:MhThreed": 39, "VBX:VideoSoftElastic": 13,
+               "VBX:VideoSoftIndexTab": 20, "VBX:MMControl": 10,
+               "VBX:Label3D": 20, "VBX:Mh3dButn": 20}.get(cls, 18)
+    out["tab_index"] = props.get(tab_pid)
+    conf["tab_index"] = base if tab_pid in props else "未解"
+    out["scale_mode"] = props.get(25) if cls == "Form" else \
+        (props.get(26) if cls == "PictureBox" else None)
+    conf["scale_mode"] = "推定" if out["scale_mode"] is not None \
+        else "未解"
+    # 第十五輪 A：SSPanel prop15 定案為 Caption 槽（見
+    # _fp_parse_control_stream），不再列 Tag 候選
+    out["tag"] = props.get(46) if cls == "PictureBox" else \
+        (props.get(25) if cls == "CommandButton" else
+         (props.get(17) if cls == "VBX:MhCardDeck" else None))
+    conf["tag"] = "推定" if out["tag"] is not None else "未解"
+    # v15：Shape 形狀槽 11、BorderWidth Shape14/Line12（runtime
+    # 序號）、FillStyle Shape17/Form29/PictureBox29
+    out["shape"] = props.get(11) if cls == "Shape" else None
+    out["border_width"] = props.get(14) if cls == "Shape" else \
+        (props.get(12) if cls == "Line" else None)
+    out["fill_style"] = props.get(17) if cls == "Shape" else \
+        (props.get(29) if cls in ("Form", "PictureBox") else None)
+    # MhThreed 顏色候選槽（角色未證，不指派欄位）
+    out["color_candidates"] = {
+        str(pid): _fp_color_hex(props[pid])
+        for pid in (18, 19, 21, 22, 23, 24, 35)
+        if cls == "VBX:MhThreed" and pid in props}
+    return out
+
+
+# --- 第十五輪 E：幾何錨定證據 + z-order 證據（decoder/GUI 共用）---
+# 證據：work_v15/geom/report.md。幾何 prop id 即舊掃描 marker
+# （geom8=4×i16、Form/PictureClip geom16=4×i32、Line 端點
+# prop3-6 i32）；循序文法走完（parse_ok）且錨定值=採用幾何、
+# 類別幾何 pid 唯一、該 pid 只出現一次時計「證實」（屬性槽
+# 錨定，同第十四輪顏色/字型證實標準）；文法未走完但已走到
+# 幾何槽、雙 pid 歧義（MhInvisible 4/5）、ff02 文法擴充類別、
+# 純掃描（錨定缺席）皆計「推定」；無幾何計「未解」。
+# 掃描候選次佳邊距一併保存（scan 欄位），供低分帶稽核。
+_FP_GEOM_EXTENSION_CLASSES = {"VBX:ClfFld100", "VBX:TxtWnd",
+                              "VBX:HMeter", "VBX:Grid"}
+
+
+def _fp_geom_pids(class_name):
+    """類別的幾何 prop id 清單（型別表 geom8/geom16）。"""
+    return sorted(pid for (c, pid), t in _FP_PROP_TYPES.items()
+                  if c == class_name and t in ("geom8", "geom16"))
+
+
+def _fp_anchored_geometry(stream, class_name):
+    """循序文法錨定的幾何（無錨定值回 None）。
+
+    回 dict：pid/pids/vals/offset/ff_prefix/end/occurrences/
+    parse_ok/parse_error/fail_after_geometry/unique_pid_table/
+    extension_class。Line 回端點導出幾何 + endpoint_offsets。"""
+    if not stream or not class_name:
+        return None
+    props, ok, err, positions = _fp_parse_props(
+        stream, class_name, want_pos=True)
+    fail_pos = None
+    if err and "@" in err and err.rsplit("@", 1)[1].isdigit():
+        fail_pos = int(err.rsplit("@", 1)[1])
+    if class_name == "Line":
+        if not all(p in props for p in (3, 4, 5, 6)):
+            return None
+        x1, y1, x2, y2 = (props[p] for p in (3, 4, 5, 6))
+        ends = [positions[p][0][2] for p in (3, 4, 5, 6)]
+        return {"pid": None, "pids": [3, 4, 5, 6],
+                "vals": [min(x1, x2), min(y1, y2),
+                         abs(x2 - x1), abs(y2 - y1)],
+                "line_points": [x1, y1, x2, y2],
+                "offset": positions[3][0][0],
+                "ff_prefix": positions[3][0][1],
+                "end": max(ends),
+                "endpoint_offsets": {
+                    str(p): positions[p][0][0] for p in (3, 4, 5, 6)},
+                "occurrences": sum(len(positions[p])
+                                    for p in (3, 4, 5, 6)),
+                "parse_ok": ok, "parse_error": err,
+                "fail_after_geometry": bool(
+                    ok or (fail_pos is not None
+                           and fail_pos > max(ends))),
+                "unique_pid_table": True, "extension_class": False}
+    pids = _fp_geom_pids(class_name)
+    present = [(p, props[p]) for p in pids if p in props]
+    if not present:
+        return None
+    # 多 pid 同時有值（現語料無）：取首個並由 unique 旗標降級
+    pid, vals = present[0]
+    off, ff_prefix, end = positions[pid][0]
+    return {"pid": pid, "pids": pids,
+            "present_pids": [p for p, _v in present],
+            "vals": list(vals), "offset": off,
+            "ff_prefix": ff_prefix, "end": end,
+            "occurrences": len(positions[pid]),
+            "parse_ok": ok, "parse_error": err,
+            "fail_after_geometry": bool(
+                ok or (fail_pos is not None and fail_pos > end)),
+            "unique_pid_table": len(pids) == 1
+            and len(present) == 1,
+            "extension_class": class_name
+            in _FP_GEOM_EXTENSION_CLASSES and 2 in positions}
+
+
+def _fp_geometry_evidence(stream, class_name, geometry,
+                          geometry_source, scan=None):
+    """幾何證據 dict：kind/confidence（證實/推定/未解）/basis/
+    anchored/scan。分級規則見本段檔頭註解；不放寬第十四輪門檻。"""
+    src = geometry_source or ""
+    if src.startswith("marker"):
+        kind = "marker-scan"
+    elif src.startswith("anchored-prop"):
+        kind = "anchored-prop"
+    elif src == "line-endpoints":
+        kind = "line-endpoints"
+    elif "pictureclip" in src:
+        kind = "pictureclip-11"
+    elif src.startswith("non-visual"):
+        kind = "non-visual"
+    else:
+        kind = "none"
+    anchored = _fp_anchored_geometry(stream, class_name) \
+        if kind != "non-visual" else None
+    if not geometry:
+        confidence, basis = "未解", "無幾何"
+        if anchored:
+            basis = "錨定值存在但未採用（尺寸零/不合理，明標）"
+    elif anchored and list(anchored["vals"]) == list(geometry):
+        if anchored["parse_ok"] and anchored["unique_pid_table"] \
+                and anchored["occurrences"] == \
+                (4 if class_name == "Line" else 1) \
+                and not anchored["extension_class"]:
+            confidence = "證實"
+            basis = ("循序文法走完，幾何屬性槽錨定"
+                     "（prop %s @%d）" % (
+                         anchored["pid"] if anchored["pid"] is not None
+                         else "3-6", anchored["offset"]))
+        elif not anchored["unique_pid_table"]:
+            confidence = "推定"
+            basis = "錨定同意但類別幾何 pid 歧義（%s）" % (
+                anchored["pids"],)
+        elif anchored["extension_class"]:
+            confidence = "推定"
+            basis = "ff02 文法擴充錨定同意（prop2 語意未解）"
+        elif not anchored["parse_ok"]:
+            confidence = "推定"
+            basis = ("循序文法走到幾何槽且與掃描同意，"
+                     "但文法未走完（%s）" % anchored["parse_error"])
+        else:
+            confidence = "推定"
+            basis = "錨定同意但幾何 pid 重複出現"
+    elif anchored:
+        confidence = "推定"
+        basis = ("錨定值 %s 與採用幾何不一致，保留掃描值"
+                 "（歧義明標）" % (anchored["vals"],))
+    else:
+        confidence = "推定"
+        basis = "純掃描還原（錨定缺席：文法未走到幾何槽）"
+    return {"kind": kind, "confidence": confidence, "basis": basis,
+            "anchored": anchored, "scan": scan}
+
+
+def _fp_form_geometry_evidence(scan_stream, anchored_stream,
+                               geometry):
+    """表單幾何證據：head 05+4×i32 掃描候選 + Form prop5
+    geom16 循序錨定（分級同控制項幾何）。"""
+    head = (scan_stream or b"")[:300]
+    cands = []
+    for i in range(max(0, len(head) - 16)):
+        if head[i] == 5:
+            vals = struct.unpack_from("<4i", head, i + 1)
+            if 0 < vals[2] <= 60000 and 0 < vals[3] <= 60000 \
+                    and -6000 <= vals[0] <= 60000 \
+                    and -6000 <= vals[1] <= 60000:
+                cands.append([list(vals), i])
+    scan = {"n_candidates": len(cands),
+            "candidates": cands[:5],
+            "chosen_offset": cands[0][1] if cands else None,
+            "unique_candidate": len(cands) == 1}
+    ev = _fp_geometry_evidence(anchored_stream, "Form", geometry,
+                               "marker5 form-head" if geometry
+                               else None, scan=scan)
+    ev["kind"] = "form-head"
+    return ev
+
+
+def _fp_zorder_evidence(controls):
+    """逐控制項 z-order 證據（原地寫 ctl["zorder_evidence"]）。
+
+    第十九輪 A 查證：runtime 類別 propmap 與 58 支 VBX MODEL
+    pprops 全盤點皆無 ZOrder 屬性（VB1-3 只有 ZOrder 方法，
+    無設計時 z 欄位）；記錄串流為容器樹深度優先序列化
+    （VB1 ff mark 序列/VB2/VB3 mark，第十七/十九輪證實），
+    同層（同父容器）記錄序即設計 z-order、父先於子繪製。
+    故記錄序繪製維持推定（無顯式欄不晉級證實），但同層序
+    與父子序有樹序列化結構證據。TabIndex 與記錄序不一致
+    （Tab 序≠z 序），不作 z 證據。"""
+    drawn = [c for c in controls if c.get("geometry")]
+    sibling_counter = {}
+    for pos, ctl in enumerate(controls):
+        geom = ctl.get("geometry_abs") or ctl.get("geometry")
+        parent_name = ctl.get("parent_name")
+        if parent_name is None and ctl.get("parent_pos") is not None \
+                and 0 <= ctl["parent_pos"] < len(controls):
+            parent_name = controls[ctl["parent_pos"]].get("name")
+        sib_key = ctl.get("parent_pos")
+        sibling_index = sibling_counter.get(sib_key, 0)
+        sibling_counter[sib_key] = sibling_index + 1
+        overlap = 0
+        if geom:
+            for other in drawn:
+                if other is ctl:
+                    continue
+                og = other.get("geometry_abs") or other["geometry"]
+                if min(geom[0] + geom[2], og[0] + og[2]) > \
+                        max(geom[0], og[0]) and \
+                        min(geom[1] + geom[3], og[1] + og[3]) > \
+                        max(geom[1], og[1]):
+                    overlap += 1
+        app = ctl.get("appearance") or {}
+        ctl["zorder_evidence"] = {
+            "record_order": ctl.get("z_index", pos),
+            "tab_index": app.get("tab_index"),
+            "container_frame": parent_name,
+            "container_record_before": (
+                ctl["parent_pos"] < pos
+                if ctl.get("parent_pos") is not None else None),
+            "frame_contained": parent_name is not None,
+            "parent_name": parent_name,
+            "depth": ctl.get("depth") or 0,
+            "sibling_index": sibling_index,
+            "overlap_count": overlap,
+            "confidence": "推定",
+            "basis": ("記錄序=繪製序（無顯式 z 欄位；容器樹"
+                      "深度優先序列化，同層序/父子序有結構證據）"),
+        }
+    return controls
+
+
+# --- 第十四輪 D：選單屬性/階層 + VBX 外觀近似資訊（31 支實測）---
+# 選單串流文法（VB1/VB2/VB3 同形，work_v14/vbx_menu/report.md）：
+#   13 [ff01 <array u16> [02 00]] [ff02 <array u16>(VB1 分隔陣列)]
+#      (ff03 <len> <caption> | 03 <len> <caption>(陣列) |
+#       ff06(VB1 分隔線，無 caption) | 06 ff)
+#      屬性尾段*：04 ff=Checked（12/12 為預設勾選語意）、
+#        05 00=Enabled=False（推定，7 例皆 Undo/Open/Save 等
+#        初始停用語意；Visible=False 未排除，明標）、
+#        06 ff=分隔線（29/29 caption='-'）、07 ff=有子選單
+#        （62/62 為父選單）、08 <u16>=Shortcut（Ctrl+字母與
+#        caption 首字母吻合、F1=Help Index、Buffer 序號連續）
+#      結尾：ff01 <event operand>(VB2/3) | ff00(無事件) |
+#        ff03…(VB1 pop 階層標記，不屬串流)
+# 第十五輪 C 定案：runtime Menu propmap Visible=2、Caption=3、
+# Checked=4、Enabled=5、Separator=6、hidden(has_children)=7、
+# Shortcut=8（VB1/VB2/VB3 一致）。prop02=00 為 Visible=False
+# stored 值（主 31 支 8 例：3DXWD 隱藏項 3、VB1 陣列選單
+# uSize 4、分隔線 zSep2 1），prop05=00 為 Enabled=False
+# stored 值（8 例）；兩者缺存判預設 True 推定（描述子
+# default=-1）。Shortcut 75-79 無樣本，維持推定明標。
+# 階層：level[i]=level[i-1]+(prev 有子選單?1:0)-pops_before[i]；
+# VB2/3 pops=記錄前 03 前綴數、VB1 pops=前一串流後 ff03(+03*)。
+# 31 支驗證 level 不為負、父選單後必有子項、尾 pop=level+1。
+# Visible 無證據欄位（語料無對應屬性尾段），回 None 不假裝。
+def _fp_shortcut_name(code):
+    """Shortcut code → 名稱（推定表；語料實測 code 見 report）。"""
+    if not code:
+        return None
+    if 1 <= code <= 26:
+        return "Ctrl+" + chr(ord("A") + code - 1)
+    if 27 <= code <= 38:
+        return f"F{code - 26}"
+    if 39 <= code <= 50:
+        return f"Ctrl+F{code - 38}"
+    if 51 <= code <= 62:
+        return f"Shift+F{code - 50}"
+    if 63 <= code <= 74:
+        return f"Shift+Ctrl+F{code - 62}"
+    return {75: "Ctrl+Ins", 76: "Shift+Ins", 77: "Del",
+            78: "Shift+Del", 79: "Alt+Bksp"}.get(
+                code, f"code{code}（未解）")
+
+
+def _fp_parse_menu_stream(stream):
+    """Menu 控制項串流 → menu dict（非 Menu/解析失敗回 None）。
+
+    欄位：caption/checked/enabled/prop05_raw/visible/prop02_raw/
+    separator/has_children/shortcut_code/shortcut/array_index/
+    event/end/unknown_tail。enabled/visible stored 值證實
+    （prop05/prop02，runtime Menu 屬性表定案），缺存判預設
+    True 推定。"""
+    s = stream or b""
+    if len(s) < 2 or s[0] != 0x13:
+        return None
+    i = 1
+    arr = None
+    prop02 = None
+    if s[i:i + 2] == b"\xff\x02" and i + 3 < len(s):
+        prop02 = s[i + 2]       # ff02 <u8>：Visible stored 值
+        i += 3
+    elif s[i:i + 2] == b"\xff\x01" and i + 4 <= len(s):
+        arr = struct.unpack_from("<H", s, i + 2)[0]
+        i += 4
+        if s[i:i + 2] == b"\x02\x00" and s[i + 2:i + 3] in (b"\x03", b"\xff"):
+            prop02 = 0          # VB1 陣列選單 Visible=False stored
+            i += 2
+    caption = None
+    separator = False
+    if s[i:i + 2] == b"\xff\x03" and i + 3 <= len(s):
+        ln = s[i + 2]
+        txt = s[i + 3:i + 3 + ln]
+        if len(txt) != ln:
+            return None
+        caption = txt.decode("latin1")
+        i += 3 + ln
+    elif i < len(s) and s[i] == 3 and i + 2 <= len(s):
+        ln = s[i + 1]
+        txt = s[i + 2:i + 2 + ln]
+        if len(txt) != ln:
+            return None
+        caption = txt.decode("latin1")
+        i += 2 + ln
+    elif s[i:i + 2] == b"\xff\x06":
+        separator = True        # VB1 分隔線：無 caption 屬性
+        caption = "-"
+        i += 2
+        if s[i:i + 1] == b"\xff":
+            i += 1              # 06 的值 ff（VB2 形 06 ff 同）
+    checked = False
+    has_children = False
+    prop05 = None
+    shortcut = None
+    event = False
+    unknown = b""
+    while i < len(s):
+        b = s[i]
+        if b == 0xFF and i + 2 < len(s) and s[i + 1] in (4, 5, 6, 7, 8):
+            # 第十五輪 A：ff 前綴屬性（SL L1-L4 ff08 <Shortcut u16>；
+            # 其餘 ff04/05/06/07 同形推定，語料僅 ff08 實測）
+            pid = s[i + 1]
+            if pid == 4 and s[i + 2] in (0, 0xFF):
+                checked = s[i + 2] == 0xFF
+                i += 3
+            elif pid == 5:
+                prop05 = s[i + 2]
+                i += 3
+            elif pid == 6 and s[i + 2] == 0xFF:
+                separator = True
+                i += 3
+            elif pid == 7 and s[i + 2] == 0xFF:
+                has_children = True
+                i += 3
+            elif pid == 8 and i + 4 <= len(s):
+                shortcut = struct.unpack_from("<H", s, i + 2)[0]
+                i += 4
+            else:
+                unknown = s[i:i + 8]
+                break
+        elif b == 4 and i + 1 < len(s) and s[i + 1] in (0, 0xFF):
+            checked = s[i + 1] == 0xFF
+            i += 2
+        elif b == 2 and i + 1 < len(s) and s[i + 1] in (0, 0xFF):
+            prop02 = s[i + 1]   # Visible stored 值（尾段形）
+            i += 2
+        elif b == 5 and i + 1 < len(s):
+            prop05 = s[i + 1]
+            i += 2
+        elif b == 6 and i + 1 < len(s) and s[i + 1] == 0xFF:
+            separator = True
+            i += 2
+        elif b == 7 and i + 1 < len(s) and s[i + 1] == 0xFF:
+            has_children = True
+            i += 2
+        elif b == 8 and i + 3 <= len(s):
+            shortcut = struct.unpack_from("<H", s, i + 1)[0]
+            i += 3
+        elif s[i:i + 2] == b"\xff\x01" and i + 4 <= len(s):
+            event = True
+            i += 4
+            break
+        elif s[i:i + 2] == b"\xff\x00":
+            i += 2
+            break
+        elif s[i:i + 2] in (b"\xff\x03", b"\xff\x02"):
+            break               # VB1 pop/下一記錄標記，不屬本串流
+        else:
+            unknown = s[i:i + 8]
+            break
+    if caption == "-":
+        separator = True
+    caption_absent = caption is None and not separator
+    if separator and caption is None:
+        caption = "-"           # 分隔線 caption 推定（06 旗標證據）
+    elif caption_absent and not unknown:
+        # 第十五輪 A：串流走完但無 caption 槽 = 設計 caption 已清除
+        # （推定；caption=名稱者仍儲存，SL ETest/DTest 實測）
+        caption = ""
+    return {"caption": caption, "checked": checked,
+            "enabled": (True if prop05 is None else bool(prop05)),
+            "enabled_source": ("無 prop05（預設 True，推定）"
+                               if prop05 is None else
+                               f"prop05={prop05}"
+                               "（Enabled stored 值，證實）"),
+            "prop05_raw": prop05,
+            "visible": (True if prop02 is None else bool(prop02)),
+            "visible_source": ("無 prop02（預設 True，推定）"
+                               if prop02 is None else
+                               f"prop02={prop02}"
+                               "（Visible stored 值，證實）"),
+            "separator": separator, "has_children": has_children,
+            "shortcut_code": shortcut,
+            "shortcut": _fp_shortcut_name(shortcut),
+            "array_index": arr, "prop02_raw": prop02,
+            "caption_absent": caption_absent,
+            "event": event, "end": i,
+            "unknown_tail": unknown.hex() or None}
+
+
+def _fp_menu_levels(menus):
+    """選單序列 → level 清單。menus 每項需 has_children 與
+    pops_before（VB2/3）或 pops_after_prev 已換算的 pops_before。
+    回 (levels, parents)：parents 為父選單在序列中的位置或 None。
+    level 異常（負值）夾回 0 並由呼叫端以原值檢查（此處回 raw）。"""
+    levels, parents, stack = [], [], []
+    level = 0
+    for k, m in enumerate(menus):
+        if k:
+            prev = menus[k - 1]
+            level = level + (1 if prev.get("has_children") else 0) \
+                - int(m.get("pops_before") or 0)
+        levels.append(level)
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        parents.append(stack[-1][1] if stack else None)
+        stack.append((level, k))
+    return levels, parents
+
+
+# VBX 外觀近似：類別 → 繪製 kind（近似非證實，屬性欄明標）。
+# 顏色 03 <BGR i32> 為串流實測（SSPanel 灰/紅/綠/海軍藍、SSRibbon
+# 白、SSCommand 黑）；面板類推定 BackColor、按鈕/勾選類推定
+# ForeColor。Grid 17/18 <u16> 推定 Rows/Cols（AMAZONS 11x11）。
+# SSOption 18 ff 為勾選候選（OpTrStk 1 例，推定）；其餘無值屬性
+# 以未勾選近似明標。MhCardDeck 牌面不在串流（runtime/VBX 內部）。
+_FP_VBX_KIND = {
+    "VBX:SSPanel": "panel", "VBX:SSFrame": "frame",
+    "VBX:MhThreed": "panel", "VBX:SSCommand": "command",
+    "VBX:SSCheck": "check", "VBX:SSOption": "option",
+    "VBX:MhCardDeck": "carddeck", "VBX:MMControl": "mmcontrol",
+    "VBX:Grid": "grid", "VBX:GRAPH": "graph",
+    "VBX:SSRibbon": "ribbon", "VBX:PictureClip": "pictureclip",
+    "VBX:CommonDialog": "commondialog",
+    "VBX:MhInvisible": "invisible", "VBX:ClfFld100": "field",
+    "VBX:TxtWnd": "termwindow",
+}
+
+
+def _fp_vbx_info(class_name, stream):
+    """VBX 控制項 → 外觀近似資訊 dict（非 VBX 回 None）。"""
+    if not class_name or not class_name.startswith("VBX:"):
+        return None
+    s = stream or b""
+    kind = _FP_VBX_KIND.get(class_name, "generic")
+    info = {"kind": kind, "approx": True,
+            "approx_note": "VBX 外觀近似（依類別名/屬性推定，非證實）",
+            "color03": None, "color03_role": None,
+            "checked_candidate": None, "grid_rows": None,
+            "grid_cols": None}
+    # 串流頭：ff<len><類別名> [ff01 arr] [03 <BGR i32>]
+    i = 0
+    if s[:1] == b"\xff" and len(s) > 2:
+        i = 2 + s[1]
+        if s[i:i + 2] == b"\xff\x01":
+            i += 4
+        if s[i:i + 2] == b"\x1d\x00":
+            i += 2              # SSCommand 變體前綴（BCRYP 實測）
+        if s[i:i + 2] == b"\xff\x03":
+            i += 1              # ff03 <BGR>（SSPanel/SSCommand 實測）
+        if s[i:i + 1] == b"\x03" and i + 5 <= len(s):
+            bgr = s[i + 1:i + 5]
+            if bgr[3] in (0, 0xFF):
+                # v15：串流為 i32 0x00BBGGRR 小端，hex 序 R=bgr[0]
+                # （舊版紅藍互換，SSPanel 海軍藍誤作暗紅 4 例）
+                info["color03"] = "#%02x%02x%02x" % (
+                    bgr[0], bgr[1], bgr[2])
+                info["color03_role"] = (
+                    "BackColor（推定）" if kind in (
+                        "panel", "frame", "ribbon", "grid", "graph")
+                    else "ForeColor（推定）")
+    if kind == "grid":
+        for j in range(len(s) - 5):
+            if s[j] == 0x17 and s[j + 3] == 0x18:
+                rows = struct.unpack_from("<H", s, j + 1)[0]
+                cols = struct.unpack_from("<H", s, j + 4)[0]
+                if 0 < rows <= 200 and 0 < cols <= 200:
+                    info["grid_rows"], info["grid_cols"] = rows, cols
+                break
+    if kind == "option" and b"\x18\xff" in s:
+        info["checked_candidate"] = True
+    return info
+
+
+
+def _fp_menu_tree_lines(controls):
+    """選單樹文字行（階層縮排/勾選/快捷鍵/分隔線/停用，推定明標）。"""
+    lines = []
+    for ctl in controls or []:
+        m = ctl.get("menu")
+        if not m:
+            continue
+        level = ctl.get("menu_level") or 0
+        indent = "  " * (level + 1)
+        if m.get("separator"):
+            lines.append(f"{indent}────────（分隔線 {ctl.get('name')}）")
+            continue
+        cap = (m.get("caption") or ctl.get("caption") or "").replace(
+            "&", "")
+        mark = "✓ " if m.get("checked") else ""
+        arrow = " ▶" if m.get("has_children") else ""
+        sc = f"　{m['shortcut']}" if m.get("shortcut") else ""
+        dis = "（Enabled=False）" if m.get("enabled") is False \
+            else ""
+        if m.get("visible") is False:
+            dis += "（Visible=False）"
+        lines.append(f"{indent}{mark}{cap}{arrow}{sc}{dis}"
+                     f"　[{ctl.get('name')}]")
+    return lines
+def _fp_parse_control_stream(stream, form_geom=None):
+    out = dict(caption=None, caption_source=None, class_code=None,
+               class_name=None, geometry=None, geometry_source=None,
+               geometry_evidence=None,
+               font=None, font_detail=None, appearance=None,
+               outside_form=False, line_points=None, text=None,
+               pictures=[], picture_mode=None, menu=None, vbx=None)
+    if not stream:
+        return out
+    pos = 0
+    if stream[:2] in (b"\xff\x09", b"\xff\x04") and len(stream) > 2:
+        # VB1 VBX：ff09/ff04 <類別名以 ff 結束>（與 ff<len> 形相容時同結果）
+        end = stream.find(b"\xff", 2)
+        if end > 2 and _fp_printable(stream[2:end]):
+            out["class_name"] = "VBX:" + stream[2:end].decode("latin1")
+            pos = end
+    if out["class_name"] is None and stream[0] == 0xFF and len(stream) > 2:
+        ln = stream[1]
+        name = stream[2:2 + ln]
+        if 2 <= ln <= 32 and len(name) == ln and _fp_printable(name):
+            out["class_name"] = "VBX:" + name.decode("latin1")
+            pos = 2 + ln
+    if out["class_name"] is None and stream[0] <= 0x20:
+        out["class_code"] = stream[0]
+        out["class_name"] = _FP_CLASS_NAMES.get(stream[0],
+                                            f"未知類別 0x{stream[0]:02x}")
+        pos = 1
+    # 第十四輪 C2：外觀屬性循序解析（顏色/字型/邊框/對齊等）
+    if out["class_name"]:
+        out["appearance"] = _fp_appearance(stream, out["class_name"])
+        out["font_detail"] = out["appearance"].get("font")
+        if out["font_detail"]:
+            out["font"] = out["font_detail"]["name"]
+    if out["class_name"] == "Menu":
+        out["menu"] = _fp_parse_menu_stream(stream)
+    out["vbx"] = _fp_vbx_info(out["class_name"], stream)
+    _pics = _fp_picture_spans2(stream, pos)
+    out["pictures"] = [_fp_picture_meta(p, with_payload=True)
+                       for p in _pics]
+    spans = [(p["start"], p["end"]) for p in _pics
+             if not p.get("sentinel")]
+    def in_span(i):
+        return any(a <= i < b for a, b in spans)
+    # 第十五輪 A：caption 循序屬性槽錨定優先於掃描。槽位：
+    # intrinsic（Label/Command/Check/Option/Frame）prop0、
+    # SSCommand/SSFrame/SSCheck/SSOption prop11（新版 SSCommand
+    # prop22）、SSPanel prop15（值恆 Panel3D1/2、外部 .frm
+    # Caption="Panel3Dn" 對照，見 work_v15/caption/report.md）。
+    # 循序走完（parse_ok）時：槽有值=證實（含非 ASCII ©/½，
+    # 舊 printable 掃描漏 2+8 例）；槽缺席=設計 caption 未儲存，
+    # SS 類以空字串推定（同 exe 已存預設 caption 者對照，
+    # 如 DBLMATCH High_Scores 存 Panel3D2、Double_Match 缺席），
+    # intrinsic 保留 None 交 GUI default-name 分帶。舊掃描在
+    # 顏色位元組 ff00 00 假命中空 caption（主 8/盲 3 例假證實），
+    # parse_ok 時不再掃描；parse 失敗才退回舊掃描（推定）。
+    _cap_pid = {"Label": 0, "CommandButton": 0, "CheckBox": 0,
+                "OptionButton": 0, "Frame": 0,
+                "VBX:SSCommand": 11, "VBX:SSFrame": 11,
+                "VBX:SSCheck": 11, "VBX:SSOption": 11,
+                "VBX:SSPanel": 15, "VBX:Label3D": 11,
+                "VBX:Mh3dButn": 11, "VBX:CGroupBox": 0,
+                "VBX:MhThreed": 33, "VBX:MDIChild": 7,
+                "VBX:vsInForm": 13, "VBX:ctCHECK": 24,
+                "VBX:BL3DPush": 12}.get(out["class_name"])
+    _app = out.get("appearance") or {}
+    _props = _app.get("props") or {}
+    _seq_done = False
+    # 第十六輪：caption 槽已循序走到且值為字串時，即使後段未知
+    # prop 中斷也採用（seq-partial 推定分帶，不計證實）；槽缺席
+    # 且未走完不可判空，不採用。
+    if _cap_pid is not None and not _app.get("parse_ok"):
+        _pv = _props.get(str(_cap_pid))
+        if _pv is None and out["class_name"] == "VBX:SSCommand":
+            _pv = _props.get("22")
+            if isinstance(_pv, str):
+                _cap_pid = 22
+        if isinstance(_pv, str):
+            out["caption"] = _pv
+            out["caption_source"] = (
+                f"vbx-prop{_cap_pid}-seq-partial（推定）"
+                if _cap_pid else "ff00-seq-partial（推定）")
+            _seq_done = True
+    if _cap_pid is not None and _app.get("parse_ok"):
+        _seq_done = True
+        _val = _props.get(str(_cap_pid))
+        if _val is None and out["class_name"] == "VBX:SSCommand":
+            _val = _props.get("22")   # 新版 THREED caption 槽
+            if _val is not None:
+                _cap_pid = 22
+        if isinstance(_val, str):
+            out["caption"] = _val
+            out["caption_source"] = (
+                "ff00-seq" if _cap_pid == 0 else
+                f"vbx-prop{_cap_pid}-seq")
+        elif out["class_name"].startswith("VBX:SS"):
+            out["caption"] = ""
+            out["caption_source"] = (
+                f"vbx-prop{_cap_pid}-absent-empty（推定）")
+        else:
+            out["caption_source"] = "prop00-absent-seq（未儲存）"
+    if out["class_name"] == "VBX:VideoSoftElastic" \
+            and out["caption"] is None:
+        _ev = _props.get("36")
+        if isinstance(_ev, str) and 0 < len(_ev) <= 40:
+            out["caption"] = _ev
+            out["caption_source"] = "vbx-prop36-label（推定）"
+            _seq_done = True
+    # caption 掃描 fallback（parse 未走完時）：ff00 <len> /
+    # ff00 ff <len u16>；選單 ff03 <len>、陣列選單 03 <len>
+    cap_span = None
+    limit = spans[0][0] if spans else min(len(stream), pos + 64)
+    i = pos
+    while not _seq_done and i < limit - 2:
+        if stream[i:i + 2] == b"\xff\x00":
+            if stream[i + 2] == 0xFF and i + 5 <= len(stream):
+                ln = struct.unpack_from("<H", stream, i + 3)[0]
+                txt = stream[i + 5:i + 5 + ln]
+                if len(txt) == ln and _fp_printable(txt):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "ff00-ff-u16"
+                    cap_span = (i, i + 5 + ln)
+                    break
+            ln = stream[i + 2]
+            txt = stream[i + 3:i + 3 + ln]
+            if len(txt) == ln and (ln == 0 or _fp_printable(txt)):
+                out["caption"] = txt.decode("latin1") if ln else ""
+                out["caption_source"] = "ff00"
+                cap_span = (i, i + 3 + ln)
+                break
+        i += 1
+    if out["class_code"] == 0x13 and not out["caption"]:
+        # 選單：ff03 <len> <text>；陣列選單 ff01 <arr u16> 03 <len> <text>
+        for i in range(pos, min(len(stream) - 3, pos + 16)):
+            if stream[i:i + 2] == b"\xff\x03":
+                ln = stream[i + 2]; txt = stream[i + 3:i + 3 + ln]
+                if ln and len(txt) == ln and _fp_printable(txt):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "menu-ff03"
+                    break
+            if stream[i] == 3 and i > pos:
+                ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+                if ln and len(txt) == ln and _fp_printable(txt) and \
+                        (b"&" in txt or txt == b"-"):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "menu-array-03"
+                    break
+    if not _seq_done and out["caption"] is None and \
+            out["class_name"] and \
+            out["class_name"].startswith("VBX:"):
+        # VBX caption 屬性 0b <len> <text>（SSCommand/SSFrame 實測）
+        for i in range(pos, min(len(stream) - 2, pos + 80)):
+            if in_span(i):
+                continue
+            if stream[i] == 0x0B:
+                ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+                if 1 <= ln <= 60 and len(txt) == ln and _fp_printable(txt) \
+                        and txt.decode("latin1") not in (
+                            "Helv", "MS Sans Serif", "MS Serif",
+                            "System", "Courier", "Times New Roman",
+                            "Arial"):
+                    out["caption"] = txt.decode("latin1")
+                    out["caption_source"] = "vbx-0b（推定）"
+                    break
+    if out.get("menu") and out["menu"].get("caption") is not None \
+            and not out["caption"]:
+        out["caption"] = out["menu"]["caption"]
+        out["caption_source"] = (
+            "menu-caption-absent-empty（推定）"
+            if out["menu"].get("caption_absent") else
+            "menu-stream（第十四輪 D，分隔線 '-' 推定）")
+    for i in range(pos, len(stream) - 3):
+        if out["font"]:
+            break  # C2 循序解析字型優先，0x0C 掃描僅 fallback
+        if in_span(i):
+            continue
+        if stream[i] == 0x0C:
+            ln = stream[i + 1]; txt = stream[i + 2:i + 2 + ln]
+            if 3 <= ln <= 40 and len(txt) == ln and _fp_printable(txt) \
+                    and i + 2 + ln < len(stream) and stream[i + 2 + ln] == 0:
+                out["font"] = txt.decode("latin1")
+                break
+    # Line 端點：03/04/05/06 + i32
+    if out["class_code"] == 0x17:
+        pts = {}
+        pt_offs = {}
+        i = pos
+        while i < len(stream) - 4:
+            if stream[i] in (3, 4, 5, 6) and stream[i] not in pts:
+                v = struct.unpack_from("<i", stream, i + 1)[0]
+                if -3000 <= v <= 40000:
+                    pts[stream[i]] = v; pt_offs[stream[i]] = i
+                    i += 5; continue
+            i += 1
+        if len(pts) == 4:
+            x1, y1, x2, y2 = pts[3], pts[4], pts[5], pts[6]
+            out["line_points"] = [x1, y1, x2, y2]
+            out["geometry"] = [min(x1, x2), min(y1, y2),
+                               abs(x2 - x1), abs(y2 - y1)]
+            out["geometry_source"] = "line-endpoints"
+            out["geometry_evidence"] = _fp_geometry_evidence(
+                stream, out["class_name"], out["geometry"],
+                out["geometry_source"],
+                scan={"endpoint_offsets": {
+                    str(k): v for k, v in sorted(pt_offs.items())}})
+            return out
+    if out["class_name"] in ("Menu", "Timer", "VBX:CommonDialog"):
+        out["geometry_source"] = "non-visual（無座標）"
+        out["geometry_evidence"] = _fp_geometry_evidence(
+            stream, out["class_name"], None, out["geometry_source"])
+        return out
+    if out["class_name"] == "VBX:PictureClip":
+        # 尾段 11 <4xi32 twips>（7/7 實測；pc_BoardLogo 僅 3 值，第 4 值缺省）
+        for i in range(max(pos, len(stream) - 24), len(stream) - 12):
+            if stream[i] == 0x11:
+                vals = struct.unpack_from("<4i", stream, i + 1) \
+                    if i + 17 <= len(stream) else \
+                    struct.unpack_from("<3i", stream, i + 1) + (None,)
+                if all(v is None or -3000 <= v <= 40000 for v in vals) \
+                        and vals[2] and vals[2] > 0:
+                    out["geometry"] = list(vals)
+                    out["geometry_source"] = "pictureclip-11-i32（推定）"
+                    out["geometry_evidence"] = _fp_geometry_evidence(
+                        stream, out["class_name"], out["geometry"],
+                        out["geometry_source"],
+                        scan={"marker": 0x11, "marker_offset": i})
+                    out["picture_mode"] = _fp_picture_mode(
+                        stream, out["class_name"], out["geometry"],
+                        out["pictures"])
+                    return out
+    expected = _FP_GEOM_MARKER.get(out["class_code"])
+    is_vbx = bool(out["class_name"] and
+                  out["class_name"].startswith("VBX:"))
+    _geom_pids = _fp_geom_pids(out["class_name"])
+    if len(_geom_pids) == 1:
+        # 第十五輪 E：幾何 pid 即預期 marker（錨定表證據；
+        # GRAPH=2、ClfFld100/TxtWnd/HMeter=3 先前誤罰 -2）
+        expected = _geom_pids[0]
+    elif is_vbx:
+        expected = {"VBX:MhCardDeck": 2, "VBX:MMControl": 7}.get(
+            out["class_name"], 4)
+    best = None
+    _cands = []
+    for i in range(pos, len(stream) - 8):
+        m = stream[i]
+        if m not in (2, 3, 4, 5, 7) or in_span(i):
+            continue
+        if cap_span and cap_span[0] <= i < cap_span[1]:
+            continue
+        vals = struct.unpack_from("<4h", stream, i + 1)
+        if not _fp_geom_plausible(vals, form_geom):
+            continue
+        score = 0
+        if i > 0 and stream[i - 1] == 0xFF:
+            score += 3
+        if expected is not None and m == expected:
+            score += 3
+        elif is_vbx and m == 3 and i >= 6 and stream[i - 6] == 0xFF                 and stream[i - 5] == 2 and stream[i - 2:i] == b"\x00\x00":
+            # 第十三輪 C：VB1 VBX（ClfFld100/TxtWnd）幾何形
+            # ff02 ???? 0000 03 <4xi16>，舊 -2 使其低於門檻缺座標；
+            # 限定此形避免 SSPanel ff03 假候選（NOISY 迴歸實測）
+            score += 3
+        elif expected is not None:
+            score -= 2
+        if cap_span and i >= cap_span[1]:
+            score += 2
+        if spans and i >= spans[-1][1]:
+            score += 2
+        nxt = stream[i + 9] if i + 9 < len(stream) else None
+        if nxt in (0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x11, 0x12, 0x13, 0x14,
+                   0x18, 0x1A, 0xFF, 0x00, None):
+            score += 2
+        if all(v % 15 == 0 for v in vals):
+            score += 2
+        if i < 90 or (spans and i < spans[-1][1] + 40):
+            score += 1
+        _cands.append((score, list(vals), i))
+        if best is None or score > best[0]:
+            best = (score, list(vals), i)
+    _raw_best = best
+    _thin_fix = False
+    if best is not None and (best[1][2] < 30 or best[1][3] < 30):
+        # 第十四輪 A：假候選 marker 落在真幾何 9B span 內且分數接近時
+        # 取較早的預期 marker 候選（GOLF MhCardDeck 7 例 w=6、SSRibbon
+        # 5 例 h=15 幾何誤選根因；僅救薄幾何，避免誤傷正常候選）
+        for _score, _vals, _i in _cands:
+            if _i < best[2] <= _i + 8 and _score >= best[0] - 2 \
+                    and expected is not None and stream[_i] == expected:
+                best = (_score, _vals, _i)
+                _thin_fix = True
+                break
+    _sorted_cands = sorted(_cands, key=lambda c: (-c[0], c[2]))
+    _scan = None
+    if _sorted_cands:
+        _second = _sorted_cands[1][0] \
+            if len(_sorted_cands) > 1 else None
+        _distinct = [c for c in _sorted_cands
+                     if best is None or c[1] != best[1]]
+        _second_distinct = _distinct[0][0] if _distinct else None
+        _scan = {
+            "score": best[0] if best else None,
+            "second_score": _second,
+            "margin": (best[0] - _second)
+            if best and _second is not None else None,
+            "second_distinct_score": _second_distinct,
+            "margin_distinct": (best[0] - _second_distinct)
+            if best and _second_distinct is not None else None,
+            "n_candidates": len(_cands),
+            "n_candidates_ge4": sum(1 for c in _cands if c[0] >= 4),
+            "marker": stream[best[2]] if best else None,
+            "marker_offset": best[2] if best else None,
+            "expected_marker": expected,
+            "marker_matches_expected": bool(
+                best and expected is not None
+                and stream[best[2]] == expected),
+            "ff_prefix": bool(best and best[2] > 0
+                              and stream[best[2] - 1] == 0xFF),
+            "thin_fix": _thin_fix,
+            "raw_best": [list(_raw_best[1]), _raw_best[2],
+                         _raw_best[0]] if _raw_best else None,
+            "top_candidates": [[c[0], list(c[1]), c[2]]
+                               for c in _sorted_cands[:5]],
+        }
+    if best and best[0] >= 4:
+        out["geometry"] = best[1]
+        out["geometry_source"] = f"marker{stream[best[2]]}@{best[2]} score{best[0]}"
+    # 第十五輪 E：錨定覆寫/補救。文法走完、pid 唯一、錨定值合理
+    # 且與掃描不一致時以錨定為準（GOLF MhCardDeck 掃描誤選
+    # ff01 陣列值假候選）；掃描無幾何但錨定合理時補救。
+    # 雙 pid 歧義（MhInvisible）不覆寫，證據明標。
+    _anch = _fp_anchored_geometry(stream, out["class_name"])
+    if _anch and _fp_geom_plausible(_anch["vals"], form_geom) and (
+            out["geometry"] is None
+            or (_anch["parse_ok"] and _anch["unique_pid_table"]
+                and list(_anch["vals"]) != list(out["geometry"]))):
+        out["geometry"] = list(_anch["vals"])
+        out["geometry_source"] = (
+            "anchored-prop%s@%d（循序文法錨定）"
+            % (_anch["pid"], _anch["offset"]))
+    if out["geometry"]:
+        _g = out["geometry"]
+        if form_geom and (_g[0] > form_geom[2] or _g[1] > form_geom[3]
+                          or _g[0] + _g[2] > form_geom[2] + 1500
+                          or _g[1] + _g[3] > form_geom[3] + 1500):
+            out["outside_form"] = True
+    out["geometry_evidence"] = _fp_geometry_evidence(
+        stream, out["class_name"], out["geometry"],
+        out["geometry_source"], scan=_scan)
+    out["picture_mode"] = _fp_picture_mode(
+        stream, out["class_name"], out["geometry"], out["pictures"])
+    return out
+
+
+def _fp_parse_form_head(stream):
+    """表單 head 屬性串流（0d 開頭）：caption + 幾何（05 + 4×i32）。"""
+    caption, geometry = None, None
+    head = stream[:300]
+    geom_at = None
+    for i in range(len(head) - 16):
+        if head[i] == 5:
+            vals = struct.unpack_from("<4i", head, i + 1)
+            if 0 < vals[2] <= 60000 and 0 < vals[3] <= 60000 \
+                    and -6000 <= vals[0] <= 60000 and -6000 <= vals[1] <= 60000:
+                geometry = list(vals)
+                geom_at = i
+                break
+    # caption 只在幾何之前找，避免誤抓後面控制項的 ff00 文字
+    cap_limit = geom_at if geom_at is not None else min(len(head), 120)
+    for i in range(max(0, cap_limit - 2)):
+        if head[i:i + 2] == b"\xff\x00":
+            ln = head[i + 2]
+            txt = head[i + 3:i + 3 + ln]
+            if len(txt) == ln and (ln == 0 or _fp_printable(txt)):
+                caption = txt.decode("latin1") if ln else ""
+                break
+    return caption, geometry
+
+
+def _fp_vb1_record_at(blob, i, area_end, form_geom):
+    """VB1 記錄文法（第十九輪 A 破解）：FF <mark>+ <len u24>
+    <flag 00/80> <payload>，total=len+len(marks)。
+    mark 序列語意同 VB2/VB3 容器樹序列化：
+    (1,) 首子、(3,) 同層、(2,3)/(2,2,3) 彈出一/兩層同層、
+    (2,5)/(2,2,5) 選單區首項、(2,) 選單、(3,2)/(3,3,2)
+    選單彈出一/兩層。flag 0x80=陣列元素（payload[1]=索引）。
+    回 dict（marks/total/flag/ctl）或 None。"""
+    if i + 8 > area_end or blob[i] != 0xFF:
+        return None
+    j = i + 1
+    marks = []
+    while j < area_end and blob[j] in (1, 2, 3, 5) and len(marks) < 4:
+        marks.append(blob[j])
+        j += 1
+        if j + 5 > area_end:
+            break
+        ln = blob[j] | blob[j + 1] << 8 | blob[j + 2] << 16
+        flag = blob[j + 3]
+        total = ln + len(marks)
+        if flag not in (0, 0x80) or not (12 <= total) \
+                or i + total > area_end + 2:
+            continue
+        payload = blob[j + 4:i + total]
+        # 廉價預檢（head 圖片資料內 ff 假候選先濾掉）
+        name_ok = False
+        for cand in (1, 3):
+            if cand < len(payload):
+                nl = payload[cand]
+                if 1 <= nl <= 40 and cand + 1 + nl < len(payload):
+                    nb = payload[cand + 1:cand + 1 + nl]
+                    if _fp_printable(nb) and all(
+                            chr(c).isalnum() or chr(c) in "_"
+                            for c in nb):
+                        name_ok = True
+                        break
+        if not name_ok:
+            continue
+        ctl = _fp_vb1_payload(payload, form_geom)
+        if ctl is None:
+            continue
+        if flag & 0x80 and len(payload) > 2 and payload[2] == 0 \
+                and ctl.get("array_index") is None:
+            ctl["array_index"] = payload[1]
+        return {"off": i, "marks": tuple(marks), "total": total,
+                "flag": flag, "ctl": ctl}
+    return None
+
+
+def _fp_vb1_seq_records(blob, area_end, form_geom, head_start):
+    """循序走完整個記錄串流。回 (records, end_off, complete)；
+    complete=走到結尾標記 FF (02|03)+ 04 <u32> 或 area_end。"""
+    start = None
+    for i in range(head_start, max(head_start, area_end - 8)):
+        if blob[i] != 0xFF:
+            continue
+        rec = _fp_vb1_record_at(blob, i, area_end, form_geom)
+        if rec is None:
+            continue
+        nxt = i + rec["total"]
+        if nxt >= area_end - 8 or blob[nxt] == 0xFF:
+            start = i
+            break
+    if start is None:
+        # 第二十輪 B：零控制項表單（JREABOUT/aboutfrm/CSChange
+        # Form1）head 屬性串流恰填滿 area、尾為 FF 04 <u32>
+        # 結束標記（零 mark：無控制項可彈出）。head 循序解析
+        # 恰走到結束標記前才認 complete，不硬套掃描失敗表單。
+        if area_end - 6 >= head_start and \
+                blob[area_end - 6:area_end - 4] == b"\xff\x04":
+            _hp, _hok, _herr = _fp_parse_props(
+                blob[head_start:area_end - 6], "Form")
+            if _hok:
+                return [], area_end - 6, True
+        return [], head_start, False
+    records = []
+    i = start
+    while i < area_end - 4:
+        rec = _fp_vb1_record_at(blob, i, area_end, form_geom)
+        if rec is None:
+            break
+        records.append(rec)
+        i += rec["total"]
+    tail = blob[i:area_end]
+    # 結束標記 FF (02|03)* 04 <u32>（第二十輪 B：零 mark 為
+    # 零控制項表單形，225 張有 mark、3 張零 mark 全語料吻合）
+    complete = (tail == b"" or (
+        len(tail) >= 6 and tail[0] == 0xFF and tail[-5] == 4
+        and all(b in (2, 3) for b in tail[1:-5])))
+    return records, i, complete
+
+
+def _fp_parse_vb1_form(blob):
+    """VB1 表單 blob（23 cc 開頭）→ form dict。
+
+    第十九輪 A：記錄串流為容器樹序列化（mark 序列見
+    _fp_vb1_record_at），子控制項座標相對父容器；重建
+    parent_pos/depth/parent_name/geometry_abs，outside_form
+    改以 abs 判定。area 大小為 u32@5+9（舊 u16 截斷使
+    >64KB 表單漏掉大圖片記錄後段控制項）。循序解析失敗
+    時退回舊掃描法（明標 tree_source）。"""
+    ln = blob[14] if len(blob) > 14 else 0
+    name = blob[15:15 + ln].decode("latin1", "replace") if 0 < ln <= 40 else None
+    caption, geometry = _fp_parse_form_head(blob[15 + ln:])
+    # 第十七輪 B：空 caption（''）與缺席（None）保留原值，
+    # 不再以表單名冒充 caption（設計值三義未證）
+    area_end = struct.unpack_from("<I", blob, 5)[0] + 9 \
+        if len(blob) > 9 else len(blob)
+    if not (0 < area_end <= len(blob)):
+        area_end = len(blob)
+    records, seq_end, complete = _fp_vb1_seq_records(
+        blob, area_end, geometry, 15 + ln)
+    controls = []
+    tree_source = "record-tree（ff mark 序列，第十九輪）"
+    _zero_controls = complete and not records
+    if _zero_controls:
+        # 第二十輪 B：設計時零控制項（head+Picture/Icon+FF04
+        # 結束標記）；模組符號中的 Command1_Click 等為孤兒程序
+        # （控制項記錄不存在於 blob，不捏造控制項）
+        tree_source = ("record-tree（零控制項，FF04 結束標記，"
+                       "第二十輪）")
+    if complete:
+        stack, prev = [], None
+        for pos, rec in enumerate(records):
+            ctl = rec["ctl"]
+            marks = rec["marks"]
+            if marks == (1,):
+                parent = prev
+                if prev is not None:
+                    stack.append(prev)
+            elif marks == (3,):
+                parent = stack[-1] if stack else None
+            elif marks in ((2, 3), (2, 2, 3)):
+                for _ in range(len(marks) - 1):
+                    if stack:
+                        stack.pop()
+                parent = stack[-1] if stack else None
+            else:  # 選單區/選單：重置容器棧
+                stack = []
+                parent = None
+            ctl["record_off"] = rec["off"]
+            ctl["marks"] = list(marks)
+            ctl["parent_pos"] = parent
+            ctl["depth"] = (controls[parent]["depth"] + 1
+                            if parent is not None else 0)
+            ctl["parent_name"] = (controls[parent]["name"]
+                                  if parent is not None else None)
+            ctl["pops_before"] = (len(marks) - 1
+                                  if marks in ((3, 2), (3, 3, 2))
+                                  else 0)
+            g = ctl.get("geometry")
+            if g:
+                po = (controls[parent]["geometry_abs"][:2]
+                      if parent is not None
+                      and controls[parent].get("geometry_abs")
+                      else (0, 0))
+                ctl["geometry_abs"] = [po[0] + g[0], po[1] + g[1],
+                                       g[2], g[3]]
+                if geometry:
+                    a = ctl["geometry_abs"]
+                    ctl["outside_form"] = not (
+                        0 <= a[0] and 0 <= a[1]
+                        and a[0] + a[2] <= geometry[2]
+                        and a[1] + a[3] <= geometry[3])
+                    ctl["outside_form_full"] = (
+                        a[0] >= geometry[2] or a[1] >= geometry[3]
+                        or a[0] + a[2] <= 0 or a[1] + a[3] <= 0)
+            else:
+                ctl["geometry_abs"] = None
+            controls.append(ctl)
+            prev = pos
+    else:
+        # 退回舊掃描法（循序文法未走完，明標；座標維持相對值）
+        tree_source = "scan-fallback（循序解析未走完，樹未重建）"
+        seen_spans = []
+        i = 15 + ln
+        while i < area_end - 8:
+            if blob[i] == 0xFF and blob[i + 1] in (1, 2, 3):
+                rec_len = struct.unpack_from("<H", blob, i + 2)[0]
+                total = rec_len + 1
+                if 12 <= total and i + total <= area_end + 2 \
+                        and blob[i + 4] in (0, 0x80) \
+                        and blob[i + 5] in (0, 0x80):
+                    payload = blob[i + 6:i + total]
+                    ctl = _fp_vb1_payload(payload, geometry)
+                    if ctl:
+                        ctl["record_off"] = i
+                        controls.append(ctl)
+                        seen_spans.append((i, i + total))
+                        i += total
+                        continue
+            i += 1
+        for m in _fp_scan_named_controls(blob, area_end, geometry,
+                                         seen_spans):
+            if not any(c["name"] == m["name"]
+                       and c["record_off"] == m["record_off"]
+                       for c in controls):
+                controls.append(m)
+        controls.sort(key=lambda c: c["record_off"])
+        for ctl in controls:
+            ctl.setdefault("marks", None)
+            ctl.setdefault("parent_pos", None)
+            ctl.setdefault("depth", 0)
+            ctl.setdefault("parent_name", None)
+            ctl.setdefault("pops_before", 0)
+            ctl.setdefault("geometry_abs", ctl.get("geometry"))
+    # 選單階層：pops_before 來自 mark 序列（(3,2)=彈一層）；
+    # 退回掃描法時以串流後 ff03 推定（第十四輪 D 舊法）
+    _menus = [c for c in controls if c.get("class_name") == "Menu"]
+    if tree_source.startswith("scan-fallback"):
+        for _c in _menus:
+            _nb = _c["name"].encode("latin1")
+            _pos = blob.find(_nb, max(0, _c["record_off"] - 16))
+            _info = None
+            while _pos >= 0:
+                _so = _pos + len(_nb)
+                if _so < len(blob) and blob[_so] == 0x13:
+                    _info = _fp_parse_menu_stream(blob[_so:_so + 96])
+                    if _info:
+                        break
+                _pos = blob.find(_nb, _pos + 1)
+            if _info:
+                _c["menu"] = _info
+                if _info.get("array_index") is not None:
+                    _c["array_index"] = _info["array_index"]
+                if not _c.get("caption") and _info.get("caption"):
+                    _c["caption"] = _info["caption"]
+                    _c["caption_source"] = (
+                        "menu-stream（第十四輪 D，分隔線 '-' 推定）")
+                _tail = blob[_so + _info["end"]:_so + _info["end"] + 8]
+                _pops = 0
+                if _tail[:2] == b"\xff\x03":
+                    _pops = 1 + (len(_tail[2:]) - len(
+                        _tail[2:].lstrip(b"\x03")))
+                _c["menu_pops_after"] = _pops
+        for _k in range(1, len(_menus)):
+            _menus[_k]["pops_before"] = _menus[_k - 1].get(
+                "menu_pops_after") or 0
+    _levels, _parents = _fp_menu_levels([
+        {"has_children": bool(
+            (c.get("menu") or {}).get("has_children")),
+         "pops_before": c.get("pops_before") or 0} for c in _menus])
+    for _c, _lv, _par in zip(_menus, _levels, _parents):
+        _c["menu_level"] = _lv
+        _c["menu_parent"] = (_menus[_par]["name"]
+                             if _par is not None else None)
+    for _zi, _ctl in enumerate(controls):
+        _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
+    _fp_zorder_evidence(controls)
+    head_pics = [_fp_picture_meta(p, with_payload=True)
+                 for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
+    _head_end = min([c["record_off"] for c in controls
+                     if c["record_off"] > 15 + ln]
+                    or [seq_end if _zero_controls else area_end])
+    return {"name": name, "caption": caption, "geometry": geometry,
+            "geometry_evidence": _fp_form_geometry_evidence(
+                blob[15 + ln:], blob[15 + ln:_head_end], geometry),
+            "controls": controls, "area_end": area_end,
+            "tree_source": tree_source,
+            "appearance": _fp_appearance(blob[15 + ln:_head_end], "Form"),
+            "pictures": head_pics}
+
+
+def _fp_vb1_payload(payload, form_geom):
+    if len(payload) < 4:
+        return None
+    idx = payload[0]
+    # payload 變體：[index][namelen][name] 或 [index][arrayidx/00][00][namelen][name]
+    p = namelen = name_b = None
+    for cand in (1, 3):
+        if cand >= len(payload):
+            continue
+        nl = payload[cand]
+        if 1 <= nl <= 40 and cand + 1 + nl <= len(payload):
+            nb = payload[cand + 1:cand + 1 + nl]
+            if _fp_printable(nb) and all(
+                    chr(c).isalnum() or chr(c) in "_" for c in nb):
+                p, namelen, name_b = cand, nl, nb
+                break
+    if p is None:
+        return None
+    stream = payload[p + 1 + namelen:]
+    if not stream:
+        return None
+    info = _fp_parse_control_stream(stream, form_geom)
+    if info["class_name"] is None:
+        return None
+    return {"index": idx, "name": name_b.decode("latin1"),
+            "caption": info["caption"],
+            "caption_source": info.get("caption_source"),
+            "class_code": info["class_code"],
+            "class_name": info["class_name"], "geometry": info["geometry"],
+            "geometry_source": info.get("geometry_source"),
+            "geometry_evidence": info.get("geometry_evidence"),
+            "outside_form": info.get("outside_form", False),
+            "pictures": info.get("pictures") or [],
+            "picture_mode": info.get("picture_mode"),
+            "menu": info.get("menu"), "vbx": info.get("vbx"),
+            "array_index": (info["menu"] or {}).get("array_index")
+            if info.get("menu") else None,
+            "font": info["font"], "font_detail": info.get("font_detail"),
+            "appearance": info.get("appearance")}
+
+
+def _fp_scan_named_controls(blob, area_end, form_geom, seen_spans):
+    out = []
+    i = 0
+    while i < area_end - 6:
+        namelen = blob[i + 1] if i + 1 < area_end else 0
+        if 1 <= namelen <= 30 and i + 2 + namelen < area_end:
+            name_b = blob[i + 2:i + 2 + namelen]
+            cls_off = i + 2 + namelen
+            if _fp_printable(name_b) and all(
+                    chr(c).isalnum() or chr(c) in "_" for c in name_b) \
+                    and blob[cls_off] in (0x13, 0x0B) \
+                    and blob[cls_off + 1] == 0xFF:
+                if not any(a <= i < b for a, b in seen_spans):
+                    stream = blob[cls_off:cls_off + 56]
+                    info = _fp_parse_control_stream(stream, form_geom)
+                    out.append({"index": blob[i],
+                                "name": name_b.decode("latin1"),
+                                "caption": info["caption"],
+                                "caption_source": info.get("caption_source"),
+                                "class_code": info["class_code"],
+                                "class_name": info["class_name"],
+                                "geometry": info["geometry"],
+                                "geometry_source": info.get("geometry_source"),
+                                "geometry_evidence": info.get(
+                                    "geometry_evidence"),
+                                "outside_form": info.get("outside_form", False),
+                                "pictures": info.get("pictures") or [],
+                                "picture_mode": info.get("picture_mode"),
+                                "menu": info.get("menu"),
+                                "vbx": info.get("vbx"),
+                                "array_index": (info["menu"] or {}).get(
+                                    "array_index") if info.get("menu")
+                                else None,
+                                "font": info["font"],
+                                "font_detail": info.get("font_detail"),
+                                "appearance": info.get("appearance"),
+                                "record_off": i})
+                    i = cls_off + 4
+                    continue
+        i += 1
+    return out
+
+
+def _fp_parse_vb23_record_list(blob):
+    """VB2/VB3 表單 blob -> (records, anomalies, start, actual, end)。
+    record: off/mark/sub/total/index/flag/array_index/stream。"""
+    if len(blob) < 15:
+        return [], [], 0, len(blob), 0
+    count = blob[4]
+    actual = min(struct.unpack_from("<I", blob, 5)[0] + 5, len(blob))
+    start = struct.unpack_from("<I", blob, 9)[0] + 9
+    recs, anoms, i = [], [], start
+    _pops = 0          # 第十四輪 D：03 階層 pop 前綴累計
+    # 第十七輪 B：記錄串流是容器樹序列化。mark1=前一記錄首子、
+    # mark3=同層、02 03=彈出一層後同層、獨立 02=彈出一層、
+    # 02 05=選單區重置。子座標相對父容器左上角，parent_pos
+    # 為 recs 內父記錄位置（None=表單層），depth=祖先數。
+    _stack, _prev = [], None
+    while i < actual - 7:
+        mark = blob[i]
+        if mark == 2 and blob[i + 1] == 4:      # 結尾
+            recs.append(dict(off=i, mark=2, sub=4, total=actual - i,
+                             index=None, flag=0, array_index=None,
+                             pops_before=_pops, stream=b""))
+            i = actual
+            break
+        if mark == 2 and blob[i + 1] == 2:      # 獨立 02：彈出一層
+            if _stack:
+                _stack.pop()
+            i += 1
+            continue
+        if mark == 3 and blob[i + 1] in (2, 3) and \
+                (blob[i + 5] == 0 or blob[i + 1] == 3):
+            # 選單階層前綴 03 後接 mark02 選單記錄；03 03 04 為結尾變體
+            if blob[i + 1] == 3 and blob[i + 2] == 4:
+                recs.append(dict(off=i, mark=3, sub=4, total=actual - i,
+                                 index=None, flag=0, array_index=None,
+                                 pops_before=_pops + 1, stream=b""))
+                i = actual
+                break
+            _pops += 1
+            i += 1
+            continue
+        if mark == 2 and blob[i + 1] in (3, 5):  # 前綴型
+            sub = blob[i + 1]
+            ln = blob[i + 2] | blob[i + 3] << 8 | blob[i + 4] << 16
+            flag, idx = blob[i + 5], blob[i + 6]
+            hdr = 10 if flag & 0x80 else 8
+            total = ln + 2
+            arr = blob[i + 7] if flag & 0x80 else None
+        elif mark in (1, 2, 3):
+            sub = None
+            ln = blob[i + 1] | blob[i + 2] << 8 | blob[i + 3] << 16
+            flag, idx = blob[i + 4], blob[i + 5]
+            hdr = 9 if flag & 0x80 else 7
+            total = ln + 1
+            arr = blob[i + 6] if flag & 0x80 else None
+        else:
+            anoms.append((i, "mark", blob[i:i + 16].hex()))
+            break
+        if ln < 7 or i + total > actual or not (0 < idx <= count):
+            anoms.append((i, "range", mark, sub, ln, flag, idx))
+            break
+        if mark == 1:                       # 前一記錄的首子
+            _parent = _prev
+            if _prev is not None:
+                _stack.append(_prev)
+        elif mark == 2 and sub == 3:        # 彈出一層後同層
+            if _stack:
+                _stack.pop()
+            _parent = _stack[-1] if _stack else None
+        elif mark == 2:                     # 選單區（sub=5 重置）
+            if sub == 5:
+                _stack = []
+            _parent = None
+        else:                               # mark3 同層
+            _parent = _stack[-1] if _stack else None
+        _depth = (recs[_parent]["depth"] + 1
+                  if _parent is not None else 0)
+        recs.append(dict(off=i, mark=mark, sub=sub, total=total, index=idx,
+                         flag=flag, array_index=arr, pops_before=_pops,
+                         parent_pos=_parent, depth=_depth,
+                         stream=blob[i + hdr:i + total]))
+        _prev = len(recs) - 1
+        _pops = 0
+        i += total
+    return recs, anoms, start, actual, i
+
+
+def _fp_parse_vb23_records(blob, form_geom=None):
+    """相容舊介面：{index: 首個實例 info}（新程式請用 record list）。"""
+    out = {}
+    for rec in _fp_parse_vb23_record_list(blob)[0]:
+        if rec["index"] is None or rec["index"] in out:
+            continue
+        info = _fp_parse_control_stream(rec["stream"], form_geom)
+        info.update(record_off=rec["off"], array_index=rec["array_index"],
+                    mark=rec["mark"], sub=rec["sub"])
+        out[rec["index"]] = info
+    return out
+
+
+def _fp_valid_geometry(vals, form_geom=None):
+    """幾何合理性檢查（twips）：尺寸為正、位置不超出表單太多。"""
+    if not vals or len(vals) != 4:
+        return False
+    try:
+        vals = [int(v) for v in vals]
+    except (TypeError, ValueError):
+        return False
+    return _fp_geom_plausible(vals, form_geom)
+
+
+def _fp_clean_class(class_guess):
+    if not class_guess:
+        return None
+    return str(class_guess).replace("（推定）", "").strip() or None
 
 
 def _vb23_control_geometry(stream):
@@ -5309,87 +11046,90 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
         form["field9"] = struct.unpack_from("<H", blob, 9)[0] \
             if len(blob) >= 11 else None
         head = blob[15:actual]
-        form["caption"] = next(
-            (t for _i, k, t in _vb23_form_strings(head[:400]) if k == 0),
-            None)
-        form_geom = None
-        m = re.search(rb"\x05(.{16})", head[:300], re.S)
-        if m:
-            vals = struct.unpack("<4I", m.group(1))
-            if all(v <= 60000 for v in vals) and vals[2] > 0:
-                form_geom = list(vals)
+        # 第十一輪 E：表單 head 串流解析（caption 限幾何前、幾何
+        # 05+4×i32），補回舊法漏掉的表單幾何；舊法作 fallback
+        _cap, form_geom = _fp_parse_form_head(head)
+        # 第十七輪 B：caption 只取 head 幾何前 ff00 槽；舊
+        # _vb23_form_strings(head[:400]) fallback 會跨入控制項區
+        # 抓第一個控制項 caption 冒充表單 caption（語料 40/67
+        # 假值，如 RestartForm='3'），刪除。缺席=None 未儲存。
+        form["caption"] = _cap
+        form["caption_source"] = (
+            "ff00-head（幾何前 caption 槽）" if _cap is not None
+            else "prop00-absent（未儲存，設計值未證）")
+        if form_geom is None:
+            m = re.search(rb"\x05(.{16})", head[:300], re.S)
+            if m:
+                vals = struct.unpack("<4I", m.group(1))
+                if all(v <= 60000 for v in vals) and vals[2] > 0:
+                    form_geom = list(vals)
         form["geometry"] = form_geom
 
-        def header_at(i):
-            return (i + 7 <= actual and blob[i] in (1, 3)
-                    and blob[i + 2:i + 5] == b"\0\0\0" and blob[i + 6] == 0
-                    and 0 < blob[i + 5] <= count and blob[i + 1] >= 8)
-
-        best = []
-        starts = [i for i in range(15, max(15, actual - 7)) if header_at(i)]
-        for s in starts[:300]:
-            recs, i = [], s
-            while i < actual - 7:
-                if header_at(i):
-                    ln = blob[i + 1]
-                    recs.append({"off": i, "mark": blob[i], "len": ln,
-                                 "index": blob[i + 5],
-                                 "stream": blob[i + 7:i + ln + 1]})
-                    i += ln + 1
-                else:
-                    j = i + 1
-                    while j < actual - 7 and not header_at(j):
-                        j += 1
-                    if j >= actual - 7:
-                        break
-                    i = j
-            if len(recs) > len(best):
-                best = recs
+        # 第十二輪 C：循序記錄鏈（u24 len/陣列元素/選單/VBX），
+        # 舊 header_at 鏈漏 >255 記錄與陣列實例，座標率失真
+        best, _anoms, _s, _a, _e = _fp_parse_vb23_record_list(blob)
         controls, events = [], []
         for r in best:
+            if r["index"] is None:
+                continue
             idx = r["index"]
             name = (form["controls"][idx - 1]
                     if 1 <= idx <= len(form["controls"]) else None)
-            strs = _vb23_form_strings(r["stream"])
-            caption = next((t for _i, k, t in strs if k == 0), None)
-            font = None
-            for fm in re.finditer(rb"\x0c(.)([ -~]{3,40})\x00",
-                                  r["stream"], re.S):
-                if fm.group(1)[0] == len(fm.group(2)):
-                    font = fm.group(2).decode("ascii")
-                    break
-            cls = _vb23_classify_control(r["stream"])
-            controls.append({"index": idx, "name": name, "caption": caption,
-                             "class_guess": cls,
-                             "geometry": _vb23_control_geometry(r["stream"]),
-                             "font": font, "record_off": r["off"]})
-            for i in range(len(r["stream"]) - 3):
-                if r["stream"][i] == 0xFF:
-                    v = struct.unpack_from("<H", r["stream"], i + 2)[0]
+            info = _fp_parse_control_stream(r["stream"], form_geom)
+            cls = ((info["class_name"] + "（推定）")
+                   if info["class_name"]
+                   else _vb23_classify_control(r["stream"]))
+            controls.append({
+                "index": idx, "array_index": r["array_index"],
+                "mark": r["mark"], "sub": r["sub"], "name": name,
+                "caption": info["caption"],
+                "caption_source": info.get("caption_source"),
+                "class_guess": cls, "class_code": info["class_code"],
+                "geometry": info["geometry"],
+                "geometry_source": info.get("geometry_source"),
+                "geometry_evidence": info.get("geometry_evidence"),
+                "outside_form": info.get("outside_form", False),
+                "menu": info.get("menu"), "vbx": info.get("vbx"),
+                "pops_before": r.get("pops_before") or 0,
+                "line_points": info.get("line_points"),
+                "pictures": [{k: v for k, v in p.items()
+                              if k != "payload"}
+                             for p in info.get("pictures") or []],
+                "picture_mode": info.get("picture_mode"),
+                "font": info["font"],
+                "font_detail": info.get("font_detail"),
+                "appearance": info.get("appearance"),
+                "z_index": len(controls),
+                "record_off": r["off"]})
+            for i2 in range(len(r["stream"]) - 3):
+                if r["stream"][i2] == 0xFF:
+                    v = struct.unpack_from("<H", r["stream"], i2 + 2)[0]
                     if v - 1 in desc_owner:
                         seg_idx, proc_idx = desc_owner[v - 1]
                         events.append({
                             "form": form["name"], "control_index": idx,
-                            "control": name, "caption": caption,
-                            "class_guess": cls, "ff": r["stream"][i + 1],
+                            "array_index": r["array_index"],
+                            "control": name, "caption": info["caption"],
+                            "class_guess": cls, "ff": r["stream"][i2 + 1],
                             "event": _vb23_event_name(
-                                cls, r["stream"][i + 1]),
+                                cls, r["stream"][i2 + 1],
+                                is_menu=(info["class_name"] == "Menu")),
                             "event_name_source": "推定（類別/caption/行為）",
                             "desc_off": v - 1, "seg": seg_idx,
-                            "proc_index": proc_idx, "menu": False})
+                            "proc_index": proc_idx,
+                            "menu": info["class_name"] == "Menu"})
         for i in range(15, actual - 3):
             if blob[i] == 0xFF and blob[i + 1] == 1:
                 v = struct.unpack_from("<H", blob, i + 2)[0]
                 if v - 1 in desc_owner and not any(
-                        e["desc_off"] == v - 1 and not e["menu"]
-                        for e in events):
+                        e["desc_off"] == v - 1 for e in events):
                     seg_idx, proc_idx = desc_owner[v - 1]
                     capm = None
-                    for j in range(max(15, i - 40), i):
-                        if blob[j] == 0x13 and blob[j + 1] == 0xFF \
-                                and blob[j + 2] == 3:
-                            ln = blob[j + 3]
-                            txt = blob[j + 4:j + 4 + ln]
+                    for j2 in range(max(15, i - 40), i):
+                        if blob[j2] == 0x13 and blob[j2 + 1] == 0xFF \
+                                and blob[j2 + 2] == 3:
+                            ln = blob[j2 + 3]
+                            txt = blob[j2 + 4:j2 + 4 + ln]
                             if len(txt) == ln and all(
                                     32 <= c < 127 for c in txt):
                                 capm = txt.decode("ascii")
@@ -5397,19 +11137,38 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
                         continue
                     events.append({
                         "form": form["name"], "control_index": None,
+                        "array_index": None,
                         "control": None, "caption": capm,
                         "class_guess": "Menu（推定）", "ff": 1,
                         "event": "Click",
                         "event_name_source": "推定（選單主事件）",
                         "desc_off": v - 1, "seg": seg_idx,
                         "proc_index": proc_idx, "menu": True})
+        # 第十四輪 D：選單階層（pop 前綴 + has_children 演算法）
+        _menus = [c for c in controls if c.get("menu")]
+        _levels, _parents = _fp_menu_levels([
+            {"has_children": c["menu"].get("has_children"),
+             "pops_before": c.get("pops_before") or 0} for c in _menus])
+        for _c, _lv, _par in zip(_menus, _levels, _parents):
+            _c["menu_level"] = _lv
+            _c["menu_parent"] = (_menus[_par]["name"]
+                                 if _par is not None else None)
         form["control_records"] = controls
+        for _zi, _ctl in enumerate(controls):
+            _ctl.setdefault("z_index", _zi)
+        _fp_zorder_evidence(controls)  # 第十五輪 E
+        form["geometry_evidence"] = _fp_form_geometry_evidence(
+            head, blob[15:_s], form_geom)
+        form["appearance"] = _fp_appearance(blob[15:_s], "Form")
         form["events"] = events
+        form["pictures"] = [_fp_picture_meta(p)
+                            for p in _fp_parse_form_head_pictures(head)]
     for form in forms:
         form.setdefault("caption", None)
         form.setdefault("geometry", None)
         form.setdefault("control_records", [])
         form.setdefault("events", [])
+        form.setdefault("pictures", [])
         form.setdefault("field9", None)
     return forms
 
@@ -5532,7 +11291,7 @@ _VB23_BINOPS = {
     "CMP_LE_INT": ">", "CMP_GE_INT": "<", "CMP_GT_INT": ">",
     "CMP_LT_INT_B": "<", "CMP_GE2_INT": ">=", "STR_CONCAT": "&",
     "FMUL_SINGLE": "*", "FDIV_SINGLE": "/", "FCMP_GT": ">",
-    "FCMP_LT": "<", "VARIANT_ADD": "+", "VARIANT_SUB": "-",
+    "FCMP_LT": "<", "FCMP_GE": ">=", "FCMP_LE": "<=", "VARIANT_ADD": "+", "VARIANT_SUB": "-",
     "VARIANT_MUL": "*",
     # 第九輪：Variant 比較/邏輯族（handler jcc/or/xor 定案）
     "VARIANT_EQ_CMP": "=", "VARIANT_NE_CMP": "<>",
@@ -5540,20 +11299,49 @@ _VB23_BINOPS = {
     "VARIANT_GE_CMP": ">=", "VARIANT_GT_CMP": ">",
     "VARIANT_OR": "Or", "VARIANT_XOR": "Xor",
     "VARIANT_EQV": "Eqv", "VARIANT_IMP": "Imp",
+    # 第十輪長尾 Tier A
+    "MOD_INT": "Mod", "DIV_INT": "\\", "ADD_LONG": "+",
+    "SUB_LONG": "-", "AND_LONG": "And", "STR_EQ": "=", "STR_NE": "<>",
+    "VARIANT_DIV": "/", "VARIANT_CONCAT": "&",
+    "CMP_GT_INT_B": ">", "CMP_NE_INT_B": "<>",
+    "VARIANT_EQ_CMP_B": "=",
+    "CMP_GE_INT_B": ">=", "CMP_LE_INT_B": "<=",
+    "CURRENCY_ADD_ID155": "+",
 }
+_VB23_BINOP_WIDTH = {"ADD_LONG": 2, "SUB_LONG": 2, "AND_LONG": 2,
+                     "VARIANT_DIV": 3, "VARIANT_CONCAT": 3,
+                     "FDIV_SINGLE": 2, "FADD_SINGLE": 2,
+                     "FMUL_SINGLE": 2, "STR_CONCAT": 2}
+# 第十三輪盲測 B binop 補充（handler dword and/or、Long 比較本體）
+_VB23_BINOPS.update({"VARIANT_AND": "And", "VARIANT_OR_B": "Or",
+                     "LONG_OR": "Or", "LONG_GE_CMP": ">=",
+                     "LONG_LT_CMP": "<", "LONG_GT_CMP": ">",
+                     "LONG_EQ_CMP": "=", "LONG_NE_CMP": "<>",
+                     "STR_GT_CMP": ">", "STR_LT_CMP": "<"})
+_VB23_BINOP_WIDTH.update({"LONG_OR": 2})
+# 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
+_VB23_BINOPS.update({"LONG_MUL": "*", "LONG_DIV": "\\",
+                     "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
+_VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2})
 _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
+                         "BREAK_CHECK", "ARG_FRAME_", "SINGLE_ARG_FRAME",
+                         "END_SELECT_CLEANUP", "DO_MARK", "END_MARK_KIND",
+                         "MARK_2F",
                          "END_MARK", "MARK_", "NOP", "COERCE_DISPATCH",
                          "INT_TO_", "SINGLE_TO_",
                          "VARIANT_DISPATCH", "STMT_MARK", "PROC_EPILOGUE",
                          "PROC_CLEANUP", "END_PROC", "LOCAL_CLEANUP",
-                         "END_STMT", "BOS")
+                         "END_STMT", "BOS", "PRECISION_",
+                         "STMT_ENTRY_VAR", "LONG_TO_",
+                         "DOUBLE_ARG_FRAME", "FCOMPP_CLEANUP", "FXCH")
 # 屬性 get/set/resolve（descriptor kind 定案）：
 # 設定 kind 0x12、取值 kind 0x11 dispatch 8、參照解析 kind 0x11
 _VB23_PROP_GET = {"GET_PROP_DISPATCH", "GET_PROP_DESC_B"}
 _VB23_PROP_SET = {"SET_PROP_DISPATCH", "SET_PROP_DESC"}
 _VB23_PROP_RESOLVE = {"RESOLVE_PROP_DESC", "RESOLVE_PROP_DESC_B"}
-_VB23_ARRAY_LOAD_TOKENS = {0x006A, 0x007E, 0x0609, 0x0425, 0x050F, 0x0481}
-_VB23_ARRAY_STORE_TOKENS = {0x00CC, 0x00E0, 0x024A}
+_VB23_ARRAY_LOAD_TOKENS = {0x006A, 0x007E, 0x0609, 0x0425, 0x050F}
+_VB23_ARRAY_STORE_TOKENS = {0x00CC, 0x00E0, 0x024A, 0x0481, 0x00A1,
+                           0x00B7, 0x01E9, 0x025E, 0x0572, 0x009E, 0x00B4}
 
 
 def _vb23_desc_expr(mnemonic, operand, seg_idx=None, controls=None,
@@ -5593,6 +11381,19 @@ _VB23_IF_RE = re.compile(r"^If \((.*)\) = False Then GoTo @(0x[0-9a-fA-F]+)$")
 _VB23_GOTO_RE = re.compile(r"^GoTo @(0x[0-9a-fA-F]+)$")
 _VB23_FOR_RE = re.compile(r"^For (\S+) = (.+) To (.+)$")
 _VB23_NEXT_RE = re.compile(r"^Next(?: (\S+))?$")
+_VB23_DUAL_RE = re.compile(
+    r"^If \((.*)\) Then GoTo @(0x[0-9a-fA-F]+) Else GoTo "
+    r"@(0x[0-9a-fA-F]+)$")
+_VB23_WHILE_RE = re.compile(
+    r"^(While|Do While) \((.*)\) ' exit @(0x[0-9a-fA-F]+)$")
+_VB23_WEND_RE = re.compile(r"^(Wend|Loop) ' head @(0x[0-9a-fA-F]+)$")
+_VB23_LOOPCOND_RE = re.compile(
+    r"^Loop (While|Until) \((.*)\) ' kind([0-9a-f]+) "
+    r"head @(0x[0-9a-fA-F]+)$")
+_VB23_TRUEJUMP_RE = re.compile(
+    r"^If \((.*)\) Then GoTo @(0x[0-9a-fA-F]+) "
+    r"' kind([0-9a-f]+) 真跳$")
+_VB23_EXIT_RE = re.compile(r"^Exit ' kind3c -> @(0x[0-9a-fA-F]+)$")
 
 
 def _vb23_structure(records, statements, kept, stmt_index_by_off):
@@ -5633,12 +11434,42 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
             elif _VB23_NEXT_RE.match(part):
                 node.update(kind="next_line",
                             var=_VB23_NEXT_RE.match(part).group(1))
+            elif _VB23_DUAL_RE.match(part):
+                dm = _VB23_DUAL_RE.match(part)
+                node.update(kind="select_dual", cond=dm.group(1),
+                            true_off=int(dm.group(2), 16),
+                            target_off=int(dm.group(3), 16))
+            elif _VB23_WHILE_RE.match(part):
+                wm = _VB23_WHILE_RE.match(part)
+                node.update(kind="while_head", cond=wm.group(2),
+                            target_off=int(wm.group(3), 16),
+                            var=wm.group(1))
+            elif _VB23_WEND_RE.match(part):
+                wm = _VB23_WEND_RE.match(part)
+                node.update(kind="wend", var=wm.group(1),
+                            target_off=int(wm.group(2), 16))
+            elif _VB23_LOOPCOND_RE.match(part):
+                lm = _VB23_LOOPCOND_RE.match(part)
+                node.update(kind="loop_tail_cond", var=lm.group(1),
+                            cond=lm.group(2), loop_kind=lm.group(3),
+                            target_off=int(lm.group(4), 16))
+            elif _VB23_TRUEJUMP_RE.match(part):
+                tm = _VB23_TRUEJUMP_RE.match(part)
+                node.update(kind="true_jump", cond=tm.group(1),
+                            target_off=int(tm.group(2), 16),
+                            loop_kind=tm.group(3))
+            elif _VB23_EXIT_RE.match(part):
+                node.update(kind="exit_branch",
+                            target_off=int(_VB23_EXIT_RE.match(part).group(1), 16))
             elif part.startswith("Select Case "):
                 node["kind"] = "select_case"
             elif part.startswith("' FOR") or part.startswith("' NEXT"):
                 node["kind"] = "for_comment"
             if node["kind"] in ("if_goto", "goto", "select_case",
-                                "for_comment", "for_line", "next_line"):
+                                "for_comment", "for_line", "next_line",
+                                "select_dual", "while_head", "wend",
+                                "loop_tail_cond", "true_jump",
+                                "exit_branch"):
                 if bpos < len(rec["branch_mns"]):
                     node["mnemonic"] = rec["branch_mns"][bpos]
                     bpos += 1
@@ -5666,6 +11497,11 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
             node["target"], node["target_kind"] = resolve(node["target_off"])
         else:
             node["target"], node["target_kind"] = None, None
+        if node.get("true_off") is not None:
+            node["true_target"], node["true_kind"] = resolve(
+                node["true_off"])
+        else:
+            node["true_target"], node["true_kind"] = None, None
     incoming = collections.defaultdict(list)
     for i, node in enumerate(nodes):
         if node["target"] is not None and node["kind"] in ("if_goto", "goto"):
@@ -5692,6 +11528,78 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
                 return True
         return False
 
+    # 第十二輪 D：迴圈區間（For/While/DoWhile/Do尾條件/DoUntil/Do）
+    loop_ranges = []
+    _for_stack = []
+    for _i, _nd in enumerate(nodes):
+        if _nd["kind"] == "for_line":
+            _for_stack.append(_i)
+        elif _nd["kind"] == "next_line" and _for_stack:
+            _h = _for_stack.pop()
+            loop_ranges.append({"kind": "For", "head": _h, "tail": _i,
+                                "exit": _i + 1})
+    for _i, _nd in enumerate(nodes):
+        if _nd["kind"] == "while_head" and _nd["target"] is not None:
+            loop_ranges.append({"kind": _nd["var"], "head": _i,
+                                "tail": _nd["target"] - 1,
+                                "exit": _nd["target"]})
+        elif _nd["kind"] == "loop_tail_cond" and \
+                _nd["target"] is not None:
+            loop_ranges.append({"kind": "DoTail" + _nd["var"],
+                                "head": _nd["target"], "tail": _i,
+                                "exit": _i + 1})
+        elif _nd["kind"] == "true_jump" and \
+                _nd.get("loop_kind") == "4c":
+            _tails = [_j for _j, _x in enumerate(nodes)
+                      if _x["kind"] == "wend" and _x["var"] == "Loop"
+                      and _x["target"] == _i]
+            if _tails and _nd["target"] == _tails[0] + 1:
+                loop_ranges.append({"kind": "DoUntil", "head": _i,
+                                    "tail": _tails[0],
+                                    "exit": _nd["target"]})
+    _claimed_tails = {r["tail"] for r in loop_ranges}
+    for _i, _nd in enumerate(nodes):
+        if _nd["kind"] == "wend" and _nd["var"] == "Loop" and \
+                _i not in _claimed_tails and _nd["target"] is not None:
+            loop_ranges.append({"kind": "Do", "head": _nd["target"],
+                                "tail": _i, "exit": _i + 1})
+    def _range_ok(r):
+        if not (0 <= r["head"] < r["tail"] < n):
+            return False
+        for _j, _nd in enumerate(nodes):
+            for _t in (_nd["target"], _nd.get("true_target")):
+                if _t is not None and r["head"] < _t < r["tail"] and \
+                        not (r["head"] <= _j <= r["tail"]):
+                    return False
+        return True
+    do_by_head = {}
+    for r in loop_ranges:
+        if r["kind"] in ("Do", "DoTailWhile", "DoTailUntil") and \
+                _range_ok(r):
+            do_by_head.setdefault(r["head"], r)
+    do_until_by_head = {r["head"]: r for r in loop_ranges
+                        if r["kind"] == "DoUntil" and _range_ok(r)}
+    active_do = set()
+    def exit_text(i, node):
+        tgt = node["target"]
+        cands = [r for r in loop_ranges
+                 if r["head"] < i < r["tail"] and
+                 (tgt == r["exit"] or
+                  (tgt == r["tail"] and r["kind"] == "Do"))]
+        if not cands:
+            stats["exit_unclassified"] += 1
+            return node["text"]
+        r = min(cands, key=lambda x: x["tail"] - x["head"])
+        name = {"For": "Exit For", "Do": "Exit Do",
+                "DoUntil": "Exit Do", "DoTailWhile": "Exit Do",
+                "DoTailUntil": "Exit Do", "Do While": "Exit Do",
+                "While": "Exit While"}.get(r["kind"], "Exit Do")
+        if tgt >= n:
+            stats["exit_ambiguous_end"] += 1
+            return (f"{name}/Sub/Function ' kind3c 落點程序尾，"
+                    f"種類不可區分")
+        stats["exit_" + name.split()[1].lower()] += 1
+        return f"{name} ' kind3c 落點迴圈出口"
     unreachable_part = {i for i in range(1, n)
                         if nodes[i]["stmt"] == nodes[i - 1]["stmt"]
                         and nodes[i - 1]["kind"] == "goto"}
@@ -5800,10 +11708,278 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
             stats["structured_with_partial_body"] += 1
         return ("if", i, emit(i + 1, j, depth + 1), j), j, None
 
+    def try_select(i, hi, depth):
+        """Select 雙目標 dispatch 鏈結構化（第十輪第二期）：false 邊
+        連下一測試、true 邊進 Case 本體、本體尾 join goto 一致。
+        版面：test, body, join-goto, test, body, join-goto, ...
+        嚴格判準不過回 None 保留原行（不硬轉）。回傳 (tree, nxt)。"""
+        tests, cur, seen = [], i, set()
+        while cur is not None and cur < hi and cur not in seen and \
+                nodes[cur]["kind"] == "select_dual" and \
+                not nodes[cur]["partial"]:
+            seen.add(cur)
+            tests.append(cur)
+            cur = nodes[cur]["target"]
+            # false 目標常落在含 join-goto+下一測試的敘述首節點
+            if cur is not None and cur + 1 < hi and \
+                    nodes[cur]["kind"] == "goto" and \
+                    nodes[cur + 1]["kind"] == "select_dual":
+                cur += 1
+            if cur is not None and cur < hi and \
+                    nodes[cur]["kind"] != "select_dual":
+                break
+            if cur is not None and cur in seen:
+                # 多值 Case 同敘述：false 邊回指敘述首，跳同 stmt
+                # 下一個未見 dual（Case 4,5,6 型）
+                nxt = cur + 1
+                while nxt < hi and nodes[nxt]["stmt"] == \
+                        nodes[cur]["stmt"] and \
+                        (nxt in seen or
+                         nodes[nxt]["kind"] != "select_dual"):
+                    nxt += 1
+                if nxt < hi and nodes[nxt]["stmt"] == \
+                        nodes[cur]["stmt"] and \
+                        nodes[nxt]["kind"] == "select_dual" and \
+                        nxt not in seen:
+                    cur = nxt
+                else:
+                    break
+        if not tests:
+            stats["select_fail_notests"] += 1
+            return None, i
+        cases, left0 = [], None
+        for t in tests:
+            _s = nodes[t]["cond"] or ""
+            while len(_s) > 1 and _s[0] == "(" and _s[-1] == ")":
+                _d, _bal = 0, True
+                for _k, _ch in enumerate(_s):
+                    _d += (_ch == "(") - (_ch == ")")
+                    if _d == 0 and _k < len(_s) - 1:
+                        _bal = False
+                        break
+                if not _bal:
+                    break
+                _s = _s[1:-1]
+            _ops, _d, _k = [], 0, 0
+            while _k < len(_s):
+                if _s[_k] == "(":
+                    _d += 1
+                elif _s[_k] == ")":
+                    _d -= 1
+                elif _d == 0:
+                    for _op in (" <= ", " >= ", " <> ", " And ",
+                                " < ", " > ", " = "):
+                        if _s.startswith(_op, _k):
+                            _ops.append((_k, _op.strip()))
+                            _k += len(_op) - 1
+                            break
+                _k += 1
+            cm = None
+            _cmps = [o for o in _ops if o[1] != "And"]
+            _ands = [o for o in _ops if o[1] == "And"]
+            if len(_ands) == 1 and len(_cmps) == 2 and                     all(o[1] == "<=" for o in _cmps):
+                _a = _ands[0][0]
+                _lo, _v1 = _s[:_cmps[0][0]],                     _s[_cmps[0][0] + 4:_a]
+                _v2, _hi = _s[_a + 5:_cmps[1][0]],                     _s[_cmps[1][0] + 4:]
+                if _v1 == _v2 or "select_expr" in (_v1, _v2):
+                    _left = _v1 if _v1 != "select_expr" else _v2
+                    _case = f"{_lo} To {_hi}"
+                    cm = type("M", (), {"group": lambda s, k,
+                                        _l=_left, _c=_case:
+                                        _l if k == 1 else _c})()
+            elif len(_cmps) == 1 and not _ands:
+                _k, _op = _cmps[0]
+                _left, _right = _s[:_k], _s[_k + len(_op) + 2:]
+                _case = _right if _op == "=" else                     f"Is {_op} {_right}"
+                cm = type("M", (), {"group": lambda s, k,
+                                    _l=_left, _c=_case:
+                                    _l if k == 1 else _c})()
+            if not cm or (left0 not in (None, "select_expr") and
+                          cm.group(1) not in (left0, "select_expr")):
+                if not cases:
+                    stats["select_fail_cond" if not cm
+                          else "select_fail_left"] += 1
+                    return None, i
+                # 原型：左值改變/cond 異常處截斷，先結構化前綴鏈，
+                # 剩餘測試由 Case Else 區間 emit 遞迴處理（巢狀 Select）
+                tests = tests[:len(cases)]
+                cur = nodes[tests[-1]]["target"]
+                if cur is not None and cur + 1 < hi and \
+                        nodes[cur]["kind"] == "goto" and \
+                        nodes[cur + 1]["kind"] == "select_dual":
+                    cur += 1
+                stats["select_prefix_truncated"] += 1
+                seen = set(tests)
+                break
+            if left0 is None or left0 == "select_expr":
+                left0 = cm.group(1)
+            cases.append((t, cm.group(2), nodes[t]["true_target"]))
+        if any(c[2] is None or c[2] >= hi for c in cases):
+            stats["select_fail_true"] += 1
+            return None, i
+        bodies = []
+        for _t, _v, bt in cases:
+            if bt not in bodies:
+                bodies.append(bt)
+        # join：各下一測試前一節點若為 goto，其目標多數決
+        join_votes = collections.Counter()
+        for t in tests[1:]:
+            if t > i and nodes[t - 1]["kind"] == "goto" and \
+                    nodes[t - 1]["target"] is not None:
+                join_votes[nodes[t - 1]["target"]] += 1
+        else_node = cur if (cur is not None and cur not in seen and
+                            (cur < hi or
+                             (cur == hi and cur < len(nodes) and
+                              nodes[cur]["kind"] == "goto" and
+                              nodes[cur]["target"] in
+                              (cur, cur + 1)))) else None
+        else_goto = None
+        if else_node is not None and \
+                nodes[else_node]["kind"] == "goto" and \
+                nodes[else_node]["target"] in (else_node,
+                                               else_node + 1):
+            # 第十二輪 D：false 落 join goto（無 Case Else 本體），
+            # join = 下一節點（單測試/多值鏈 nojoin 根因；target
+            # 自指為 mid-stmt 解析）
+            else_goto = else_node
+            join_votes[else_node + 1] += 1
+            else_node = None
+        elif else_node is not None and else_node + 2 < hi and \
+                nodes[else_node]["kind"] == "goto" and \
+                nodes[else_node + 2]["kind"] == "goto" and \
+                nodes[else_node + 2]["target"] is not None and \
+                nodes[else_node + 2]["target"] > else_node + 2:
+            # false 落 Case 本體尾 goto 同敘述，Case Else 本體在
+            # else_node+1 起、尾 goto 目標為 join（多值 Case 型）
+            else_goto = else_node
+            join_votes[nodes[else_node + 2]["target"]] += 1
+            else_node = else_node + 1
+        elif else_node is not None and else_node > i and \
+                nodes[else_node - 1]["kind"] == "goto" and \
+                nodes[else_node - 1]["target"] is not None:
+            join_votes[nodes[else_node - 1]["target"]] += 1
+        if not join_votes:
+            stats["select_fail_nojoin"] += 1
+            return None, i
+        join = join_votes.most_common(1)[0][0]
+        if join <= i or join > hi + (1 if else_goto == hi
+                                     else 0):
+            stats["select_fail_joinrange"] += 1
+            return None, i
+        if else_node is not None and else_node >= join:
+            else_node = None
+        # 本體區間：bt 起，至 join 前的 join-goto 或 join 本身；
+        # 上界取下一個測試/else/join 中大於 bt 的最小者
+        bounds = sorted(set(tests[1:]) |
+                        ({else_node} if else_node else set()) |
+                        ({else_goto} if else_goto else set()) | {join})
+        covered = set(seen)
+        if else_goto is not None:
+            covered.add(else_goto)
+        case_ranges = []
+        for bt in bodies:
+            vals = [v for _t, v, b2 in cases if b2 == bt]
+            upper = min([x for x in bounds if x > bt], default=join)
+            body_end = upper
+            if upper > bt and nodes[upper - 1]["kind"] == "goto" and \
+                    nodes[upper - 1]["target"] == join:
+                body_end = upper - 1
+                covered.add(upper - 1)
+            if bt > body_end:
+                stats["select_fail_bodyrange"] += 1
+                return None, i
+            if any(x in covered for x in range(bt, body_end)):
+                stats["select_fail_bodycovered"] += 1
+                return None, i
+            covered.update(range(bt, body_end))
+            case_ranges.append((vals, bt, body_end))
+        if else_node is not None and else_node not in bodies:
+            if any(x in covered for x in range(else_node, join)):
+                else_node = None
+            else:
+                covered.update(range(else_node, join))
+        else:
+            else_node = None
+        if any(x not in covered for x in range(i, join)):
+            stats["select_fail_uncovered"] += 1
+            return None, i
+        # 驗證通過才 emit（避免失敗嘗試污染 consumed/stats）
+        for x in range(i, join):
+            if x not in seen and nodes[x]["kind"] == "goto" and \
+                    nodes[x]["target"] == join and \
+                    x not in [r[2] for r in case_ranges]:
+                consumed.add(x)
+        case_trees = [(vals, emit(bt, be, depth + 1))
+                      for vals, bt, be in case_ranges]
+        stats["select_structured_chains"] += 1
+        stats["select_structured_tests"] += len(tests)
+        stats["select_case_is"] += sum(
+            1 for _t, _v, _b in cases if _v.startswith("Is "))
+        stats["select_case_range"] += sum(
+            1 for _t, _v, _b in cases if " To " in _v)
+        stats["select_case_bodies"] += len(bodies)
+        if else_node is not None:
+            stats["select_else"] += 1
+        else_tree = emit(else_node, join, depth + 1) \
+            if else_node is not None else None
+        return ("select", i, left0, case_trees, else_tree, join), join
+
+    def try_while(i, hi, depth):
+        """While/DoWhile 頭 + Wend/Loop 尾互指配對（第十輪）。"""
+        exit_t = nodes[i]["target"]
+        if exit_t is None or not (i + 1 < exit_t <= hi):
+            return None, i
+        tail = exit_t - 1
+        if nodes[tail]["kind"] != "wend":
+            return None, i
+        stats["while_structured"] += 1
+        return ("while", i, tail, emit(i + 1, tail, depth + 1)), exit_t
+
     def emit(lo, hi, depth):
         out, i = [], lo
         while i < hi:
+            if i in do_by_head and i not in active_do:
+                r = do_by_head[i]
+                if r["tail"] < hi:
+                    active_do.add(i)
+                    body = emit(i, r["tail"], depth + 1)
+                    active_do.discard(i)
+                    stats["do_structured"] += 1
+                    stats["do_tail_structured" if r["kind"] != "Do"
+                          else "do_plain_structured"] += 1
+                    out.append(("do", r, body))
+                    i = r["tail"] + 1
+                    continue
+            if i in do_until_by_head:
+                r = do_until_by_head[i]
+                if r["tail"] < hi:
+                    stats["do_structured"] += 1
+                    stats["do_until_structured"] += 1
+                    out.append(("do_until", r,
+                                emit(i + 1, r["tail"], depth + 1)))
+                    i = r["tail"] + 1
+                    continue
             kind = nodes[i]["kind"]
+            if kind == "select_dual":
+                tree, nxt = try_select(i, hi, depth)
+                if tree is not None:
+                    out.append(tree)
+                    i = nxt
+                    continue
+                stats["select_dual_retained"] += 1
+                out.append(("plain", i))
+                i += 1
+                continue
+            if kind == "while_head":
+                tree, nxt = try_while(i, hi, depth)
+                if tree is not None:
+                    out.append(tree)
+                    i = nxt
+                    continue
+                stats["while_retained"] += 1
+                out.append(("plain", i))
+                i += 1
+                continue
             if kind == "if_goto":
                 tree, nxt, reason = try_if(i, hi, depth)
                 if tree is not None:
@@ -5875,6 +12051,15 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
                 collect_empty_join(item[2])
             elif item[0] == "for":
                 collect_empty_join(item[3])
+            elif item[0] == "while":
+                collect_empty_join(item[3])
+            elif item[0] in ("do", "do_until"):
+                collect_empty_join(item[2])
+            elif item[0] == "select":
+                for _vals, body in item[3]:
+                    collect_empty_join(body)
+                if item[4]:
+                    collect_empty_join(item[4])
     collect_empty_join(tree)
 
     # 統計
@@ -5899,7 +12084,7 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
     for reason in retained.values():
         stats[f"retained_reason_{reason}"] += 1
     stats["label_defs"] = len(label_targets)
-    stats["select_structured"] = 0
+    stats["select_structured"] = stats["select_structured_chains"]
     # 樹遍歷驗證：每 node 恰出現一次或被消費，否則 fallback 平坦輸出
     seen = []
 
@@ -5919,6 +12104,19 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
             elif item[0] == "for":
                 seen.extend([item[1], item[2]])
                 walk_seen(item[3])
+            elif item[0] == "while":
+                seen.extend([item[1], item[2]])
+                walk_seen(item[3])
+            elif item[0] == "do":
+                seen.append(item[1]["tail"])
+                walk_seen(item[2])
+            elif item[0] == "do_until":
+                seen.extend([item[1]["head"], item[1]["tail"]])
+                walk_seen(item[2])
+            elif item[0] == "select":
+                # 測試節點全消費（Case 行代表），本體節點逐一
+                for x in range(item[1], item[5]):
+                    seen.append(x)
     walk_seen(tree)
     stats["tree_nodes_emitted"] = len(seen)
     stats["tree_nodes_duplicated"] = len(seen) - len(set(seen))
@@ -5957,7 +12155,37 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
             if kind == "plain":
                 i = item[1]
                 emit_label(i, depth)
-                lines.append(f"{pad}{nodes[i]['text']}{suffix(nodes[i])}")
+                _text = nodes[i]["text"]
+                if nodes[i]["kind"] == "exit_branch":
+                    _text = exit_text(i, nodes[i])
+                elif nodes[i]["kind"] == "true_jump" and \
+                        nodes[i].get("loop_kind") == "46":
+                    _t = nodes[i]["target"]
+                    _rel = ("程序尾" if _t is not None and _t >= n else
+                            "Next 續行" if _t is not None and
+                            _t < n and nodes[_t]["kind"] == "next_line"
+                            else "標籤")
+                    _text += f" ' kind46 單行 If 真跳（落點{_rel}）"
+                    stats["true_jump46_annotated"] += 1
+                lines.append(f"{pad}{_text}{suffix(nodes[i])}")
+            elif kind in ("do", "do_until"):
+                r, body = item[1], item[2]
+                emit_label(r["head"], depth)
+                if kind == "do_until":
+                    lines.append(
+                        f"{pad}Do Until ({nodes[r['head']]['cond']})"
+                        f"{suffix(nodes[r['head']])}")
+                else:
+                    lines.append(f"{pad}Do")
+                walk(body, depth + 1)
+                if kind == "do_until" or r["kind"] == "Do":
+                    lines.append(f"{pad}Loop{suffix(nodes[r['tail']])}")
+                else:
+                    _w = "While" if r["kind"] == "DoTailWhile" \
+                        else "Until"
+                    lines.append(
+                        f"{pad}Loop {_w} ({nodes[r['tail']]['cond']})"
+                        f"{suffix(nodes[r['tail']])}")
             elif kind == "retained":
                 i = item[1]
                 emit_label(i, depth)
@@ -6008,6 +12236,28 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
                 lines.append(f"{pad}{nodes[i]['text']}{suffix(nodes[i])}")
                 walk(body, depth + 1)
                 lines.append(f"{pad}{nodes[m]['text']}{suffix(nodes[m])}")
+            elif kind == "while":
+                _k, i, tail, body = item
+                emit_label(i, depth)
+                lines.append(f"{pad}{nodes[i]['var']} "
+                             f"({nodes[i]['cond']}){suffix(nodes[i])}")
+                walk(body, depth + 1)
+                lines.append(f"{pad}{nodes[tail]['var']}"
+                             f"{suffix(nodes[tail])}")
+            elif kind == "select":
+                _k, i, left, case_trees, else_tree, _join = item
+                emit_label(i, depth)
+                note = ("  ' 真運算式未還原（身分名）"
+                        if left == "select_expr" else "")
+                lines.append(f"{pad}Select Case {left}{note}"
+                             f"{suffix(nodes[i])}")
+                for vals, body in case_trees:
+                    lines.append(f"{pad}Case {', '.join(vals)}")
+                    walk(body, depth + 1)
+                if else_tree is not None:
+                    lines.append(f"{pad}Case Else")
+                    walk(else_tree, depth + 1)
+                lines.append(f"{pad}End Select")
     walk(tree, 1)
     if n in label_targets:
         lines.append("    Label_end:  ' 保留標籤（程序尾/清理）")
@@ -6015,15 +12265,81 @@ def _vb23_structure(records, statements, kept, stmt_index_by_off):
 
 
 # 第九輪 method 推定名（Tier B，只作註解不取代 method_<id> 身分名）
-_VB23_METHOD_GUESS = {2: "AddItem", 15: "Show", 16: "Hide",
+_VB23_METHOD_GUESS = {2: "AddItem", 3: "RemoveItem", 12: "Clear",
+                      15: "Show", 16: "Hide",
                       17: "PrintForm", 21: "Move"}
 # Declare frame 整族（VB3，handler 證實 identity/登記/清理）
 _VB23_DECLARE_FRAME = {"RUNTIME_CALL_FRAME", "ARRAY/FRAME_OP",
-                       "STRING_OP", "STRING_OP_B", "CALL_FRAME_PUSH"}
+                       "STRING_OP", "STRING_OP_B", "CALL_FRAME_PUSH",
+                       "DECLARE_FARCALL", "DECLARE_ARG_FRAME",
+                       "DECLARE_RETURN"}
 _VB23_GRAPHICS_COORD = {"RUNTIME_OP_10", "RUNTIME_OP_32",
                         "GRAPHICS_COORD_B", "GRAPHICS_COORD_10_B",
                         "GRAPHICS_COORD_10_C", "GRAPHICS_COORD_10_D",
-                        "GRAPHICS_COORD_32_B", "GRAPHICS_COORD_32_C"}
+                        "GRAPHICS_COORD_32_B", "GRAPHICS_COORD_32_C",
+                        "GRAPHICS_COORD_10_E", "GRAPHICS_COORD_10_F"}
+_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_10_E",
+                             "GRAPHICS_COORD_32_E"})
+_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F"})  # 第十三輪 di=0x32 座標對槽
+
+
+def _ctl_alone(t):
+    """ctl_N(...) 整句（屬性指派渲染遺失 prop，R3）。"""
+    if not re.match(r"ctl_\d+\(", t):
+        return False
+    d = 0
+    for i, c in enumerate(t):
+        if c == "(":
+            d += 1
+        elif c == ")":
+            d -= 1
+            if d == 0:
+                return i == len(t) - 1
+    return False
+
+
+def _vb23_guard_reason_v13(parts):
+    """A2. 即時守衛 R2-R9：回傳 reason 或 None。
+    整合方式：併入 @8696 第十二輪 E 守衛區塊，取代/擴充現行
+    placeholder_operand 與 spurious_literal 兩條（R7/R5 為其廣義版）；
+    僅在 sum(reasons.values()) == before 時呼叫，避免重複計 partial。
+
+        _reason = vb23_guard_reason(parts)
+        if _reason:
+            reasons[_reason] += 1
+            stmt_notes.append(f"{_reason}，降 partial（第十三輪 E）")
+            stats[f"{_reason}_downgraded"] += 1
+    """
+    if len(parts) != 1:
+        joined = " ".join(parts)
+        # 多 parts 僅查 ? 占位與 Exit 歧義（其餘皆單句形狀）
+        q = re.sub(r'"(?:[^"]|"")*"', '""', joined).replace("desc_????", "desc_XXXX")
+        if re.search(r"(?<![\w$?])\?(?![\w?])", q):
+            return "placeholder_operand"          # R7
+        return None
+    t = parts[0].strip()
+    q = re.sub(r'"(?:[^"]|"")*"', '""', t).replace("desc_????", "desc_XXXX")
+    if re.search(r"(?<![\w$?])\?(?![\w?])", q) or \
+            re.search(r"[A-Za-z_$][\w$]*\?\(", q):
+        return "placeholder_operand"              # R7（全池 1：Circle ..., ?）
+    if re.fullmatch(r"(global|var|local)_[0-9a-z_]+", t):
+        return "bare_var_ident"                   # R2（61；Select 頭/條件殘留）
+    if _ctl_alone(t):
+        return "ctl_prop_lost"                    # R3（9，Four Seasons）
+    if t.startswith("arg_ref("):
+        return "arg_ref_duplicate"                # R4（9；Call 引數重複片段）
+    if re.fullmatch(r'-?\d+(\.\d+)?#?|True|False', t) or \
+            re.fullmatch(r'".*"', t):
+        return "spurious_literal"                 # R5（18；含裸字串 6）
+    if t.startswith("'"):
+        return "comment_only"                     # R6（83；無運算式/宣告清理 51
+                                                  #     + frame cleanup 32）
+    if re.match(r"^\d+\.method", t):
+        return "digit_method_receiver_lost"       # R8（27；0.method_N 接收者遺失）
+    if re.match(r"^Exit (For/Sub/Function|Sub/Function)\b", t):
+        return "exit_ambiguous"                   # R9（4；同 VB1 Return/Exit 口徑）
+    return None
+
 
 
 def _vb23_pseudo_proc(version, proc_name, insns, call_names,
@@ -6046,7 +12362,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
     def is_bos(insn):
         m = insn["mnemonic"] or ""
         return m.startswith("BOS") or insn["token"] in bos_static or \
-            (version == 2 and bos_range[0] <= insn["token"] <= bos_range[1])
+            (version == 2 and bos_range[0] <= insn["token"] <= bos_range[1]
+             and insn["token"] != 0x4824)  # EXPR_MARK 非敘述邊界（第十九輪 B）
 
     statements, cur, cur_bos = [], [], None
     for insn in insns:
@@ -6112,10 +12429,14 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         stack.append(expr)
         widths.append(width)
 
+    _min_depth = [None]     # 第十一輪 D：本敘述最低堆疊深度追蹤
+
     def pop_expr():
         if widths:
             widths.pop()
         expr = stack.pop() if stack else "?"
+        if _min_depth[0] is not None:
+            _min_depth[0] = min(_min_depth[0], len(stack))
         return expr[5:] if expr.startswith("call:") else expr
 
     def pop(why):
@@ -6137,6 +12458,14 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             return None
         if m in _VB23_DECLARE_FRAME:
             stats["declare_frame_identity"] += 1
+            return None
+        if m.startswith("COERCE_VARIANT") or \
+                m.startswith("SINGLE_TO_INT"):
+            # 型別轉換 identity，堆疊頂寬度改目標型別（第十輪）
+            if widths:
+                widths[-1] = 1 if ("INT" in m and "LONG" not in m
+                                   and "STRING" not in m) else 2
+            stats["coerce_modelled"] += 1
             return None
         if m.startswith(_VB23_IDENTITY_PREFIX):
             return None
@@ -6176,15 +12505,521 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             fn = "LTrim$" if m == "LTRIM_FN" else "RTrim$"
             push(f"{fn}({pop('dispatch_fn')})", 2)
             stats["dispatch_string_fn"] += 1
+        elif m == "FORMAT_FN":
+            fmt, val = pop("format"), pop("format")
+            push(f"Format$({val}, {fmt})", 2)
+            stats["format_fn"] += 1
+        elif m == "RND_FN":
+            push("Rnd()", 2)
+            stats["rnd_fn"] += 1
+        elif m == "PUSH_DOUBLE":
+            raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
+            push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
+        elif m == "PUSH_SINGLE_0":
+            push("0#", 2)
+        elif m == "NEG_SINGLE":
+            push(f"(-{pop('neg_single')})", 2)
+        elif m == "ABS_SINGLE":
+            push(f"Abs({pop('abs_single')})", 2)
+        elif m in ("DUP_SELECT", "DUP_SELECT_B"):
+            if stack:
+                push(stack[-1], widths[-1] if widths else 1)
+            else:
+                reasons["underflow:dup_select"] += 1
+                push("select_expr", 3)
+            stats["dup_select"] += 1
         elif m == "LEN_FN":
             push(f"Len({pop('dispatch_fn')})")
             stats["dispatch_string_fn"] += 1
-        elif m == "STR_FN_GUESS":
-            # Tier B：身分推定，渲染明標、不計 restored
-            push(f"Str$({pop('str_guess')})", 2)
-            reasons["explicit:STR_FN_GUESS"] += 1
-            stmt_notes.append("Str$ 身分推定（Tier B）")
-            stats["str_fn_guess"] += 1
+        elif m in ("STR_FN", "STR_FN_GUESS", "STR_SINGLE_FN",
+                   "STR_DOUBLE_FN", "STR_CURRENCY_FN"):
+            # 第十一輪 B Tier A：Str$（dispatch id45 thunk al=2
+            # Integer 型別碼 + LTrim$(Str$(x)) 語料形狀證實）
+            push(f"Str$({pop('str_fn')})", 2)
+            stmt_notes.append("Str$（dispatch id45）")
+            stats["str_fn"] += 1
+
+        elif m in ("INT_FN", "FIX_FN"):
+            fn = "Int" if m == "INT_FN" else "Fix"
+            push(f"{fn}({pop('int_fix')})", 2)
+            stats["int_fix_fn"] += 1
+        elif m == "SGN_FN":
+            push(f"Sgn({pop('sgn')})")
+        elif m.startswith("PUSH_SINGLE_CONST_"):
+            # 第二十輪 C：handler fild word cs:[bx]，後綴=(n+1)<<16|n，
+            # 值為常數表 int16 n，非 IEEE float bits（見 work_v20/c_semantic）
+            bits = int(m.rsplit("_", 1)[1], 16)
+            _lo = bits & 0xFFFF
+            if _lo >= 0x8000:
+                _lo -= 0x10000
+            if ((bits >> 16) & 0xFFFF) == _lo + 1:
+                push(f"{_lo}#", 2)
+            else:
+                val = struct.unpack("<f", struct.pack("<I", bits))[0]
+                push(repr(val) + "#", 2)
+        elif m == "PUSH_OPERAND_PAIR":
+            push(f"pair_{ops[0] if ops else 0}_"
+                 f"{ops[1] if len(ops) > 1 else 0}", 2)
+        elif m in ("LOAD_FIELD", "STORE_FIELD") or \
+                m.startswith(("LOAD_FIELD_", "STORE_FIELD_")):
+            base = pop("field_base")
+            fld = f"{base}.field_{ops[0]:04x}" if ops else f"{base}.field"
+            if m.startswith("LOAD_"):
+                width = 3 if "VARIANT" in m else (
+                    1 if m == "LOAD_FIELD_WORD" else 2)
+                push(fld, width)
+            else:
+                return f"{fld} = {pop('field_val')}"
+            stats["field_ref"] += 1
+        elif m == "LOAD_ARRAY_ELEM_ADDR_B":
+            dim = ops[0] if ops and ops[0] <= 8 else 1
+            desc = ops[1] if len(ops) > 1 else None
+            idx = [pop("array_idx") for _ in range(dim)]
+            push(f"{desc_expr('ARRAY', desc)}"
+                 f"({', '.join(reversed(idx))})", 2)
+            stats["array_elem_addr"] += 1
+        elif m.startswith("ASSIGN_REF_MODE"):
+            target = pop("assign_ref_target")
+            val = pop("assign_ref_val")
+            if ops and ops[0] not in (0, 0xFFFF):
+                target = f"{target}.field_{ops[0]:04x}"
+            stats["assign_ref"] += 1
+            return f"{target} = {val}"
+        elif m in ("OPEN_FILE_DEFAULT", "OPEN_FILE_LEN"):
+            if m == "OPEN_FILE_LEN":
+                reclen = pop("open_reclen")
+            else:
+                reclen = None
+            fileno = pop("open_fileno")
+            fname = pop("open_fname")
+            mode = ops[0] if ops else 0
+            stats["open_file"] += 1
+            return (f"Open {fname} For mode_{mode} As #{fileno}"
+                    + (f" Len = {reclen}" if reclen else ""))
+        elif m == "CLOSE_FILES":
+            cnt = ops[0] if ops and 0 < ops[0] <= 16 else 0
+            files = [pop("close_file") for _ in range(cnt)]
+            stats["close_files"] += 1
+            return "Close " + ", ".join(
+                f"#{f}" for f in reversed(files)) if files else "Close"
+        elif m in ("CALL_METHOD_VT28", "CALL_METHOD_VT2C"):
+            obj = pop("method_obj")
+            stats["method_vtable"] += 1
+            if m == "CALL_METHOD_VT28":
+                push(f"call:{obj}.method_vt28()")
+                return None
+            return f"{obj}.method_vt2c()"
+        elif m == "GET_PROP_IDX_D":
+            dim = ops[0] if len(ops) > 1 and 1 <= ops[0] <= 4 else 1
+            operand = ops[1] if len(ops) > 1 else (ops[0] if ops else None)
+            if operand is not None and 0x8000 <= operand < 0x9000:
+                pop("prop_idx_obj")
+            idx = [pop("prop_idx") for _ in range(dim)]
+            push(f"{desc_expr(m, operand)}({', '.join(reversed(idx))})", 2)
+            stats["prop_idx_modelled"] += 1
+        elif m == "VAL_FN":
+            push(f"Val({pop('val')})", 2)
+        elif m == "QBCOLOR_FN":
+            push(f"QBColor({pop('qbcolor')})", 2)
+        elif m in ("MSGBOX_STMT", "MSGBOX_FN"):
+            title, buttons, prompt = (pop("msgbox"), pop("msgbox"),
+                                      pop("msgbox"))
+            if m == "MSGBOX_FN":
+                push(f"MsgBox({prompt}, {buttons}, {title})")
+            else:
+                return f"MsgBox {prompt}, {buttons}, {title}"
+        elif m == "INPUTBOX_FN":
+            # 堆疊槽（HANGEM 語境）：回傳槽 0、prompt、title、
+            # default（或 -1 sentinel 省略）依序入堆疊
+            default, title, prompt, _ret = (
+                pop("inputbox"), pop("inputbox"), pop("inputbox"),
+                pop("inputbox"))
+            push(f"InputBox({prompt}, {title}, {default})", 2)
+        elif m == "SHELL_FN":
+            style, cmd = pop("shell"), pop("shell")
+            push(f"Shell({cmd}, {style})")
+        elif m == "SENDKEYS_STMT":
+            wait, keys = pop("sendkeys"), pop("sendkeys")
+            return f"SendKeys {keys}, {wait}"
+        elif m == "TIMER_FN":
+            push("Timer()", 2)
+        elif m == "DOEVENTS_STMT":
+            return "DoEvents"
+        elif m == "LOAD_PICTURE_FN":
+            push(f"LoadPicture({pop('load_picture')})", 2)
+        elif m == "FPU_SAVE":
+            stats["fpu_save"] += 1  # 前綴：保存 FPU 堆疊，無堆疊效果
+        elif m in ("VARIANT_IDIV_LONG", "VARIANT_MOD_LONG"):
+            b, a = pop("variant_long_op"), pop("variant_long_op")
+            op = "\\" if m == "VARIANT_IDIV_LONG" else "Mod"
+            push(f"({a} {op} {b})", 3)
+        elif m == "GFX_FRAME_FILE":
+            gfx = {"obj": "print_file", "coords": []}
+            stats["graphics_frame"] += 1
+        elif m in ("LINE_CLOSER_NOCOLOR", "PSET_CLOSER_NOCOLOR"):
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
+            coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
+            obj = gfx["obj"]
+            gfx = None
+            stats["graphics_stmt"] += 1
+            if m == "LINE_CLOSER_NOCOLOR":
+                box = " B" if ops and ops[0] else ""
+                return f"{obj}.Line {coords}{box}"
+            return f"{obj}.PSet ({coords})"
+        elif m == "PUSH_LONG_CONST":
+            if len(ops) >= 2:
+                _v = ops[0] | (ops[1] << 16)
+                if _v >= 0x80000000:
+                    _v -= 0x100000000
+                push(str(_v), 2)
+            else:
+                push("long_const?", 2)
+                reasons["explicit:PUSH_LONG_CONST_OPS"] += 1
+        elif m == "LOAD_DESC_ADDR":
+            push(desc_expr(m, ops[0] if ops else None), 2)
+        elif m == "FOR_LONG_SETUP":
+            step_v, limit, start, var = (pop("for_long"), pop("for_long"),
+                                         pop("for_long"), pop("for_long"))
+            stats["for_setup"] += 1
+            return f"For {var} = {start} To {limit} Step {step_v}"
+        elif m == "NEXT_LONG":
+            stats["next_rendered"] += 1
+            return f"Next {pop('next_long')}"
+        elif m == "ERR_HANDLER_MARK":
+            stats["err_handler_mark"] += 1
+        elif m == "LOAD_DESC_WORD":
+            push(desc_expr(m, ops[0] if ops else None))
+        elif m in ("LOAD_LOCAL_FAR_DWORD", "LOAD_DESC_STRING",
+                   "LOAD_DESC_VARIANT_REF"):
+            push(desc_expr(m, ops[0] if ops else None), 2)
+        elif m in ("LOAD_LOCAL_SINGLE_DESC",):
+            push(desc_expr(m, ops[0] if ops else None), 2)
+        elif m in ("STORE_DESC_DOUBLE", "STORE_DESC_SINGLE",
+                   "STORE_LOCAL_DWORD_DESC", "STORE_LOCAL_DOUBLE_DESC",
+                   "STORE_VARIANT_DESC"):
+            val = pop("desc_store")
+            return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m == "RGB_FN":
+            _b, _g, _r = pop("rgb"), pop("rgb"), pop("rgb")
+            push(f"RGB({_r}, {_g}, {_b})", 2)
+            stats["rgb_fn"] += 1
+        elif m == "DIR_FN":
+            push(f"Dir$({pop('dir')})", 2)
+            stats["dir_fn"] += 1
+        elif m == "COMMAND_FN":
+            push("Command$", 2)
+            stats["command_fn"] += 1
+        elif m == "UCASE_FN":
+            push(f"UCase$({pop('ucase')})", 2)
+            stats["ucase_fn"] += 1
+        elif m == "APPACTIVATE_STMT":
+            return f"AppActivate {pop('appactivate')}"
+        elif m == "GETATTR_FN":
+            push(f"GetAttr({pop('getattr')})")
+            stats["getattr_fn"] += 1
+        elif m == "SETATTR_STMT":
+            _attr, _path = pop("setattr"), pop("setattr")
+            return f"SetAttr {_path}, {_attr}"
+        elif m == "ERASE_ARRAY_DESC":
+            return f"array_free_desc({pop('erase_array')})"
+        elif m == "STORE_RECORD_DESC":
+            _src = pop("record_src")
+            return f"{desc_expr(m, ops[0] if ops else None)} = {_src}"
+        elif m == "LOAD_RECORD_REF":
+            stats["load_record_ref"] += 1   # identity：base 留堆疊
+        elif m == "LOAD_RECORD_ELEM_REF":
+            _base, _idx = pop("record_base"), pop("record_idx")
+            push(f"{_base}({_idx})", 2)
+            stats["load_record_elem_ref"] += 1
+        elif m == "LOAD_FAR_OBJECT_THIS":
+            push("Me", 2)   # 目前表單/物件 far 參照（ss:[8]:ss:[6]）
+            stats["load_this"] += 1
+        elif m.endswith("_GUESS") or m.startswith(
+                ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
+            # Tier B：身分推定明標、explicit reason 不計 restored；
+            # 堆疊模型僅供後續敘述渲染（已知形狀者）。
+            reasons[f"explicit:{m}"] += 1
+            stmt_notes.append(f"{m} 身分推定（Tier B）")
+            if m == "VAL_FN_GUESS":
+                push(f"Val({pop('val_guess')})", 2)
+            elif m == "ASC_FN_GUESS":
+                push(f"Asc({pop('asc_guess')})")
+            elif m == "RND_FN_GUESS":
+                push("Rnd()", 2)
+            elif m == "CSTR_GUESS":
+                push(f"CStr({pop('cstr_guess')})", 2)
+            elif m == "LOAD_FIELD_STRING_GUESS":
+                pop("field_string_base")
+                push(f"field_string_{ops[0]:04x}" if ops
+                     else "field_string", 2)
+            elif m == "RUNTIME_STMT_AL74_GUESS":
+                return f"Print {pop('print_guess')}"
+            elif m == "RUNTIME_STMT_AL72_GUESS":
+                return "Cls"
+            elif m in ("FILE_INPUT_SETUP_GUESS",
+                       "FILE_PRINT_SETUP_GUESS"):
+                pop("file_setup")
+            elif m.startswith("FILE_INPUT_VAR"):
+                target = pop("file_input_var")
+                return f"file_input -> {target}"
+            elif m == "FAR_STUB_GUESS":
+                push("far_stub_call()")
+            elif m == "PRINT_TAB_GUESS":
+                _n = pop("print_tab_guess")
+                _obj = (gfx or {}).get("obj", "?")
+                return f"{_obj}.Print Tab({_n});"
+            elif m == "PRINT_EMPTY_SEMI_GUESS":
+                _obj = (gfx or {}).get("obj", "?")
+                return f'{_obj}.Print "";'
+            elif m in ("VARIANT_UNARY_GUESS", "FORMAT_VARIANT_GUESS",
+                       "VARIANT_COERCE_GUESS", "TABLE_DISPATCH_GUESS",
+                       "VARIANT_OP_GUESS", "ARG_FRAME_GUESS",
+                       "OBJECT_RELEASE_GUESS", "ON_ERROR_GUESS",
+                       "STACK_CLEANUP_GUESS"):
+                stats["guess_identity"] += 1
+            elif m == "LOAD_ARRAY_STRING_GUESS":
+                _dim = ops[0] if ops and ops[0] <= 8 else 1
+                _idx = [pop("array_idx_guess") for _ in range(_dim)]
+                push(f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
+                     f"({', '.join(reversed(_idx))})", 2)
+            elif m in ("CURRENCY_CMP_GUESS", "LONG_ADD_GUESS"):
+                _b, _a = pop("guess_binop"), pop("guess_binop")
+                push(f"({_a} ? {_b})", 2)
+            elif m == "CURRENCY_OP_GUESS":
+                stats["guess_identity"] += 1
+            elif m == "OBJECT_ASSIGN_GUESS":
+                _src = pop("object_assign_guess")
+                _dst = pop("object_assign_guess")
+                return f"Set {_dst} = {_src}"
+            elif m == "MID_ASSIGN_GUESS":
+                _src = pop("mid_assign_guess")
+                return f"Mid$ assign guess = {_src}"
+            elif m.startswith("DISPATCH_"):
+                # dispatch 身分未定案：依命名後綴無從得知回傳寬度，
+                # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
+                push("dispatch_guess()", 2)
+            stats["tier_b_guess"] += 1
+        elif m == "UBOUND_FN":
+            _arr = pop("ubound")
+            push(f"UBound({_arr})")
+            stats["ubound_fn"] += 1
+        elif m == "UBOUND_FN_DIM":
+            _dim = pop("ubound_dim")
+            _arr = pop("ubound")
+            push(f"UBound({_arr}, {_dim})")
+            stats["ubound_fn"] += 1
+        elif m == "LCASE_FN":
+            push(f"LCase$({pop('lcase')})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m == "KILL_STMT":
+            return f"Kill {pop('kill')}"
+        elif m == "NAME_STMT":
+            _new, _old = pop("name_new"), pop("name_old")
+            return f"Name {_old} As {_new}"
+        elif m == "CHDRIVE_STMT":
+            return f"ChDrive {pop('chdrive')}"
+        elif m == "LOAD_VARIANT_DESC_B":
+            pop("variant_desc_addr")
+            push(desc_expr(m, ops[0] if ops else None), 3)
+            stats["load_variant_desc"] += 1
+        elif m == "FOR_LONG_SETUP_B":
+            _limit, _start = pop("for_long"), pop("for_long")
+            _var = desc_expr(m, ops[1] if len(ops) > 1 else None)
+            stats["for_setup"] += 1
+            return f"For {_var} = {_start} To {_limit}"
+        elif m == "ON_ERROR_GOTO_B":
+            tgt = ops[0] if ops else None
+            stats["on_error"] += 1
+            return (f"On Error GoTo @{tgt:#x}"
+                    if tgt is not None else "On Error GoTo")
+        elif m in ("VARIANT_BOOL", "LONG_TO_BOOL"):
+            push(f"({pop('bool_coerce')} <> 0)")
+            stats["bool_coerce"] += 1
+        elif m == "PUSH_SINGLE_VALUE":
+            push("single_const#", 2)
+        elif m == "PUSH_SINGLE_INLINE_VALUE":
+            _raw = struct.pack("<2H", *(ops + [0, 0])[:2])
+            push(repr(struct.unpack("<f", _raw)[0]) + "#", 2)
+        elif m == "PUSH_NULL_OBJECT":
+            push("Nothing", 2)
+        elif m in ("FIELD_ADDR", "CURRENCY_FROM_DOUBLE",
+                   "CURRENCY_TO_DOUBLE"):
+            stats["identity_modelled"] += 1
+            return None
+        elif m == "INSTR_FN":
+            sub = pop("instr")
+            push(f"InStr({pop('instr')}, {sub})", 2)
+            stats["instr_fn"] += 1
+        elif m == "INSTR_FN_3ARG":
+            sub = pop("instr")
+            s_ = pop("instr")
+            push(f"InStr({pop('instr')}, {s_}, {sub})", 2)
+            stats["instr_fn"] += 1
+        elif m == "ASC_FN":
+            push(f"Asc({pop('asc_fn')})")
+            stats["asc_fn"] += 1
+        elif m == "RANDOMIZE_STMT":
+            stats["randomize"] += 1
+            return "Randomize"
+        elif m == "RANDOMIZE_SEED_STMT":
+            stats["randomize"] += 1
+            return f"Randomize {pop('randomize')}"
+        elif m == "RESUME_NEXT_STMT":
+            stats["resume"] += 1
+            return "Resume Next"
+        elif m == "RESUME_STMT":
+            stats["resume"] += 1
+            return "Resume"
+        elif m == "ERROR_STR_CURRENT_FN":
+            push("Error$", 2)
+            stats["error_str"] += 1
+        elif m == "ERROR_STR_FN":
+            push(f"Error$({pop('error_str')})", 2)
+            stats["error_str"] += 1
+        elif m == "MID_ASSIGN_STMT":
+            target = pop("mid_assign")
+            source = pop("mid_assign")
+            length = pop("mid_assign")
+            start = pop("mid_assign")
+            stats["mid_assign"] += 1
+            return f"Mid$({target}, {start}, {length}) = {source}"
+        elif m == "LOAD_ERR":
+            push("Err")
+            stats["err_load"] += 1
+        elif m == "STORE_ERR":
+            return f"Err = {pop('store_err')}"
+        elif m.startswith("DATE_PART_"):
+            push(f"date_part_{m.rsplit('_', 1)[1]}({pop('date_part')})", 3)
+            stats["date_part"] += 1
+        elif m == "DATE_CONVERT_ID52":
+            push(f"date_convert_id52({pop('date_convert')})", 3)
+            stats["date_convert"] += 1
+        elif m == "DATE_NOW_ID61":
+            push("date_now_id61()", 3)
+            stats["date_now"] += 1
+        elif m == "FREEFILE_FN":
+            push("FreeFile()")
+            stats["freefile"] += 1
+        elif m == "FILE_EOF_ID91":
+            push(f"file_eof_id91({pop('file_eof')})")
+            stats["file_eof"] += 1
+        elif m == "MID_FN_2ARG":
+            st, src_s = pop("mid2"), pop("mid2")
+            push(f"Mid$({src_s}, {st})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m in ("LOAD_LOCAL_LONG_B", "LOAD_LOCAL_DOUBLE_B"):
+            push(desc_expr(m, ops[0] if ops else None), 2)
+            stats["load_local_wide"] += 1
+        elif m in ("PRINT_ITEM_VARIANT", "PRINT_ITEM_VARIANT_B",
+                   "PRINT_ITEM_VARIANT_SEMI", "PRINT_ITEM_STRING_SEMI"):
+            item = pop("print_item")
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
+            obj = gfx["obj"]
+            if not m.endswith("_SEMI"):
+                gfx = None
+            stats["print_stmt"] += 1
+            return f"{obj}.Print {item}"
+        elif m == "SET_PROP_IDX_D":
+            # operand=[dim,desc]；堆疊 [.., value, index]（PIM/Calendar
+            # 語境：值先入、索引 tagged 後入，敘述尾 vtable+0xC 設定）
+            idx = pop("set_prop_idx")
+            val = pop("set_prop_idx_val")
+            stats["set_prop_idx"] += 1
+            return f"{desc_expr(m, ops[1] if len(ops) > 1 else None)}({idx}) = {val}"
+        elif m == "SET_PROP_DESC_B":
+            val = pop("set_prop_desc_b")
+            stats["set_prop_desc"] += 1
+            return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m == "GET_PROP_DESC_C":
+            push(desc_expr(m, ops[0] if ops else None), 3)
+            stats["get_prop_desc"] += 1
+        elif m in ("TEXT_WIDTH_FN", "TEXT_HEIGHT_FN"):
+            # gfx frame 物件在 gfx 槽、字串在堆疊頂（pop far ptr）；
+            # 結果 Single 寬度 2。operand 為旗標字（4000/0000）。
+            s = pop("text_measure")
+            obj = (gfx or {}).get("obj", "?")
+            gfx = None
+            word = "TextWidth" if m == "TEXT_WIDTH_FN" else "TextHeight"
+            push(f"{obj}.{word}({s})", 2)
+            stats["text_measure"] += 1
+        elif m in ("CONTROL_REF", "CONTROL_REF_B"):
+            obj = pop("control_ref_obj")
+            idx = (ops[0] - 0x8000) if ops and ops[0] >= 0x8000 else (
+                ops[0] if ops else 0)
+            push(f"{obj}.ctl_{idx}", 2)
+            stats["control_ref"] += 1
+        elif m == "BEEP_STMT":
+            stats["beep"] += 1
+            return "Beep"
+        elif m in ("FILE_INPUT_SETUP", "FILE_PRINT_SETUP"):
+            pop("file_setup")
+            stats["file_setup"] += 1
+        elif m in ("FILE_INPUT_VAR", "FILE_INPUT_VAR_B"):
+            target = pop("file_input_var")
+            stats["file_input"] += 1
+            return f"Input #file, {target}"
+        elif m in ("PRINT_FRAME_B",):
+            # Print # frame：檔案號在堆疊頂，frame 後接 Print 項目；
+            # 以 gfx frame 呈現供 PRINT_ITEM 消費（同 GFX_FRAME_FILE）
+            obj = pop("print_frame_file")
+            gfx = {"obj": f"#{obj}", "coords": []}
+            stats["print_frame"] += 1
+        elif m == "UCASE_FN":
+            push(f"UCase$({pop('ucase')})", 2)
+            stats["dispatch_string_fn"] += 1
+        elif m == "COMMAND_FN":
+            push("Command$()", 2)
+            stats["command_fn"] += 1
+        elif m == "CHDIR_STMT":
+            stats["chdir"] += 1
+            return f"ChDir {pop('chdir')}"
+        elif m == "CURDIR_FN":
+            push("CurDir$()", 2)
+            stats["curdir"] += 1
+        elif m == "DIR_FN_B":
+            push("Dir$()", 2)   # 無引數形（BOS 後、結果存入）
+            stats["dir_fn"] += 1
+        elif m == "DIR_FN":
+            push(f"Dir$({pop('dir')})", 2)
+            stats["dir_fn"] += 1
+        elif m == "LOG_FN":
+            push(f"Log({pop('log')})", 2)
+            stats["log_fn"] += 1
+        elif m == "LOAD_DESC_STRING_FAR":
+            push(desc_expr(m, ops[0] if ops else None), 2)
+            stats["load_desc_string_far"] += 1
+        elif m == "LOAD_FIELD_STRING":
+            base = pop("field_string_base")
+            push(f"{base}.field_string_{ops[0]:04x}" if ops
+                 else f"{base}.field_string", 2)
+            stats["load_field_string"] += 1
+        elif m == "STORE_FIELD_STRING":
+            base = pop("field_string_base")
+            val = pop("field_string_val")
+            stats["store_field_string"] += 1
+            return (f"{base}.field_string_{ops[0]:04x} = {val}" if ops
+                    else f"{base}.field_string = {val}")
+        elif m in ("STORE_FIELD_DWORD_B", "LOAD_FIELD_DWORD_B",
+                   "STORE_DESC_STRING_C"):
+            if m == "LOAD_FIELD_DWORD_B":
+                base = pop("field_dword_base")
+                push(f"{base}.field_{ops[0]:04x}" if ops
+                     else f"{base}.field", 2)
+            elif m == "STORE_FIELD_DWORD_B":
+                base = pop("field_dword_base")
+                val = pop("field_store")
+                stats["field_store"] += 1
+                return (f"{base}.field_{ops[0]:04x} = {val}" if ops
+                        else f"{base}.field = {val}")
+            else:
+                val = pop("field_store")
+                stats["field_store"] += 1
+                return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+            stats["field_load"] += 1
         elif m == "NOT_INT":
             push(f"(Not {pop('not')})")
         elif m == "VARIANT_NOT":
@@ -6201,8 +13036,20 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                     if tgt is not None else "If ... Then")
         elif m == "FOR_SETUP_INT":
             limit, start, var = pop("for"), pop("for"), pop("for")
+            stats["for_setup"] += 1
             return f"For {var} = {start} To {limit}"
-        elif m == "NEXT_INT":
+        elif m in ("FOR_VARIANT", "FOR_VARIANT_B"):
+            limit, start, var = pop("for"), pop("for"), pop("for")
+            stats["for_setup"] += 1
+            return f"For {var} = {start} To {limit}"
+        elif m == "FOR_VARIANT_CODE":
+            step_v, limit, start, var = (pop("for"), pop("for"),
+                                         pop("for"), pop("for"))
+            stats["for_setup"] += 1
+            return f"For {var} = {start} To {limit} Step {step_v}"
+        elif m in ("NEXT_INT", "NEXT_INT_B", "NEXT_VARIANT",
+                   "NEXT_VARIANT_B", "FOR_NEXT_INT", "FOR_NEXT_INT_B"):
+            stats["next_rendered"] += 1
             return f"Next {pop('next')}"
         elif m in ("PUSH_STRING_LIT", "PUSH_STRING_INLINE"):
             s = (insn.get("string") or "").replace('"', '""')
@@ -6210,18 +13057,25 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m == "PUSH_FRAME_WORDS":
             push("frame_words")
         # --- 陣列存取（非呼叫；operand=[維度, 描述子]）---
-        elif tok in _VB23_ARRAY_LOAD_TOKENS or m in (
-                "LOAD_ARRAY_ELEM_B", "LOAD_ARRAY_ELEM_C",
-                "LOAD_ARRAY_ELEM_D", "LOAD_ARRAY_ELEM_VARIANT",
-                "LOAD_ARRAY_ELEM_ADDR", "LOAD_ARRAY_ELEM_RT",
-                "LOAD_ARRAY_ELEM_RT_B", "LOAD_ARRAY_ELEM_E",
-                "LOAD_ARRAY_ELEM_F", "LOAD_ARRAY_ELEM_G"):
+        elif tok in _VB23_ARRAY_LOAD_TOKENS or \
+                m.startswith("LOAD_ARRAY_ELEM"):
             dim = ops[0] if ops and ops[0] <= 8 else 1
             desc = ops[1] if len(ops) > 1 else None
             idx = [pop("array_idx") for _ in range(dim)]
             push(f"{desc_expr('ARRAY', desc)}"
                  f"({', '.join(reversed(idx))})",
-                 3 if "VARIANT" in m else 1)
+                 3 if "VARIANT" in m else
+                 2 if any(k in m for k in ("SINGLE", "DOUBLE",
+                          "CURRENCY", "LONG", "STRING", "DWORD"))
+                 else 1)
+        elif m == "STORE_ARRAY_TYPED":
+            dim = ops[0] if ops and ops[0] <= 8 else 1
+            desc = ops[1] if len(ops) > 1 else None
+            idx = [pop("array_idx") for _ in range(dim)]
+            # PUSH_TYPE_* 為 identity tag、不在堆疊上，不得再 pop 型別（第十一輪 B）
+            val = pop("array_val")
+            return (f"{desc_expr('ARRAY', desc)}"
+                    f"({', '.join(reversed(idx))}) = {val}")
         elif tok in _VB23_ARRAY_STORE_TOKENS or m.startswith("STORE_ARRAY"):
             dim = ops[0] if ops and ops[0] <= 8 else 1
             desc = ops[1] if len(ops) > 1 else None
@@ -6234,9 +13088,31 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         # [.., index, obj]，彈 obj+index；desc 為 heap 描述子時
         # 堆疊 [.., index]，只彈 index。值（set 時）在其下保留，
         # 由後續 SET_PROP 彈 target+value。舊版不彈、值誤呈物件。
-        elif m in ("GET_PROP_IDX", "SET_PROP_IDX", "LOAD_PROP_REF"):
-            dim = ops[0] if ops and 1 <= ops[0] <= 4 else 1
-            operand = ops[1] if len(ops) > 1 else None
+        elif m in ("GET_PROP_IDX_C", "SET_PROP_IDX_C", "SET_PROP_IDX_D"):
+            # 第十三輪 A：敘述結尾索引屬性/預設屬性 store（handler
+            # dx=0 索引屬性、dx=1 預設屬性，尾 dispatch kind0x12）。
+            # operand=[dim,prop_id/control] 時堆疊 [value,index,obj]；
+            # operand=[control] 時堆疊 [value,obj_ref]。
+            if len(ops) >= 2:
+                dim = ops[0] if 1 <= ops[0] <= 4 else 1
+                obj = pop("prop_idx_obj")
+                idx = [pop("prop_idx") for _ in range(dim)]
+                val = pop("prop_idx_val")
+                if 0xC000 <= ops[1] < 0xD000:
+                    target = f"{obj}.prop_{ops[1] - 0xC000:02x}"
+                else:
+                    target = desc_expr(m, ops[1])
+                stats["prop_idx_store"] += 1
+                return f"{target}({', '.join(reversed(idx))}) = {val}"
+            pop("prop_obj_ref")
+            val = pop("prop_val")
+            stats["prop_idx_store"] += 1
+            return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m in ("GET_PROP_IDX", "SET_PROP_IDX", "LOAD_PROP_REF",
+                   "GET_PROP_IDX_B", "SET_PROP_IDX_B"):
+            dim = ops[0] if len(ops) > 1 and 1 <= ops[0] <= 4 else 1
+            operand = ops[1] if len(ops) > 1 else (ops[0] if ops
+                                                    else None)
             if operand is not None and 0x8000 <= operand < 0x9000:
                 pop("prop_idx_obj")
             idx = [pop("prop_idx") for _ in range(dim)]
@@ -6249,10 +13125,18 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 val = pop("string_store")
                 return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
             if m == "LOAD_LOCAL_VARIANT_ADDR":
-                args.append(f"arg_ref_{ops[0] if ops else 0}")
+                if stack and stack[-1].startswith('"'):
+                    # 第十一輪 D：堆疊字串字面值為此 byref 引數的值，
+                    # 不得被 arg_ref 佔位覆蓋遺失（E_ARG_VALUE_LOST）
+                    val = pop_expr()
+                    args.append(f"arg_ref({val})")
+                    stats["arg_value_from_stack"] += 1
+                else:
+                    args.append(f"arg_ref_{ops[0] if ops else 0}")
                 push(args[-1], 2)
             else:
                 width = 3 if "VARIANT" in m else (
+                    1 if m == "LOAD_DESC_BYTE" else
                     2 if ("STRING" in m or "FAR" in m or "DESC" in m
                           or m in ("LOAD", "LOAD_LOCAL_ADDR",
                                    "LOAD_LOCAL_ADDR_B",
@@ -6287,10 +13171,19 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             val = pop("store")
             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
         elif m in _VB23_BINOPS:
-            b, a = pop("binop"), pop("binop")
+            if len(stack) == 1 and m.startswith("CMP_"):
+                # 第十一輪 B：Select Case 整數測試左值在 frame
+                # 槽、堆疊只剩 Case 常數；同 CMP_VARIANT_TEST
+                # 既有 select_expr 身分名呈現（真運算式未還原）
+                b, a = pop_expr(), "select_expr"
+                stmt_notes.append("Select 左值 select_expr 身分名"
+                                  "（真運算式未還原）")
+                stats["select_test_left_identity"] += 1
+            else:
+                b, a = pop("binop"), pop("binop")
             width = 3 if m.startswith("VARIANT_") and \
-                _VB23_BINOPS[m] in ("Or", "Xor", "Eqv", "Imp") else (
-                2 if m == "STR_CONCAT" else 1)
+                _VB23_BINOPS[m] in ("Or", "Xor", "Eqv", "Imp") else \
+                _VB23_BINOP_WIDTH.get(m, 1)
             push(f"({a} {_VB23_BINOPS[m]} {b})", width)
             if m == "VARIANT_EQ_CMP":
                 stats["variant_eq_cmp"] += 1
@@ -6306,34 +13199,74 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m == "FSUBR_SINGLE":
             b, a = pop("fbinop"), pop("fbinop")
             push(f"({a} - {b})", 2)
-        # --- 圖形 frame（Tier B：堆疊證實、語意推定，中性渲染）---
-        elif m == "VARIANT_FRAME_OP":
+        # --- 圖形/Print frame（第十一輪 B Tier A：handler 證實）---
+        elif m in ("GFX_FRAME_OPEN", "VARIANT_FRAME_OP", "ARG_FRAME"):
             obj = pop("graphics_obj")
             gfx = {"obj": obj, "coords": []}
-            reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
-            stmt_notes.append("圖形敘述語意推定（Line/PSet 等，Tier B）")
             stats["graphics_frame"] += 1
         elif m in _VB23_GRAPHICS_COORD:
             y, x = pop("graphics_coord"), pop("graphics_coord")
             if gfx is None:
                 gfx = {"obj": "?", "coords": []}
-                reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
             gfx["coords"].append((x, y))
             stats["graphics_coord"] += 1
-        elif m == "RUNTIME_OP_DESC84":
+        elif m in ("LINE_CLOSER", "RUNTIME_OP_DESC84"):
             color = pop("graphics_color")
             if gfx is None:
                 gfx = {"obj": "?", "coords": []}
-                reasons["explicit:GRAPHICS_FRAME_GUESS"] += 1
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
             coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
             obj = gfx["obj"]
             gfx = None
             stats["graphics_stmt"] += 1
-            return (f"graphics_stmt({obj}"
-                    + (f", {coords}" if coords else "")
-                    + f", {color})")
+            box = " B" if ops and ops[0] else ""
+            return f"{obj}.Line {coords}, {color}{box}"
+        elif m == "PSET_CLOSER":
+            color = pop("graphics_color")
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
+            coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
+            obj = gfx["obj"]
+            gfx = None
+            stats["pset_stmt"] += 1
+            return f"{obj}.PSet ({coords}), {color}"
+        elif m == "GFX_COLOR_SET":
+            color = pop("graphics_color")
+            if gfx is not None:
+                gfx["color"] = color
+            stats["graphics_color_set"] += 1
+        elif m == "CIRCLE_CLOSER":
+            # 半徑在偽堆疊上（座標後、顏色經 GFX_COLOR_SET 先 pop）：
+            # 第十二輪 B 樣本 token 序證實，pop 半徑運算式
+            radius = pop("circle_radius")
+            coords = ", ".join(f"({x}, {y})" for x, y in (gfx or {}).get("coords", []))
+            obj = (gfx or {}).get("obj", "?")
+            color = (gfx or {}).get("color", "?")
+            gfx = None
+            stats["circle_stmt"] += 1
+            return f"{obj}.Circle ({coords}), {radius}, {color}"
+        elif m in ("PRINT_ITEM", "PRINT_ITEM_SINGLE",
+                   "PRINT_ITEM_DOUBLE"):
+            item = pop("print_item")
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
+            obj = gfx["obj"]
+            gfx = None
+            stats["print_stmt"] += 1
+            return f"{obj}.Print {item}"
+        elif m == "PRINT_NEWLINE":
+            if gfx is None:
+                gfx = {"obj": "?", "coords": []}
+                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
+            obj = gfx["obj"]
+            gfx = None
+            stats["print_stmt"] += 1
+            return f"{obj}.Print"
         # --- 呼叫（真呼叫家族；operand=[nargs, 描述子/slot]）---
-        elif tok in direct_tokens or tok == indirect_token:
+        elif tok in direct_tokens or m == "CALL_PROC_C":
             nargs = ops[0] if ops else 0
             desc = ops[1] if len(ops) > 1 else None
             # 引數依 nargs 自堆疊頂收集（第九輪：不只收 arg_ref 前綴，
@@ -6353,7 +13286,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             call_args = [a[8:-1] if a.startswith("arg_ref(")
                          and a.endswith(")") else a for a in call_args]
             args.clear()
-            if tok == indirect_token:
+            if m == "CALL_PROC_C":
                 resolved = indirect_map.get((seg_idx, desc))
                 if resolved is not None:
                     # id2 模組資料模板命中：目標描述子證實，計 restored
@@ -6375,14 +13308,115 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                             if desc is not None else "call")
             push(f"call:{name}({', '.join(call_args)})")
         # --- 分支 ---
-        elif m in ("IF_BRANCH2", "IF_BRANCH2_B") and len(ops) >= 2:
+        elif m.startswith("IF_BRANCH2") and len(ops) >= 2:
             # Select dispatch 雙目標分支：真跳 Case 本體 ops[1]、
             # 假跳下一 Case 測試 ops[0]（舊版只呈假跳且目標反了）
             cond = pop("if_cond")
             stats["select_dispatch_branch"] += 1
             stmt_notes.append("Select dispatch 雙目標分支")
+            # 原型（第十一輪 C）：dual 假路徑 handler dup Select 值，
+            # 線性堆疊模型須把左值推回供下一 Case 測試；字串/Variant
+            # cmp 已 peek 保留左值（stack 頂即左值）時不重複推。
+            _cm = re.match(r"^\((.*) = (.*)\)$", cond)
+            if _cm:
+                _left = _cm.group(1)
+                if _left == "?" or re.fullmatch(
+                        r"-?\d+#?|\".*\"", _left):
+                    _left = "select_expr"
+                    cond = f"(select_expr = {_cm.group(2)})"
+                    stmt_notes.append(
+                        "Select 左值 select_expr 身分名（真運算式未還原）")
+                if not stack or stack[-1] != _left:
+                    _w = 2 if m.endswith(("_F", "_D")) else \
+                        3 if m == "IF_BRANCH2" else 1
+                    push(_left, _w)
+            elif " And " not in cond and re.match(
+                    r"^\((-?\d+#?)\s*(<=|>=|<>|<|>)\s*"
+                    r"(.+)\)$", cond):
+                _im = re.match(r"^\((-?\d+#?)\s*(<=|>=|<>|<|>)\s*"
+                               r"(.+)\)$", cond)
+                stmt_notes.append(
+                    "Select 左值 select_expr 身分名"
+                    "（真運算式未還原）")
+                cond = (f"(select_expr {_im.group(2)} "
+                        f"{_im.group(3)})")
+                if not stack or stack[-1] != "select_expr":
+                    push("select_expr", 1)
+            elif re.fullmatch(r"\((-?\d+#?)\)", cond):
+                _bv = re.fullmatch(r"\((-?\d+#?)\)", cond).group(1)
+                stmt_notes.append(
+                    "Select 左值 select_expr 身分名"
+                    "（真運算式未還原）")
+                cond = f"(select_expr = {_bv})"
+                if not stack or stack[-1] != "select_expr":
+                    push("select_expr", 1)
+            elif re.fullmatch(r"-?\d+#?|\".*\"", cond):
+                # cmp 結果遺失、堆疊頂為 Case 值字面：明標身分名改寫
+                stmt_notes.append(
+                    "Select 左值 select_expr 身分名（真運算式未還原）")
+                cond = f"(select_expr = {cond})"
+                if not stack or stack[-1] != "select_expr":
+                    push("select_expr", 1)
             return (f"If ({cond}) Then GoTo @{ops[1]:#x} "
                     f"Else GoTo @{ops[0]:#x}")
+        elif m in ("WHILE_HEAD", "DO_WHILE_HEAD"):
+            cond = pop("while_cond")
+            tgt = ops[-1] if ops else None
+            word = "While" if m == "WHILE_HEAD" else "Do While"
+            stats["while_head"] += 1
+            return (f"{word} ({cond}) ' exit @{tgt:#x}"
+                    if tgt is not None else f"{word} ({cond})")
+        elif m.startswith("LOOP_COND"):
+            # 第十一輪 C 定案：kind46/48/4c handler 真跳（pop/jcxz 跳過
+            # operand、非零跳 operand）。向後=Loop While；向前=Do Until
+            # 頭或 If-Then-Exit/GoTo（無 Loop 回邊時不可逕稱 Do，推定明標）
+            cond = pop("loop_cond")
+            tgt = ops[-1] if ops else None
+            kind = m.rsplit("_", 1)[1].lower()
+            stats["loop_cond"] += 1
+            if tgt is not None and tgt < insn["off"]:
+                stmt_notes.append(
+                    f"Loop While 尾條件 kind{kind} 真跳回頭")
+                return f"Loop While ({cond}) ' kind{kind} head @{tgt:#x}"
+            stmt_notes.append(
+                f"真跳向前 kind{kind}（Do Until 頭/If-Exit 推定）")
+            return (f"If ({cond}) Then GoTo @{tgt:#x} ' kind{kind} 真跳"
+                    if tgt is not None else f"If ({cond}) Then GoTo")
+        elif m == "IF_FALSE_COND31":
+            # kind31 handler 假跳；向後=Loop Until 尾條件（4/4 向後）
+            cond = pop("loop_cond")
+            tgt = ops[-1] if ops else None
+            stats["loop_cond"] += 1
+            if tgt is not None and tgt < insn["off"]:
+                stmt_notes.append("Loop Until 尾條件 kind31 假跳回頭")
+                return f"Loop Until ({cond}) ' kind31 head @{tgt:#x}"
+            return (f"If ({cond}) = False Then GoTo @{tgt:#x}"
+                    if tgt is not None else "If ... Then")
+        elif m in ("WEND_BRANCH", "LOOP_BRANCH"):
+            tgt = ops[-1] if ops else None
+            word = "Wend" if m == "WEND_BRANCH" else "Loop"
+            stats["loop_tail"] += 1
+            return (f"{word} ' head @{tgt:#x}"
+                    if tgt is not None else word)
+        elif m.startswith("EXIT_BRANCH"):
+            tgt = ops[-1] if ops else None
+            stats["exit_branch"] += 1
+            _epi = [i["off"] for i in insns if (i["mnemonic"] or "") in
+                    ("PROC_EPILOGUE", "END_PROC")]
+            if tgt is not None and _epi and tgt >= min(_epi) - 2:
+                # 第二十輪 C P3：落點程序尾，Exit 種類不可區分（R9 補洞）
+                reasons["exit_ambiguous"] += 1
+                stats["exit_ambiguous_downgraded"] += 1
+            stmt_notes.append("Exit kind 0x3c（Exit For/Do 依目標推定）")
+            return (f"Exit ' kind3c -> @{tgt:#x}"
+                    if tgt is not None else "Exit")
+        elif m == "ON_ERROR_GOTO":
+            tgt = ops[-1] if ops else None
+            stats["on_error"] += 1
+            if tgt == 0xFFFF:
+                return "On Error Resume Next"
+            return (f"On Error GoTo @{tgt:#x}"
+                    if tgt is not None else "On Error GoTo")
         elif m.startswith(("IF_FALSE", "IF_BRANCH", "CASE_BRANCH",
                            "BRANCH_TYPED")):
             cond = pop("if_cond")
@@ -6393,6 +13427,50 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             tgt = ops[0] if ops else None
             return f"GoTo @{tgt:#x}" if tgt is not None else "GoTo"
         # --- Variant/Select/For/Dim/method ---
+        elif m == "STR_EQ_SELECT":
+            right = pop("case_test")
+            if stack and stack[-1] not in ("0", "1", "frame_space", "?"):
+                left = stack[-1]
+            else:
+                left = "select_expr"
+                if stack:
+                    stack[-1] = left
+                else:
+                    push(left, 2)
+                stmt_notes.append("Select 左值 select_expr 身分名"
+                                  "（真運算式未還原）")
+                stats["select_test_left_identity"] += 1
+            push(f"({left} = {right})")
+        elif m.startswith("CASE_RANGE"):
+            # 第十二輪 D：handler pop hi/lo、值在下層，範圍含界
+            # 比較 push bool。界限字面才建模；運算式界限（ICICLE
+            # FPU 形狀）證據不足保留 partial 明標。
+            hi_v, lo_v = pop("case_range"), pop("case_range")
+            _lit = r'-?\d+(?:\.\d+)?#?|".*"'
+            lo_v = lo_v[1:-1] if re.fullmatch(r'\(-\d+#?\)', lo_v)                 else lo_v
+            hi_v = hi_v[1:-1] if re.fullmatch(r'\(-\d+#?\)', hi_v)                 else hi_v
+            _bound_ok = lambda _v: _v not in ("?", "frame_space") and \
+                not re.search(r" (?:And|Or|<=|>=|<>) ", _v)
+            if _bound_ok(lo_v) and _bound_ok(hi_v) and \
+                    (re.fullmatch(_lit, lo_v) or
+                     re.fullmatch(_lit, hi_v)):
+                val = stack[-1] if stack and not re.fullmatch(
+                    _lit, stack[-1]) and stack[-1] != "?" \
+                    else "select_expr"
+                if val == "select_expr":
+                    stmt_notes.append(
+                        "Select 左值 select_expr 身分名"
+                        "（真運算式未還原）")
+                    stats["select_test_left_identity"] += 1
+                push(f"({lo_v} <= {val} And {val} <= {hi_v})")
+                stats["case_range"] += 1
+                stmt_notes.append(f"Case Range {lo_v} To {hi_v}")
+            else:
+                reasons["explicit:CASE_RANGE_UNMODELLED"] += 1
+                stmt_notes.append(
+                    "Case Range 界限運算式未建模（Tier B 明標）")
+                push(lo_v, 2)
+                push(hi_v, 2)
         elif m == "CMP_VARIANT_TEST":
             # Select Case 測試：左值保留在堆疊下層供下一 Case 測試；
             # 左值為殘留字面（Select 運算式在 frame 槽、堆疊模型遺失）
@@ -6440,6 +13518,12 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                               "（Case 值/本體邊界未還原）")
             stats["select_header"] += 1
             return f"Select Case {expr}"
+        elif m == "INIT_LOCAL_DESC":
+            # 第十一輪 B：For/Next Variant 迴圈變數參照
+            # （operand=local offset）；舊版 identity 不 push，
+            # FOR/NEXT pop var 下溢呈 For ? / Next ?
+            push(desc_expr(m, ops[0] if ops else None), 3)
+            stats["init_local_var"] += 1
         elif m.startswith(("DIM_", "ARRAY_BOUNDS", "INIT_LOCAL", "ADJ_SP")):
             if m == "ADJ_SP" and ops:
                 adj = ops[0] - 65536 if ops[0] >= 32768 else ops[0]
@@ -6506,6 +13590,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
 
     records = []
     prev_partial, prev_depth = False, 0
+    pending_bare = None     # (record_idx, end_depth) 待下一敘述消費判定
     for idx, (_bos_off, stmt) in enumerate(kept):
         stats["statements"] += 1
         if prev_partial:
@@ -6515,7 +13600,19 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         if stack and stack[-1].startswith("call:"):
             nxt_insns = meaningful(stmt)
             nxt = nxt_insns[0]["mnemonic"] or "" if nxt_insns else ""
-            consuming = nxt in _VB23_BINOPS or nxt.startswith(
+            _all_mn = [i["mnemonic"] or "" for i in nxt_insns]
+            # 第十一輪 B：下一敘述任一 token 消費型即保留 call 回傳
+            consuming = any(_m in _VB23_BINOPS or _m.startswith(
+                ("STORE_", "SET_PROP", "IF_", "CASE_", "BRANCH_TYPED",
+                 "VARIANT", "CMP_", "GET_PROP", "RESOLVE_PROP",
+                 "LOAD_ARRAY", "STORE_ARRAY", "BOOL_", "NEG_", "ABS_",
+                 "LEFT_", "RIGHT_", "SPACE_", "STRING_", "LTRIM",
+                 "RTRIM", "LEN_", "STR_", "CHR_", "MID_", "CALL_METHOD",
+                 "VARIANT_FRAME", "RUNTIME_OP", "GRAPHICS", "GFX_",
+                 "PRINT_", "LINE_", "PSET_", "FORMAT_", "COERCE_",
+                 "WHILE_", "DO_", "LOOP_", "DUP_", "FOR", "NEXT",
+                 "SELECT")) for _m in _all_mn) \
+                or nxt.startswith(
                 ("STORE_", "SET_PROP", "IF_", "CASE_", "BRANCH_TYPED",
                  "VARIANT", "CMP_", "GET_PROP", "RESOLVE_PROP",
                  "LOAD_ARRAY", "STORE_ARRAY", "BOOL_", "NEG_", "ABS_",
@@ -6523,10 +13620,14 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                  "RTRIM", "LEN_", "STR_", "CHR_", "MID_", "CALL_METHOD",
                  "VARIANT_FRAME", "RUNTIME_OP", "GRAPHICS",
                  "DIM_", "TYPE_", "TAG_", "PUSH_TYPE", "LOCAL_CLEANUP",
-                 "CALL_FRAME", "ADJ_SP", "SELECT", "FOR", "NEXT"))
+                 "CALL_FRAME", "ADJ_SP", "SELECT", "FOR", "NEXT",
+                 "FORMAT_", "RND_", "COERCE_", "WHILE_", "DO_",
+                 "LOOP_", "EXIT_", "ON_ERROR", "DUP_",
+                 "END_SELECT", "BREAK_", "ARG_FRAME"))
             if not consuming:
                 pop_expr()
         prev_depth = len(stack)
+        _min_depth[0] = len(stack)
         before = sum(reasons.values())
         stmt_notes = []
         rendered_parts = []
@@ -6534,6 +13635,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             r = step(insn)
             if r is not None:
                 rendered_parts.append(r)
+        bare_residual = False
         if rendered_parts:
             parts = rendered_parts
         elif stack:
@@ -6544,6 +13646,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 # 只計數+註記不標 partial，避免誤降（BCRYP 實測 205 句
                 # 多為 Select 字串值延續）
                 stats["bare_expr_residual"] += 1
+                bare_residual = True
                 stmt_notes.append(
                     f"堆疊殘留 {len(stack) - prev_depth - 1} 個運算式"
                     "（跨敘述延續或遺失未區分）")
@@ -6553,18 +13656,110 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             parts = [rendered]
         else:
             parts = ["' （無運算式/宣告清理）"]
+        # 第十二輪 E：抽查守衛（誠實降級，不改分母）
+        if sum(reasons.values()) == before:
+            _joined = " ".join(parts)
+            if re.search(r"\(\?|[\(=,] \? [\),]|\? \*|\* \?", _joined):
+                reasons["placeholder_operand"] += 1
+                stmt_notes.append("含 ? 占位運算元，降 partial（第十二輪 E）")
+                stats["placeholder_operand_downgraded"] += 1
+            elif not rendered_parts and len(parts) == 1 and \
+                    re.fullmatch(r"-?\d+#?", parts[0].strip()) and stmt and \
+                    all((i["mnemonic"] or "").startswith(
+                        _VB23_IDENTITY_PREFIX + ("BRANCH", "MARK"))
+                        for i in stmt):
+                reasons["spurious_literal"] += 1
+                stmt_notes.append("MARK-only 虛構字面值，降 partial（第十二輪 E）")
+                stats["spurious_literal_downgraded"] += 1
+            else:
+                _gr = _vb23_guard_reason_v13(parts)
+                if _gr:
+                    reasons[_gr] += 1
+                    stmt_notes.append(f"{_gr}，降 partial（第十三輪 E）")
+                    stats[f"{_gr}_downgraded"] += 1
+        if rendered_parts and sum(reasons.values()) == before:
+            _resid = stack[prev_depth:]
+            if len(_resid) >= 2 and "select_expr" not in _resid \
+                    and not any((i["mnemonic"] or "") in
+                                ("DUP_SELECT", "DUP_SELECT_B")
+                                for i in stmt) \
+                    and not all(
+                    x in ("0", "select_expr") or x.startswith("call:")
+                    for x in _resid):
+                # 第二十一輪整合修正：DUP_SELECT 合法 dup select 值
+                # 供下一 Case 測試（resid 為 dup 對），非運算元
+                # 遺失，豁免（Select 結構化測試回歸）
+                # 第二十輪 C P2：運算元遺失守衛（見 work_v20/c_semantic）
+                reasons["expr_operand_lost"] += 1
+                stmt_notes.append("expr_operand_lost，降 partial（第二十輪 C）")
+                stats["expr_operand_lost_downgraded"] += 1
         partial = sum(reasons.values()) > before
         if partial:
             stats["partial"] += 1
         else:
             stats["restored"] += 1
         branch_mns = [i["mnemonic"] or "" for i in stmt
-                      if re.match(r"(IF_|CASE_BRANCH|BRANCH|FOR|NEXT|SELECT)",
+                      if re.match(r"(IF_|CASE_BRANCH|BRANCH|FOR|NEXT|SELECT"
+                                  r"|WHILE_|DO_|LOOP_|WEND_|EXIT_)",
                                   i["mnemonic"] or "")]
         records.append({"parts": parts, "partial": partial,
                         "off": stmt[0]["off"], "notes": list(stmt_notes),
                         "branch_mns": branch_mns})
+        # 第十一輪 D：上一句 bare 殘留未被本敘述消費（最低深度未跌破
+        # 其結束深度、且本敘述非 Select peek 測試）時回溯降 partial，
+        # 誠實降級（E_BARE_FRAGMENT）；只改分類，不回滾堆疊渲染。
+        if pending_bare is not None:
+            pidx, pend_depth, bare_text = pending_bare
+            peek = any((i["mnemonic"] or "") in
+                       ("CMP_VARIANT_TEST", "STR_EQ_SELECT",
+                        "DUP_SELECT", "DUP_SELECT_B")
+                       or (i["mnemonic"] or "").startswith(
+                           ("SELECT", "IF_BRANCH2"))
+                       for i in stmt)
+            consumed = peek or (_min_depth[0] is not None
+                                and _min_depth[0] < pend_depth)
+            # 第十二輪 E：機械消費但殘留文字未出現在下句渲染、且非
+            # 合法裸敘述關鍵字開頭 -> 片段遺失，誠實降級
+            _legit = bare_text.startswith(
+                ("Next", "Close", "Open ", "Print", "Line", "PSet",
+                 "Circle", "Call ", "End", "Exit", "Return", "GoTo",
+                 "If ", "Select", "Case", "For ", "Do", "Loop",
+                 "While", "Wend", "MsgBox", "SendKeys", "DoEvents"))
+            if consumed and not peek and not _legit and \
+                    bare_text not in " ".join(parts) and \
+                    not records[pidx]["partial"]:
+                records[pidx]["partial"] = True
+                records[pidx]["notes"].append(
+                    "bare 殘留未出現在下句渲染，降 partial（第十二輪 E）")
+                stats["restored"] -= 1
+                stats["partial"] += 1
+                stats["bare_residual_downgraded"] += 1
+                reasons["bare_residual_not_rendered"] += 1
+            if not consumed and not records[pidx]["partial"]:
+                records[pidx]["partial"] = True
+                records[pidx]["notes"].append(
+                    "bare 殘留未被下一敘述消費，降 partial"
+                    "（第十一輪 D 誠實降級）")
+                stats["restored"] -= 1
+                stats["partial"] += 1
+                stats["bare_residual_downgraded"] += 1
+                reasons["bare_residual_unconsumed"] += 1
+            pending_bare = None
+        _bare_paren = (not rendered_parts and len(parts) == 1
+                       and parts[0].lstrip().startswith("("))
+        if (bare_residual or _bare_paren) and not partial:
+            pending_bare = (len(records) - 1, len(stack), parts[0])
         prev_partial = partial
+    if pending_bare is not None:
+        pidx = pending_bare[0]
+        if not records[pidx]["partial"]:
+            records[pidx]["partial"] = True
+            records[pidx]["notes"].append(
+                "bare 殘留至程序尾未消費，降 partial（第十一輪 D）")
+            stats["restored"] -= 1
+            stats["partial"] += 1
+            stats["bare_residual_downgraded"] += 1
+            reasons["bare_residual_unconsumed"] += 1
     for key, val in reasons.items():
         stats[f"reason_{key}"] = val
     struct_lines, struct_stats = _vb23_structure(
@@ -6592,68 +13787,83 @@ def _vb23_is_descriptor_op(insn, version=None):
 
 
 def _vb23_id2_indirect_map(ne, seg3info, seg_data, indirect_token):
-    """第九輪：RCDATA id2 模組資料模板記錄解析間接呼叫目標。
-    記錄 [30][module_desc_off][size][data] 與 [30][x][md][size][data]
-    兩型，data[0]=0、data[2]=30 為特徵；slot 為 data 內 offset，
-    初值即描述子位址（work_v9/methods/report.md §2，39/255 命中）。
-    只對實際出現的 (seg,slot) 查值且值 &~7 對到已知程序/外部
-    描述子才命中，避免模板資料巧合誤判。回傳 {(seg,slot): desc_off}。"""
+    """第十輪：真模組描述子鏈 + 泛化 id2 模板記錄（work_v10/indirect）。
+    seg3 offset72 起 64B/筆、w15 下一模組、w13 程序數，code seg 以
+    累計程序數對應（大模組跨 seg）；模板記錄 [md][size][0][30]
+    tag 不限，唯一性/size 偶數/slot 檢查/初值對到已知 proc/ext
+    描述子、proc 目標 w7 高 byte=2*nargs 驗證。命中 44/255
+    （第九輪 39/255）；無模板模組 211 次維持未解不猜。
+    回傳 {(seg,slot): desc_off}。"""
     blob = None
     for res in ne.resources:
         if res["type"] == "RCDATA" and res["id"] == 2:
             blob = ne.resource_bytes(res)
             break
-    if not blob:
+    if not blob or len(ne.segments) < 3:
         return {}
-    mod_by_desc = {}
-    for seg, info in (seg3info.get("modules") or {}).items():
-        md = info.get("module_desc_off")
-        if md is not None:
-            mod_by_desc[md] = seg
-    known = set(seg3info.get("proc_records") or ()) | \
-        set(seg3info.get("ext_records") or ())
-    records = []
-    for o in range(0, len(blob) - 9, 2):
-        w = struct.unpack_from("<5H", blob, o)
-        cand = []
-        if w[0] == 30 and w[1] in mod_by_desc:
-            cand.append((mod_by_desc[w[1]], w[2], o + 6))
-        if w[0] == 30 and w[2] in mod_by_desc:
-            cand.append((mod_by_desc[w[2]], w[3], o + 8))
-        for seg, size, data_off in cand:
-            if not (0 < size <= 16384) or data_off + 4 > len(blob):
-                continue
-            d0, d2 = struct.unpack_from("<2H", blob, data_off)
-            if d0 == 0 and d2 == 30:
-                records.append((seg, size, data_off))
-    seen, uniq = set(), []
-    for rec in records:
-        if rec[2] not in seen:
-            seen.add(rec[2])
-            uniq.append(rec)
-    by_seg = collections.defaultdict(list)
-    for seg, size, data_off in uniq:
-        by_seg[seg].append((size, data_off))
+    seg3 = ne.segment_bytes(ne.segments[2])
+    chain, seen_md, md = [], set(), 72
+    while md != 0xFFFF and md not in seen_md and md + 64 <= len(seg3):
+        seen_md.add(md)
+        w = list(struct.unpack_from("<32H", seg3, md))
+        if w[0] != 22 or w[21] != 0xFFFD or w[29] != 256:
+            break
+        chain.append((md, w))
+        md = w[15]
+    if not chain:
+        return {}
+    counts = {d["seg"]["index"]: len(d["procs"]) for d in seg_data}
+    mods = [(m, w[13]) for m, w in chain if w[13] > 0]
+    seg_md, mi = {}, 0
+    remain = mods[0][1] if mods else 0
+    for seg in sorted(counts):
+        if mi >= len(mods):
+            break
+        seg_md[seg] = mods[mi][0]
+        remain -= counts[seg]
+        if remain <= 0:
+            mi += 1
+            remain = mods[mi][1] if mi < len(mods) else 0
+    templates = collections.defaultdict(list)
+    for m, _w in chain:
+        pat = struct.pack("<H", m)
+        start = 0
+        while True:
+            o = blob.find(pat, start)
+            if o < 0 or o + 8 > len(blob):
+                break
+            start = o + 1
+            # 第十一輪 C：id2 模組區塊 byte-packed，模板記錄可奇數 offset
+            _m, size, c, d = struct.unpack_from("<4H", blob, o)
+            if size and size % 2 == 0 and size <= 16384 and c == 0 \
+                    and d == 30 and o + 4 + size <= len(blob):
+                templates[m].append((size, o + 4))
+    proc_recs = seg3info.get("proc_records") or {}
+    known = set(proc_recs) | set(seg3info.get("ext_records") or ())
     result = {}
     for d in seg_data:
         seg_idx = d["seg"]["index"]
+        recs = templates.get(seg_md.get(seg_idx), [])
+        if len(recs) != 1:
+            continue
+        size, data_off = recs[0]
         for insn in d["insns"]:
             if insn["token"] != indirect_token or \
                     len(insn["operands"]) < 2:
                 continue
-            slot = insn["operands"][1]
-            if (seg_idx, slot) in result:
+            nargs, slot = insn["operands"][0], insn["operands"][1]
+            if (seg_idx, slot) in result or slot % 2 or \
+                    slot + 2 > size:
                 continue
-            for size, data_off in by_seg.get(seg_idx, ()):
-                if slot + 2 > size:
+            val = struct.unpack_from("<H", blob, data_off + slot)[0]
+            if not val or (val & ~7) not in known:
+                continue
+            desc = val & ~7
+            if desc in proc_recs:
+                w7 = proc_recs[desc][7] if len(proc_recs[desc]) > 7 else 0
+                if (w7 >> 8) not in (nargs, 2 * nargs):
                     continue
-                o = data_off + slot
-                if o + 2 > len(blob):
-                    continue
-                val = struct.unpack_from("<H", blob, o)[0]
-                if val and (val & ~7) in known:
-                    result[(seg_idx, slot)] = val & ~7
-                    break
+            result[(seg_idx, slot)] = desc
     return result
 
 
@@ -6976,6 +14186,12 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "pseudo_retained_branch": pseudo_stats["retained_branch"],
             "pseudo_label_defs": pseudo_stats["label_defs"],
             "pseudo_for_paired": pseudo_stats["for_paired"],
+            "pseudo_select_chains":
+                pseudo_stats["select_structured_chains"],
+            "pseudo_select_tests":
+                pseudo_stats["select_structured_tests"],
+            "pseudo_while_structured": pseudo_stats["while_structured"],
+            "pseudo_loop_cond": pseudo_stats["loop_cond"],
         })
         mod_info = seg3info["modules"].get(seg_idx) or {}
         module_reports.append({
@@ -7046,6 +14262,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["form_caption"] = sum(1 for f in forms if f["caption"])
     total["form_geometry"] = sum(1 for f in forms if f["geometry"])
     total["control_records"] = sum(len(f["control_records"]) for f in forms)
+    total["control_geometry"] = sum(
+        1 for f in forms for c in f["control_records"] if c.get("geometry"))
     total["control_count_total"] = sum(f["count_byte"] or 0 for f in forms)
     total["controls_total"] = sum(len(f["controls"]) for f in forms)
     total["controls_named"] = sum(
@@ -7064,6 +14282,74 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["declare_link_records_nonzero"] = len(_link_nz)
     total["declare_link_records_matched"] = sum(
         1 for r in _link_nz if r["link"] in ext_by_w23)
+    # 第十四輪 B：id2 heap 模板控制項描述子掛到模組（caption 對映證據鏈）
+    _tpl_desc = _vb23_id2_control_descriptors(global_blob)
+    _form_names = {f.get("name") for f in forms}
+    for _m in module_reports:
+        _md = (_m.get("module_descriptor") or {}).get("module_desc_off")
+        _m["control_descriptors"] = _tpl_desc.get(_md) or {}
+        _m["descriptor_form"] = _m.get("name") \
+            if _m.get("name") in _form_names else None
+        _m["descriptor_source"] = "本模組 id2 heap 模板" \
+            if _m["control_descriptors"] else None
+    for _m in module_reports:
+        if _m["control_descriptors"]:
+            continue
+        # 同表單多 segment 共用 heap（如 3DXWD XView seg7/8/9）；
+        # 僅模組描述子異常（延續 segment）者，本模組描述子正常而
+        # 模板無三元組者不共享（Buffer seg5 實測，避免誤掛）
+        if (_m.get("module_descriptor") or {}).get("module_ok"):
+            continue
+        _same = [_o for _o in module_reports
+                 if _o is not _m and _o.get("name") == _m.get("name")
+                 and _o["control_descriptors"]]
+        if _same and all(
+                _o["control_descriptors"] is _same[0]["control_descriptors"]
+                or _o["control_descriptors"] ==
+                _same[0]["control_descriptors"] for _o in _same):
+            _m["control_descriptors"] = _same[0]["control_descriptors"]
+            _m["descriptor_form"] = _same[0]["descriptor_form"]
+            _m["descriptor_source"] = "同表單模組共用 heap 模板"
+            continue
+        # 無表單歸屬的延續 segment：prop_00 heap 目標在唯一模板
+        # 高解析率才共享（如 BCRYP seg5→Form1，400/400）
+        _targets = set()
+        for _lines in (_m.get("pseudo_basic") or {}).values():
+            for _line in _lines:
+                _mm = re.match(
+                    r"\s*(?:var_seg\d+|local)_([0-9a-fA-F]+)"
+                    r"(?:\([^)]*\))?\.prop_00\s*=", _line)
+                if _mm:
+                    _targets.add(str(int(_mm.group(1), 16)))
+        if len(_targets) >= 3:
+            _scored = []
+            for _o in module_reports:
+                if _o is _m or not _o["control_descriptors"] \
+                        or not _o.get("descriptor_form"):
+                    continue
+                _hit = sum(1 for t in _targets
+                           if t in _o["control_descriptors"])
+                _scored.append((_hit / len(_targets), _o))
+            _scored.sort(key=lambda x: -x[0])
+            if _scored and _scored[0][0] >= 0.95 and (
+                    len(_scored) == 1 or _scored[1][0] < _scored[0][0]):
+                _o = _scored[0][1]
+                _m["control_descriptors"] = _o["control_descriptors"]
+                _m["descriptor_form"] = _o["descriptor_form"]
+                _m["descriptor_source"] = (
+                    f"唯一模板高解析共享（{_scored[0][0]:.0%}，"
+                    f"來源模組 {_o.get('name')}）")
+    # 第十三輪 C／第十四輪 B：runtime caption 指派候選（證據分級，
+    # 不覆蓋設計值；同名模組以 segment 去重，不重複計）
+    _rt_caps = _fp_runtime_caption_candidates(
+        {"forms": forms, "modules": module_reports})
+    for _f in forms:
+        _f["runtime_captions"] = _rt_caps.get(_f.get("name"), [])
+    for _m in module_reports:
+        _m["runtime_captions"] = [
+            c for cands in _rt_caps.values() for c in cands
+            if c.get("segment") == _m.get("segment")
+            and c.get("module") == _m.get("name")]
     return {
         "vb_version": version,
         "vb_runtime_import": vb_runtime,

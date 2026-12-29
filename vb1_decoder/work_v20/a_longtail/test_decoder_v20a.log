@@ -1,0 +1,303 @@
+PASS NE 匯入 VBRUN100
+PASS 專案檔案清單
+PASS 模組數 4  [2, 3, 4, 5]
+PASS Form1 符號 >=268  270
+PASS 符號含 pi2
+PASS 符號含 cFieldC
+PASS 符號含 modePLAY
+PASS 符號含 chKAT
+PASS 符號含 mplvlck
+PASS 符號含 LevelDraw
+PASS 符號含 BadFMoveKat
+PASS 符號含 YarnDirFFire
+PASS push_small 公式（上限 11，0x2c4a 是 imm16）
+PASS 程序切分 58/58 ENDPROC 對齊  58/58
+PASS Form1 50 程序
+PASS LEVEL 6 程序
+PASS 四模組失步 0
+PASS desc 112 = AppSize  AppSize
+PASS desc 250 = Form_Load  Form_Load
+PASS desc 158 = AppInit  AppInit
+PASS desc 1078 = LevelDraw  LevelDraw
+PASS desc 1308 = GuyMove  GuyMove
+PASS desc 1630 = BadFMoveKat  BadFMoveKat
+PASS desc 2090 = t_timer  t_timer
+PASS desc 2136 = ModeSet  ModeSet
+PASS desc 2228 = MinMod  MinMod
+PASS Form1 symbase 自動發現 0x1a8a  0x1a8a
+PASS GLB symbase 自動發現 0x10e1  0x10e1
+PASS LEVEL symbase 自動發現 0x202  0x202
+PASS mpitime 命名表  [2000, 1000, 500, 275, 180]
+PASS mplvlmin
+PASS mplvlck
+PASS mplvldk
+PASS mplvlpery
+PASS mpkeydir 完整索引（含 -1 與預設 0）  [5, 4, 3, 6, -1, 2, 7, 0, 1, 0, 0]
+PASS mpdirdx 完整索引  [0, 1, 1, 1, 0, -1, -1, -1, 0]
+PASS mpdirdy 完整索引
+PASS mptypech
+PASS mpmodetime 補齊（mode 索引）  [0, 500, 100, 100, 0, 100, 0, 50, 50, 100, 0, 100, 100, 0]
+PASS pi2 = 2pi
+PASS rad50MinC = pi2*25/30  5.235987666666667
+PASS cFieldC = 23
+PASS cbadMaxC = 20
+PASS chKAT = 16
+PASS modePLAY = 6
+PASS GLB 字串 slot 命名 szAppCaptionC
+PASS GLB 字串 szEnterLvlC
+PASS Declare 14 條  14
+PASS FldDraw 簽名  Declare Sub FldDraw Lib "field100" (ctl, x As Integer, y As Integer, ch As Integer)
+PASS WepScore 簽名含 Long
+PASS WinHelp ulData As Any
+PASS FldGet 為 Function
+PASS Form1 呼叫目標全命名  140/140
+PASS 型別 token 分類 100%（四模組）
+PASS Form1 slot 命名率 >85%  1.0
+PASS Form1 語意命名率 >95%  1.0
+PASS 模擬器 CALL operand 4 bytes
+PASS 模擬器 PUSH_DOUBLE operand 8 bytes
+PASS 模擬器 BOS operand 0
+PASS 模擬器 DECL operand 2 bytes
+PASS 模擬器 LOAD_ARRAY_ADDR operand 4 bytes
+PASS 描述字 BOS4 = 0x0400
+PASS 描述字 DECL Integer = 0x000d
+PASS 偽 Basic AppInit 陣列賦值
+PASS 偽 Basic LevelDraw 公式
+PASS 偽 Basic GuyMove 呼叫還原
+PASS 偽 Basic 還原率 >75%  0.8888
+PASS 偽 Basic FPushBlock Else 分支  Else / Exit While  ' @4faa / ' End If/Else 標記（kind35）  ' @4fb0 / Wend  ' @4fb4 / Return/Exit  ' @4fba / End Function
+PASS 偽 Basic 比較方向 vk 範圍
+PASS 偽 Basic 比較方向 lvlG>=3 / cguyG<=0
+PASS 偽 Basic 比較方向 chDraw<>chBLOCK
+PASS 偽 Basic AppSize 時鐘置中公式  pixTime.left = ((scalewidth - pixTime.width) \ 2)  ' @2b84 / pixTime.top = 2  ' @2ba8 / CenterHwnd(hwnd)  ' @2bb6 / Return/Exit  ' @2bc8 / End Sub
+PASS 偽 Basic AppSize 生命座標公式
+PASS 偽 Basic 單行 If 本體（ht 取最大值）
+PASS 偽 Basic 時鐘 Line Step+Sin/Cos  l = Sin((pi2 - m))  ' @7102 / s = Cos((pi2 - m))  ' @7114 / pixTime.Line ((15.0 - (8.5 * l)), (17.0 - (8.5 * s)))-Step(((-4.0) * l), ((-4.0) * s)), 16711680  ' @7126 / Return/Exit  ' @719a / End Sub
+PASS 偽 Basic prop_ 未定名歸零（rodent）
+PASS 偽 Basic Form_Paint 分數座標
+PASS Rattler 完成度（第十三輪 VB1 註解不計 restored）  {'procs': 81, 'procs_ok': 81, 'tokens': 6796, 'known': 6796, 'family': 0, 'generic': 0, 'precise': 6796, 'type_toks': 1836, 'type_classified': 1836, 'calls': 148, 'calls_named': 148, 'slot_ops': 1507, 'slot_named': 1507, 'desyncs': 0, 'pseudo_statements': 1145, 'pseudo_restored': 1004, 'pseudo_comment_only': 141, 'pseudo_restored_legacy_incl_comment': 1145, 'pseudo_restored_strict': 896, 'pseudo_statements_exec': 930, 'pseudo_restored_strict_exec': 896, 'pseudo_identity_name_stmts': 0, 'forms': 2, 'form_geometry': 2, 'control_records': 51, 'control_geometry': 15}
+PASS Rattler WormSetLen If/Else
+PASS Rattler MoveSnakeAtWorm 方向 Else
+PASS Rattler NewApples ElseIf 分支
+PASS Rattler 擦尾 ch If/Else 不反轉
+PASS Rattler 鍵盤/滑鼠守衛
+PASS Rattler 出口 X 條件
+PASS Rattler Timer Rnd 機率
+PASS Rattler GetPrivateProfileInt 賦值
+PASS Rattler 回傳 FldGet / Recurse ch / fVis
+PASS Rattler MsgBox 比較式
+PASS Rattler Movement 寫入引數（Abs）
+PASS Rattler Exit 種類
+PASS Rattler Dim 不誤標 Else
+PASS Rattler For 標頭
+PASS Rattler 2D 陣列左值與引數
+PASS Rattler BitBlt/Line 引數
+PASS Rattler slot 定名與 Method_3977 歸零
+PASS Rattler mpmodetimer 常數表  {'descriptor': 426, 'values': [90, 0, 0, 90, 90, 0, 10, 90, 5000], 'upper_bound': 8, 'assigned_indices': [0, 2, 3, 4, 5, 6, 7, 8], 'name_source': '描述子對應'}
+PASS 完成度 >=90%  98.3
+PASS rodent vb_version=1
+PASS 版本偵測 VBRUN100/200/300
+PASS VB2 檔案版本偵測
+PASS VB2 Ball Climber 解碼  98.1% {'procs': 10, 'procs_ok': 10, 'tokens': 1538, 'known': 1538, 'family': 0, 'generic': 0, 'precise': 1538, 'type_toks': 426, 'type_classified': 426, 'calls': 10, 'calls_named': 10, 'calls_direct': 10, 'calls_indirect': 0, 'calls_indirect_resolved': 0, 'calls_proc_target': 10, 'calls_ext_target': 0, 'calls_other_target': 0, 'array_access': 13, 'slot_ops': 306, 'slot_named': 306, 'slot_identity': 306, 'slot_true_named': 0, 'desyncs': 0, 'pseudo_statements': 207, 'pseudo_restored': 181, 'pseudo_partial': 26, 'pseudo_else_markers': 0, 'pseudo_structured_if': 29, 'pseudo_if_goto_total': 38, 'pseudo_retained_branch': 14, 'pseudo_label_defs': 11, 'pseudo_for_paired': 14, 'pseudo_select_chains': 0, 'pseudo_select_tests': 0, 'pseudo_while_structured': 0, 'pseudo_loop_cond': 0, 'forms': 1, 'form_caption': 1, 'form_geometry': 1, 'control_records': 9, 'control_geometry': 8, 'control_count_total': 9, 'controls_total': 9, 'controls_named': 9, 'events_total': 4, 'events_named_control': 4, 'proc_name_direct': 0, 'proc_name_total': 10, 'declare_strings': 0, 'declare_functions': 0, 'ext_descriptors': 0, 'declare_link_matched': 0, 'declare_link_records_nonzero': 0, 'declare_link_records_matched': 0}
+PASS VB2 表單/控制項名
+PASS VB2 程序名直接還原 0%
+PASS VB2 呼叫對應 seg3 描述子（推定名）
+PASS VB2 偽 Basic partial 明標
+PASS VB2 配錯 runtime 不使用、完成度 0
+PASS VB3 檔案版本偵測
+PASS VB3 Accordion 解碼  99.3% {'procs': 29, 'procs_ok': 29, 'tokens': 1731, 'known': 1731, 'family': 0, 'generic': 0, 'precise': 1731, 'type_toks': 389, 'type_classified': 389, 'calls': 60, 'calls_named': 60, 'calls_direct': 31, 'calls_indirect': 29, 'calls_indirect_resolved': 29, 'calls_proc_target': 26, 'calls_ext_target': 5, 'calls_other_target': 0, 'array_access': 30, 'slot_ops': 406, 'slot_named': 406, 'slot_identity': 406, 'slot_true_named': 0, 'desyncs': 0, 'pseudo_statements': 240, 'pseudo_restored': 229, 'pseudo_partial': 11, 'pseudo_else_markers': 5, 'pseudo_structured_if': 23, 'pseudo_if_goto_total': 25, 'pseudo_retained_branch': 4, 'pseudo_label_defs': 2, 'pseudo_for_paired': 9, 'pseudo_select_chains': 0, 'pseudo_select_tests': 0, 'pseudo_while_structured': 3, 'pseudo_loop_cond': 0, 'forms': 4, 'form_caption': 4, 'form_geometry': 4, 'control_records': 22, 'control_geometry': 10, 'control_count_total': 25, 'controls_total': 25, 'controls_named': 22, 'events_total': 12, 'events_named_control': 12, 'proc_name_direct': 0, 'proc_name_total': 29, 'declare_strings': 14, 'declare_functions': 11, 'ext_descriptors': 11, 'declare_link_matched': 3, 'declare_link_records_nonzero': 4, 'declare_link_records_matched': 4}
+PASS VB3 表單/控制項名
+PASS VB3 程序名直接還原 0%、真呼叫直呼叫全對應
+PASS VB3 runtime 配對驗證
+PASS VB3 陣列家族非呼叫分母
+PASS 屬性 get/set 方向（kind 定案）
+PASS VB2 比較方向修正（LE/GE 舊標籤實為 GT/LT）
+PASS operand 分類（身分/真名分開）
+PASS Declare 池格式（哨兵 link 0x48 不併入名尾）
+PASS VB2 事件命名（控制項真名_事件推定名）
+PASS VB2 表單 caption/幾何/控制項記錄
+PASS VB2 偽 Basic 陣列賦值方向（00CC store）
+PASS VB3 Declare 池/外部描述子數量相等
+PASS VB3 表單 caption/幾何
+PASS VB3 陣列存取另計不入呼叫
+PASS 第八輪 runtime dispatch 身分（&/Chr$/Mid$）
+PASS 第八輪 Variant 運算子表定案
+PASS 第八輪參照載入族標籤
+PASS 第八輪 SET_PROP operand 屬性不丟棄
+PASS 第九輪 dispatch 字串族身分（Left/Right/String/LTrim/Len）
+PASS 第九輪 Variant Or/比較與 4468/42C6 實為 =
+PASS 第九輪 Declare frame/ADJ_SP/method vtable30 標籤
+PASS 第九輪 VB1 Strict-A 分類（字串內 ?/推測不誤判）
+PASS 第九輪 method 引數模型（id/引數/省略槽/推定名註解）  ' === P（程序名推定，非原名） ===
+    var_seg4_0064.method_2("x")  ' @0x2；method_2 推定 AddItem（Tier B 名稱）
+    var_seg4_0068.method_15()  ' @0x2c；method_15 推定 Show（Tier B 名稱）
+PASS 第九輪 Left$ 渲染與 Variant = 條件（非 CBool）  ' === P（程序名推定，非原名） ===
+    var_seg4_000a = Left$("abc", 2)  ' @0x2
+    If ((var_seg4_0064.prop_04 = (-1))) Then  ' @0x16
+    End If
+    var_seg4_000c = 0  ' @0x2c
+PASS 第九輪結構化 If/Else/End If（restored 不灌水）  ' === P（程序名推定，非原名） ===
+    If (1) Then  ' @0x2
+        var_seg4_000a = 1  ' @0xa
+    Else
+        var_seg4_000a = 0  ' @0x18
+    End If
+    var_seg4_000c = 0  ' @0x1e
+PASS 第九輪間接呼叫模板命中真名/未命中 indirect 身分 partial  ' === P（程序名推定，非原名） ===
+    Call BitBlt(1)  ' @0x2；間接呼叫 id2 模板命中 desc=0x220
+    Call indirect_6_999(1)  ' partial @0xc
+PASS 第九輪 SET_PROP_IDX 彈索引/物件、值保留  ' === P（程序名推定，非原名） ===
+    ctl_64(local_0056).prop_08 = -1  ' @0x2
+PASS 第十輪 Format$ 渲染與 PUSH_DOUBLE 值  ' === P（程序名推定，非原名） ===
+    var_seg4_0068 = Format$(var_seg4_0064, "hh:mm")  ' @0x2
+    var_seg4_006c = 0.5#  ' @0x18
+PASS 第十輪 Select Case/Case/End Select 結構化  ' === P（程序名推定，非原名） ===
+    Select Case local_0056  ' @0x2；Select dispatch 雙目標分支
+    Case 1
+        var_seg4_000a = 1  ' @0x12
+    Case 2
+        var_seg4_000a = 2  ' @0x2c
+    End Select
+    var_seg4_000c = 0  ' @0x38
+PASS 第十輪 For Variant/Next Variant 渲染配對  ' === P（程序名推定，非原名） ===
+    For global_0064 = 1 To 2  ' @0x2
+        var_seg4_000a = 0  ' @0x12
+    Next global_0064  ' @0x1a
+PASS 第十輪 operand override（0D57=4/Exit=2/1A64=4）
+PASS find_runtime_for 版本檔名
+PASS 第十一輪 A 長尾代表 token（Int/Fix/Precision/Open/Close/VT28）
+PASS 第十一輪 B 圖形/Print/Str$ Tier A 標籤
+PASS 第十一輪 B Line/Print/Str$ 渲染、Circle 維持 partial  ' === P（程序名推定，非原名） ===
+    local_000a.Line (1, 2), 1  ' @0x2
+    local_000a.Print Str$(1)  ' @0x16；Str$（dispatch id45）
+    local_000a.Circle (), ?, ?  ' partial @0x24
+PASS 第十一輪 B For/Next Variant 變數還原（local_0094 對上）  ' === P（程序名推定，非原名） ===
+    For local_0094 = 1 To 2  ' @0x2
+    Next local_0094  ' @0x12
+PASS 第十一輪 B/C Select 整數左值 select_expr 結構化  ' === P（程序名推定，非原名） ===
+    Select Case select_expr  ' 真運算式未還原（身分名）  ' @0x2；Select 左值 select_expr 身分名（真運算式未還原）；Select dispatch 雙目標分支
+    Case 1
+        var_seg4_000a = 1  ' @0x12
+    Case 2
+        var_seg4_000a = 2  ' @0x2c
+    End Select
+    var_seg4_000c = 0  ' @0x38
+PASS 第十一輪 C LoopCond/盲測 token 標籤與 oplen
+PASS 第十一輪 C Loop While/Until 極性渲染  ' === P（程序名推定，非原名） ===
+    Loop While (1) ' kind48 head @0x4  ' @0xc；Loop While 尾條件 kind48 真跳回頭
+    Loop Until (1) ' kind31 head @0x4  ' @0x16；Loop Until 尾條件 kind31 假跳回頭
+PASS 第十一/十三輪 D/E bare 殘留降 partial（守衛先命中）  ' === P（程序名推定，非原名） ===
+    1  ' partial @0x2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；spurious_literal，降 partial（第十三輪 E）
+    var_seg4_000c = 2  ' @0xa
+PASS 第十三輪 E bare 字面值片段守衛降 partial  ' === P（程序名推定，非原名） ===
+    1  ' partial @0x2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；spurious_literal，降 partial（第十三輪 E）
+    var_seg4_000c = (? * ?)  ' partial @0xa
+PASS 第十一輪 D 字串引數優先堆疊字面值  ' === P（程序名推定，非原名） ===
+    var_seg4_000a = seg4_Proc3("hello")  ' @0x2
+PASS 第十一輪 D VB1 VARIANT_CMP 極性（349d 實為 =，名已更正）
+PASS 第十一輪 D Exit 不可區分明標進 Strict 分類
+PASS 第十一輪 E 控制項串流解析（類別/caption/幾何）  {'caption': 'OK', 'caption_source': 'ff00-seq-partial（推定）', 'class_code': 4, 'class_name': 'CommandButton', 'geometry': [150, 300, 1200, 450], 'geometry_source': 'marker4@9 score11', 'geometry_evidence': {'kind': 'marker-scan', 'confidence': '推定', 'basis': '循序文法走到幾何槽且與掃描同意，但文法未走完（trunc 0 index out of range）', 'anchored': {'pid': 4, 'pids': [4], 'present_pids': [4], 'vals': [150, 300, 1200, 450], 'offset': 9, 'ff_prefix': True, 'end': 18, 'occurrences': 1, 'parse_ok': False, 'parse_error': 'trunc 0 index out of range', 'fail_after_geometry': False, 'unique_pid_table': True, 'extension_class': False}, 'scan': {'score': 11, 'second_score': -1, 'margin': 12, 'second_distinct_score': -1, 'margin_distinct': 12, 'n_candidates': 2, 'n_candidates_ge4': 1, 'marker': 4, 'marker_offset': 9, 'expected_marker': 4, 'marker_matches_expected': True, 'ff_prefix': True, 'thin_fix': False, 'raw_best': [[150, 300, 1200, 450], 9, 11], 'top_candidates': [[11, [150, 300, 1200, 450], 9], [-1, [19279, 0, 1279, 150], 3]]}}, 'font': None, 'font_detail': None, 'appearance': {'parse_ok': False, 'parse_error': 'trunc 0 index out of range', 'props': {'0': 'OK', '4': [150, 300, 1200, 450]}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '未解', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'parse_fail', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': None, 'enabled_source': '屬性串流未走完且未存，預設值不可判', 'visible_source': '屬性串流未走完且未存，預設值不可判', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}, 'outside_form': False, 'line_points': None, 'text': None, 'pictures': [], 'picture_mode': None, 'menu': None, 'vbx': None}
+PASS 第十一輪 E VB1 報告 forms 幾何（rodent）  {'forms': 3, 'form_geometry': 3, 'control_geometry': 13}
+PASS 第十二輪 A 盲測通用 token（日期/Err/FreeFile/Mid2/Line無色）
+PASS 第十二輪 B FAR_STUB 身分（MsgBox/InputBox/Shell/Timer/QBColor）
+PASS 第十二輪 B LODS/DESC 定案（PUSH_LONG_CONST/For Long）
+PASS 第十二輪 B PUSH_LONG_CONST 值還原（白色）  ' === P（程序名推定，非原名） ===
+    var_seg4_000a = 16777215  ' @0x2
+PASS 第十二輪 D Case Range/Is token
+PASS 第十二/十三輪 E MARK-only 虛構字面值降 partial  ' === P（程序名推定，非原名） ===
+    0  ' partial @0x2；spurious_literal，降 partial（第十三輪 E）
+    ' （無運算式/宣告清理）  ' partial @0x6；comment_only，降 partial（第十三輪 E）Counter({'statements': 2, 'partial': 2, 'node_plain': 2, 'tree_nodes_emitted': 2, 'spurious_literal_downgraded': 1, 'comment_only_downgraded': 1, 'reason_spurious_literal': 1, 'reason_comment_only': 1, 'else_markers': 0, 'structured_if': 0, 'retained_if': 0, 'retained_goto': 0, 'retained_branch': 0, 'branch_total': 0, 'label_defs': 0, 'select_structured': 0, 'tree_nodes_duplicated': 0, 'tree_nodes_missing': 0})
+PASS 第十二輪 C 記錄鏈（陣列元素/選單 caption/VBX 類別名）  [{'off': 15, 'mark': 1, 'sub': None, 'total': 24, 'index': 1, 'flag': 128, 'array_index': 2, 'pops_before': 0, 'parent_pos': None, 'depth': 0, 'stream': b'\x04\xff\x00\x02OK\x04\x96\x00,\x01\xb0\x04\xc2\x01'}, {'off': 39, 'mark': 2, 'sub': 5, 'total': 17, 'index': 2, 'flag': 0, 'array_index': None, 'pops_before': 0, 'parent_pos': None, 'depth': 0, 'stream': b'\x13\xff\x03\x05&File'}, {'off': 56, 'mark': 1, 'sub': None, 'total': 26, 'index': 3, 'flag': 0, 'array_index': None, 'pops_before': 0, 'parent_pos': 1, 'depth': 1, 'stream': b'\xff\tSSPanel\xff\x04\x00\x00\x00\x00\xb8\x0bX\x02'}]
+PASS 第十二輪 C Line 端點幾何  {'caption': None, 'caption_source': None, 'class_code': 23, 'class_name': 'Line', 'geometry': [150, 300, 1200, 450], 'geometry_source': 'line-endpoints', 'geometry_evidence': {'kind': 'line-endpoints', 'confidence': '證實', 'basis': '循序文法走完，幾何屬性槽錨定（prop 3-6 @1）', 'anchored': {'pid': None, 'pids': [3, 4, 5, 6], 'vals': [150, 300, 1200, 450], 'line_points': [150, 300, 1350, 750], 'offset': 1, 'ff_prefix': False, 'end': 21, 'endpoint_offsets': {'3': 1, '4': 6, '5': 11, '6': 16}, 'occurrences': 4, 'parse_ok': True, 'parse_error': None, 'fail_after_geometry': True, 'unique_pid_table': True, 'extension_class': False}, 'scan': {'endpoint_offsets': {'3': 1, '4': 6, '5': 11, '6': 16}}}, 'font': None, 'font_detail': None, 'appearance': {'parse_ok': True, 'parse_error': None, 'props': {'3': 150, '4': 300, '5': 1350, '6': 750}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '預設證實', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': '#000000', 'border_color_default_raw': 2147483656, 'border_color_source': 'default', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': True, 'enabled_source': '此類別無 Enabled 屬性（runtime 屬性表）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}, 'outside_form': False, 'line_points': [150, 300, 1350, 750], 'text': None, 'pictures': [], 'picture_mode': None, 'menu': None, 'vbx': None}
+PASS 第十三輪 A store 誤名修正（kind0c/0f）
+PASS 第十三輪 D 身分定案（RGB/Dir/Command/UCase）
+PASS 第十三輪 C 圖片 span 解析函式存在
+PASS 第十四輪 A GIF 解碼（合成樣本，非 VB1-3 原生）  (1, 1, 'GIF', None)
+PASS 第十四輪 A JPEG baseline 解碼（合成樣本，非 VB1-3 原生）  (16, 16, 'JPEG', None, [200, 30, 30, 255])
+PASS 第十四輪 A WMF 解碼（合成 placeable，polygon 填色）  (96, 96, 'WMF', None)
+PASS 第十四輪 A 表單 Picture 不平鋪（crop-top-left）  {'prop': 33, 'prop_name': 'Form.Picture（推定）', 'marker': '21', 'format': 'WMF', 'sentinel': False, 'bytes': 112, 'width': 96, 'height': 96, 'decode_ok': True, 'error': None, 'decode_partial': False, 'display_mode': 'crop-top-left', 'tile': False}
+PASS 第十四輪整合 WMF 部分未支援仍繪（decode_partial 明標）  {'prop': 33, 'prop_name': 'Form.Picture（推定）', 'marker': '21', 'format': 'WMF', 'sentinel': False, 'bytes': 138, 'width': 96, 'height': 96, 'decode_ok': True, 'error': 'WMF 部分記錄未支援/近似：0xb23-no-source', 'decode_partial': True, 'display_mode': 'crop-top-left', 'tile': False}
+PASS 第十四輪 A Image Stretch=True（prop 0x0a=0xff）  {'kind': 'image', 'mode': 'stretch', 'stretch': True, 'prop_0a': 255, 'confidence': '證實（屬性+幾何互證）', 'evidence': 'prop 0x0a=0xff ⇔ Stretch=True；缺省 False'}
+PASS 第十四輪 A Image Stretch=False（缺省）  {'kind': 'image', 'mode': 'natural', 'stretch': False, 'prop_0a': None, 'confidence': '證實（屬性+幾何互證）', 'evidence': 'prop 0x0a=0xff ⇔ Stretch=True；缺省 False'}
+PASS 第十四輪 A PictureClip Rows/Cols（0x07/0x08）  {'kind': 'pictureclip', 'mode': 'graphic-cell', 'rows': 5, 'cols': 11, 'cell_width': None, 'cell_height': None, 'graphic_cell': 0, 'graphic_cell_stored': False, 'runtime_visible': False, 'confidence': 'Rows/Cols 證實（格尺寸互證）；目前格推定（無儲存值，預設 0）', 'evidence': 'prop 0x07=Rows、0x08=Cols（u16，缺省 1）；GraphicCell 為 PICCLIP.VBX PROPINFO picture 型別無儲存 offset、預設 0，語料串流 7/7 缺席；runtime 不可見'}
+PASS 第十四輪 A MhCardDeck CardBack（prop 0x0b，推定）  {'kind': 'mhcarddeck', 'mode': 'card-back', 'card_back': 3, 'card_back_effective': 3, 'card_back_name': 'Blue Hatch', 'card_back_default': False, 'autosize': True, 'value_suit_props': {'0x6': 0, '0x7': 0}, 'face': 'down（Value 預設 0=Back，MHCD200.VBX 列舉）', 'atlas': {'file': 'MHCARDS.DLL', 'bitmap_id': 1, 'cols': 13, 'rows': 5, 'pitch': [74, 99], 'card': [72, 97], 'back_row': 4, 'back_col': 3}, 'props': {'0x6': 0, '0x7': 0, '0x9': 1, '0xa': 255, '0xb': 3}, 'confidence': 'CardBack 證實（VBX 列舉+串流+DeckPick 對應）；牌面圖集在 MHCARDS.DLL', 'evidence': 'prop 0x0b=CardBack 列舉 0-12（Red Checks..Hand，PROPINFO 預設 0，缺省有效值 0）；同目錄有 MHCARDS.DLL 時繪真牌背，無檔時序號近似明標'}
+PASS 第十四輪 A 幾何假候選重疊修正（GOLF MhTableau 型）  [6720, 600, 852, 1140]
+PASS 第十四輪 B id2 描述子三元組解析（operand=結尾）
+PASS 第十四輪 B 描述子證實+設計/runtime 分欄  {'target': 'var_seg4_0024', 'text': '&Stop', 'texts': ['&Stop'], 'rhs': '"&Stop"', 'is_literal': True, 'proc': 'P1', 'segment': 4, 'module': 'F1', 'form': 'F1', 'tier': 'D-描述子證實（id2 heap 三元組）', 'confidence': '證實', 'control': 'cmdA', 'index': 1, 'array_index': None, 'array_index_expr': None, 'instance_resolved': True, 'design_caption': '&Go', 'design_captions_by_instance': {}, 'control_class': 'CommandButton', 'prop_semantic': 'Caption（證實）', 'evidence': 'id2 模板描述子 @30 [0x4022][0x8001][0000] 結尾於 operand 0x24；本模組 id2 heap 模板'}
+PASS 第十四輪 B 陣列字面索引逐實例  {'target': 'var_seg4_002a(1)', 'text': 'uno', 'texts': ['uno'], 'rhs': '"uno"', 'is_literal': True, 'proc': 'P1', 'segment': 4, 'module': 'F1', 'form': 'F1', 'tier': 'D-描述子證實（id2 heap 三元組）', 'confidence': '證實', 'control': 'lblArr', 'index': 2, 'array_index': 1, 'array_index_expr': '1', 'instance_resolved': True, 'design_caption': 'one', 'design_captions_by_instance': {'0': 'zero', '1': 'one'}, 'control_class': 'Label', 'prop_semantic': 'Caption（證實）', 'evidence': 'id2 模板描述子 @36 [0x401c][0x8002][0000] 結尾於 operand 0x2a；本模組 id2 heap 模板'}
+PASS 第十四輪 B 陣列變數索引保留 expr（非字面亦追蹤）  {'target': 'var_seg4_002a(local_0010)', 'text': '', 'texts': [], 'rhs': 'global_0002', 'is_literal': False, 'proc': 'P1', 'segment': 4, 'module': 'F1', 'form': 'F1', 'tier': 'D-描述子證實（id2 heap 三元組）', 'confidence': '證實', 'control': 'lblArr', 'index': 2, 'array_index': None, 'array_index_expr': 'local_0010', 'instance_resolved': False, 'design_caption': None, 'design_captions_by_instance': {'0': 'zero', '1': 'one'}, 'control_class': 'Label', 'prop_semantic': 'Caption（證實）', 'evidence': 'id2 模板描述子 @36 [0x401c][0x8002][0000] 結尾於 operand 0x2a；本模組 id2 heap 模板'}
+PASS 第十四輪 B global 不套選單同文 B（假陽性守衛）  {'target': 'global_0052', 'text': 'Time Limit', 'texts': ['Time Limit'], 'rhs': '"Time Limit"', 'is_literal': True, 'proc': 'P1', 'segment': 4, 'module': 'F1', 'form': 'F1', 'tier': 'G-全域物件（身分未解）', 'confidence': '未解', 'control': None, 'index': None, 'array_index': None, 'array_index_expr': None, 'instance_resolved': False, 'design_caption': None, 'design_captions_by_instance': {}, 'control_class': None, 'prop_semantic': None, 'evidence': 'global_ 描述子指向他模組物件，符號綁定未解，不猜', 'candidate_forms': []}
+PASS 第十四輪 B ctl 直接索引證實  {'target': 'ctl_2(local_0010)', 'text': 'A', 'texts': ['A'], 'rhs': '"A"', 'is_literal': True, 'proc': 'P1', 'segment': 4, 'module': 'F1', 'form': 'F1', 'tier': 'A-直接索引證實（operand 0x8000+idx）', 'confidence': '證實', 'control': 'lblArr', 'index': 2, 'array_index': None, 'array_index_expr': 'local_0010', 'instance_resolved': False, 'design_caption': None, 'design_captions_by_instance': {'0': 'zero', '1': 'one'}, 'control_class': 'Label', 'prop_semantic': 'Caption（證實）', 'evidence': 'ctl operand 0x8000+index 同表單'}
+PASS 第十四輪 C2 顏色 BGR 轉換
+PASS 第十四輪 C2 Label 顏色/邊框/對齊循序解析  {'parse_ok': True, 'parse_error': None, 'props': {'0': 'Hi', '3': 12632256, '4': 255, '5': [100, 100, 1000, 375], '12': ['MS Sans Serif', 12.0, 33], '18': 3, '19': 1, '20': 2, 'TAIL': [0, '']}, 'confidence': {'back_color': '證實', 'fore_color': '證實', 'border_color': '未解', 'fill_color': '未解', 'font': '證實', 'font_style': '證實', 'border_style': '證實', 'alignment': '證實', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '證實', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': '#c0c0c0', 'back_color_raw': 12632256, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': '#ff0000', 'fore_color_raw': 255, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'stored', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'stored', 'font': {'name': 'MS Sans Serif', 'size': 12.0, 'flag': 33, 'bold': True, 'italic': False, 'underline': False, 'strikethrough': False, 'style_bits': 1, 'flag_high': 2}, 'border_style': 1, 'alignment': 2, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': 3, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 字型名稱/大小/粗體 flag 低位元  {'name': 'MS Sans Serif', 'size': 12.0, 'flag': 33, 'bold': True, 'italic': False, 'underline': False, 'strikethrough': False, 'style_bits': 1, 'flag_high': 2}
+PASS 第十四輪 C2 CommandButton Default/Cancel 證實  {'parse_ok': True, 'parse_error': None, 'props': {'0': 'OK', '4': [0, 0, 1000, 400], '19': 255, '20': 255, 'TAIL': [0, '']}, 'confidence': {'back_color': '預設證實', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '證實', 'cancel': '證實', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': True, 'cancel': True, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 C Image prop8 Visible=False 證實  {'parse_ok': True, 'parse_error': None, 'props': {'3': [0, 0, 500, 500], '8': 0, '10': 255, 'TAIL': [0, '']}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '證實', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'no_color_property', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': False, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': 'prop8=0（runtime 屬性表定案）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 Line BorderColor 解析  {'parse_ok': True, 'parse_error': None, 'props': {'2': 255, '3': 100, '4': 200, '5': 100, '6': 900, 'TAIL': [0, '']}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '證實', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': '#ff0000', 'border_color_raw': 255, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'stored', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'stored', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': True, 'enabled_source': '此類別無 Enabled 屬性（runtime 屬性表）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 MhInvisible Visible=False 推定  {'parse_ok': True, 'parse_error': None, 'props': {'5': [0, 0, 500, 500], '12': 4, 'TAIL': [12, '000000000000000000000000000000000000000000000000']}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '證實', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'vbx_unknown', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': False, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': 'MODEL 無 Visible 屬性（設計時不可見，推定）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': 4, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 Form BorderStyle/BackColor/ScaleMode/Name  {'parse_ok': True, 'parse_error': None, 'props': {'34': 3, '0': 'Cap', '3': 8421376, '5': [0, 0, 6000, 4000], '25': 1, '36': 'Form1', 'TAIL': [0, '']}, 'confidence': {'back_color': '證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '預設證實', 'font': '未解', 'font_style': '未解', 'border_style': '證實', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '推定', 'tag': '未解'}, 'back_color': '#008080', 'back_color_raw': 8421376, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': '#000000', 'fill_color_default_raw': 0, 'fill_color_source': 'default', 'color_classification': 'stored', 'font': None, 'border_style': 3, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': 1, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 TextBox BorderStyle0/Alignment2  {'parse_ok': True, 'parse_error': None, 'props': {'19': 0, '2': 16777215, '3': 0, '4': [0, 0, 2000, 400], '23': 255, '24': 2, '36': 2, 'TAIL': [0, '']}, 'confidence': {'back_color': '證實', 'fore_color': '證實', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '證實', 'alignment': '推定', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': '#ffffff', 'back_color_raw': 16777215, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': '#000000', 'fore_color_raw': 0, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'stored', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'stored', 'font': None, 'border_style': 0, 'alignment': 2, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 CheckBox Value=1  {'parse_ok': True, 'parse_error': None, 'props': {'0': 'X', '5': [0, 0, 1000, 300], '19': 1, 'TAIL': [0, '']}, 'confidence': {'back_color': '預設證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '推定', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': 1, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 未知 prop 降推定不硬猜  {'parse_ok': False, 'parse_error': 'unknown Label prop 99 @6', 'props': {'0': 'Hi'}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '未解', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'parse_fail', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': None, 'enabled_source': '屬性串流未走完且未存，預設值不可判', 'visible_source': '屬性串流未走完且未存，預設值不可判', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 D 選單 Shortcut Ctrl+X  {'caption': 'E&xit', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': False, 'shortcut_code': 24, 'shortcut': 'Ctrl+X', 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': True, 'end': 16, 'unknown_tail': None}
+PASS 第十四輪 D 選單 Shortcut F1  {'caption': '&Index', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': False, 'shortcut_code': 27, 'shortcut': 'F1', 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': True, 'end': 17, 'unknown_tail': None}
+PASS 第十四輪 D Shortcut 表（Ctrl/Shift+F）
+PASS 第十五輪 C 選單 prop05 Enabled=False 證實  {'caption': 'Undo', 'checked': False, 'enabled': False, 'enabled_source': 'prop05=0（Enabled stored 值，證實）', 'prop05_raw': 0, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': False, 'shortcut_code': None, 'shortcut': None, 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': True, 'end': 14, 'unknown_tail': None}
+PASS 第十四輪 D 選單 Checked  {'caption': 'Sounds On', 'checked': True, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': False, 'shortcut_code': None, 'shortcut': None, 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': True, 'end': 19, 'unknown_tail': None}
+PASS 第十五輪 C 選單 prop02 Visible=False 證實  {'caption': 'Hide', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': False, 'visible_source': 'prop02=0（Visible stored 值，證實）', 'separator': False, 'has_children': False, 'shortcut_code': None, 'shortcut': None, 'array_index': None, 'prop02_raw': 0, 'caption_absent': False, 'event': True, 'end': 15, 'unknown_tail': None}
+PASS 第十五輪 C Label Enabled9/Visible10/BackStyle31 定案  {'parse_ok': True, 'parse_error': None, 'props': {'0': 'Hi', '9': 0, '10': 0, '31': 0, '12': ['MS Sans Serif', 12.0, 229], 'TAIL': [0, '']}, 'confidence': {'back_color': '預設證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '未解', 'font': '證實', 'font_style': '證實', 'border_style': '未解', 'alignment': '未解', 'enabled': '證實', 'visible': '證實', 'back_style': '證實', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': {'name': 'MS Sans Serif', 'size': 12.0, 'flag': 229, 'bold': True, 'italic': False, 'underline': True, 'strikethrough': False, 'style_bits': 5, 'flag_high': 14}, 'border_style': None, 'alignment': None, 'enabled': False, 'visible': False, 'enabled_source': 'prop9=0（runtime 屬性表定案）', 'visible_source': 'prop10=0（runtime 屬性表定案）', 'enabled_visible_candidates': {}, 'back_style': 0, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 C CommandButton Enabled8=False/Visible 預設推定  {'parse_ok': True, 'parse_error': None, 'props': {'0': 'OK', '4': [0, 0, 1000, 400], '8': 0, 'TAIL': [0, '']}, 'confidence': {'back_color': '預設證實', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '證實', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': False, 'visible': True, 'enabled_source': 'prop8=0（runtime 屬性表定案）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 C Line Visible7=False、無 Enabled 屬性  {'parse_ok': True, 'parse_error': None, 'props': {'7': 0, 'TAIL': [0, '']}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '預設證實', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '證實', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': '#000000', 'border_color_default_raw': 2147483656, 'border_color_source': 'default', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': False, 'enabled_source': '此類別無 Enabled 屬性（runtime 屬性表）', 'visible_source': 'prop7=0（runtime 屬性表定案）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 C PictureBox Visible10/BorderStyle36 更正  {'parse_ok': True, 'parse_error': None, 'props': {'10': 0, '36': 0, 'TAIL': [0, '']}, 'confidence': {'back_color': '預設證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '預設證實', 'font': '未解', 'font_style': '未解', 'border_style': '證實', 'alignment': '未解', 'enabled': '推定', 'visible': '證實', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': '#000000', 'fill_color_default_raw': 0, 'fill_color_source': 'default', 'color_classification': 'default', 'font': None, 'border_style': 0, 'alignment': None, 'enabled': True, 'visible': False, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': 'prop10=0（runtime 屬性表定案）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 D 陣列選單分隔線 caption '-'  {'caption': '-', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': True, 'has_children': False, 'shortcut_code': None, 'shortcut': None, 'array_index': 0, 'prop02_raw': None, 'caption_absent': False, 'event': False, 'end': 12, 'unknown_tail': None}
+PASS 第十四輪 D VB1 分隔線 ff06  {'caption': '-', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': True, 'has_children': False, 'shortcut_code': None, 'shortcut': None, 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': False, 'end': 4, 'unknown_tail': None}
+PASS 第十四輪 D 父選單 has_children  {'caption': '&Game', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': True, 'shortcut_code': None, 'shortcut': None, 'array_index': None, 'prop02_raw': None, 'caption_absent': False, 'event': False, 'end': 13, 'unknown_tail': None}
+PASS 第十四輪 D 選單階層演算法（pop 前綴）  [0, 1, 2, 1, 0] [None, 0, 1, 0, None]
+PASS 第十四輪 D VBX SSPanel 顏色03 近似  {'kind': 'panel', 'approx': True, 'approx_note': 'VBX 外觀近似（依類別名/屬性推定，非證實）', 'color03': '#c0c0c0', 'color03_role': 'BackColor（推定）', 'checked_candidate': None, 'grid_rows': None, 'grid_cols': None}
+PASS 第十四輪 D VBX Grid 列欄推定  {'kind': 'grid', 'approx': True, 'approx_note': 'VBX 外觀近似（依類別名/屬性推定，非證實）', 'color03': None, 'color03_role': None, 'checked_candidate': None, 'grid_rows': 11, 'grid_cols': 11}
+PASS 第十四輪 D VBX SSOption 勾選候選推定  {'kind': 'option', 'approx': True, 'approx_note': 'VBX 外觀近似（依類別名/屬性推定，非證實）', 'color03': None, 'color03_role': None, 'checked_candidate': True, 'grid_rows': None, 'grid_cols': None}
+PASS 第十五輪 A 非 ASCII caption 循序回收  ©1994-1995 by Ultimate Software
+PASS 第十五輪 A SSPanel prop15 缺席空推定  vbx-prop15-absent-empty（推定）
+PASS 第十五輪 A SSCommand prop22 caption（新版 THREED）  QUIT DRINKING
+PASS 第十五輪 A 選單 ff08 Shortcut + caption 缺席空推定  {'caption': '', 'checked': False, 'enabled': True, 'enabled_source': '無 prop05（預設 True，推定）', 'prop05_raw': None, 'visible': True, 'visible_source': '無 prop02（預設 True，推定）', 'separator': False, 'has_children': False, 'shortcut_code': 39, 'shortcut': 'Ctrl+F1', 'array_index': None, 'prop02_raw': None, 'caption_absent': True, 'event': True, 'end': 9, 'unknown_tail': None}
+PASS 第十五輪 A MhThreed caption 未解不猜  None
+PASS v15 CommandButton 缺槽=預設證實白/COLOR_WINDOW  {'parse_ok': True, 'parse_error': None, 'props': {'TAIL': [4, '00000000e8032c01']}, 'confidence': {'back_color': '預設證實', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS v15 CommandButton prop3 BackColor 證實海軍藍  {'parse_ok': True, 'parse_error': None, 'props': {'3': 8388608}, 'confidence': {'back_color': '證實', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': '#000080', 'back_color_raw': 8388608, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'stored', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS v15 Shape 2=Back/3=Border/15=Fill 證實+形狀11  {'parse_ok': True, 'parse_error': None, 'props': {'2': 16777215, '3': 255, '15': 65280, '11': 4, '16': 1, '17': 0}, 'confidence': {'back_color': '證實', 'fore_color': '未解', 'border_color': '證實', 'fill_color': '證實', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '未解', 'visible': '推定', 'back_style': '證實', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': '#ffffff', 'back_color_raw': 16777215, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': '#ff0000', 'border_color_raw': 255, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'stored', 'fill_color': '#00ff00', 'fill_color_raw': 65280, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'stored', 'color_classification': 'stored', 'font': None, 'border_style': None, 'alignment': None, 'enabled': None, 'visible': True, 'enabled_source': '此類別無 Enabled 屬性（runtime 屬性表）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': 1, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': 4, 'border_width': None, 'fill_style': 0, 'color_candidates': {}}
+PASS v15 系統色 hex 對映
+PASS v15 Image 無顏色屬性分類  {'parse_ok': True, 'parse_error': None, 'props': {'3': [0, 0, 100, 100]}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'no_color_property', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS v15 ComboBox 空 Text 文法  True None {11: '', 18: 2}
+PASS v15 PictureBox ScaleMode=0 浮點塊  True None {5: [0, 0, 100, 100], 26: 0, 0: [0.0, 0.0, 187.5, 187.5], 67: 0}
+PASS v15 color03 紅藍通道更正（海軍藍非暗紅）  {'kind': 'panel', 'approx': True, 'approx_note': 'VBX 外觀近似（依類別名/屬性推定，非證實）', 'color03': '#000080', 'color03_role': 'BackColor（推定）', 'checked_candidate': None, 'grid_rows': None, 'grid_cols': None}
+PASS v15 Label BackStyle 槽31  {'parse_ok': True, 'parse_error': None, 'props': {'31': 0}, 'confidence': {'back_color': '預設證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'alignment': '未解', 'enabled': '推定', 'visible': '推定', 'back_style': '證實', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'default', 'font': None, 'border_style': None, 'alignment': None, 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': 0, 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 D PictureClip GraphicCell 儲存值（prop 0x09）  {'kind': 'pictureclip', 'mode': 'graphic-cell', 'rows': 5, 'cols': 11, 'cell_width': None, 'cell_height': None, 'graphic_cell': 7, 'graphic_cell_stored': True, 'runtime_visible': False, 'confidence': 'Rows/Cols 證實（格尺寸互證）；目前格推定（無儲存值，預設 0）', 'evidence': 'prop 0x07=Rows、0x08=Cols（u16，缺省 1）；GraphicCell 為 PICCLIP.VBX PROPINFO picture 型別無儲存 offset、預設 0，語料串流 7/7 缺席；runtime 不可見'}
+PASS 第十五輪 D PictureClip 目前格缺省推定明標  {'kind': 'pictureclip', 'mode': 'graphic-cell', 'rows': 5, 'cols': 11, 'cell_width': None, 'cell_height': None, 'graphic_cell': 0, 'graphic_cell_stored': False, 'runtime_visible': False, 'confidence': 'Rows/Cols 證實（格尺寸互證）；目前格推定（無儲存值，預設 0）', 'evidence': 'prop 0x07=Rows、0x08=Cols（u16，缺省 1）；GraphicCell 為 PICCLIP.VBX PROPINFO picture 型別無儲存 offset、預設 0，語料串流 7/7 缺席；runtime 不可見'}
+PASS 第十五輪 D MhCardDeck CardBack=3 Blue Hatch  {'kind': 'mhcarddeck', 'mode': 'card-back', 'card_back': 3, 'card_back_effective': 3, 'card_back_name': 'Blue Hatch', 'card_back_default': False, 'autosize': True, 'value_suit_props': {'0x6': 0, '0x7': 0}, 'face': 'down（Value 預設 0=Back，MHCD200.VBX 列舉）', 'atlas': {'file': 'MHCARDS.DLL', 'bitmap_id': 1, 'cols': 13, 'rows': 5, 'pitch': [74, 99], 'card': [72, 97], 'back_row': 4, 'back_col': 3}, 'props': {'0x6': 0, '0x7': 0, '0x9': 1, '0xa': 255, '0xb': 3}, 'confidence': 'CardBack 證實（VBX 列舉+串流+DeckPick 對應）；牌面圖集在 MHCARDS.DLL', 'evidence': 'prop 0x0b=CardBack 列舉 0-12（Red Checks..Hand，PROPINFO 預設 0，缺省有效值 0）；同目錄有 MHCARDS.DLL 時繪真牌背，無檔時序號近似明標'}
+PASS 第十五輪 D MhCardDeck CardBack 缺省=0 Red Checks  {'kind': 'mhcarddeck', 'mode': 'card-back', 'card_back': None, 'card_back_effective': 0, 'card_back_name': 'Red Checks', 'card_back_default': True, 'autosize': True, 'value_suit_props': {}, 'face': 'down（Value 預設 0=Back，MHCD200.VBX 列舉）', 'atlas': {'file': 'MHCARDS.DLL', 'bitmap_id': 1, 'cols': 13, 'rows': 5, 'pitch': [74, 99], 'card': [72, 97], 'back_row': 4, 'back_col': 0}, 'props': {'0xa': 255}, 'confidence': 'CardBack 證實（VBX 列舉+串流+DeckPick 對應）；牌面圖集在 MHCARDS.DLL', 'evidence': 'prop 0x0b=CardBack 列舉 0-12（Red Checks..Hand，PROPINFO 預設 0，缺省有效值 0）；同目錄有 MHCARDS.DLL 時繪真牌背，無檔時序號近似明標'}
+PASS 第十五輪 D SSRibbon AutoSize=1 Adjust Picture Size To Button  {'kind': 'ssribbon', 'mode': 'stretch', 'autosize': 1, 'autosize_name': '1 - Adjust Picture Size To Button', 'group_number': 0, 'props': {'0xf': 0, '0x11': 4, '0x12': 0, '0x13': 0, '0x14': 1, '0x15': 0, '0x17': 0, '0x18': 0, '0x19': 0}, 'confidence': 'AutoSize 證實（THREED.VBX 屬性序+列舉）；圖與幾何同尺寸時模式等效', 'evidence': 'prop 0x11=PictureUp、0x14=AutoSize（預設 2）；語料 55/55 值 1、32x32 圖=480twips 幾何'}
+PASS 第十五輪 D MHCARDS 圖集格 72x97（列4 牌背）
+PASS 第十五輪 D NE BITMAP 資源缺檔明標
+PASS 第十五輪 D DragIcon display_mode=inset-badge  {'prop': 43, 'prop_name': 'DragIcon（推定）', 'marker': '2b', 'format': 'ICO', 'sentinel': True, 'bytes': 0, 'width': None, 'height': None, 'decode_ok': False, 'error': '無圖哨兵 len=-1（設計時未設定）', 'display_mode': 'inset-badge'}
+PASS 第十五輪 D WMF SaveDC/Escape註解/Pie（err None）  (96, 96, None)
+PASS 第十五輪 D WMF TextOut 繪出（字型近似明標）  WMF 部分記錄未支援/近似：text-approx-font
+PASS 第十五輪 D WMF CreateRegion/PaintRegion  None
+PASS 第十五輪 D WMF PatBlt PATCOPY  None
+PASS 第十五輪 D WMF ROP2 XORPEN 雙畫還原  (None, (255, 255, 255, 255))
+PASS 第十五輪 D WMF hatch brush 繪出  None
+PASS 第十五輪 E 幾何循序錨定證實+邊距保存  {'kind': 'marker-scan', 'confidence': '證實', 'basis': '循序文法走完，幾何屬性槽錨定（prop 4 @7）', 'anchored': {'pid': 4, 'pids': [4], 'present_pids': [4], 'vals': [150, 300, 1200, 450], 'offset': 7, 'ff_prefix': True, 'end': 16, 'occurrences': 1, 'parse_ok': True, 'parse_error': None, 'fail_after_geometry': True, 'unique_pid_table': True, 'extension_class': False}, 'scan': {'score': 11, 'second_score': -1, 'margin': 12, 'second_distinct_score': -1, 'margin_distinct': 12, 'n_candidates': 2, 'n_candidates_ge4': 1, 'marker': 4, 'marker_offset': 7, 'expected_marker': 4, 'marker_matches_expected': True, 'ff_prefix': True, 'thin_fix': False, 'raw_best': [[150, 300, 1200, 450], 7, 11], 'top_candidates': [[11, [150, 300, 1200, 450], 7], [-1, [19279, 1279, 150, 300], 3]]}}
+PASS 第十六輪 SSPanel prop35/36/37 型別表走完+caption seq  NonePanel
+PASS 第十六輪 caption seq-partial 採用（推定）  Panelvbx-prop15-seq-partial（推定）
+PASS 第十六輪 Label3D geom/caption prop11/顏色  [120, 240, 3000, 300]HelloNone
+PASS 第十六輪 Spin geom8 找回幾何  [60, 60, 270, 345]None
+PASS 第十六輪 CGroupBox caption prop0+geom6  NOTENone
+PASS 第十六輪 Elastic help 不當 caption/vsblob11 走完  NoneNone
+PASS 第十七輪 容器樹 parent_pos/depth  [(None, 0), (0, 1), (0, 1), (None, 0)]
+PASS 第十七輪 Form prop28/31/51 型別表走完  None{'28': 2, '31': 1, '51': 800, 'TAIL': [0, '']}
+PASS 第十九輪 VB1 樹 lbl 父容器 fld/geometry_abs  fld[120, 720, 2205, 195]
+PASS 第十九輪 VB1 選單 mark 階層（zGame/zSpeed/zHelp 頂層）  [('zGame', 0), ('uNew', 1), ('uPause', 1), ('uHigh', 1)]
+PASS 第十九輪 z-order 同層序證據  {'record_order': 3, 'tab_index': 3, 'container_frame': 'fld', 'container_record_before': True, 'frame_contained': True, 'parent_name': 'fld', 'depth': 1, 'sibling_index': 0, 'overlap_count': 1, 'confidence': '推定', 'basis': '記錄序=繪製序（無顯式 z 欄位；容器樹深度優先序列化，同層序/父子序有結構證據）'}
+PASS 第十九輪 VBX SSCommand Enabled8/Visible9 MODEL 槽  prop9=0（VBX MODEL pprops 定案）
+PASS 第十九輪 VBX MhCardDeck Enabled6/Visible7 MODEL 槽  None
+PASS 第十九輪 PictureClip MODEL 無 EV 屬性明標  MODEL 無此屬性（VBX MODEL pprops 盤點）
+
+ALL PASS

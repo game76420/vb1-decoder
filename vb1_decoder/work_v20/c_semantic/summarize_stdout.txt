@@ -1,0 +1,495 @@
+{
+ "primary_seed_20270109": {
+  "vb1": {
+   "n": 36,
+   "counts": {
+    "correct": 23,
+    "identity": 10,
+    "error": 3
+   },
+   "acceptable_rate": 0.9167,
+   "error_rate": 0.0833,
+   "weighted_pool": 19773,
+   "restored_total": 19773,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "correct": 11103.6,
+    "identity": 5259.6,
+    "error": 3409.8
+   },
+   "weighted_acceptable_rate": 0.8276,
+   "weighted_se_approx": 0.0727,
+   "weighted_ci95_approx": [
+    0.685,
+    0.9701
+   ],
+   "baseline_weighted_acceptable": 0.8008,
+   "by_category": {
+    "assign": {
+     "n": 12,
+     "pool": 7272,
+     "correct": 10,
+     "identity": 2
+    },
+    "call_or_expr": {
+     "n": 4,
+     "pool": 2850,
+     "correct": 1,
+     "identity": 3
+    },
+    "comment_only": {
+     "n": 2,
+     "pool": 2881,
+     "error": 2
+    },
+    "dim_const": {
+     "n": 3,
+     "pool": 1292,
+     "correct": 3
+    },
+    "exit_error_goto": {
+     "n": 4,
+     "pool": 2115,
+     "error": 1,
+     "correct": 1,
+     "identity": 2
+    },
+    "if": {
+     "n": 6,
+     "pool": 1942,
+     "correct": 6
+    },
+    "structure": {
+     "n": 5,
+     "pool": 1421,
+     "identity": 3,
+     "correct": 2
+    }
+   }
+  },
+  "vb2": {
+   "n": 36,
+   "counts": {
+    "identity": 36
+   },
+   "acceptable_rate": 1.0,
+   "error_rate": 0.0,
+   "weighted_pool": 5687,
+   "restored_total": 5687,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "identity": 5687.0
+   },
+   "weighted_acceptable_rate": 1.0,
+   "weighted_se_approx": 0.0367,
+   "weighted_ci95_approx": [
+    0.9281,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9387,
+   "by_category": {
+    "assign": {
+     "n": 19,
+     "pool": 3969,
+     "identity": 19
+    },
+    "bare_expr": {
+     "n": 4,
+     "pool": 451,
+     "identity": 4
+    },
+    "call": {
+     "n": 4,
+     "pool": 394,
+     "identity": 4
+    },
+    "if_goto": {
+     "n": 7,
+     "pool": 643,
+     "identity": 7
+    },
+    "method_placeholder": {
+     "n": 2,
+     "pool": 230,
+     "identity": 2
+    }
+   }
+  },
+  "vb3": {
+   "n": 34,
+   "counts": {
+    "identity": 33,
+    "error": 1
+   },
+   "acceptable_rate": 0.9706,
+   "error_rate": 0.0294,
+   "weighted_pool": 18758,
+   "restored_total": 18758,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "identity": 18397.3,
+    "error": 360.7
+   },
+   "weighted_acceptable_rate": 0.9808,
+   "weighted_se_approx": 0.0402,
+   "weighted_ci95_approx": [
+    0.902,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9544,
+   "by_category": {
+    "assign": {
+     "n": 17,
+     "pool": 13671,
+     "identity": 17
+    },
+    "bare_expr": {
+     "n": 4,
+     "pool": 1011,
+     "identity": 4
+    },
+    "call": {
+     "n": 4,
+     "pool": 1202,
+     "identity": 4
+    },
+    "if_goto": {
+     "n": 7,
+     "pool": 2525,
+     "identity": 6,
+     "error": 1
+    },
+    "method_placeholder": {
+     "n": 2,
+     "pool": 349,
+     "identity": 2
+    }
+   }
+  },
+  "vb23": {
+   "n": 70,
+   "counts": {
+    "identity": 69,
+    "error": 1
+   },
+   "acceptable_rate": 0.9857,
+   "weighted_pool": 24445,
+   "weighted_acceptable_rate": 0.9853,
+   "weighted_se_approx": 0.032,
+   "weighted_ci95_approx": [
+    0.9225,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9506
+  },
+  "vb1_counterfactual_no_comment": {
+   "weighted_pool": 16892,
+   "weighted_acceptable_rate": 0.9687,
+   "note": "VB1 新母體（註解不計 restored）雙軌值；基線 v13 反事實 0.9374"
+  },
+  "error_codes": {
+   "comment_counted_restored": 2,
+   "E_EXPR_OPERAND_LOST": 1,
+   "return_exit_confusion": 1
+  },
+  "error_detail": [
+   {
+    "id": "VB3-022",
+    "sample": "Cyberspace Crossword",
+    "proc": "Timer1_Timer",
+    "off": 1248,
+    "category": "if_goto",
+    "text": "If ((var_seg10_003a(local_0094) Or Sgn(var_seg10_007c(local_0094)))) Then",
+    "code": "E_EXPR_OPERAND_LOST",
+    "reason": "If 條件只呈現最後一組 (var_seg10_003a(i) Or Sgn(var_seg10_007c(i)))；token 另推入 var_seg10_002e(i)、Sgn(var_seg10_0050(i))、(var_seg10_0034(i) Or Sgn(var_seg10_0066(i))) 三個運算式，敘述結束堆疊殘留 3、未出現在渲染，仍計 restored（Crossword Timer1_Timer）"
+   },
+   {
+    "id": "VB1-024",
+    "sample": "WINWIS",
+    "proc": "Form_Load",
+    "off": 4825,
+    "category": "exit_error_goto",
+    "text": "Return/Exit",
+    "code": "return_exit_confusion",
+    "reason": "Return/Exit 種類未區分（歷輪已知；Strict/可執行口徑已排除）"
+   },
+   {
+    "id": "VB1-035",
+    "sample": "WINWIS",
+    "proc": "GetWord",
+    "off": 9175,
+    "category": "comment_only",
+    "text": "' PROCENTRY 參數描述子",
+    "code": "comment_counted_restored",
+    "reason": "' PROCENTRY 註解行（舊母體口徑計 restored；v13 起新口徑已不計，雙軌報告）"
+   },
+   {
+    "id": "VB1-036",
+    "sample": "Rattler",
+    "proc": "MoveWorm",
+    "off": 32571,
+    "category": "comment_only",
+    "text": "' End If/Else 標記（kind35）",
+    "code": "comment_counted_restored",
+    "reason": "' End If/Else 標記註解行（舊母體口徑計 restored；新口徑已不計，雙軌報告）"
+   }
+  ]
+ },
+ "paired_seed_20270102": {
+  "vb1": {
+   "n": 36,
+   "counts": {
+    "identity": 9,
+    "correct": 22,
+    "error": 5
+   },
+   "acceptable_rate": 0.8611,
+   "error_rate": 0.1389,
+   "weighted_pool": 19773,
+   "restored_total": 19773,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "identity": 4672.2,
+    "correct": 10633.5,
+    "error": 4467.2
+   },
+   "weighted_acceptable_rate": 0.7741,
+   "weighted_se_approx": 0.0727,
+   "weighted_ci95_approx": [
+    0.6316,
+    0.9166
+   ],
+   "baseline_weighted_acceptable": 0.8008,
+   "by_category": {
+    "assign": {
+     "n": 12,
+     "pool": 7272,
+     "identity": 2,
+     "correct": 10
+    },
+    "call_or_expr": {
+     "n": 4,
+     "pool": 2850,
+     "identity": 3,
+     "correct": 1
+    },
+    "comment_only": {
+     "n": 2,
+     "pool": 2881,
+     "error": 2
+    },
+    "dim_const": {
+     "n": 3,
+     "pool": 1292,
+     "identity": 1,
+     "correct": 2
+    },
+    "exit_error_goto": {
+     "n": 4,
+     "pool": 2115,
+     "error": 3,
+     "correct": 1
+    },
+    "if": {
+     "n": 6,
+     "pool": 1942,
+     "correct": 5,
+     "identity": 1
+    },
+    "structure": {
+     "n": 5,
+     "pool": 1421,
+     "identity": 2,
+     "correct": 3
+    }
+   }
+  },
+  "vb2": {
+   "n": 36,
+   "counts": {
+    "identity": 35,
+    "error": 1
+   },
+   "acceptable_rate": 0.9722,
+   "error_rate": 0.0278,
+   "weighted_pool": 5687,
+   "restored_total": 5687,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "identity": 5478.1,
+    "error": 208.9
+   },
+   "weighted_acceptable_rate": 0.9633,
+   "weighted_se_approx": 0.0506,
+   "weighted_ci95_approx": [
+    0.8641,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9387,
+   "by_category": {
+    "assign": {
+     "n": 19,
+     "pool": 3969,
+     "identity": 18,
+     "error": 1
+    },
+    "bare_expr": {
+     "n": 4,
+     "pool": 451,
+     "identity": 4
+    },
+    "call": {
+     "n": 4,
+     "pool": 394,
+     "identity": 4
+    },
+    "if_goto": {
+     "n": 7,
+     "pool": 643,
+     "identity": 7
+    },
+    "method_placeholder": {
+     "n": 2,
+     "pool": 230,
+     "identity": 2
+    }
+   }
+  },
+  "vb3": {
+   "n": 34,
+   "counts": {
+    "identity": 34
+   },
+   "acceptable_rate": 1.0,
+   "error_rate": 0.0,
+   "weighted_pool": 18758,
+   "restored_total": 18758,
+   "residual_pool": 0,
+   "weighted_counts": {
+    "identity": 18758.0
+   },
+   "weighted_acceptable_rate": 1.0,
+   "weighted_se_approx": 0.0365,
+   "weighted_ci95_approx": [
+    0.9285,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9544,
+   "by_category": {
+    "assign": {
+     "n": 17,
+     "pool": 13671,
+     "identity": 17
+    },
+    "bare_expr": {
+     "n": 4,
+     "pool": 1011,
+     "identity": 4
+    },
+    "call": {
+     "n": 4,
+     "pool": 1202,
+     "identity": 4
+    },
+    "if_goto": {
+     "n": 7,
+     "pool": 2525,
+     "identity": 7
+    },
+    "method_placeholder": {
+     "n": 2,
+     "pool": 349,
+     "identity": 2
+    }
+   }
+  },
+  "vb23": {
+   "n": 70,
+   "counts": {
+    "identity": 69,
+    "error": 1
+   },
+   "acceptable_rate": 0.9857,
+   "weighted_pool": 24445,
+   "weighted_acceptable_rate": 0.9915,
+   "weighted_se_approx": 0.0304,
+   "weighted_ci95_approx": [
+    0.9319,
+    1
+   ],
+   "baseline_weighted_acceptable": 0.9506
+  },
+  "vb1_counterfactual_no_comment": {
+   "weighted_pool": 16892,
+   "weighted_acceptable_rate": 0.9061,
+   "note": "VB1 新母體（註解不計 restored）雙軌值；基線 v13 反事實 0.9374"
+  },
+  "error_codes": {
+   "return_exit_confusion": 3,
+   "comment_counted_restored": 2,
+   "E_SINGLE_CONST_BITS": 1
+  },
+  "error_detail": [
+   {
+    "id": "VB2-019",
+    "sample": "Icicle Solitaire",
+    "proc": "Icicle_Proc5",
+    "off": 2050,
+    "category": "assign",
+    "text": "local_00de = 4.5918308598381336e-40#",
+    "code": "E_SINGLE_CONST_BITS",
+    "reason": "local_00de = 4.5918308598381336e-40#：PUSH_SINGLE_CONST_00050004 後綴被當 IEEE float bits；handler 為 fild word ptr cs:[bx]，常數表 int16=4，正解 4#（Select Case 1#/2#/3#/4# 語境，Icicle）"
+   },
+   {
+    "id": "VB1-024",
+    "sample": "rodent",
+    "proc": "pixGuy_Paint",
+    "off": 18364,
+    "category": "exit_error_goto",
+    "text": "Return/Exit",
+    "code": "return_exit_confusion",
+    "reason": "Return/Exit 種類未區分（歷輪已知）"
+   },
+   {
+    "id": "VB1-025",
+    "sample": "Rockford",
+    "proc": "s50com_Click",
+    "off": 68825,
+    "category": "exit_error_goto",
+    "text": "Return/Exit",
+    "code": "return_exit_confusion",
+    "reason": "Return/Exit 種類未區分（歷輪已知）"
+   },
+   {
+    "id": "VB1-026",
+    "sample": "BBRRW",
+    "proc": "ReplyButton_Click",
+    "off": 8586,
+    "category": "exit_error_goto",
+    "text": "Return/Exit",
+    "code": "return_exit_confusion",
+    "reason": "Return/Exit 種類未區分（歷輪已知）"
+   },
+   {
+    "id": "VB1-035",
+    "sample": "Rockford",
+    "proc": "printcom_click",
+    "off": 44401,
+    "category": "comment_only",
+    "text": "' End If/Else 標記（kind35）",
+    "code": "comment_counted_restored",
+    "reason": "' End If/Else 標記註解行（舊母體口徑；新口徑已不計）"
+   },
+   {
+    "id": "VB1-036",
+    "sample": "WINWIS",
+    "proc": "FileMerge",
+    "off": 4508,
+    "category": "comment_only",
+    "text": "' End If/Else 標記（kind35）",
+    "code": "comment_counted_restored",
+    "reason": "' End If/Else 標記註解行（舊母體口徑；新口徑已不計）"
+   }
+  ]
+ }
+}

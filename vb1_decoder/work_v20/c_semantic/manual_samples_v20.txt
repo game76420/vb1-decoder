@@ -1,0 +1,636 @@
+
+VB2-001 [assign] King's Corners Form1_Proc10 @0x1000 partial=False note=' @0x1000
+  prev: If ((local_0122 < 0)) Then
+  text: For local_012e = 0 To 15
+  next: local_0132 = (var_seg6_0108(local_012e) - global_0130)
+  toks: LOAD_LOCAL_ADDR_B[302] ; PUSH_0B ; PUSH_IMM16[15] ; FOR_SETUP_INT[65490, 4294] ; BOS32
+
+VB2-002 [assign] Double Match seg4_Proc8 @0x596 partial=False note=' @0x596
+  prev: var_seg4_002c = 2000000000
+  text: For local_0092 = 1 To 10
+  next: ' （無運算式/宣告清理）
+  toks: LOAD_LOCAL_ADDR[146] ; PUSH_1 ; PUSH_10 ; FOR_SETUP_INT[65508, 1556] ; BOS32
+
+VB2-003 [assign] Zanti! Form1_Proc1 @0xae partial=False note=' @0xae
+  prev: global_002e.prop_02 = CStr(global_0028)
+  text: global_001e.prop_0c = 0
+  next: global_001e.prop_0d = 0
+  toks: PUSH_0C ; TAG_INT ; LOAD_GLOBAL_STRING[30] ; RESOLVE_PROP_DESC[32780] ; SET_PROP_DISPATCH[49154] ; BOS32
+
+VB2-004 [assign] Hangem Nextwrdbutton_Click @0x3e66 partial=False note=' @0x3e66
+  prev: global_009a = "isthmus"
+  text: global_009a = "jeopardize"
+  next: global_009a = "jurisdiction"
+  toks: PUSH_STRING_LIT[15980, 10] str='jeopardize' ; STORE_GLOBAL_STRING[154] ; BOS20 ; BRANCH[22288] ; PUSH_IMM16[202] ; TAG_INT ; CMP_VARIANT_TEST ; IF_BRANCH2[16052, 16018] ; BOS24
+
+VB2-005 [assign] GOLF (blind) seg6_Proc0 @0x16 partial=False note=' @0x16
+  prev: For local_001a = 0 To 7
+  text: var_seg6_0020(local_001a).prop_0b = local_001a
+  next: Next local_001a
+  toks: LOAD_LOCAL_VARIANT[26] ; LOAD_LOCAL_VARIANT[26] ; GET_PROP_IDX[1, 32] ; SET_PROP_DISPATCH[49163] ; BOS16
+
+VB2-006 [assign] Zanti! Form1_Proc6 @0x4be partial=False note=' @0x4be
+  prev: Next local_003c
+  text: global_001e.prop_0c = -1
+  next: global_001a = 1
+  toks: PUSH_-1 ; TAG_INT ; LOAD_GLOBAL_STRING[30] ; RESOLVE_PROP_DESC[32780] ; SET_PROP_DISPATCH[49154] ; BOS16
+
+VB2-007 [assign] Neural Ned seg4_Proc10 @0x2942 partial=False note=' @0x2942
+  prev: var_seg4_004a(5, 8, global_002a) = 1
+  text: var_seg4_004a(5, 9, global_0022) = 0
+  next: var_seg4_004a(5, 9, global_002a) = 3
+  toks: PUSH_0B ; PUSH_5 ; PUSH_9 ; LOAD_GLOBAL_INT[34] ; STORE_ARRAY_ELEM[3, 74] ; BOS16
+
+VB2-008 [assign] Four Seasons optErrorHandling_event_ff08 @0x2bc partial=False note=' @0x2bc
+  prev: global_0026.field_00b6 = (global_0026.field_00b6 Or 2)
+  text: global_0026.field_00b6 = (global_0026.field_00b6 And -3)
+  next: None
+  toks: LOAD_GLOBAL_ADDR_B[38] ; LOAD_FIELD[182] ; PUSH_IMM16[65533] ; AND_INT ; LOAD_GLOBAL_ADDR_B[38] ; STORE_FIELD[182] ; BOS48 ; END_MARK ; BOS16 ; BRANCH[734] ; END_SELECT_CLEANUP_C ; BOS0 ; PROC_EPILOGUE ; END_PROC ; END_PROC2
+
+VB2-009 [assign] King's Corners Form1_Proc5 @0x42e partial=False note=' @0x42e
+  prev: local_007a = 2
+  text: local_007c = 13
+  next: local_007e = 14
+  toks: PUSH_IMM16[13] ; STORE_LOCAL_INT[124] ; BOS36
+
+VB2-010 [assign] Neural Ned seg4_Proc10 @0x2fde partial=False note=' @0x2fde
+  prev: var_seg4_004a(7, 2, global_0022) = (-4)
+  text: var_seg4_004a(7, 2, global_002a) = (-2)
+  next: var_seg4_004a(7, 3, global_0022) = (-3)
+  toks: PUSH_2 ; NEG_INT ; PUSH_7 ; PUSH_2 ; LOAD_GLOBAL_INT[42] ; STORE_ARRAY_ELEM[3, 74] ; BOS16
+
+VB2-011 [assign] King's Corners Form1_Proc8 @0xb5a partial=False note=' @0xb5a
+  prev: For local_00f0 = 0 To 15
+  text: var_seg6_0056(local_00f0) = 0
+  next: Next local_00f0
+  toks: PUSH_0B ; LOAD_LOCAL_INT[240] ; STORE_ARRAY_ELEM[1, 86] ; BOS16B
+
+VB2-012 [assign] King's Corners Form1_Proc21 @0x1e96 partial=False note=' @0x1e96
+  prev: var_seg6_0108(3) = 7230
+  text: var_seg6_0110(3) = 180
+  next: var_seg6_0108(4) = 3180
+  toks: PUSH_IMM16[180] ; PUSH_3 ; STORE_ARRAY_ELEM[1, 272] ; BOS16
+
+VB2-013 [assign] Ball Climber Form1_Proc5 @0xcba partial=False note=' @0xcba
+  prev: For local_010a = 1 To 3
+  text: For local_0102 = ((local_010a * 10) - 9) To (local_010a * 10)
+  next: print_file.Print var_seg4_00ec(local_0102)
+  toks: INIT_LOCAL_DESC[258] ; LOAD_LOCAL_VARIANT[266] ; PUSH_10 ; TAG_INT ; VARIANT_MUL ; PUSH_9 ; TAG_INT ; VARIANT_SUB ; LOAD_LOCAL_VARIANT[266] ; PUSH_10 ; TAG_INT ; VARIANT_MUL ; FOR_VARIANT[65430, 3360] ; BOS0
+
+VB2-014 [assign] Hangem Nextwrdbutton_Click @0x4014 partial=False note=' @0x4014
+  prev: global_009a = "lesion"
+  text: global_009a = "libel"
+  next: global_009a = "lieu"
+  toks: PUSH_STRING_LIT[16410, 5] str='libel' ; STORE_GLOBAL_STRING[154] ; BOS20 ; BRANCH[22288] ; PUSH_IMM16[212] ; TAG_INT ; CMP_VARIANT_TEST ; IF_BRANCH2[16468, 16442] ; BOS24
+
+VB2-015 [assign] Four Seasons frmTopTen_Proc3 @0x2c8 partial=False note=' @0x2c8
+  prev: var_seg8_002c(global_003c).prop_03 = 16777215
+  text: var_seg8_0032(global_003c).prop_03 = 16777215
+  next: None
+  toks: PUSH_LONG_CONST[65535, 255] ; PUSH_TYPE_8003 ; LOAD_GLOBAL_INT_DEREF[60] ; TAG_INT ; GET_PROP_IDX[1, 50] ; SET_PROP_DISPATCH[49155] ; BOS16 ; END_MARK ; BOS0 ; PROC_EPILOGUE ; END_PROC ; END_PROC2
+
+VB2-016 [assign] GOLF (blind) seg4_Proc8 @0x73c partial=False note=' @0x73c
+  prev: Randomize date_part_60(?)
+  text: For local_0042 = 1 To 52
+  next: local_004c = 0
+  toks: INIT_LOCAL_DESC[66] ; PUSH_1 ; TAG_INT ; PUSH_IMM16[52] ; TAG_INT ; FOR_VARIANT[65446, 2010] ; BOS32
+
+VB2-017 [assign] Neural Ned seg4_Proc28 @0x5c84 partial=False note=' @0x5c84
+  prev: For local_01a0 = 0 To 74
+  text: var_seg4_002c(local_019e, local_01a0) = global_006a
+  next: If (((((local_019e = 0) Or (local_019e = 99)) Or (local_01a0 = 0)) Or (local_01a0 = 74))) Then
+  toks: LOAD_GLOBAL_INT[106] ; LOAD_LOCAL_INT_B[414] ; LOAD_LOCAL_INT_B[416] ; STORE_ARRAY_ELEM[2, 44] ; BOS48
+
+VB2-018 [assign] Neural Ned seg4_Proc10 @0x3172 partial=False note=' @0x3172
+  prev: var_seg4_004a(7, 12, global_0022) = (-2)
+  text: var_seg4_004a(7, 12, global_002a) = (-2)
+  next: var_seg4_004a(7, 13, global_0022) = (-1)
+  toks: PUSH_2 ; NEG_INT ; PUSH_7 ; PUSH_IMM16[12] ; LOAD_GLOBAL_INT[42] ; STORE_ARRAY_ELEM[3, 74] ; BOS16
+
+VB2-019 [assign] Zanti! Timer4_Timer @0x12ce partial=False note=' @0x12ce
+  prev: global_0044 = 0
+  text: local_004c.prop_02 = 0
+  next: Call seg4_Proc6()
+  toks: PUSH_0C ; TAG_INT ; LOAD_LOCAL_STRING[76] ; SET_PROP_DISPATCH[49154] ; BOS16B
+
+VB2-020 [if_goto] King's Corners Form1_Proc44 @0x3710 partial=False note=' @0x3710
+  prev: var_seg6_022c = ext_desc_0290(global_0222, global_0224, global_0226, global_0228)
+  text: If ((global_022c <> 0)) Then
+  next: global_0222 = " Play WaveOut from 1 "
+  toks: LOAD_GLOBAL_VARIANT_C[556] ; PUSH_0B ; INT_TO_LONG ; LONG_NE_CMP ; IF_FALSE_B[14114] ; BRANCH_CLEANUP[14198] ; BOS16
+
+VB2-021 [if_goto] Double Match Double_Match_Proc18 @0x1bee partial=False note=' @0x1bee
+  prev: local_01a8.prop_04 = 0
+  text: If (global_0192) Then
+  next: None
+  toks: LOAD_GLOBAL_INT_DEREF[402] ; IF_FALSE_B[7170] ; PUSH_-1 ; TAG_INT ; LOAD_LOCAL_STRING[424] ; SET_PROP_DISPATCH[49156] ; BOS0 ; PROC_EPILOGUE ; END_PROC ; END_PROC2
+
+VB2-022 [if_goto] Double Match Double_Match_Proc28 @0x2024 partial=False note=' @0x2024
+  prev: global_00da = (global_00da + 1)
+  text: If ((global_00da > global_00d8)) Then
+  next: var_seg9_0116(global_00da).prop_03 = var_seg9_01d6
+  toks: LOAD_GLOBAL_INT_DEREF[218] ; LOAD_GLOBAL_INT_DEREF[216] ; CMP_GT_INT ; IF_FALSE_B[8248] ; PUSH_1 ; STORE_GLOBAL_INT[218] ; BOS4
+
+VB2-023 [if_goto] Zanti! Image1_event_ff07 @0x5dc partial=False note=' @0x5dc
+  prev: If ((global_0038 = 1)) Then
+  text: If ((var_seg6_0030(local_0046) = 100)) Then
+  next: global_0048 = local_0046
+  toks: LOAD_LOCAL_STRING_DEREF[70] ; LOAD_ARRAY_ELEM_B[1, 48] ; PUSH_IMM16[100] ; CMP_EQ_INT ; IF_FALSE[1618] ; BOS36
+
+VB2-024 [if_goto] Four Seasons seg4_Proc9 @0x132e partial=False note=' @0x132e
+  prev: If ((local_010e < 10)) Then
+  text: If ((global_00c4 <> "")) Then
+  next: For local_0114 = 9 To (local_010e + 1) Step (-1)
+  toks: LOAD_GLOBAL_VARIANT_C[196] ; PUSH_STRING_LIT[4920, 0] str='' ; STR_NE ; IF_FALSE[5174] ; BOS64
+
+VB2-025 [if_goto] Neural Ned seg4_Proc24 @0x515e partial=False note=' @0x515e
+  prev: global_000c = 0
+  text: If ((global_000c > 0)) Then
+  next: global_000c = (global_000c - 1)
+  toks: LOAD_GLOBAL_INT_DEREF[12] ; PUSH_0B ; CMP_GT_INT ; EXPR_MARK ; IF_FALSE[20864] ; BOS48
+
+VB2-026 [if_goto] Neural Ned seg4_Proc5 @0x7f8 partial=False note=' @0x7f8
+  prev: None
+  text: If (global_0078) Then
+  next: If (((global_0074 + local_0076) > 0)) Then
+  toks: LOAD_GLOBAL_INT_DEREF[120] ; EXPR_MARK ; IF_FALSE[2120] ; BOS32
+
+VB2-027 [call] Four Seasons seg4_Proc17 @0x2a20 partial=False note=' @0x2a20
+  prev: var_seg4_0050(local_015c, (local_015e + 1)) = var_seg4_0080((global_0096 - 1))
+  text: Call seg4_Proc7(local_015c)
+  next: var_seg4_0080((global_0096 - 1)) = (-1)
+  toks: LOAD_LOCAL_LONG[348] ; CALL_PROC_B[1, 592] ; BOS48
+
+VB2-028 [call] Four Seasons seg4_Proc27 @0x3680 partial=False note=' @0x3680
+  prev: var_seg4_0098 = (global_0098 - 1)
+  text: Call seg4_Proc8()
+  next: Call seg4_Proc11()
+  toks: CALL_PROC_B[0, 648] ; BOS48
+
+VB2-029 [call] Four Seasons mnuGamePractice1_Click @0x238 partial=False note=' @0x238
+  prev: Call seg4_Proc9()
+  text: Call seg4_Proc12(101)
+  next: None
+  toks: PUSH_IMM16[101] ; STORE_LOCAL_ADDR[65534] ; CALL_PROC_B[1, 872] ; BOS0 ; PROC_EPILOGUE ; END_PROC ; END_PROC2
+
+VB2-030 [call] Double Match seg5_Proc1 @0x12e partial=False note=' @0x12e
+  prev: global_004a.method_15(1)
+  text: Call seg5_Proc5()
+  next: Call seg5_Proc5()
+  toks: CALL_PROC[0, 1384] ; BOS16 ; END_MARK ; BOS4 ; END_MARK ; BOS4
+
+VB2-031 [bare_expr] King's Corners Form1_Proc33 @0x30b8 partial=False note=' @0x30b8；Exit kind 0x3c（Exit For/Do 依目標推定）
+  prev: local_021c = -1
+  text: Exit For ' kind3c 落點迴圈出口
+  next: Next local_021e
+  toks: EXIT_BRANCH_B[12492] ; BOS48 ; END_MARK ; BOS32
+
+VB2-032 [bare_expr] Neural Ned mnuSpinRate_Click @0x1180 partial=False note=' @0x1180
+  prev: Exit Do ' kind3c 落點迴圈出口
+  text: Loop
+  next: MsgBox ((("Error reading random spin value!" & Chr$(13)) & Chr$(10)) & "Random spin disabled."), local_00b0, ("NED'S WORLD - " & global_004c)
+  toks: LOOP_BRANCH[4130] ; BOS0 ; BOS_LABEL4[4502, 65535] ; BOS16 ; BRANCH_CLEANUP[4650] ; BOS0 ; BOS_LABEL4[65535, 65535] ; BOS16
+
+VB2-033 [bare_expr] Hangem seg4_Proc0 @0x10 partial=False note=' @0x10
+  prev: frame_words.Print
+  text: frame_words.Print
+  next: frame_words.Print "                Copyright(C)1992"
+  toks: PUSH_FRAME_WORDS ; GFX_FRAME_OPEN ; PRINT_NEWLINE ; BOS0
+
+VB2-034 [bare_expr] King's Corners Form1_Proc8 @0xcd2 partial=False note=' @0xcd2
+  prev: local_00d0.Print "  to start "
+  text: local_00d0.Print "  the game."
+  next: local_00d0.prop_21 = 0
+  toks: LOAD_LOCAL_STRING[208] ; TYPE_DESC_78 ; GFX_FRAME_OPEN ; PUSH_STRING_LIT[3296, 11] str='  the game.' ; PRINT_ITEM ; BOS16B
+
+VB2-035 [method_placeholder] Four Seasons seg4_Proc9 @0x12f8 partial=False note=' @0x12f8；method_15 推定 Show（Tier B 名稱）
+  prev: global_0118.method_15(1)
+  text: global_0118.method_15(1)
+  next: If ((local_010e < 10)) Then
+  toks: PUSH_0 ; LOAD_GLOBAL_STRING[280] ; DIM_LOCAL ; TYPE_DESC_78 ; PUSH_1 ; CALL_METHOD[120, 2, 18860, 15, 1] ; LOCAL_CLEANUP[1] ; TYPE_DESC_69 ; BOS32 ; BRANCH[4894] ; END_SELECT_CLEANUP_C ; BOS32
+
+VB2-036 [method_placeholder] Double Match Double_Match_Proc29 @0x2332 partial=False note=' @0x2332；method_15 推定 Show（Tier B 名稱）
+  prev: Call Double_Match_Proc27()
+  text: global_01b0.method_15(1)
+  next: If ((global_00d8 > 0)) Then
+  toks: PUSH_0 ; LOAD_GLOBAL_STRING[432] ; DIM_LOCAL ; TYPE_DESC_78 ; PUSH_1 ; CALL_METHOD[120, 2, 18860, 15, 1] ; LOCAL_CLEANUP[1] ; TYPE_DESC_69 ; BOS20
+
+VB3-001 [assign] Noisy Video Poker Image1_event_ff07 @0x1424 partial=False note=' @0x1424
+  prev: Next global_001a
+  text: var_seg7_017a(local_0190).prop_03 = 2000
+  next: var_seg7_017a((local_0190 + 5)).prop_03 = 448
+  toks: PUSH_IMM16[2000] ; PUSH_TYPE_8002 ; LOAD_LOCAL_FAR[400] ; PUSH_TYPE_8002 ; LOAD_PROP_REF[1, 378] ; SET_PROP_DESC[49155] ; BOS
+
+VB3-002 [assign] BCRYP Form1_Proc237 @0xf67e partial=False note=' @0xf67e
+  prev: If ((Mid$(var_seg4_0080, 189, 1) = 8)) Then
+  text: var_seg4_0840.prop_03 = var_seg4_0950
+  next: var_seg4_0840.prop_09 = 0
+  toks: LOAD_DESC_DWORD[2384] ; PUSH_TYPE_8003 ; LOAD_DESC[2112] ; SET_PROP_DESC[49155] ; BOS
+
+VB3-003 [assign] Cyberspace Crossword XView_Proc0 @0x321e partial=False note=' @0x321e
+  prev: var_seg8_037a(200, 6) = 40
+  text: var_seg8_0380(200, 6) = 0
+  next: var_seg8_0374(200, 7) = 0
+  toks: PUSH_0 ; PUSH_IMM16[200] ; PUSH_6 ; STORE_ARRAY_ELEM[2, 896] ; BOS
+
+VB3-004 [assign] Cyberspace Crossword XView_Proc23 @0x234e partial=False note=' @0x234e
+  prev: var_seg9_02a2(local_0514) = 109
+  text: var_seg9_01b8(local_0514) = 9
+  next: Call XView_Proc7(local_0514, (-1))
+  toks: PUSH_9 ; LOAD_LOCAL_INT[1300] ; STORE_ARRAY_ELEM[1, 440] ; BOS ; BRANCH_DESC43[10640] ; PUSH_STRING_INLINE[9062, 1] str='J' ; STR_EQ_SELECT ; IF_BRANCH2_F[9074, 9092] ; PUSH_STRING_INLINE[9080, 1] str='j' ; STR_EQ_SELECT ; IF_BRANCH2_F[9148, 9092] ; BOS
+
+VB3-005 [assign] BCRYP Form1_Proc27 @0x42d0 partial=False note=' @0x42d0
+  prev: If (((var_seg4_0768.prop_00 = var_seg4_023c) And (var_seg4_0768.prop_09 = -1))) Then
+  text: var_seg4_036e = -1
+  next: If (((var_seg4_076e.prop_00 = var_seg4_023c) And (var_seg4_076e.prop_09 = -1))) Then
+  toks: PUSH_-1 ; STORE_DESC_WORD[878] ; BOS ; MARK_35 ; BOS
+
+VB3-006 [assign] Cyberspace Crossword XView_Proc1 @0x9142 partial=False note=' @0x9142
+  prev: var_seg8_0374(1, 7) = (-50)
+  text: var_seg8_037a(1, 7) = (-50)
+  next: var_seg8_0380(1, 7) = 50
+  toks: PUSH_IMM16[50] ; NEG_INT ; PUSH_1 ; PUSH_7 ; STORE_ARRAY_ELEM[2, 890] ; BOS
+
+VB3-007 [assign] Cyberspace Crossword seg6_Proc4 @0x2ff2 partial=False note=' @0x2ff2
+  prev: var_seg6_0046(local_0164) = 8
+  text: var_seg6_004c(local_0164) = 10#
+  next: local_0164 = (local_0164 + 1)
+  toks: PUSH_SINGLE_10 ; LOAD_LOCAL_INT[356] ; STORE_ARRAY_SINGLE_ELEM[1, 76] ; BOS
+
+VB3-008 [assign] Cyberspace Crossword XView_Proc0 @0x4244 partial=False note=' @0x4244
+  prev: var_seg8_0380(171, 6) = 0
+  text: var_seg8_036e(172) = 3
+  next: var_seg8_0374(172, 1) = 30
+  toks: PUSH_3 ; PUSH_IMM16[172] ; STORE_ARRAY_ELEM[1, 878] ; BOS
+
+VB3-009 [assign] TTT (blind) frmBox2x1_event_ff07 @0x29e2 partial=False note=' @0x29e2
+  prev: var_seg4_00aa.prop_0a = 0
+  text: var_seg4_00a4.prop_0a = -1
+  next: None
+  toks: PUSH_-1 ; PUSH_TYPE_8002 ; LOAD_DESC[164] ; SET_PROP_DESC[49162] ; BOS ; MARK_35 ; BOS ; MARK_35 ; BOS ; PROC_CLEANUP ; END_PROC ; END_PROC2
+
+VB3-010 [assign] Bogle Rulesfrm_Proc2 @0x34 partial=False note=' @0x34
+  prev: If ((var_seg13_0020 < 4000)) Then
+  text: global_001c.prop_08 = 4000
+  next: global_001c.prop_18 = 3800
+  toks: PUSH_IMM16[4000] ; PUSH_TYPE_8002 ; LOAD_GLOBAL_DESC[28] ; SET_PROP_DESC[49160] ; BOS
+
+VB3-011 [assign] Cyberspace Crossword XView_Proc0 @0x267a partial=False note=' @0x267a
+  prev: var_seg8_037a(152, 9) = (-30)
+  text: var_seg8_0380(152, 9) = 0
+  next: var_seg8_0374(152, 10) = (-20)
+  toks: PUSH_0 ; PUSH_IMM16[152] ; PUSH_9 ; STORE_ARRAY_ELEM[2, 896] ; BOS
+
+VB3-012 [assign] BCRYP Form1_Proc28 @0x5ffe partial=False note=' @0x5ffe
+  prev: var_seg4_07ce.prop_09 = -1
+  text: var_seg4_07d4.prop_03 = var_seg4_0886
+  next: var_seg4_07d4.prop_09 = -1
+  toks: LOAD_DESC_DWORD[2182] ; PUSH_TYPE_8003 ; LOAD_DESC[2004] ; SET_PROP_DESC[49155] ; BOS
+
+VB3-013 [assign] BCRYP Form1_Proc28 @0x620c partial=False note=' @0x620c
+  prev: var_seg4_083a.prop_03 = var_seg4_0886
+  text: var_seg4_083a.prop_09 = -1
+  next: var_seg4_0840.prop_03 = var_seg4_0886
+  toks: PUSH_-1 ; PUSH_TYPE_8002 ; LOAD_DESC[2106] ; SET_PROP_DESC[49161] ; BOS
+
+VB3-014 [assign] SWATM Timer1_Timer @0x88b6 partial=False note=' @0x88b6
+  prev: If (((global_0216 > (global_024a + 6)) And (var_seg4_0106.prop_0a = (-1)))) Then
+  text: var_seg4_0106.prop_0a = 0
+  next: global_0048 = (global_0048 - var_seg4_002a)
+  toks: PUSH_0 ; PUSH_TYPE_8002 ; LOAD_DESC[262] ; SET_PROP_DESC[49162] ; BOS
+
+VB3-015 [assign] Cyberspace Crossword XView_Proc18 @0x2e40 partial=False note=' @0x2e40
+  prev: var_seg7_01a0(local_0274) = 41
+  text: var_seg7_01a6(local_0274) = (-1000)
+  next: var_seg7_01ac(local_0274) = (-2000)
+  toks: PUSH_IMM16[1000] ; NEG_INT ; LOAD_LOCAL_INT[628] ; STORE_ARRAY_ELEM[1, 422] ; BOS
+
+VB3-016 [assign] Cyberspace Crossword XView_Proc0 @0x257e partial=False note=' @0x257e
+  prev: var_seg8_0380(152, 4) = 0
+  text: var_seg8_0374(152, 5) = (-10)
+  next: var_seg8_037a(152, 5) = 40
+  toks: PUSH_10 ; NEG_INT ; PUSH_IMM16[152] ; PUSH_5 ; STORE_ARRAY_ELEM[2, 884] ; BOS
+
+VB3-017 [assign] Cyberspace Crossword ExitButton_Click @0x32c4 partial=False note=' @0x32c4
+  prev: global_0164 = (global_0164 - 1)
+  text: var_seg7_0164.field_0002 = 1
+  next: Close #5, #6, #7, #8
+  toks: PUSH_5 ; TYPE_DESC_86 ; PUSH_1 ; INT_TO_LONG ; LOAD_DESC_FARREF[356] ; ASSIGN_REF_MODE7[2] ; BOS
+
+VB3-018 [if_goto] BCRYP Form1_Proc27 @0x2df6 partial=False note=' @0x2df6
+  prev: var_seg4_0298 = -1
+  text: If (((var_seg4_04ec.prop_00 = var_seg4_023c) And (var_seg4_04ec.prop_09 = -1))) Then
+  next: var_seg4_029a = -1
+  toks: LOAD_DESC[1260] ; GET_PROP_DESC_B[49152] ; PUSH_DESC_FARREF_B[572] ; PUSH_TYPE_8008 ; VARIANT_EQ_CMP ; LOAD_DESC[1260] ; GET_PROP_DESC_B[49161] ; PUSH_-1 ; PUSH_TYPE_8002 ; VARIANT_EQ_CMP ; VARIANT_AND ; BRANCH_TYPED[11814] ; BOS
+
+VB3-019 [if_goto] BCRYP Form1_Proc237 @0xc98a partial=False note=' @0xc98a
+  prev: var_seg4_0236.prop_08 = 0
+  text: If ((var_seg4_030e = -1)) Then
+  next: var_seg4_0648.prop_00 = var_seg4_03d0
+  toks: LOAD_DESC_WORD[782] ; PUSH_-1 ; CMP_EQ_INT ; IF_FALSE_BRANCH[51728] ; BOS
+
+VB3-020 [if_goto] BCRYP Form1_Proc237 @0xee66 partial=False note=' @0xee66
+  prev: var_seg4_0398 = 0
+  text: If ((Mid$(var_seg4_0080, 174, 1) = 8)) Then
+  next: var_seg4_07e6.prop_03 = var_seg4_0950
+  toks: PUSH_DESC_FARREF[976] ; PUSH_TYPE_8008 ; PUSH_DESC_FARREF_B[128] ; PUSH_IMM16[174] ; INT_TO_LONG ; PUSH_1 ; INT_TO_LONG ; MID_FN ; PUSH_8 ; VARIANT_EQ_CMP ; BRANCH_TYPED[61122] ; BOS
+
+VB3-021 [if_goto] BCRYP seg5_Proc0 @0x1134 partial=False note=' @0x1134
+  prev: var_seg5_046e.prop_03 = var_seg5_0964
+  text: If (((var_seg5_0212(27) >= "A") And (var_seg5_0212(27) <= "Z"))) Then
+  next: var_seg5_0474.prop_00 = var_seg5_0212(27)
+  toks: PUSH_IMM16[27] ; LOAD_ARRAY_ELEM_VARIANT[1, 530] ; PUSH_STRING_INLINE[4420, 1] str='A' ; PUSH_TYPE_8008 ; BOOL_CMP ; PUSH_IMM16[27] ; LOAD_ARRAY_ELEM_VARIANT[1, 530] ; PUSH_STRING_INLINE[4444, 1] str='Z' ; PUSH_TYPE_8008 ; BOOL_CMP ; VARIANT_AND ; BRANCH_TYPED[4498] ; BOS
+
+VB3-022 [if_goto] Cyberspace Crossword Timer1_Timer @0x4e0 partial=False note=' @0x4e0
+  prev: var_seg10_003a(local_0094).field_0004 = (local_0094 + 1)
+  text: If ((var_seg10_003a(local_0094) Or Sgn(var_seg10_007c(local_0094)))) Then
+  next: var_seg10_0050(local_0094) = var_seg10_002e(local_0094)
+  toks: LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_H[1, 46] ; LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_U[1, 80] ; SGN_FN ; LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_H[1, 52] ; LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_U[1, 102] ; SGN_FN ; OR_INT ; LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_H[1, 58] ; LOAD_LOCAL_INT[148] ; LOAD_ARRAY_ELEM_U[1, 124] ; SGN_FN ; OR_INT ; IF_FALSE_INT[1330] ; PUSH_1 ; NEG_INT ; STORE_LOCAL_INT[150] ; BOS
+
+VB3-023 [if_goto] BCRYP seg5_Proc0 @0x6b70 partial=False note=' @0x6b70
+  prev: var_seg5_080a.prop_03 = var_seg5_0964
+  text: If (((var_seg5_0212(181) >= "A") And (var_seg5_0212(181) <= "Z"))) Then
+  next: var_seg5_0810.prop_00 = var_seg5_0212(181)
+  toks: PUSH_IMM16[181] ; LOAD_ARRAY_ELEM_VARIANT[1, 530] ; PUSH_STRING_INLINE[27520, 1] str='A' ; PUSH_TYPE_8008 ; BOOL_CMP ; PUSH_IMM16[181] ; LOAD_ARRAY_ELEM_VARIANT[1, 530] ; PUSH_STRING_INLINE[27544, 1] str='Z' ; PUSH_TYPE_8008 ; BOOL_CMP ; VARIANT_AND ; BRANCH_TYPED[27598] ; BOS
+
+VB3-024 [if_goto] TTT (blind) frmBox3x2_event_ff07 @0x2e00 partial=False note=' @0x2e00
+  prev: Call frmOpen_Proc3()
+  text: If ((var_seg4_0022 = 1)) Then
+  next: Call frmOpen_Proc4()
+  toks: LOAD_DESC_WORD[34] ; PUSH_1 ; CMP_EQ_INT ; IF_FALSE_BRANCH[11802] ; BOS
+
+VB3-025 [call] TTT (blind) frmBox2x3_event_ff07 @0x2c36 partial=False note=' @0x2c36
+  prev: If ((var_seg4_0022 = 1)) Then
+  text: Call frmOpen_Proc4()
+  next: var_seg4_00aa.prop_0a = 0
+  toks: CALL_PROC_B[0, 536] ; BOS ; BRANCH[11362] ; BOS
+
+VB3-026 [call] BCRYP Form1_Proc235 @0x90dc partial=False note=' @0x90dc
+  prev: Call Form1_Proc27()
+  text: Call Form1_Proc26()
+  next: Call Form1_Proc237()
+  toks: CALL_PROC_B[0, 1720] ; BOS
+
+VB3-027 [call] Noisy Video Poker Image3_event_ff07 @0x135e partial=False note=' @0x135e
+  prev: global_01d6 = var_seg6_01d0(var_seg6_003a)
+  text: Call ext_desc_01a8(global_017c.prop_02.prop_26, global_01d6, var_seg6_006c, var_seg6_004c)
+  next: var_seg6_001a = ext_desc_0368((var_seg6_0186 & "SND20.WAV"), 0)
+  toks: LOAD_GLOBAL_DESC[380] ; RESOLVE_PROP_DESC[32770] ; GET_PROP_DESC_B[49190] ; COERCE_DISPATCH ; LOAD_GLOBAL_WORD[470] ; LOAD_TYPED_DESC[108] ; COERCE_DISPATCH ; LOAD_TYPED_DESC[76] ; COERCE_DISPATCH ; CALL_FRAME_PUSH[8] ; CALL_PROC[4, 424] ; BOS
+
+VB3-028 [call] Accordion Solitaire Form1_Proc10 @0x7ac partial=False note=' @0x7ac
+  prev: If (seg4_Proc12(local_007e, (local_007e - 3))) Then
+  text: Call seg4_Proc10()
+  next: var_seg6_0020((local_007e - 3)).prop_03 = var_seg6_0020(local_007e).prop_03
+  toks: CALL_PROC[0, 1384] ; BOS
+
+VB3-029 [bare_expr] Cyberspace Crossword FileOpen_Click @0x3576 partial=False note=' @0x3576
+  prev: var_seg7_01be(local_029c) = 1#
+  text: Next local_029c
+  next: Call XView_Proc6()
+  toks: PUSH_LOCAL_ADDR[668] ; NEXT_INT[65506, 13586] ; BOS
+
+VB3-030 [bare_expr] Cyberspace Crossword seg4_Proc4 @0x436 partial=False note=' @0x436
+  prev: ElseIf ((local_0044 < (-1))) Then
+  text: MsgBox "ArcSine input value is less than -1.", 0, -1
+  next: ElseIf (Sgn(1#)) Then
+  toks: PUSH_STRING_INLINE[1084, 36] str='ArcSine input value is less than -1.' ; PUSH_0 ; PUSH_-1 ; MSGBOX_STMT ; BOS ; BRANCH_CLEAR_ERR[1252] ; BOS ; MARK_35 ; BOS
+
+VB3-031 [bare_expr] Noisy Video Poker seg4_Proc2 @0x10a partial=False note=' @0x10a
+  prev: global_0040.prop_08 = 11
+  text: global_0044.Print
+  next: global_0044.prop_07 = -1
+  toks: LOAD_GLOBAL_DESC[68] ; TYPE_DESC_78 ; GFX_FRAME_OPEN ; PRINT_NEWLINE ; BOS
+
+VB3-032 [bare_expr] Cyberspace Crossword Buffer_Proc22 @0xd57e partial=False note=' @0xd57e
+  prev: If ((((Abs(var_seg5_0092(local_013a, 1)) < 500) And (Abs(var_seg5_0098(local_013a, 1)) < 500)) Or ((Abs(var_seg5_0092(local_013a, 2)) < 500) And (Abs(var_seg5_0098(local_013a, 2)) < 500)))) Then
+  text: global_0082.prop_0f.Line (var_seg5_0092(local_013a, 1), var_seg5_0098(local_013a, 1)), (var_seg5_0092(local_013a, 2), var_seg5_0098(local_013a, 2)), QBColor(7)
+  next: If (((var_seg5_008c(local_013a, 3) < 0) Or (var_seg5_008c(local_013a, 4) < 0))) Then
+  toks: LOAD_GLOBAL_DESC[130] ; RESOLVE_PROP_DESC[32783] ; TYPE_DESC_78 ; GFX_FRAME_OPEN ; LOAD_LOCAL_FAR[314] ; PUSH_1 ; LOAD_ARRAY_ELEM_B[2, 146] ; LOAD_LOCAL_FAR[314] ; PUSH_1 ; LOAD_ARRAY_ELEM_B[2, 152] ; RUNTIME_OP_10 ; LOAD_LOCAL_FAR[314] ; PUSH_2 ; LOAD_ARRAY_ELEM_B[2, 146] ; LOAD_LOCAL_FAR[314] ; PUSH_2 ; LOAD_ARRAY_ELEM_B[2, 152] ; RUNTIME_OP_32 ; PUSH_7 ; QBCOLOR_FN ; LINE_CLOSER[0] ; BOS ; MARK_35 ; BOS ; MARK_35 ; BOS
+
+VB3-033 [method_placeholder] Noisy Video Poker cmdQuit_Click @0x55e partial=False note=' @0x55e
+  prev: None
+  text: global_0046.method_vt2c()
+  next: global_0046.method_15(1)
+  toks: LOAD_GLOBAL_DESC[70] ; CALL_METHOD_VT2C ; BOS
+
+VB3-034 [method_placeholder] Bogle Boglefrm_Proc8 @0xe44 partial=False note=' @0xe44；method_12 推定 Clear（Tier B 名稱）
+  prev: Randomize
+  text: var_seg6_0022.method_12()
+  next: For var_seg6_00e4 = 1 To 16
+  toks: PUSH_0 ; LOAD_DESC[34] ; DIM_LOCAL_C ; TYPE_DESC_78 ; CALL_METHOD[108, 0, 19288, 12, 0] ; CALL_FRAME[1] ; TYPE_DESC_69 ; BOS
+
+VB1-001 [assign] BBRRW MakeButton_Click @0x32f5 partial=False note=' @32f5
+  prev: GoTo @3317
+  text: ListFile = ((ProgStartDirectory & FileNameRoot) & ".lst")
+  next: ' End If/Else 標記（kind35）
+  toks: LOAD_GLOBAL_STRING[614] ; LOAD_GLOBAL_STRING[622] ; RUNTIME_CALL2 ; PUSH_STRING_LIT[4, 4] str='.lst' ; RUNTIME_CALL2 ; STORE_GLOBAL_LONG_DEREF[84]
+
+VB1-002 [assign] WINWIS SendMessageToControl @0x18a8 partial=False note=' @18a8
+  prev: CtlHWnd = GetFocus()
+  text: ReturnCode = SendMessage(CtlHWnd, wMsg, wParam, lParam)
+  next: Return/Exit
+  toks: CALL_RUNTIME ; LOAD_LOCAL_INT[548] ; LOAD_LOCAL_INT_DEREF_CHAIN[524] ; LOAD_LOCAL_INT_DEREF_CHAIN[532] ; LOAD_LOCAL_LONG_DEREF[540] ; ARG_FRAME[10] ; CALL_VIA_SLOT[4, 564] ; STORE_GLOBAL_INT_DEREF[426]
+
+VB1-003 [assign] GAPS CARD_DRAGDROP @0x27f72 partial=False note=' @27f72
+  prev: START_TAG(TO__X, TO__Y) = Source.TAG
+  text: OBJECT_TAG(FROM__X, FROM__Y) = "  "
+  next: START_TAG(FROM__X, FROM__Y) = "  "
+  toks: PUSH_STRING_LIT[4178, 2] str='  ' ; LOAD_LOCAL_SINGLE[1430] ; DOUBLE_TO_INT ; LOAD_LOCAL_SINGLE[1438] ; DOUBLE_TO_INT ; STORE_ARRAY_ELEM_VARIANT_DEREF[2, 1074]
+
+VB1-004 [assign] Rockford printcom_click @0xa733 partial=False note=' @a733
+  prev: ElseIf (alignment(y) = 4) Then
+  text: printer.currentx = (bigx + (2# * defaultmargin))
+  next: ' End If/Else 標記（kind35）
+  toks: LOAD_GLOBAL_SINGLE[3132] ; PUSH_DOUBLE_2 ; LOAD_GLOBAL_SINGLE[980] ; FMUL ; FADD ; TAG_SINGLE ; PUSH_PROP_DESC[822] ; SET_PROP_QUAL[506]
+
+VB1-005 [assign] GAPS CARD_MouseDown @0x25edf partial=False note=' @25edf
+  prev: GoTo @25f1b
+  text: CLICK_FROM_X = WHERE_LOC(A_OPEN4(1)).field_3f8
+  next: CLICK_FROM_Y = WHERE_LOC(A_OPEN4(1)).field_400
+  toks: PUSH_1 ; LOAD_ARRAY_ELEM_VARIANT[1, 140] ; VARIANT_TO_DOUBLE ; DOUBLE_TO_INT ; LOAD_ARRAY_ADDR_DEREF[1, 906] ; LOAD_UDT_FIELD[1016] ; STORE_GLOBAL_INT_DEREF[956]
+
+VB1-006 [assign] GAPS CARD_DRAGDROP @0x27c1e partial=False note=' @27c1e
+  prev: BIGONE_CARD = (BIGONE_CARD - 2)
+  text: ElseIf ((BIGONE_CARD >= 24) And (BIGONE_CARD <= 31)) Then
+  next: BIGONE_CARD = (BIGONE_CARD - 3)
+  toks: BRANCH[2772] ; LOAD_GLOBAL_INT[300] ; PUSH_IMM16[24] ; CMP_GE ; LOAD_GLOBAL_INT[300] ; PUSH_IMM16[31] ; CMP_LE ; AND_INT ; ELSEIF_INT[2772]
+
+VB1-007 [assign] GAPS MENU_OPTIONCARD5_CLICK @0x291db partial=False note=' @291db
+  prev: MENU_OPTIONCARD5.CHECKED = (-1)
+  text: MENU_OPTIONCARD6.CHECKED = 0
+  next: CARD(5).VISIBLE = 0
+  toks: PUSH_0 ; TAG_INT ; PUSH_PROP_DESC[1732] ; SET_PROP_QUAL[2102]
+
+VB1-008 [assign] GAPS FIND_NEXT_OPEN @0x1a30 partial=False note=' @1a30
+  prev: MOVES(LEVEL, ACCROSS).field_a50 = TEMP(V).field_a50
+  text: MOVES(LEVEL, ACCROSS).field_a58 = ((ADDR(TEMP(V).field_a50).field_a38 * 10) + ADDR(TEMP(V).field_a50).field_a40)
+  next: MOVES(LEVEL, ACCROSS).field_a60 = TEMP(V).field_a60
+  toks: LOAD_LOCAL_SINGLE[288] ; DOUBLE_TO_INT ; LOAD_ARRAY_ADDR_DEREF[1, 278] ; LOAD_UDT_FIELD[2640] ; LOAD_ARRAY_ADDR_DEREF[1, 242] ; LOAD_UDT_FIELD[2616] ; PUSH_10 ; MUL_INT ; EXPR_MARK ; LOAD_LOCAL_SINGLE[288] ; DOUBLE_TO_INT ; LOAD_ARRAY_ADDR_DEREF[1, 278] ; LOAD_UDT_FIELD[2640] ; LOAD_ARRAY_ADDR_DEREF[1, 242] ; LOAD_UDT_FIELD[2624] ; EXPR_MARK ; ADD_INT ; EXPR_MARK ; LOAD_GLOBAL_VAR[102] ; LOAD_LOCAL_SINGLE[296] ; DOUBLE_TO_INT ; LOAD_ARRAY_ADDR_DEREF[2, 120] ; STORE_UDT_FIELD[2648]
+
+VB1-009 [assign] Rockford printcom_click @0xace3 partial=False note=' @ace3
+  prev: printer.fontsize = (0.6 * printer.fontsize)
+  text: oldheight = printer.currenty
+  next: printer.currenty = (printer.currenty + (0.5 * printer.TextHeight(labeltext(y))))
+  toks: PUSH_PROP_DESC[822] ; GET_PROP_QUAL[549] ; VARIANT_TO_DOUBLE ; STORE_LOCAL_SINGLE[3252]
+
+VB1-010 [assign] BBRRW Form_Load @0xe11 partial=False note=' @0e11
+  prev: GoTo @0e3f
+  text: ListFile = (((ProgStartDirectory & "\") & FileNameRoot) & ".lst")
+  next: ' End If/Else 標記（kind35）
+  toks: LOAD_GLOBAL_STRING[132] ; PUSH_STRING_LIT[200, 1] str='\\' ; RUNTIME_CALL2 ; LOAD_GLOBAL_STRING[124] ; RUNTIME_CALL2 ; PUSH_STRING_LIT[218, 4] str='.lst' ; RUNTIME_CALL2 ; STORE_GLOBAL_LONG_DEREF[100]
+
+VB1-011 [assign] WINWIS OPT_Subject_Click @0x2fd6 partial=False note=' @2fd6
+  prev: If SelectSubject Then
+  text: SelectSubject = FALSE
+  next: GoTo @2ff4
+  toks: LOAD_GLOBAL_INT[76] ; STORE_GLOBAL_INT_DEREF[308]
+
+VB1-012 [assign] GAPS OK_BUTTON_CLICK @0xcc5 partial=False note=' @0cc5
+  prev: IO_SUCCESS = 0
+  text: HOLD_PATH = CUR_PATH
+  next: HOLD_FILE = CUR_FILE
+  toks: LOAD_GLOBAL_STRING_DEREF[268] ; STORE_STRING_VAR[276]
+
+VB1-013 [if] Rockford Reversecheck_Click @0x11279 partial=False note=' @11279
+  prev: Reverse(linecount) = reversecheck.value
+  text: If (reversecheck.value = 1) Then normalcheck.value = 0
+  next: If (alterflag = 0) Then command1_click()
+  toks: PUSH_PROP_DESC[1710] ; GET_PROP_QUAL[994] ; PUSH_1 ; TAG_INT ; VARIANT_CMP_EQ_C ; IF_FALSE_BRANCH[90] ; PUSH_0 ; TAG_INT ; PUSH_PROP_DESC[1742] ; SET_PROP_QUAL[994]
+
+VB1-014 [if] Rockford Combo2_Change @0x72f4 partial=False note=' @72f4
+  prev: If (combo2.text = "Left Aligned") Then alignment(linecount) = 1
+  text: If (combo2.text = "Right Aligned") Then alignment(linecount) = 2
+  next: If (combo2.text = "Centered") Then alignment(linecount) = 3
+  toks: PUSH_PROP_DESC[1622] ; GET_PROP_QUAL[527] ; TYPE_CHECK ; PUSH_STRING_LIT[104, 13] str='Right Aligned' ; CMP_STRING_EQ ; IF_FALSE_BRANCH[138] ; PUSH_2 ; LOAD_GLOBAL_INT[116] ; STORE_ARRAY_ELEM[1, 196]
+
+VB1-015 [if] VBDIAL RecBinary_Click @0x30bf partial=False note=' @30bf
+  prev: DataBits = TempModem.field_c0
+  text: If (DataBits <> 8#) Then
+  next: TempModem.field_c0 = 8
+  toks: LOAD_GLOBAL_STRING[858] ; VARIANT_TO_DOUBLE ; PUSH_DOUBLE_8 ; FCMP_NE ; IF_INT[492]
+
+VB1-016 [if] BBRRW All_Click @0x174e partial=False note=' @174e
+  prev: ' PROCENTRY 參數描述子
+  text: If (All.Value <> 0) Then
+  next: RText.Text = "1"
+  toks: PUSH_PROP_DESC[382] ; GET_PROP_QUAL[142] ; PUSH_0 ; TAG_INT ; VARIANT_CMP_NE_B ; IF_INT[80]
+
+VB1-017 [if] GAPS CARD_DragOver @0x23feb partial=False note=' @23feb
+  prev: For X = 1# To 4#
+  text: If (A_OPEN4(X) = Source.TAG) Then
+  next: CARD(INDEX).backcolor = 65535
+  toks: LOAD_LOCAL_SINGLE_DEREF[350] ; DOUBLE_TO_INT ; LOAD_ARRAY_ELEM_VARIANT[1, 140] ; LOAD_CTL_STRING[342] ; GET_PROP_QUAL[390] ; TYPE_CHECK ; CMP_STRING_EQ ; IF_INT[678]
+
+VB1-018 [if] rodent BadFOpen @0x501d partial=False note=' @501d
+  prev: ch = FldGet(fld, x, y)
+  text: If ((((ch = chGUY) Or (ch = chHOLEGUY)) Or (ch = chOPEN)) Or (ch = chCHEESE)) Then BadFOpen = (-1) Else BadFOpen = 0
+  next: Return/Exit
+  toks: LOAD_LOCAL_INT[2460] ; LOAD_GLOBAL_INT[312] ; CMP_EQ ; LOAD_LOCAL_INT[2460] ; LOAD_GLOBAL_INT[400] ; CMP_EQ ; OR_INT ; LOAD_LOCAL_INT[2460] ; LOAD_GLOBAL_INT[288] ; CMP_EQ ; OR_INT ; LOAD_LOCAL_INT[2460] ; LOAD_GLOBAL_INT[416] ; CMP_EQ ; OR_INT ; IF_FALSE_BRANCH[146] ; PUSH_1 ; NEG_INT ; STORE_LOCAL_INT[2436] ; BRANCH3[152] ; PUSH_0 ; STORE_LOCAL_INT[2436]
+
+VB1-019 [structure] Rockford newcom_click @0xcce7 partial=False note=' @cce7
+  prev: drawlineradius(x) = 0#
+  text: Next ' 本體跳回 @cc47
+  next: Command2_Click()
+  toks: LOAD_LOCAL_ADDR_B[3616] ; FOR_NEXT_INT_B[65506, 88]
+
+VB1-020 [structure] rodent BadMove @0x57d6 partial=False note=' @57d6
+  prev: If (modeG <> modePLAY_FAST) Then ModeSet(modePLAY_FAST)
+  text: For i = 1 To ibadLastG
+  next: If (guyG(i).field_138 = typeKAT) Then FldDraw(fld, guyG(i).field_120, guyG(i).field_128, chCHEESE)
+  toks: LOAD_LOCAL_ADDR[2604] ; PUSH_1 ; LOAD_GLOBAL_INT[652] ; FOR_INIT_INT[65508, 652]
+
+VB1-021 [structure] VBDIAL Form_Load @0x192c partial=False note=' @192c
+  prev: SetValue(ConfigScrn.ComPort4)
+  text: End Select
+  next: TempModem.field_ae = GetBaud()
+  toks: BRANCH[202] ; END_SELECT_DOUBLE ; BOS0
+
+VB1-022 [structure] GAPS MENU_OPTIONCARD8_CLICK @0x29da0 partial=False note=' @29da0
+  prev: CARD_8.slot_0155(X).backcolor = 8421504
+  text: Next ' 本體跳回 @29d60
+  next: MENU_OPTIONCARD5.CHECKED = 0
+  toks: LOAD_LOCAL_ADDR[2018] ; FOR_NEXT_SINGLE_B[65506, 66]
+
+VB1-023 [structure] SOTCALC Operator_Click @0x4ed6 partial=False note=' @4ed6
+  prev: If (BadFlow = (-1)) Then GoTo @4fa6
+  text: End Select
+  next: Readout.Caption = Op1
+  toks: BRANCH[914] ; DISCARD_4B_B
+
+VB1-024 [exit_error_goto] WINWIS Form_Load @0x12d9 partial=False note=' @12d9
+  prev: ' End If/Else 標記（kind35）
+  text: Return/Exit
+  next: None
+  toks: RETURN ; END_PROC[4955]
+
+VB1-025 [exit_error_goto] Rattler WormChFacing @0x17ee partial=False note=' @17ee
+  prev: WormChFacing = FldGet(Form1.field, (xWorm(iw) + mpdirdx(dirT)), (yWorm(iw) + mpdirdy(dirT)))
+  text: GoTo @183a
+  next: WormChFacing = FldDirGet(Form1.field, xWorm(iw), yWorm(iw), dirWorm(iw), dirT)
+  toks: BRANCH3[260]
+
+VB1-026 [exit_error_goto] Rattler Form_Load @0x6ddc partial=False note=' @6ddc
+  prev: ' End If/Else 標記（kind35）
+  text: On Error GoTo 0 ' 推測
+  next: label1.caption = szPausedC
+  toks: ON_ERROR_SET[65535] ; BOS0
+
+VB1-027 [exit_error_goto] VBDIAL ConfirmFile @0x6be7 partial=False note=' @6be7
+  prev: TheFile = Dir$(TheName)
+  text: On Error GoTo 0 ' 推測
+  next: If ((TheFile <> "") And (Operation = ReplaceFile)) Then
+  toks: ON_ERROR_SET[65535]
+
+VB1-028 [dim_const] WINWIS BTN_Ok_Click @0x1deb partial=False note=' @1deb
+  prev: ' PROCENTRY 參數描述子
+  text: Dim FileSpec As String
+  next: Dim TempRecord As Static/Currency
+  toks: BRANCH4[32] ; DIM_TYPED[6, 17] ; DECL_STATIC[502]
+
+VB1-029 [dim_const] BBRRW MakeButton_Click @0x1261 partial=False note=' @1261
+  prev: Dim JustCheck As String
+  text: Dim BoardSt As String
+  next: Dim BoardHold As String
+  toks: BRANCH4[96] ; DIM_TYPED[6, 12] ; DECL_STATIC[100]
+
+VB1-030 [dim_const] Rattler (init) @0x89e partial=False note=' @089e
+  prev: Const iwMaxC = 3
+  text: Dim xWorm(iwMaxC) As Integer: Dim yWorm(iwMaxC) As Integer: Dim dirWorm(iwMaxC) As Integer: Dim dirLast(iwMaxC) As Integer: Dim lenWormCur(iwMaxC) As Integer: Dim lenWormTarg(iwMaxC) As Integer: Dim chWorm(iwMaxC) As Integer
+  next: Dim xTrail(iwMaxC, iTrailMaxP1C) As Integer: Dim yTrail(iwMaxC, iTrailMaxP1C) As Integer: Dim dirTrail(iwMaxC, iTrailMaxP1C) As Integer
+  toks: BRANCH4[174] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 148] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 172] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 196] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 220] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 244] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 268] ; DECL_ARRAY_BEGIN ; LOAD_GLOBAL_INT[140] ; DECL_ARRAY[2, 292]
+
+VB1-031 [call_or_expr] VBDIAL XYModemReceive @0x1022 partial=False note=' @1022
+  prev: DoEvents
+  text: Xstat("")
+  next: XYModemReceive = 3
+  toks: PUSH_STRING_LIT[0, 0] str='' ; DECL_ARG[0] ; CALL_PROC[1, 8640] ; DECL_CALL_CLEANUP[1]
+
+VB1-032 [call_or_expr] Rockford savecom_click @0x92c7 partial=False note=' @92c7
+  prev: On Error GoTo @9791 ' 推測
+  text: Open cardfile For mode2 As #1 ' Open（推測）
+  next: For x = 1# To 20
+  toks: LOAD_GLOBAL_STRING_DEREF[2884] ; PUSH_1 ; MARK_86 ; OPEN_FILE[2]
+
+VB1-033 [call_or_expr] GAPS PRINT_SOLUTION_Click @0xbaf partial=False note=' @0baf
+  prev: GoTo @0bd7
+  text: PRINTER.Print (CUR_SEC & " SECOND(s)"); ' Print（推測）
+  next: ' End If/Else 標記（kind35）
+  toks: PUSH_PROP_DESC[198] ; MARK_CHAIN ; RUNTIME_FLAG ; LOAD_STRING_ADDR[188] ; PUSH_STRING_LIT[10, 10] str=' SECOND(s)' ; RUNTIME_CALL2 ; PRINT_ITEM_STR_SEMI
+
+VB1-034 [call_or_expr] BBRRW Command3_Click @0xfb4 partial=False note=' @0fb4
+  prev: ' End If/Else 標記（kind35）
+  text: FromList.Show()
+  next: Return/Exit
+  toks: PUSH_PROP_DESC[230] ; MARK_CHAIN ; PUSH_0B ; CTL_METHOD[1, 30] ; MARK_CHAIN2
+
+VB1-035 [comment_only] WINWIS GetWord @0x23d7 partial=False note=' @23d7
+  prev: None
+  text: ' PROCENTRY 參數描述子
+  next: If (InStr(InString, " ") = 0) Then
+  toks: PROC_ENTRY_FUNC[14, 1132, 710, 1, 1110, 32768, 6, 0]
+
+VB1-036 [comment_only] Rattler MoveWorm @0x7f3b partial=False note=' @7f3b
+  prev: Next ' 本體跳回 @7ef1
+  text: ' End If/Else 標記（kind35）
+  next: If (modeG = MODE_EXITING) Then
+  toks: END_MARK ; BOS0

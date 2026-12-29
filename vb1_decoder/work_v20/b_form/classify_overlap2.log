@@ -1,0 +1,264 @@
+====================================================================== FontMonster VB 3 forms 12
+ form ViewForm geom=[3915, 2100, 7815, 4155] controls=47 drawn=37 overlap_pairs=92
+  classes [('VBX:SSPanel', 15), ('VBX:SSCommand', 11), ('Label', 6), ('HScrollBar', 2), ('TextBox', 2), ('Image', 1)]
+  parents [('Panel3D6', 9), ('FunkyPanel', 8), ('Panel3D2', 3), ('Panel3D3[0]', 3), ('SizePanel', 2), ('Panel3D12', 2), ('Panel3D1', 2), (None, 1), ('Border', 1), ('Panel3D4', 1), ('Panel3D8', 1), ('TheFont', 1), ('MSDefaultPanel', 1), ('Panel3D7', 1), ('Panel3D3[1]', 1)]
+   CONT Border VBX:SSPanel geom=[0, 0, 7740, 3885] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT FunkyPanel VBX:SSPanel geom=[120, 120, 6960, 2010] parent=Border cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[3855, 1850, 3150, 210] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[210, 315, 6040, 360] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[3855, 720, 1585, 810] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT SizePanel VBX:SSPanel geom=[3930, 795, 1440, 675] parent=Panel3D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[4005, 1155, 1285, 255] parent=SizePanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D12 VBX:SSPanel geom=[5490, 1275, 1510, 525] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D1 VBX:SSPanel geom=[5490, 720, 1510, 525] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[210, 720, 3585, 1340] parent=FunkyPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT TheFont VBX:SSPanel geom=[285, 795, 3430, 555] parent=Panel3D2 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3[0] VBX:SSPanel geom=[285, 1360, 3435, 630] parent=Panel3D2 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT MSDefaultPanel VBX:SSPanel geom=[3065, 1480, 570, 405] parent=Panel3D3[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[375, 1660, 1500, 255] parent=Panel3D3[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3[1] VBX:SSPanel geom=[285, 1360, 3435, 630] parent=Panel3D2 cap='Custom text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form ConfigForm geom=[1455, 1590, 6315, 5925] controls=49 drawn=45 overlap_pairs=38
+  classes [('VBX:SSPanel', 21), ('VBX:SSRibbon', 8), ('Label', 8), ('TextBox', 3), ('VBX:SSCommand', 3), ('ComboBox', 2)]
+  parents [('Panel3D1', 13), ('Panel3D11', 2), ('Panel3D14', 2), ('Panel3D13', 2), ('Panel3D12', 2), ('Panel3D10', 2), ('Panel3D7', 2), ('Panel3D5', 2), ('Panel3D4', 2), ('Panel3D3', 2), ('Panel3D2', 2), ('Panel3D8', 2), (None, 1), ('Panel3D17', 1), ('Panel3D18', 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 6060, 5520] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D17 VBX:SSPanel geom=[120, 2340, 5820, 710] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D18 VBX:SSPanel geom=[195, 2415, 5670, 555] parent=Panel3D17 cap='Program Manager group name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[3060, 1740, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D16 VBX:SSPanel geom=[180, 3950, 1330, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 4380, 5820, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D14 VBX:SSPanel geom=[120, 3120, 5820, 750] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D15 VBX:SSPanel geom=[3060, 3195, 2800, 600] parent=Panel3D14 cap='Default language' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D19 VBX:SSPanel geom=[3180, 3435, 2580, 330] parent=Panel3D15 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT f VBX:SSPanel geom=[195, 3195, 2805, 600] parent=Panel3D14 cap='Default specific platform' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D21 VBX:SSPanel geom=[315, 3435, 2580, 330] parent=f cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D13 VBX:SSPanel geom=[120, 1740, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D12 VBX:SSPanel geom=[3060, 1200, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[120, 660, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[4330, 3950, 1550, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[3060, 660, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[120, 1200, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[3060, 120, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[120, 120, 2880, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[3060, 4775, 2820, 555] parent=Panel3D8 cap='Enter your ID number:' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[195, 4775, 2820, 555] parent=Panel3D8 cap='Enter your name:' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form FileForm geom=[1845, 1770, 6060, 4215] controls=21 drawn=21 overlap_pairs=36
+  classes [('VBX:SSPanel', 13), ('VBX:SSCommand', 2), ('Label', 2), ('DirListBox', 1), ('DriveListBox', 1), ('FileListBox', 1), ('TextBox', 1)]
+  parents [('Panel3D1', 4), ('Panel3D8', 2), ('Panel3D7', 2), ('Panel3D5', 2), ('Panel3D6', 2), ('Panel3D4', 2), (None, 1), ('Panel3D9', 1), ('Panel3D3', 1), ('Panel3D2', 1), ('Panel3D10', 1), ('Panel3d2342', 1), ('fontnamePanel', 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 6060, 4220] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 3885, 5820, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[4320, 3480, 1550, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[3060, 120, 2870, 3310] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[3135, 195, 2715, 2490] parent=Panel3D7 cap='Directories' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[3255, 720, 2460, 1860] parent=Panel3D5 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[3135, 2700, 2715, 660] parent=Panel3D7 cap='Drives' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[3235, 2950, 2500, 345] parent=Panel3D3 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[120, 120, 2870, 3690] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[195, 195, 2715, 3540] parent=Panel3D6 cap='File Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[315, 795, 2460, 2790] parent=Panel3D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3d2342 VBX:SSPanel geom=[315, 435, 2460, 275] parent=Panel3D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT fontnamePanel VBX:SSPanel geom=[195, 3130, 2720, 600] parent=Panel3D6 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form GroupForm geom=[3660, 3570, 9015, 6720] controls=67 drawn=54 overlap_pairs=74
+  classes [('VBX:SSPanel', 23), ('VBX:SSCommand', 10), ('Label', 7), ('VBX:SSCheck', 6), ('ComboBox', 2), ('ListBox', 2), ('FileListBox', 2), ('DriveListBox', 1), ('DirListBox', 1)]
+  parents [('Panel3D1', 9), ('Panel3D10', 8), ('Panel3D9', 6), ('Panel3D6', 3), ('Panel3D7', 3), ('Panel3D5', 3), ('Panel3D129', 2), ('GroupNamePanel', 2), ('Panel3D13', 2), ('Panel3D4', 2), ('Panel3D11', 2), ('fontlist_panel', 2), (None, 1), ('Panel3D2[0]', 1), ('selected_panel', 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 8610, 6375] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D129 VBX:SSPanel geom=[3070, 4780, 5400, 1170] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[3080, 4855, 5300, 1020] parent=Panel3D129 cap='Group functions' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[120, 585, 2985, 5370] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT GroupNamePanel VBX:SSPanel geom=[195, 660, 2840, 870] parent=Panel3D6 cap='Total groups' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[0] VBX:SSPanel geom=[315, 1135, 2640, 330] parent=GroupNamePanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT selected_panel VBX:SSPanel geom=[195, 1545, 2840, 3680] parent=Panel3D6 cap='Fonts in this group' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D14 VBX:SSPanel geom=[315, 1785, 2640, 3375] parent=selected_panel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[195, 5235, 2840, 640] parent=Panel3D6 cap='Activate afterwards' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[1] VBX:SSPanel geom=[315, 5475, 2640, 330] parent=Panel3D8 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 6030, 6400, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT PercentRead VBX:SSPanel geom=[6575, 6030, 1900, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D13 VBX:SSPanel geom=[4620, 585, 1380, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[6070, 585, 2400, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[3160, 585, 1380, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[120, 120, 8350, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[3160, 1170, 5310, 3550] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT fontlist_panel VBX:SSPanel geom=[3235, 1245, 2535, 3410] parent=Panel3D7 cap='Fonts found' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D15 VBX:SSPanel geom=[3355, 1785, 2295, 2790] parent=fontlist_panel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[5845, 4000, 2540, 640] parent=Panel3D7 cap='Drives' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D17 VBX:SSPanel geom=[5965, 4240, 2300, 350] parent=Panel3D3 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[5840, 1245, 2535, 2740] parent=Panel3D7 cap='Directories' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D16 VBX:SSPanel geom=[5960, 1785, 2295, 2085] parent=Panel3D5 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form RestartForm geom=[1935, 2760, 5370, 2475] controls=12 drawn=12 overlap_pairs=6
+  classes [('VBX:SSPanel', 4), ('Label', 4), ('VBX:SSOption', 2), ('VBX:SSCommand', 2)]
+  parents [('Panel3D1', 5), ('Panel3D3', 2), ('Panel3D2', 2), ('Panel3D11', 2), (None, 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 5385, 2490] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[1920, 1785, 1500, 525] parent=Panel3D1 cap='ATM' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[2925, 1150, 2190, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[225, 1155, 2190, 525] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form PrintFrm geom=[570, 2295, 8700, 6540] controls=134 drawn=102 overlap_pairs=549
+  classes [('VBX:SSPanel', 45), ('Label', 17), ('VBX:SSCommand', 13), ('TextBox', 10), ('ComboBox', 9), ('VBX:SSRibbon', 5), ('FileListBox', 1), ('ListBox', 1), ('VBX:SSFrame', 1)]
+  parents [('GeneralOptions', 7), ('Panel3D9', 6), ('Panel3D1', 5), ('Panel3D12', 5), ('OptionsFrame', 5), ('Panel3D20', 5), ('Panel3D17', 4), ('SampleOptions', 4), ('Panel3D32421', 4), ('Panel3D7', 3), ('Panel3D5', 3), ('Panel3D21', 3), ('InventOptions', 3), ('LabelPanel', 3), ('TitlePanel', 3)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 8610, 6360] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[2900, 585, 5565, 1470] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[5020, 660, 3375, 1305] parent=Panel3D3 cap='Print functions' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D26 VBX:SSPanel geom=[7240, 1410, 795, 360] parent=Panel3D7 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D25 VBX:SSPanel geom=[5095, 900, 1550, 360] parent=Panel3D7 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D34d7 VBX:SSPanel geom=[7240, 900, 795, 360] parent=Panel3D7 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[2975, 660, 2025, 1305] parent=Panel3D3 cap='Printout styles' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[3050, 900, 1875, 990] parent=Panel3D8 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 6030, 8360, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D13 VBX:SSPanel geom=[120, 585, 2700, 5385] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT GroupNamePanel VBX:SSPanel geom=[195, 660, 2550, 870] parent=Panel3D13 cap='Total groups:' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[9] VBX:SSPanel geom=[315, 1135, 2325, 330] parent=GroupNamePanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT selected_panel VBX:SSPanel geom=[195, 1535, 2550, 4380] parent=Panel3D13 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[315, 5455, 2325, 360] parent=selected_panel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D14 VBX:SSPanel geom=[315, 1775, 2325, 3570] parent=selected_panel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D12 VBX:SSPanel geom=[120, 135, 8350, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT OptionsFrame VBX:SSFrame geom=[2900, 2070, 5550, 3890] parent=Panel3D1 cap='General options' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D17 VBX:SSPanel geom=[3020, 5610, 5310, 260] parent=OptionsFrame cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT SampleOptions VBX:SSPanel geom=[3020, 2430, 5310, 3100] parent=OptionsFrame cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[3095, 4030, 5160, 1100] parent=SampleOptions cap='Alphabet text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[6] VBX:SSPanel geom=[3215, 4480, 850, 330] parent=Panel3D5 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D21 VBX:SSPanel geom=[5690, 3060, 2560, 980] parent=SampleOptions cap='Paragraph text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D22 VBX:SSPanel geom=[7120, 3555, 795, 360] parent=Panel3D21 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[2] VBX:SSPanel geom=[5810, 3555, 850, 330] parent=Panel3D21 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D20 VBX:SSPanel geom=[3095, 3060, 2560, 980] parent=SampleOptions cap='Custom text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[5] VBX:SSPanel geom=[4525, 3570, 850, 330] parent=Panel3D20 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[4] VBX:SSPanel geom=[3215, 3555, 700, 330] parent=Panel3D20 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[3095, 2505, 5160, 555] parent=SampleOptions cap='Title text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT InventOptions VBX:SSPanel geom=[3020, 2430, 5310, 3100] parent=OptionsFrame cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D32421 VBX:SSPanel geom=[3095, 3610, 2250, 705] parent=InventOptions cap='Columns' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[7] VBX:SSPanel geom=[4370, 3850, 850, 330] parent=Panel3D32421 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[3] VBX:SSPanel geom=[3305, 3850, 700, 330] parent=Panel3D32421 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D23 VBX:SSPanel geom=[3095, 2505, 5160, 555] parent=InventOptions cap='Title text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D24 VBX:SSPanel geom=[3095, 3060, 5160, 555] parent=InventOptions cap='Label text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT ChartOptions VBX:SSPanel geom=[3020, 2430, 5310, 3100] parent=OptionsFrame cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[3095, 2505, 5160, 555] parent=ChartOptions cap='Title text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT GeneralOptions VBX:SSPanel geom=[3020, 2430, 5310, 3100] parent=OptionsFrame cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[6980, 4380, 1270, 555] parent=GeneralOptions cap='Right margin' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D16 VBX:SSPanel geom=[5690, 4380, 1270, 555] parent=GeneralOptions cap='Left margin' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D18 VBX:SSPanel geom=[4380, 4380, 1290, 555] parent=GeneralOptions cap='Bottom margin' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT e VBX:SSPanel geom=[3095, 4380, 1270, 555] parent=GeneralOptions cap='Top margin' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT LabelPanel VBX:SSPanel geom=[3095, 3165, 5160, 660] parent=GeneralOptions cap='Label font' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[1] VBX:SSPanel geom=[7325, 3435, 850, 330] parent=LabelPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT TitlePanel VBX:SSPanel geom=[3095, 2505, 5160, 660] parent=GeneralOptions cap='Title font' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2[0] VBX:SSPanel geom=[7325, 2775, 850, 330] parent=TitlePanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D15 VBX:SSPanel geom=[3095, 3825, 5160, 555] parent=GeneralOptions cap='Custom text' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form SmallForm geom=[1725, 3900, 6300, 825] controls=12 drawn=11 overlap_pairs=8
+  classes [('VBX:SSCommand', 8), ('VBX:SSPanel', 3)]
+  parents [('Panel3D2', 8), ('Panel3D1', 2), (None, 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 6300, 840] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 520, 6060, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[120, 120, 6060, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form PromptForm geom=[1560, 2580, 6345, 2655] controls=25 drawn=19 overlap_pairs=31
+  classes [('VBX:SSPanel', 9), ('VBX:SSCheck', 5), ('ComboBox', 2), ('VBX:SSCommand', 2), ('FileListBox', 1)]
+  parents [('Panel3D9', 5), ('Panel3D1', 3), ('Panel3D2', 3), (None, 2), ('Panel3D3', 2), ('Panel3D8', 1), ('Panel3D4[1]', 1), ('e', 1), ('Panel3D5[9]', 1)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 6090, 2360] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT PercentRead VBX:SSPanel geom=[5025, 2025, 950, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 2025, 4830, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[120, 120, 5850, 1860] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[3060, 195, 2840, 1710] parent=Panel3D2 cap='Group functions' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[195, 810, 2840, 620] parent=Panel3D2 cap='Activate afterwards' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4[1] VBX:SSPanel geom=[315, 1050, 2640, 330] parent=Panel3D8 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT e VBX:SSPanel geom=[195, 195, 2840, 620] parent=Panel3D2 cap='Selected group name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5[9] VBX:SSPanel geom=[315, 435, 2640, 330] parent=e cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form MainForm geom=[3330, 4410, 8700, 6585] controls=158 drawn=157 overlap_pairs=675
+  classes [('VBX:SSPanel', 64), ('TextBox', 29), ('Label', 24), ('ComboBox', 17), ('VBX:SSCommand', 14), ('VBX:SSCheck', 7), ('VBX:SSFrame', 1), ('HScrollBar', 1)]
+  parents [('Panel3D2', 12), ('Panel3D3', 9), ('Panel4D4', 9), ('Panel3D16', 8), ('Panel4D9', 8), ('Panel4D11', 8), ('Panel4D10', 8), ('xxxPanel', 7), ('Panel3D13', 7), ('Panel4D12', 6), ('FrameFontInfo[0]', 4), ('Panel4D6', 4), ('Panel4D8', 4), ('Panel4D21', 4), ('Panel3D1', 3)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 8610, 6360] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 6030, 8360, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[120, 120, 8350, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT FrameFontInfo[0] VBX:SSFrame geom=[120, 480, 8355, 5490] parent=Panel3D1 cap='TrueType font data' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D12 VBX:SSPanel geom=[6400, 5280, 1950, 525] parent=FrameFontInfo[0] cap='f' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D14 VBX:SSPanel geom=[4400, 5280, 1950, 525] parent=FrameFontInfo[0] cap='f' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D16 VBX:SSPanel geom=[4400, 840, 3960, 4380] parent=FrameFontInfo[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D22 VBX:SSPanel geom=[4475, 2990, 1455, 555] parent=Panel3D16 cap='Italic Angle' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT xxxPanel VBX:SSPanel geom=[4475, 3920, 3810, 1245] parent=Panel3D16 cap='Platform type:' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D18 VBX:SSPanel geom=[6095, 4145, 2080, 330] parent=xxxPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D25 VBX:SSPanel geom=[6095, 4790, 2080, 330] parent=xxxPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D23 VBX:SSPanel geom=[4535, 4790, 1320, 285] parent=xxxPanel cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT f VBX:SSPanel geom=[5990, 3310, 2300, 585] parent=Panel3D16 cap='Protection' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D21 VBX:SSPanel geom=[6110, 3535, 2080, 330] parent=f cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT d VBX:SSPanel geom=[5990, 2710, 2300, 585] parent=Panel3D16 cap='Width Class' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D20 VBX:SSPanel geom=[6110, 2935, 2080, 330] parent=d cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT c VBX:SSPanel geom=[5990, 2110, 2300, 585] parent=Panel3D16 cap='Weight Class' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D19 VBX:SSPanel geom=[6110, 2335, 2080, 330] parent=c cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT b VBX:SSPanel geom=[5990, 1510, 2300, 585] parent=Panel3D16 cap='Proportion' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D17 VBX:SSPanel geom=[6110, 1735, 2080, 330] parent=b cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT a VBX:SSPanel geom=[5990, 915, 2300, 585] parent=Panel3D16 cap='Family Type' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D15 VBX:SSPanel geom=[6110, 1140, 2080, 330] parent=a cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D13 VBX:SSPanel geom=[4475, 915, 1455, 2055] parent=Panel3D16 cap='Actual Style' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[240, 840, 4080, 4700] parent=FrameFontInfo[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[315, 4910, 3930, 555] parent=Panel3D3 cap='Trademark' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[315, 4340, 3930, 555] parent=Panel3D3 cap='Postscript Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT e VBX:SSPanel geom=[3220, 3770, 1020, 555] parent=Panel3D3 cap='Vendor ID' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[315, 3770, 2870, 555] parent=Panel3D3 cap='Version' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[315, 3200, 3930, 555] parent=Panel3D3 cap='Unique ID' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[315, 2620, 3930, 555] parent=Panel3D3 cap='Copyright' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[315, 2060, 3930, 555] parent=Panel3D3 cap='Style' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[315, 1480, 3930, 555] parent=Panel3D3 cap='Family' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[315, 915, 3930, 555] parent=Panel3D3 cap='Windows Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D3 VBX:SSPanel geom=[3300, 840, 5060, 725] parent=FrameFontInfo[1] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT ttt VBX:SSPanel geom=[5850, 915, 2430, 590] parent=Panel4D3 cap='Family Subclass' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D13 VBX:SSPanel geom=[5970, 1135, 2200, 330] parent=ttt cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT sss VBX:SSPanel geom=[3375, 915, 2430, 590] parent=Panel4D3 cap='Family Class' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D5 VBX:SSPanel geom=[3495, 1135, 2220, 330] parent=sss cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D9 VBX:SSPanel geom=[240, 840, 2985, 4950] parent=FrameFontInfo[1] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT rrr VBX:SSPanel geom=[315, 5120, 2830, 590] parent=Panel4D9 cap='X Height' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D18 VBX:SSPanel geom=[435, 5340, 2610, 330] parent=rrr cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT nnn VBX:SSPanel geom=[315, 2720, 2830, 590] parent=Panel4D9 cap='Stroke Variation' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D17 VBX:SSPanel geom=[435, 2940, 2610, 330] parent=nnn cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT qqq VBX:SSPanel geom=[315, 4520, 2830, 590] parent=Panel4D9 cap='Midline' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D22 VBX:SSPanel geom=[435, 4740, 2610, 330] parent=qqq cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT mmm VBX:SSPanel geom=[315, 2120, 2830, 590] parent=Panel4D9 cap='Contrast' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D16 VBX:SSPanel geom=[435, 2340, 2610, 330] parent=mmm cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT ppp VBX:SSPanel geom=[315, 3920, 2830, 590] parent=Panel4D9 cap='Letterform' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D20 VBX:SSPanel geom=[435, 4140, 2610, 330] parent=ppp cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT lll VBX:SSPanel geom=[315, 1520, 2830, 590] parent=Panel4D9 cap='Weight' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D15 VBX:SSPanel geom=[435, 1740, 2610, 330] parent=lll cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT ooo VBX:SSPanel geom=[315, 3320, 2830, 590] parent=Panel4D9 cap='Arm Style' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D19 VBX:SSPanel geom=[435, 3540, 2610, 330] parent=ooo cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT kkk VBX:SSPanel geom=[315, 915, 2830, 590] parent=Panel4D9 cap='Serif Style' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D14 VBX:SSPanel geom=[435, 1140, 2610, 330] parent=kkk cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D4 VBX:SSPanel geom=[3300, 1630, 5060, 3720] parent=FrameFontInfo[1] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D12 VBX:SSPanel geom=[6670, 2730, 1600, 1515] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D6 VBX:SSPanel geom=[6670, 1705, 1600, 1005] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3a VBX:SSPanel geom=[6670, 4760, 1600, 510] parent=Panel4D4 cap='Em percentage:' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D11 VBX:SSPanel geom=[3375, 3250, 3260, 1005] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D8 VBX:SSPanel geom=[3375, 2230, 1600, 1005] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D21 VBX:SSPanel geom=[5020, 2230, 1600, 1005] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT uuu VBX:SSPanel geom=[5020, 1705, 1600, 510] parent=Panel4D4 cap='Avg. Width' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D10 VBX:SSPanel geom=[3375, 4270, 3260, 1005] parent=Panel4D4 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D7 VBX:SSPanel geom=[3375, 1705, 1600, 510] parent=Panel4D4 cap='Em Units' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+ form ATMForm geom=[2370, 3105, 8730, 5985] controls=152 drawn=151 overlap_pairs=650
+  classes [('VBX:SSPanel', 47), ('TextBox', 40), ('Label', 35), ('VBX:SSCommand', 18), ('ComboBox', 5), ('VBX:SSCheck', 4), ('VBX:SSFrame', 1), ('HScrollBar', 1)]
+  parents [('Panel3D2', 12), ('Panel4D6', 10), ('KernPanel', 10), ('Panel3D10', 9), ('Panel3D16', 9), ('Panel4D10', 8), ('PanelShit', 8), ('Panel4D12', 6), ('FrameFontInfo[0]', 5), ('Panel3D22', 4), ('Panel3D12', 4), ('Panel3D13', 4), ('Panel3D3', 4), ('Panel4D8', 4), ('Panel4D21', 4)]
+   CONT Panel3D1 VBX:SSPanel geom=[0, 0, 8610, 5660] parent=None cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Statusbar VBX:SSPanel geom=[120, 5310, 8360, 210] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D2 VBX:SSPanel geom=[120, 120, 8350, 360] parent=Panel3D1 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT FrameFontInfo[0] VBX:SSFrame geom=[120, 480, 8355, 4770] parent=Panel3D1 cap='Type1 font data' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D6 VBX:SSPanel geom=[240, 3370, 4080, 1155] parent=FrameFontInfo[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D10 VBX:SSPanel geom=[315, 3445, 3930, 1005] parent=Panel3D6 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT MSDefaultPanel2 VBX:SSPanel geom=[390, 3565, 580, 615] parent=Panel3D10 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D14 VBX:SSPanel geom=[4400, 4600, 1950, 525] parent=FrameFontInfo[0] cap='f' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D5 VBX:SSPanel geom=[6400, 4600, 1950, 525] parent=FrameFontInfo[0] cap='f' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D16 VBX:SSPanel geom=[4400, 825, 3960, 3700] parent=FrameFontInfo[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D22 VBX:SSPanel geom=[4475, 2205, 1455, 1005] parent=Panel3D16 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D12 VBX:SSPanel geom=[4475, 3225, 1455, 1005] parent=Panel3D16 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D26 VBX:SSPanel geom=[5990, 3895, 2300, 555] parent=Panel3D16 cap='Slant' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D23 VBX:SSPanel geom=[5990, 3305, 2300, 585] parent=Panel3D16 cap='Orientation' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D25 VBX:SSPanel geom=[6110, 3515, 2080, 330] parent=Panel3D23 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D18 VBX:SSPanel geom=[5990, 2705, 2300, 585] parent=Panel3D16 cap='Character Set' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D19 VBX:SSPanel geom=[6110, 2915, 2080, 330] parent=Panel3D18 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D7 VBX:SSPanel geom=[5990, 2095, 2300, 585] parent=Panel3D16 cap='Weight' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D8 VBX:SSPanel geom=[6110, 2320, 2080, 330] parent=Panel3D7 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT bbb VBX:SSPanel geom=[5990, 1495, 2300, 585] parent=Panel3D16 cap='Proportion' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D17 VBX:SSPanel geom=[6110, 1720, 2080, 330] parent=bbb cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT aaa VBX:SSPanel geom=[5990, 900, 2300, 585] parent=Panel3D16 cap='Family Type' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D15 VBX:SSPanel geom=[6110, 1125, 2080, 330] parent=aaa cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D13 VBX:SSPanel geom=[4475, 900, 1455, 1290] parent=Panel3D16 cap='Style' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D3 VBX:SSPanel geom=[240, 840, 4080, 2420] parent=FrameFontInfo[0] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D20 VBX:SSPanel geom=[315, 2060, 3930, 555] parent=Panel3D3 cap='Device Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D4 VBX:SSPanel geom=[315, 2630, 3930, 555] parent=Panel3D3 cap='Copyright' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D9 VBX:SSPanel geom=[315, 1490, 3930, 555] parent=Panel3D3 cap='Postscript Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel3D11 VBX:SSPanel geom=[315, 915, 3930, 555] parent=Panel3D3 cap='Family Name' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D6 VBX:SSPanel geom=[3070, 840, 5280, 4215] parent=FrameFontInfo[1] cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D7 VBX:SSPanel geom=[3145, 915, 1680, 1005] parent=Panel4D6 cap='Master Units (Em)' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D8 VBX:SSPanel geom=[3145, 1940, 1680, 1005] parent=Panel4D6 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D21 VBX:SSPanel geom=[4870, 1940, 1680, 1005] parent=Panel4D6 cap='' vis=True vis_src=未存（預設 True，runtime 描述子 default=-1）
+   CONT Panel4D10 VBX:SSPanel geom=[3145, 3980, 3400, 1005] parent=Panel4D6 cap=
