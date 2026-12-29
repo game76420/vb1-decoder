@@ -1,0 +1,20 @@
+after_v25mirror samples 92 counters {'forms': 760, 'instances': 14080, 'menus': 2532, 'nonvisual': 136, 'picture_sentinel': 486, 'pictures': 1327, 'visual': 11412}
+  coord_control      denom=11412 proven=11345 (99.41%) inferred=56 unresolved=11 coverage=99.9%
+    {'inferred:anchored_or_scan_inferred': 56, 'proven:anchored_grammar_proven': 11345, 'unresolved:geometry_none_PictureBox': 1, 'unresolved:geometry_none_VBX:CGroupBox': 1, 'unresolved:geometry_none_VBX:CSFORM': 3, 'unresolved:geometry_none_VBX:CSPict': 1, 'unresolved:geometry_none_VBX:ImageMan': 1, 'unresolved:geometry_none_VBX:MDIChild': 1, 'unresolved:geometry_none_VBX:Mh3dCalendar': 1, 'unresolved:geometry_none_VBX:MsgBlaster': 2}
+  size_control       denom=11412 proven=11345 (99.41%) inferred=56 unresolved=11 coverage=99.9%
+    {'inferred:anchored_or_scan_inferred': 56, 'proven:anchored_grammar_proven': 11345, 'unresolved:geometry_none_PictureBox': 1, 'unresolved:geometry_none_VBX:CGroupBox': 1, 'unresolved:geometry_none_VBX:CSFORM': 3, 'unresolved:geometry_none_VBX:CSPict': 1, 'unresolved:geometry_none_VBX:ImageMan': 1, 'unresolved:geometry_none_VBX:MDIChild': 1, 'unresolved:geometry_none_VBX:Mh3dCalendar': 1, 'unresolved:geometry_none_VBX:MsgBlaster': 2}
+  caption_control    denom= 7497 proven=6098 (81.34%) inferred=1399 unresolved=0 coverage=100.0%
+    {'inferred:caption-absent-empty-proven（prop0 缺存，空 caption 省略序列化）': 881, 'inferred:caption-absent-empty-proven（prop11 缺存，空 caption 省略序列化）': 175, 'inferred:caption-absent-empty-proven（prop15 缺存，空 caption 省略序列化）': 341, 'inferred:caption-absent-empty-proven（prop33 缺存，空 caption 省略序列化）': 1, 'inferred:vbx-prop11-seq-partial（推定）': 1, 'proven:ff00-seq': 5154, 'proven:ff00-seq_empty': 196, 'proven:vbx-prop11-seq': 480, 'proven:vbx-prop11-seq_empty': 15, 'proven:vbx-prop15-seq': 236, 'proven:vbx-prop15-seq_empty': 6, 'proven:vbx-prop22-seq': 10, 'proven:vbx-prop33-seq': 1}
+  color_render       denom=12172 proven=10006 (82.21%) inferred=2154 unresolved=12 coverage=99.9%
+    {'inferred:approx_hardcoded_form': 10, 'inferred:approx_hardcoded_palette': 747, 'inferred:default_property_paint_inferred': 1382, 'inferred:parsed_form_back_color_used': 11, 'inferred:stored_inferred_used': 4, 'proven:default_color_used': 4561, 'proven:default_form_back_used': 314, 'proven:parsed_form_back_color_used': 424, 'proven:stored_color_used': 4707, 'unresolved:form_not_drawn': 1, 'unresolved:not_drawn': 11}
+  font_render        denom= 9116 proven=0 (0.0%) inferred=9115 unresolved=1 coverage=99.99%
+    {'inferred:approx_hardcoded_no_parsed_font': 6890, 'inferred:parsed_font_used_family_substituted_style_proven': 2225, 'unresolved:not_drawn': 1}
+  border_render      denom=10572 proven=8057 (76.21%) inferred=2504 unresolved=11 coverage=99.9%
+    {'inferred:approx_hardcoded_per_class': 2504, 'proven:bevel_effective_value_used': 1211, 'proven:default_border_used': 5260, 'proven:stored_border_used': 1586, 'unresolved:not_drawn': 11}
+  zorder_instance    denom=11412 proven=0 (0.0%) inferred=11401 unresolved=11 coverage=99.9%
+    {'inferred:record_order_z_index_assigned': 11401, 'unresolved:not_drawn': 11}
+  picture_mode       denom= 1327 proven=1085 (81.76%) inferred=241 unresolved=1 coverage=99.92%
+    {'inferred:approx_mode_assumed_fit_form_icon': 213, 'inferred:dragicon_inset_badge_inferred': 12, 'inferred:ssribbon_crop_inferred': 16, 'proven:form_picture_crop_no_tile_proven': 23, 'proven:image_stretch_flag_proven_crop': 277, 'proven:image_stretch_flag_proven_stretch': 57, 'proven:mode_irrelevant_equal_size': 63, 'proven:picturebox_crop_or_metafile_proven': 665, 'unresolved:not_drawn': 1}
+  menu_render        denom= 2532 proven=0 (0.0%) inferred=2532 unresolved=0 coverage=100.0%
+    {'inferred:menu_bar_dropdown_drawn_state_inferred': 2532}
+composite {'equal_weight_proven_pct': 57.82, 'equal_weight_coverage_pct': 99.93, 'pooled_proven_pct': 61.89, 'pooled_proven': 47936, 'pooled_denominator': 77452}

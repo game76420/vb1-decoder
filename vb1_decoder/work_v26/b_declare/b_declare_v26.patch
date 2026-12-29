@@ -1,0 +1,450 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -9550,6 +9550,19 @@
+ _fp_pt(["VBX:StatusBar"], [10, 18], "u8")
+ _fp_pt(["VBX:StatusBar"], [11], "font")
+ _fp_pt(["VBX:TxtWnd"], [13], "u16")
++# 第二十六輪 B：VBX EV 未解串流整鏈走完定案（38 支子集）。
++# csPicture 21/30/37/49/56/58/59/63=u8、40-43/48/50=i32
++# （50 為 f32 1.0 位元組，僅定寬）、52=u16，MultiLabel 3/3
++# 整鏈走完至 ff 尾段，EV(22,25) 缺存判預設。
++# GRAPH 35/37/40/41=u8（MODEL DrawMode/RandomData/Labels/
++# LegendStyle）、81=u16arr GraphData 陣列、107-117=u16 尾段
++# 槽，WINTRIV/InvestorsToolkit 3/3 整鏈走完，EV(6,7) 預設。
++_fp_pt(["VBX:csPicture"], [21, 30, 37, 49, 56, 58, 59, 63], "u8")
++_fp_pt(["VBX:csPicture"], [40, 41, 42, 43, 48, 50], "i32")
++_fp_pt(["VBX:csPicture"], [52], "u16")
++_fp_pt(["VBX:GRAPH"], [35, 37, 40, 41], "u8")
++_fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
++_fp_pt(["VBX:GRAPH"], [81], "u16arr")
+ 
+ # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
+ # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
+@@ -9798,6 +9811,25 @@
+                 flag = stream[pos + 5 + ln]
+                 val = (name, round(size, 3), flag)
+                 pos += 6 + ln
++            elif typ == "u16arr":
++                # 第二十六輪 B：u16 count + count*u16 資料陣列
++                # （GRAPH prop81 GraphData：04 00 後 4 個 u16
++                # 值，WINTRIV/InvestorsToolkit 3/3 整鏈走完）
++                _n = struct.unpack_from("<H", stream, pos)[0]
++                pos += 2
++                val = list(struct.unpack_from(
++                    "<%dH" % _n, stream, pos))
++                pos += 2 * _n
++            elif typ == "str16":
++                # 第二十六輪 B：u16 長度字串（MListBox prop72
++                # 欄寬表 "04.56"，HebrewCalendar 5/5 整鏈走完；
++                # 主表 str 誤讀首字節長度留 '6' 假 pid54）
++                _n = struct.unpack_from("<H", stream, pos)[0]
++                pos += 2
++                if pos + _n > len(stream):
++                    return _ret(False, "str16-overrun %d" % pid)
++                val = stream[pos:pos + _n].decode("latin1")
++                pos += _n
+             elif typ == "vsblob11":
+                 # VideoSoft 常數尾塊（Elastic/vsInForm 等 5 類實測），
+                 # 僅完全吻合跳過並保留 raw，語意未解
+@@ -9862,9 +9894,17 @@
+                        28: "bool"}],
+     # Grid：5/7=u8（Top/Height 槽以 u8 存非預設值變體）、
+     # 48=u16（空白槽），子集 4 例由未解轉整鏈走完。
++    # 第二十六輪 B 擴充：17=u8 空白槽、49=u16、54=i32、
++    # 0=u8 尾槽（GradeBook/MathWiz/Parsec 等 6/6 走完）
+     "VBX:Grid": [{39: "pic", 41: "u8", 5: "u8", 7: "u8",
+-                  48: "u16"}],
+-    "VBX:GRAPH": [{48: "pic"}],
++                  48: "u16", 17: "u8", 49: "u16", 54: "i32",
++                  0: "u8"}],
++    # 第二十六輪 B：MListBox 50=u8/72=str16（HebrewCalendar
++    # 5/5 整鏈走完，EV(4,23) 缺存判預設）
++    "VBX:MListBox": [{50: "u8", 72: "str16", 102: "u8",
++                      104: "u8", 107: "u8", 108: "u8", 78: "u8", 81: "u8", 85: "u8",
++                      95: "u8"}],
++    "VBX:GRAPH": [{48: "pic"}, {80: "u16"}],  # 80=u16 變體（InvestorsToolkit）
+     "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
+     # CGroupBox5=ForeColor（MODEL 序號，color 值如 0x00FF0000）；
+     # 主表 u16 為另一變體，Register 3/3 以 color 整鏈走完。
+@@ -15337,6 +15377,10 @@
+     # currency kind 有 DWORD 載入誤標（BitBlt 末引數等），
+     # 寬度由 frame 定案：4=Long、8=Currency。
+     "currency": {4, 8}, "variant": {2, 4, 8}, "far": {2, 4},
++    # 第二十六輪 B：Len() 回 Long，傳入 Integer Declare 引數
++    # 時隱含轉換寬 2（GetModuleFileName frame8=2+4+2、
++    # GetProfileString frame18=4*4+2 對照），寬度由 frame 定。
++    "len": {2, 4},
+     "unknown": {2, 4, 8}, "callresult": {2, 4, 8}, "return": set(),
+ }
+ 
+@@ -15344,7 +15388,17 @@
+ def _vb23_declare_kind_of_load(m):
+     if "ADDR" in m:
+         return "addr"
+-    if "STRING" in m or "FARREF" in m:
++    if m == "LOAD_LOCAL_STRING_DEREF":
++        # 第二十六輪 B：2B 載入（作陣列索引/ADD_INT 運算元；
++        # CascadeChildWindows frame2、WinExec frame6=4+2）。
++        return "int"
++    if "FARREF" in m and "STRING" not in m:
++        # 第二十六輪 B：FARREF 為 far 參照（位址），字串實參
++        # 由 DECLARE_FARCALL/STRING_OP 轉換標記；無 fixup 時
++        # 為 ByRef 位址（VmxFlush），有 FARCALL+fixup 時為
++        # 字串（Stab_NED）。
++        return "addr"
++    if "STRING" in m:
+         return "string"
+     if "DOUBLE" in m:
+         return "double"
+@@ -15379,6 +15433,7 @@
+         ops, tok = ins["operands"], ins["token"]
+         if m.startswith("BOS"):
+             after_bos, frame, fixups = True, None, []
++            pending_temp = None
+             continue
+         if tok in direct_tokens or tok == indirect_token:
+             nargs = ops[0] if ops else 0
+@@ -15416,7 +15471,10 @@
+                 pending_temp = None
+             elif stack and stack[-1] in (
+                     "string", "far", "variant", "unknown",
+-                    "callresult"):
++                    "callresult", "addr", "long"):
++                # 第二十六輪 B：addr/long 為字串資料 far ptr
++                # 時同轉字串（LOAD_DESC_FARREF_C/LOAD_FIELD_
++                # DWORD+RUNTIME_CALL_FRAME，GetProfileString）
+                 stack[-1] = "string"
+             continue
+         if m.startswith("STRING_OP") and m != "STRING_OP_B":
+@@ -15426,7 +15484,13 @@
+         if m == "STRING_OP_B":
+             continue
+         if "STORE" in m and "VARIANT" in m:
+-            pending_temp = pop()
++            if stack and stack[-1] == "return":
++                # 第二十六輪 B：頂為回傳槽＝無值可存，operand
++                # descriptor 的 variant 物化為 temp 引數，
++                # 待 RUNTIME_CALL_FRAME 轉字串 far ptr。
++                pending_temp = "variant"
++            else:
++                pending_temp = pop()
+             continue
+         if after_bos and m in ("PUSH_0", "PUSH_0B", "PUSH_0C"):
+             stack.append("return")
+@@ -15453,6 +15517,19 @@
+             if stack:
+                 stack[-1] = "string"
+             continue
++        if m in ("ARG_FRAME_STORE", "ARG_FRAME_STORE_B"):
++            # 第二十六輪 B：引數框槽 pop dword 存入，頂值
++            # 佔 4B（SendMessage PUSH_0+ARG_FRAME_STORE
++            # frame10=2+2+2+4、WinHelp dwData=0 對照）。
++            if stack and stack[-1] != "return":
++                stack[-1] = "long"
++            continue
++        if m == "INIT_LOCAL_DESC":
++            # 第二十六輪 B：local descriptor temp push
++            # （pseudo 段 width3；BioBase WinHelp dwData
++            # temp frame12=2+4+2+4）。
++            stack.append("variant")
++            continue
+         if m.startswith(("COERCE_", "TAG_", "TYPE_DESC",
+                          "PUSH_TYPE", "EXPR_MARK", "MARK_", "NOP",
+                          "BREAK_", "STMT_", "PROC_", "END_",
+@@ -15478,13 +15555,70 @@
+         if m.startswith("PUSH_"):
+             stack.append("int")
+             continue
++        if m == "GET_PROP_DESC_C":
++            # 第二十六輪 B：descriptor 屬性讀取不彈物件
++            # （pseudo 段 push variant；FS.EXE WinHelp hWnd
++            # 前無物件 push，舊版誤彈回傳槽）。
++            stack.append("variant")
++            continue
+         if "GET_PROP" in m:
+             pop()
+             stack.append("variant")
+             continue
++        if m == "LOAD_PROP_REF":
++            # 第二十六輪 B：彈維度索引（pseudo 段同判準；
++            # IconWorks WritePrivateProfileString arg3
++            # LOAD_DESC_WORD+LOAD_PROP_REF+GET_PROP_DESC_B）。
++            if len(ops) > 1 and 0x8000 <= ops[1] < 0x9000:
++                pop()
++            for _ in range(ops[0] if len(ops) > 1
++                           and 1 <= ops[0] <= 4 else 1):
++                pop()
++            stack.append("variant")
++            continue
++        if m.startswith("RESOLVE_PROP_DESC"):
++            # 第二十六輪 B：彈物件、push 屬性參照（pseudo
++            # _VB23_PROP_RESOLVE 同效果；PrintLabel WinHelp）。
++            pop()
++            stack.append("variant")
++            continue
++        if m.startswith("LOAD_ARRAY_ELEM"):
++            # 第二十六輪 B：彈維度索引（operand[0]=dim，
++            # 0x8000=整陣列參照無索引，pseudo 段同判準），
++            # 依尾綴定 kind（_D=元素位址，NED Stab_NED）。
++            if not (ops and ops[0] >= 0x8000):
++                for _ in range(ops[0] if ops and 1 <= ops[0] <= 8
++                               else 1):
++                    pop()
++            if m.endswith(("_D", "_ADDR", "_ADDR_B")):
++                stack.append("addr")
++            else:
++                stack.append(_vb23_declare_kind_of_load(m))
++            continue
++        if m.startswith("LOAD_FIELD"):
++            # 第二十六輪 B：彈 base far ptr、push 欄位值
++            # （handler 證實；ExtractIcon LOAD_GLOBAL_ADDR_B+
++            # LOAD_FIELD_DWORD_B+DECLARE_FARCALL=字串引數）。
++            if stack and stack[-1] != "return":
++                pop()
++            stack.append(_vb23_declare_kind_of_load(m))
++            continue
+         if m.startswith("LOAD"):
+             stack.append(_vb23_declare_kind_of_load(m))
+             continue
++        if m == "STORE_LOCAL_ADDR":
++            # 第二十六輪 B：ByRef temp 引數（pseudo 段
++            # arg_ref(val) pop 後 push；WinHelp dwData=0、
++            # VmxGet 兩 temp 引數 frame 對照），頂轉位址
++            # 不彈出，寬度 4。
++            if stack and stack[-1] != "return":
++                stack[-1] = "addr"
++            else:
++                stack.append("addr")
++            continue
++        if m.startswith("STORE_FIELD"):
++            pop(); pop()
++            continue
+         if m.startswith("STORE_"):
+             pop()
+             continue
+@@ -15500,13 +15634,13 @@
+             elif "CMP" in m or "_EQ" in m or "_NE" in m or \
+                     "_LT" in m or "_GT" in m:
+                 k = "int"
+-            elif "_LONG" in m:
++            elif "_LONG" in m or m.startswith("LONG_"):
+                 k = "long"
+-            elif "_SINGLE" in m:
++            elif "_SINGLE" in m or m.startswith("SINGLE_"):
+                 k = "single"
+-            elif "_DOUBLE" in m:
++            elif "_DOUBLE" in m or m.startswith("DOUBLE_"):
+                 k = "double"
+-            elif "_INT" in m:
++            elif "_INT" in m or m.startswith("INT_"):
+                 k = "int"
+             elif "VARIANT_" in m:
+                 k = "variant"
+@@ -15517,8 +15651,14 @@
+         if m.startswith("IF_"):
+             pop()
+             continue
++        if m == "RGB_FN":
++            pop(); pop(); pop(); stack.append("long")
++            continue
++        if m == "ASC_FN":
++            pop(); stack.append("int")
++            continue
+         if m == "LEN_FN":
+-            pop(); stack.append("long")
++            pop(); stack.append("len")
+             continue
+         if m == "VAL_FN":
+             pop(); stack.append("double")
+@@ -15554,12 +15694,10 @@
+             for j in range(nargs - 1, -1, -1):
+                 starts[j] = a
+                 a += widths[j]
+-            for j, k in enumerate(kinds):
+-                base = k or ""
+-                while base.startswith("temp:"):
+-                    base = base[5:]
+-                if base == "string" and starts[j] not in fixups:
+-                    return
++            # 第二十六輪 B：string kind 不必有 fixup（VB2
++            # 字串引數可無 cleanup fixup，VmxGet/VmxDelete
++            # frame 對照）；fixup 仍須落在寬4 引數起點，
++            # 字串位置由 kind+fixup 聯集判定（solve_call）。
+             start_set = set(starts.values())
+             for f in fixups:
+                 if f not in start_set:
+@@ -15604,8 +15742,11 @@
+             for i in range(nargs - 1, -1, -1):
+                 starts[i] = acc
+                 acc += w[i]
+-            strpos = tuple(i for i in range(nargs)
+-                           if starts[i] in fixups)
++            strpos = tuple(
++                i for i in range(nargs)
++                if starts[i] in fixups
++                or (kinds[i] or "").removeprefix("temp:")
++                .removeprefix("temp:") == "string")
+             sols.add((tuple(kinds), w, strpos))
+     ws = {(w, sp) for _k, w, sp in sols}
+     if len(ws) != 1:
+@@ -15708,6 +15849,94 @@
+     return out, stats
+ 
+ 
++# --- 第二十六輪 B：跨樣本同名同 DLL 型別轉移（推定層）---
++# 表由 99 支 VB2/VB3 語料靜態證據彙整：同 (DLL 正規化, 函式名
++# 小寫, nargs) 在 >=2 支不同樣本以呼叫端 frame/fixup/push
++# 證據解出唯一逐引數型別簽名、且無任何衝突簽名者入表
++# （98 條）。套用於本樣本無唯一解證據的 Declare 時計推定，
++# 與本樣本證據 typed_complete 分開計數（signature_typed_
++# complete 不變，另設 _transfer 欄位）；受贈者本身未解故
++# 必非 donor（leave-one-out 性質）。守衛：nargs 相符、frame
++# 已知時寬度和相符、本樣本部分型別/字串位置不衝突、有呼叫
++# 點但無 frame/部分證據可核對者不套用。型別碼 I=Integer
++# L=Long S=String A=Any(ByRef) F=Single D=Double C=Currency，
++# 後綴數字為 frame 寬度；值第二項為 donor 樣本數。
++_VB23_DECLARE_TRANSFER = {
++    'gdi|abortdoc|1': ('I2', 2), 'gdi|bitblt|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 9), 'gdi|createcompatiblebitmap|3': ('I2,I2,I2', 3), 'gdi|createcompatibledc|1': ('I2', 7),
++    'gdi|createfont|14': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4', 3), 'gdi|createpen|3': ('I2,I2,L4', 3), 'gdi|deletedc|1': ('I2', 7), 'gdi|deleteobject|1': ('I2', 6),
++    'gdi|escape|5': ('I2,I2,I2,L4,L4', 2), 'gdi|getdevicecaps|2': ('I2,I2', 7), 'gdi|getstockobject|1': ('I2', 2), 'gdi|lineto|3': ('I2,I2,I2', 2),
++    'gdi|moveto|3': ('I2,I2,I2', 2), 'gdi|restoredc|2': ('I2,I2', 3), 'gdi|savedc|1': ('I2', 3), 'gdi|selectobject|2': ('I2,I2', 13),
++    'gdi|setmapmode|2': ('I2,I2', 2), 'gdi|settextalign|2': ('I2,I2', 2), 'gdi|stretchblt|11': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4', 8), 'gdi|textout|5': ('I2,I2,I2,S4,I2', 3),
++    'kernel|freelibrary|1': ('I2', 3), 'kernel|getfreespace|1': ('I2', 13), 'kernel|getmodulefilename|3': ('I2,S4,I2', 3), 'kernel|getmodulehandle|1': ('S4', 6),
++    'kernel|getmoduleusage|1': ('I2', 3), 'kernel|getprivateprofileint|4': ('S4,S4,I2,S4', 12), 'kernel|getprofileint|3': ('S4,S4,I2', 5), 'kernel|getsystemdirectory|2': ('S4,I2', 4),
++    'kernel|getwindowsdirectory|2': ('S4,I2', 13), 'kernel|globalalloc|2': ('I2,L4', 4), 'kernel|globalfree|1': ('I2', 4), 'kernel|globallock|1': ('I2', 5),
++    'kernel|globalunlock|1': ('I2', 5), 'kernel|hmemcpy|3': ('A4,A4,L4', 2), 'kernel|loadlibrary|1': ('S4', 3), 'kernel|lstrcpy|2': ('S4,S4', 3),
++    'kernel|sethandlecount|1': ('I2', 2), 'kernel|winexec|2': ('S4,I2', 5), 'mmsystem|mcigeterrorstring|3': ('L4,S4,I2', 2), 'mmsystem|sndplaysound|2': ('S4,I2', 12),
++    'pporient|pporient|2': ('I2,I2', 2), 'psetup|doprintersetup|4': ('I2,S4,S4,S4', 2), 'qcard|adjustcardblocked|2': ('I2,I2', 3), 'qcard|dealcard|4': ('I2,I2,I2,I2', 4),
++    'qcard|dodrag|3': ('I2,I2,I2', 2), 'qcard|drawback|4': ('I2,I2,I2,I2', 2), 'qcard|drawcard|4': ('I2,I2,I2,I2', 3), 'qcard|drawsymbol|4': ('I2,I2,I2,I2', 4),
++    'qcard|enddrag|3': ('I2,I2,I2', 2), 'qcard|getcardblocked|1': ('I2', 3), 'qcard|getcardsuit|1': ('I2', 2), 'qcard|getcardvalue|1': ('I2', 4),
++    'qcard|getcardx|1': ('I2', 4), 'qcard|getcardy|1': ('I2', 4), 'qcard|getuser2|1': ('I2', 3), 'qcard|getuser3|1': ('I2', 3),
++    'qcard|initdrag|3': ('I2,I2,I2', 3), 'qcard|initializedeck|1': ('I2', 4), 'qcard|iscardvisible|1': ('I2', 2), 'qcard|pointinfreecard|2': ('I2,I2', 2),
++    'qcard|removecard|2': ('I2,I2', 4), 'qcard|returndrag|4': ('I2,I2,I2,I2', 2), 'qcard|setcarddisabled|2': ('I2,I2', 3), 'qcard|setcardvisible|2': ('I2,I2', 2),
++    'qcard|setcurrentback|1': ('I2', 4), 'qcard|setuser2|2': ('I2,I2', 3), 'qcard|setuser3|2': ('I2,I2', 3), 'user|bringwindowtotop|1': ('I2', 2),
++    'user|closecomm|1': ('I2', 2), 'user|exitwindows|2': ('L4,I2', 2), 'user|flushcomm|2': ('I2,I2', 2), 'user|getclassword|2': ('I2,I2', 2),
++    'user|getcommeventmask|2': ('I2,I2', 2), 'user|getfreesystemresources|1': ('I2', 8), 'user|getnextwindow|2': ('I2,I2', 2), 'user|getsyscolor|1': ('I2', 3),
++    'user|getsystemmenu|2': ('I2,I2', 4), 'user|getsystemmetrics|1': ('I2', 2), 'user|getwindowdc|1': ('I2', 3), 'user|getwindowlong|2': ('I2,I2', 4),
++    'user|getwindowtextlength|1': ('I2', 2), 'user|getwindowtext|3': ('I2,S4,I2', 4), 'user|getwindow|2': ('I2,I2', 5), 'user|iswindow|1': ('I2', 3),
++    'user|messagebeep|1': ('I2', 4), 'user|opencomm|3': ('S4,I2,I2', 2), 'user|postmessage|4': ('I2,I2,I2,S4', 2), 'user|readcomm|3': ('I2,S4,I2', 2),
++    'user|releasedc|2': ('I2,I2', 4), 'user|removemenu|3': ('I2,I2,I2', 4), 'user|setcursorpos|2': ('I2,I2', 4), 'user|setwindowlong|3': ('I2,I2,L4', 4),
++    'user|setwindowpos|7': ('I2,I2,I2,I2,I2,I2,I2', 6), 'user|setwindowword|3': ('I2,I2,I2', 2), 'user|showwindow|2': ('I2,I2', 5), 'user|writecomm|3': ('I2,S4,I2', 2),
++    'vbisammx|vmxclose|1': ('L4', 2), 'vbisammx|vmxkill|1': ('A4', 2),
++}
++_VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
++                        "A": "Any", "F": "Single", "D": "Double",
++                        "C": "Currency"}
++
++
++def _vb23_declare_transfer(name, dll, nargs, frame, arg_types,
++                           call_sites):
++    """回 (transfer_arg_types, donors) 或 (None, 0)。"""
++    if not name or not nargs:
++        return None, 0
++    d = (dll or "").lower()
++    for suf in (".exe", ".dll", "."):
++        if d.endswith(suf):
++            d = d[:-len(suf)]
++            break
++    hit = _VB23_DECLARE_TRANSFER.get(f"{d}|{name.lower()}|{nargs}")
++    if not hit:
++        return None, 0
++    spec, donors = hit
++    parts = spec.split(",")
++    if len(parts) != nargs:
++        return None, 0
++    widths = [int(x[1:]) for x in parts]
++    if frame is not None and sum(widths) != frame:
++        return None, 0
++    # 本樣本部分證據一致性：已知寬度/恆字串位置不得衝突
++    for i, a in enumerate(arg_types or []):
++        if a.get("width") and a["width"] != widths[i]:
++            return None, 0
++        if a.get("string_actual") is True and parts[i][0] != "S":
++            return None, 0
++        if a.get("string_actual") is False and parts[i][0] == "S":
++            return None, 0
++    # 有呼叫點但無 frame 且無部分型別可核對：不套用
++    if call_sites and frame is None and not arg_types:
++        return None, 0
++    out = []
++    for i, x in enumerate(parts):
++        t = _VB23_TRANSFER_TYPES[x[0]]
++        out.append({"index": i + 1, "width": widths[i], "type": t,
++                    "byval": t != "Any", "grade": "推定",
++                    "kinds": [], "string_actual": t == "String",
++                    "evidence": (f"跨樣本同名同 DLL 轉移"
++                                 f"（{donors} 支 donor 樣本呼叫端"
++                                 f"證據唯一簽名、無衝突；本樣本"
++                                 f"未獨立證實，推定）")})
++    return out, donors
++
++
+ 
+ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
+                  runtime_info, runtime_warning, module_filter=None,
+@@ -15912,6 +16141,13 @@
+             if nargs is not None and _solved_calls:
+                 arg_types, arg_stats = _vb23_declare_classify_args(
+                     nargs, _solved_calls)
++            _transfer_types, _transfer_donors = (None, 0)
++            if nargs is not None and \
++                    not arg_stats["typed_complete"]:
++                _transfer_types, _transfer_donors = \
++                    _vb23_declare_transfer(
++                        fn["name"], dll_name, nargs, frame,
++                        arg_types, call_sites)
+             arg_types_evidence = (
+                 f"呼叫點 {call_sites} 處、寬度唯一解 "
+                 f"{len(_solved_calls)} 處（frame/fixup/push "
+@@ -15923,8 +16159,12 @@
+             if sig_info and nargs is not None:
+                 kind = "Function" if sig_info["is_function"] else "Sub"
+                 def _arg_render(k):
+-                    if k < len(arg_types) and arg_types[k]["type"]:
+-                        a = arg_types[k]
++                    _src = arg_types
++                    if not (k < len(_src) and _src[k]["type"]) \
++                            and _transfer_types:
++                        _src = _transfer_types
++                    if k < len(_src) and _src[k]["type"]:
++                        a = _src[k]
+                         mode = "ByVal " if a["byval"] else "ByRef "
+                         return f"{mode}arg{k + 1} As {a['type']}"
+                     return f"arg{k + 1} As Any"
+@@ -15947,6 +16187,10 @@
+                     "引數名生成 argN（原名未存）；"
+                     "池名為匯出名（單一名儲存+runtime 匯出解析"
+                     "必要，強推定），Alias 的 VB 端名未存、未解"
++                    + (f"；逐引數型別跨樣本轉移推定"
++                       f"（{_transfer_donors} 支 donor，"
++                       f"本樣本未獨立證實）"
++                       if _transfer_types else "")
+                     + (f"；frame={frame}B" if frame is not None else "")
+                     + (f"；描述子 {len(desc_offs)} 筆合併"
+                        if len(desc_offs) > 1 else ""))
+@@ -15993,6 +16237,11 @@
+                 "signature_typed_complete_strict":
+                     bool(complete
+                          and arg_stats["typed_complete_strict"]),
++                # 第二十六輪 B：跨樣本轉移推定（分開計數）
++                "arg_types_transfer": _transfer_types or [],
++                "signature_typed_complete_transfer":
++                    bool(_transfer_types),
++                "transfer_donors": _transfer_donors,
+                 "alias_evidence": (
+                     "池名為匯出名（強推定）；Alias VB 端名"
+                     "未存於池/ext，屬未解，不捏造 Alias 子句"),
+@@ -16406,6 +16655,13 @@
+     total["declare_typed_complete_strict"] = sum(
+         1 for d in declares
+         if d.get("signature_typed_complete_strict"))
++    total["declare_typed_complete_transfer"] = sum(
++        1 for d in declares
++        if d.get("signature_typed_complete_transfer"))
++    total["declare_typed_complete_with_transfer"] = sum(
++        1 for d in declares
++        if d.get("signature_typed_complete")
++        or d.get("signature_typed_complete_transfer"))
+     total["declare_partially_typed"] = sum(
+         1 for d in declares
+         if d.get("arg_typed_positions")

@@ -1,0 +1,59 @@
+{
+ "agg": {
+  "2": {
+   "samples": 48,
+   "pool": 430,
+   "ext": 461,
+   "core": 303,
+   "typed": 237,
+   "strict": 129,
+   "partial": 26,
+   "positions": 800,
+   "positions_typed": 731,
+   "byref_any": 69,
+   "calls": 1512,
+   "unique": 1510,
+   "multi": 0,
+   "none": 2
+  },
+  "3": {
+   "samples": 51,
+   "pool": 1064,
+   "ext": 1076,
+   "core": 416,
+   "typed": 339,
+   "strict": 195,
+   "partial": 15,
+   "positions": 1032,
+   "positions_typed": 998,
+   "byref_any": 34,
+   "calls": 1995,
+   "unique": 1941,
+   "multi": 36,
+   "none": 18
+  },
+  "total": {
+   "samples": 99,
+   "pool": 1494,
+   "ext": 1537,
+   "core": 719,
+   "typed": 576,
+   "strict": 324,
+   "partial": 41,
+   "positions": 1832,
+   "positions_typed": 1729,
+   "byref_any": 103,
+   "calls": 3507,
+   "unique": 3451,
+   "multi": 36,
+   "none": 20
+  }
+ },
+ "type_grade": {
+  "('Integer', '強推定')": 1054,
+  "('String', '推定')": 521,
+  "('Any', '推定')": 150,
+  "('Long', '證實')": 81,
+  "('Long', '推定')": 26
+ }
+}

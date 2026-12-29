@@ -1,0 +1,349 @@
+VB3 handler bytes 35428
+
+=== VB3 token 0x0d39 operand_len(sim)=4 sem=('IF_BRANCH2_D', 'IF_BRANCH2_D（Select 雙目標，浮點清理）', False) override=4
+d39: 	 pop    %cx
+d3a: 	 jcxz   0xcf8
+d3c: 	 fstp   %st(0)
+d3f: 	 jmp    0xd51
+d41: 	 insb   (%dx),%es:(%di)
+d42: 	 add    %bl,-0x1d(%bx,%di)
+d45: 	 mov    $0xc483,%cx
+d48: 	 add    $0xeb,%al
+d4a: 	 push   %es
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+d56: 	 add    %bl,-0x1d(%bx,%di)
+d59: 	 movsw  %ds:(%si),%es:(%di)
+d5a: 	 call   0x38b1
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+
+=== VB3 token 0x0d43 operand_len(sim)=0 sem=('IF_FALSE_INT_C', 'IF_FALSE_INT_C（第二十輪A 模板尾形定案 Tier A：pop cx; jcxz skip operand）', False) override=None
+d43: 	 pop    %cx
+d44: 	 jcxz   0xcff
+d46: 	 add    $0x4,%sp
+d49: 	 jmp    0xd51
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+d56: 	 add    %bl,-0x1d(%bx,%di)
+d59: 	 movsw  %ds:(%si),%es:(%di)
+d5a: 	 call   0x38b1
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+d63: 	 movsb  %ds:(%si),%es:(%di)
+d64: 	 or     $0xd9b,%ax
+d67: 	 xchg   %cl,(%di)
+d69: 	 xchg   %cl,(%di)
+
+=== VB3 token 0x0d57 operand_len(sim)=4 sem=('IF_BRANCH2_F', 'IF_BRANCH2_F（Select 雙目標，字串清理）', False) override=4
+d57: 	 pop    %cx
+d58: 	 jcxz   0xcff
+d5a: 	 call   0x38b1
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+d63: 	 movsb  %ds:(%si),%es:(%di)
+d64: 	 or     $0xd9b,%ax
+d67: 	 xchg   %cl,(%di)
+d69: 	 xchg   %cl,(%di)
+d6b: 	 xchg   %ax,%dx
+d6c: 	 or     $0xd86,%ax
+d6f: 	 mov    $0xd,%al
+d71: 	 cmp    (%bx,%si),%al
+d73: 	 mov    $0x25,%ax
+d76: 	 pop    %bx
+d77: 	 add    $0x2,%sp
+d7a: 	 shl    $1,%bx
+d7c: 	 jmp    *%cs:0xd5f(%bx)
+
+=== VB3 token 0x0d2f operand_len(sim)=4 sem=('IF_BRANCH2', 'IF_BRANCH2（Select 雙目標 dispatch，Variant）', False) override=4
+d2f: 	 pop    %cx
+d30: 	 jcxz   0xcc8
+d32: 	 call   0x486d
+d35: 	 jmp    0xd51
+d37: 	 insb   (%dx),%es:(%di)
+d38: 	 add    %bl,-0x1d(%bx,%di)
+d3b: 	 mov    $0xdd9b,%sp
+d3e: 	 fsubr  %st(3),%st
+d40: 	 adc    %ch,0x0(%si)
+d43: 	 pop    %cx
+d44: 	 jcxz   0xcff
+d46: 	 add    $0x4,%sp
+d49: 	 jmp    0xd51
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+VB2 handler bytes 31112
+
+=== VB2 token 0x0d39 operand_len(sim)=4 sem=('IF_BRANCH2_D', 'VB2 handler 反組譯定案（vb2_format.md）', False) override=4
+d39: 	 pop    %cx
+d3a: 	 jcxz   0xcf8
+d3c: 	 fstp   %st(0)
+d3f: 	 jmp    0xd51
+d41: 	 insb   (%dx),%es:(%di)
+d42: 	 add    %bl,-0x1d(%bx,%di)
+d45: 	 mov    $0xc483,%cx
+d48: 	 add    $0xeb,%al
+d4a: 	 push   %es
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+d56: 	 add    %bl,-0x1d(%bx,%di)
+d59: 	 movsw  %ds:(%si),%es:(%di)
+d5a: 	 call   0x372b
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+
+=== VB2 token 0x0d43 operand_len(sim)=4 sem=('IF_BRANCH2_E', 'VB2 handler 反組譯定案（vb2_format.md）', False) override=4
+d43: 	 pop    %cx
+d44: 	 jcxz   0xcff
+d46: 	 add    $0x4,%sp
+d49: 	 jmp    0xd51
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+d56: 	 add    %bl,-0x1d(%bx,%di)
+d59: 	 movsw  %ds:(%si),%es:(%di)
+d5a: 	 call   0x372b
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+d63: 	 movsb  %ds:(%si),%es:(%di)
+d64: 	 or     $0xd9b,%ax
+d67: 	 xchg   %cl,(%di)
+d69: 	 xchg   %cl,(%di)
+
+=== VB2 token 0x0d57 operand_len(sim)=4 sem=('IF_BRANCH2_F', 'VB2 handler 反組譯定案（vb2_format.md）', False) override=4
+d57: 	 pop    %cx
+d58: 	 jcxz   0xcff
+d5a: 	 call   0x372b
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+d63: 	 movsb  %ds:(%si),%es:(%di)
+d64: 	 or     $0xd9b,%ax
+d67: 	 xchg   %cl,(%di)
+d69: 	 xchg   %cl,(%di)
+d6b: 	 xchg   %ax,%dx
+d6c: 	 or     $0xd86,%ax
+d6f: 	 mov    $0xd,%al
+d71: 	 cmp    (%bx,%si),%al
+d73: 	 mov    $0x25,%ax
+d76: 	 pop    %bx
+d77: 	 add    $0x2,%sp
+d7a: 	 shl    $1,%bx
+d7c: 	 jmp    *%cs:0xd5f(%bx)
+
+=== VB2 token 0x0d2f operand_len(sim)=4 sem=('IF_BRANCH2', 'VB2 handler 反組譯定案（vb2_format.md）', False) override=4
+d2f: 	 pop    %cx
+d30: 	 jcxz   0xcc8
+d32: 	 call   0x46c3
+d35: 	 jmp    0xd51
+d37: 	 insb   (%dx),%es:(%di)
+d38: 	 add    %bl,-0x1d(%bx,%di)
+d3b: 	 mov    $0xdd9b,%sp
+d3e: 	 fsubr  %st(3),%st
+d40: 	 adc    %ch,0x0(%si)
+d43: 	 pop    %cx
+d44: 	 jcxz   0xcff
+d46: 	 add    $0x4,%sp
+d49: 	 jmp    0xd51
+d4b: 	 insb   (%dx),%es:(%di)
+d4c: 	 add    %bl,-0x1d(%bx,%di)
+d4f: 	 mov    $0x4658,%cx
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+
+=== VB3 token 0x3654 operand_len(sim)=2 sem=(None, None, False)
+3654: 	 lods   %es:(%si),%ax
+3656: 	 cmp    $0xffff,%ax
+3659: 	 je     0x365c
+365b: 	 push   %ax
+365c: 	 call   0x7958
+365f: 	 arpl   %ax,0x2600(%bx,%di)
+3663: 	 lods   %ds:(%si),%ax
+3664: 	 cmp    $0xffff,%ax
+3667: 	 je     0x366a
+3669: 	 push   %ax
+366a: 	 call   0x7958
+366d: 	 fs xchg %ax,%sp
+366f: 	 add    %ah,-0x7c53
+3673: 	 clc
+3674: 	 push   0x1(%si)
+3677: 	 push   %ax
+3678: 	 call   0x7958
+367b: 	 js     0x3612
+367d: 	 add    %ah,-0x7c53
+3681: 	 clc
+3682: 	 push   0x1(%si)
+3685: 	 push   %ax
+3686: 	 call   0x7958
+3689: 	 jns    0x36f3
+
+=== VB3 token 0x4000 operand_len(sim)=0 sem=(None, None, False)
+4000: 	 add    -0x53,%ah
+4004: 	 loopne 0x4031
+4006: 	 ret    $0xf571
+4009: 	 cwtd
+400a: 	 not    %dx
+400c: 	 jmp    0x401a
+400e: 	 imul   %dx
+4010: 	 jno    0x3ffe
+4012: 	 jmp    0x401a
+4014: 	 add    %bx,%ax
+4016: 	 adc    %di,%dx
+4018: 	 jo     0x4028
+401a: 	 push   %dx
+401b: 	 push   %ax
+401c: 	 push   $0x3
+401e: 	 lods   %es:(%si),%ax
+4020: 	 jmp    *%ax
+4022: 	 sub    %bx,%ax
+4024: 	 sbb    %di,%dx
+4026: 	 jno    0x401a
+4028: 	 mov    %ax,%bx
+402a: 	 mov    %dx,%ax
+402c: 	 cwtd
+402d: 	 not    %dx
+402f: 	 push   %dx
+4030: 	 push   %dx
+4031: 	 push   %ax
+4032: 	 push   %bx
+4033: 	 mov    %sp,%bx
+4035: 	 fildll %ss:(%bx)
+
+=== VB3 token 0x2a69 operand_len(sim)=0 sem=(None, None, False)
+2a69: 	 mov    $0x10,%di
+2a6c: 	 call   0x2289
+2a6f: 	 jmp    0x2a3c
+2a71: 	 jl     0x2a73
+2a73: 	 pop    %bx
+2a74: 	 pop    %es
+2a75: 	 push   %es
+2a76: 	 push   %bx
+2a77: 	 mov    $0x28,%ax
+2a7a: 	 call   0x4b76
+2a7d: 	 lods   %es:(%si),%ax
+2a7f: 	 jmp    *%ax
+2a81: 	 or     (%si),%ax
+2a83: 	 mov    $0xb,%ax
+2a86: 	 lods   %es:(%si),%ax
+2a88: 	 xchg   %ax,%bx
+2a89: 	 mov    (%bx),%bx
+2a8b: 	 mov    %ss:0x1cfa,%ds
+2a90: 	 push   (%bx)
+2a92: 	 mov    %ss:0x1cf2,%ds
+2a97: 	 lods   %es:(%si),%ax
+2a99: 	 jmp    *%ax
+2a9b: 	 or     (%si),%bx
+2a9d: 	 mov    $0x80b,%ax
+2aa0: 	 mov    $0xb,%ax
+
+=== VB3 token 0x74ee operand_len(sim)=0 sem=(None, None, False)
+74ee: 	 pop    %bx
+74ef: 	 xor    %ax,%ax
+74f1: 	 push   %ax
+74f2: 	 push   %bx
+74f3: 	 mov    $0xb8,%ax
+74f6: 	 call   0x793f
+74f9: 	 inc    %cx
+74fa: 	 push   %ss:0x28c
+74ff: 	 jmp    0x7523
+7501: 	 push   %ss:0x28c
+7506: 	 jmp    0x7551
+7508: 	 mov    $0x3600,%dx
+750b: 	 mov    0x1d06,%bx
+750f: 	 push   %bx
+7510: 	 and    $0x6,%bx
+7513: 	 mov    %ss:0x1ccc(%bx),%ds
+7518: 	 pop    %bx
+7519: 	 and    $0xfff8,%bx
+751c: 	 mov    0x18(%bx),%al
+751f: 	 and    $0x3,%ax
+7522: 	 push   %ax
+7523: 	 xor    %cx,%cx
+7525: 	 movw   $0x0,%ss:0x276
+
+=== VB3 token 0x39fe operand_len(sim)=0 sem=(None, None, False)
+39fe: 	 pop    %ax
+39ff: 	 mov    %sp,%bx
+3a01: 	 xor    %ax,%ss:(%bx)
+3a04: 	 lods   %es:(%si),%ax
+3a06: 	 jmp    *%ax
+3a08: 	 cmpsw  %es:(%di),%ds:(%si)
+3a09: 	 add    %bl,0x59(%bx,%si)
+3a0c: 	 xor    %cx,%ax
+3a0e: 	 not    %ax
+3a10: 	 push   %ax
+3a11: 	 lods   %es:(%si),%ax
+3a13: 	 jmp    *%ax
+3a15: 	 loope  0x3a17
+3a17: 	 pop    %ax
+3a18: 	 pop    %cx
+3a19: 	 not    %cx
+3a1b: 	 or     %cx,%ax
+3a1d: 	 push   %ax
+3a1e: 	 lods   %es:(%si),%ax
+3a20: 	 jmp    *%ax
+3a22: 	 mov    $0xb800,%sp
+3a25: 	 mov    $0x0,%dh
+3a27: 	 lods   %es:(%si),%ax
+3a29: 	 jmp    *%ax
+3a2b: 	 rolw   $1,(%bx,%si)
+3a2d: 	 pop    %ax
+3a2e: 	 cwtd
+3a2f: 	 neg    %ax
+3a31: 	 adc    %dx,%dx
+3a33: 	 push   %dx
+3a34: 	 lods   %es:(%si),%ax
+
+=== VB3 token 0x0d4d operand_len(sim)=4 sem=('IF_BRANCH2_C', 'IF_BRANCH2_C（Select 雙目標 dispatch）', False)
+d4d: 	 pop    %cx
+d4e: 	 jcxz   0xd09
+d50: 	 pop    %ax
+d51: 	 inc    %si
+d52: 	 inc    %si
+d53: 	 jmp    0xd0c
+d55: 	 insb   (%dx),%es:(%di)
+d56: 	 add    %bl,-0x1d(%bx,%di)
+d59: 	 movsw  %ds:(%si),%es:(%di)
+d5a: 	 call   0x38b1
+d5d: 	 jmp    0xd51
+d5f: 	 fwait
+d60: 	 or     $0xd9b,%ax
+d63: 	 movsb  %ds:(%si),%es:(%di)
+d64: 	 or     $0xd9b,%ax
+d67: 	 xchg   %cl,(%di)
+d69: 	 xchg   %cl,(%di)
+d6b: 	 xchg   %ax,%dx
+d6c: 	 or     $0xd86,%ax
+d6f: 	 mov    $0xd,%al
+d71: 	 cmp    (%bx,%si),%al
+d73: 	 mov    $0x25,%ax
+d76: 	 pop    %bx
+d77: 	 add    $0x2,%sp
+d7a: 	 shl    $1,%bx
+d7c: 	 jmp    *%cs:0xd5f(%bx)
+d81: 	 cmp    (%bx,%si),%al
+d83: 	 mov    $0x25,%ax

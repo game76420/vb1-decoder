@@ -1,0 +1,266 @@
+--- pkg_before/vb1_decoder.py	2026-12-29 20:07:06.945333399 +0000
++++ pkg_after/vb1_decoder.py	2026-12-29 20:39:59.620207240 +0000
+@@ -10053,6 +10053,29 @@
+ # candidate_census_v25.log。SSPanel BevelOuter stored 0/1/2=
+ # 115/239/25、缺存預設 2，舊 GUI 一律凸起斜邊為視覺缺陷）。
+ # 欄位 -> (prop id, PROPINFO 預設)
++# 第二十六輪 C：VBX 外觀 extra 槽（THREED.VBX MODEL PROPINFO
++# +8 預設、+12 enum 字串表實測）：Font3D 0None/1Raised-light/
++# 2Raised-heavy/3Inset-light/4Inset-heavy；SSPanel FloodType
++# 0None/1L->R/2R->L/3T->B/4B->T/5Circle、FloodPercent 預設0、
++# FloodShowPct 預設1、ShadowColor 0DarkGrey/1Black。舊版全忽略，
++# Font3D 非零 394 例（92 支）文字陰影缺失。
++_FP_VBX_EXTRA_MAP = {
++    "VBX:SSPanel": {"flood_type": (30, 0), "flood_percent": (32, 0),
++                    "shadow_color": (33, 0), "flood_show_pct": (34, 1),
++                    "font3d": (35, 0)},
++    "VBX:SSCommand": {"font3d": (29, 0)},
++    "VBX:SSFrame": {"shadow_color": (24, 0), "font3d": (25, 0)},
++    "VBX:SSCheck": {"font3d": (26, 0)},
++    "VBX:SSOption": {"font3d": (26, 0)},
++}
++# 第二十六輪 C：固定 Windows chrome 類別（runtime propmap 無
++# BorderStyle 槽，邊框由標準視窗類別樣式決定：Button 斜邊、
++# Frame=BS_GROUPBOX、ListBox/ComboBox/Dir/Drive/FileListBox
++# WS_BORDER、ScrollBar 固定框；GUI 已照此繪製）。文法走完才
++# 標 fixed_chrome_proven，量測另列子帶（鏡像升版揭露）。
++_FP_FIXED_CHROME = {"CommandButton", "Frame", "ListBox", "ComboBox",
++                    "DriveListBox", "DirListBox", "FileListBox",
++                    "HScrollBar", "VScrollBar"}
+ _FP_BEVEL_MAP = {
+     "VBX:SSPanel": {"bevel_outer": (25, 2), "bevel_inner": (26, 0),
+                     "bevel_width": (23, 1),
+@@ -10263,6 +10286,27 @@
+         out["font"] = None
+         conf["font"] = "未解"
+         conf["font_style"] = "未解"
++    # 第二十六輪 C：字型缺存預設（推定不計證實）。文法走完且
++    # 字型槽缺席=未儲存；預設名/大小證據：VB2/VB3 runtime
++    # Helv->MS Sans Serif 別名表、GUI 既有 8.25pt 假設、缺存
++    # Label 高度中位 255 twips。但儲存值含 MS Sans Serif
++    # 8.25/regular 262 例（92 支），序列化非單純等值省略，
++    # 故 font_default 只標推定，font_render 證實僅限解析字型。
++    out["font_default"] = None
++    if out["font"] is None and ok and cls in _FP_FONT_PROP:
++        out["font_default"] = {
++            "name": "MS Sans Serif", "size": 8.25, "flag": 0,
++            "bold": False, "italic": False, "underline": False,
++            "strikethrough": False, "style_bits": 0, "flag_high": 0}
++        conf["font"] = "預設推定"
++        conf["font_style"] = "預設推定"
++    # 第二十六輪 C：Image 無 BackColor/ForeColor 屬性（runtime
++    # 類別表），底透明為證實呈現（v25 已改透明繪製，量測鏡像
++    # 仍計 approx）；固定 chrome 見 _FP_FIXED_CHROME。
++    out["transparent_proven"] = bool(
++        cls == "Image" and ok
++        and out.get("color_classification") == "no_color_property")
++    out["fixed_chrome_proven"] = bool(cls in _FP_FIXED_CHROME and ok)
+     if cls in _FP_BORDER_MAP:
+         pid, tier = _FP_BORDER_MAP[cls]
+         out["border_style"] = props.get(pid)
+@@ -10301,6 +10345,35 @@
+             out[_fld + "_default"] = None
+             out[_fld + "_source"] = "none"
+             conf[_fld] = "未解"
++    # 第二十六輪 C：VBX extra（Font3D/Flood/ShadowColor；
++    # stored+走完=證實、缺存+走完=預設證實、其餘未解）。
++    # FloodColor 為顏色槽（pid31，PROPINFO 預設 0x00FF0000
++    # =VB BGR 藍），另以 hex 欄位呈現。
++    for _fld, (_pid, _dflt) in _FP_VBX_EXTRA_MAP.get(cls, {}).items():
++        if _pid in props:
++            out[_fld] = props[_pid]
++            out[_fld + "_default"] = None
++            out[_fld + "_source"] = "stored"
++            conf[_fld] = base
++        elif ok:
++            out[_fld] = None
++            out[_fld + "_default"] = _dflt
++            out[_fld + "_source"] = "default"
++            conf[_fld] = "預設證實"
++        else:
++            out[_fld] = None
++            out[_fld + "_default"] = None
++            out[_fld + "_source"] = "none"
++            conf[_fld] = "未解"
++    if cls == "VBX:SSPanel":
++        _fc = props.get(31)
++        out["flood_color"] = _fp_color_hex(_fc) if _fc is not None \
++            else None
++        out["flood_color_default"] = (
++            None if _fc is not None else
++            _fp_color_hex(0x00FF0000) if ok else None)
++        conf["flood_color"] = base if _fc is not None else (
++            "預設證實" if ok else "未解")
+     # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
+     # MultiLine=23（runtime propmap 序號）。stored 值證實
+     # （文法走完）/推定（未走完）；缺存且文法走完判預設
+@@ -10657,6 +10730,37 @@
+     return ev
+ 
+ 
++def _fp_menu_evidence(controls):
++    """第二十六輪 C：選單證據分級（原地寫 menu_evidence）。
++    level0 選單列：caption 已存（menu-ff03/menu-array-03，或
++    menu-stream 非分隔非缺席）、Visible/Enabled 證實或預設
++    證實（v25 描述子）、Visible 非 False 且繪於選單列者計
++    證實；下拉階層 pop 演算法與 Win3.1 chrome 近似維持推定。"""
++    for _c in controls:
++        _m = _c.get("menu") or {}
++        if _c.get("class_name") != "Menu" or not _m:
++            continue
++        _src = _c.get("caption_source") or ""
++        _cap_stored = _src in ("menu-ff03", "menu-array-03") or (
++            _src.startswith("menu-stream")
++            and not _m.get("caption_absent")
++            and (_c.get("caption") or "") not in ("", "-"))
++        _bar = bool((_c.get("menu_level") or 0) == 0 and _cap_stored
++                    and _m.get("visible") is not False
++                    and _m.get("visible_confidence") in (
++                        "證實", "預設證實")
++                    and _m.get("enabled_confidence") in (
++                        "證實", "預設證實"))
++        _c["menu_evidence"] = {
++            "confidence": "證實" if _bar else "推定",
++            "basis_band": ("menu_bar_level0_state_proven" if _bar
++                           else "menu_dropdown_hierarchy_inferred"),
++            "basis": ("選單列 caption/Visible/Enabled 證實且繪於"
++                      "選單列（第二十六輪 C）" if _bar else
++                      "階層 pop 演算法/chrome 近似推定")}
++    return controls
++
++
+ def _fp_zorder_evidence(controls):
+     """逐控制項 z-order 證據（原地寫 ctl["zorder_evidence"]）。
+ 
+@@ -10669,6 +10773,19 @@
+     與父子序有樹序列化結構證據。TabIndex 與記錄序不一致
+     （Tab 序≠z 序），不作 z 證據。"""
+     drawn = [c for c in controls if c.get("geometry")]
++    # 第二十六輪 C：clean 繪製集（可見、非表單外停放）重疊計數。
++    # 與任一 clean 控制項皆不重疊者，z-order 對繪製結果無效應，
++    # 計證實子帶 no_overlap_z_irrelevant（同 picture_mode
++    # mode_irrelevant_equal_size 先例）；有重疊者維持記錄序推定
++    # （無顯式 z 欄、runtime 建立序未直接證實，不灌分）。
++    def _clean(c):
++        _a = c.get("appearance") or {}
++        return bool(c.get("geometry")
++                    and _a.get("visible") is not False
++                    and not c.get("outside_form_full")
++                    and c.get("class_name") not in (
++                        "Menu", "Timer", "VBX:CommonDialog"))
++    _clean_drawn = [c for c in controls if _clean(c)]
+     sibling_counter = {}
+     for pos, ctl in enumerate(controls):
+         geom = ctl.get("geometry_abs") or ctl.get("geometry")
+@@ -10691,6 +10808,19 @@
+                         max(geom[1], og[1]):
+                     overlap += 1
+         app = ctl.get("appearance") or {}
++        _overlap_clean = 0
++        if geom and _clean(ctl):
++            for other in _clean_drawn:
++                if other is ctl:
++                    continue
++                og = other.get("geometry_abs") or other["geometry"]
++                if min(geom[0] + geom[2], og[0] + og[2]) > \
++                        max(geom[0], og[0]) and \
++                        min(geom[1] + geom[3], og[1] + og[3]) > \
++                        max(geom[1], og[1]):
++                    _overlap_clean += 1
++        _z_proven = bool(geom and _clean(ctl)
++                         and _overlap_clean == 0)
+         ctl["zorder_evidence"] = {
+             "record_order": ctl.get("z_index", pos),
+             "tab_index": app.get("tab_index"),
+@@ -10703,8 +10833,13 @@
+             "depth": ctl.get("depth") or 0,
+             "sibling_index": sibling_index,
+             "overlap_count": overlap,
+-            "confidence": "推定",
+-            "basis": ("記錄序=繪製序（無顯式 z 欄位；容器樹"
++            "overlap_clean_count": _overlap_clean,
++            "confidence": "證實" if _z_proven else "推定",
++            "basis_band": ("no_overlap_z_irrelevant" if _z_proven
++                           else "record_order_inferred"),
++            "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
++                      "結果無效應（第二十六輪 C）" if _z_proven
++                      else "記錄序=繪製序（無顯式 z 欄位；容器樹"
+                       "深度優先序列化，同層序/父子序有結構證據）"),
+         }
+     return controls
+@@ -11007,7 +11142,8 @@
+                      f"　[{ctl.get('name')}]")
+     return lines
+ def _fp_parse_control_stream(stream, form_geom=None):
+-    out = dict(caption=None, caption_source=None, class_code=None,
++    out = dict(caption=None, caption_source=None,
++               caption_confidence=None, class_code=None,
+                class_name=None, geometry=None, geometry_source=None,
+                geometry_evidence=None,
+                font=None, font_detail=None, appearance=None,
+@@ -11108,12 +11244,20 @@
+             out["caption_source"] = (
+                 "ff00-seq" if _cap_pid == 0 else
+                 f"vbx-prop{_cap_pid}-seq")
+-        elif out["class_name"].startswith("VBX:SS"):
++            out["caption_confidence"] = "證實"
++        else:
++            # 第二十六輪 C 定案：VB2/VB3 caption 缺存=空字串
++            # （預設證實）。92 支普查：VB2/VB3 已存 caption
++            # 4,330 例空字串 0 例、等於控制項名 186 例照存，
++            # 證明序列化僅省略空 caption；舊版 intrinsic
++            # 以控制項名冒充 caption（Label1/Twoscorebox 等
++            # 875 例）為視覺缺陷，runtime 應為空白待程式設定。
++            # VB1 恆儲存 caption（含空 196 例），缺存不入此路。
+             out["caption"] = ""
+             out["caption_source"] = (
+-                f"vbx-prop{_cap_pid}-absent-empty（推定）")
+-        else:
+-            out["caption_source"] = "prop00-absent-seq（未儲存）"
++                f"caption-absent-empty-proven"
++                f"（prop{_cap_pid} 缺存，空 caption 省略序列化）")
++            out["caption_confidence"] = "預設證實"
+     if out["class_name"] == "VBX:VideoSoftElastic" \
+             and out["caption"] is None:
+         _ev = _props.get("36")
+@@ -11639,6 +11783,7 @@
+                              if _par is not None else None)
+     for _zi, _ctl in enumerate(controls):
+         _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
++    _fp_menu_evidence(controls)  # 第二十六輪 C
+     _fp_zorder_evidence(controls)
+     head_pics = [_fp_picture_meta(p, with_payload=True)
+                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
+@@ -12284,6 +12429,8 @@
+                 "mark": r["mark"], "sub": r["sub"], "name": name,
+                 "caption": info["caption"],
+                 "caption_source": info.get("caption_source"),
++                "caption_confidence": info.get(
++                    "caption_confidence"),
+                 "class_guess": cls, "class_code": info["class_code"],
+                 "geometry": info["geometry"],
+                 "geometry_source": info.get("geometry_source"),
+@@ -12382,6 +12529,23 @@
+             _c["menu_level"] = _lv
+             _c["menu_parent"] = (_menus[_par]["name"]
+                                  if _par is not None else None)
++        # 第二十六輪 C：選單列 level0 證據子集（同 GUI 共用段）
++        for _c in controls:
++            _m = _c.get("menu") or {}
++            if _m:
++                _bar_proven = bool(
++                    (_c.get("menu_level") or 0) == 0
++                    and _c.get("caption_source") in (
++                        "menu-ff03", "menu-array-03")
++                    and _m.get("visible_confidence") in (
++                        "證實", "預設證實")
++                    and _m.get("enabled_confidence") in (
++                        "證實", "預設證實"))
++                _c["menu_evidence"] = {
++                    "confidence": "證實" if _bar_proven else "推定",
++                    "basis_band": ("menu_bar_level0_state_proven"
++                                   if _bar_proven else
++                                   "menu_dropdown_hierarchy_inferred")}
+         form["control_records"] = controls
+         for _zi, _ctl in enumerate(controls):
+             _ctl.setdefault("z_index", _zi)

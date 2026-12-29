@@ -1,0 +1,19 @@
+PASS appearance keys
+PASS image transparent flag type
+PASS fixed chrome flag type
+PASS vbx extra map sync
+PASS font3d pid
+PASS flood pid
+PASS mnemonic &F
+PASS mnemonic &&
+PASS mnemonic mid
+PASS mnemonic none
+PASS z no-overlap proven
+PASS z overlap inferred
+PASS hangem caption absent-empty proven exists
+PASS hangem absent caption is empty
+PASS hangem absent confidence
+absent examples [('Label1', 'Label'), ('Label2', 'Label'), ('Twoscorebox', 'Label'), ('onescorebox', 'Label'), ('scorelabel', 'Label'), ('Label5', 'Label')]
+PASS menu evidence present
+menus 24 bar proven 4
+FAILURES []

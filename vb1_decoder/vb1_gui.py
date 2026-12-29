@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v25（第二十五輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v26（第二十六輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -2842,11 +2842,89 @@ _fp_pt(["VBX:MDIChild"], [14, 15, 16], "u8")
 _fp_pt(["VBX:StatusBar"], [2], "color")
 _fp_pt(["VBX:StatusBar"], [3], "geom8")
 _fp_pt(["VBX:StatusBar"], [10, 18], "u8")
+_fp_pt(["VBX:StatusBar"], [18], "u8")
+# 第二十六輪 E 新盲測 WinShark（VB1）: 隨包 VBTOOLS.VBX
+# （101,392 B，SHA-256 862e4a09…d88b）MODEL pprops 靜態
+# 解析（probe_vbtools.log）定早期類別名 MhCard/Threed/
+# HScroll/VScroll/Input 序號，與後期 MhCardDeck/MhThreed
+# 同序（Threed 40 槽、MhCard 20 槽、H/VScroll 21 槽、
+# Input 44 槽字母序即 pid 序）；型別由 WinShark 23 條串流
+# 整段走完定案（修前 parse_error 21/21 控制項、修後 0；
+# probe_winshark.log）。未儲存槽僅入共通代碼語意型別
+# （Index u16/geom/Enabled/Visible/MousePointer/DragMode
+# u8、DragIcon pic、TabIndex u16、TabStop bool、Tag str、
+# Back/ForeColor color、FontName font），明標；Input
+# PassChar23 僅定寬度 1（u8，str 空字串形亦走完，語意
+# 歧義明標）、LinkMode17/LinkTimeOut18 u16 整鏈定案、
+# TextLen29 i32=32767。VScroll 無盲測串流，MODEL 與
+# HScroll 同表對稱入表（未儲存驗證，明標）。
+_fp_pt(["VBX:MhCard"], [1, 9], "u16")
+_fp_pt(["VBX:MhCard"], [2], "geom8")
+_fp_pt(["VBX:MhCard"], [6, 7, 8, 11, 15], "u8")
+_fp_pt(["VBX:MhCard"], [10, 16], "bool")
+_fp_pt(["VBX:MhCard"], [14], "pic")
+_fp_pt(["VBX:MhCard"], [17], "str")
+_fp_pt(["VBX:MhCard"], [18], "color")
+_fp_pt(["VBX:Threed"], [1, 25, 26, 27, 28, 30, 39], "u16")
+_fp_pt(["VBX:Threed"], [2], "geom8")
+_fp_pt(["VBX:Threed"], [6, 7, 8, 32, 34], "u8")
+_fp_pt(["VBX:Threed"], [9], "pic")
+_fp_pt(["VBX:Threed"], [10, 33], "str")
+_fp_pt(["VBX:Threed"], [11], "font")
+_fp_pt(["VBX:Threed"], [18, 19, 21, 22, 23, 24, 35], "color")
+_fp_pt(["VBX:Threed"], [37], "bool")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [1, 11], "u16")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [2], "geom8")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [6, 7, 8, 9], "u8")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [10], "pic")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [12], "bool")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"], [13], "str")
+_fp_pt(["VBX:HScroll", "VBX:VScroll"],
+       [14, 15, 16, 17, 18, 19, 20], "i16")
+_fp_pt(["VBX:Input"], [0, 12], "color")
+_fp_pt(["VBX:Input"], [1, 4, 5, 21, 23, 32, 34, 36], "u8")
+_fp_pt(["VBX:Input"], [3], "pic")
+_fp_pt(["VBX:Input"], [8], "font")
+_fp_pt(["VBX:Input"], [14, 17, 18, 25], "u16")
+_fp_pt(["VBX:Input"], [15], "geom8")
+_fp_pt(["VBX:Input"], [16, 19, 20, 27], "str")
+_fp_pt(["VBX:Input"], [26, 35, 39], "bool")
+_fp_pt(["VBX:Input"], [29], "i32")
+# 同輪 GIFWEB（VB3）: 隨包 IMVB3.VBX（247,424 B，SHA-256
+# 803731f7…ecba）MODEL 90 槽與既有匯出名表吻合；2 條
+# ImageMan 串流整段走完定案（2 BackColor color/3 geom8/
+# 7 Visible/21 TabIndex u16/23 Picture u8 旗標（pic 形
+# 走不完）/28-31 Scale i32/32-34,47,70,72,77-79 u8/
+# 80 Quality u16+ff00 尾段），修前串流 parse_error 2/2。
+# 未儲存共通槽：1 Index u16/9 DragMode/20 MousePointer
+# u8、10 DragIcon pic、11 Tag str、16 TabStop bool。
+_fp_pt(["VBX:ImageMan"], [1, 21, 80], "u16")
+_fp_pt(["VBX:ImageMan"], [2], "color")
+_fp_pt(["VBX:ImageMan"], [3], "geom8")
+_fp_pt(["VBX:ImageMan"], [9, 20, 23, 32, 33, 34, 47, 70, 72,
+                          77, 78, 79], "u8")
+_fp_pt(["VBX:ImageMan"], [10], "pic")
+_fp_pt(["VBX:ImageMan"], [11], "str")
+_fp_pt(["VBX:ImageMan"], [16], "bool")
+_fp_pt(["VBX:ImageMan"], [28, 29, 30, 31], "i32")
 _fp_pt(["VBX:StatusBar"], [11], "font")
 # 第二十五輪 E：StatusBar MODEL 19 槽整鏈走完（STATUS.DLL）
 _fp_pt(["VBX:StatusBar"], [1], "u16")
 _fp_pt(["VBX:StatusBar"], [9, 10], "str")
 _fp_pt(["VBX:TxtWnd"], [13], "u16")
+# 第二十六輪 B：VBX EV 未解串流整鏈走完定案（38 支子集）。
+# csPicture 21/30/37/49/56/58/59/63=u8、40-43/48/50=i32
+# （50 為 f32 1.0 位元組，僅定寬）、52=u16，MultiLabel 3/3
+# 整鏈走完至 ff 尾段，EV(22,25) 缺存判預設。
+# GRAPH 35/37/40/41=u8（MODEL DrawMode/RandomData/Labels/
+# LegendStyle）、81=u16arr GraphData 陣列、107-117=u16 尾段
+# 槽，WINTRIV/InvestorsToolkit 3/3 整鏈走完，EV(6,7) 預設。
+_fp_pt(["VBX:csPicture"], [21, 30, 37, 49, 56, 58, 59, 63], "u8")
+_fp_pt(["VBX:csPicture"], [40, 41, 42, 43, 48, 50], "i32")
+_fp_pt(["VBX:csPicture"], [52], "u16")
+_fp_pt(["VBX:GRAPH"], [35, 37, 40, 41], "u8")
+_fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
+_fp_pt(["VBX:GRAPH"], [81], "u16arr")
 
 # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
 # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
@@ -3094,6 +3172,25 @@ def _fp_parse_props_once(stream, class_name, want_pos=False,
                 flag = stream[pos + 5 + ln]
                 val = (name, round(size, 3), flag)
                 pos += 6 + ln
+            elif typ == "u16arr":
+                # 第二十六輪 B：u16 count + count*u16 資料陣列
+                # （GRAPH prop81 GraphData：04 00 後 4 個 u16
+                # 值，WINTRIV/InvestorsToolkit 3/3 整鏈走完）
+                _n = struct.unpack_from("<H", stream, pos)[0]
+                pos += 2
+                val = list(struct.unpack_from(
+                    "<%dH" % _n, stream, pos))
+                pos += 2 * _n
+            elif typ == "str16":
+                # 第二十六輪 B：u16 長度字串（MListBox prop72
+                # 欄寬表 "04.56"，HebrewCalendar 5/5 整鏈走完；
+                # 主表 str 誤讀首字節長度留 '6' 假 pid54）
+                _n = struct.unpack_from("<H", stream, pos)[0]
+                pos += 2
+                if pos + _n > len(stream):
+                    return _ret(False, "str16-overrun %d" % pid)
+                val = stream[pos:pos + _n].decode("latin1")
+                pos += _n
             elif typ == "vsblob11":
                 # VideoSoft 常數尾塊（Elastic/vsInForm 等 5 類實測），
                 # 僅完全吻合跳過並保留 raw，語意未解
@@ -3158,9 +3255,17 @@ _FP_PROP_VARIANTS = {
                        28: "bool"}],
     # Grid：5/7=u8（Top/Height 槽以 u8 存非預設值變體）、
     # 48=u16（空白槽），子集 4 例由未解轉整鏈走完。
+    # 第二十六輪 B 擴充：17=u8 空白槽、49=u16、54=i32、
+    # 0=u8 尾槽（GradeBook/MathWiz/Parsec 等 6/6 走完）
     "VBX:Grid": [{39: "pic", 41: "u8", 5: "u8", 7: "u8",
-                  48: "u16"}],
-    "VBX:GRAPH": [{48: "pic"}],
+                  48: "u16", 17: "u8", 49: "u16", 54: "i32",
+                  0: "u8"}],
+    # 第二十六輪 B：MListBox 50=u8/72=str16（HebrewCalendar
+    # 5/5 整鏈走完，EV(4,23) 缺存判預設）
+    "VBX:MListBox": [{50: "u8", 72: "str16", 102: "u8",
+                      104: "u8", 107: "u8", 108: "u8", 78: "u8", 81: "u8", 85: "u8",
+                      95: "u8"}],
+    "VBX:GRAPH": [{48: "pic"}, {80: "u16"}],  # 80=u16 變體（InvestorsToolkit）
     "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
     # CGroupBox5=ForeColor（MODEL 序號，color 值如 0x00FF0000）；
     # 主表 u16 為另一變體，Register 3/3 以 color 整鏈走完。
@@ -3353,6 +3458,29 @@ _FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
 # candidate_census_v25.log。SSPanel BevelOuter stored 0/1/2=
 # 115/239/25、缺存預設 2，舊 GUI 一律凸起斜邊為視覺缺陷）。
 # 欄位 -> (prop id, PROPINFO 預設)
+# 第二十六輪 C：VBX 外觀 extra 槽（THREED.VBX MODEL PROPINFO
+# +8 預設、+12 enum 字串表實測）：Font3D 0None/1Raised-light/
+# 2Raised-heavy/3Inset-light/4Inset-heavy；SSPanel FloodType
+# 0None/1L->R/2R->L/3T->B/4B->T/5Circle、FloodPercent 預設0、
+# FloodShowPct 預設1、ShadowColor 0DarkGrey/1Black。舊版全忽略，
+# Font3D 非零 394 例（92 支）文字陰影缺失。
+_FP_VBX_EXTRA_MAP = {
+    "VBX:SSPanel": {"flood_type": (30, 0), "flood_percent": (32, 0),
+                    "shadow_color": (33, 0), "flood_show_pct": (34, 1),
+                    "font3d": (35, 0)},
+    "VBX:SSCommand": {"font3d": (29, 0)},
+    "VBX:SSFrame": {"shadow_color": (24, 0), "font3d": (25, 0)},
+    "VBX:SSCheck": {"font3d": (26, 0)},
+    "VBX:SSOption": {"font3d": (26, 0)},
+}
+# 第二十六輪 C：固定 Windows chrome 類別（runtime propmap 無
+# BorderStyle 槽，邊框由標準視窗類別樣式決定：Button 斜邊、
+# Frame=BS_GROUPBOX、ListBox/ComboBox/Dir/Drive/FileListBox
+# WS_BORDER、ScrollBar 固定框；GUI 已照此繪製）。文法走完才
+# 標 fixed_chrome_proven，量測另列子帶（鏡像升版揭露）。
+_FP_FIXED_CHROME = {"CommandButton", "Frame", "ListBox", "ComboBox",
+                    "DriveListBox", "DirListBox", "FileListBox",
+                    "HScrollBar", "VScrollBar"}
 _FP_BEVEL_MAP = {
     "VBX:SSPanel": {"bevel_outer": (25, 2), "bevel_inner": (26, 0),
                     "bevel_width": (23, 1),
@@ -3563,6 +3691,27 @@ def _fp_appearance(stream, class_name):
         out["font"] = None
         conf["font"] = "未解"
         conf["font_style"] = "未解"
+    # 第二十六輪 C：字型缺存預設（推定不計證實）。文法走完且
+    # 字型槽缺席=未儲存；預設名/大小證據：VB2/VB3 runtime
+    # Helv->MS Sans Serif 別名表、GUI 既有 8.25pt 假設、缺存
+    # Label 高度中位 255 twips。但儲存值含 MS Sans Serif
+    # 8.25/regular 262 例（92 支），序列化非單純等值省略，
+    # 故 font_default 只標推定，font_render 證實僅限解析字型。
+    out["font_default"] = None
+    if out["font"] is None and ok and cls in _FP_FONT_PROP:
+        out["font_default"] = {
+            "name": "MS Sans Serif", "size": 8.25, "flag": 0,
+            "bold": False, "italic": False, "underline": False,
+            "strikethrough": False, "style_bits": 0, "flag_high": 0}
+        conf["font"] = "預設推定"
+        conf["font_style"] = "預設推定"
+    # 第二十六輪 C：Image 無 BackColor/ForeColor 屬性（runtime
+    # 類別表），底透明為證實呈現（v25 已改透明繪製，量測鏡像
+    # 仍計 approx）；固定 chrome 見 _FP_FIXED_CHROME。
+    out["transparent_proven"] = bool(
+        cls == "Image" and ok
+        and out.get("color_classification") == "no_color_property")
+    out["fixed_chrome_proven"] = bool(cls in _FP_FIXED_CHROME and ok)
     if cls in _FP_BORDER_MAP:
         pid, tier = _FP_BORDER_MAP[cls]
         out["border_style"] = props.get(pid)
@@ -3601,6 +3750,35 @@ def _fp_appearance(stream, class_name):
             out[_fld + "_default"] = None
             out[_fld + "_source"] = "none"
             conf[_fld] = "未解"
+    # 第二十六輪 C：VBX extra（Font3D/Flood/ShadowColor；
+    # stored+走完=證實、缺存+走完=預設證實、其餘未解）。
+    # FloodColor 為顏色槽（pid31，PROPINFO 預設 0x00FF0000
+    # =VB BGR 藍），另以 hex 欄位呈現。
+    for _fld, (_pid, _dflt) in _FP_VBX_EXTRA_MAP.get(cls, {}).items():
+        if _pid in props:
+            out[_fld] = props[_pid]
+            out[_fld + "_default"] = None
+            out[_fld + "_source"] = "stored"
+            conf[_fld] = base
+        elif ok:
+            out[_fld] = None
+            out[_fld + "_default"] = _dflt
+            out[_fld + "_source"] = "default"
+            conf[_fld] = "預設證實"
+        else:
+            out[_fld] = None
+            out[_fld + "_default"] = None
+            out[_fld + "_source"] = "none"
+            conf[_fld] = "未解"
+    if cls == "VBX:SSPanel":
+        _fc = props.get(31)
+        out["flood_color"] = _fp_color_hex(_fc) if _fc is not None \
+            else None
+        out["flood_color_default"] = (
+            None if _fc is not None else
+            _fp_color_hex(0x00FF0000) if ok else None)
+        conf["flood_color"] = base if _fc is not None else (
+            "預設證實" if ok else "未解")
     # 第二十四輪 C：Label WordWrap=30/AutoSize=25、TextBox
     # MultiLine=23（runtime propmap 序號）。stored 值證實
     # （文法走完）/推定（未走完）；缺存且文法走完判預設
@@ -3957,6 +4135,37 @@ def _fp_form_geometry_evidence(scan_stream, anchored_stream,
     return ev
 
 
+def _fp_menu_evidence(controls):
+    """第二十六輪 C：選單證據分級（原地寫 menu_evidence）。
+    level0 選單列：caption 已存（menu-ff03/menu-array-03，或
+    menu-stream 非分隔非缺席）、Visible/Enabled 證實或預設
+    證實（v25 描述子）、Visible 非 False 且繪於選單列者計
+    證實；下拉階層 pop 演算法與 Win3.1 chrome 近似維持推定。"""
+    for _c in controls:
+        _m = _c.get("menu") or {}
+        if _c.get("class_name") != "Menu" or not _m:
+            continue
+        _src = _c.get("caption_source") or ""
+        _cap_stored = _src in ("menu-ff03", "menu-array-03") or (
+            _src.startswith("menu-stream")
+            and not _m.get("caption_absent")
+            and (_c.get("caption") or "") not in ("", "-"))
+        _bar = bool((_c.get("menu_level") or 0) == 0 and _cap_stored
+                    and _m.get("visible") is not False
+                    and _m.get("visible_confidence") in (
+                        "證實", "預設證實")
+                    and _m.get("enabled_confidence") in (
+                        "證實", "預設證實"))
+        _c["menu_evidence"] = {
+            "confidence": "證實" if _bar else "推定",
+            "basis_band": ("menu_bar_level0_state_proven" if _bar
+                           else "menu_dropdown_hierarchy_inferred"),
+            "basis": ("選單列 caption/Visible/Enabled 證實且繪於"
+                      "選單列（第二十六輪 C）" if _bar else
+                      "階層 pop 演算法/chrome 近似推定")}
+    return controls
+
+
 def _fp_zorder_evidence(controls):
     """逐控制項 z-order 證據（原地寫 ctl["zorder_evidence"]）。
 
@@ -3969,6 +4178,19 @@ def _fp_zorder_evidence(controls):
     與父子序有樹序列化結構證據。TabIndex 與記錄序不一致
     （Tab 序≠z 序），不作 z 證據。"""
     drawn = [c for c in controls if c.get("geometry")]
+    # 第二十六輪 C：clean 繪製集（可見、非表單外停放）重疊計數。
+    # 與任一 clean 控制項皆不重疊者，z-order 對繪製結果無效應，
+    # 計證實子帶 no_overlap_z_irrelevant（同 picture_mode
+    # mode_irrelevant_equal_size 先例）；有重疊者維持記錄序推定
+    # （無顯式 z 欄、runtime 建立序未直接證實，不灌分）。
+    def _clean(c):
+        _a = c.get("appearance") or {}
+        return bool(c.get("geometry")
+                    and _a.get("visible") is not False
+                    and not c.get("outside_form_full")
+                    and c.get("class_name") not in (
+                        "Menu", "Timer", "VBX:CommonDialog"))
+    _clean_drawn = [c for c in controls if _clean(c)]
     sibling_counter = {}
     for pos, ctl in enumerate(controls):
         geom = ctl.get("geometry_abs") or ctl.get("geometry")
@@ -3991,6 +4213,19 @@ def _fp_zorder_evidence(controls):
                         max(geom[1], og[1]):
                     overlap += 1
         app = ctl.get("appearance") or {}
+        _overlap_clean = 0
+        if geom and _clean(ctl):
+            for other in _clean_drawn:
+                if other is ctl:
+                    continue
+                og = other.get("geometry_abs") or other["geometry"]
+                if min(geom[0] + geom[2], og[0] + og[2]) > \
+                        max(geom[0], og[0]) and \
+                        min(geom[1] + geom[3], og[1] + og[3]) > \
+                        max(geom[1], og[1]):
+                    _overlap_clean += 1
+        _z_proven = bool(geom and _clean(ctl)
+                         and _overlap_clean == 0)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -4003,8 +4238,13 @@ def _fp_zorder_evidence(controls):
             "depth": ctl.get("depth") or 0,
             "sibling_index": sibling_index,
             "overlap_count": overlap,
-            "confidence": "推定",
-            "basis": ("記錄序=繪製序（無顯式 z 欄位；容器樹"
+            "overlap_clean_count": _overlap_clean,
+            "confidence": "證實" if _z_proven else "推定",
+            "basis_band": ("no_overlap_z_irrelevant" if _z_proven
+                           else "record_order_inferred"),
+            "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
+                      "結果無效應（第二十六輪 C）" if _z_proven
+                      else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
     return controls
@@ -4307,7 +4547,8 @@ def _fp_menu_tree_lines(controls):
                      f"　[{ctl.get('name')}]")
     return lines
 def _fp_parse_control_stream(stream, form_geom=None):
-    out = dict(caption=None, caption_source=None, class_code=None,
+    out = dict(caption=None, caption_source=None,
+               caption_confidence=None, class_code=None,
                class_name=None, geometry=None, geometry_source=None,
                geometry_evidence=None,
                font=None, font_detail=None, appearance=None,
@@ -4401,12 +4642,20 @@ def _fp_parse_control_stream(stream, form_geom=None):
             out["caption_source"] = (
                 "ff00-seq" if _cap_pid == 0 else
                 f"vbx-prop{_cap_pid}-seq")
-        elif out["class_name"].startswith("VBX:SS"):
+            out["caption_confidence"] = "證實"
+        else:
+            # 第二十六輪 C 定案：VB2/VB3 caption 缺存=空字串
+            # （預設證實）。92 支普查：VB2/VB3 已存 caption
+            # 4,330 例空字串 0 例、等於控制項名 186 例照存，
+            # 證明序列化僅省略空 caption；舊版 intrinsic
+            # 以控制項名冒充 caption（Label1/Twoscorebox 等
+            # 875 例）為視覺缺陷，runtime 應為空白待程式設定。
+            # VB1 恆儲存 caption（含空 196 例），缺存不入此路。
             out["caption"] = ""
             out["caption_source"] = (
-                f"vbx-prop{_cap_pid}-absent-empty（推定）")
-        else:
-            out["caption_source"] = "prop00-absent-seq（未儲存）"
+                f"caption-absent-empty-proven"
+                f"（prop{_cap_pid} 缺存，空 caption 省略序列化）")
+            out["caption_confidence"] = "預設證實"
     if out["class_name"] == "VBX:VideoSoftElastic" \
             and out["caption"] is None:
         _ev = _props.get("36")
@@ -4932,6 +5181,7 @@ def _fp_parse_vb1_form(blob):
                              if _par is not None else None)
     for _zi, _ctl in enumerate(controls):
         _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
+    _fp_menu_evidence(controls)  # 第二十六輪 C
     _fp_zorder_evidence(controls)
     head_pics = [_fp_picture_meta(p, with_payload=True)
                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
@@ -5292,6 +5542,8 @@ def form_preview_data(report, exe_path=None):
                             else base or f"（空名 #{idx}）"),
                    "caption": rec.get("caption"),
                    "caption_source": rec.get("caption_source"),
+                   "caption_confidence": rec.get(
+                       "caption_confidence"),
                    "class_name": rec.get("class_name"),
                    "geometry": rec.get("geometry"),
                    "geometry_source": rec.get("geometry_source"),
@@ -5384,6 +5636,7 @@ def form_preview_data(report, exe_path=None):
                     "caption": None, "class_name": None,
                     "geometry": None, "font": None,
                     "no_record": True, "empty_slot": not name}))
+        _fp_menu_evidence(controls)  # 第二十六輪 C
         _fp_zorder_evidence(controls)  # 第十五輪 E：z-order 證據
         forms.append({"name": form.get("name") or "表單",
                       "caption": caption,
@@ -6299,7 +6552,8 @@ class Vb1GuiApp:
         *scale=canvas px；tkinter 負數=像素（正數=point 會再
         放大 dpi/72 倍，是舊版文字換行裁切根因）。無解析字型
         用 VB 預設 MS Sans Serif 8.25pt 同公式隨 scale。"""
-        _fd = (app or {}).get("font")
+        _fd = (app or {}).get("font") or \
+            (app or {}).get("font_default")
         # 第十九輪 A 字型度量校準：AutoSize Label 儲存寬度中位
         # 為 Arial(Liberation) 文字寬 1.16 倍、DejaVu Sans
         # 1.04 倍（534 例），MS Sans Serif 度量較 Arial 寬；
@@ -6546,8 +6800,8 @@ class Vb1GuiApp:
                             "visible") is False:
                         continue
                     m = ctl["menu"]
-                    text = (m.get("caption")
-                            or ctl["name"]).replace("&", "")
+                    text, _under = self._mnemonic(
+                        m.get("caption") or ctl["name"])
                     tag = f"menu_{id(ctl)}"
                     fill = "#808080" if m.get("enabled") is False \
                         else "black"
@@ -6556,7 +6810,9 @@ class Vb1GuiApp:
                         else ("Arial", -11)
                     item = canvas.create_text(
                         mx, oy + menu_h / 2, anchor="w", text=text,
-                        font=_mf, fill=fill, tags=tag)
+                        font=_mf, fill=fill, tags=tag,
+                        underline=_under if _under is not None
+                        else -1)
                     bbox = canvas.bbox(item) or (mx, oy, mx + 40, oy)
                     canvas.tag_bind(
                         tag, "<Button-1>",
@@ -6668,6 +6924,28 @@ class Vb1GuiApp:
                 self.preview_current, ctl))
         self._draw_preview()
 
+    @staticmethod
+    def _mnemonic(text):
+        """第二十六輪 C：VB 選單 &X 快捷鍵字元。回 (顯示文字,
+        底線索引或 None)；&& 為字面 &。舊版直接刪 & 不畫底線，
+        92 支選單 1,786 例含 mnemonic。"""
+        out, under, i = [], None, 0
+        text = text or ""
+        while i < len(text):
+            if text[i] == "&" and i + 1 < len(text):
+                if text[i + 1] == "&":
+                    out.append("&")
+                    i += 2
+                    continue
+                if under is None:
+                    under = len(out)
+                out.append(text[i + 1])
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out), under
+
     def _draw_menu_dropdown(self, canvas, form, menus, ox, top_y):
         """展開的下拉選單（子階層縮排；勾選/快捷鍵/分隔線/
         子選單箭頭/停用灰字。近似外觀，狀態來源見屬性欄）。"""
@@ -6685,7 +6963,19 @@ class Vb1GuiApp:
             rows.append(ctl)
         if not rows:
             return
-        row_h, width = 18, 250
+        row_h = 18
+        # 第二十六輪 C：下拉寬度依最長 caption+shortcut 度量
+        # （舊版固定 250px，長 caption 與 shortcut 重疊/裁切）
+        _dfont = ("Arial", -11)
+        width = 160
+        for _c in rows:
+            _m = _c["menu"]
+            _t, _u = self._mnemonic(_m.get("caption") or _c["name"])
+            _w = self._text_measure(_dfont, _t)[0] + 44
+            if _m.get("shortcut"):
+                _w += self._text_measure(
+                    _dfont, _m["shortcut"])[0] + 24
+            width = max(width, min(_w, 520))
         x0 = getattr(self, "_menu_dropdown_x", ox + 2)
         x1, y1 = x0 + width, top_y + row_h * len(rows) + 4
         canvas.create_rectangle(x0 + 3, top_y + 3, x1 + 3, y1 + 3,
@@ -6712,11 +7002,12 @@ class Vb1GuiApp:
                     canvas.create_text(x0 + 8 + indent,
                                        ry + row_h / 2, text="✓",
                                        font=font, fill=fill, tags=tag)
-                text = (m.get("caption") or ctl["name"]).replace(
-                    "&", "")
-                canvas.create_text(x0 + 22 + indent, ry + row_h / 2,
-                                   anchor="w", text=text, font=font,
-                                   fill=fill, tags=tag)
+                text, _under = self._mnemonic(
+                    m.get("caption") or ctl["name"])
+                canvas.create_text(
+                    x0 + 22 + indent, ry + row_h / 2, anchor="w",
+                    text=text, font=font, fill=fill, tags=tag,
+                    underline=_under if _under is not None else -1)
                 if m.get("shortcut"):
                     canvas.create_text(x1 - 22, ry + row_h / 2,
                                        anchor="e",
@@ -6776,6 +7067,24 @@ class Vb1GuiApp:
                     break
         self._mhcards_cache = result
         return result
+
+    def _draw_text3d(self, canvas, x, y, text, font, fill,
+                     font3d, anchor="center", justify=None,
+                     tag=None):
+        """第二十六輪 C：THREED Font3D 文字效果（enum 證據
+        probe_threed_v26：1 Raised-light/2 Raised-heavy/
+        3 Inset-light/4 Inset-heavy；舊版忽略，394 例缺陰影）。
+        Raised 陰影在右下（灰/黑）、Inset 高光在右下（白），
+        heavy 偏移 2px 且陰影較深（近似明標）。"""
+        if font3d:
+            _off = 2 if font3d in (2, 4) else 1
+            _shadow = ("#808080" if font3d == 1 else
+                       "#404040" if font3d == 2 else "white")
+            canvas.create_text(
+                x + _off, y + _off, anchor=anchor, text=text,
+                font=font, fill=_shadow, justify=justify, tags=tag)
+        canvas.create_text(x, y, anchor=anchor, text=text, font=font,
+                           fill=fill, justify=justify, tags=tag)
 
     def _draw_control(self, canvas, ctl, ox, oy, scale):
         # 第十七輪 B：以容器累加絕對座標繪製（geometry 為相對值）
@@ -7164,6 +7473,32 @@ class Vb1GuiApp:
                                    fill=_lo, tags=tag)
                 canvas.create_line(_rx1, _ry0, _rx1, _ry1,
                                    fill=_lo, tags=tag)
+            # 第二十六輪 C：SSPanel Flood（FloodType enum 證據
+            # probe_threed_v26；FloodPercent 缺存預設 0 時不填，
+            # 語料 FloodType 非零僅 4 例且 Percent 未存，runtime
+            # 多由程式設定；有 Percent 值時依方向填 FloodColor）
+            _ft = app.get("flood_type")
+            if _ft is None:
+                _ft = app.get("flood_type_default") or 0
+            _fpct = app.get("flood_percent")
+            if _fpct is None:
+                _fpct = app.get("flood_percent_default") or 0
+            if _ft and _fpct:
+                _frac = max(0.0, min(1.0, _fpct / 100.0))
+                _fc = app.get("flood_color") or                     app.get("flood_color_default") or "#0000ff"
+                if _ft == 1:
+                    _fr = (x0, y0, x0 + (x1 - x0) * _frac, y1)
+                elif _ft == 2:
+                    _fr = (x1 - (x1 - x0) * _frac, y0, x1, y1)
+                elif _ft == 3:
+                    _fr = (x0, y0, x1, y0 + (y1 - y0) * _frac)
+                elif _ft == 4:
+                    _fr = (x0, y1 - (y1 - y0) * _frac, x1, y1)
+                else:
+                    _fr = None
+                if _fr:
+                    canvas.create_rectangle(*_fr, fill=_fc,
+                                            outline="", tags=tag)
             _bevel_rect(x0, y0, x1, y1, _bo)
             if _bi:
                 _bw2 = max(2, min(6, (_bev(
@@ -7188,12 +7523,16 @@ class Vb1GuiApp:
                         ("n", "", "s"))[_row] or "center"
                 _just = ("left" if _col == 0 else
                          "right" if _col == 1 else "center")
-                canvas.create_text(
-                    _tx, _ty, anchor=_anc,
-                    text=self._wrap_clip(caption, font,
-                                         max(x1 - x0 - 8, 1),
-                                         max(y1 - y0 - 6, 1)),
-                    font=font, fill=fore, justify=_just, tags=tag)
+                _f3d = app.get("font3d")
+                if _f3d is None:
+                    _f3d = app.get("font3d_default") or 0
+                self._draw_text3d(
+                    canvas, _tx, _ty,
+                    self._wrap_clip(caption, font,
+                                    max(x1 - x0 - 8, 1),
+                                    max(y1 - y0 - 6, 1)),
+                    font, fore, _f3d, anchor=_anc, justify=_just,
+                    tag=tag)
         elif cls == "VBX:SSFrame":
             # SSFrame 近似：斜邊框 + 左上 caption（非置中面板）。
             # 第二十五輪 C：ShadowStyle stored 1=陰影雙框（50 例）、
@@ -7201,8 +7540,14 @@ class Vb1GuiApp:
             _ss = app.get("shadow_style")
             if _ss is None:
                 _ss = app.get("shadow_style_default") or 0
-            canvas.create_rectangle(x0, y0 + 6, x1, y1, fill="",
-                                    outline="#808080", tags=tag)
+            # 第二十六輪 C：ShadowColor enum 0=DarkGrey/1=Black
+            _shc = app.get("shadow_color")
+            if _shc is None:
+                _shc = app.get("shadow_color_default") or 0
+            canvas.create_rectangle(
+                x0, y0 + 6, x1, y1, fill="",
+                outline="black" if _shc == 1 else "#808080",
+                tags=tag)
             if _ss:
                 canvas.create_rectangle(x0 + 1, y0 + 7, x1 - 1, y1 - 1,
                                         fill="", outline="white",
@@ -7219,9 +7564,12 @@ class Vb1GuiApp:
                 canvas.create_rectangle(_bx, y0, _bx + tw, y0 + 13,
                                         fill=back or "#c0c0c0",
                                         outline="", tags=tag)
-                canvas.create_text(
-                    _bx + 4, y0 + 6, anchor="w", text=_txt,
-                    font=font, fill=fore, tags=tag)
+                _f3d = app.get("font3d")
+                if _f3d is None:
+                    _f3d = app.get("font3d_default") or 0
+                self._draw_text3d(canvas, _bx + 4, y0 + 6, _txt,
+                                  font, fore, _f3d, anchor="w",
+                                  tag=tag)
         elif cls == "VBX:SSCommand":
             # 第二十五輪 C：Outline 缺存預設 1（PROPINFO），
             # stored 0 時不畫外框
@@ -7241,10 +7589,13 @@ class Vb1GuiApp:
                          "N": "↑", "S": "↓", "W": "←", "E": "→"}.get(
                              ctl["name"].replace("Button", ""), "◆")
                 label = arrow
-            canvas.create_text(
-                (x0 + x1) / 2, (y0 + y1) / 2,
-                text=self._clip_single(label, font, x1 - x0 - 6),
-                font=font, fill=fore, tags=tag)
+            _f3d = app.get("font3d")
+            if _f3d is None:
+                _f3d = app.get("font3d_default") or 0
+            self._draw_text3d(
+                canvas, (x0 + x1) / 2, (y0 + y1) / 2,
+                self._clip_single(label, font, x1 - x0 - 6),
+                font, fore, _f3d, tag=tag)
         elif cls in ("VBX:SSCheck", "VBX:SSOption"):
             box = min(13, max(y1 - y0 - 2, 8))
             # 第二十二輪 B：Alignment prop23=1 右置方框（THREED 列舉）
@@ -7261,14 +7612,16 @@ class Vb1GuiApp:
                 canvas.create_oval(_bx + 3, y0 + 4, _bx + box - 3,
                                    y0 + box - 2, fill="black",
                                    outline="", tags=tag)
-            canvas.create_text(
-                (x0 if _right else x0 + box + 4), (y0 + y1) / 2,
-                anchor="w",
+            _f3d = app.get("font3d")
+            if _f3d is None:
+                _f3d = app.get("font3d_default") or 0
+            self._draw_text3d(
+                canvas, (x0 if _right else x0 + box + 4),
+                (y0 + y1) / 2,
                 # 第二十輪 B：比照 CheckBox 單行裁切（舊版不裁，
                 # DBLMATCH/NEDWORLD 5 例文字溢出框外）
-                text=self._clip_single(label, font,
-                                       x1 - x0 - box - 6),
-                font=font, fill=fore, tags=tag)
+                self._clip_single(label, font, x1 - x0 - box - 6),
+                font, fore, _f3d, anchor="w", tag=tag)
         elif cls == "VBX:MhCardDeck":
             # 第十五輪 D：牌背朝上（Value 預設 0=Back）；同目錄有
             # MHCARDS.DLL 時靜態提取圖集真牌背繪出（不執行 DLL），

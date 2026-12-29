@@ -1,0 +1,338 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -5814,7 +5814,6 @@
+     0x42D1: ('COERCE', 'VARIANT_NOT（pop/push tag 後 not dword）'),
+     0x0CF8: ('BRANCH', 'DUP_SELECT（fld st(0) Select Single dup）'),
+     0x0816: ('MARK', 'MARK_ARRAY_DEREF（陣列元素型別解參照 identity）'),
+-    0x393E: ('EXPR', 'LONG_OP_393E_GUESS（far call 長整數運算，Tier B）'),
+     0x7570: ('EXPR', 'VARIANT_LOAD_7570_GUESS（lods operand，Tier B）'),
+ })
+ VB2_LABELS.update({
+@@ -5979,8 +5978,8 @@
+     0x364B: 'PUSH_SINGLE_VALUE',
+     0x3652: 'PUSH_SINGLE_VALUE',
+     0x36D8: 'PUSH_SINGLE_INLINE_VALUE',
+-    0x379E: 'LONG_DIV',
+-    0x37B8: 'LONG_MUL',
++    0x379E: 'LONG_MOD',   # farcall 回餘數（原誤名 LONG_DIV）
++    0x37B8: 'LONG_DIV',   # farcall 回商（原誤名 LONG_MUL）
+     0x392F: 'INT_BINOP_GUESS',
+     0x3940: 'INT_BINOP_GUESS',
+     0x3995: 'LONG_LT_CMP',
+@@ -6149,7 +6148,7 @@
+     0x0DFA: ('LOAD', 'LOAD_PICTURE_FN（第二十輪A 手動定案 Tier A：lods x2 farcall 載圖（跨版同 token+handler 形））'),
+     0x0E66: ('RUNTIME', 'LODS_OP_GUESS（第二十輪A 模板推定 Tier B：lods operand 未匹配 head=26 ad ff e0 ab 08 b8 6a 00 58 99 52 50 26 ad ff）'),
+     0x0E78: ('EXPR', "INT_TO_LONG（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0E7B）"),
+-    0x0E9D: ('RUNTIME', 'CURRENCY_OP_GUESS（第二十輪A 手動定案 Tier B：pop ax farcall Currency 運算推定）'),
++    0x0E9D: ('EXPR', 'CURRENCY_FROM_INT（pop ax farcall seg58:02CF x10000 定標）'),
+     0x0EB9: ('RUNTIME', 'DISPATCH_69_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id69 身分未證）'),
+     0x0EC2: ('EXPR', "LONG_TO_INT_CHECK（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=006A'] 收斂本體 0EC5）"),
+     0x0EFD: ('EXPR', 'CURRENCY_FROM_DOUBLE（第二十輪A 手動定案 Tier A：fmul 常數 fistp qword Double->Currency identity）'),
+@@ -6195,6 +6194,7 @@
+     0x316A: ('LOAD', "LOAD_DESC_FARREF（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 316D）"),
+     0x317D: ('STORE', "STORE_GLOBAL_VARIANT（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 3180）"),
+     0x31B0: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=140B', 'ax=100B', 'ax=080B', 'ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 31C2）"),
++    0x31BC: ('LOAD', 'LOAD_GLOBAL_ADDR_C（mov ax,40B/B kind 入口，本體 31C2 lods/push ds/push ax）'),
+     0x31BF: ('LOAD', "LOAD_GLOBAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=000B'] 收斂本體 31C2）"),
+     0x31CF: ('LOAD', 'LOAD_DESC_DWORD（第二十輪A desc/field尾形 Tier A：push [bx+2]/push [bx] desc dword）'),
+     0x31F7: ('LOAD', "LOAD_LOCAL_ADDR_C（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=0C0B', 'ax=040B', 'ax=000B'] 收斂本體 3200）"),
+@@ -6215,10 +6215,11 @@
+     0x374F: ('RUNTIME', 'DISPATCH_129_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id129 身分未證）'),
+     0x3761: ('EXPR', 'EXPR_MARK（第二十輪A 手動定案 Tier A：mov ax kind 鏈收斂 NEXT identity）'),
+     0x37D1: ('LOAD', 'PUSH_SINGLE_VALUE（第二十輪A 模板尾形定案 Tier A：常數表 fld dword）'),
+-    0x3924: ('EXPR', 'LONG_DIV（第二十輪A 手動定案 Tier A：pop4/push4 farcall Long 除）'),
++    0x3924: ('EXPR', 'LONG_MOD（farcall seg58:1CA0 回餘數，符號隨被除數）'),
++    0x393E: ('EXPR', 'LONG_DIV（farcall seg58:1C06 回商）'),
+     0x3990: ('EXPR', "CMP_LE_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00E2'] 收斂本體 3993）"),
+     0x39B6: ('EXPR', "CMP_GT_INT_B（第二十輪A kind入口收斂本體 Tier A：入口鏈 ['ax=00DF'] 收斂本體 39B9）"),
+-    0x3A63: ('RUNTIME', 'LONG_ADD_GUESS（第二十輪A 手動定案 Tier B：farcall Long 加減方向未定）'),
++    0x3A63: ('EXPR', 'LONG_MUL（farcall seg58:0100 有號 Long 乘，溢位檢查）'),
+     0x3A88: ('RUNTIME', 'INT_BINOP_GUESS（第二十輪A 模板推定 Tier B：pop2 形狀 head=58 5a 0b d2 79 0a f7 d8 f5 f7 d2 83 d2 00 70 c6）'),
+     0x3B1E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+     0x3B4E: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+@@ -6232,10 +6233,13 @@
+     0x3C92: ('RUNTIME', 'DISPATCH_156_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id156 身分未證）'),
+     0x3C98: ('RUNTIME', 'DISPATCH_154_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id154 身分未證）'),
+     0x3C9E: ('RUNTIME', 'DISPATCH_158_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id158 身分未證）'),
+-    0x3CB0: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+-    0x3CC4: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+-    0x3CFC: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
+-    0x3D0D: ('RUNTIME', 'CURRENCY_CMP_GUESS（第二十輪A 手動定案 Tier B：farcall Currency 比較方向未定）'),
++    # farcall seg58:0290 回符號，tail 變換定方向（kind 字 A6/F1/E2/DE/E3/DF 交叉）
++    0x3CB0: ('ARITH', 'CURRENCY_EQ_CMP（neg/cmc/sbb：等值真）'),
++    0x3CC4: ('ARITH', 'CURRENCY_NE_CMP（neg/sbb：非等真）'),
++    0x3CD7: ('ARITH', 'CURRENCY_LE_CMP（dec/sar：<= 真）'),
++    0x3CE9: ('ARITH', 'CURRENCY_GE_CMP（sar/not：>= 真）'),
++    0x3CFC: ('ARITH', 'CURRENCY_LT_CMP（sar：< 真）'),
++    0x3D0D: ('ARITH', 'CURRENCY_GT_CMP（neg/sar：> 真）'),
+     0x3DDB: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+     0x3DE4: ('RUNTIME', 'VARIANT_OP_GUESS（第二十輪A 模板推定 Tier B：Variant 運算表入口（and/or/xor 族））'),
+     0x4255: ('RUNTIME', 'DISPATCH_150_GUESS（第二十輪A dispatch未定案 Tier B：dispatch id150 身分未證）'),
+@@ -6378,9 +6382,9 @@
+     0x5458: 'PRINT_TAB',             # al=0x62，thunk id98 寬度取模+目前欄位算空格=Tab(n)
+     0x5416: 'PRINT_EMPTY_SEMI',      # push 0,0 al=0x78，Print "";
+     0x6231: 'LOCAL_CLEANUP_B',       # frame+型別表遞迴釋放，程序尾清理 identity
+-    0x326F: 'LOAD_FIELD_STRING', 0x326C: 'LOAD_FIELD_STRING',
+-    0x3296: 'LOAD_FIELD_STRING', 0x3282: 'LOAD_FIELD_STRING',
+-    0x3293: 'LOAD_FIELD_STRING', 0x66B3: 'LOAD_FIELD_STRING',  # id18
++    0x326F: 'LOAD_FIXED_STRING_DESC', 0x326C: 'LOAD_FIXED_STRING_DESC',
++    0x3296: 'LOAD_FIXED_STRING_DESC', 0x3282: 'LOAD_FIXED_STRING_DESC',
++    0x3293: 'LOAD_FIXED_STRING_DESC', 0x66B3: 'LOAD_FIXED_STRING_DESC',
+     0x66C2: 'STORE_FIELD_STRING',    # id20 定長字串存入
+     0x3512: 'FILE_INPUT_VAR', 0x3559: 'FILE_INPUT_VAR',      # id123
+     0x3536: 'FILE_INPUT_VAR_B',                              # id127
+@@ -6392,7 +6396,12 @@
+     0x34A5: 'LOC_FN',                # id96 檔案位置+1 回 Long
+     0x353C: 'VARTYPE_FN',            # id139 Variant 型別碼映射
+     0x3A27: 'ATN_FN',                # id143 fpatan
+-    0x3A33: 'LOG_FN', 0x3A3E: 'LOG_FN',  # id149 fldln2/fyl2x
++    0x3A15: 'SIN_FN',                # id152（inline byte 97+1；VB3 3B9B 同 id 定案）
++    0x3A1B: 'COS_FN',                # id144（8f+1；VB3 3BA1）
++    0x3A21: 'TAN_FN',                # id153（98+1；VB3 3BA7）
++    0x3A2D: 'EXP_FN',                # id145（90+1；VB3 3BB3）
++    0x3A33: 'SQR_FN',                # fsqrt 直讀（原誤名 LOG_FN）
++    0x3A3E: 'LOG_FN',                # id149（94+1）
+     0x50DD: 'FILEDATETIME_FN',       # id88 DOS 日期時間解包
+     0x3481: 'FILE_EOF_ID91',         # id91 EOF
+     0x1A5E: 'DATE_NOW_ID61',         # id61 Now
+@@ -6405,13 +6414,13 @@
+     0x60FD: ('CALL', 'PRINT_EMPTY_SEMI（push 0,0 al=0x78 Print ""; 定案）'),
+     0x1FC6: ('BRANCH', 'ON_ERROR_GOTO_B（lods 標籤、push si、錯誤框；同 VB2 1FAA）'),
+     0x1F6D: ('BRANCH', 'ON_GOTO_TABLE（On expr GoTo 跳表，可變 operand）'),
+-    0x70D5: ('LOAD', 'LOAD_FIELD_STRING（dispatch id18 field 字串複製）'),
+-    0x32AF: ('LOAD', 'LOAD_FIELD_STRING（dispatch id18 field 字串複製）'),
+-    0x32B2: ('LOAD', 'LOAD_FIELD_STRING（dispatch id18 field 字串複製）'),
+-    0x70EE: ('STORE', 'STORE_FIELD_STRING（dispatch id20 定長字串存入）'),
+-    0x32EF: ('STORE', 'STORE_FIELD_STRING（dispatch id20 定長字串存入）'),
+-    0x32EC: ('STORE', 'STORE_FIELD_STRING（dispatch id20 定長字串存入）'),
+-    0x32F8: ('STORE', 'STORE_FIELD_STRING（dispatch id20 定長字串存入）'),
++    0x70D5: ('LOAD', 'LOAD_FIELD_STRING（pop base，dispatch id18）'),
++    0x32AF: ('LOAD', 'LOAD_FIXED_STRING_DESC（desc-only，dispatch id18）'),
++    0x32B2: ('LOAD', 'LOAD_FIXED_STRING_DESC（desc-only，dispatch id18）'),
++    0x70EE: ('STORE', 'STORE_FIELD_STRING（pop base，dispatch id20）'),
++    0x32EF: ('STORE', 'STORE_FIXED_STRING_DESC（desc-only，dispatch id20）'),
++    0x32EC: ('STORE', 'STORE_FIXED_STRING_DESC（desc-only，dispatch id20）'),
++    0x32F8: ('STORE', 'STORE_FIXED_STRING_DESC（desc-only，dispatch id20）'),
+     0x3698: ('CALL', 'FILE_INPUT_VAR（dispatch id123 Input # 變數）'),
+     0x36B6: ('CALL', 'FILE_INPUT_VAR_B（dispatch id127 Input # 變數）'),
+     0x527D: ('CALL', 'DATE_STR_FN（dispatch id62 Date$）'),
+@@ -6423,7 +6432,7 @@
+     0x3BAD: ('CALL', 'ATN_FN（dispatch id143 Atn）'),
+     0x3BA1: ('CALL', 'COS_FN（dispatch id144 Cos）'),
+     0x3BB3: ('CALL', 'EXP_FN（dispatch id145 Exp）'),
+-    0x3BB9: ('CALL', 'LOG_FN（dispatch id149 Log）'),
++    0x3BB9: ('CALL', 'SQR_FN（fsqrt 直讀，原誤名 LOG_FN）'),
+     0x3BC4: ('CALL', 'LOG_FN（dispatch id149 Log）'),
+     0x3B9B: ('CALL', 'SIN_FN（dispatch id152 Sin）'),
+     0x3BA7: ('CALL', 'TAN_FN（dispatch id153 Tan）'),
+@@ -6443,6 +6452,9 @@
+     0x40BB: 'COERCE_VARIANT_DOUBLE_B',  # Variant->Double（FDIV 前，push tag5）
+     0x046C: 'STORE_ARRAY_STRING',       # 同 VB3 046C 位元組全同，id31
+     0x5B45: 'ARG_FRAME_CALL_B', 0x5BFF: 'ARG_FRAME_CLEANUP_B',
++    0x5B81: 'ARG_FRAME_CALL_B',   # mov dx,5BAC/cx=5 jmp 5B4B 引數框
++    0x5C34: 'ARG_FRAME_CLEANUP_B',  # mov cx=5 jmp 5C02 清理框
++    0x5DB5: 'DOUBLE_ARG_FRAME_B',  # fstpl frame 槽+push far 引數
+     0x5451: 'PRINT_SPC',                # al=61（al62=Tab 前一碼，Spc(n)）
+     0x545F: 'MARK_PRINT_FRAME_B',       # push0,0 al=6f Print frame 開啟
+     0x2CBB: 'LOAD_LOCAL_VARIANT',       # push local desc 4 words
+@@ -6457,7 +6469,8 @@
+     0x5F10: 'LOAD_FIELD_VARIANT_B', 0x4D89: 'LOCAL_CLEANUP_OBJ_B',
+     0x424E: 'MARK_VARIANT_TEST_B', 0x4258: 'MARK_VARIANT_TEST_C',
+     0x425F: 'MARK_VARIANT_TEST_D', 0x4269: 'MARK_VARIANT_TEST_E',
+-    0x38DD: 'MARK_LONG_B', 0x3A62: 'MARK_LONG_VARIANT_B',
++    0x38DD: 'LONG_MUL',   # farcall seg:00A0 有號 Long 乘（原 MARK_LONG_B）
++    0x3A62: 'MARK_LONG_VARIANT_B',
+     0x3AC7: 'MARK_SINGLE_TEST_B', 0x3A2D: 'MARK_LONG_SINGLE_B',
+     0x1168: 'PUSH_TYPE_8006_B', 0x114B: 'MARK_CURRENCY_DOUBLE_B',
+     0x10E9: 'MARK_VARIANT_COERCE_B',
+@@ -6906,6 +6919,37 @@
+                 cand_w[i][18] == cand_w[i + 1][12]
+                 for i in range(len(cand_w) - 1)))
+         offs = cand if chain_ok else [table + i * 56 for i in range(cnt)]
++        if not chain_ok and cnt > 0 and table + 56 <= len(seg3):
++            # 第二十六輪 A：w13 為全域 chain，交錯多模組描述子，
++            # w10 為模組識別（同模組恆同值）。舊守衛全有全無失敗
++            # 時退回連續表，desc 大量錯配（Spades27/TwoHandedSpades/
++            # GradeBook302 call_unresolved 661）。改走全域 chain，
++            # 以 table 首筆 w10 過濾、code_off 排序驗證（首筆 0、
++            # 嚴格遞增、next 相接、末筆不越段長）後採用。
++            _w10 = struct.unpack_from("<28H", seg3, table)[10]
++            _chain, _cur, _seen = [], table, set()
++            while (_cur is not None and _cur != 0xFFFF
++                   and _cur not in _seen and _cur + 56 <= len(seg3)):
++                _seen.add(_cur)
++                _chain.append(_cur)
++                _cur = struct.unpack_from("<28H", seg3, _cur)[13]
++            _cand = [c for c in _chain if c not in ext_recs
++                     and struct.unpack_from("<28H", seg3, c)[10] == _w10]
++            _cand.sort(key=lambda c: struct.unpack_from(
++                "<28H", seg3, c)[12])
++            _w = [struct.unpack_from("<28H", seg3, c) for c in _cand]
++            _seg_len = None
++            for _sg in ne.segments:
++                if _sg["index"] == seg_idx:
++                    _seg_len = _sg["length"]
++                    break
++            if (_w and _w[0][12] == 0
++                    and all(_w[i][12] < _w[i + 1][12]
++                            and _w[i][18] == _w[i + 1][12]
++                            for i in range(len(_w) - 1))
++                    and (_seg_len is None
++                         or _w[-1][18] <= _seg_len)):
++                offs = _cand
+         procs = []
+         for i, off in enumerate(offs):
+             if off + 56 > len(seg3):
+@@ -12558,8 +12602,12 @@
+ _VB23_BINOP_WIDTH.update({"LONG_OR": 2})
+ # 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
+ _VB23_BINOPS.update({"LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
++                     "LONG_MOD": "Mod",
+                      "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
+-_VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2})
++_VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2, "LONG_MOD": 2})
++_VB23_BINOPS.update({"CURRENCY_EQ_CMP": "=", "CURRENCY_NE_CMP": "<>",
++                     "CURRENCY_LE_CMP": "<=", "CURRENCY_GE_CMP": ">=",
++                     "CURRENCY_LT_CMP": "<", "CURRENCY_GT_CMP": ">"})
+ _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
+                          "BREAK_CHECK", "ARG_FRAME_", "SINGLE_ARG_FRAME",
+                          "END_SELECT_CLEANUP", "DO_MARK", "END_MARK_KIND",
+@@ -13711,6 +13759,16 @@
+             stats["coerce_modelled"] += 1
+             return None
+         if m.startswith(_VB23_IDENTITY_PREFIX):
++            # 型別轉換 identity 改堆疊頂寬度（method 引數區 word 數
++            # 模型依賴寬度；第二十六輪 A digit_method 根因）
++            if widths:
++                if m.endswith(("_TO_SINGLE", "_TO_DOUBLE", "_TO_LONG")) \
++                        or m in ("SINGLE_TO_STACK", "DOUBLE_TO_STACK"):
++                    widths[-1] = 2
++                elif m.endswith("_TO_CURRENCY"):
++                    widths[-1] = 4
++                elif m.endswith("_TO_INT"):
++                    widths[-1] = 1
+             return None
+         # --- push ---
+         if m == "PUSH_IMM16":
+@@ -13805,7 +13863,8 @@
+                  f"{ops[1] if len(ops) > 1 else 0}", 2)
+         elif m in ("LOAD_FIELD", "STORE_FIELD") or \
+                 (m.startswith(("LOAD_FIELD_", "STORE_FIELD_")) and
+-                 not m.endswith("_FIELD_STRING")):
++                 not m.endswith("_FIELD_STRING") and
++                 not m.endswith("_FIELD_DWORD_B")):
+             base = pop("field_base")
+             fld = f"{base}.field_{ops[0]:04x}" if ops else f"{base}.field"
+             if m.startswith("LOAD_"):
+@@ -14011,7 +14070,8 @@
+         elif m == "VARTYPE_FN":
+             push(f"VarType({pop('vartype')})")
+             stats["vartype_fn"] += 1
+-        elif m in ("ATN_FN", "COS_FN", "EXP_FN", "SIN_FN", "TAN_FN"):
++        elif m in ("ATN_FN", "COS_FN", "EXP_FN", "SIN_FN", "TAN_FN",
++                   "SQR_FN"):
+             _fn = m[:-3].capitalize()
+             push(f"{_fn}({pop('math_fn')})", 2)
+             stats["math_fn"] += 1
+@@ -14053,9 +14113,9 @@
+             elif m == "CSTR_GUESS":
+                 push(f"CStr({pop('cstr_guess')})", 2)
+             elif m == "LOAD_FIELD_STRING_GUESS":
+-                pop("field_string_base")
+-                push(f"field_string_{ops[0]:04x}" if ops
+-                     else "field_string", 2)
++                _base = pop("field_string_base")
++                push(f"{_base}.field_string_{ops[0]:04x}" if ops
++                     else f"{_base}.field_string", 2)
+             elif m == "RUNTIME_STMT_AL74_GUESS":
+                 return f"Print {pop('print_guess')}"
+             elif m == "RUNTIME_STMT_AL72_GUESS":
+@@ -14086,11 +14146,9 @@
+                 _idx = [pop("array_idx_guess") for _ in range(_dim)]
+                 push(f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
+                      f"({', '.join(reversed(_idx))})", 2)
+-            elif m in ("CURRENCY_CMP_GUESS", "LONG_ADD_GUESS"):
++            elif m in ("CURRENCY_CMP_GUESS",):
+                 _b, _a = pop("guess_binop"), pop("guess_binop")
+                 push(f"({_a} ? {_b})", 2)
+-            elif m == "CURRENCY_OP_GUESS":
+-                stats["guess_identity"] += 1
+             elif m == "OBJECT_ASSIGN":
+                 _src = pop("object_assign_guess")
+                 _dst = pop("object_assign_guess")
+@@ -14120,7 +14178,8 @@
+         elif m == "SGN_LONG_B":
+             push(f"Sgn({pop('sgn_long')})")
+             stats["sgn_long"] += 1
+-        elif m in ("CURRENCY_FROM_DOUBLE", "CURRENCY_FROM_LONG_B"):
++        elif m in ("CURRENCY_FROM_DOUBLE", "CURRENCY_FROM_LONG_B",
++                   "CURRENCY_FROM_INT"):
+             if widths:
+                 widths[-1] = 4
+             stats["currency_from_double"] += 1
+@@ -14354,15 +14413,29 @@
+         elif m == "LOAD_DESC_STRING_FAR":
+             push(desc_expr(m, ops[0] if ops else None), 2)
+             stats["load_desc_string_far"] += 1
+-        elif m == "LOAD_FIELD_STRING":
++        elif m == "LOAD_FIXED_STRING_DESC":
+             push(f"field_string_{ops[0]:04x}" if ops
+                  else "field_string", 2)
++            stats["load_fixed_string_desc"] += 1
++        elif m == "STORE_FIXED_STRING_DESC":
++            _val = pop("fixed_string_val")
++            stats["store_fixed_string_desc"] += 1
++            return (f"field_string_{ops[0]:04x} = {_val}" if ops
++                    else f"field_string = {_val}")
++        elif m == "LOAD_FIELD_STRING":
++            # id18：堆疊頂為 base far ptr，彈 base 推 field 字串
++            # （第二十六輪 A；舊版不彈 base 致殘留/接收者錯位）
++            _base = pop("field_string_base")
++            push(f"{_base}.field_string_{ops[0]:04x}" if ops
++                 else f"{_base}.field_string", 2)
+             stats["load_field_string"] += 1
+         elif m == "STORE_FIELD_STRING":
++            # id20：堆疊 [.., val, base]，彈 base 再彈 val
++            _base = pop("field_string_base")
+             _val = pop("field_string_val")
+             stats["store_field_string"] += 1
+-            return (f"field_string_{ops[0]:04x} = {_val}" if ops
+-                    else f"field_string = {_val}")
++            return (f"{_base}.field_string_{ops[0]:04x} = {_val}" if ops
++                    else f"{_base}.field_string = {_val}")
+         elif m in ("STORE_FIELD_DWORD_B", "LOAD_FIELD_DWORD_B",
+                    "STORE_DESC_STRING_C"):
+             if m == "LOAD_FIELD_DWORD_B":
+@@ -14370,11 +14443,11 @@
+                 push(f"{base}.field_{ops[0]:04x}" if ops
+                      else f"{base}.field", 2)
+             elif m == "STORE_FIELD_DWORD_B":
+-                base = pop("field_dword_base")
+-                val = pop("field_store")
+-                stats["field_store"] += 1
+-                return (f"{base}.field_{ops[0]:04x} = {val}" if ops
+-                        else f"{base}.field = {val}")
++                # handler 直讀：lods desc; pop base; add [desc+6]; push
++                # addr——field 位址計算非 store，後續 LOAD/STORE_FIELD
++                # 才存取（第二十六輪 A，原誤模型彈 val 致 underflow 池）
++                stats["field_addr_b"] += 1
++                return None
+             else:
+                 val = pop("field_store")
+                 stats["field_store"] += 1
+@@ -14496,11 +14569,12 @@
+                 push(args[-1], 2)
+             else:
+                 width = 3 if "VARIANT" in m else (
++                    4 if "CURRENCY" in m else
+                     1 if m == "LOAD_DESC_BYTE" else
+                     2 if ("STRING" in m or "FAR" in m or "DESC" in m
+-                          or m in ("LOAD", "LOAD_LOCAL_ADDR",
+-                                   "LOAD_LOCAL_ADDR_B",
+-                                   "LOAD_LOCAL_ADDR_C")) else 1)
++                          or "ADDR" in m or "LONG" in m
++                          or "SINGLE" in m or "DOUBLE" in m
++                          or m in ("LOAD", "PUSH_LOCAL_ADDR")) else 1)
+                 push(desc_expr(m, ops[0] if ops else None), width)
+         elif m.startswith("STORE_GLOBAL_STRING"):
+             val = pop("string_store")

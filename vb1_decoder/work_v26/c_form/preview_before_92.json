@@ -1,0 +1,272 @@
+{
+ "counters": {
+  "forms": 760,
+  "instances": 14080,
+  "menus": 2532,
+  "nonvisual": 136,
+  "picture_sentinel": 486,
+  "pictures": 1327,
+  "visual": 11412
+ },
+ "metrics": {
+  "border_parse": {
+   "denominator": 10572,
+   "proven": 8059,
+   "inferred": 1,
+   "unresolved": 2512,
+   "proven_pct": 76.23,
+   "coverage_pct": 76.24,
+   "breakdown": {
+    "inferred:parsed_border_style_inferred": 1,
+    "proven:bevel_stored_or_default_proven": 1211,
+    "proven:default_proven": 5260,
+    "proven:stored_proven": 1588,
+    "unresolved:border_style_not_stored_or_unparsed": 2512
+   }
+  },
+  "border_render": {
+   "denominator": 10572,
+   "proven": 8057,
+   "inferred": 2504,
+   "unresolved": 11,
+   "proven_pct": 76.21,
+   "coverage_pct": 99.9,
+   "breakdown": {
+    "inferred:approx_hardcoded_per_class": 2504,
+    "proven:bevel_effective_value_used": 1211,
+    "proven:default_border_used": 5260,
+    "proven:stored_border_used": 1586,
+    "unresolved:not_drawn": 11
+   }
+  },
+  "caption_control": {
+   "denominator": 7497,
+   "proven": 6098,
+   "inferred": 1399,
+   "unresolved": 0,
+   "proven_pct": 81.34,
+   "coverage_pct": 100.0,
+   "breakdown": {
+    "inferred:default-name-custom-seq-absent（推定，設計值未證）": 523,
+    "inferred:default-name-seq-absent（推定）": 352,
+    "inferred:name_label_fallback_approx": 56,
+    "inferred:prop00-absent-seq（未儲存）": 5,
+    "inferred:vbx-prop11-absent-empty（推定）": 121,
+    "inferred:vbx-prop11-seq-partial（推定）": 1,
+    "inferred:vbx-prop15-absent-empty（推定）": 341,
+    "proven:ff00-seq": 5154,
+    "proven:ff00-seq_empty": 196,
+    "proven:vbx-prop11-seq": 480,
+    "proven:vbx-prop11-seq_empty": 15,
+    "proven:vbx-prop15-seq": 236,
+    "proven:vbx-prop15-seq_empty": 6,
+    "proven:vbx-prop22-seq": 10,
+    "proven:vbx-prop33-seq": 1
+   }
+  },
+  "caption_menu": {
+   "denominator": 2532,
+   "proven": 1978,
+   "inferred": 550,
+   "unresolved": 4,
+   "proven_pct": 78.12,
+   "coverage_pct": 99.84,
+   "breakdown": {
+    "inferred:menu-array-03": 381,
+    "inferred:menu-caption-absent-empty（推定）": 4,
+    "inferred:menu-stream（第十四輪 D，分隔線 '-' 推定）": 165,
+    "proven:menu-ff03": 1978,
+    "unresolved:caption_none": 4
+   }
+  },
+  "caption_parse": {
+   "denominator": 7497,
+   "proven": 6098,
+   "inferred": 1343,
+   "unresolved": 56,
+   "proven_pct": 81.34,
+   "coverage_pct": 99.25,
+   "breakdown": {
+    "inferred:default-name-custom-seq-absent（推定，設計值未證）": 523,
+    "inferred:default-name-seq-absent（推定）": 352,
+    "inferred:prop00-absent-seq（未儲存）": 5,
+    "inferred:vbx-prop11-absent-empty（推定）": 121,
+    "inferred:vbx-prop11-seq-partial（推定）": 1,
+    "inferred:vbx-prop15-absent-empty（推定）": 341,
+    "proven:ff00-seq": 5154,
+    "proven:ff00-seq_empty": 196,
+    "proven:vbx-prop11-seq": 480,
+    "proven:vbx-prop11-seq_empty": 15,
+    "proven:vbx-prop15-seq": 236,
+    "proven:vbx-prop15-seq_empty": 6,
+    "proven:vbx-prop22-seq": 10,
+    "proven:vbx-prop33-seq": 1,
+    "unresolved:caption_none": 56
+   }
+  },
+  "color_parse": {
+   "denominator": 12172,
+   "proven": 11391,
+   "inferred": 15,
+   "unresolved": 766,
+   "proven_pct": 93.58,
+   "coverage_pct": 93.71,
+   "breakdown": {
+    "inferred:stored_inferred_field_only": 15,
+    "proven:default_proven_not_stored": 6242,
+    "proven:stored_proven_field": 5149,
+    "unresolved:no_color_property": 671,
+    "unresolved:parse_fail": 14,
+    "unresolved:vbx_unknown": 81
+   }
+  },
+  "color_render": {
+   "denominator": 12172,
+   "proven": 10006,
+   "inferred": 2154,
+   "unresolved": 12,
+   "proven_pct": 82.21,
+   "coverage_pct": 99.9,
+   "breakdown": {
+    "inferred:approx_hardcoded_form": 10,
+    "inferred:approx_hardcoded_palette": 747,
+    "inferred:default_property_paint_inferred": 1382,
+    "inferred:parsed_form_back_color_used": 11,
+    "inferred:stored_inferred_used": 4,
+    "proven:default_color_used": 4561,
+    "proven:default_form_back_used": 314,
+    "proven:parsed_form_back_color_used": 424,
+    "proven:stored_color_used": 4707,
+    "unresolved:form_not_drawn": 1,
+    "unresolved:not_drawn": 11
+   }
+  },
+  "coord_control": {
+   "denominator": 11412,
+   "proven": 11345,
+   "inferred": 56,
+   "unresolved": 11,
+   "proven_pct": 99.41,
+   "coverage_pct": 99.9,
+   "breakdown": {
+    "inferred:anchored_or_scan_inferred": 56,
+    "proven:anchored_grammar_proven": 11345,
+    "unresolved:geometry_none_PictureBox": 1,
+    "unresolved:geometry_none_VBX:CGroupBox": 1,
+    "unresolved:geometry_none_VBX:CSFORM": 3,
+    "unresolved:geometry_none_VBX:CSPict": 1,
+    "unresolved:geometry_none_VBX:ImageMan": 1,
+    "unresolved:geometry_none_VBX:MDIChild": 1,
+    "unresolved:geometry_none_VBX:Mh3dCalendar": 1,
+    "unresolved:geometry_none_VBX:MsgBlaster": 2
+   }
+  },
+  "font_name_parse": {
+   "denominator": 9116,
+   "proven": 2225,
+   "inferred": 0,
+   "unresolved": 6891,
+   "proven_pct": 24.41,
+   "coverage_pct": 24.41,
+   "breakdown": {
+    "proven:parsed_font_name_size": 2225,
+    "unresolved:font_name_none": 6891
+   }
+  },
+  "font_render": {
+   "denominator": 9116,
+   "proven": 2223,
+   "inferred": 6892,
+   "unresolved": 1,
+   "proven_pct": 24.39,
+   "coverage_pct": 99.99,
+   "breakdown": {
+    "inferred:approx_hardcoded_no_parsed_font": 6890,
+    "inferred:parsed_font_used_family_substituted_style_proven": 2,
+    "proven:parsed_font_used_family_substituted": 2223,
+    "unresolved:not_drawn": 1
+   }
+  },
+  "menu_render": {
+   "denominator": 2532,
+   "proven": 0,
+   "inferred": 2532,
+   "unresolved": 0,
+   "proven_pct": 0.0,
+   "coverage_pct": 100.0,
+   "breakdown": {
+    "inferred:menu_bar_dropdown_drawn_state_inferred": 2532
+   }
+  },
+  "picture_mode": {
+   "denominator": 1327,
+   "proven": 1085,
+   "inferred": 241,
+   "unresolved": 1,
+   "proven_pct": 81.76,
+   "coverage_pct": 99.92,
+   "breakdown": {
+    "inferred:approx_mode_assumed_fit_form_icon": 213,
+    "inferred:dragicon_inset_badge_inferred": 12,
+    "inferred:ssribbon_crop_inferred": 16,
+    "proven:form_picture_crop_no_tile_proven": 23,
+    "proven:image_stretch_flag_proven_crop": 277,
+    "proven:image_stretch_flag_proven_stretch": 57,
+    "proven:mode_irrelevant_equal_size": 63,
+    "proven:picturebox_crop_or_metafile_proven": 665,
+    "unresolved:not_drawn": 1
+   }
+  },
+  "size_control": {
+   "denominator": 11412,
+   "proven": 11345,
+   "inferred": 56,
+   "unresolved": 11,
+   "proven_pct": 99.41,
+   "coverage_pct": 99.9,
+   "breakdown": {
+    "inferred:anchored_or_scan_inferred": 56,
+    "proven:anchored_grammar_proven": 11345,
+    "unresolved:geometry_none_PictureBox": 1,
+    "unresolved:geometry_none_VBX:CGroupBox": 1,
+    "unresolved:geometry_none_VBX:CSFORM": 3,
+    "unresolved:geometry_none_VBX:CSPict": 1,
+    "unresolved:geometry_none_VBX:ImageMan": 1,
+    "unresolved:geometry_none_VBX:MDIChild": 1,
+    "unresolved:geometry_none_VBX:Mh3dCalendar": 1,
+    "unresolved:geometry_none_VBX:MsgBlaster": 2
+   }
+  },
+  "vbx_appearance": {
+   "denominator": 1637,
+   "proven": 0,
+   "inferred": 1627,
+   "unresolved": 10,
+   "proven_pct": 0.0,
+   "coverage_pct": 99.39,
+   "breakdown": {
+    "inferred:vbx_kind_approx_drawn": 1627,
+    "unresolved:not_drawn": 10
+   }
+  },
+  "zorder_instance": {
+   "denominator": 11412,
+   "proven": 0,
+   "inferred": 11401,
+   "unresolved": 11,
+   "proven_pct": 0.0,
+   "coverage_pct": 99.9,
+   "breakdown": {
+    "inferred:record_order_z_index_assigned": 11401,
+    "unresolved:not_drawn": 11
+   }
+  }
+ },
+ "composite": {
+  "equal_weight_proven_pct": 60.53,
+  "equal_weight_coverage_pct": 99.93,
+  "pooled_proven_pct": 64.76,
+  "pooled_proven": 50159,
+  "pooled_denominator": 77452
+ }
+}

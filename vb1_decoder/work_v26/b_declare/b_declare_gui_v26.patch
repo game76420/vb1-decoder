@@ -1,0 +1,68 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -2847,6 +2847,19 @@
+ _fp_pt(["VBX:StatusBar"], [1], "u16")
+ _fp_pt(["VBX:StatusBar"], [9, 10], "str")
+ _fp_pt(["VBX:TxtWnd"], [13], "u16")
++# 第二十六輪 B：VBX EV 未解串流整鏈走完定案（38 支子集）。
++# csPicture 21/30/37/49/56/58/59/63=u8、40-43/48/50=i32
++# （50 為 f32 1.0 位元組，僅定寬）、52=u16，MultiLabel 3/3
++# 整鏈走完至 ff 尾段，EV(22,25) 缺存判預設。
++# GRAPH 35/37/40/41=u8（MODEL DrawMode/RandomData/Labels/
++# LegendStyle）、81=u16arr GraphData 陣列、107-117=u16 尾段
++# 槽，WINTRIV/InvestorsToolkit 3/3 整鏈走完，EV(6,7) 預設。
++_fp_pt(["VBX:csPicture"], [21, 30, 37, 49, 56, 58, 59, 63], "u8")
++_fp_pt(["VBX:csPicture"], [40, 41, 42, 43, 48, 50], "i32")
++_fp_pt(["VBX:csPicture"], [52], "u16")
++_fp_pt(["VBX:GRAPH"], [35, 37, 40, 41], "u8")
++_fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
++_fp_pt(["VBX:GRAPH"], [81], "u16arr")
+ 
+ # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
+ # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
+@@ -3094,6 +3107,25 @@
+                 flag = stream[pos + 5 + ln]
+                 val = (name, round(size, 3), flag)
+                 pos += 6 + ln
++            elif typ == "u16arr":
++                # 第二十六輪 B：u16 count + count*u16 資料陣列
++                # （GRAPH prop81 GraphData：04 00 後 4 個 u16
++                # 值，WINTRIV/InvestorsToolkit 3/3 整鏈走完）
++                _n = struct.unpack_from("<H", stream, pos)[0]
++                pos += 2
++                val = list(struct.unpack_from(
++                    "<%dH" % _n, stream, pos))
++                pos += 2 * _n
++            elif typ == "str16":
++                # 第二十六輪 B：u16 長度字串（MListBox prop72
++                # 欄寬表 "04.56"，HebrewCalendar 5/5 整鏈走完；
++                # 主表 str 誤讀首字節長度留 '6' 假 pid54）
++                _n = struct.unpack_from("<H", stream, pos)[0]
++                pos += 2
++                if pos + _n > len(stream):
++                    return _ret(False, "str16-overrun %d" % pid)
++                val = stream[pos:pos + _n].decode("latin1")
++                pos += _n
+             elif typ == "vsblob11":
+                 # VideoSoft 常數尾塊（Elastic/vsInForm 等 5 類實測），
+                 # 僅完全吻合跳過並保留 raw，語意未解
+@@ -3158,9 +3190,17 @@
+                        28: "bool"}],
+     # Grid：5/7=u8（Top/Height 槽以 u8 存非預設值變體）、
+     # 48=u16（空白槽），子集 4 例由未解轉整鏈走完。
++    # 第二十六輪 B 擴充：17=u8 空白槽、49=u16、54=i32、
++    # 0=u8 尾槽（GradeBook/MathWiz/Parsec 等 6/6 走完）
+     "VBX:Grid": [{39: "pic", 41: "u8", 5: "u8", 7: "u8",
+-                  48: "u16"}],
+-    "VBX:GRAPH": [{48: "pic"}],
++                  48: "u16", 17: "u8", 49: "u16", 54: "i32",
++                  0: "u8"}],
++    # 第二十六輪 B：MListBox 50=u8/72=str16（HebrewCalendar
++    # 5/5 整鏈走完，EV(4,23) 缺存判預設）
++    "VBX:MListBox": [{50: "u8", 72: "str16", 102: "u8",
++                      104: "u8", 107: "u8", 108: "u8", 78: "u8", 81: "u8", 85: "u8",
++                      95: "u8"}],
++    "VBX:GRAPH": [{48: "pic"}, {80: "u16"}],  # 80=u16 變體（InvestorsToolkit）
+     "VBX:MhTool": [{32: "pic", 33: "pic", 34: "pic"}],
+     # CGroupBox5=ForeColor（MODEL 序號，color 值如 0x00FF0000）；
+     # 主表 u16 為另一變體，Register 3/3 以 color 整鏈走完。

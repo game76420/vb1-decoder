@@ -1,0 +1,181 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -6584,6 +6584,22 @@
+     0x4DEA: ('LOAD', 'LOAD_DESC_OBJECT_GUESS（物件描述子載入推定 Tier B）'),
+ })
+ 
++# --- 第二十六輪 E 新盲測（work_v26/e_blind）：handler 靜態
++# 反組譯（VBRUN300 handler segment，probe_handler.log）---
++# 0x0D43 IF_FALSE_INT_C：handler 與 VB2 完全同構（pop cx;
++# jcxz; add sp,4; jmp d51 雙目標 Select dispatch，VB2 已
++# override 4），VB3 漏 override 使模擬 operand=0，雙目標字
++# 被誤讀為 unknown token 且段尾 desync（DISKERS desync 1、
++# unknown 46 多為 operand 誤讀）；VB3 operand 0->4。
++# 0x3654 ASSIGN_REF_MODE4：dispatch stub 家族（prefix
++# 26 ad 83 f8 ff 74 01 50 + call 7958 + id byte 0x63，
++# dispatch id100，同 VB2 0x34CE MODE4 與 VB3 3662/3670/
++# 367E MODE6/5/7 stub 形；GIFWEB unknown 16）。
++VB3_OVERRIDE.update({0x0D43: 4})
++VB3_SEMANTICS.update({
++    0x3654: ('STORE', 'ASSIGN_REF_MODE4（id100 helper=7958 ret=none prefix=[26 ad 83 f8 ff 74 01 50]）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -9505,6 +9521,70 @@
+ _fp_pt(["VBX:StatusBar"], [9, 10], "str")
+ _fp_pt(["VBX:StatusBar"], [11], "font")
+ _fp_pt(["VBX:StatusBar"], [18], "u8")
++# 第二十六輪 E 新盲測 WinShark（VB1）: 隨包 VBTOOLS.VBX
++# （101,392 B，SHA-256 862e4a09…d88b）MODEL pprops 靜態
++# 解析（probe_vbtools.log）定早期類別名 MhCard/Threed/
++# HScroll/VScroll/Input 序號，與後期 MhCardDeck/MhThreed
++# 同序（Threed 40 槽、MhCard 20 槽、H/VScroll 21 槽、
++# Input 44 槽字母序即 pid 序）；型別由 WinShark 23 條串流
++# 整段走完定案（修前 parse_error 21/21 控制項、修後 0；
++# probe_winshark.log）。未儲存槽僅入共通代碼語意型別
++# （Index u16/geom/Enabled/Visible/MousePointer/DragMode
++# u8、DragIcon pic、TabIndex u16、TabStop bool、Tag str、
++# Back/ForeColor color、FontName font），明標；Input
++# PassChar23 僅定寬度 1（u8，str 空字串形亦走完，語意
++# 歧義明標）、LinkMode17/LinkTimeOut18 u16 整鏈定案、
++# TextLen29 i32=32767。VScroll 無盲測串流，MODEL 與
++# HScroll 同表對稱入表（未儲存驗證，明標）。
++_fp_pt(["VBX:MhCard"], [1, 9], "u16")
++_fp_pt(["VBX:MhCard"], [2], "geom8")
++_fp_pt(["VBX:MhCard"], [6, 7, 8, 11, 15], "u8")
++_fp_pt(["VBX:MhCard"], [10, 16], "bool")
++_fp_pt(["VBX:MhCard"], [14], "pic")
++_fp_pt(["VBX:MhCard"], [17], "str")
++_fp_pt(["VBX:MhCard"], [18], "color")
++_fp_pt(["VBX:Threed"], [1, 25, 26, 27, 28, 30, 39], "u16")
++_fp_pt(["VBX:Threed"], [2], "geom8")
++_fp_pt(["VBX:Threed"], [6, 7, 8, 32, 34], "u8")
++_fp_pt(["VBX:Threed"], [9], "pic")
++_fp_pt(["VBX:Threed"], [10, 33], "str")
++_fp_pt(["VBX:Threed"], [11], "font")
++_fp_pt(["VBX:Threed"], [18, 19, 21, 22, 23, 24, 35], "color")
++_fp_pt(["VBX:Threed"], [37], "bool")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [1, 11], "u16")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [2], "geom8")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [6, 7, 8, 9], "u8")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [10], "pic")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [12], "bool")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"], [13], "str")
++_fp_pt(["VBX:HScroll", "VBX:VScroll"],
++       [14, 15, 16, 17, 18, 19, 20], "i16")
++_fp_pt(["VBX:Input"], [0, 12], "color")
++_fp_pt(["VBX:Input"], [1, 4, 5, 21, 23, 32, 34, 36], "u8")
++_fp_pt(["VBX:Input"], [3], "pic")
++_fp_pt(["VBX:Input"], [8], "font")
++_fp_pt(["VBX:Input"], [14, 17, 18, 25], "u16")
++_fp_pt(["VBX:Input"], [15], "geom8")
++_fp_pt(["VBX:Input"], [16, 19, 20, 27], "str")
++_fp_pt(["VBX:Input"], [26, 35, 39], "bool")
++_fp_pt(["VBX:Input"], [29], "i32")
++# 同輪 GIFWEB（VB3）: 隨包 IMVB3.VBX（247,424 B，SHA-256
++# 803731f7…ecba）MODEL 90 槽與既有匯出名表吻合；2 條
++# ImageMan 串流整段走完定案（2 BackColor color/3 geom8/
++# 7 Visible/21 TabIndex u16/23 Picture u8 旗標（pic 形
++# 走不完）/28-31 Scale i32/32-34,47,70,72,77-79 u8/
++# 80 Quality u16+ff00 尾段），修前串流 parse_error 2/2。
++# 未儲存共通槽：1 Index u16/9 DragMode/20 MousePointer
++# u8、10 DragIcon pic、11 Tag str、16 TabStop bool。
++_fp_pt(["VBX:ImageMan"], [1, 21, 80], "u16")
++_fp_pt(["VBX:ImageMan"], [2], "color")
++_fp_pt(["VBX:ImageMan"], [3], "geom8")
++_fp_pt(["VBX:ImageMan"], [9, 20, 23, 32, 33, 34, 47, 70, 72,
++                          77, 78, 79], "u8")
++_fp_pt(["VBX:ImageMan"], [10], "pic")
++_fp_pt(["VBX:ImageMan"], [11], "str")
++_fp_pt(["VBX:ImageMan"], [16], "bool")
++_fp_pt(["VBX:ImageMan"], [28, 29, 30, 31], "i32")
+ _fp_pt(["HScrollBar", "VScrollBar"], [8, 16], "u8")
+ _fp_pt(["HScrollBar", "VScrollBar"], [17], "pic")
+ _fp_pt(["VScrollBar"], [19], "str")
+@@ -9913,6 +9993,8 @@
+                     # 第二十五輪 C：VBX MODEL common -4 BackColor
+                     # （probe_vbx_model_v25）+ Elastic/IndexTab custom
+                     "VBX:Label3D": 3, "VBX:MhCardDeck": 18,
++                    "VBX:MhCard": 18, "VBX:Threed": 18, "VBX:ImageMan": 2,
++                    "VBX:Input": 0,
+                     "VBX:Grid": 2, "VBX:MhThreed": 18,
+                     "VBX:CGroupBox": 4, "VBX:Spin": 2,
+                     "VBX:VideoSoftElastic": 1, "VBX:HMeter": 2,
+@@ -9928,7 +10010,8 @@
+                     "VBX:SSOption": 3, "VBX:SSPanel": 22,
+                     # 第二十五輪 C：VBX MODEL common -5 ForeColor
+                     "VBX:Label3D": 23, "VBX:Grid": 3,
+-                    "VBX:MhThreed": 19, "VBX:Mh3dLabel": 13,
++                    "VBX:MhThreed": 19, "VBX:Threed": 19,
++                    "VBX:Input": 12, "VBX:Mh3dLabel": 13,
+                     "VBX:VideoSoftElastic": 2,
+                     "VBX:VideoSoftIndexTab": 26}, "證實"),
+     "border_color": ({"Shape": 3, "Line": 2}, "證實"),
+@@ -9969,6 +10052,7 @@
+     "VBX:Mh3dLabel": ("fore_color",),
+     "VBX:Grid": ("back_color", "fore_color"),
+     "VBX:MhCardDeck": ("back_color",),
++    "VBX:MhCard": ("back_color",), "VBX:Threed": ("fore_color",),
+     "VBX:vsPrinter": ("back_color",),
+     # custom PROPINFO 預設（GS.VBX：Elastic Back 0xc0c0c0/Fore 0、
+     # IndexTab Back 0xc0c0c0/Fore 0，probe_vbx_model_v25）
+@@ -10007,7 +10091,8 @@
+                  "VBX:SSDrive": 13,
+                  "VBX:VideoSoftIndexTab": 13,
+                  "VBX:SSList": 15,
+-                 "VBX:PicBtn": 12, "VBX:StatusBar": 11}  # PicBtn v24-E/StatusBar v25-E MODEL
++                 "VBX:PicBtn": 12, "VBX:StatusBar": 11,
++                 "VBX:Threed": 11, "VBX:Input": 8}  # PicBtn v24-E/StatusBar v25-E/Threed+Input v26-E MODEL
+ # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
+ # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
+ # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
+@@ -10101,7 +10186,9 @@
+     "VBX:MhInvisible": (2, None), "VBX:MMControl": (4, 14),
+     "VBX:VideoSoftElastic": (15, 8),
+     "VBX:VideoSoftIndexTab": (22, 7), "VBX:MDIChild": (11, 8),
+-    "VBX:MhInput": (5, 32),
++    "VBX:MhInput": (5, 32), "VBX:Input": (5, 32),
++    "VBX:MhCard": (6, 7), "VBX:Threed": (6, 7),
++    "VBX:HScroll": (6, 7), "VBX:VScroll": (6, 7),
+     # 第二十輪 B：長尾類別 MODEL pprops 補齊。vsPrinter/MhTool/
+     # MhCommand/MhState/Mh3dCalendar/SSFile/SSDir/SSDrive/ImageMan
+     # 為第十九輪 MODEL 盤點已得但未入表者；CurTimeCtl（QPRO.DLL，
+@@ -16742,10 +16829,12 @@
+                         "VBX:MhThreed": (33,), "VBX:MDIChild": (7,),
+                         "VBX:vsInForm": (13,), "VBX:ctCHECK": (24,),
+                         "VBX:BL3DPush": (12,), "VBX:PicBtn": (11,),
+-                        "VBX:StatusBar": (10,)}
++                        "VBX:StatusBar": (10,), "VBX:Threed": (33,)}
+ _EXP_VBX_TAB_PID = {"VBX:SSFrame": 20, "VBX:SSCheck": 20,
+                     "VBX:SSOption": 20, "VBX:SSPanel": 13,
+-                    "VBX:SSCommand": 20, "VBX:MhCardDeck": 9,
++                    "VBX:SSCommand": 20, "VBX:MhCardDeck": 9, "VBX:MhCard": 9,
++                    "VBX:Threed": 39, "VBX:HScroll": 11,
++                    "VBX:VScroll": 11, "VBX:Input": 25, "VBX:ImageMan": 21,
+                     "VBX:Grid": 16, "VBX:Label3D": 20,
+                     "VBX:Mh3dButn": 20, "VBX:MMControl": 10, "VBX:PicBtn": 20}
+ 
+@@ -16762,6 +16851,11 @@
+ _EXP_VBX_PROP_NAMES = {
+     'VBX:PicBtn': ('Name', 'Index', 'Parent', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'Caption', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'DragMode', 'DragIcon', 'TabIndex', '', 'Tag', 'PicUp', 'PicDown', 'Stretch'),
+     'VBX:StatusBar': ('Name', 'Index', 'BackColor', 'Left', 'Top', 'Width', 'Height', 'Visible', 'Parent', 'Tag', 'Caption', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', '', ''),
++    'VBX:MhCard': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'TabIndex', 'Autosize', 'CardBack', 'Value', 'Suit', 'DragIcon', 'DragMode', 'TabStop', 'Tag', 'BackColor', 'Parent'),
++    'VBX:Threed': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'DragMode', 'DragIcon', 'Tag', 'FontName', 'FontSize', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'Parent', 'BackColor', 'ForeColor', 'BorderColor', 'ShadowColor', 'LightColor', 'OuterFillColor', 'FillColor', 'InnerTop', 'InnerLeft', 'InnerRight', 'InnerBottom', 'Min', 'Max', 'Value', 'Alignment', 'Caption', 'Style', 'TextFillColor', 'TextColor', 'MultiLine', 'MousePointer', 'TabIndex'),
++    'VBX:HScroll': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', 'TabStop', 'Tag', 'LargeUp', 'LargeDown', 'Max', 'Min', 'SmallUp', 'SmallDown', 'Value'),
++    'VBX:VScroll': ('Name', 'Index', 'Left', 'Top', 'Width', 'Height', 'Enabled', 'Visible', 'MousePointer', 'DragMode', 'DragIcon', 'TabIndex', 'TabStop', 'Tag', 'LargeUp', 'LargeDown', 'Max', 'Min', 'SmallUp', 'SmallDown', 'Value'),
++    'VBX:Input': ('BackColor', 'BorderStyle', 'Name', 'DragIcon', 'DragMode', 'Enabled', 'FieldType', 'FontBold', 'FontName', 'FontSize', 'FontStrikethru', 'FontUnderline', 'ForeColor', 'Height', 'Index', 'Left', 'LinkItem', 'LinkMode', 'LinkTimeOut', 'LinkTopic', 'Mask', 'MousePointer', 'Parent', 'PassChar', 'Position', 'TabIndex', 'TabStop', 'Tag', '', 'TextLen', 'Top', 'Undo', 'Visible', 'Width', 'ScrollBars', 'MultiLine', 'Alignment', 'CaretInsert', 'CaretOverStrike', 'WordWrap', 'TextRaw', 'SelStart', 'SelLength', 'SelText'),
+     'VBX:CGroupBox': ('Caption', 'Name', 'Index', 'Parent', 'BackColor', 'ForeColor', 'Left', 'Top', 'Enabled', 'FontName', 'FontBold', 'FontItalic', 'FontStrikethru', 'FontUnderline', 'FontSize', 'Height', 'Width', 'Raised', 'Shadow', 'ShadowColor', 'Align'),
+     'VBX:CSFORM': ('Name', '', '', '', 'Parent', 'Tag', 'LockIcon', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', 'FormWidth', 'FormHeight', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', 'MainForm', 'hParent', 'SystemModal'),
+     'VBX:CSPict': ('Name', '', '', 'Parent', 'Tag', '', 'AcceptFiles', 'ScrollBars', 'HLargeChange', 'VLargeChange', 'HSmallChange', 'VSmallChange', 'HValue', 'VValue', 'VirtualWidth', 'VirtualHeight', 'BackGroundBrush', '', '', 'DropFile', 'BitmapHeight', 'BitmapWidth', 'hInstance', 'CustomCursor', 'ControlCursor', 'FormCursor', '', '', '', 'BorderEffect'),
+@@ -16833,6 +16927,9 @@
+ _EXP_VBX_CLASS_FILES = {
+     'VBX:PicBtn': ('VBPICBTN.VBX',),
+     'VBX:StatusBar': ('STATUS.DLL',),
++    'VBX:MhCard': ('VBTOOLS.VBX',), 'VBX:Threed': ('VBTOOLS.VBX',),
++    'VBX:HScroll': ('VBTOOLS.VBX',), 'VBX:VScroll': ('VBTOOLS.VBX',),
++    'VBX:Input': ('VBTOOLS.VBX',),
+     'VBX:CGroupBox': ('VBGP.VBX',),
+     'VBX:CSFORM': ('CSFORM.VBX',),
+     'VBX:CSPict': ('CSPICT.VBX',),

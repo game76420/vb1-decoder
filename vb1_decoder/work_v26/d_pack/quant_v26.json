@@ -1,0 +1,94 @@
+{
+ "ne_packer_true_samples": {
+  "OPTLOADER_unpack_verified": 2,
+  "PKLite_NE_detect_only": 3,
+  "Shrinker_NE_detect_only": 1,
+  "WinLite_detect_only": 1,
+  "PackWin_NE": 0
+ },
+ "optloader_segments": {
+  "dunzip.dl_": {
+   "in": 50320,
+   "out": 86528,
+   "segs": [
+    [
+     2164,
+     2530
+    ],
+    [
+     26279,
+     49532
+    ],
+    [
+     14712,
+     21117
+    ],
+    [
+     5313,
+     10113
+    ]
+   ],
+   "relocs": [
+    107,
+    61,
+    4
+   ],
+   "resources": 4
+  },
+  "MATHGEN.EXE": {
+   "in": 2208399,
+   "out": 2211279,
+   "segs": [
+    [
+     2164,
+     2530
+    ],
+    [
+     3920,
+     5452
+    ],
+    [
+     580,
+     1601
+    ]
+   ],
+   "relocs": [
+    41,
+    0
+   ],
+   "resources": 15,
+   "trailer": 2190479
+  }
+ },
+ "corpus_ne_scan": {
+  "ne_files": 2115,
+  "detected": 2,
+  "note": "2 detected are this round's downloaded samples; 0 false positives on existing corpus"
+ },
+ "export_46": {
+  "parsed_props": 33131,
+  "exported_named": 31440,
+  "lost_props": 0,
+  "pictures": 884,
+  "roundtrip_checks": [
+   29572,
+   29572
+  ],
+  "strict_checks": [
+   145925,
+   145925
+  ],
+  "strict_v25_checker_on_v25_exports": [
+   141334,
+   141334
+  ],
+  "strict_v26_checker_on_v25_exports": [
+   145846,
+   145846
+  ]
+ },
+ "tests": {
+  "test_pack_v26": "32 PASS / 0 FAIL",
+  "test_decoder_reg": "254 PASS ALL PASS"
+ }
+}
