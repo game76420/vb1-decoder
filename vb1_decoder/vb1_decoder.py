@@ -6645,6 +6645,72 @@ VB3_SEMANTICS.update({
 # 0x6039 RUNTIME_STMT_AL6D_GUESS：al 分派 stub（6032
 # al6c/603f al87/6045 al75 同族 stride），Tier B 明標
 # 不計 restored；RUMMY500 Print # 語境 unknown 4。
+# --- 第二十八輪 D（work_v28/d_tail_form）：Tier B 長尾定案 ---
+# handler 靜態反組譯 + 語境雙證據，見 work_v28/d_tail_form/report.md。
+# FILECOPY_STMT dispatch id87：stub call helper id byte 0x56，
+# 鄰 Dir id86/FileDateTime id88；語境雙字串引數（CtDiskCopy
+# 31 例 farref 對、BioBase FileCopy global,"BACKUP.SDB" 與
+# FileCopy "REPAIR.SDB",global），Name As 為 id106 另有定案。
+# RESET_STMT id128：無引數，語境恆在 Close/Close #n 後或程序首
+# （FontMonster 21 例）；SEEK_STMT id129：檔案號+Long 位置
+# （MeasurePleasure Seek #1,5633、FontMonster Seek #global,var）。
+# FILE_INPUT_VAR_D id134：FILE_INPUT_SETUP..END 間 farref 目標
+# （MultiLabel Input #1,var 5 例，同 id123/124/127 家族）。
+# OBJECT_TEMP_RELEASE kind ax=0xb..0x17 入口共尾 0x7a53：
+# 堆疊 far 物件 vtable+0x10 Release、清槽，編譯器暫存清理，
+# 語境恆在方法呼叫/LoadPicture 後 LOAD_DESC_FARREF 尾。
+# PRINT_SPC al=0x61（同 VB2 0x5451 定案，al62=Tab 前一碼）。
+# IF_FALSE_LONG_B：pop ax/dx,or,jne 跳過標籤字，假則 si=標籤
+# （同 VB1 IF_FALSE_LONG 本體；Hurri101 And Long 後分支）。
+# COERCE_VARIANT_SINGLE 0x1039：pop tag jmp cs:10ae 表，
+# 語境 Variant 後接 Single 比較/PUSH_TYPE_8004 設定。
+VB2_LABELS.update({
+    0x50D7: 'FILECOPY_STMT', 0x35C3: 'RESET_STMT',
+    0x35C9: 'SEEK_STMT', 0x351E: 'FILE_INPUT_VAR_D',
+    0x3359: 'IF_FALSE_LONG_B', 0x335C: 'IF_FALSE_LONG_B',
+    0x335F: 'IF_FALSE_LONG_B',
+    # 69F0 pop ax 入 Mid$ 本體（69E7 xor ax 同尾，VB3 773A 對應）
+    0x69F0: 'MID_ASSIGN_STMT',
+    # Print al 族：6C 整數項目/71 Variant 項目（語境恆 Print
+    # frame 內消費堆疊頂項目，分隔符形未定案，渲染不加分隔符）
+    0x534B: 'PRINT_ITEM_INT_B', 0x53A8: 'PRINT_ITEM_VARIANT_C',
+    # id130 恆在 Print # 設定序（檔案號/TYPE_DESC_86/
+    # FILE_PRINT_SETUP）之前，continuation 無堆疊效果
+    0x54AC: 'PRINT_FILE_MODE',
+    0x3518: 'FILE_INPUT_VAR_B',   # id124 同 VB3 369E
+    0x3493: 'INPUT_STRING_FN',    # id92 Input$(count,#file)
+    0x532B: 'PRINT_ITEM_VARIANT_D',
+    0x104B: 'COERCE_VARIANT_SINGLE',
+})
+VB3_SEMANTICS.update({
+    0x53D7: ('CALL', 'FILECOPY_STMT（v28D dispatch id87 FileCopy 雙字串引數）'),
+    0x3749: ('CALL', 'RESET_STMT（v28D dispatch id128 Reset，無引數）'),
+    0x374F: ('CALL', 'SEEK_STMT（v28D dispatch id129 Seek #檔案號,位置）'),
+    0x36A4: ('CALL', 'FILE_INPUT_VAR_D（v28D dispatch id134 Input # 變數）'),
+    0x6138: ('CALL', 'PRINT_SPC（v28D al=0x61 Spc(n)，同 VB2 5451）'),
+    0x34E5: ('BRANCH', 'IF_FALSE_LONG_B（v28D pop ax/dx or jne，Long 假跳標籤）'),
+    0x1039: ('COERCE', 'COERCE_VARIANT_SINGLE（v28D pop tag jmp cs:10ae，Variant->Single）'),
+    0x7731: ('RUNTIME', 'MID_ASSIGN_STMT（v28D xor ax 同尾 773b，Mid$ 指派）'),
+    0x6032: ('CALL', 'PRINT_ITEM_INT_B（v28D al=0x6c Print 整數項目，分隔符形未定案）'),
+    0x6039: ('CALL', 'PRINT_ITEM_LONG_B（v28D al=0x6d Print Long 項目，分隔符形未定案）'),
+    0x608F: ('CALL', 'PRINT_ITEM_VARIANT_C（v28D al=0x71 Print Variant 項目）'),
+    0x6193: ('CALL', 'PRINT_FILE_MODE（v28D dispatch id130 Print # 模式設定，identity）'),
+    0x53C6: ('EXPR', 'DIR_FN_B（v28D dispatch id85 Dir$ 無引數形，同 VB2 50C6）'),
+    0x603F: ('CALL', 'PRINT_ITEM_CURRENCY（v28D al=0x87 Print Currency 項目）'),
+    0x3708: ('CALL', 'FILE_INPUT_VAR_E（v28D dispatch id103 Input # 陣列元素變數）'),
+    0x7A0A: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0xb vtable+10 Release 暫存物件清理）'),
+    0x7A11: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0xc vtable+10 Release）'),
+    0x7A18: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0xd vtable+10 Release）'),
+    0x7A1F: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0xe vtable+10 Release）'),
+    0x7A26: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0xf vtable+10 Release）'),
+    0x7A2D: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x10 vtable+10 Release）'),
+    0x7A34: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x11 vtable+10 Release）'),
+    0x7A3B: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x12 vtable+10 Release）'),
+    0x7A42: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x15 vtable+10 Release）'),
+    0x7A49: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x16 vtable+10 Release）'),
+    0x7A50: ('RUNTIME', 'OBJECT_TEMP_RELEASE（v28D kind0x17 vtable+10 Release）'),
+})
+
 VB3_SEMANTICS.update({
     0x6C10: ('LOAD', 'LOAD_FIELD_CURRENCY（pop base push [bx+6..0] 8B Currency 欄位）'),
     0x6D3B: ('STORE', 'STORE_FIELD_CURRENCY（pop base pop 8B 存入 Currency 欄位）'),
@@ -6655,6 +6721,61 @@ VB3_SEMANTICS.update({
     0x36BC: ('CALL', 'FILE_INPUT_VAR_B（dispatch id127 Input # 變數本體入口）'),
     0x369E: ('CALL', 'FILE_INPUT_VAR_C（dispatch id124 Input # 變數）'),
     0x6039: ('EXPR', 'RUNTIME_STMT_AL6D_GUESS（al 分派 runtime 敘述（Print/Cls 族）Tier B）'),
+})
+
+# --- 第二十八輪 E 新盲測（work_v28/e_blind）：handler 靜態
+# 反組譯（VBRUN200/300 handler segment，probe_handler.log、
+# handler_windows.log）---
+# VB2 0x6996/0x699F MID_ASSIGN_STMT_2ARG：69E7
+# MID_ASSIGN_STMT（dispatch id139）同尾家族，ax=0x8A
+# （id138）入口，長度槽 [e56]=-1/[e58]=0 常數不入堆疊
+# （69E7 則 pop [e56]/[e58]）；BLINC 語境 start,source,
+# target_ref 三項（unknown 42+2）。699F 為 pop ax 本體
+# 入口（6996 xor ax jmp 69A0 pop bx 同尾）。
+# VB2 陣列 kind13/14 家族本體入口：63F9 lods dim+desc
+# （operand 4，sim 只讀 2/0，VB2_OVERRIDE 補 4，同
+# 6587/659F）；0x6513 kind13 08 load push [bx+4..0] 3w
+# （WEREWOLF STR_LONG_FN 前，unknown 9+operand 誤讀
+# ARRAY_FAMILY 18）、0x65AF kind14 08 store pop
+# [bx]/[bx+2] dword（659F kind14 04 Integer pop 1w
+# 同族，unknown 6+誤讀 6）、0x65FA kind14 00 記錄元素
+# 複製 jmp 6099 rep movsw（身分未定案 Tier B guess，
+# getset unknown 2）。
+# VB2 0x6B1E DISPATCH_42_GUESS：6B03 入口鏈 push
+# type&3、mov ax,138 後本體 pop [1E2]，call 4055/11EA
+# 轉換後 push 3 引數 call 6C1B，id byte 0x29（id42）；
+# 身分未證 Tier B（WEREWOLF unknown 10）。
+# VB2 0x4EBC GET_PROP_DESC_D：4EBA push 0 後本體
+# pop bx/es、sub sp,4 暫存、ax=0x34 call 49CA
+# vtable 分派（49F7 GET_PROP_DESC_C ax=8 同形）；
+# setuser RESOLVE_PROP_DESC 後 unknown 8。
+# VB3 0x0126/0x01E6：kind 入口 0124/01E4 後 mov
+# ax,0E/0F 本體入口，同 0129 LOAD_ARRAY_ELEM_LONG／
+# 01E9 STORE_ARRAY_ELEM（LUNARBBL unknown 10+6）。
+# VB3 0x2FB1 STORE_LOCAL_RECORD：kind 0C 00 入口
+# 2FAF 後 lods desc、di=[desc]+bp、bx=[desc-2]、
+# push ss jmp 6DBC 記錄複製 rep movsw（ECNEUQES
+# LOAD_ARRAY_ELEM_ADDR_B 後 unknown 4）。
+# VB3 0x70B8 LOAD_FIELD_ADDR_B：kind 11 1C 入口
+# 70B3 後 lods desc、pop base、push base+[desc+6] 與
+# [desc-2] far 位址（70D5 LOAD_FIELD_STRING 同形但
+# 多 call 793F id18 字串複製；PDHPRO97 unknown 2）。
+# VB3 0x19E9 LOAD_ERL：19CE LOAD_ERR push [DD6]／
+# 19D7 STORE_ERR 同族，19E7 mov dl,0 後 push 0+
+# push [DD8] Long（Erl；PDHPRO97 unknown 1）。
+VB2_LABELS.update({
+    0x6996: 'MID_ASSIGN_STMT_2ARG', 0x699F: 'MID_ASSIGN_STMT_2ARG',
+    0x6513: 'LOAD_ARRAY_ELEM_LONG_B', 0x65AF: 'STORE_ARRAY_ELEM_LONG_B',
+    0x65FA: 'RECORD_ELEM_LOAD_GUESS', 0x6B1E: 'DISPATCH_42_GUESS',
+    0x4EBC: 'GET_PROP_DESC_D',
+})
+VB2_OVERRIDE.update({0x6513: 4, 0x65AF: 4, 0x65FA: 4})
+VB3_SEMANTICS.update({
+    0x0126: ('LOAD', 'LOAD_ARRAY_ELEM_LONG（mov ax,0E 本體入口，同 0129）'),
+    0x01E6: ('STORE', 'STORE_ARRAY_ELEM（mov ax,0F 本體入口，同 01E9）'),
+    0x2FB1: ('STORE', 'STORE_LOCAL_RECORD（lods desc 記錄複製 jmp 6DBC）'),
+    0x70B8: ('LOAD', 'LOAD_FIELD_ADDR_B（pop base push field far 位址）'),
+    0x19E9: ('LOAD', 'LOAD_ERL（push 0+push [DD8] Long，LOAD_ERR 同族）'),
 })
 
 def vb23_token_semantics(version, tok):
@@ -10973,11 +11094,34 @@ def _fp_menu_evidence(controls):
                                         "enabled_confidence",
                                         "checked_confidence",
                                         "shortcut_confidence")))
+        # 第二十八輪 D：分隔線（separator 旗標/caption '-' 已存，
+        # 狀態證實，GUI 下拉繪分隔線）與隱藏選單列項
+        # （Visible=False stored 證實，GUI 選單列不繪；下拉隱藏
+        # 項 v27 已計證實，選單列原漏計）。
+        _sep = bool((_c.get("menu_level") or 0) >= 1
+                    and _m.get("separator")
+                    and all(_m.get(_k) in ("證實", "預設證實")
+                            for _k in ("visible_confidence",
+                                       "enabled_confidence",
+                                       "checked_confidence",
+                                       "shortcut_confidence")))
+        _hidden = bool((_c.get("menu_level") or 0) == 0
+                       and _cap_stored
+                       and _m.get("visible") is False
+                       and _m.get("visible_confidence") in (
+                           "證實", "預設證實")
+                       and _m.get("enabled_confidence") in (
+                           "證實", "預設證實"))
         _c["menu_evidence"] = {
-            "confidence": "證實" if (_bar or _drop) else "推定",
+            "confidence": "證實" if (_bar or _drop or _sep
+                                     or _hidden) else "推定",
             "basis_band": ("menu_bar_level0_state_proven" if _bar
                            else "menu_dropdown_state_proven"
                            if _drop
+                           else "menu_separator_state_proven"
+                           if _sep
+                           else "menu_hidden_bar_state_proven"
+                           if _hidden
                            else "menu_dropdown_hierarchy_inferred"),
             "basis": ("選單列 caption/Visible/Enabled 證實且繪於"
                       "選單列（第二十六輪 C）" if _bar else
@@ -10985,7 +11129,11 @@ def _fp_menu_evidence(controls):
                       "Checked/Shortcut 證實或預設證實，GUI "
                       "下拉繪製使用（第二十七輪 D；chrome 度量"
                       "仍近似）" if _drop else
-                      "階層 pop 演算法/chrome 近似推定")}
+                      "分隔線旗標/caption '-' 已存且狀態證實，"
+                      "GUI 下拉繪分隔線（第二十八輪 D）" if _sep
+                      else "選單列 Visible=False stored 證實，"
+                      "GUI 選單列不繪（第二十八輪 D）" if _hidden
+                      else "階層 pop 演算法/chrome 近似推定")}
     return controls
 
 
@@ -11072,7 +11220,25 @@ def _fp_zorder_evidence(controls):
             and all(_pos_of[id(_o)] in _anc[pos]
                     or pos in _anc[_pos_of[id(_o)]]
                     for _o in _ovl_others))
-        _z_proven = _z_no_overlap or _z_ancestor
+        # 第二十八輪 D：clean 預覽不繪者（本體/祖先 Visible=False
+        # 證實、表單外停放且幾何證實）z 對繪製結果無效應；
+        # clean 集原已排除其為重疊對象，本體原漏計推定。
+        _own_inv = bool(app.get("visible") is False
+                        and (app.get("confidence") or {}).get(
+                            "visible") in ("證實", "預設證實"))
+        _anc_inv = any(
+            (controls[_a].get("appearance") or {}).get(
+                "visible") is False
+            and ((controls[_a].get("appearance") or {}).get(
+                "confidence") or {}).get("visible") in (
+                    "證實", "預設證實")
+            for _a in _anc[pos])
+        _outside = bool(ctl.get("outside_form_full")
+                        and (ctl.get("geometry_evidence") or {}
+                             ).get("confidence") == "證實")
+        _z_notdrawn = bool(geom and (_own_inv or _anc_inv
+                                     or _outside))
+        _z_proven = _z_no_overlap or _z_ancestor or _z_notdrawn
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -11091,6 +11257,8 @@ def _fp_zorder_evidence(controls):
                            if _z_no_overlap
                            else "ancestor_descendant_z_proven"
                            if _z_ancestor
+                           else "not_drawn_z_irrelevant"
+                           if _z_notdrawn
                            else "record_order_inferred"),
             "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
                       "結果無效應（第二十六輪 C）" if _z_no_overlap
@@ -11098,9 +11266,54 @@ def _fp_zorder_evidence(controls):
                       "父面之上，疊放由容器樹深度優先序列化"
                       "決定（第二十七輪 D）"
                       if _z_ancestor
+                      else "clean 預覽不繪（Visible=False 證實/"
+                      "祖先隱藏/表單外停放幾何證實），z 對繪製"
+                      "結果無效應（第二十八輪 D）"
+                      if _z_notdrawn
                       else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
+    return controls
+
+
+def _fp_font_evidence(controls):
+    """第二十八輪 D：字型證據（原地寫 ctl["font_evidence"]）。
+    caption 類控制項 caption 空且證實（缺存空省略序列化或
+    已存空字串）且無解析字型者，設計時預覽無字形，字型對
+    繪製結果無效應，計證實子帶
+    font_no_glyphs_empty_caption_proven（同 z no_overlap /
+    picture mode_irrelevant 先例）；有字 caption 缺存字型
+    維持推定（預設名/大小未定案，不灌分）。"""
+    _cap_only = {"Label", "CommandButton", "CheckBox",
+                 "OptionButton", "Frame", "VBX:SSCommand",
+                 "VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck",
+                 "VBX:SSOption", "VBX:MhThreed", "VBX:Label3D",
+                 "VBX:Mh3dButn", "VBX:CGroupBox"}
+    _stored_src = ("ff00", "ff00-ff-u16", "ff00-seq",
+                   "vbx-prop11-seq", "vbx-prop15-seq",
+                   "vbx-prop22-seq", "vbx-prop33-seq",
+                   "vbx-prop0-seq")
+    for _c in controls:
+        _app = _c.get("appearance") or {}
+        _cap_proven = bool(
+            _c.get("caption") == ""
+            and (_c.get("caption_confidence") in (
+                     "證實", "預設證實")
+                 or _c.get("caption_source") in _stored_src))
+        _no_glyphs = bool(
+            _c.get("class_name") in _cap_only
+            and _c.get("geometry") and _cap_proven
+            and not _app.get("font"))
+        _c["font_evidence"] = {
+            "confidence": "證實" if _no_glyphs else "推定",
+            "basis_band": ("font_no_glyphs_empty_caption_proven"
+                           if _no_glyphs
+                           else "font_default_or_parsed_inferred"),
+            "basis": ("caption 空且證實、無解析字型，設計時"
+                      "預覽無字形，字型無效應（第二十八輪 D）"
+                      if _no_glyphs else
+                      "解析字型證實或缺存預設推定，見 appearance"
+                      " font/font_default 分級")}
     return controls
 
 
@@ -12069,6 +12282,7 @@ def _fp_parse_vb1_form(blob):
         _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
     _fp_menu_evidence(controls)  # 第二十六輪 C
     _fp_zorder_evidence(controls)
+    _fp_font_evidence(controls)  # 第二十八輪 D
     head_pics = [_fp_picture_meta(p, with_payload=True)
                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
     _head_end = min([c["record_off"] for c in controls
@@ -12722,6 +12936,139 @@ def _vb27_infer_param_types(nparam, uniq_ops, prev_max):
     return None
 
 
+
+# --- 第二十八輪 A：heap 模板參數描述子（完整簽名證實）---
+# 證據（work_v28/a_sig/report.md）：id2 heap 模板以程序描述子 w10
+# 為鍵（主31+盲21 全 4,228 程序恰一模板）；local operand-4 處
+# word 為變數 frame offset（Variant 區域 [-38,1][-54,3]…、控制項
+# 三元組同理），參數 frame offset 為正值遞減（首參數最大、末參數
+# bp+6），槽寬=型別大小（ByVal Integer 2、far 指標/Single 4、
+# Variant ByVal 16）。事件 ground truth：409 個被存取參數描述子
+# frame offset 全吻合 slot4 佈局、0 不符；型別分類規則套事件
+# 320/409 分類且全正確、0 誤判（LONG 歧義類不分類）。
+# 非事件：描述子 frame offset 自 bp+6 起完整 tiling 引數框
+# （w7 高 byte*2 bytes）且每槽寬=存取形固有寬、呼叫 nargs
+# 不矛盾時，參數數與順序證實；型別依存取 mnemonic+上下文分類，
+# 全分類才計 types_proven，部分分類逐參數明標。
+_VB28_INT_MN = {"LOAD_LOCAL_INT", "LOAD_LOCAL_INT_B",
+                "STORE_LOCAL_INT", "LOAD_LOCAL_ADDR_B"}
+_VB28_SINGLE_MN = {"LOAD_LOCAL_SINGLE_B", "STORE_LOCAL_SINGLE_C"}
+_VB28_DOUBLE_MN = {"LOAD_LOCAL_DOUBLE_B", "STORE_LOCAL_DOUBLE_C",
+                   "LOAD_LOCAL_DOUBLE", "STORE_LOCAL_DOUBLE"}
+_VB28_OBJECT_MN = {"LOAD_LOCAL_DESC_FAR", "LOAD_LOCAL_STRING_B",
+                   "LOAD_FAR_OBJECT_LOCAL"}
+_VB28_STRING_CTX = {"TAG_STRING", "LEN_FN", "RTRIM_FN", "VAL_FN",
+                    "STR_CONCAT", "DIR_FN", "PRINT_ITEM_STRING_SEMI",
+                    "PUSH_STRING_LIT", "DECLARE_FARCALL",
+                    "MSGBOX_STMT"}
+
+
+def _vb28_heap_templates(blob):
+    """id2 heap 模板 {程序描述子 w10: [影像,...]}（靜態掃描）。"""
+    out = {}
+    if not blob:
+        return out
+    for o in range(len(blob) - 8):
+        md, size, c, d = struct.unpack_from("<4H", blob, o)
+        if (size and size % 2 == 0 and 20 <= size <= 16384
+                and c == 0 and d == 30 and o + 8 + size <= len(blob)):
+            out.setdefault(md, []).append(blob[o + 8:o + 8 + size])
+    return out
+
+
+def _vb28_classify_param(mn, slot, nexts):
+    """存取 mnemonic 集合+槽寬+後繼上下文 -> (型別, byref) 或 None。
+    FAR/DEREF/WORD_C 為 far 指標 word 解參照（事件 Integer 驗證）；
+    LONG 僅字串上下文定 String，其餘歧義（Long/String/Object
+    轉傳）不分類。Object ByVal/ByRef 槽寬同為 4，不定 byref。"""
+    if slot == 2 and mn <= _VB28_INT_MN:
+        return ("Integer", False)
+    if slot == 4 and mn <= _VB28_SINGLE_MN:
+        return ("Single", False)
+    if mn <= _VB28_DOUBLE_MN and slot in (4, 8):
+        return ("Double", slot == 4)
+    if mn == {"LOAD_LOCAL_VARIANT_C"} and slot == 4:
+        return ("Variant", True)
+    if mn <= {"LOAD_LOCAL_TYPED", "STORE_LOCAL_VARIANT_B"} \
+            and slot == 16:
+        return ("Variant", False)
+    if mn <= _VB28_OBJECT_MN and slot == 4:
+        return ("Object", None)
+    if mn <= {"LOAD_LOCAL_STRING_DEREF", "STORE_LOCAL_WORD_C"}:
+        return ("Integer", True)
+    if (mn <= {"LOAD_LOCAL_STRING_DEREF", "STORE_LOCAL_WORD_C",
+               "LOAD_LOCAL_LONG"}
+            and "LOAD_LOCAL_STRING_DEREF" in mn):
+        return ("Integer", True)
+    if mn <= {"LOAD_LOCAL_FAR", "STORE_LOCAL_WORD_C"}:
+        return ("Integer", True)
+    if mn == {"LOAD_LOCAL_LONG"} and nexts & _VB28_STRING_CTX:
+        return ("String", False)
+    return None
+
+
+def _vb28_param_tile(words, insns, imgs, shared_ops):
+    """參數描述子 tiling -> {nparam, params} 或 None（未完整 tiling）。
+    params 依 frame offset 遞減（參數序），逐參數 proven 明標。"""
+    if not words or len(words) < 8 or not imgs:
+        return None
+    frame_bytes = (words[7] >> 8) * 2
+    if not frame_bytes or frame_bytes > 128:
+        return None
+    by_frame = {}
+    for i, insn in enumerate(insns):
+        m = insn.get("mnemonic") or ""
+        ops = insn.get("operands") or []
+        if ("LOCAL" not in m or not ops or ops[0] >= 0x8000
+                or shared_ops.get(ops[0], 0) != 1
+                or m in ("LOCAL_CLEANUP", "LOAD_LOCAL_VARIANT_ADDR",
+                         "STORE_LOCAL_VARIANT")):
+            continue
+        op = ops[0]
+        frames = [struct.unpack_from("<h", img, op - 4)[0]
+                  for img in imgs if 4 <= op <= len(img)]
+        if not frames or len(set(frames)) != 1:
+            continue
+        fr = frames[0]
+        if not (6 <= fr <= 400 and fr % 2 == 0):
+            continue
+        ent = by_frame.setdefault(fr, {"mn": set(), "nexts": set()})
+        ent["mn"].add(m)
+        if i + 1 < len(insns):
+            ent["nexts"].add(insns[i + 1].get("mnemonic") or "")
+    offs = sorted(by_frame)
+    if not offs or offs[0] != 6:
+        return None
+    params = []
+    for idx, fr in enumerate(offs):
+        nxt = offs[idx + 1] if idx + 1 < len(offs) else 6 + frame_bytes
+        slot = nxt - fr
+        mn = by_frame[fr]["mn"]
+        if mn <= _VB28_INT_MN:
+            inherent = 2
+        elif mn <= {"LOAD_LOCAL_TYPED", "STORE_LOCAL_VARIANT_B"}:
+            inherent = 16
+        else:
+            inherent = 4
+        if slot != inherent:
+            return None
+        cls = _vb28_classify_param(mn, slot, by_frame[fr]["nexts"])
+        params.append((fr, cls))
+    params.reverse()  # frame offset 最大者為第一參數
+    out = []
+    for j, (fr, cls) in enumerate(params):
+        if cls:
+            out.append({"name": f"arg{j + 1}", "type": cls[0],
+                        "byref": cls[1], "proven": True,
+                        "frame_offset": fr})
+        else:
+            out.append({"name": f"arg{j + 1}", "type": "Variant",
+                        "byref": None, "proven": False,
+                        "frame_offset": fr})
+    return {"nparam": len(out), "params": out,
+            "types_proven": all(p["proven"] for p in out)}
+
+
 def _vb23_signature_text(name, sig):
     """簽名 dict -> 'Sub Name(Index As Integer, ...)' 文字。"""
     if not sig or not sig.get("kind"):
@@ -12908,27 +13255,14 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
             _c["menu_level"] = _lv
             _c["menu_parent"] = (_menus[_par]["name"]
                                  if _par is not None else None)
-        # 第二十六輪 C：選單列 level0 證據子集（同 GUI 共用段）
-        for _c in controls:
-            _m = _c.get("menu") or {}
-            if _m:
-                _bar_proven = bool(
-                    (_c.get("menu_level") or 0) == 0
-                    and _c.get("caption_source") in (
-                        "menu-ff03", "menu-array-03")
-                    and _m.get("visible_confidence") in (
-                        "證實", "預設證實")
-                    and _m.get("enabled_confidence") in (
-                        "證實", "預設證實"))
-                _c["menu_evidence"] = {
-                    "confidence": "證實" if _bar_proven else "推定",
-                    "basis_band": ("menu_bar_level0_state_proven"
-                                   if _bar_proven else
-                                   "menu_dropdown_hierarchy_inferred")}
+        # 第二十八輪 D：menu 證據改共用函數（原 inline 僅
+        # 選單列，與 GUI/第一組裝不一致）
+        _fp_menu_evidence(controls)
         form["control_records"] = controls
         for _zi, _ctl in enumerate(controls):
             _ctl.setdefault("z_index", _zi)
         _fp_zorder_evidence(controls)  # 第十五輪 E
+        _fp_font_evidence(controls)  # 第二十八輪 D
         form["geometry_evidence"] = _fp_form_geometry_evidence(
             head, blob[15:_s], form_geom)
         form["appearance"] = _fp_appearance(blob[15:_s], "Form")
@@ -14211,6 +14545,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
     reasons = collections.Counter()
     stmt_notes = []
     gfx = None          # 圖形 frame 狀態 {obj, coords:[(x,y)]}
+    gfx_stack = []      # v28D 巢狀 frame 外層保存（TextWidth 內嵌）
     file_input_no = [None]  # v24A: Input # 檔案號（跨 token 狀態）
 
     def push(expr, width=None):
@@ -14254,8 +14589,10 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 m.startswith("SINGLE_TO_INT"):
             # 型別轉換 identity，堆疊頂寬度改目標型別（第十輪）
             if widths:
+                # v28D: SINGLE 含 INT 子字串，須排除（寬2）
                 widths[-1] = 1 if ("INT" in m and "LONG" not in m
-                                   and "STRING" not in m) else 2
+                                   and "STRING" not in m
+                                   and "SINGLE" not in m) else 2
             stats["coerce_modelled"] += 1
             return None
         if m.startswith(_VB23_IDENTITY_PREFIX):
@@ -14717,6 +15054,10 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
                 push("dispatch_guess()", 2)
             stats["tier_b_guess"] += 1
+        elif m == "PRINT_FILE_MODE":
+            # v28D: Print # 模式設定（id130），無堆疊效果，
+            # 後接檔案號/FILE_PRINT_SETUP 建立 frame。
+            stats["print_file_mode"] += 1
         elif m == "PRINT_SPC":
             _n = pop("print_spc")
             _obj = (gfx or {}).get("obj", "Me")
@@ -14786,6 +15127,27 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m == "NAME_STMT":
             _new, _old = pop("name_new"), pop("name_old")
             return f"Name {_old} As {_new}"
+        elif m == "FILECOPY_STMT":
+            # v28D: dispatch id87，堆疊 [source, destination]
+            _dst, _src = pop("filecopy_dst"), pop("filecopy_src")
+            stats["filecopy_stmt"] += 1
+            return f"FileCopy {_src}, {_dst}"
+        elif m == "INPUT_STRING_FN":
+            _fno, _cnt = pop("input_string_file"), pop("input_string_count")
+            stats["input_string_fn"] += 1
+            push(f"Input$({_cnt}, #{_fno})", 2)
+        elif m == "RESET_STMT":
+            stats["reset_stmt"] += 1
+            return "Reset"
+        elif m == "SEEK_STMT":
+            _pos, _fno = pop("seek_pos"), pop("seek_file")
+            stats["seek_stmt"] += 1
+            return f"Seek #{_fno}, {_pos}"
+        elif m == "OBJECT_TEMP_RELEASE":
+            # v28D: 編譯器暫存物件 Release（vtable+0x10、清槽），
+            # 消費 LOAD_DESC_FARREF 推入的 far 參照，無源碼敘述。
+            pop("object_temp_release")
+            stats["object_temp_release"] += 1
         elif m == "CHDRIVE_STMT":
             return f"ChDrive {pop('chdrive')}"
         elif m == "LOAD_VARIANT_DESC_B":
@@ -14846,6 +15208,13 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m == "ERROR_STR_FN":
             push(f"Error$({pop('error_str')})", 2)
             stats["error_str"] += 1
+        elif m == "MID_ASSIGN_STMT_2ARG":
+            # v28-E id138：堆疊 start,source,target_ref（長度 -1 常數）
+            target = pop("mid_assign2")
+            source = pop("mid_assign2")
+            start = pop("mid_assign2")
+            stats["mid_assign"] += 1
+            return f"Mid$({target}, {start}) = {source}"
         elif m == "MID_ASSIGN_STMT":
             target = pop("mid_assign")
             source = pop("mid_assign")
@@ -14853,6 +15222,9 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             start = pop("mid_assign")
             stats["mid_assign"] += 1
             return f"Mid$({target}, {start}, {length}) = {source}"
+        elif m == "LOAD_ERL":
+            push("Erl", 2)
+            stats["erl_load"] += 1
         elif m == "LOAD_ERR":
             push("Err")
             stats["err_load"] += 1
@@ -14911,7 +15283,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             # 結果 Single 寬度 2。operand 為旗標字（4000/0000）。
             s = pop("text_measure")
             obj = (gfx or {}).get("obj", "?")
-            gfx = None
+            gfx = gfx_stack.pop() if gfx_stack else None
             word = "TextWidth" if m == "TEXT_WIDTH_FN" else "TextHeight"
             push(f"{obj}.{word}({s})", 2)
             stats["text_measure"] += 1
@@ -14929,7 +15301,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             if m == "FILE_INPUT_SETUP":
                 file_input_no[0] = _fno
             stats["file_setup"] += 1
-        elif m in ("FILE_INPUT_VAR", "FILE_INPUT_VAR_B", "FILE_INPUT_VAR_C"):  # v27-E id124 同堆疊效果
+        elif m in ("FILE_INPUT_VAR", "FILE_INPUT_VAR_B", "FILE_INPUT_VAR_C",
+                   "FILE_INPUT_VAR_D", "FILE_INPUT_VAR_E"):  # v27-E/v28D 同堆疊效果
             target = pop("file_input_var")
             stats["file_input"] += 1
             return f"Input #file, {target}"
@@ -14979,6 +15352,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["store_fixed_string_desc"] += 1
             return (f"field_string_{ops[0]:04x} = {_val}" if ops
                     else f"field_string = {_val}")
+        elif m == "LOAD_FIELD_ADDR_B":
+            _base = pop("field_addr_base")
+            push(f"{_base}.field_{ops[0]:04x}" if ops
+                 else f"{_base}.field", 2)
+            stats["load_field_addr_b"] += 1
         elif m == "LOAD_FIELD_STRING":
             # id18：堆疊頂為 base far ptr，彈 base 推 field 字串
             # （第二十六輪 A；舊版不彈 base 致殘留/接收者錯位）
@@ -15046,6 +15424,17 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push(f'"{s}"', 2)
         elif m == "PUSH_FRAME_WORDS":
             push("frame_words")
+        elif m in ("LOAD_ARRAY_ELEM_LONG_B", "STORE_ARRAY_ELEM_LONG_B"):
+            # v28-E VB2 kind13/14 08：堆疊 [.., val?, idx.., base]
+            _dim = ops[0] if ops and ops[0] <= 8 else 1
+            _base = pop("array_base")
+            _idx = [pop("array_idx") for _ in range(_dim)]
+            if m.startswith("LOAD"):
+                push(f"{_base}({', '.join(reversed(_idx))})", 2)
+            else:
+                _val = pop("array_val")
+                return (f"{_base}({', '.join(reversed(_idx))})"
+                        f" = {_val}")
         # --- 陣列存取（非呼叫；operand=[維度, 描述子]）---
         elif tok in _VB23_ARRAY_LOAD_TOKENS or \
                 m.startswith("LOAD_ARRAY_ELEM"):
@@ -15136,6 +15525,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m.startswith("STORE_GLOBAL_STRING"):
             val = pop("string_store")
             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+        elif m == "GET_PROP_DESC_D":
+            _target = pop("prop_desc_d")
+            pop("prop_desc_d_idx")
+            push(_target, 2)
+            stats["get_prop_desc_d"] += 1
         elif m in _VB23_PROP_RESOLVE:
             obj = pop("prop_resolve")
             prop = (ops[0] & 0xFF) if ops else 0
@@ -15212,6 +15606,13 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         # --- 圖形/Print frame（第十一輪 B Tier A：handler 證實）---
         elif m in ("GFX_FRAME_OPEN", "VARIANT_FRAME_OP", "ARG_FRAME"):
             obj = pop("graphics_obj")
+            # v28D: 外層 frame 已有座標或為 Print frame 時保存，
+            # 內層 TextWidth/TextHeight closer 後還原外層。
+            if gfx is not None and (gfx.get("coords")
+                                    or gfx.get("obj") == "print_file"
+                                    or str(gfx.get("obj", ""))
+                                    .startswith("#")):
+                gfx_stack.append(gfx)
             gfx = {"obj": obj, "coords": []}
             stats["graphics_frame"] += 1
         elif m in _VB23_GRAPHICS_COORD:
@@ -15228,7 +15629,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
             coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
             obj = gfx["obj"]
-            gfx = None
+            gfx = gfx_stack.pop() if gfx_stack else None
             stats["graphics_stmt"] += 1
             box = " B" if ops and ops[0] else ""
             return f"{obj}.Line {coords}, {color}{box}"
@@ -15239,7 +15640,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
             coords = ", ".join(f"({x}, {y})" for x, y in gfx["coords"])
             obj = gfx["obj"]
-            gfx = None
+            gfx = gfx_stack.pop() if gfx_stack else None
             stats["pset_stmt"] += 1
             return f"{obj}.PSet ({coords}), {color}"
         elif m == "GFX_COLOR_SET":
@@ -15255,12 +15656,14 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             obj = (gfx or {}).get("obj", "?")
             color = (gfx or {}).get("color", "?")
             extra = (gfx or {}).get("extra", [])
-            gfx = None
+            gfx = gfx_stack.pop() if gfx_stack else None
             stats["circle_stmt"] += 1
             _tail = (", " + ", ".join(extra)) if extra else ""
             return f"{obj}.Circle ({coords}), {radius}, {color}{_tail}"
         elif m in ("PRINT_ITEM", "PRINT_ITEM_SINGLE",
-                   "PRINT_ITEM_DOUBLE"):
+                   "PRINT_ITEM_DOUBLE", "PRINT_ITEM_INT_B",
+                   "PRINT_ITEM_LONG_B", "PRINT_ITEM_VARIANT_C",
+                   "PRINT_ITEM_VARIANT_D", "PRINT_ITEM_CURRENCY"):
             item = pop("print_item")
             if gfx is None:
                 gfx = {"obj": "?", "coords": []}
@@ -15619,6 +16022,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             del stack[prev_depth:]
             del widths[prev_depth:]
             gfx = None
+            gfx_stack = []
         if stack and stack[-1].startswith("call:"):
             nxt_insns = meaningful(stmt)
             nxt = nxt_insns[0]["mnemonic"] or "" if nxt_insns else ""
@@ -15975,7 +16379,7 @@ _VB23_DECLARE_KIND_WIDTHS = {
     # 第二十六輪 B：Len() 回 Long，傳入 Integer Declare 引數
     # 時隱含轉換寬 2（GetModuleFileName frame8=2+4+2、
     # GetProfileString frame18=4*4+2 對照），寬度由 frame 定。
-    "len": {2, 4}, "cint": {2, 4},
+    "len": {2, 4}, "cint": {2, 4}, "vdisp": {2, 4},
     "unknown": {2, 4, 8}, "callresult": {2, 4, 8}, "return": set(),
 }
 
@@ -16023,12 +16427,16 @@ def _vb23_declare_track_proc(insns, declare_targets, direct_tokens,
     def pop():
         return stack.pop() if stack else "unknown"
 
-    for ins in insns:
+    for _idx, ins in enumerate(insns):
         m = ins["mnemonic"] or ""
         ops, tok = ins["operands"], ins["token"]
         if m.startswith("BOS"):
+            # 第二十八輪 B：BOS 為敘述邊界，運算堆疊清空；
+            # 舊版殘留前敘述值污染 popped（Notebook23
+            # WritePrivateProfileString 15 處 none 根因）。
             after_bos, frame, fixups = True, None, []
             pending_temp = None
+            stack = []
             continue
         if tok in direct_tokens or tok == indirect_token:
             nargs = ops[0] if ops else 0
@@ -16079,7 +16487,17 @@ def _vb23_declare_track_proc(insns, declare_targets, direct_tokens,
         if m == "STRING_OP_B":
             continue
         if "STORE" in m and "VARIANT" in m:
-            if stack and stack[-1] == "return":
+            _next_m = (insns[_idx + 1]["mnemonic"]
+                       if _idx + 1 < len(insns) else None)
+            if _next_m == "RUNTIME_CALL_FRAME":
+                # 第二十八輪 B：STORE_*_VARIANT[desc]+
+                # RUNTIME_CALL_FRAME 為 descriptor Variant
+                # 變數物化 temp 引數（Notebook23 連續兩筆
+                # [60]/[62]、Spades27/FontMonster WPPS 末引數
+                # 對照），不彈前一引數；舊版誤彈造成
+                # temp:temp 與對齊多解/none。
+                pending_temp = "variant"
+            elif stack and stack[-1] == "return":
                 # 第二十六輪 B：頂為回傳槽＝無值可存，operand
                 # descriptor 的 variant 物化為 temp 引數，
                 # 待 RUNTIME_CALL_FRAME 轉字串 far ptr。
@@ -16129,6 +16547,28 @@ def _vb23_declare_track_proc(insns, declare_targets, direct_tokens,
         if "COERCE_VARIANT_STRING" in m or "TO_STRING" in m:
             if stack:
                 stack[-1] = "string"
+            continue
+        if m == "ARG_FRAME_STORE_C":
+            # 第二十八輪 B：operand=[框偏移,立即值]，dword
+            # 立即值直接存引數框不經堆疊（QDialer WinHelp
+            # dwData=0，唯一解對照形 PUSH_LONG_CONST+
+            # ARG_FRAME_STORE_B）；push long 引數槽。
+            stack.append("long")
+            continue
+        if m == "LOAD_VARIANT_DESC_B":
+            # 第二十八輪 B：彈 descriptor 位址、push Variant
+            # 值（ViaPrint GetObject arg2 對照）。
+            if stack and stack[-1] == "addr":
+                stack[-1] = "variant"
+            else:
+                stack.append("variant")
+            continue
+        if m == "VARIANT_DISPATCH":
+            # 第二十八輪 B：Variant 依目標型別分派轉換，
+            # 數值槽寬 2/4（ViaPrint GetObject frame8=
+            # 2+2+4 對照）；kind vdisp 寬 {2,4} 由 frame 定。
+            if stack and stack[-1] == "variant":
+                stack[-1] = "vdisp"
             continue
         if m in ("ARG_FRAME_STORE", "ARG_FRAME_STORE_B"):
             # 第二十六輪 B：引數框槽 pop dword 存入，頂值
@@ -16462,19 +16902,22 @@ def _vb23_declare_classify_args(nargs, solved_calls):
     return out, stats
 
 
-# --- 第二十六/二十七輪 B：跨樣本同名同 DLL 型別轉移（推定層）---
+# --- 第二十六/二十七/二十八輪 B：跨樣本同名同 DLL 型別轉移（推定層）---
 # 四層來源（皆推定，與本樣本證據 typed_complete 分開計數，
 # signature_typed_complete 不變，另設 _transfer 欄位）：
 # A=VB2/VB3 語料 >=2 donor 樣本呼叫端 frame/fixup/push 證據
-#   唯一簽名（98 條）；B=同法單 donor（86 條）；
-# C=VB1 語料 Declare 記錄真型別（alias/匯出名鍵、唯一簽名，
-#   249 條，VB1 記錄含逐引數型別碼/ByVal flag）；
-# D=Win16 API 標準 VB 宣告（API Viewer 慣例手寫表 45 條，
-#   未實測，宣告變體採標準形）。衝突鍵（同鍵多簽名 7 條，
-#   如 SendMessage lParam Long/Any/String 變體）不入 A/B/C，
-#   D 標準形補之並明標。守衛：nargs 相符（或 nargs 未知/
-#   w12 推定與表唯一 nargs 衝突時以表推定 nargs 並明標）、
-#   frame 已知時寬度和相符、本樣本部分型別/字串位置不衝突、
+#   唯一簽名（v28 106 條，含零引數 donor）；B=同法單 donor
+#   （102 條）；C=VB1 語料 Declare 記錄真型別（alias/匯出名
+#   鍵、唯一簽名，244 條，VB1 記錄含逐引數型別碼/ByVal
+#   flag）；D=Win16 API 標準 VB 宣告（API Viewer 慣例手寫表
+#   v28 擴至 415 條入表，未實測，宣告變體採標準形；與
+#   A/B/C 同鍵標準形不同者入 fallback 表 2 條，主表守衛
+#   衝突時才試）。衝突鍵（同鍵多簽名 7 條，如 SendMessage
+#   lParam Long/Any/String 變體）不入 A/B/C，D 標準形補之
+#   並明標。守衛：nargs 相符（或 nargs 未知/w12 推定與表
+#   唯一 nargs 衝突時以表推定 nargs 並明標；多 nargs 候選
+#   且無呼叫點證據時依 D>A>C>B 唯一優先者推定）、frame
+#   已知時寬度和相符、本樣本部分型別/字串位置不衝突、
 #   有呼叫點但無 frame 且無部分證據可核對者不套用。
 # 型別碼 I=Integer L=Long S=String A=Any(ByRef) F=Single
 # D=Double C=Currency，小寫=ByRef，U:<名>=ByRef UDT，
@@ -16485,150 +16928,279 @@ _VB23_DECLARE_TRANSFER = {
     'ccfcurs|dwgetinstance|0': ('', 1, 'C'), 'ccfcurs|dwloadcursorfile|1': ('S4', 1, 'C'), 'ccfcurs|dwsetcursorposition|3': ('I2,I2,I2', 1, 'C'),
     'ccfcurs|dwsetcursor|3': ('A4,I2,I2', 1, 'C'), 'ccfcurs|dwsethwndcursor|3': ('I2,I2,I2', 1, 'C'), 'ccfcurs|dwxpixelstotwips|1': ('I2', 1, 'C'),
     'ccfcurs|dwxtwipstopixels|1': ('L4', 1, 'C'), 'ccfcurs|dwypixelstotwips|1': ('I2', 1, 'C'), 'ccfcurs|dwytwipstopixels|1': ('L4', 1, 'C'),
-    'chess|acceptconnection|2': ('S4,I2', 1, 'B'), 'chess|acceptloop|1': ('I2', 1, 'B'), 'chess|recvdata|2': ('I2,S4', 1, 'B'),
-    'chess|requestconnection|2': ('I2,L4', 1, 'B'), 'chess|resolveaddr|1': ('S4', 1, 'B'), 'chess|senddata|2': ('I2,S4', 1, 'B'),
-    'chess|testforread|1': ('I2', 1, 'B'), 'commdlg|choosecolor|1': ('U:CHOOSECOLOR4', 0, 'D'), 'commdlg|getopenfilename|1': ('U:OPENFILENAME4', 0, 'D'),
-    'commdlg|getsavefilename|1': ('U:OPENFILENAME4', 0, 'D'), 'ctl3d|ctl3dautosubclass|1': ('I2', 1, 'B'), 'ctl3d|ctl3dregister|1': ('I2', 1, 'B'),
-    'ctl3d|ctl3dunregister|1': ('I2', 1, 'B'), 'ctlhwnd|controlhwnd|1': ('S4', 1, 'B'), 'diskstat|setfilehidden|2': ('S4,S4', 1, 'B'),
-    'diskstat|setfilesystem|2': ('S4,S4', 1, 'B'), 'fmanager|psetup|4': ('I2,S4,S4,S4', 1, 'C'), 'fmonst|fmaddfont|5': ('I2,S4,S4,S4,I2', 1, 'B'),
-    'fmonst|fmfontstatus|5': ('I2,S4,S4,S4,I2', 1, 'B'), 'fmonst|fmremovefont|3': ('I2,I2,S4', 1, 'B'), 'gdi|abortdoc|1': ('I2', 2, 'A'),
-    'gdi|addfontresource|1': ('S4', 1, 'B'), 'gdi|bitblt|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 9, 'A'), 'gdi|combinergn|4': ('I2,I2,I2,I2', 1, 'C'),
-    'gdi|createcompatiblebitmap|3': ('I2,I2,I2', 3, 'A'), 'gdi|createcompatibledc|1': ('I2', 7, 'A'), 'gdi|createfontindirect|1': ('U:LOGFONT4', 0, 'D'),
-    'gdi|createfont|14': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4', 3, 'A'), 'gdi|createpen|3': ('I2,I2,L4', 3, 'A'), 'gdi|createpolygonrgn|3': ('U:POINTAPI4,I2,I2', 0, 'D'),
-    'gdi|createrectrgn|4': ('I2,I2,I2,I2', 1, 'C'), 'gdi|createscalablefontresource|4': ('I2,S4,S4,L4', 1, 'B'), 'gdi|createsolidbrush|1': ('L4', 1, 'B'),
-    'gdi|deletedc|1': ('I2', 7, 'A'), 'gdi|deleteobject|1': ('I2', 6, 'A'), 'gdi|ellipse|5': ('I2,I2,I2,I2,I2', 1, 'C'),
-    'gdi|escape|5': ('I2,I2,I2,L4,L4', 2, 'A'), 'gdi|extfloodfill|5': ('I2,L4,I2,I2,I2', 1, 'B'), 'gdi|fillrgn|3': ('I2,I2,I2', 0, 'D'),
-    'gdi|floodfill|4': ('I2,I2,I2,L4', 1, 'C'), 'gdi|framergn|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'gdi|getbitmapbits|3': ('I2,L4,L4', 1, 'B'),
-    'gdi|getdevicecaps|2': ('I2,I2', 7, 'A'), 'gdi|getnearestcolor|2': ('I2,L4', 0, 'D'), 'gdi|getstockobject|1': ('I2', 2, 'A'),
-    'gdi|gettextalign|1': ('I2', 0, 'D'), 'gdi|gettextextent|3': ('I2,S4,I2', 1, 'B'), 'gdi|gettextmetrics|2': ('I2,U:TEXTMETRIC4', 0, 'D'),
-    'gdi|lineto|3': ('I2,I2,I2', 2, 'A'), 'gdi|moveto|3': ('I2,I2,I2', 2, 'A'), 'gdi|offsetrgn|3': ('I2,I2,I2', 1, 'C'),
-    'gdi|polygon|3': ('I2,U:POINTAPI4,I2', 0, 'D'), 'gdi|ptinregion|3': ('I2,I2,I2', 1, 'C'), 'gdi|rectangle|5': ('I2,I2,I2,I2,I2', 1, 'B'),
-    'gdi|removefontresource|1': ('S4', 1, 'B'), 'gdi|restoredc|2': ('I2,I2', 3, 'A'), 'gdi|savedc|1': ('I2', 3, 'A'),
-    'gdi|selectcliprgn|2': ('I2,I2', 1, 'C'), 'gdi|selectobject|2': ('I2,I2', 13, 'A'), 'gdi|setbitmapbits|3': ('I2,L4,L4', 1, 'B'),
-    'gdi|setbkcolor|2': ('I2,L4', 1, 'C'), 'gdi|setbkmode|2': ('I2,I2', 1, 'B'), 'gdi|setmapmode|2': ('I2,I2', 2, 'A'),
-    'gdi|setrectrgn|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'gdi|setrop2|2': ('I2,I2', 1, 'B'), 'gdi|settextalign|2': ('I2,I2', 2, 'A'),
-    'gdi|settextcolor|2': ('I2,L4', 1, 'B'), 'gdi|stretchblt|11': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4', 8, 'A'), 'gdi|textout|5': ('I2,I2,I2,S4,I2', 3, 'A'),
-    'hotkey|createhk|4': ('I2,I2,I2,I2', 1, 'B'), 'hotkey|killhk|1': ('L4', 1, 'B'), 'kernel|_hread|3': ('I2,L4,L4', 1, 'B'),
-    'kernel|_hwrite|3': ('I2,L4,L4', 1, 'B'), 'kernel|_lclose|1': ('I2', 1, 'B'), 'kernel|freelibrary|1': ('I2', 3, 'A'),
-    'kernel|getdosenvironment|0': ('', 0, 'D'), 'kernel|getdrivetype|1': ('I2', 1, 'B'), 'kernel|getfreespace|1': ('I2', 13, 'A'),
+    'chess|acceptconnection|2': ('S4,I2', 1, 'B'), 'chess|acceptloop|1': ('I2', 1, 'B'), 'chess|closewinsock|0': ('', 1, 'B'),
+    'chess|loadwinsock|0': ('', 1, 'B'), 'chess|recvdata|2': ('I2,S4', 1, 'B'), 'chess|requestconnection|2': ('I2,L4', 1, 'B'),
+    'chess|resolveaddr|1': ('S4', 1, 'B'), 'chess|senddata|2': ('I2,S4', 1, 'B'), 'chess|testforread|1': ('I2', 1, 'B'),
+    'commdlg|choosecolor|1': ('U:CHOOSECOLOR4', 0, 'D'), 'commdlg|getopenfilename|1': ('U:OPENFILENAME4', 0, 'D'), 'commdlg|getsavefilename|1': ('U:OPENFILENAME4', 0, 'D'),
+    'ctl3d|ctl3dautosubclass|1': ('I2', 1, 'B'), 'ctl3d|ctl3dregister|1': ('I2', 1, 'B'), 'ctl3d|ctl3dunregister|1': ('I2', 1, 'B'),
+    'ctlhwnd|controlhwnd|1': ('S4', 1, 'B'), 'diskstat|setfilehidden|2': ('S4,S4', 1, 'B'), 'diskstat|setfilesystem|2': ('S4,S4', 1, 'B'),
+    'fmanager|psetup|4': ('I2,S4,S4,S4', 1, 'C'), 'fmonst|fmaddfont|5': ('I2,S4,S4,S4,I2', 1, 'B'), 'fmonst|fmbeginfontchange|0': ('', 1, 'B'),
+    'fmonst|fmendfontchange|0': ('', 1, 'B'), 'fmonst|fmfontstatus|5': ('I2,S4,S4,S4,I2', 1, 'B'), 'fmonst|fmgetversion|0': ('', 1, 'B'),
+    'fmonst|fmproperlyloaded|0': ('', 1, 'B'), 'fmonst|fmremovefont|3': ('I2,I2,S4', 1, 'B'), 'gdi|abortdoc|1': ('I2', 2, 'A'),
+    'gdi|addfontresource|1': ('S4', 1, 'B'), 'gdi|animatepalette|4': ('I2,I2,I2,U:PALETTEENTRY4', 0, 'D'), 'gdi|arc|9': ('I2,I2,I2,I2,I2,I2,I2,I2,I2', 0, 'D'),
+    'gdi|bitblt|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 9, 'A'), 'gdi|chord|9': ('I2,I2,I2,I2,I2,I2,I2,I2,I2', 0, 'D'), 'gdi|closemetafile|1': ('I2', 0, 'D'),
+    'gdi|combinergn|4': ('I2,I2,I2,I2', 1, 'C'), 'gdi|copymetafile|2': ('I2,S4', 0, 'D'), 'gdi|createbitmapindirect|1': ('U:BITMAP4', 0, 'D'),
+    'gdi|createbitmap|5': ('I2,I2,I2,I2,A4', 0, 'D'), 'gdi|createbrushindirect|1': ('U:LOGBRUSH4', 0, 'D'), 'gdi|createcompatiblebitmap|3': ('I2,I2,I2', 3, 'A'),
+    'gdi|createcompatibledc|1': ('I2', 7, 'A'), 'gdi|createdc|4': ('S4,S4,S4,A4', 0, 'D'), 'gdi|createdibitmap|6': ('I2,U:BITMAPINFOHEADER4,L4,A4,U:BITMAPINFO4,I2', 0, 'D'),
+    'gdi|createdibpatternbrush|2': ('I2,I2', 0, 'D'), 'gdi|creatediscardablebitmap|3': ('I2,I2,I2', 0, 'D'), 'gdi|createellipticrgnindirect|1': ('U:RECT4', 0, 'D'),
+    'gdi|createellipticrgn|4': ('I2,I2,I2,I2', 0, 'D'), 'gdi|createfontindirect|1': ('U:LOGFONT4', 0, 'D'), 'gdi|createfont|14': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4', 3, 'A'),
+    'gdi|createhatchbrush|2': ('I2,L4', 0, 'D'), 'gdi|createic|4': ('S4,S4,S4,A4', 0, 'D'), 'gdi|createmetafile|1': ('S4', 0, 'D'),
+    'gdi|createpalette|1': ('U:LOGPALETTE4', 0, 'D'), 'gdi|createpatternbrush|1': ('I2', 0, 'D'), 'gdi|createpenindirect|1': ('U:LOGPEN4', 0, 'D'),
+    'gdi|createpen|3': ('I2,I2,L4', 3, 'A'), 'gdi|createpolygonrgn|3': ('U:POINTAPI4,I2,I2', 0, 'D'), 'gdi|createpolypolygonrgn|4': ('U:POINTAPI4,i2,I2,I2', 0, 'D'),
+    'gdi|createrectrgnindirect|1': ('U:RECT4', 0, 'D'), 'gdi|createrectrgn|4': ('I2,I2,I2,I2', 1, 'C'), 'gdi|createroundrectrgn|6': ('I2,I2,I2,I2,I2,I2', 0, 'D'),
+    'gdi|createscalablefontresource|4': ('I2,S4,S4,L4', 1, 'B'), 'gdi|createsolidbrush|1': ('L4', 1, 'B'), 'gdi|deletedc|1': ('I2', 7, 'A'),
+    'gdi|deletemetafile|1': ('I2', 0, 'D'), 'gdi|deleteobject|1': ('I2', 6, 'A'), 'gdi|dptolp|3': ('I2,U:POINTAPI4,I2', 0, 'D'),
+    'gdi|ellipse|5': ('I2,I2,I2,I2,I2', 1, 'C'), 'gdi|equalrgn|2': ('I2,I2', 0, 'D'), 'gdi|escape|5': ('I2,I2,I2,L4,L4', 2, 'A'),
+    'gdi|excludecliprect|5': ('I2,I2,I2,I2,I2', 0, 'D'), 'gdi|extfloodfill|5': ('I2,L4,I2,I2,I2', 1, 'B'), 'gdi|exttextout|8': ('I2,I2,I2,I2,U:RECT4,S4,I2,i2', 0, 'D'),
+    'gdi|fillrgn|3': ('I2,I2,I2', 0, 'D'), 'gdi|floodfill|4': ('I2,I2,I2,L4', 1, 'C'), 'gdi|framergn|5': ('I2,I2,I2,I2,I2', 1, 'C'),
+    'gdi|getaspectratiofilter|1': ('I2', 0, 'D'), 'gdi|getbitmapbits|3': ('I2,L4,L4', 1, 'B'), 'gdi|getbitmapdimension|1': ('I2', 0, 'D'),
+    'gdi|getbkcolor|1': ('I2', 0, 'D'), 'gdi|getbkmode|1': ('I2', 0, 'D'), 'gdi|getbrushorg|1': ('I2', 0, 'D'),
+    'gdi|getcharwidth|4': ('I2,I2,I2,i2', 0, 'D'), 'gdi|getclipbox|2': ('I2,U:RECT4', 0, 'D'), 'gdi|getcurrentposition|1': ('I2', 0, 'D'),
+    'gdi|getdcorg|1': ('I2', 0, 'D'), 'gdi|getdevicecaps|2': ('I2,I2', 7, 'A'), 'gdi|getdibits|7': ('I2,I2,I2,I2,A4,U:BITMAPINFO4,I2', 0, 'D'),
+    'gdi|getenvironment|3': ('S4,S4,I2', 0, 'D'), 'gdi|getmapmode|1': ('I2', 0, 'D'), 'gdi|getmetafilebits|1': ('I2', 0, 'D'),
+    'gdi|getmetafile|1': ('S4', 0, 'D'), 'gdi|getnearestcolor|2': ('I2,L4', 1, 'B'), 'gdi|getnearestpaletteindex|2': ('I2,L4', 0, 'D'),
+    'gdi|getobject|3': ('I2,I2,A4', 0, 'D'), 'gdi|getpaletteentries|4': ('I2,I2,I2,U:PALETTEENTRY4', 0, 'D'), 'gdi|getpixel|3': ('I2,I2,I2', 0, 'D'),
+    'gdi|getpolyfillmode|1': ('I2', 0, 'D'), 'gdi|getrgnbox|2': ('I2,U:RECT4', 0, 'D'), 'gdi|getrop2|1': ('I2', 0, 'D'),
+    'gdi|getstockobject|1': ('I2', 2, 'A'), 'gdi|getstretchbltmode|1': ('I2', 0, 'D'), 'gdi|getsystempaletteentries|4': ('I2,I2,I2,U:PALETTEENTRY4', 0, 'D'),
+    'gdi|getsystempaletteuse|1': ('I2', 0, 'D'), 'gdi|gettabbedtextextent|5': ('I2,S4,I2,I2,i2', 0, 'D'), 'gdi|gettextalign|1': ('I2', 0, 'D'),
+    'gdi|gettextcharacterextra|1': ('I2', 0, 'D'), 'gdi|gettextcolor|1': ('I2', 0, 'D'), 'gdi|gettextextent|3': ('I2,S4,I2', 1, 'B'),
+    'gdi|gettextface|3': ('I2,I2,S4', 0, 'D'), 'gdi|gettextmetrics|2': ('I2,U:TEXTMETRIC4', 0, 'D'), 'gdi|getviewportext|1': ('I2', 0, 'D'),
+    'gdi|getviewportorg|1': ('I2', 0, 'D'), 'gdi|getwindowext|1': ('I2', 0, 'D'), 'gdi|getwindoworg|1': ('I2', 0, 'D'),
+    'gdi|intersectcliprect|5': ('I2,I2,I2,I2,I2', 0, 'D'), 'gdi|invertrgn|2': ('I2,I2', 0, 'D'), 'gdi|lineto|3': ('I2,I2,I2', 2, 'A'),
+    'gdi|lptodp|3': ('I2,U:POINTAPI4,I2', 0, 'D'), 'gdi|moveto|3': ('I2,I2,I2', 2, 'A'), 'gdi|muldiv|3': ('I2,I2,I2', 0, 'D'),
+    'gdi|offsetcliprgn|3': ('I2,I2,I2', 0, 'D'), 'gdi|offsetrgn|3': ('I2,I2,I2', 1, 'C'), 'gdi|offsetviewportorg|3': ('I2,I2,I2', 0, 'D'),
+    'gdi|offsetwindoworg|3': ('I2,I2,I2', 0, 'D'), 'gdi|paintrgn|2': ('I2,I2', 0, 'D'), 'gdi|patblt|6': ('I2,I2,I2,I2,I2,L4', 0, 'D'),
+    'gdi|pie|9': ('I2,I2,I2,I2,I2,I2,I2,I2,I2', 0, 'D'), 'gdi|playmetafilerecord|4': ('I2,A4,A4,I2', 0, 'D'), 'gdi|playmetafile|2': ('I2,I2', 0, 'D'),
+    'gdi|polygon|3': ('I2,U:POINTAPI4,I2', 0, 'D'), 'gdi|polyline|3': ('I2,U:POINTAPI4,I2', 0, 'D'), 'gdi|polypolygon|4': ('I2,U:POINTAPI4,i2,I2', 0, 'D'),
+    'gdi|ptinregion|3': ('I2,I2,I2', 1, 'C'), 'gdi|ptvisible|3': ('I2,I2,I2', 0, 'D'), 'gdi|rectangle|5': ('I2,I2,I2,I2,I2', 1, 'B'),
+    'gdi|removefontresource|1': ('S4', 1, 'B'), 'gdi|resizepalette|2': ('I2,I2', 0, 'D'), 'gdi|restoredc|2': ('I2,I2', 3, 'A'),
+    'gdi|roundrect|7': ('I2,I2,I2,I2,I2,I2,I2', 0, 'D'), 'gdi|savedc|1': ('I2', 3, 'A'), 'gdi|scaleviewportext|5': ('I2,I2,I2,I2,I2', 0, 'D'),
+    'gdi|scalewindowext|5': ('I2,I2,I2,I2,I2', 0, 'D'), 'gdi|selectcliprgn|2': ('I2,I2', 1, 'C'), 'gdi|selectobject|2': ('I2,I2', 13, 'A'),
+    'gdi|setbitmapbits|3': ('I2,L4,L4', 1, 'B'), 'gdi|setbitmapdimension|3': ('I2,I2,I2', 0, 'D'), 'gdi|setbkcolor|2': ('I2,L4', 1, 'C'),
+    'gdi|setbkmode|2': ('I2,I2', 1, 'B'), 'gdi|setbrushorg|3': ('I2,I2,I2', 0, 'D'), 'gdi|setdibitstodevice|12': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,A4,U:BITMAPINFO4,I2', 0, 'D'),
+    'gdi|setdibits|7': ('I2,I2,I2,I2,A4,U:BITMAPINFO4,I2', 0, 'D'), 'gdi|setenvironment|3': ('S4,S4,I2', 0, 'D'), 'gdi|setmapmode|2': ('I2,I2', 2, 'A'),
+    'gdi|setmapperflags|2': ('I2,L4', 0, 'D'), 'gdi|setmetafilebits|1': ('I2', 0, 'D'), 'gdi|setpaletteentries|4': ('I2,I2,I2,U:PALETTEENTRY4', 0, 'D'),
+    'gdi|setpixel|4': ('I2,I2,I2,L4', 0, 'D'), 'gdi|setpolyfillmode|2': ('I2,I2', 0, 'D'), 'gdi|setrectrgn|5': ('I2,I2,I2,I2,I2', 1, 'C'),
+    'gdi|setrop2|2': ('I2,I2', 1, 'B'), 'gdi|setstretchbltmode|2': ('I2,I2', 0, 'D'), 'gdi|setsystempaletteuse|2': ('I2,I2', 0, 'D'),
+    'gdi|settextalign|2': ('I2,I2', 2, 'A'), 'gdi|settextcharacterextra|2': ('I2,I2', 0, 'D'), 'gdi|settextcolor|2': ('I2,L4', 1, 'B'),
+    'gdi|settextjustification|3': ('I2,I2,I2', 0, 'D'), 'gdi|setviewportext|3': ('I2,I2,I2', 0, 'D'), 'gdi|setviewportorg|3': ('I2,I2,I2', 0, 'D'),
+    'gdi|setwindowext|3': ('I2,I2,I2', 0, 'D'), 'gdi|setwindoworg|3': ('I2,I2,I2', 0, 'D'), 'gdi|stretchblt|11': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4', 8, 'A'),
+    'gdi|stretchdibits|13': ('I2,I2,I2,I2,I2,I2,I2,I2,I2,A4,U:BITMAPINFO4,I2,L4', 0, 'D'), 'gdi|textout|5': ('I2,I2,I2,S4,I2', 3, 'A'), 'gdi|unrealizeobject|1': ('I2', 0, 'D'),
+    'gdi|updatecolors|1': ('I2', 0, 'D'), 'hotkey|createhk|4': ('I2,I2,I2,I2', 1, 'B'), 'hotkey|killhk|1': ('L4', 1, 'B'),
+    'kernel|_hread|3': ('I2,L4,L4', 1, 'B'), 'kernel|_hwrite|3': ('I2,L4,L4', 1, 'B'), 'kernel|_lclose|1': ('I2', 1, 'B'),
+    'kernel|_lcreat|2': ('S4,I2', 0, 'D'), 'kernel|_llseek|3': ('I2,L4,I2', 0, 'D'), 'kernel|_lopen|2': ('S4,I2', 0, 'D'),
+    'kernel|_lread|3': ('I2,A4,I2', 0, 'D'), 'kernel|_lwrite|3': ('I2,A4,I2', 0, 'D'), 'kernel|accessresource|2': ('I2,I2', 0, 'D'),
+    'kernel|addatom|1': ('S4', 0, 'D'), 'kernel|allocdstocsalias|1': ('I2', 0, 'D'), 'kernel|allocresource|3': ('I2,I2,L4', 0, 'D'),
+    'kernel|allocselector|1': ('I2', 0, 'D'), 'kernel|catch|1': ('A4', 0, 'D'), 'kernel|changeselector|2': ('I2,I2', 0, 'D'),
+    'kernel|debugbreak|0': ('', 0, 'D'), 'kernel|deleteatom|1': ('I2', 0, 'D'), 'kernel|fatalexit|1': ('I2', 0, 'D'),
+    'kernel|findatom|1': ('S4', 0, 'D'), 'kernel|findresource|3': ('I2,S4,S4', 0, 'D'), 'kernel|freelibrary|1': ('I2', 3, 'A'),
+    'kernel|freemodule|1': ('I2', 0, 'D'), 'kernel|freeresource|1': ('I2', 0, 'D'), 'kernel|freeselector|1': ('I2', 0, 'D'),
+    'kernel|getatomhandle|1': ('I2', 0, 'D'), 'kernel|getatomname|3': ('I2,S4,I2', 0, 'D'), 'kernel|getcurrentpdb|0': ('', 0, 'D'),
+    'kernel|getcurrenttask|0': ('', 0, 'D'), 'kernel|getdosenvironment|0': ('', 0, 'D'), 'kernel|getdrivetype|1': ('I2', 1, 'B'),
+    'kernel|getfreespace|1': ('I2', 13, 'A'), 'kernel|getheapspaces|1': ('I2', 0, 'D'), 'kernel|getinstancedata|3': ('I2,A4,I2', 0, 'D'),
     'kernel|getmodulefilename|3': ('I2,S4,I2', 3, 'A'), 'kernel|getmodulehandle|1': ('S4', 6, 'A'), 'kernel|getmoduleusage|1': ('I2', 3, 'A'),
-    'kernel|getnumtasks|0': ('', 0, 'D'), 'kernel|getprivateprofileint|4': ('S4,S4,I2,S4', 12, 'A'), 'kernel|getprivateprofilestring|6': ('S4,S4,S4,S4,I2,S4', 0, 'D'),
+    'kernel|getnumtasks|0': ('', 1, 'B'), 'kernel|getprivateprofileint|4': ('S4,S4,I2,S4', 12, 'A'), 'kernel|getprivateprofilestring|6': ('S4,S4,S4,S4,I2,S4', 0, 'D'),
     'kernel|getprofileint|3': ('S4,S4,I2', 5, 'A'), 'kernel|getprofilestring|5': ('S4,S4,S4,S4,I2', 0, 'D'), 'kernel|getsystemdirectory|2': ('S4,I2', 4, 'A'),
-    'kernel|getversion|0': ('', 6, 'C'), 'kernel|getwindowsdirectory|2': ('S4,I2', 13, 'A'), 'kernel|getwinflags|0': ('', 4, 'C'),
-    'kernel|globalalloc|2': ('I2,L4', 4, 'A'), 'kernel|globalcompact|1': ('L4', 1, 'B'), 'kernel|globaldosalloc|1': ('L4', 1, 'C'),
-    'kernel|globaldosfree|1': ('I2', 1, 'C'), 'kernel|globalfree|1': ('I2', 4, 'A'), 'kernel|globallock|1': ('I2', 5, 'A'),
-    'kernel|globalunlock|1': ('I2', 5, 'A'), 'kernel|hmemcpy|3': ('A4,A4,L4', 2, 'A'), 'kernel|isdbcsleadbyte|1': ('I2', 1, 'B'),
-    'kernel|loadlibrary|1': ('S4', 3, 'A'), 'kernel|lstrcmpi|2': ('S4,S4', 0, 'D'), 'kernel|lstrcpy|2': ('S4,S4', 3, 'A'),
-    'kernel|openfile|3': ('S4,U:OFSTRUCT4,I2', 0, 'D'), 'kernel|outputdebugstring|1': ('S4', 1, 'B'), 'kernel|sethandlecount|1': ('I2', 2, 'A'),
+    'kernel|gettempfilename|4': ('I2,S4,I2,S4', 0, 'D'), 'kernel|getversion|0': ('', 20, 'A'), 'kernel|getwindowsdirectory|2': ('S4,I2', 13, 'A'),
+    'kernel|getwinflags|0': ('', 13, 'A'), 'kernel|globaladdatom|1': ('S4', 0, 'D'), 'kernel|globalalloc|2': ('I2,L4', 4, 'A'),
+    'kernel|globalcompact|1': ('L4', 1, 'B'), 'kernel|globaldeleteatom|1': ('I2', 0, 'D'), 'kernel|globaldosalloc|1': ('L4', 1, 'C'),
+    'kernel|globaldosfree|1': ('I2', 1, 'C'), 'kernel|globalfindatom|1': ('S4', 0, 'D'), 'kernel|globalfix|1': ('I2', 0, 'D'),
+    'kernel|globalflags|1': ('I2', 0, 'D'), 'kernel|globalfree|1': ('I2', 4, 'A'), 'kernel|globalgetatomname|3': ('I2,S4,I2', 0, 'D'),
+    'kernel|globalhandle|1': ('I2', 0, 'D'), 'kernel|globallock|1': ('I2', 5, 'A'), 'kernel|globallrunewest|1': ('I2', 0, 'D'),
+    'kernel|globallruoldest|1': ('I2', 0, 'D'), 'kernel|globalpagelock|1': ('I2', 0, 'D'), 'kernel|globalpageunlock|1': ('I2', 0, 'D'),
+    'kernel|globalrealloc|3': ('I2,L4,I2', 0, 'D'), 'kernel|globalsize|1': ('I2', 0, 'D'), 'kernel|globalunfix|1': ('I2', 0, 'D'),
+    'kernel|globalunlock|1': ('I2', 5, 'A'), 'kernel|globalunwire|1': ('I2', 0, 'D'), 'kernel|globalwire|1': ('I2', 0, 'D'),
+    'kernel|hmemcpy|3': ('A4,A4,L4', 2, 'A'), 'kernel|initatomtable|1': ('I2', 0, 'D'), 'kernel|isdbcsleadbyte|1': ('I2', 1, 'B'),
+    'kernel|limitemspages|1': ('L4', 0, 'D'), 'kernel|loadlibrary|1': ('S4', 3, 'A'), 'kernel|loadmodule|2': ('S4,A4', 0, 'D'),
+    'kernel|loadresource|2': ('I2,I2', 0, 'D'), 'kernel|localalloc|2': ('I2,I2', 0, 'D'), 'kernel|localcompact|1': ('I2', 0, 'D'),
+    'kernel|localflags|1': ('I2', 0, 'D'), 'kernel|localfree|1': ('I2', 0, 'D'), 'kernel|localhandle|1': ('I2', 0, 'D'),
+    'kernel|localinit|3': ('I2,I2,I2', 0, 'D'), 'kernel|locallock|1': ('I2', 0, 'D'), 'kernel|localrealloc|3': ('I2,I2,I2', 0, 'D'),
+    'kernel|localshrink|2': ('I2,I2', 0, 'D'), 'kernel|localsize|1': ('I2', 0, 'D'), 'kernel|localunlock|1': ('I2', 0, 'D'),
+    'kernel|lockresource|1': ('I2', 0, 'D'), 'kernel|locksegment|1': ('I2', 0, 'D'), 'kernel|lstrcat|2': ('S4,S4', 0, 'D'),
+    'kernel|lstrcmpi|2': ('S4,S4', 0, 'D'), 'kernel|lstrcmp|2': ('S4,S4', 0, 'D'), 'kernel|lstrcpy|2': ('S4,S4', 3, 'A'),
+    'kernel|lstrlen|1': ('S4', 0, 'D'), 'kernel|muldiv|3': ('I2,I2,I2', 0, 'D'), 'kernel|openfile|3': ('S4,U:OFSTRUCT4,I2', 0, 'D'),
+    'kernel|outputdebugstring|1': ('S4', 1, 'B'), 'kernel|seterrormode|1': ('I2', 0, 'D'), 'kernel|sethandlecount|1': ('I2', 2, 'A'),
+    'kernel|setswapareasize|1': ('I2', 0, 'D'), 'kernel|sizeofresource|2': ('I2,I2', 0, 'D'), 'kernel|swaprecording|1': ('I2', 0, 'D'),
+    'kernel|switchstackback|0': ('', 0, 'D'), 'kernel|switchstackto|3': ('I2,I2,I2', 0, 'D'), 'kernel|throw|2': ('A4,I2', 0, 'D'),
+    'kernel|unlocksegment|1': ('I2', 0, 'D'), 'kernel|validatecodesegments|0': ('', 0, 'D'), 'kernel|validatefreespaces|0': ('', 0, 'D'),
     'kernel|winexec|2': ('S4,I2', 5, 'A'), 'kernel|winexec|4': ('I2,S4,I2,A4', 1, 'B'), 'kernel|writeprivateprofilestring|4': ('S4,S4,S4,S4', 8, 'C'),
-    'kernel|writeprofilestring|3': ('S4,S4,S4', 0, 'D'), 'keyboard|getkeyboardtype|1': ('I2', 2, 'C'), 'm4dll|a4format|3': ('S4,S4,S4', 1, 'C'),
-    'm4dll|a4init|3': ('S4,S4,S4', 1, 'C'), 'm4dll|d4append_start|2': ('L4,I2', 1, 'C'), 'm4dll|d4append|1': ('L4', 1, 'C'),
-    'm4dll|d4bottom|1': ('L4', 1, 'C'), 'm4dll|d4check|1': ('L4', 1, 'C'), 'm4dll|d4close_all|1': ('L4', 1, 'C'),
-    'm4dll|d4close|1': ('L4', 1, 'C'), 'm4dll|d4deleted|1': ('L4', 1, 'C'), 'm4dll|d4delete|1': ('L4', 1, 'C'),
-    'm4dll|d4eof|1': ('L4', 1, 'C'), 'm4dll|d4field|2': ('L4,S4', 1, 'C'), 'm4dll|d4flush_all|1': ('L4', 1, 'C'),
-    'm4dll|d4flush_record|1': ('L4', 1, 'C'), 'm4dll|d4go_eof|1': ('L4', 1, 'C'), 'm4dll|d4go|2': ('L4,L4', 1, 'C'),
-    'm4dll|d4index|2': ('L4,S4', 1, 'C'), 'm4dll|d4open|2': ('L4,S4', 1, 'C'), 'm4dll|d4pack|1': ('L4', 1, 'C'),
-    'm4dll|d4recall|1': ('L4', 1, 'C'), 'm4dll|d4recno|1': ('L4', 1, 'C'), 'm4dll|d4record|1': ('L4', 1, 'C'),
-    'm4dll|d4seek|2': ('L4,S4', 1, 'C'), 'm4dll|d4skip|2': ('L4,L4', 1, 'C'), 'm4dll|d4tag_default|1': ('L4', 1, 'C'),
-    'm4dll|d4tag_selected|1': ('L4', 1, 'C'), 'm4dll|d4tag_select|2': ('L4,A4', 1, 'C'), 'm4dll|d4tag|2': ('L4,S4', 1, 'C'),
-    'm4dll|d4top|1': ('L4', 1, 'C'), 'm4dll|d4zap_data|3': ('L4,L4,L4', 1, 'C'), 'm4dll|d4zap|3': ('L4,L4,L4', 1, 'C'),
-    'm4dll|e4free|1': ('L4', 1, 'C'), 'm4dll|e4parse|2': ('L4,S4', 1, 'C'), 'm4dll|e4true|1': ('L4', 1, 'C'),
-    'm4dll|f4assign_char|2': ('L4,I2', 1, 'C'), 'm4dll|f4assign_double|2': ('L4,D8', 1, 'C'), 'm4dll|f4assign_int|2': ('L4,I2', 1, 'C'),
-    'm4dll|f4assign_long|2': ('L4,L4', 1, 'C'), 'm4dll|f4assign_n|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4assign_ptr|1': ('L4', 1, 'C'),
-    'm4dll|f4assign|2': ('L4,S4', 1, 'C'), 'm4dll|f4blank|1': ('L4', 1, 'C'), 'm4dll|f4char|1': ('L4', 1, 'C'),
-    'm4dll|f4data|1': ('L4', 1, 'C'), 'm4dll|f4decimals|1': ('L4', 1, 'C'), 'm4dll|f4double|1': ('L4', 1, 'C'),
-    'm4dll|f4int|1': ('L4', 1, 'C'), 'm4dll|f4len|1': ('L4', 1, 'C'), 'm4dll|f4long|1': ('L4', 1, 'C'),
-    'm4dll|f4name|1': ('L4', 1, 'C'), 'm4dll|f4ncpy|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4ptr|1': ('L4', 1, 'C'),
-    'm4dll|f4str|1': ('L4', 1, 'C'), 'm4dll|f4true|1': ('L4', 1, 'C'), 'm4dll|f4type|1': ('L4', 1, 'C'),
-    'm4dll|i4close|1': ('L4', 1, 'C'), 'm4dll|i4lock|1': ('L4', 1, 'C'), 'm4dll|i4open|2': ('L4,S4', 1, 'C'),
-    'm4dll|i4reindex|1': ('L4', 1, 'C'), 'm4dll|i4tag|2': ('L4,S4', 1, 'C'), 'm4dll|i4unlock|1': ('L4', 1, 'C'),
-    'm4dll|u4commit|1': ('L4', 1, 'C'), 'm4dll|u4ncpy|3': ('S4,L4,I2', 1, 'C'), 'm4dll|v4auto_open|2': ('L4,I2', 1, 'C'),
-    'm4dll|v4create_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4cstringfree|1': ('L4', 1, 'C'), 'm4dll|v4cstring|1': ('S4', 1, 'C'),
-    'm4dll|v4date_format|2': ('L4,S4', 1, 'C'), 'm4dll|v4default_unique_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4error_code|2': ('L4,I2', 1, 'C'),
-    'm4dll|v4init_undo|1': ('L4', 1, 'C'), 'm4dll|v4init|1': ('I2', 1, 'C'), 'm4dll|v4open_error|2': ('L4,I2', 1, 'C'),
-    'm4dll|v4read_lock|2': ('L4,I2', 1, 'C'), 'm4dll|v4safety|2': ('L4,I2', 1, 'C'), 'm4dll|v4tag_name_error|2': ('L4,I2', 1, 'C'),
-    'm4dll|v4wait|2': ('L4,I2', 1, 'C'), 'mhen200|cvc|1': ('S4', 1, 'C'), 'mhen200|cvdmbf|1': ('s4', 1, 'C'),
-    'mhen200|cvd|1': ('S4', 1, 'C'), 'mhen200|cvi|1': ('S4', 1, 'C'), 'mhen200|cvl|1': ('S4', 1, 'C'),
-    'mhen200|cvsmbf|1': ('s4', 1, 'C'), 'mhen200|cvs|1': ('S4', 1, 'C'), 'mhen200|mhchoosecolor|4': ('I2,L4,l4,L4', 1, 'C'),
-    'mhen200|mhdefaultdrive|0': ('', 1, 'C'), 'mhen200|mhdirectoryexists|1': ('S4', 1, 'C'), 'mhen200|mhecode|0': ('', 1, 'C'),
-    'mhen200|mhexename|1': ('I2', 1, 'C'), 'mhen200|mhexepath|1': ('I2', 1, 'C'), 'mhen200|mhfiledatecompare|2': ('S4,S4', 1, 'C'),
-    'mhen200|mhfileexists|1': ('S4', 1, 'C'), 'mhen200|mhfindtext|4': ('I2,I2,l4,s4', 1, 'C'), 'mhen200|mhgetfiletitle|1': ('S4', 1, 'C'),
-    'mhen200|mhgettextdialog|3': ('s4,l4,s4', 1, 'C'), 'mhen200|mhkilldialog|0': ('', 1, 'C'), 'mhen200|mhkillfiles|2': ('I2,S4', 1, 'C'),
-    'mhen200|mhloadcommdlg|0': ('', 1, 'C'), 'mhen200|mhreplacetext|5': ('s4,I2,I2,l4,s4', 1, 'C'), 'mhen200|mhscrmono|4': ('S4,I2,I2,I2', 1, 'C'),
-    'mhen200|mhsetdefaultdrive|1': ('I2', 1, 'C'), 'mhen200|mhsystemdir|0': ('', 1, 'C'), 'mhen200|mhwindir|0': ('', 1, 'C'),
-    'mhen200|mhwinversion|2': ('i2,i2', 1, 'C'), 'mhen200|mkc|1': ('c8', 1, 'C'), 'mhen200|mkdmbf|1': ('d8', 1, 'C'),
-    'mhen200|mkd|1': ('d8', 1, 'C'), 'mhen200|mki|1': ('I2', 1, 'C'), 'mhen200|mkl|1': ('L4', 1, 'C'),
-    'mhen200|mksmbf|1': ('f4', 1, 'C'), 'mhen200|mks|1': ('f4', 1, 'C'), 'mmsystem|mciexecute|1': ('S4', 1, 'B'),
-    'mmsystem|mcigeterrorstring|3': ('L4,S4,I2', 2, 'A'), 'mmsystem|mcisendstring|4': ('S4,S4,I2,I2', 1, 'B'), 'mmsystem|sndplaysound|2': ('S4,I2', 12, 'A'),
-    'mmsystem|waveoutgetnumdevs|0': ('', 0, 'D'), 'nddeapi|nddegetnodename|2': ('S4,L4', 1, 'B'), 'nddeapi|nddesharedel|3': ('L4,S4,I2', 1, 'B'),
-    'nedcalc|get_version|1': ('S4', 1, 'B'), 'nedcalc|init_ned|1': ('S4', 1, 'B'), 'netdlg|mywnetserverbrowsedialog|3': ('I2,S4,S4', 1, 'B'),
-    'pdqcomm|adjustrecbuffer|3': ('I2,I2,I2', 1, 'C'), 'pdqcomm|checksum|1': ('s4', 1, 'C'), 'pdqcomm|closecom|0': ('', 1, 'C'),
-    'pdqcomm|comeof|0': ('', 1, 'C'), 'pdqcomm|comerr|0': ('', 1, 'C'), 'pdqcomm|cominput|1': ('I2', 1, 'C'),
-    'pdqcomm|comloc|0': ('', 1, 'C'), 'pdqcomm|comprint|1': ('s4', 1, 'C'), 'pdqcomm|computback|1': ('s4', 1, 'C'),
-    'pdqcomm|crc16|1': ('s4', 1, 'C'), 'pdqcomm|dtr|1': ('I2', 1, 'C'), 'pdqcomm|endbreak|0': ('', 1, 'C'),
-    'pdqcomm|flushbuffer|0': ('', 1, 'C'), 'pdqcomm|flushsendbuffer|0': ('', 1, 'C'), 'pdqcomm|getlinestatus|1': ('A4', 1, 'C'),
-    'pdqcomm|getportconfig|2': ('I2,A4', 1, 'C'), 'pdqcomm|opencom|1': ('s4', 1, 'C'), 'pdqcomm|overrun|0': ('', 1, 'C'),
-    'pdqcomm|pdqexist|1': ('s4', 1, 'C'), 'pdqcomm|pdqtimer|0': ('', 1, 'C'), 'pdqcomm|rts|1': ('I2', 1, 'C'),
-    'pdqcomm|scancodes|2': ('I2,s4', 1, 'C'), 'pdqcomm|setactiveport|1': ('I2', 1, 'C'), 'pdqcomm|setcomerr|1': ('I2', 1, 'C'),
-    'pdqcomm|setcom|1': ('A4', 1, 'C'), 'pdqcomm|sethandshaking|1': ('s4', 1, 'C'), 'pdqcomm|startbreak|0': ('', 1, 'C'),
-    'pdqcomm|xoff|0': ('', 1, 'C'), 'pporient|pporient|2': ('I2,I2', 2, 'A'), 'printenv|getsetprinter|4': ('I2,I2,I2,I2', 1, 'B'),
+    'kernel|writeprofilestring|3': ('S4,S4,S4', 0, 'D'), 'kernel|yield|0': ('', 0, 'D'), 'keyboard|ansitooembuff|3': ('S4,S4,I2', 0, 'D'),
+    'keyboard|ansitooem|2': ('S4,S4', 0, 'D'), 'keyboard|getkbcodepage|0': ('', 0, 'D'), 'keyboard|getkeyboardtype|1': ('I2', 2, 'C'),
+    'keyboard|getkeynametext|3': ('L4,S4,I2', 0, 'D'), 'keyboard|mapvirtualkey|2': ('I2,I2', 0, 'D'), 'keyboard|oemkeyscan|1': ('I2', 0, 'D'),
+    'keyboard|oemtoansibuff|3': ('S4,S4,I2', 0, 'D'), 'keyboard|oemtoansi|2': ('S4,S4', 0, 'D'), 'keyboard|toascii|5': ('I2,I2,A4,A4,I2', 0, 'D'),
+    'keyboard|vkkeyscan|1': ('I2', 0, 'D'), 'm4dll|a4format|3': ('S4,S4,S4', 1, 'C'), 'm4dll|a4init|3': ('S4,S4,S4', 1, 'C'),
+    'm4dll|d4append_start|2': ('L4,I2', 1, 'C'), 'm4dll|d4append|1': ('L4', 1, 'C'), 'm4dll|d4bottom|1': ('L4', 1, 'C'),
+    'm4dll|d4check|1': ('L4', 1, 'C'), 'm4dll|d4close_all|1': ('L4', 1, 'C'), 'm4dll|d4close|1': ('L4', 1, 'C'),
+    'm4dll|d4deleted|1': ('L4', 1, 'C'), 'm4dll|d4delete|1': ('L4', 1, 'C'), 'm4dll|d4eof|1': ('L4', 1, 'C'),
+    'm4dll|d4field|2': ('L4,S4', 1, 'C'), 'm4dll|d4flush_all|1': ('L4', 1, 'C'), 'm4dll|d4flush_record|1': ('L4', 1, 'C'),
+    'm4dll|d4go_eof|1': ('L4', 1, 'C'), 'm4dll|d4go|2': ('L4,L4', 1, 'C'), 'm4dll|d4index|2': ('L4,S4', 1, 'C'),
+    'm4dll|d4open|2': ('L4,S4', 1, 'C'), 'm4dll|d4pack|1': ('L4', 1, 'C'), 'm4dll|d4recall|1': ('L4', 1, 'C'),
+    'm4dll|d4recno|1': ('L4', 1, 'C'), 'm4dll|d4record|1': ('L4', 1, 'C'), 'm4dll|d4seek|2': ('L4,S4', 1, 'C'),
+    'm4dll|d4skip|2': ('L4,L4', 1, 'C'), 'm4dll|d4tag_default|1': ('L4', 1, 'C'), 'm4dll|d4tag_selected|1': ('L4', 1, 'C'),
+    'm4dll|d4tag_select|2': ('L4,A4', 1, 'C'), 'm4dll|d4tag|2': ('L4,S4', 1, 'C'), 'm4dll|d4top|1': ('L4', 1, 'C'),
+    'm4dll|d4zap_data|3': ('L4,L4,L4', 1, 'C'), 'm4dll|d4zap|3': ('L4,L4,L4', 1, 'C'), 'm4dll|e4free|1': ('L4', 1, 'C'),
+    'm4dll|e4parse|2': ('L4,S4', 1, 'C'), 'm4dll|e4true|1': ('L4', 1, 'C'), 'm4dll|f4assign_char|2': ('L4,I2', 1, 'C'),
+    'm4dll|f4assign_double|2': ('L4,D8', 1, 'C'), 'm4dll|f4assign_int|2': ('L4,I2', 1, 'C'), 'm4dll|f4assign_long|2': ('L4,L4', 1, 'C'),
+    'm4dll|f4assign_n|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4assign_ptr|1': ('L4', 1, 'C'), 'm4dll|f4assign|2': ('L4,S4', 1, 'C'),
+    'm4dll|f4blank|1': ('L4', 1, 'C'), 'm4dll|f4char|1': ('L4', 1, 'C'), 'm4dll|f4data|1': ('L4', 1, 'C'),
+    'm4dll|f4decimals|1': ('L4', 1, 'C'), 'm4dll|f4double|1': ('L4', 1, 'C'), 'm4dll|f4int|1': ('L4', 1, 'C'),
+    'm4dll|f4len|1': ('L4', 1, 'C'), 'm4dll|f4long|1': ('L4', 1, 'C'), 'm4dll|f4name|1': ('L4', 1, 'C'),
+    'm4dll|f4ncpy|3': ('L4,S4,I2', 1, 'C'), 'm4dll|f4ptr|1': ('L4', 1, 'C'), 'm4dll|f4str|1': ('L4', 1, 'C'),
+    'm4dll|f4true|1': ('L4', 1, 'C'), 'm4dll|f4type|1': ('L4', 1, 'C'), 'm4dll|i4close|1': ('L4', 1, 'C'),
+    'm4dll|i4lock|1': ('L4', 1, 'C'), 'm4dll|i4open|2': ('L4,S4', 1, 'C'), 'm4dll|i4reindex|1': ('L4', 1, 'C'),
+    'm4dll|i4tag|2': ('L4,S4', 1, 'C'), 'm4dll|i4unlock|1': ('L4', 1, 'C'), 'm4dll|u4commit|1': ('L4', 1, 'C'),
+    'm4dll|u4ncpy|3': ('S4,L4,I2', 1, 'C'), 'm4dll|v4auto_open|2': ('L4,I2', 1, 'C'), 'm4dll|v4create_error|2': ('L4,I2', 1, 'C'),
+    'm4dll|v4cstringfree|1': ('L4', 1, 'C'), 'm4dll|v4cstring|1': ('S4', 1, 'C'), 'm4dll|v4date_format|2': ('L4,S4', 1, 'C'),
+    'm4dll|v4default_unique_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4error_code|2': ('L4,I2', 1, 'C'), 'm4dll|v4init_undo|1': ('L4', 1, 'C'),
+    'm4dll|v4init|1': ('I2', 1, 'C'), 'm4dll|v4open_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4read_lock|2': ('L4,I2', 1, 'C'),
+    'm4dll|v4safety|2': ('L4,I2', 1, 'C'), 'm4dll|v4tag_name_error|2': ('L4,I2', 1, 'C'), 'm4dll|v4wait|2': ('L4,I2', 1, 'C'),
+    'messrecd|messagereceived|0': ('', 1, 'B'), 'messrecd|setthehook|0': ('', 1, 'B'), 'messrecd|unsetthehook|0': ('', 1, 'B'),
+    'mhen200|cvc|1': ('S4', 1, 'C'), 'mhen200|cvdmbf|1': ('s4', 1, 'C'), 'mhen200|cvd|1': ('S4', 1, 'C'),
+    'mhen200|cvi|1': ('S4', 1, 'C'), 'mhen200|cvl|1': ('S4', 1, 'C'), 'mhen200|cvsmbf|1': ('s4', 1, 'C'),
+    'mhen200|cvs|1': ('S4', 1, 'C'), 'mhen200|mhchoosecolor|4': ('I2,L4,l4,L4', 1, 'C'), 'mhen200|mhdefaultdrive|0': ('', 1, 'C'),
+    'mhen200|mhdirectoryexists|1': ('S4', 1, 'C'), 'mhen200|mhecode|0': ('', 1, 'C'), 'mhen200|mhexename|1': ('I2', 1, 'C'),
+    'mhen200|mhexepath|1': ('I2', 1, 'C'), 'mhen200|mhfiledatecompare|2': ('S4,S4', 1, 'C'), 'mhen200|mhfileexists|1': ('S4', 1, 'C'),
+    'mhen200|mhfindtext|4': ('I2,I2,l4,s4', 1, 'C'), 'mhen200|mhgetfiletitle|1': ('S4', 1, 'C'), 'mhen200|mhgettextdialog|3': ('s4,l4,s4', 1, 'C'),
+    'mhen200|mhkilldialog|0': ('', 1, 'C'), 'mhen200|mhkillfiles|2': ('I2,S4', 1, 'C'), 'mhen200|mhloadcommdlg|0': ('', 1, 'C'),
+    'mhen200|mhreplacetext|5': ('s4,I2,I2,l4,s4', 1, 'C'), 'mhen200|mhscrmono|4': ('S4,I2,I2,I2', 1, 'C'), 'mhen200|mhsetdefaultdrive|1': ('I2', 1, 'C'),
+    'mhen200|mhsystemdir|0': ('', 1, 'C'), 'mhen200|mhwindir|0': ('', 1, 'C'), 'mhen200|mhwinversion|2': ('i2,i2', 1, 'C'),
+    'mhen200|mkc|1': ('c8', 1, 'C'), 'mhen200|mkdmbf|1': ('d8', 1, 'C'), 'mhen200|mkd|1': ('d8', 1, 'C'),
+    'mhen200|mki|1': ('I2', 1, 'C'), 'mhen200|mkl|1': ('L4', 1, 'C'), 'mhen200|mksmbf|1': ('f4', 1, 'C'),
+    'mhen200|mks|1': ('f4', 1, 'C'), 'mmsystem|mciexecute|1': ('S4', 1, 'B'), 'mmsystem|mcigeterrorstring|3': ('L4,S4,I2', 2, 'A'),
+    'mmsystem|mcisendstring|4': ('S4,S4,I2,I2', 1, 'B'), 'mmsystem|sndplaysound|2': ('S4,I2', 12, 'A'), 'mmsystem|waveoutgetnumdevs|0': ('', 4, 'A'),
+    'nddeapi|nddegetnodename|2': ('S4,L4', 1, 'B'), 'nddeapi|nddesharedel|3': ('L4,S4,I2', 1, 'B'), 'nedcalc|get_version|1': ('S4', 1, 'B'),
+    'nedcalc|init_ned|1': ('S4', 1, 'B'), 'netdlg|mywnetserverbrowsedialog|3': ('I2,S4,S4', 1, 'B'), 'pdqcomm|adjustrecbuffer|3': ('I2,I2,I2', 1, 'C'),
+    'pdqcomm|checksum|1': ('s4', 1, 'C'), 'pdqcomm|closecom|0': ('', 1, 'C'), 'pdqcomm|comeof|0': ('', 1, 'C'),
+    'pdqcomm|comerr|0': ('', 1, 'C'), 'pdqcomm|cominput|1': ('I2', 1, 'C'), 'pdqcomm|comloc|0': ('', 1, 'C'),
+    'pdqcomm|comprint|1': ('s4', 1, 'C'), 'pdqcomm|computback|1': ('s4', 1, 'C'), 'pdqcomm|crc16|1': ('s4', 1, 'C'),
+    'pdqcomm|dtr|1': ('I2', 1, 'C'), 'pdqcomm|endbreak|0': ('', 1, 'C'), 'pdqcomm|flushbuffer|0': ('', 1, 'C'),
+    'pdqcomm|flushsendbuffer|0': ('', 1, 'C'), 'pdqcomm|getlinestatus|1': ('A4', 1, 'C'), 'pdqcomm|getportconfig|2': ('I2,A4', 1, 'C'),
+    'pdqcomm|opencom|1': ('s4', 1, 'C'), 'pdqcomm|overrun|0': ('', 1, 'C'), 'pdqcomm|pdqexist|1': ('s4', 1, 'C'),
+    'pdqcomm|pdqtimer|0': ('', 1, 'C'), 'pdqcomm|rts|1': ('I2', 1, 'C'), 'pdqcomm|scancodes|2': ('I2,s4', 1, 'C'),
+    'pdqcomm|setactiveport|1': ('I2', 1, 'C'), 'pdqcomm|setcomerr|1': ('I2', 1, 'C'), 'pdqcomm|setcom|1': ('A4', 1, 'C'),
+    'pdqcomm|sethandshaking|1': ('s4', 1, 'C'), 'pdqcomm|startbreak|0': ('', 1, 'C'), 'pdqcomm|xoff|0': ('', 1, 'C'),
+    'pporient|pporient|2': ('I2,I2', 2, 'A'), 'printenv|getsetprinter|4': ('I2,I2,I2,I2', 1, 'B'), 'pscript|devicemode|4': ('I2,I2,S4,S4', 0, 'D'),
     'psetup|doprintersetup|4': ('I2,S4,S4,S4', 2, 'A'), 'pvcsvmw|pvcscomputearchivename|3': ('S4,S4,I2', 1, 'B'), 'pvcsvmw|pvcsgeterrormessage|3': ('I2,S4,I2', 1, 'B'),
-    'pvcsvmw|pvcsgetrevision|10': ('I2,S4,S4,L4,L4,L4,S4,S4,L4,L4', 1, 'B'), 'pvcsvmw|pvcsqueryconfiguration|4': ('S4,S4,I2,L4', 1, 'B'), 'qcard|adjustcardblocked|2': ('I2,I2', 3, 'A'),
-    'qcard|dealcard|4': ('I2,I2,I2,I2', 4, 'A'), 'qcard|dodrag|3': ('I2,I2,I2', 2, 'A'), 'qcard|drawback|4': ('I2,I2,I2,I2', 2, 'A'),
-    'qcard|drawcard|4': ('I2,I2,I2,I2', 3, 'A'), 'qcard|drawsymbol|4': ('I2,I2,I2,I2', 4, 'A'), 'qcard|enddrag|3': ('I2,I2,I2', 2, 'A'),
-    'qcard|getcardblocked|1': ('I2', 3, 'A'), 'qcard|getcardcolor|1': ('I2', 1, 'B'), 'qcard|getcardsuit|1': ('I2', 2, 'A'),
-    'qcard|getcardvalue|1': ('I2', 4, 'A'), 'qcard|getcardx|1': ('I2', 4, 'A'), 'qcard|getcardy|1': ('I2', 4, 'A'),
-    'qcard|getuser2|1': ('I2', 3, 'A'), 'qcard|getuser3|1': ('I2', 3, 'A'), 'qcard|getuser4|1': ('I2', 1, 'B'),
-    'qcard|initdrag|3': ('I2,I2,I2', 3, 'A'), 'qcard|initializedeck|1': ('I2', 4, 'A'), 'qcard|iscarddisabled|1': ('I2', 1, 'B'),
-    'qcard|iscardvisible|1': ('I2', 2, 'A'), 'qcard|pointinfreecard|2': ('I2,I2', 2, 'A'), 'qcard|removecard|2': ('I2,I2', 4, 'A'),
-    'qcard|returndrag|4': ('I2,I2,I2,I2', 2, 'A'), 'qcard|setcarddisabled|2': ('I2,I2', 3, 'A'), 'qcard|setcardstatus|2': ('I2,I2', 1, 'B'),
-    'qcard|setcardvisible|2': ('I2,I2', 2, 'A'), 'qcard|setcurrentback|1': ('I2', 4, 'A'), 'qcard|setuser2|2': ('I2,I2', 3, 'A'),
-    'qcard|setuser3|2': ('I2,I2', 3, 'A'), 'qcard|setuser4|2': ('I2,I2', 1, 'B'), 'qpro200|lower|1': ('L4', 1, 'B'),
-    'qpro200|upper|1': ('L4', 1, 'B'), 'qpro|dosver|0': ('', 1, 'C'), 'qpro|getsystemresources|0': ('', 1, 'C'),
-    'qpro|winver|0': ('', 1, 'C'), 'qsearch|findfile|3': ('S4,S4,I2', 1, 'B'), 'shell|dragacceptfiles|2': ('I2,I2', 1, 'B'),
-    'shell|dragfinish|1': ('I2', 1, 'B'), 'shell|dragqueryfile|4': ('I2,I2,S4,I2', 1, 'B'), 'shell|extracticon|3': ('I2,S4,I2', 1, 'B'),
-    'shell|shellabout|4': ('I2,S4,S4,I2', 1, 'B'), 'shell|shellexecute|6': ('I2,L4,S4,L4,S4,I2', 1, 'B'), 'soundll|playnote|3': ('I2,I2,I2', 1, 'C'),
-    'sound|closesound|0': ('', 2, 'C'), 'sound|opensound|0': ('', 2, 'C'), 'sound|scrlf|0': ('', 1, 'C'),
-    'sound|scrlf|2': ('I2,I2', 1, 'C'), 'sound|scrlf|3': ('I2,L4,I2', 1, 'C'), 'sound|setvoicesound|3': ('I2,L4,I2', 2, 'C'),
-    'sound|startsound|0': ('', 2, 'C'), 'sound|voicequeuesize|2': ('I2,I2', 1, 'C'), 'sound|waitsoundstate|1': ('I2', 2, 'C'),
-    'toolhelp|classfirst|1': ('A4', 1, 'C'), 'toolhelp|classnext|1': ('A4', 1, 'C'), 'toolhelp|globalfirst|2': ('A4,I2', 2, 'C'),
-    'toolhelp|globalnext|2': ('A4,I2', 2, 'C'), 'toolhelp|localfirst|2': ('A4,I2', 2, 'C'), 'toolhelp|localinfo|2': ('A4,I2', 2, 'C'),
-    'toolhelp|localnext|1': ('A4', 2, 'C'), 'toolhelp|memmaninfo|1': ('A4', 1, 'C'), 'toolhelp|modulefirst|1': ('A4', 1, 'C'),
-    'toolhelp|modulenext|1': ('A4', 1, 'C'), 'toolhelp|systemheapinfo|1': ('A4', 1, 'C'), 'toolhelp|taskfirst|1': ('A4', 1, 'C'),
-    'toolhelp|tasknext|1': ('A4', 1, 'C'), 'user|adjustwindowrect|3': ('U:RECT4,L4,I2', 0, 'D'), 'user|ansinext|1': ('S4', 0, 'D'),
-    'user|appendmenu|4': ('I2,I2,I2,A4', 1, 'C'), 'user|bringwindowtotop|1': ('I2', 2, 'A'), 'user|buildcommdcb|2': ('S4,U:DCB4', 0, 'D'),
-    'user|closecomm|1': ('I2', 2, 'A'), 'user|copyrect|2': ('U:RECT4,U:RECT4', 0, 'D'), 'user|deletemenu|3': ('I2,I2,I2', 1, 'C'),
-    'user|destroycursor|1': ('I2', 1, 'C'), 'user|drawfocusrect|2': ('I2,U:RECT4', 0, 'D'), 'user|drawicon|4': ('I2,I2,I2,I2', 1, 'B'),
-    'user|drawmenubar|1': ('I2', 1, 'C'), 'user|enablecommnotification|4': ('I2,I2,I2,I2', 0, 'D'), 'user|equalrect|2': ('U:RECT4,U:RECT4', 0, 'D'),
-    'user|exitwindowsexec|2': ('S4,S4', 1, 'B'), 'user|exitwindows|2': ('L4,I2', 2, 'A'), 'user|fillrect|3': ('I2,U:RECT4,I2', 0, 'D'),
-    'user|findwindow|2': ('L4,L4', 1, 'C'), 'user|flashwindow|2': ('I2,I2', 1, 'C'), 'user|flushcomm|2': ('I2,I2', 2, 'A'),
-    'user|getactivewindow|0': ('', 1, 'C'), 'user|getclassword|2': ('I2,I2', 2, 'A'), 'user|getcommerror|2': ('I2,U:COMSTAT4', 0, 'D'),
-    'user|getcommeventmask|2': ('I2,I2', 2, 'A'), 'user|getcommstate|2': ('I2,U:DCB4', 0, 'D'), 'user|getcursorpos|1': ('l4', 1, 'C'),
-    'user|getdc|1': ('I2', 1, 'B'), 'user|getdesktopwindow|0': ('', 1, 'C'), 'user|getdoubleclicktime|0': ('', 1, 'C'),
-    'user|getfocus|0': ('', 8, 'C'), 'user|getfreesystemresources|1': ('I2', 8, 'A'), 'user|getkeystate|1': ('I2', 1, 'C'),
+    'pvcsvmw|pvcsgetrevision|10': ('I2,S4,S4,L4,L4,L4,S4,S4,L4,L4', 1, 'B'), 'pvcsvmw|pvcsqueryconfiguration|4': ('S4,S4,I2,L4', 1, 'B'), 'qcard|abortdrag|0': ('', 3, 'A'),
+    'qcard|adjustcardblocked|2': ('I2,I2', 3, 'A'), 'qcard|dealcard|4': ('I2,I2,I2,I2', 4, 'A'), 'qcard|dodrag|3': ('I2,I2,I2', 2, 'A'),
+    'qcard|drawback|4': ('I2,I2,I2,I2', 2, 'A'), 'qcard|drawcard|4': ('I2,I2,I2,I2', 3, 'A'), 'qcard|drawsymbol|4': ('I2,I2,I2,I2', 4, 'A'),
+    'qcard|enddrag|3': ('I2,I2,I2', 2, 'A'), 'qcard|getcardblocked|1': ('I2', 3, 'A'), 'qcard|getcardcolor|1': ('I2', 1, 'B'),
+    'qcard|getcardsuit|1': ('I2', 2, 'A'), 'qcard|getcardvalue|1': ('I2', 4, 'A'), 'qcard|getcardx|1': ('I2', 4, 'A'),
+    'qcard|getcardy|1': ('I2', 4, 'A'), 'qcard|getuser2|1': ('I2', 3, 'A'), 'qcard|getuser3|1': ('I2', 3, 'A'),
+    'qcard|getuser4|1': ('I2', 1, 'B'), 'qcard|initdrag|3': ('I2,I2,I2', 3, 'A'), 'qcard|initializedeck|1': ('I2', 4, 'A'),
+    'qcard|iscarddisabled|1': ('I2', 1, 'B'), 'qcard|iscardvisible|1': ('I2', 2, 'A'), 'qcard|pointinfreecard|2': ('I2,I2', 2, 'A'),
+    'qcard|removecard|2': ('I2,I2', 4, 'A'), 'qcard|returndrag|4': ('I2,I2,I2,I2', 2, 'A'), 'qcard|setcarddisabled|2': ('I2,I2', 3, 'A'),
+    'qcard|setcardstatus|2': ('I2,I2', 1, 'B'), 'qcard|setcardvisible|2': ('I2,I2', 2, 'A'), 'qcard|setcurrentback|1': ('I2', 4, 'A'),
+    'qcard|setdefaultvalues|0': ('', 4, 'A'), 'qcard|setuser2|2': ('I2,I2', 3, 'A'), 'qcard|setuser3|2': ('I2,I2', 3, 'A'),
+    'qcard|setuser4|2': ('I2,I2', 1, 'B'), 'qpro200|lower|1': ('L4', 1, 'B'), 'qpro200|upper|1': ('L4', 1, 'B'),
+    'qpro|dosver|0': ('', 1, 'C'), 'qpro|getsystemresources|0': ('', 1, 'C'), 'qpro|winver|0': ('', 1, 'C'),
+    'qsearch|findfile|3': ('S4,S4,I2', 1, 'B'), 'shell|dragacceptfiles|2': ('I2,I2', 1, 'B'), 'shell|dragfinish|1': ('I2', 1, 'B'),
+    'shell|dragqueryfile|4': ('I2,I2,S4,I2', 1, 'B'), 'shell|extracticon|3': ('I2,S4,I2', 1, 'B'), 'shell|shellabout|4': ('I2,S4,S4,I2', 1, 'B'),
+    'shell|shellexecute|6': ('I2,L4,S4,L4,S4,I2', 1, 'B'), 'soundll|playnote|3': ('I2,I2,I2', 1, 'C'), 'sound|closesound|0': ('', 2, 'C'),
+    'sound|countvoicenotes|1': ('I2', 0, 'D'), 'sound|getthresholdevent|0': ('', 0, 'D'), 'sound|getthresholdstatus|0': ('', 0, 'D'),
+    'sound|opensound|0': ('', 2, 'C'), 'sound|scrlf|0': ('', 1, 'C'), 'sound|scrlf|2': ('I2,I2', 1, 'C'),
+    'sound|scrlf|3': ('I2,L4,I2', 1, 'C'), 'sound|setsoundnoise|2': ('I2,I2', 0, 'D'), 'sound|setvoiceaccent|5': ('I2,I2,I2,I2,I2', 0, 'D'),
+    'sound|setvoiceenvelope|3': ('I2,I2,I2', 0, 'D'), 'sound|setvoicenote|4': ('I2,I2,I2,I2', 0, 'D'), 'sound|setvoicequeuesize|2': ('I2,I2', 0, 'D'),
+    'sound|setvoicesound|3': ('I2,L4,I2', 2, 'C'), 'sound|setvoicethreshold|2': ('I2,I2', 0, 'D'), 'sound|startsound|0': ('', 2, 'C'),
+    'sound|stopsound|0': ('', 0, 'D'), 'sound|syncallvoices|0': ('', 0, 'D'), 'sound|voicequeuesize|2': ('I2,I2', 1, 'C'),
+    'sound|waitsoundstate|1': ('I2', 2, 'C'), 'tivlib|usrname|0': ('', 1, 'B'), 'toolhelp|classfirst|1': ('A4', 1, 'C'),
+    'toolhelp|classnext|1': ('A4', 1, 'C'), 'toolhelp|globalfirst|2': ('A4,I2', 2, 'C'), 'toolhelp|globalnext|2': ('A4,I2', 2, 'C'),
+    'toolhelp|localfirst|2': ('A4,I2', 2, 'C'), 'toolhelp|localinfo|2': ('A4,I2', 2, 'C'), 'toolhelp|localnext|1': ('A4', 2, 'C'),
+    'toolhelp|memmaninfo|1': ('A4', 1, 'C'), 'toolhelp|modulefirst|1': ('A4', 1, 'C'), 'toolhelp|modulenext|1': ('A4', 1, 'C'),
+    'toolhelp|systemheapinfo|1': ('A4', 1, 'C'), 'toolhelp|taskfirst|1': ('A4', 1, 'C'), 'toolhelp|tasknext|1': ('A4', 1, 'C'),
+    'user|adjustwindowrectex|4': ('U:RECT4,L4,I2,L4', 0, 'D'), 'user|adjustwindowrect|3': ('U:RECT4,L4,I2', 0, 'D'), 'user|ansilowerbuff|2': ('S4,I2', 0, 'D'),
+    'user|ansilower|1': ('S4', 0, 'D'), 'user|ansinext|1': ('S4', 0, 'D'), 'user|ansiprev|2': ('S4,S4', 0, 'D'),
+    'user|ansiupperbuff|2': ('S4,I2', 0, 'D'), 'user|ansiupper|1': ('S4', 0, 'D'), 'user|anypopup|0': ('', 0, 'D'),
+    'user|appendmenu|4': ('I2,I2,I2,A4', 1, 'C'), 'user|arrangeiconicwindows|1': ('I2', 0, 'D'), 'user|begindeferwindowpos|1': ('I2', 0, 'D'),
+    'user|beginpaint|2': ('I2,U:PAINTSTRUCT4', 0, 'D'), 'user|bringwindowtotop|1': ('I2', 2, 'A'), 'user|buildcommdcb|2': ('S4,U:DCB4', 0, 'D'),
+    'user|callmsgfilter|2': ('U:MSG4,I2', 0, 'D'), 'user|cascadechildwindows|2': ('I2,I2', 0, 'D'), 'user|changeclipboardchain|2': ('I2,I2', 0, 'D'),
+    'user|changemenu|5': ('I2,I2,S4,I2,I2', 0, 'D'), 'user|checkdlgbutton|3': ('I2,I2,I2', 0, 'D'), 'user|checkmenuitem|3': ('I2,I2,I2', 0, 'D'),
+    'user|checkradiobutton|4': ('I2,I2,I2,I2', 0, 'D'), 'user|childwindowfrompoint|2': ('I2,U:POINTAPI4', 0, 'D'), 'user|clearcommbreak|1': ('I2', 0, 'D'),
+    'user|clienttoscreen|2': ('I2,U:POINTAPI4', 0, 'D'), 'user|clipcursor|1': ('U:RECT4', 0, 'D'), 'user|closeclipboard|0': ('', 0, 'D'),
+    'user|closecomm|1': ('I2', 2, 'A'), 'user|closewindow|1': ('I2', 0, 'D'), 'user|copyrect|2': ('U:RECT4,U:RECT4', 0, 'D'),
+    'user|countclipboardformats|0': ('', 0, 'D'), 'user|createcaret|4': ('I2,I2,I2,I2', 0, 'D'), 'user|createcursor|7': ('I2,I2,I2,I2,I2,A4,A4', 0, 'D'),
+    'user|createicon|7': ('I2,I2,I2,I2,I2,A4,A4', 0, 'D'), 'user|createmenu|0': ('', 0, 'D'), 'user|createpopupmenu|0': ('', 0, 'D'),
+    'user|createwindowex|12': ('L4,S4,S4,L4,I2,I2,I2,I2,I2,I2,I2,A4', 0, 'D'), 'user|createwindow|11': ('S4,S4,L4,I2,I2,I2,I2,I2,I2,I2,A4', 0, 'D'), 'user|defdlgproc|4': ('I2,I2,I2,L4', 0, 'D'),
+    'user|deferwindowpos|8': ('I2,I2,I2,I2,I2,I2,I2,I2', 0, 'D'), 'user|defframeproc|5': ('I2,I2,I2,I2,L4', 0, 'D'), 'user|defmdichildproc|4': ('I2,I2,I2,L4', 0, 'D'),
+    'user|defwindowproc|4': ('I2,I2,I2,L4', 0, 'D'), 'user|deletemenu|3': ('I2,I2,I2', 1, 'C'), 'user|destroycaret|0': ('', 0, 'D'),
+    'user|destroycursor|1': ('I2', 1, 'C'), 'user|destroyicon|1': ('I2', 0, 'D'), 'user|destroymenu|1': ('I2', 0, 'D'),
+    'user|destroywindow|1': ('I2', 0, 'D'), 'user|dispatchmessage|1': ('U:MSG4', 0, 'D'), 'user|dlgdirlistcombobox|5': ('I2,S4,I2,I2,I2', 0, 'D'),
+    'user|dlgdirlist|5': ('I2,S4,I2,I2,I2', 0, 'D'), 'user|dlgdirselectcombobox|3': ('I2,S4,I2', 0, 'D'), 'user|dlgdirselect|3': ('I2,S4,I2', 0, 'D'),
+    'user|drawfocusrect|2': ('I2,U:RECT4', 0, 'D'), 'user|drawicon|4': ('I2,I2,I2,I2', 1, 'B'), 'user|drawmenubar|1': ('I2', 1, 'C'),
+    'user|drawtext|5': ('I2,S4,I2,U:RECT4,I2', 0, 'D'), 'user|emptyclipboard|0': ('', 0, 'D'), 'user|enablecommnotification|4': ('I2,I2,I2,I2', 0, 'D'),
+    'user|enablehardwareinput|1': ('I2', 0, 'D'), 'user|enablemenuitem|3': ('I2,I2,I2', 0, 'D'), 'user|enablewindow|2': ('I2,I2', 0, 'D'),
+    'user|enddeferwindowpos|1': ('I2', 0, 'D'), 'user|enddialog|2': ('I2,I2', 0, 'D'), 'user|endpaint|2': ('I2,U:PAINTSTRUCT4', 0, 'D'),
+    'user|enumclipboardformats|1': ('I2', 0, 'D'), 'user|equalrect|2': ('U:RECT4,U:RECT4', 0, 'D'), 'user|escapecommfunction|2': ('I2,I2', 0, 'D'),
+    'user|excludeupdatergn|2': ('I2,I2', 0, 'D'), 'user|exitwindowsexec|2': ('S4,S4', 1, 'B'), 'user|exitwindows|2': ('L4,I2', 2, 'A'),
+    'user|fillrect|3': ('I2,U:RECT4,I2', 0, 'D'), 'user|findwindow|2': ('L4,L4', 1, 'C'), 'user|flashwindow|2': ('I2,I2', 1, 'C'),
+    'user|flushcomm|2': ('I2,I2', 2, 'A'), 'user|framerect|3': ('I2,U:RECT4,I2', 0, 'D'), 'user|getactivewindow|0': ('', 2, 'A'),
+    'user|getasynckeystate|1': ('I2', 0, 'D'), 'user|getcapture|0': ('', 0, 'D'), 'user|getcaretblinktime|0': ('', 0, 'D'),
+    'user|getcaretpos|1': ('U:POINTAPI4', 0, 'D'), 'user|getclasslong|2': ('I2,I2', 0, 'D'), 'user|getclassname|3': ('I2,S4,I2', 0, 'D'),
+    'user|getclassword|2': ('I2,I2', 2, 'A'), 'user|getclientrect|2': ('I2,U:RECT4', 0, 'D'), 'user|getclipboarddata|1': ('I2', 0, 'D'),
+    'user|getclipboardformatname|3': ('I2,S4,I2', 0, 'D'), 'user|getclipboardowner|0': ('', 0, 'D'), 'user|getclipboardviewer|0': ('', 0, 'D'),
+    'user|getcommerror|2': ('I2,U:COMSTAT4', 0, 'D'), 'user|getcommeventmask|2': ('I2,I2', 2, 'A'), 'user|getcommstate|2': ('I2,U:DCB4', 0, 'D'),
+    'user|getcurrenttime|0': ('', 0, 'D'), 'user|getcursorpos|1': ('l4', 1, 'C'), 'user|getdc|1': ('I2', 1, 'B'),
+    'user|getdesktophwnd|0': ('', 0, 'D'), 'user|getdesktopwindow|0': ('', 1, 'C'), 'user|getdialogbaseunits|0': ('', 0, 'D'),
+    'user|getdlgctrlid|1': ('I2', 0, 'D'), 'user|getdlgitemint|4': ('I2,I2,i2,I2', 0, 'D'), 'user|getdlgitemtext|4': ('I2,I2,S4,I2', 0, 'D'),
+    'user|getdlgitem|2': ('I2,I2', 0, 'D'), 'user|getdoubleclicktime|0': ('', 1, 'B'), 'user|getfocus|0': ('', 4, 'A'),
+    'user|getfreesystemresources|1': ('I2', 8, 'A'), 'user|getinputstate|0': ('', 0, 'D'), 'user|getkeyboardstate|1': ('A4', 0, 'D'),
+    'user|getkeystate|1': ('I2', 1, 'C'), 'user|getlastactivepopup|1': ('I2', 0, 'D'), 'user|getmenucheckmarkdimensions|0': ('', 0, 'D'),
     'user|getmenuitemcount|1': ('I2', 1, 'C'), 'user|getmenuitemid|2': ('I2,I2', 1, 'C'), 'user|getmenustate|3': ('I2,I2,I2', 1, 'C'),
-    'user|getmenustring|5': ('I2,I2,S4,I2,I2', 1, 'C'), 'user|getmenu|1': ('I2', 1, 'B'), 'user|getmessage|4': ('U:MSG4,I2,I2,I2', 0, 'D'),
-    'user|getnextwindow|2': ('I2,I2', 2, 'A'), 'user|getparent|1': ('I2', 2, 'C'), 'user|getsubmenu|2': ('I2,I2', 1, 'B'),
-    'user|getsyscolor|1': ('I2', 3, 'A'), 'user|getsystemmenu|2': ('I2,I2', 4, 'A'), 'user|getsystemmetrics|1': ('I2', 2, 'A'),
-    'user|gettickcount|0': ('', 0, 'D'), 'user|getwindowdc|1': ('I2', 3, 'A'), 'user|getwindowlong|2': ('I2,I2', 4, 'A'),
-    'user|getwindowtask|1': ('I2', 1, 'B'), 'user|getwindowtextlength|1': ('I2', 2, 'A'), 'user|getwindowtext|3': ('I2,S4,I2', 4, 'A'),
-    'user|getwindowword|2': ('I2,I2', 1, 'B'), 'user|getwindow|2': ('I2,I2', 5, 'A'), 'user|hidecaret|1': ('I2', 0, 'D'),
-    'user|hilitemenuitem|4': ('I2,I2,I2,I2', 1, 'C'), 'user|inflaterect|3': ('U:RECT4,I2,I2', 0, 'D'), 'user|insertmenu|5': ('I2,I2,I2,I2,A4', 1, 'C'),
-    'user|intersectrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'), 'user|invertrect|2': ('I2,U:RECT4', 0, 'D'), 'user|isrectempty|1': ('U:RECT4', 0, 'D'),
-    'user|iswindow|1': ('I2', 3, 'A'), 'user|loadbitmap|2': ('I2,S4', 1, 'B'), 'user|loadmenu|2': ('I2,S4', 1, 'C'),
-    'user|messagebeep|1': ('I2', 4, 'A'), 'user|messagebox|4': ('I2,S4,S4,I2', 1, 'C'), 'user|modifymenu|5': ('I2,I2,I2,I2,A4', 1, 'C'),
-    'user|offsetrect|3': ('U:RECT4,I2,I2', 0, 'D'), 'user|opencomm|3': ('S4,I2,I2', 2, 'A'), 'user|postmessage|4': ('I2,I2,I2,S4', 2, 'A'),
-    'user|postquitmessage|1': ('I2', 0, 'D'), 'user|readcomm|3': ('I2,S4,I2', 2, 'A'), 'user|releasecapture|0': ('', 1, 'C'),
-    'user|releasedc|2': ('I2,I2', 4, 'A'), 'user|removemenu|3': ('I2,I2,I2', 4, 'A'), 'user|sendmessage|4': ('I2,I2,I2,L4', 0, 'D'),
-    'user|setactivewindow|1': ('I2', 2, 'C'), 'user|setcapture|1': ('I2', 1, 'C'), 'user|setcommbreak|1': ('I2', 0, 'D'),
+    'user|getmenustring|5': ('I2,I2,S4,I2,I2', 1, 'C'), 'user|getmenu|1': ('I2', 1, 'B'), 'user|getmessagepos|0': ('', 0, 'D'),
+    'user|getmessagetime|0': ('', 0, 'D'), 'user|getmessage|4': ('U:MSG4,I2,I2,I2', 0, 'D'), 'user|getnextdlggroupitem|3': ('I2,I2,I2', 0, 'D'),
+    'user|getnextdlgtabitem|3': ('I2,I2,I2', 0, 'D'), 'user|getnextwindow|2': ('I2,I2', 2, 'A'), 'user|getparent|1': ('I2', 2, 'C'),
+    'user|getpriorityclipboardformat|2': ('i2,I2', 0, 'D'), 'user|getprop|2': ('I2,S4', 0, 'D'), 'user|getscrollpos|2': ('I2,I2', 0, 'D'),
+    'user|getscrollrange|4': ('I2,I2,i2,i2', 0, 'D'), 'user|getsubmenu|2': ('I2,I2', 1, 'B'), 'user|getsyscolor|1': ('I2', 3, 'A'),
+    'user|getsysmodalwindow|0': ('', 0, 'D'), 'user|getsystemmenu|2': ('I2,I2', 4, 'A'), 'user|getsystemmetrics|1': ('I2', 2, 'A'),
+    'user|gettickcount|0': ('', 6, 'A'), 'user|gettopwindow|1': ('I2', 0, 'D'), 'user|getupdaterect|3': ('I2,U:RECT4,I2', 0, 'D'),
+    'user|getupdatergn|3': ('I2,I2,I2', 0, 'D'), 'user|getwindowdc|1': ('I2', 3, 'A'), 'user|getwindowlong|2': ('I2,I2', 4, 'A'),
+    'user|getwindowrect|2': ('I2,U:RECT4', 0, 'D'), 'user|getwindowtask|1': ('I2', 1, 'B'), 'user|getwindowtextlength|1': ('I2', 2, 'A'),
+    'user|getwindowtext|3': ('I2,S4,I2', 4, 'A'), 'user|getwindowword|2': ('I2,I2', 1, 'B'), 'user|getwindow|2': ('I2,I2', 5, 'A'),
+    'user|hidecaret|1': ('I2', 0, 'D'), 'user|hilitemenuitem|4': ('I2,I2,I2,I2', 1, 'C'), 'user|inflaterect|3': ('U:RECT4,I2,I2', 0, 'D'),
+    'user|insendmessage|0': ('', 0, 'D'), 'user|insertmenu|5': ('I2,I2,I2,I2,A4', 1, 'C'), 'user|intersectrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'),
+    'user|invalidaterect|3': ('I2,U:RECT4,I2', 0, 'D'), 'user|invalidatergn|3': ('I2,I2,I2', 0, 'D'), 'user|invertrect|2': ('I2,U:RECT4', 0, 'D'),
+    'user|ischaralphanumeric|1': ('I2', 0, 'D'), 'user|ischaralpha|1': ('I2', 0, 'D'), 'user|ischarlower|1': ('I2', 0, 'D'),
+    'user|ischarupper|1': ('I2', 0, 'D'), 'user|ischild|2': ('I2,I2', 0, 'D'), 'user|isclipboardformatavailable|1': ('I2', 0, 'D'),
+    'user|isdialogmessage|2': ('I2,U:MSG4', 0, 'D'), 'user|isdlgbuttonchecked|2': ('I2,I2', 0, 'D'), 'user|isiconic|1': ('I2', 0, 'D'),
+    'user|isrectempty|1': ('U:RECT4', 0, 'D'), 'user|iswindowenabled|1': ('I2', 0, 'D'), 'user|iswindowvisible|1': ('I2', 0, 'D'),
+    'user|iswindow|1': ('I2', 3, 'A'), 'user|iszoomed|1': ('I2', 0, 'D'), 'user|killtimer|2': ('I2,I2', 0, 'D'),
+    'user|loadaccelerators|2': ('I2,S4', 0, 'D'), 'user|loadbitmap|2': ('I2,S4', 1, 'B'), 'user|loadcursor|2': ('I2,S4', 0, 'D'),
+    'user|loadicon|2': ('I2,S4', 0, 'D'), 'user|loadmenuindirect|1': ('A4', 0, 'D'), 'user|loadmenu|2': ('I2,S4', 1, 'C'),
+    'user|loadstring|4': ('I2,I2,S4,I2', 0, 'D'), 'user|lstrcmpi|2': ('S4,S4', 0, 'D'), 'user|lstrcmp|2': ('S4,S4', 0, 'D'),
+    'user|mapdialogrect|2': ('I2,U:RECT4', 0, 'D'), 'user|messagebeep|1': ('I2', 4, 'A'), 'user|messagebox|4': ('I2,S4,S4,I2', 1, 'C'),
+    'user|modifymenu|5': ('I2,I2,I2,I2,A4', 1, 'C'), 'user|movewindow|6': ('I2,I2,I2,I2,I2,I2', 0, 'D'), 'user|offsetrect|3': ('U:RECT4,I2,I2', 0, 'D'),
+    'user|openclipboard|1': ('I2', 0, 'D'), 'user|opencomm|3': ('S4,I2,I2', 2, 'A'), 'user|openicon|1': ('I2', 0, 'D'),
+    'user|peekmessage|5': ('U:MSG4,I2,I2,I2,I2', 0, 'D'), 'user|postappmessage|4': ('I2,I2,I2,L4', 0, 'D'), 'user|postmessage|4': ('I2,I2,I2,S4', 2, 'A'),
+    'user|postquitmessage|1': ('I2', 0, 'D'), 'user|profclear|0': ('', 0, 'D'), 'user|proffinish|0': ('', 0, 'D'),
+    'user|profflush|0': ('', 0, 'D'), 'user|profinschk|0': ('', 0, 'D'), 'user|profsamprate|2': ('I2,I2', 0, 'D'),
+    'user|profsetup|2': ('I2,I2', 0, 'D'), 'user|profstart|0': ('', 0, 'D'), 'user|profstop|0': ('', 0, 'D'),
+    'user|ptinrect|2': ('U:RECT4,U:POINTAPI4', 0, 'D'), 'user|readcomm|3': ('I2,S4,I2', 2, 'A'), 'user|realizepalette|1': ('I2', 0, 'D'),
+    'user|rectinregion|2': ('I2,U:RECT4', 0, 'D'), 'user|rectvisible|2': ('I2,U:RECT4', 0, 'D'), 'user|registerclipboardformat|1': ('S4', 0, 'D'),
+    'user|registerwindowmessage|1': ('S4', 0, 'D'), 'user|releasecapture|0': ('', 1, 'C'), 'user|releasedc|2': ('I2,I2', 4, 'A'),
+    'user|removemenu|3': ('I2,I2,I2', 4, 'A'), 'user|removeprop|2': ('I2,S4', 0, 'D'), 'user|replymessage|1': ('L4', 0, 'D'),
+    'user|screentoclient|2': ('I2,U:POINTAPI4', 0, 'D'), 'user|scrolldc|7': ('I2,I2,I2,U:RECT4,U:RECT4,I2,U:RECT4', 0, 'D'), 'user|scrollwindow|5': ('I2,I2,I2,U:RECT4,U:RECT4', 0, 'D'),
+    'user|selectpalette|3': ('I2,I2,I2', 0, 'D'), 'user|senddlgitemmessage|5': ('I2,I2,I2,I2,L4', 0, 'D'), 'user|sendmessage|4': ('I2,I2,I2,L4', 0, 'D'),
+    'user|setactivewindow|1': ('I2', 2, 'C'), 'user|setcapture|1': ('I2', 1, 'C'), 'user|setcaretblinktime|1': ('I2', 0, 'D'),
+    'user|setcaretpos|2': ('I2,I2', 0, 'D'), 'user|setclasslong|3': ('I2,I2,L4', 0, 'D'), 'user|setclassword|3': ('I2,I2,I2', 0, 'D'),
+    'user|setclipboarddata|2': ('I2,I2', 0, 'D'), 'user|setclipboardviewer|1': ('I2', 0, 'D'), 'user|setcommbreak|1': ('I2', 0, 'D'),
     'user|setcommeventmask|2': ('I2,I2', 1, 'B'), 'user|setcommstate|1': ('U:DCB4', 0, 'D'), 'user|setcursorpos|2': ('I2,I2', 4, 'A'),
-    'user|setfocus|1': ('I2', 1, 'B'), 'user|setmenu|2': ('I2,I2', 1, 'C'), 'user|setparent|2': ('I2,I2', 1, 'C'),
-    'user|setrect|5': ('U:RECT4,I2,I2,I2,I2', 0, 'D'), 'user|setsyscolors|3': ('I2,i2,l4', 1, 'C'), 'user|setwindowlong|3': ('I2,I2,L4', 4, 'A'),
+    'user|setcursor|1': ('I2', 0, 'D'), 'user|setdlgitemint|4': ('I2,I2,I2,I2', 0, 'D'), 'user|setdlgitemtext|3': ('I2,I2,S4', 0, 'D'),
+    'user|setdoubleclicktime|1': ('I2', 0, 'D'), 'user|setfocus|1': ('I2', 1, 'B'), 'user|setkeyboardstate|1': ('A4', 0, 'D'),
+    'user|setmenuitembitmaps|5': ('I2,I2,I2,I2,I2', 0, 'D'), 'user|setmenu|2': ('I2,I2', 1, 'C'), 'user|setmessagequeue|1': ('I2', 0, 'D'),
+    'user|setparent|2': ('I2,I2', 1, 'C'), 'user|setprop|3': ('I2,S4,I2', 0, 'D'), 'user|setrectempty|1': ('U:RECT4', 0, 'D'),
+    'user|setrect|5': ('U:RECT4,I2,I2,I2,I2', 0, 'D'), 'user|setscrollpos|4': ('I2,I2,I2,I2', 0, 'D'), 'user|setscrollrange|5': ('I2,I2,I2,I2,I2', 0, 'D'),
+    'user|setsyscolors|3': ('I2,i2,l4', 1, 'C'), 'user|setsysmodalwindow|1': ('I2', 0, 'D'), 'user|setwindowlong|3': ('I2,I2,L4', 4, 'A'),
     'user|setwindowpos|4': ('I2,I2,I2,A4', 1, 'B'), 'user|setwindowpos|7': ('I2,I2,I2,I2,I2,I2,I2', 6, 'A'), 'user|setwindowtext|2': ('I2,S4', 1, 'B'),
     'user|setwindowword|3': ('I2,I2,I2', 2, 'A'), 'user|showcaret|1': ('I2', 0, 'D'), 'user|showcursor|1': ('I2', 2, 'C'),
-    'user|showwindow|2': ('I2,I2', 5, 'A'), 'user|showwindow|4': ('I2,I2,S4,I2', 1, 'B'), 'user|systemparametersinfo|4': ('I2,L4,A4,I2', 0, 'D'),
-    'user|trackpopupmenu|7': ('I2,I2,I2,I2,I2,I2,L4', 1, 'B'), 'user|unionrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'), 'user|winhelp|3': ('S4,S4,S4', 1, 'B'),
-    'user|winhelp|4': ('I2,S4,I2,L4', 0, 'D'), 'user|writecomm|3': ('I2,S4,I2', 2, 'A'), 'vbcards|getcard|1': ('I2', 1, 'B'),
+    'user|showownedpopups|2': ('I2,I2', 0, 'D'), 'user|showscrollbar|3': ('I2,I2,I2', 0, 'D'), 'user|showwindow|2': ('I2,I2', 5, 'A'),
+    'user|showwindow|4': ('I2,I2,S4,I2', 1, 'B'), 'user|swapmousebutton|1': ('I2', 0, 'D'), 'user|systemparametersinfo|4': ('I2,L4,A4,I2', 0, 'D'),
+    'user|tabbedtextout|8': ('I2,I2,I2,S4,I2,I2,i2,I2', 0, 'D'), 'user|tilechildwindows|2': ('I2,I2', 0, 'D'), 'user|trackpopupmenu|7': ('I2,I2,I2,I2,I2,I2,L4', 1, 'B'),
+    'user|translateaccelerator|3': ('I2,I2,U:MSG4', 0, 'D'), 'user|translatemdisysaccel|2': ('I2,U:MSG4', 0, 'D'), 'user|translatemessage|1': ('U:MSG4', 0, 'D'),
+    'user|transmitcommchar|2': ('I2,I2', 0, 'D'), 'user|ungetcommchar|2': ('I2,I2', 0, 'D'), 'user|unionrect|3': ('U:RECT4,U:RECT4,U:RECT4', 0, 'D'),
+    'user|unregisterclass|2': ('S4,I2', 0, 'D'), 'user|updatewindow|1': ('I2', 0, 'D'), 'user|validaterect|2': ('I2,U:RECT4', 0, 'D'),
+    'user|validatergn|2': ('I2,I2', 0, 'D'), 'user|waitmessage|0': ('', 0, 'D'), 'user|windowfrompoint|1': ('U:POINTAPI4', 0, 'D'),
+    'user|winhelp|3': ('S4,S4,S4', 1, 'B'), 'user|winhelp|4': ('I2,S4,I2,L4', 0, 'D'), 'user|writecomm|3': ('I2,S4,I2', 2, 'A'),
+    'user|wvsprintf|3': ('S4,S4,A4', 0, 'D'), 'vbcards|cardversion|0': ('', 1, 'B'), 'vbcards|getcard|1': ('I2', 1, 'B'),
     'vbcards|samecardvalue|2': ('I2,I2', 1, 'B'), 'vbcards|samesuit|2': ('I2,I2', 1, 'B'), 'vbisammx|vmxbof|2': ('i2,i2', 1, 'C'),
     'vbisammx|vmxclose|1': ('L4', 2, 'A'), 'vbisammx|vmxcreate|6': ('s4,i2,l4,i2,i2,s4', 1, 'C'), 'vbisammx|vmxdecode|3': ('s4,s4,A4', 1, 'C'),
     'vbisammx|vmxdelete|2': ('i2,s4', 1, 'C'), 'vbisammx|vmxencode|3': ('A4,s4,s4', 1, 'C'), 'vbisammx|vmxeof|2': ('i2,i2', 1, 'C'),
@@ -16639,7 +17211,173 @@ _VB23_DECLARE_TRANSFER = {
     'wep4util|wepabout|5': ('I2,I2,S4,S4,S4', 1, 'C'), 'wep4util|wepfame|2': ('I2,S4', 1, 'C'), 'wep4util|wepscore|3': ('I2,S4,L4', 1, 'C'),
     'weputil|centerhwnd|1': ('I2', 3, 'C'), 'weputil|fchkwepvers|1': ('I2', 2, 'C'), 'weputil|wepabout|5': ('I2,I2,S4,S4,S4', 3, 'C'),
     'weputil|wepfame|2': ('I2,S4', 2, 'C'), 'weputil|wepscore|3': ('I2,S4,L4', 2, 'C'), 'winglib|diskfreespace|1': ('I2', 1, 'B'),
-    'winsock|closesocket|1': ('I2', 1, 'B'),
+    'winsock|closesocket|1': ('I2', 1, 'B'), 'winsock|wsacancelblockingcall|0': ('', 1, 'B'), 'winsock|wsaisblocking|0': ('', 1, 'B'),
+}
+# 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+# 守衛衝突時才試，來源仍標 D 推定）
+_VB23_DECLARE_TRANSFER_FALLBACK = {
+    'user|getcursorpos|1': ('U:POINTAPI4', 0, 'D'), 'user|postmessage|4': ('I2,I2,I2,L4', 0, 'D'),
+}
+# 第二十八輪 B：VB1 donor Alias 推定表
+# (dll|匯出名)->唯一 VB 端名（36 條，推定；VB2/VB3
+# 格式未存 Alias，本表僅供 alias_inferred_vb_name）
+_VB23_DECLARE_ALIAS_INFERRED = {
+    'gdi|escape': 'PrtOrient', 'kernel|_lclose': 'lclose',
+    'kernel|getprivateprofilestring': 'GetAllProf', 'm4dll|a4format': 'a4format_cb',
+    'm4dll|d4append_start': 'd4appendstart', 'm4dll|d4close_all': 'd4closeall',
+    'm4dll|d4flush_all': 'd4flushall', 'm4dll|d4flush_record': 'd4flushrecord',
+    'm4dll|d4go_eof': 'd4goEof', 'm4dll|d4tag_default': 'd4tagDefault',
+    'm4dll|d4tag_select': 'd4tagSelect', 'm4dll|d4tag_selected': 'd4tagSelected',
+    'm4dll|d4zap_data': 'd4zapData', 'm4dll|f4assign_char': 'f4assignChar',
+    'm4dll|f4assign_double': 'f4assignDouble', 'm4dll|f4assign_int': 'f4assignInt',
+    'm4dll|f4assign_long': 'f4assignLong', 'm4dll|f4assign_n': 'f4assignN',
+    'm4dll|f4assign_ptr': 'f4assignPtr', 'm4dll|f4name': 'f4name_cb',
+    'm4dll|f4str': 'f4str_cb', 'm4dll|i4create': 'i4create_cb',
+    'm4dll|v4auto_open': 'c4autoOpen', 'm4dll|v4create_error': 'c4createError',
+    'm4dll|v4date_format': 'c4dateFormat_cb', 'm4dll|v4default_unique_error': 'c4defaultUniqueError',
+    'm4dll|v4error_code': 'c4errorCode', 'm4dll|v4init': 'd4init',
+    'm4dll|v4init_undo': 'd4initundo', 'm4dll|v4open_error': 'c4OpenError',
+    'm4dll|v4read_lock': 'c4readlock', 'm4dll|v4safety': 'c4safety',
+    'm4dll|v4tag_name_error': 'c4tagNameError', 'm4dll|v4wait': 'c4wait',
+    'user|loadcursor': 'LoadCursorByname', 'user|setfocus': 'PutFocus',
+}
+# 第二十八輪 B：VB1 donor 引數名表
+# (dll|匯出名|nargs)->唯一引數名列（268 條，推定）
+_VB23_DECLARE_ARGNAMES_INFERRED = {
+    'ccfcurs|dwclipcursor|5': ['wnd', 'cleft', 'ctop', 'cright', 'cbottom'], 'ccfcurs|dwcreatecursorfromccf|4': ['ctl', 'frame', 'hotx', 'hoty'],
+    'ccfcurs|dwcreatecursorfromicon|4': ['ficon', 'fcur', 'hotx', 'hoty'], 'ccfcurs|dwdestroycursor|1': ['curs'],
+    'ccfcurs|dwgetcontrolhwnd|1': ['ctl'], 'ccfcurs|dwgetcursorposition|1': ['wnd'],
+    'ccfcurs|dwloadcursorfile|1': ['filename'], 'ccfcurs|dwsetcursorposition|3': ['wnd', 'xpos', 'ypos'],
+    'ccfcurs|dwsetcursor|3': ['ctl', 'curs', 'staffpic_Click'], 'ccfcurs|dwsethwndcursor|3': ['wnd', 'curs', 'staffpic_Click'],
+    'ccfcurs|dwxpixelstotwips|1': ['pix'], 'ccfcurs|dwxtwipstopixels|1': ['twips'],
+    'ccfcurs|dwypixelstotwips|1': ['pix'], 'ccfcurs|dwytwipstopixels|1': ['twips'],
+    'ctlhwnd|controlhwnd|1': ['Ctl'], 'field100|flddirget|5': ['ctl', 'x', 'y', 'dirAbs', 'dirRel'],
+    'field100|flddrawon|5': ['ctl', 'hdc', 'x', 'y', 'ch'], 'field100|flddrawwalls|4': ['ctl', 'hdcMap', 'iMap', 'chFirst'],
+    'field100|flddraw|4': ['ctl', 'x', 'y', 'ch'], 'field100|flderase|2': ['ctl', 'ch'],
+    'field100|fldget|3': ['ctl', 'x', 'y'], 'field100|fldmelt|1': ['ctl'],
+    'field100|fldsmoothwalls|2': ['ctl', 'chFirst'], 'fmanager|psetup|4': ['hWnd', 'DriverTitle', 'DriverName', 'PortName'],
+    'gdi|combinergn|4': ['hDestRgn', 'hSrcRgn1', 'hSrcRgn2', 'nCombineMode'], 'gdi|createcompatiblebitmap|3': ['hDC', 'x', 'y'],
+    'gdi|createcompatibledc|1': ['hDC'], 'gdi|createrectrgn|4': ['X1', 'y1', 'x2', 'Y2'],
+    'gdi|createsolidbrush|1': ['crColor'], 'gdi|deletedc|1': ['hDC'],
+    'gdi|deleteobject|1': ['hObject'], 'gdi|ellipse|5': ['hdc', 'X1', 'y1', 'x2', 'Y2'],
+    'gdi|floodfill|4': ['hdc', 'X', 'Y', 'crColor'], 'gdi|framergn|5': ['hdc', 'hRgn', 'hBrush', 'nWidth', 'nHeight'],
+    'gdi|getstockobject|1': ['index'], 'gdi|offsetrgn|3': ['hRgn', 'x', 'y'],
+    'gdi|polygon|3': ['hdc', 'lpPoints', 'lpCount'], 'gdi|ptinregion|3': ['hRgn', 'x', 'y'],
+    'gdi|rectangle|5': ['Hdc', 'X1', 'Y1', 'X2', 'Y2'], 'gdi|selectcliprgn|2': ['hdc', 'hRgn'],
+    'gdi|setbkcolor|2': ['Hdc', 'crColor'], 'gdi|setrectrgn|5': ['hRgn', 'X1', 'y1', 'x2', 'Y2'],
+    'kernel|_lclose|1': ['FHandle'], 'kernel|getmoduleusage|1': ['hModule'],
+    'kernel|getsystemdirectory|2': ['Buff', 'sizeBuf'], 'kernel|getwindowsdirectory|2': ['Buff', 'sizeBuf'],
+    'kernel|globaldosalloc|1': ['dw'], 'kernel|globaldosfree|1': ['s'],
+    'kernel|openfile|3': ['fname', 'aStruct', 'ofstyle'], 'keyboard|getkeyboardtype|1': ['nFlag'],
+    'm4dll|a4format|3': ['DateForm', 'Result', 'Picture'], 'm4dll|a4init|3': ['DateForm', 'Value', 'Picture'],
+    'm4dll|d4append_start|2': ['dbfPtr', 'UseMemoEntries'], 'm4dll|d4append|1': ['dbfPtr'],
+    'm4dll|d4bottom|1': ['dbfPtr'], 'm4dll|d4check|1': ['dbfPtr'],
+    'm4dll|d4close_all|1': ['CodeFlags'], 'm4dll|d4close|1': ['dbfPtr'],
+    'm4dll|d4deleted|1': ['dbfPtr'], 'm4dll|d4delete|1': ['dbfPtr'],
+    'm4dll|d4eof|1': ['dbfPtr'], 'm4dll|d4field|2': ['dbfPtr', 'label2'],
+    'm4dll|d4flush_all|1': ['dbfPtr'], 'm4dll|d4flush_record|1': ['dbfPtr'],
+    'm4dll|d4go_eof|1': ['dbfPtr'], 'm4dll|d4go|2': ['dbfPtr', 'loc_desc'],
+    'm4dll|d4index|2': ['dbfPtr', 'IndexName'], 'm4dll|d4open|2': ['CodeFlags', 'DbfName'],
+    'm4dll|d4pack|1': ['dbfPtr'], 'm4dll|d4recall|1': ['dbfPtr'],
+    'm4dll|d4recno|1': ['dbfPtr'], 'm4dll|d4record|1': ['dbfPtr'],
+    'm4dll|d4seek|2': ['dbfPtr', 'Grpttime'], 'm4dll|d4skip|2': ['dbfPtr', 'NumberRecords'],
+    'm4dll|d4tag_default|1': ['dbfPtr'], 'm4dll|d4tag_selected|1': ['dbfPtr'],
+    'm4dll|d4tag_select|2': ['dbfPtr', 'tagPtr'], 'm4dll|d4tag|2': ['dbfPtr', 'jrepcat'],
+    'm4dll|d4top|1': ['dbfPtr'], 'm4dll|d4zap_data|3': ['dbfPtr', 'StartRecord', 'EndRecord'],
+    'm4dll|d4zap|3': ['dbfPtr', 'StartRecord', 'EndRecord'], 'm4dll|e4free|1': ['ExprPtr'],
+    'm4dll|e4parse|2': ['dbfPtr', 'expression'], 'm4dll|e4true|1': ['ExprPtr'],
+    'm4dll|f4assign_char|2': ['FldPtr', 'Char'], 'm4dll|f4assign_double|2': ['FldPtr', 'Value'],
+    'm4dll|f4assign_int|2': ['FldPtr', 'Value'], 'm4dll|f4assign_long|2': ['FldPtr', 'Value'],
+    'm4dll|f4assign_n|3': ['FldPtr', 'Value', 'Length'], 'm4dll|f4assign_ptr|1': ['FldPtr'],
+    'm4dll|f4assign|2': ['FldPtr', 'Value'], 'm4dll|f4blank|1': ['FldPtr'],
+    'm4dll|f4char|1': ['FldPtr'], 'm4dll|f4data|1': ['FldPtr'],
+    'm4dll|f4decimals|1': ['FldPtr'], 'm4dll|f4double|1': ['FldPtr'],
+    'm4dll|f4int|1': ['FldPtr'], 'm4dll|f4len|1': ['FldPtr'],
+    'm4dll|f4long|1': ['FldPtr'], 'm4dll|f4name|1': ['FldPtr'],
+    'm4dll|f4ncpy|3': ['FldPtr', 'MemPtr', 'memLength'], 'm4dll|f4ptr|1': ['FldPtr'],
+    'm4dll|f4str|1': ['FldPtr'], 'm4dll|f4true|1': ['FldPtr'],
+    'm4dll|f4type|1': ['FldPtr'], 'm4dll|i4close|1': ['IndexPtr'],
+    'm4dll|i4create|3': ['dbfPtr', 'FileName', 'tagInfo'], 'm4dll|i4lock|1': ['IndexPtr'],
+    'm4dll|i4open|2': ['dbfPtr', 'FileName'], 'm4dll|i4reindex|1': ['IndexPtr'],
+    'm4dll|i4tag|2': ['IndexPtr', 'FileName'], 'm4dll|i4unlock|1': ['IndexPtr'],
+    'm4dll|u4commit|1': ['dbfPtr'], 'm4dll|u4ncpy|3': ['MemPtr1', 'memptr2', 'memLength'],
+    'm4dll|v4auto_open|2': ['CodeFlags', 'Value'], 'm4dll|v4create_error|2': ['CodeFlags', 'Value'],
+    'm4dll|v4cstringfree|1': ['false'], 'm4dll|v4cstring|1': ['false'],
+    'm4dll|v4date_format|2': ['CodeFlags', 'Picture'], 'm4dll|v4default_unique_error|2': ['CodeFlags', 'Value'],
+    'm4dll|v4error_code|2': ['CodeFlags', 'Value'], 'm4dll|v4init_undo|1': ['CodeFlags'],
+    'm4dll|v4init|1': ['hWnd'], 'm4dll|v4open_error|2': ['CodeFlags', 'Value'],
+    'm4dll|v4read_lock|2': ['CodeFlags', 'Value'], 'm4dll|v4safety|2': ['CodeFlags', 'Value'],
+    'm4dll|v4tag_name_error|2': ['CodeFlags', 'Value'], 'm4dll|v4wait|2': ['CodeFlags', 'Value'],
+    'mhen200|cvc|1': ['Lin'], 'mhen200|cvdmbf|1': ['Doub'],
+    'mhen200|cvd|1': ['Lin'], 'mhen200|cvi|1': ['Lin'],
+    'mhen200|cvl|1': ['Lin'], 'mhen200|cvsmbf|1': ['Float'],
+    'mhen200|cvs|1': ['Lin'], 'mhen200|mhchoosecolor|4': ['hWnd', 'DefaultColor', 'CustomColors', 'Flags'],
+    'mhen200|mhchoosefont|2': ['Y', 'X'], 'mhen200|mhctrlhwnd|1': ['X'],
+    'mhen200|mhdirectoryexists|1': ['A'], 'mhen200|mhexename|1': ['hWnd'],
+    'mhen200|mhexepath|1': ['hWnd'], 'mhen200|mhfiledatecompare|2': ['F1', 'F2'],
+    'mhen200|mhfileexists|1': ['A'], 'mhen200|mhfindtext|4': ['KeyCode', 'hWnd', 'Flags', 'Find'],
+    'mhen200|mhgetfiletitle|1': ['A'], 'mhen200|mhgetopenfilename|2': ['X', 'Y'],
+    'mhen200|mhgetsavefilename|2': ['X', 'Y'], 'mhen200|mhgettextdialog|3': ['Replace', 'Flags', 'Find'],
+    'mhen200|mhkillfiles|2': ['Attr', 'A'], 'mhen200|mhprintdlgdef|1': ['X'],
+    'mhen200|mhprintdlg|1': ['X'], 'mhen200|mhreplacetext|5': ['Replace', 'KeyCode', 'hWnd', 'Flags', 'Find'],
+    'mhen200|mhscrmono|4': ['Lin', 'Row', 'Col', 'Attr'], 'mhen200|mhsetdefaultdrive|1': ['A'],
+    'mhen200|mhsetfont|3': ['hWnd', 'RedrawNow', 'Y'], 'mhen200|mhwinflags|1': ['WindowsFlags'],
+    'mhen200|mhwinversion|2': ['Major', 'Minor'], 'mhen200|mkc|1': ['A'],
+    'mhen200|mkdmbf|1': ['Doubl'], 'mhen200|mkd|1': ['A'],
+    'mhen200|mki|1': ['A'], 'mhen200|mkl|1': ['A'],
+    'mhen200|mksmbf|1': ['Float'], 'mhen200|mks|1': ['A'],
+    'pdqcomm|adjustrecbuffer|3': ['Size', 'NearEmpty', 'NearFull'], 'pdqcomm|checksum|1': ['Text'],
+    'pdqcomm|cominput|1': ['Count'], 'pdqcomm|comprint|1': ['Text'],
+    'pdqcomm|computback|1': ['Char'], 'pdqcomm|crc16|1': ['Text'],
+    'pdqcomm|dtr|1': ['State'], 'pdqcomm|getlinestatus|1': ['LineStat'],
+    'pdqcomm|getportconfig|2': ['Port', 'PortConfig'], 'pdqcomm|opencom|1': ['Port'],
+    'pdqcomm|pdqexist|1': ['FileName'], 'pdqcomm|rts|1': ['State'],
+    'pdqcomm|scancodes|2': ['Start', 'Text'], 'pdqcomm|setactiveport|1': ['Port'],
+    'pdqcomm|setcomerr|1': ['ErrNum'], 'pdqcomm|setcom|1': ['PortConfig'],
+    'pdqcomm|sethandshaking|1': ['Shake'], 'sound|scrlf|2': ['nVoice', 'nBytes'],
+    'sound|scrlf|3': ['nVoice', 'lFrequency', 'nDuration'], 'sound|setvoicesound|3': ['nSource', 'Freq', 'nDuration'],
+    'sound|voicequeuesize|2': ['nVoice', 'nBytes'], 'sound|waitsoundstate|1': ['State'],
+    'toolhelp|classfirst|1': ['p'], 'toolhelp|classnext|1': ['p'],
+    'toolhelp|globalfirst|2': ['p', 'w'], 'toolhelp|globalnext|2': ['p', 'w'],
+    'toolhelp|localfirst|2': ['p', 'h'], 'toolhelp|localinfo|2': ['p', 'h'],
+    'toolhelp|localnext|1': ['p'], 'toolhelp|memmaninfo|1': ['p'],
+    'toolhelp|modulefirst|1': ['p'], 'toolhelp|modulenext|1': ['p'],
+    'toolhelp|systemheapinfo|1': ['p'], 'toolhelp|taskfirst|1': ['p'],
+    'toolhelp|tasknext|1': ['p'], 'txtwnd|pdqprint|5': ['HCTRL', 'Text', 'X', 'Y', 'Attribute'],
+    'txtwnd|refreshnow|1': ['HCTRL'], 'txtwnd|wscroll|3': ['HCTRL', 'NumberOfLines', 'Attribute'],
+    'user|appendmenu|4': ['hMenu', 'wFlags', 'wIDNewItem', 'lpNewItem'], 'user|closecomm|1': ['a'],
+    'user|deletemenu|3': ['hMenu', 'nPosition', 'wFlags'], 'user|destroycursor|1': ['curs'],
+    'user|drawicon|4': ['hdc', 'x', 'y', 'hIcon'], 'user|drawmenubar|1': ['hWnd'],
+    'user|exitwindows|2': ['dwReserved', 'wReturnCode'], 'user|findwindow|2': ['Class', 'Caption'],
+    'user|flashwindow|2': ['hWnd', 'bInvert'], 'user|getfreesystemresources|1': ['Resource'],
+    'user|getkeystate|1': ['nVirtKey'], 'user|getmenuitemcount|1': ['hMenu'],
+    'user|getmenuitemid|2': ['hMenu', 'nPos'], 'user|getmenustate|3': ['hMenu', 'wId', 'wFlags'],
+    'user|getmenustring|5': ['hMenu', 'wIDItem', 'lpString', 'nMaxCount', 'wFlag'], 'user|getnextwindow|2': ['hWnd', 'wCmd'],
+    'user|getparent|1': ['wnd'], 'user|getsystemmenu|2': ['hWnd', 'bRevert'],
+    'user|getsystemmetrics|1': ['nIndex'], 'user|getwindowrect|2': ['hWnd', 'lpRect'],
+    'user|getwindowtext|3': ['hWnd', 'Buf', 'lBuf'], 'user|getwindowword|2': ['wnd', 'idx'],
+    'user|getwindow|2': ['hWnd', 'wCmd'], 'user|hilitemenuitem|4': ['hWnd', 'hMenu', 'wIDHiliteItem', 'wHilite'],
+    'user|insertmenu|5': ['hMenu', 'nPosition', 'wFlags', 'wIDNewItem', 'lpNewItem'], 'user|loadcursor|2': ['h', 'lname'],
+    'user|loadmenu|2': ['hInstance', 'lpString'], 'user|messagebox|4': ['hWnd', 'lpText', 'lpCaption', 'wType'],
+    'user|modifymenu|5': ['hMenu', 'nPosition', 'wFlags', 'wIDNewItem', 'lpString'], 'user|opencomm|3': ['a', 'b', 'c'],
+    'user|readcomm|3': ['nCid', 'lpBuf', 'nSize'], 'user|removemenu|3': ['hMenu', 'nPosition', 'wFlags'],
+    'user|setcapture|1': ['wnd'], 'user|setcursorpos|2': ['xpos', 'ypos'],
+    'user|setfocus|1': ['jWnd'], 'user|setmenu|2': ['hWnd', 'hMenu'],
+    'user|setrect|5': ['lpRect', 'x1', 'y1', 'x2', 'y2'], 'user|setwindowpos|7': ['hWnd', 'hWndInsertAfter', 'x', 'y', 'cx', 'cy', 'wFlags'],
+    'user|showwindow|2': ['FALSE', 'nCmd'], 'user|unionrect|3': ['lpDestRect', 'lpSrc1Rect', 'lpSrc2Rect'],
+    'user|writecomm|3': ['a', 'b', 'c'], 'vbisammx|vmxbof|2': ['DatasetNumber', 'Indx'],
+    'vbisammx|vmxclose|1': ['DatasetNumber'], 'vbisammx|vmxcreate|6': ['DatasetName', 'MaxPrimaryKeyLen', 'GroupSize', 'InitialAllocation', 'QuoteRecord', 'StandardFormat'],
+    'vbisammx|vmxdecode|3': ['InString', 'Frmat', 'ROutStructure'], 'vbisammx|vmxdelete|2': ['DatasetNumber', 'Right'],
+    'vbisammx|vmxencode|3': ['InStructure', 'Frmat', 'ROutString'], 'vbisammx|vmxeof|2': ['DatasetNumber', 'Indx'],
+    'vbisammx|vmxflush|1': ['DatasetNumber'], 'vbisammx|vmxget|7': ['DatasetNumber', 'SecIndexField', 'Options', 'SelectorKey', 'RIndexEntry', 'RPrimaryKey', 'RRecordVariable'],
+    'vbisammx|vmxinfo|2': ['DatasetNumber', 'IDYES'], 'vbisammx|vmxkill|1': ['DatasetName'],
+    'vbisammx|vmxopen|4': ['DatasetName', 'CacheSize', 'AccessMode', 'RDatasetNumber'], 'vbisammx|vmxput|4': ['DatasetNumber', 'Right', 'RecordVariable', 'UpdateMode'],
+    'vbisammx|vmxreadnote|3': ['DatasetNumber', 'NoteName', 'RNoteContents'], 'vbisammx|vmxreturncode|1': ['MainHeight'],
+    'vbisammx|vmxwritenote|3': ['DatasetNumber', 'NoteName', 'NoteContents'], 'wep4util|fchkwepvers|1': ['vers'],
+    'wep4util|wepabout3|6': ['hwnd', 'hicon', 'szTitle', 'szName', 'szCredit', 'szCopyRight'], 'wep4util|wepabout|5': ['hwnd', 'hicon', 'szTitle', 'szName', 'szCredit'],
+    'wep4util|wepfame|2': ['hwnd', 'szApp'], 'wep4util|wepscore|3': ['hwnd', 'szApp', 'Score'],
+    'weputil|centerhwnd|1': ['hwnd'], 'weputil|fchkwepvers|1': ['vers'],
+    'weputil|wepfame|2': ['hwnd', 'szApp'], 'weputil|wepscore|3': ['hwnd', 'szApp', 'score'],
 }
 _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
                         "A": "Any", "F": "Single", "D": "Double",
@@ -16673,38 +17411,70 @@ def _vb23_declare_transfer(name, dll, nargs, frame, arg_types,
     if nargs is not None:
         hit = _VB23_DECLARE_TRANSFER.get(f"{d}|{name.lower()}|{nargs}")
     if hit is None:
-        # 以 (DLL, 名) 查唯一 nargs 條目（nargs 未知/w12 誤判）
+        # 以 (DLL, 名) 查 nargs 條目（nargs 未知/w12 誤判）
         cands = [(k, v) for k, v in _VB23_DECLARE_TRANSFER.items()
                  if k.rsplit("|", 1)[0] == f"{d}|{name.lower()}"]
         if len(cands) != 1:
-            return None, 0, None, None
+            # 第二十八輪 B：多 nargs 候選且無呼叫點證據時，
+            # 依 D（標準形）>A（多 donor）>C（VB1 真型別）>
+            # B（單 donor 變體）唯一優先者推定 nargs
+            # （WinHelp D4 vs B3、SetWindowPos A7 vs B4）。
+            if call_sites or not cands:
+                return None, 0, None, None
+            for _prio in ("D", "A", "C", "B"):
+                _top = [(k, v) for k, v in cands if v[2] == _prio]
+                if len(_top) == 1:
+                    cands = _top
+                    break
+                if len(_top) > 1:
+                    return None, 0, None, None
+            else:
+                return None, 0, None, None
         k, hit = cands[0]
         table_nargs = int(k.rsplit("|", 1)[1])
         if call_sites and nargs is not None:
             # 有呼叫點證實 nargs 與表衝突：不套用（宣告變體）
             return None, 0, None, None
         nargs = table_nargs
+    # 第二十八輪 B：主表與 fallback 依序試守衛；主表變體
+    # 與本樣本部分證據衝突時試 D 標準形（PostMessage
+    # donor lParam String vs 本樣本 Long 實參）。
+    _hits = [hit]
+    _fb = _VB23_DECLARE_TRANSFER_FALLBACK.get(
+        f"{d}|{name.lower()}|{nargs}")
+    if _fb is not None and _fb != hit:
+        _hits.append(_fb)
+    for _hit in _hits:
+        _out = _vb23_declare_transfer_apply(
+            _hit, nargs, frame, arg_types, call_sites)
+        if _out is not None:
+            return _out
+    return None, 0, None, None
+
+
+def _vb23_declare_transfer_apply(hit, nargs, frame, arg_types,
+                                 call_sites):
     spec, donors, source = hit
     parts = spec.split(",") if spec else []
     if len(parts) != nargs:
-        return None, 0, None, None
+        return None
     widths = [int(x.rsplit(":", 1)[-1][-1]) if x.startswith("U:")
               else int(x[1:]) for x in parts]
     if frame is not None and sum(widths) != frame:
-        return None, 0, None, None
+        return None
     # 本樣本部分證據一致性：已知寬度/恆字串位置不得衝突
     for i, a in enumerate(arg_types or []):
         if i >= nargs:
-            return None, 0, None, None
+            return None
         if a.get("width") and a["width"] != widths[i]:
-            return None, 0, None, None
+            return None
         if a.get("string_actual") is True and parts[i][0] != "S":
-            return None, 0, None, None
+            return None
         if a.get("string_actual") is False and parts[i][0] == "S":
-            return None, 0, None, None
+            return None
     # 有呼叫點但無 frame 且無部分型別可核對：不套用
     if call_sites and frame is None and not arg_types and nargs:
-        return None, 0, None, None
+        return None
     out = []
     for i, x in enumerate(parts):
         if x.startswith("U:"):
@@ -17054,12 +17824,31 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 # 池名即匯出名。VB 端 Alias 名未存，屬格式
                 # 未存（證實未存），不捏造 Alias 子句。
                 "alias_stored": False,
+                # 第二十八輪 B：Alias VB 端名推定（VB1 donor
+                # 唯一對應，推定分開計；格式未存證實不變，
+                # 不渲染 Alias 子句進簽名）
+                "alias_inferred_vb_name":
+                    _VB23_DECLARE_ALIAS_INFERRED.get(
+                        f"{_vb23_declare_norm_dll(dll_name)}|"
+                        f"{fn['name'].lower()}"),
+                # 第二十八輪 B：引數名推定（VB1 donor 唯一
+                # 引數名列，推定；簽名仍 argN 不冒充原名）
+                "arg_names_inferred":
+                    _VB23_DECLARE_ARGNAMES_INFERRED.get(
+                        f"{_vb23_declare_norm_dll(dll_name)}|"
+                        f"{fn['name'].lower()}|{nargs}")
+                    if nargs is not None else None,
                 "alias_evidence": (
                     "池名為匯出名（強推定，_lclose 等匯出式"
                     "拼法佐證）；池記錄 [len][name][link][00] "
                     "連續無第二名欄、ext 無 Alias 指標欄，"
                     "Alias VB 端名格式未存（證實未存），"
-                    "不捏造 Alias 子句"),
+                    "不捏造 Alias 子句"
+                    + ("；alias_inferred_vb_name 為 VB1 donor "
+                       "曾用 Alias 名候選（推定，非本樣本證實）"
+                       if _VB23_DECLARE_ALIAS_INFERRED.get(
+                           f"{_vb23_declare_norm_dll(dll_name)}|"
+                           f"{fn['name'].lower()}") else "")),
             })
     ext_descriptors = []
     for off in sorted(ext_recs):
@@ -17099,6 +17888,8 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                     insn["operands"][1], set()).add(insn["operands"][0])
     proc_label, proc_name_source, call_names = {}, {}, {}
     proc_signature = {}
+    # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
+    _vb28_tpls = _vb28_heap_templates(global_blob)
     event_named_count = 0
     for d in seg_data:
         seg_idx = d["seg"]["index"]
@@ -17113,6 +17904,16 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         _shared_ops = collections.Counter()
         for _ops in _seg_ops:
             _shared_ops.update(_ops.keys())
+        # 第二十八輪 A：段內共用 local operand（全 LOCAL 形計數，
+        # 與普查口徑一致；共用者為全域/控制項，非程序參數）
+        _shared_all = collections.Counter()
+        for _pr in d["procs"]:
+            _shared_all.update({
+                _ins["operands"][0] for _ins in _pr["insns"]
+                if _ins.get("mnemonic")
+                and "LOCAL" in _ins["mnemonic"]
+                and _ins.get("operands")
+                and _ins["operands"][0] < 0x8000})
         _prev_max_list, _pm = [], None
         for _ops in _seg_ops:
             _prev_max_list.append(_pm)
@@ -17161,6 +17962,34 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 desc["words"] if desc else None, event=ev,
                 call_nargs=_call_nargs)
             _sig["call_nargs"] = sorted(_nargs_set) if _nargs_set else []
+            # 第二十八輪 A：非事件參數描述子 tiling 證實參數數/型別；
+            # w7 高 byte 為引數框 word 數（非參數數*2），無 tiling
+            # 且呼叫 nargs 不符者參數數降推定（誠實分級）
+            _sig["param_desc_tile"] = False
+            if ev is None and desc:
+                _tile = _vb28_param_tile(
+                    desc["words"], proc["insns"],
+                    _vb28_tpls.get(desc["words"][10], [])
+                    if len(desc["words"]) > 10 else [],
+                    _shared_all)
+                if _tile and (_call_nargs is None
+                              or _call_nargs == _tile["nparam"]):
+                    _sig["nparam"] = _tile["nparam"]
+                    _sig["nparam_proven"] = True
+                    _sig["params"] = _tile["params"]
+                    _sig["types_proven"] = _tile["types_proven"]
+                    _sig["param_desc_tile"] = True
+                    _sig["source"] = (
+                        "程序描述子 w6/w7+heap 模板參數描述子 "
+                        "frame offset tiling（參數數/順序證實"
+                        + ("；型別存取形分類證實）"
+                           if _tile["types_proven"] else
+                           "；部分型別未分類，Variant 推定明標）"))
+                elif ((desc["words"][7] >> 8) > 0
+                        and _call_nargs != _sig.get("nparam")):
+                    _sig["nparam_proven"] = False
+                    _sig["source"] += (
+                        "；w7 為引數框 word 數，參數數未證實（推定）")
             _sig["nargs_consistent"] = bool(
                 _call_nargs is not None
                 and _sig.get("nparam") == _call_nargs)
@@ -17524,6 +18353,15 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["declare_nargs_inferred_transfer"] = sum(
         1 for d in declares
         if d.get("nargs_inferred_transfer") is not None)
+    # 第二十八輪 B 拆列：零引數轉移 / Alias 推定 / 引數名推定
+    total["declare_transfer_zeroarg"] = sum(
+        1 for d in declares
+        if d.get("signature_typed_complete_transfer")
+        and d.get("nargs") == 0)
+    total["declare_alias_inferred"] = sum(
+        1 for d in declares if d.get("alias_inferred_vb_name"))
+    total["declare_arg_names_inferred"] = sum(
+        1 for d in declares if d.get("arg_names_inferred"))
     total["declare_partially_typed"] = sum(
         1 for d in declares
         if d.get("arg_typed_positions")
@@ -19087,6 +19925,57 @@ def _exp_render_form(version, form, module, stats, target_vb6,
     return "\n".join(lines) + "\n", (bytes(frx.data) if frx.data else None)
 
 
+
+# 第二十八輪 C：匯出文字編碼。舊版 FRM latin1 replace 使偽 Basic
+# 中文註解全降為 '?'（67 支語料 17,606 行 '????'），BAS UTF-8
+# 進原生 ANSI IDE 亂碼。改 cp950（繁中 ANSI）混合編碼：中文/
+# 全形以 cp950 寫出（zh-TW IDE 可讀），原字串 latin1 位元組
+# （U+0080-U+00FF）以單 byte 原樣保留，cp950 無法表示者降
+# '?' 並計數。IDE 實開未測；非繁中 ANSI 環境中文註解仍可能
+# 亂碼（結構 ASCII 不受影響），明標於復原報告。
+
+def _exp_encode_text(text):
+    """回 (bytes, replaced_count)。"""
+    out = bytearray()
+    replaced = 0
+    for ch in text:
+        o = ord(ch)
+        if o < 256:
+            out.append(o)
+        else:
+            try:
+                out += ch.encode("cp950")
+            except UnicodeEncodeError:
+                out.append(0x3F)
+                replaced += 1
+    return bytes(out), replaced
+
+
+def _exp_decode_text(data):
+    """_exp_encode_text 的容錯回讀：cp950 雙 byte 優先，
+    無法組成 cp950 的高位 byte 以 latin1 字元保留。"""
+    out = []
+    i = 0
+    while i < len(data):
+        b = data[i]
+        if b < 128:
+            out.append(chr(b))
+            i += 1
+            continue
+        if i + 1 < len(data):
+            try:
+                ch = data[i:i + 2].decode("cp950")
+                if ord(ch) > 255:
+                    out.append(ch)
+                    i += 2
+                    continue
+            except UnicodeDecodeError:
+                pass
+        out.append(chr(b))
+        i += 1
+    return "".join(out)
+
+
 def export_project(exe_path, report, out_dir):
     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
@@ -19130,8 +20019,8 @@ def export_project(exe_path, report, out_dir):
         text, frx_data = _exp_render_form(version, form, module, stats,
                                           target_vb6, fname)
         with open(os.path.join(out_dir, fname), "wb") as fh:
-            fh.write(text.replace("\n", "\r\n")
-                     .encode("latin1", "replace"))
+            fh.write(_exp_encode_text(
+                text.replace("\n", "\r\n"))[0])
         frx_file = None
         if frx_data:
             frx_file = os.path.splitext(fname)[0] + \
@@ -19188,8 +20077,8 @@ def export_project(exe_path, report, out_dir):
                 _extra_declares
         lines.extend(_exp_code_lines(mod_for_code, stats))
         with open(os.path.join(out_dir, fname), "wb") as fh:
-            fh.write(("\r\n".join(lines) + "\r\n")
-                     .encode("utf-8"))
+            fh.write(_exp_encode_text(
+                "\r\n".join(lines) + "\r\n")[0])
         stats.modules_bas += 1
         bas_files.append({"module": raw_name, "file": fname,
                           "generated_name": bool(generated)})
@@ -19201,8 +20090,8 @@ def export_project(exe_path, report, out_dir):
         lines.extend(_exp_code_lines(
             {"declares": _extra_declares, "pseudo_basic": {}}, stats))
         with open(os.path.join(out_dir, fname), "wb") as fh:
-            fh.write(("\r\n".join(lines) + "\r\n")
-                     .encode("utf-8"))
+            fh.write(_exp_encode_text(
+                "\r\n".join(lines) + "\r\n")[0])
         stats.modules_bas += 1
         bas_files.append({"module": None, "file": fname,
                           "generated_name": True})
@@ -19404,9 +20293,10 @@ def _exp_recovery_report(exe_path, report, st):
         "串流碼一致為推定）；VB6 字串型 FRX 參照帶 $ 前綴、BAS "
         "首行 Attribute VB_Name、VBP 補齊設計器欄位（值為預設）。"
         "IDE 實開未測，不宣稱可直接開啟。",
-        "- FRM/MAK/VBP 以 latin1 寫出以保留原字串位元組，FRM 內偽"
-        " Basic 中文註解因此降為 '?'；BAS 為 UTF-8（含中文註解），"
-        "進 IDE 前可能需轉 ANSI。",
+        "- 第二十八輪 C：FRM/BAS 以 cp950（繁中 ANSI）混合編碼"
+        "寫出，中文註解在繁中 IDE 可讀、原字串 latin1 位元組原樣"
+        "保留；MAK/VBP 為 ASCII。非繁中 ANSI 環境中文註解可能"
+        "亂碼（結構不受影響）；IDE 實開未測。",
     ]
     return "\n".join(lines) + "\n"
 
@@ -19586,7 +20476,7 @@ def parse_exported_project(out_dir):
     for _f in bas_files:
         _bp = os.path.join(out_dir, _f)
         if os.path.isfile(_bp):
-            _bt = open(_bp, "rb").read().decode("latin1")
+            _bt = _exp_decode_text(open(_bp, "rb").read())
             _subs = len(re.findall(
                 r"(?mi)^\s*(?:Public\s+|Private\s+)?"
                 r"(?:Sub|Function)\s+\w+", _bt))
@@ -19637,7 +20527,7 @@ def parse_exported_project(out_dir):
     for _f in bas_files:
         _bp = os.path.join(out_dir, _f)
         if os.path.isfile(_bp):
-            _bt = open(_bp, "rb").read().decode("latin1")
+            _bt = _exp_decode_text(open(_bp, "rb").read())
             _am = re.search(r'Attribute VB_Name = "([^"]+)"', _bt)
             if _am:
                 chk("bas_attribute_name",
@@ -19688,7 +20578,7 @@ def parse_exported_project(out_dir):
         path = os.path.join(out_dir, fname)
         if not os.path.isfile(path):
             continue
-        ftext = open(path, "rb").read().decode("latin1")
+        ftext = _exp_decode_text(open(path, "rb").read())
         parsed = parse_text_frm(ftext)
         # 第二十四輪 E：VERSION 與目標一致（VB6=5.00；VB2/VB3
         # 真檔 2.00，如 SCROLL-1/ATT；VB2 1.00 亦接受）、
@@ -20049,8 +20939,8 @@ def convert_binary_frm(data, out_dir, base_name="FORM"):
     text, frx_data = _exp_render_form(version, form, None, stats,
                                       version == 1, fname)
     with open(os.path.join(out_dir, fname), "wb") as fh:
-        fh.write(text.replace("\n", "\r\n")
-                 .encode("latin1", "replace"))
+        fh.write(_exp_encode_text(
+            text.replace("\n", "\r\n"))[0])
     frx_file = None
     if frx_data:
         frx_file = os.path.splitext(fname)[0] + \
@@ -22479,12 +23369,280 @@ def unpack_optloader_ne(data):
     return bytes(out), info
 
 
+
+# --- PKLite NE（PKWARE PKLITE 2.01 Windows）解包 ------------------------
+# 第二十八輪 C：seg1 loader 靜態反組譯轉寫（PKUNINST.EXE loader，
+# BootApp=0x87、LoadAppSeg=0x1bb、解壓常式 0x591；樣本只靜態
+# 分析、未執行）。格式事實（真樣本 PKUNINST/PKZIPW/pk250w16
+# SFX 共 3 支、封裝 segment 18 支全數精確消耗驗證）：
+# - segment length==minalloc 者 stored 原樣；否則首 byte
+#   0x80|n，隨後 n byte 為解壓後 append 的暫存尾（真樣本
+#   n=0，n>0 僅合成測試覆蓋，明標）。
+# - LZ 串流：u16 flag word MSB-first 與資料 byte 交錯，flag
+#   用盡時在讀資料 byte 之前先 reload 下一 flag word（loader
+#   行為，編碼佈局如此）；bit1=literal（byte 取反 ~b）；
+#   bit0=copy，長度/距離高位為 loader 內 cmp 階梯碼樹
+#   （長度 2..36、byte+0x24、byte=0 結束；距離=(dh<<8|dl)+1，
+#   dh 階梯碼或 0）。
+# - reloc 表在 segment 資料後（檔案佈局）：u16 count +
+#   count*8 byte，每 u16 XOR 0x4e54（"NT"）後為標準 NE
+#   reloc 記錄；loader seg1 自身 reloc 表不 XOR。
+# - 重建：prefix（含資源/nonresident，樣本佈局）+ 解壓
+#   segments + 標準 reloc 表 + trailer（overlay）+ 清
+#   self-loading；loader segment 保留，@66 版權字串與
+#   TNT4@NE+8 保留未清（靜態分析用，不保證可執行，明標）。
+#   資源資料不在 prefix 內之佈局未驗證，raise 明標不硬做。
+
+class _PkNeBits:
+    """PKLite NE LZ 位元流（flag word 用盡先 reload 再讀資料）。"""
+
+    def __init__(self, data, pos):
+        self.data = data
+        self.pos = pos
+        self.word = self._u16()
+        self.left = 16
+
+    def _u16(self):
+        if self.pos + 2 > len(self.data):
+            raise ValueError("PKLite NE LZ flag word 截斷")
+        w = struct.unpack_from("<H", self.data, self.pos)[0]
+        self.pos += 2
+        return w
+
+    def bit(self):
+        b = (self.word >> 15) & 1
+        self.word = (self.word << 1) & 0xFFFF
+        self.left -= 1
+        if self.left == 0:
+            self.word = self._u16()
+            self.left = 16
+        return b
+
+    def byte(self):
+        if self.pos >= len(self.data):
+            raise ValueError("PKLite NE LZ data 截斷")
+        b = self.data[self.pos]
+        self.pos += 1
+        return b
+
+
+def _pklite_ne_decompress(sd, alloc):
+    """解壓單一 PKLite NE segment 資料 sd（不含 reloc 表）。
+    回 (plain, consumed, saved_n)。串流須精確消耗 sd，
+    輸出+暫存尾不得超過 alloc，否則 raise 明標。"""
+    if not sd or not sd[0] & 0x80:
+        raise ValueError("PKLite NE segment 首 byte 非 0x80|n"
+                         "（格式未解型式，明標）")
+    saved_n = sd[0] & 0x7F
+    if 1 + saved_n > len(sd):
+        raise ValueError("PKLite NE segment 暫存尾截斷")
+    saved = sd[1:1 + saved_n]
+    r = _PkNeBits(sd, 1 + saved_n)
+    out = bytearray(alloc)
+    oi = 0
+    while True:
+        if r.bit() == 1:  # literal，取反
+            if oi >= alloc:
+                raise ValueError("PKLite NE LZ 輸出超出 alloc")
+            out[oi] = r.byte() ^ 0xFF
+            oi += 1
+            continue
+        # copy 長度碼樹（loader 0x60f-0x676 cmp 階梯轉寫）
+        cl = r.bit()
+        cl = (cl << 1) | r.bit()
+        if cl == 2:
+            length = 2
+        elif cl == 3:
+            length = 3
+        else:
+            cl = (cl << 1) | r.bit()
+            if cl == 0:
+                length = 4
+            else:
+                cl = (cl << 1) | r.bit()
+                if cl >= 5:
+                    length = cl
+                else:
+                    cl = (cl << 1) | r.bit()
+                    if cl <= 6:
+                        length = cl + 4
+                    else:
+                        cl = (cl << 1) | r.bit()
+                        if cl > 16:
+                            v = cl
+                            for _ in range(3):
+                                v = ((v << 1) | r.bit()) & 0xFF
+                            length = v - 0x7B
+                        elif cl == 16:
+                            b = r.byte()
+                            if b == 0:  # 結束標記
+                                if r.pos != len(sd):
+                                    raise ValueError(
+                                        "PKLite NE LZ 串流未精確"
+                                        f"消耗（{r.pos}/{len(sd)}）")
+                                if oi + saved_n > alloc:
+                                    raise ValueError(
+                                        "PKLite NE 輸出+暫存尾"
+                                        "超出 alloc")
+                                out[oi:oi + saved_n] = saved
+                                return (bytes(out[:oi + saved_n]),
+                                        r.pos, saved_n)
+                            length = b + 0x24
+                        else:
+                            length = cl - 3
+        # 距離高位 dh 碼樹（loader 0x676-0x6c4；len2 時 dh=0）
+        dh = 0
+        if length != 2 and r.bit() == 1:
+            for _ in range(3):
+                dh = ((dh << 1) | r.bit()) & 0xFF
+            if dh <= 1:
+                dh += 1
+            else:
+                dh = ((dh << 1) | r.bit()) & 0xFF
+                if dh <= 7:
+                    dh -= 1
+                else:
+                    dh = ((dh << 1) | r.bit()) & 0xFF
+                    if dh > 0x19:
+                        dh -= 0x13
+                    else:
+                        dh = ((dh << 1) | r.bit()) & 0xFF
+                        if dh <= 0x28:
+                            dh -= 0x13
+                        else:
+                            dh = ((dh << 1) | r.bit()) & 0xFF
+                            dh -= 0x3C
+                            if dh > 0x20:
+                                dh = ((dh << 1) | r.bit()) & 0xFF
+                                if dh <= 0x4E:
+                                    dh -= 0x21
+                                else:
+                                    dh = ((dh << 1)
+                                          | r.bit()) & 0xFF
+                                    dh -= 0x70
+        dist = ((dh << 8) | r.byte()) + 1
+        src = oi - dist
+        if src < 0:
+            raise ValueError("PKLite NE LZ copy 距離越界")
+        if oi + length > alloc:
+            raise ValueError("PKLite NE LZ 輸出超出 alloc")
+        for i in range(length):
+            out[oi + i] = out[src + i]
+        oi += length
+
+
+def unpack_pklite_ne(data):
+    """PKLite NE 靜態解包。回 (bytes, info)。重建方式與邊界
+    見上方格式註解；產出供靜態分析，不保證可執行。"""
+    ne = _ne_parse(data)
+    if ne is None:
+        raise ValueError("不是 NE 檔")
+    det = detect_ne_packer(data)
+    if not det or det["name"] != "PKLite NE":
+        raise ValueError("不是 PKLite NE 封裝檔（簽名不符）")
+    segs = [s for s in ne["segments"] if s["offset"]]
+    if not segs:
+        raise ValueError("PKLite NE 無 segment 資料")
+    first_off = min(s["offset"] for s in segs)
+    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證
+    if ne["resource_tab"]:
+        p = ne["resource_tab"]
+        if p + 2 <= len(data):
+            rshift = struct.unpack_from("<H", data, p)[0]
+            p += 2
+            while p + 8 <= len(data):
+                rtype, rcount = struct.unpack_from("<HH", data, p)
+                if rtype == 0:
+                    break
+                p += 8
+                for _ in range(rcount):
+                    if p + 12 > len(data):
+                        break
+                    sector = struct.unpack_from("<H", data, p)[0]
+                    if sector and (sector << rshift) >= first_off:
+                        raise ValueError(
+                            "PKLite NE 資源資料不在 prefix 內"
+                            "（佈局未驗證，明標）")
+                    p += 12
+    align = ne["align"]
+    unit = 1 << align
+    out = bytearray(data[:first_off])
+    seg_info = []
+    seg_end_max = first_off
+    for seg in ne["segments"]:
+        alloc = seg["minalloc"] or 0x10000
+        if not seg["offset"] or not seg["length"]:
+            struct.pack_into("<HH", out,
+                             ne["segtab"] + (seg["index"] - 1) * 8,
+                             0, 0)
+            seg_info.append({"index": seg["index"],
+                             "method": "empty", "bytes": 0,
+                             "alloc": alloc})
+            continue
+        sd = data[seg["offset"]:seg["offset"] + seg["length"]]
+        if len(sd) < seg["length"]:
+            raise ValueError(f"seg{seg['index']} 資料截斷")
+        # reloc 表（segment 資料後）；seg1 原樣、其餘 XOR 解碼
+        reloc = b""
+        nrel = 0
+        table_end = seg["offset"] + seg["length"]
+        if seg["flags"] & 0x0100:
+            if table_end + 2 > len(data):
+                raise ValueError(f"seg{seg['index']} reloc 表截斷")
+            nrel = struct.unpack_from("<H", data, table_end)[0]
+            raw = data[table_end + 2:table_end + 2 + nrel * 8]
+            if len(raw) < nrel * 8:
+                raise ValueError(f"seg{seg['index']} reloc 表截斷")
+            table_end += 2 + nrel * 8
+            if seg["index"] == 1:
+                reloc = data[seg["offset"] + seg["length"]:table_end]
+            else:
+                dec = bytearray()
+                for i in range(0, len(raw), 2):
+                    w = struct.unpack_from("<H", raw, i)[0] ^ 0x4E54
+                    dec += struct.pack("<H", w)
+                reloc = struct.pack("<H", nrel) + bytes(dec)
+        seg_end_max = max(seg_end_max, table_end)
+        if seg["index"] == 1 or seg["length"] == alloc:
+            plain, method, saved_n = sd, "stored", 0
+            consumed = len(sd)
+        else:
+            plain, consumed, saved_n = _pklite_ne_decompress(
+                sd, alloc)
+            method = "pklite-ne-lz"
+        while len(out) % unit:
+            out.append(0)
+        seg_off = len(out)
+        out += plain
+        out += reloc
+        struct.pack_into("<HH", out,
+                         ne["segtab"] + (seg["index"] - 1) * 8,
+                         seg_off >> align, len(plain) & 0xFFFF)
+        seg_info.append({"index": seg["index"], "method": method,
+                         "compressed": seg["length"],
+                         "bytes": len(plain), "alloc": alloc,
+                         "relocs": nrel, "saved_tail": saved_n,
+                         "stream_consumed": consumed,
+                         "stream_exact": consumed == len(sd)})
+    trailer = data[seg_end_max:] if seg_end_max < len(data) else b""
+    out += trailer
+    flags = struct.unpack_from("<H", out, ne["lf"] + 0x0C)[0]
+    struct.pack_into("<H", out, ne["lf"] + 0x0C, flags & ~0x0800)
+    info = {"name": "PKLite NE", "segments": seg_info,
+            "trailer_bytes": len(trailer),
+            "self_loading_cleared": bool(flags & 0x0800),
+            "loader_segment_retained": True,
+            "signature_retained": True,
+            "verified": "true-sample"}
+    return bytes(out), info
+
+
 def unpack_ne_packed(data):
     """NE packer 靜態解包（PackWin LZ segment 型式）。
     逐 segment 嘗試 PackWin LZ 解壓，輸出長度恰等宣告長度
     才接受；重建 NE（清除 self-loading 旗標、segment 依序
     對齊排列、資源 sector 更新、loader segment 保留未用）。
-    WinLite/PKLite NE 格式未解：解壓不符即 raise 明標，
+    WinLite/Shrinker NE 格式未解：解壓不符即 raise 明標，
     不宣稱成功。回 (bytes, info)。"""
     ne = _ne_parse(data)
     if ne is None:
@@ -22492,6 +23650,11 @@ def unpack_ne_packed(data):
     det = detect_ne_packer(data)
     if det and det["name"] == "OPTLOADER":
         return unpack_optloader_ne(data)
+    if det and det["name"] == "PKLite NE":
+        return unpack_pklite_ne(data)
+    if det and not det.get("unpackable"):
+        raise ValueError(f"{det['name']} segment 格式未解，"
+                         "僅偵測未解包（明標）")
     # 資源資料範圍（resource table 首筆 sector 起至 EOF 推定）
     res_entries = []
     res_data_off = None
@@ -22640,8 +23803,8 @@ def detect_ne_packer(data):
       "OPTLOADER - Copyright" 字串；LZ/fixup 格式證實，
       真樣本解包驗證（第二十六輪 D）。
     - PKLite NE：@66 版權字串/TNT4@NE+8（第二十六輪 D
-      真樣本證實：PKZIPW/PKUNINST/pk250w16 SFX；segment
-      格式未解，僅偵測）。
+      真樣本證實；第二十八輪 C loader 反組譯轉寫解包，
+      3 支真樣本 18 segment 精確消耗驗證）。
     - Shrinker NE：self-loading + seg1 內 "SHRINKER:"
       loader 字串（第二十六輪 D 真樣本 SHRINK16.DLL；
       SHR3@48 為 DOS 型證據）。segment 格式未解，僅偵測。
@@ -22670,14 +23833,14 @@ def detect_ne_packer(data):
     if data[66:72] in (b"PKlite", b"Pklite", b"PKLITE"):
         return {"name": "PKLite NE",
                 "evidence": f"@66 版權字串 {data[66:72]!r}"
-                            "（真樣本證實；segment 格式未解，"
-                            "僅偵測）",
-                "unpackable": False, **base}
+                            "（真樣本證實；第二十八輪 C "
+                            "解包驗證）",
+                "unpackable": True, "verified": True, **base}
     if data[lf + 8:lf + 12] == b"TNT4":
         return {"name": "PKLite NE",
-                "evidence": "TNT4@NE+8（真樣本證實；segment "
-                            "格式未解，僅偵測）",
-                "unpackable": False, **base}
+                "evidence": "TNT4@NE+8（真樣本證實；第二十八"
+                            "輪 C 解包驗證）",
+                "unpackable": True, "verified": True, **base}
     if selfload and ne["segments"]:
         _s1 = ne["segments"][0]
         _seg1 = data[_s1["offset"]:_s1["offset"] + _s1["length"]] \

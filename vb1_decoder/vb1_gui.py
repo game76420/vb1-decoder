@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v27（第二十七輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v28（第二十八輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -4163,11 +4163,34 @@ def _fp_menu_evidence(controls):
                                         "enabled_confidence",
                                         "checked_confidence",
                                         "shortcut_confidence")))
+        # 第二十八輪 D：分隔線（separator 旗標/caption '-' 已存，
+        # 狀態證實，GUI 下拉繪分隔線）與隱藏選單列項
+        # （Visible=False stored 證實，GUI 選單列不繪；下拉隱藏
+        # 項 v27 已計證實，選單列原漏計）。
+        _sep = bool((_c.get("menu_level") or 0) >= 1
+                    and _m.get("separator")
+                    and all(_m.get(_k) in ("證實", "預設證實")
+                            for _k in ("visible_confidence",
+                                       "enabled_confidence",
+                                       "checked_confidence",
+                                       "shortcut_confidence")))
+        _hidden = bool((_c.get("menu_level") or 0) == 0
+                       and _cap_stored
+                       and _m.get("visible") is False
+                       and _m.get("visible_confidence") in (
+                           "證實", "預設證實")
+                       and _m.get("enabled_confidence") in (
+                           "證實", "預設證實"))
         _c["menu_evidence"] = {
-            "confidence": "證實" if (_bar or _drop) else "推定",
+            "confidence": "證實" if (_bar or _drop or _sep
+                                     or _hidden) else "推定",
             "basis_band": ("menu_bar_level0_state_proven" if _bar
                            else "menu_dropdown_state_proven"
                            if _drop
+                           else "menu_separator_state_proven"
+                           if _sep
+                           else "menu_hidden_bar_state_proven"
+                           if _hidden
                            else "menu_dropdown_hierarchy_inferred"),
             "basis": ("選單列 caption/Visible/Enabled 證實且繪於"
                       "選單列（第二十六輪 C）" if _bar else
@@ -4175,7 +4198,11 @@ def _fp_menu_evidence(controls):
                       "Checked/Shortcut 證實或預設證實，GUI "
                       "下拉繪製使用（第二十七輪 D；chrome 度量"
                       "仍近似）" if _drop else
-                      "階層 pop 演算法/chrome 近似推定")}
+                      "分隔線旗標/caption '-' 已存且狀態證實，"
+                      "GUI 下拉繪分隔線（第二十八輪 D）" if _sep
+                      else "選單列 Visible=False stored 證實，"
+                      "GUI 選單列不繪（第二十八輪 D）" if _hidden
+                      else "階層 pop 演算法/chrome 近似推定")}
     return controls
 
 
@@ -4262,7 +4289,25 @@ def _fp_zorder_evidence(controls):
             and all(_pos_of[id(_o)] in _anc[pos]
                     or pos in _anc[_pos_of[id(_o)]]
                     for _o in _ovl_others))
-        _z_proven = _z_no_overlap or _z_ancestor
+        # 第二十八輪 D：clean 預覽不繪者（本體/祖先 Visible=False
+        # 證實、表單外停放且幾何證實）z 對繪製結果無效應；
+        # clean 集原已排除其為重疊對象，本體原漏計推定。
+        _own_inv = bool(app.get("visible") is False
+                        and (app.get("confidence") or {}).get(
+                            "visible") in ("證實", "預設證實"))
+        _anc_inv = any(
+            (controls[_a].get("appearance") or {}).get(
+                "visible") is False
+            and ((controls[_a].get("appearance") or {}).get(
+                "confidence") or {}).get("visible") in (
+                    "證實", "預設證實")
+            for _a in _anc[pos])
+        _outside = bool(ctl.get("outside_form_full")
+                        and (ctl.get("geometry_evidence") or {}
+                             ).get("confidence") == "證實")
+        _z_notdrawn = bool(geom and (_own_inv or _anc_inv
+                                     or _outside))
+        _z_proven = _z_no_overlap or _z_ancestor or _z_notdrawn
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -4281,6 +4326,8 @@ def _fp_zorder_evidence(controls):
                            if _z_no_overlap
                            else "ancestor_descendant_z_proven"
                            if _z_ancestor
+                           else "not_drawn_z_irrelevant"
+                           if _z_notdrawn
                            else "record_order_inferred"),
             "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
                       "結果無效應（第二十六輪 C）" if _z_no_overlap
@@ -4288,9 +4335,54 @@ def _fp_zorder_evidence(controls):
                       "父面之上，疊放由容器樹深度優先序列化"
                       "決定（第二十七輪 D）"
                       if _z_ancestor
+                      else "clean 預覽不繪（Visible=False 證實/"
+                      "祖先隱藏/表單外停放幾何證實），z 對繪製"
+                      "結果無效應（第二十八輪 D）"
+                      if _z_notdrawn
                       else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
+    return controls
+
+
+def _fp_font_evidence(controls):
+    """第二十八輪 D：字型證據（原地寫 ctl["font_evidence"]）。
+    caption 類控制項 caption 空且證實（缺存空省略序列化或
+    已存空字串）且無解析字型者，設計時預覽無字形，字型對
+    繪製結果無效應，計證實子帶
+    font_no_glyphs_empty_caption_proven（同 z no_overlap /
+    picture mode_irrelevant 先例）；有字 caption 缺存字型
+    維持推定（預設名/大小未定案，不灌分）。"""
+    _cap_only = {"Label", "CommandButton", "CheckBox",
+                 "OptionButton", "Frame", "VBX:SSCommand",
+                 "VBX:SSPanel", "VBX:SSFrame", "VBX:SSCheck",
+                 "VBX:SSOption", "VBX:MhThreed", "VBX:Label3D",
+                 "VBX:Mh3dButn", "VBX:CGroupBox"}
+    _stored_src = ("ff00", "ff00-ff-u16", "ff00-seq",
+                   "vbx-prop11-seq", "vbx-prop15-seq",
+                   "vbx-prop22-seq", "vbx-prop33-seq",
+                   "vbx-prop0-seq")
+    for _c in controls:
+        _app = _c.get("appearance") or {}
+        _cap_proven = bool(
+            _c.get("caption") == ""
+            and (_c.get("caption_confidence") in (
+                     "證實", "預設證實")
+                 or _c.get("caption_source") in _stored_src))
+        _no_glyphs = bool(
+            _c.get("class_name") in _cap_only
+            and _c.get("geometry") and _cap_proven
+            and not _app.get("font"))
+        _c["font_evidence"] = {
+            "confidence": "證實" if _no_glyphs else "推定",
+            "basis_band": ("font_no_glyphs_empty_caption_proven"
+                           if _no_glyphs
+                           else "font_default_or_parsed_inferred"),
+            "basis": ("caption 空且證實、無解析字型，設計時"
+                      "預覽無字形，字型無效應（第二十八輪 D）"
+                      if _no_glyphs else
+                      "解析字型證實或缺存預設推定，見 appearance"
+                      " font/font_default 分級")}
     return controls
 
 
@@ -5231,6 +5323,7 @@ def _fp_parse_vb1_form(blob):
         _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
     _fp_menu_evidence(controls)  # 第二十六輪 C
     _fp_zorder_evidence(controls)
+    _fp_font_evidence(controls)  # 第二十八輪 D
     head_pics = [_fp_picture_meta(p, with_payload=True)
                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
     _head_end = min([c["record_off"] for c in controls
@@ -5686,6 +5779,7 @@ def form_preview_data(report, exe_path=None):
                     "no_record": True, "empty_slot": not name}))
         _fp_menu_evidence(controls)  # 第二十六輪 C
         _fp_zorder_evidence(controls)  # 第十五輪 E：z-order 證據
+        _fp_font_evidence(controls)  # 第二十八輪 D
         forms.append({"name": form.get("name") or "表單",
                       "caption": caption,
                       "caption_source": caption_source,

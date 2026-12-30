@@ -1,0 +1,33 @@
+{
+ "agg": {
+  "samples": 99,
+  "pool": 1494,
+  "core": 719,
+  "typed": 648,
+  "typed_zeroarg": 71,
+  "strict": 396,
+  "transfer": 389,
+  "transfer_by_source": {
+   "D": 119,
+   "A": 125,
+   "C": 83,
+   "B": 62
+  },
+  "nargs_inferred": 44,
+  "with_transfer": 1037,
+  "positions": 1846,
+  "positions_typed": 1741,
+  "byref_any": 105,
+  "calls": 3507,
+  "unique": 3481,
+  "multi": 26,
+  "none": 0
+ },
+ "type_grade": {
+  "('Integer', '強推定')": 1064,
+  "('String', '推定')": 514,
+  "('Any', '推定')": 159,
+  "('Long', '證實')": 86,
+  "('Long', '推定')": 23
+ }
+}

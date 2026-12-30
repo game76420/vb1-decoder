@@ -1,0 +1,5205 @@
+{
+ "weputil|wepabout|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed",
+   "Rattler",
+   "rodent"
+  ],
+  "vbnames": [
+   "WepAbout"
+  ]
+ },
+ "weputil|wepscore|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "Rattler",
+   "rodent"
+  ],
+  "vbnames": [
+   "WepScore"
+  ]
+ },
+ "weputil|wepfame|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "Rattler",
+   "rodent"
+  ],
+  "vbnames": [
+   "WepFame"
+  ]
+ },
+ "weputil|centerhwnd|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed",
+   "Rattler",
+   "rodent"
+  ],
+  "vbnames": [
+   "CenterHwnd"
+  ]
+ },
+ "weputil|fchkwepvers|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Rattler",
+   "rodent"
+  ],
+  "vbnames": [
+   "FChkWepVers"
+  ]
+ },
+ "kernel|getprivateprofileint|4": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "Rattler",
+   "TicTacDrop",
+   "WINWIS",
+   "WinEKG",
+   "rodent"
+  ],
+  "vbnames": [
+   "GetPrivateProfileInt"
+  ]
+ },
+ "kernel|writeprivateprofilestring|4": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "InContact",
+   "Rattler",
+   "TicTacDrop",
+   "VBDIAL",
+   "WINWIS",
+   "WinEKG",
+   "Winvelope41",
+   "rodent"
+  ],
+  "vbnames": [
+   "WritePrivateProfileString"
+  ]
+ },
+ "gdi|getdevicecaps|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "Rattler",
+   "SOTCALC",
+   "TicTacDrop",
+   "WinEKG",
+   "rodent"
+  ],
+  "vbnames": [
+   "GetDeviceCaps"
+  ]
+ },
+ "gdi|setrectrgn|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "SetRectRgn"
+  ]
+ },
+ "gdi|bitblt|9": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "DialWord",
+   "Empire15",
+   "GAPS",
+   "Jigsawed",
+   "MissileMaster",
+   "Rattler",
+   "SOTCALC",
+   "TicTacDrop",
+   "WINWIS",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "BitBlt"
+  ]
+ },
+ "gdi|combinergn|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "CombineRgn"
+  ]
+ },
+ "gdi|createrectrgn|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "CreateRectRgn"
+  ]
+ },
+ "gdi|deleteobject|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed",
+   "TicTacDrop",
+   "WINWIS"
+  ],
+  "vbnames": [
+   "DeleteObject"
+  ]
+ },
+ "user|drawicon|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "DrawIcon"
+  ]
+ },
+ "gdi|ellipse|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "Ellipse"
+  ]
+ },
+ "gdi|framergn|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "FrameRgn"
+  ]
+ },
+ "user|getfocus|0": {
+  "sig": [],
+  "samples": [
+   "JREHomeInventory",
+   "Jigsawed",
+   "MemoryAlert",
+   "Rockford",
+   "VBDIAL",
+   "WINWIS",
+   "WinEKG",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "GetFocus",
+   "getFocus",
+   "getfocus"
+  ]
+ },
+ "user|getmenu|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetMenu"
+  ]
+ },
+ "gdi|getstockobject|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "GetStockObject"
+  ]
+ },
+ "user|getsubmenu|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetSubMenu"
+  ]
+ },
+ "gdi|offsetrgn|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "OffsetRgn"
+  ]
+ },
+ "gdi|ptinregion|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "PtInRegion"
+  ]
+ },
+ "gdi|selectcliprgn|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Jigsawed"
+  ],
+  "vbnames": [
+   "SelectClipRgn"
+  ]
+ },
+ "user|setwindowpos|7": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "SOTCALC",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "SetWindowPos"
+  ]
+ },
+ "user|getwindow|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "SOTCALC"
+  ],
+  "vbnames": [
+   "GetWindow"
+  ]
+ },
+ "user|getparent|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit",
+   "SOTCALC"
+  ],
+  "vbnames": [
+   "GetParent"
+  ]
+ },
+ "user|getwindowlong|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "SOTCALC"
+  ],
+  "vbnames": [
+   "GetWindowLong"
+  ]
+ },
+ "kernel|getversion|0": {
+  "sig": [],
+  "samples": [
+   "HeapAlert",
+   "JREHomeInventory",
+   "MissileMaster",
+   "Register",
+   "SOTCALC",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetVersion"
+  ]
+ },
+ "kernel|_lclose|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Rockford"
+  ],
+  "vbnames": [
+   "lclose"
+  ]
+ },
+ "gdi|escape|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Any",
+    false
+   ],
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "Rockford",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "Escape"
+  ]
+ },
+ "gdi|createcompatibledc|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Rockford",
+   "TicTacDrop",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "CreateCompatibleDC"
+  ]
+ },
+ "gdi|selectobject|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Rockford",
+   "TicTacDrop",
+   "WINWIS",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "SelectObject"
+  ]
+ },
+ "gdi|stretchblt|11": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "Rockford",
+   "TicTacDrop",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "StretchBlt"
+  ]
+ },
+ "gdi|deletedc|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Rockford",
+   "TicTacDrop",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "DeleteDC"
+  ]
+ },
+ "user|getdoubleclicktime|0": {
+  "sig": [],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "GetDoubleClickTime"
+  ]
+ },
+ "kernel|getmodulehandle|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit",
+   "TicTacDrop",
+   "WINWIS",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetModuleHandle"
+  ]
+ },
+ "kernel|getmoduleusage|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "GetModuleUsage"
+  ]
+ },
+ "user|getdc|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "WINWIS"
+  ],
+  "vbnames": [
+   "GetDC"
+  ]
+ },
+ "user|releasedc|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "WINWIS"
+  ],
+  "vbnames": [
+   "ReleaseDC"
+  ]
+ },
+ "gdi|setbkcolor|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "SetBkColor"
+  ]
+ },
+ "gdi|rectangle|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "Rectangle"
+  ]
+ },
+ "gdi|createsolidbrush|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "CreateSolidBrush"
+  ]
+ },
+ "vbisammx|vmxcreate|6": {
+  "sig": [
+   [
+    "String",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Long",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxCreate"
+  ]
+ },
+ "vbisammx|vmxkill|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxKill"
+  ]
+ },
+ "vbisammx|vmxopen|4": {
+  "sig": [
+   [
+    "String",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxOpen"
+  ]
+ },
+ "vbisammx|vmxclose|1": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxClose"
+  ]
+ },
+ "vbisammx|vmxget|7": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxGet"
+  ]
+ },
+ "vbisammx|vmxput|4": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxPut"
+  ]
+ },
+ "vbisammx|vmxdelete|2": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxDelete"
+  ]
+ },
+ "vbisammx|vmxbof|2": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxBOF"
+  ]
+ },
+ "vbisammx|vmxeof|2": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxEOF"
+  ]
+ },
+ "vbisammx|vmxwritenote|3": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxWriteNote"
+  ]
+ },
+ "vbisammx|vmxreadnote|3": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxReadNote"
+  ]
+ },
+ "vbisammx|vmxflush|1": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxFlush"
+  ]
+ },
+ "vbisammx|vmxreturncode|1": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxReturnCode"
+  ]
+ },
+ "vbisammx|vmxencode|3": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxEncode"
+  ]
+ },
+ "vbisammx|vmxdecode|3": {
+  "sig": [
+   [
+    "String",
+    false
+   ],
+   [
+    "String",
+    false
+   ],
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "WINWIS"
+  ],
+  "vbnames": [
+   "VmxDecode"
+  ]
+ },
+ "user|setfocus|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "PutFocus"
+  ]
+ },
+ "pdqcomm|checksum|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "CheckSum"
+  ]
+ },
+ "pdqcomm|comeof|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComEof"
+  ]
+ },
+ "pdqcomm|comerr|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComErr"
+  ]
+ },
+ "pdqcomm|cominput|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComInput"
+  ]
+ },
+ "pdqcomm|comloc|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComLoc"
+  ]
+ },
+ "pdqcomm|crc16|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "CRC16"
+  ]
+ },
+ "pdqcomm|overrun|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "OverRun"
+  ]
+ },
+ "pdqcomm|pdqexist|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "PDQExist"
+  ]
+ },
+ "pdqcomm|pdqtimer|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "PDQTimer"
+  ]
+ },
+ "pdqcomm|scancodes|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ScanCodes"
+  ]
+ },
+ "pdqcomm|xoff|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "XOff"
+  ]
+ },
+ "pdqcomm|adjustrecbuffer|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "AdjustRecBuffer"
+  ]
+ },
+ "pdqcomm|closecom|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "CloseCom"
+  ]
+ },
+ "pdqcomm|comprint|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComPrint"
+  ]
+ },
+ "pdqcomm|computback|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "ComPutBack"
+  ]
+ },
+ "pdqcomm|dtr|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "DTR"
+  ]
+ },
+ "pdqcomm|endbreak|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "EndBreak"
+  ]
+ },
+ "pdqcomm|flushbuffer|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "FlushBuffer"
+  ]
+ },
+ "pdqcomm|flushsendbuffer|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "FlushSendBuffer"
+  ]
+ },
+ "pdqcomm|getlinestatus|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "GetLineStatus"
+  ]
+ },
+ "pdqcomm|getportconfig|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "GetPortConfig"
+  ]
+ },
+ "pdqcomm|opencom|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "OpenCom"
+  ]
+ },
+ "pdqcomm|rts|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "RTS"
+  ]
+ },
+ "pdqcomm|setactiveport|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "SetActivePort"
+  ]
+ },
+ "pdqcomm|setcom|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "SetCom"
+  ]
+ },
+ "pdqcomm|setcomerr|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "SetComErr"
+  ]
+ },
+ "pdqcomm|sethandshaking|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "SetHandshaking"
+  ]
+ },
+ "pdqcomm|startbreak|0": {
+  "sig": [],
+  "samples": [
+   "VBDIAL"
+  ],
+  "vbnames": [
+   "StartBreak"
+  ]
+ },
+ "sound|opensound|0": {
+  "sig": [],
+  "samples": [
+   "GoFigure",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "OpenSound"
+  ]
+ },
+ "sound|voicequeuesize|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure"
+  ],
+  "vbnames": [
+   "VoiceQueueSize"
+  ]
+ },
+ "sound|setvoicesound|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "SetVoiceSound"
+  ]
+ },
+ "sound|startsound|0": {
+  "sig": [],
+  "samples": [
+   "GoFigure",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "StartSound"
+  ]
+ },
+ "sound|closesound|0": {
+  "sig": [],
+  "samples": [
+   "GoFigure",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "CloseSound"
+  ]
+ },
+ "sound|waitsoundstate|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "WaitSoundState"
+  ]
+ },
+ "wep4util|wepabout|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure"
+  ],
+  "vbnames": [
+   "WepAbout"
+  ]
+ },
+ "wep4util|wepscore|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure"
+  ],
+  "vbnames": [
+   "WepScore"
+  ]
+ },
+ "wep4util|wepfame|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure"
+  ],
+  "vbnames": [
+   "WepFame"
+  ]
+ },
+ "wep4util|fchkwepvers|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "GoFigure"
+  ],
+  "vbnames": [
+   "FChkWepVers"
+  ]
+ },
+ "user|setparent|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "SetParent"
+  ]
+ },
+ "kernel|getprofileint|3": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "GetProfileInt"
+  ]
+ },
+ "mhen200|cvdmbf|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVDMBF"
+  ]
+ },
+ "mhen200|cvsmbf|1": {
+  "sig": [
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVSMBF"
+  ]
+ },
+ "mhen200|cvi|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVI"
+  ]
+ },
+ "mhen200|cvl|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVL"
+  ]
+ },
+ "mhen200|cvs|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVS"
+  ]
+ },
+ "mhen200|cvc|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVC"
+  ]
+ },
+ "mhen200|cvd|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "CVD"
+  ]
+ },
+ "mhen200|mhdefaultdrive|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhDefaultDrive"
+  ]
+ },
+ "mhen200|mhdirectoryexists|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhDirectoryExists"
+  ]
+ },
+ "mhen200|mhecode|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhEcode"
+  ]
+ },
+ "mhen200|mhexename|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhExeName"
+  ]
+ },
+ "mhen200|mhexepath|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhExePath"
+  ]
+ },
+ "mhen200|mhfileexists|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhFileExists"
+  ]
+ },
+ "mhen200|mhfiledatecompare|2": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhFileDateCompare"
+  ]
+ },
+ "mhen200|mhkillfiles|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhKillFiles"
+  ]
+ },
+ "mhen200|mhscrmono|4": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhScrMono"
+  ]
+ },
+ "mhen200|mhsetdefaultdrive|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhSetDefaultDrive"
+  ]
+ },
+ "mhen200|mhsystemdir|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhSystemDir"
+  ]
+ },
+ "mhen200|mhwindir|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhWinDir"
+  ]
+ },
+ "mhen200|mhwinversion|2": {
+  "sig": [
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Integer",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhWinVersion"
+  ]
+ },
+ "mhen200|mki|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKI"
+  ]
+ },
+ "mhen200|mkl|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKL"
+  ]
+ },
+ "mhen200|mkd|1": {
+  "sig": [
+   [
+    "Double",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKD"
+  ]
+ },
+ "mhen200|mkdmbf|1": {
+  "sig": [
+   [
+    "Double",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKDMBF"
+  ]
+ },
+ "mhen200|mks|1": {
+  "sig": [
+   [
+    "Single",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKS"
+  ]
+ },
+ "mhen200|mksmbf|1": {
+  "sig": [
+   [
+    "Single",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKSMBF"
+  ]
+ },
+ "mhen200|mkc|1": {
+  "sig": [
+   [
+    "Currency",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MKC"
+  ]
+ },
+ "mhen200|mhchoosecolor|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    false
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhChooseColor"
+  ]
+ },
+ "mhen200|mhfindtext|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhFindText"
+  ]
+ },
+ "mhen200|mhreplacetext|5": {
+  "sig": [
+   [
+    "String",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhReplaceText"
+  ]
+ },
+ "mhen200|mhloadcommdlg|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhLoadCommDlg"
+  ]
+ },
+ "mhen200|mhgettextdialog|3": {
+  "sig": [
+   [
+    "String",
+    false
+   ],
+   [
+    "Long",
+    false
+   ],
+   [
+    "String",
+    false
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhGetTextDialog"
+  ]
+ },
+ "mhen200|mhkilldialog|0": {
+  "sig": [],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhKillDialog"
+  ]
+ },
+ "mhen200|mhgetfiletitle|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "LabStats"
+  ],
+  "vbnames": [
+   "MhGetFileTitle"
+  ]
+ },
+ "gdi|createcompatiblebitmap|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "CreateCompatibleBitmap"
+  ]
+ },
+ "user|showcursor|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "ShowCursor"
+  ]
+ },
+ "wep4util|wepabout3|6": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "WepAbout3"
+  ]
+ },
+ "mmsystem|sndplaysound|2": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Register",
+   "TicTacDrop"
+  ],
+  "vbnames": [
+   "SndPlaySound",
+   "sndplaysound"
+  ]
+ },
+ "kernel|getmodulefilename|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster",
+   "PalaceOfDeceit",
+   "PatienceSolitaire",
+   "TicTacDrop",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetModuleFileName"
+  ]
+ },
+ "m4dll|v4auto_open|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4autoOpen"
+  ]
+ },
+ "m4dll|v4create_error|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4createError"
+  ]
+ },
+ "m4dll|v4date_format|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4dateFormat_cb"
+  ]
+ },
+ "m4dll|v4default_unique_error|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4defaultUniqueError"
+  ]
+ },
+ "m4dll|v4error_code|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4errorCode"
+  ]
+ },
+ "m4dll|v4open_error|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4OpenError"
+  ]
+ },
+ "m4dll|v4read_lock|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4readlock"
+  ]
+ },
+ "m4dll|v4safety|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4safety"
+  ]
+ },
+ "m4dll|v4tag_name_error|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4tagNameError"
+  ]
+ },
+ "m4dll|v4wait|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "c4wait"
+  ]
+ },
+ "m4dll|a4format|3": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "a4format_cb"
+  ]
+ },
+ "m4dll|a4init|3": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "a4init"
+  ]
+ },
+ "m4dll|d4append|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4append"
+  ]
+ },
+ "m4dll|d4append_start|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4appendstart"
+  ]
+ },
+ "m4dll|d4bottom|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4bottom"
+  ]
+ },
+ "m4dll|d4check|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4check"
+  ]
+ },
+ "m4dll|d4close|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4close"
+  ]
+ },
+ "m4dll|d4close_all|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4closeall"
+  ]
+ },
+ "m4dll|d4delete|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4delete"
+  ]
+ },
+ "m4dll|d4deleted|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4deleted"
+  ]
+ },
+ "m4dll|d4eof|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4eof"
+  ]
+ },
+ "m4dll|d4field|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4field"
+  ]
+ },
+ "m4dll|d4flush_all|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4flushall"
+  ]
+ },
+ "m4dll|d4flush_record|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4flushrecord"
+  ]
+ },
+ "m4dll|d4go|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4go"
+  ]
+ },
+ "m4dll|d4go_eof|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4goEof"
+  ]
+ },
+ "m4dll|v4init|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4init"
+  ]
+ },
+ "m4dll|v4init_undo|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4initundo"
+  ]
+ },
+ "m4dll|d4index|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4index"
+  ]
+ },
+ "m4dll|d4open|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4open"
+  ]
+ },
+ "m4dll|d4pack|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4pack"
+  ]
+ },
+ "m4dll|d4recall|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4recall"
+  ]
+ },
+ "m4dll|d4recno|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4recno"
+  ]
+ },
+ "m4dll|d4record|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4record"
+  ]
+ },
+ "m4dll|d4seek|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4seek"
+  ]
+ },
+ "m4dll|d4skip|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4skip"
+  ]
+ },
+ "m4dll|d4tag|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4tag"
+  ]
+ },
+ "m4dll|d4tag_default|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4tagDefault"
+  ]
+ },
+ "m4dll|d4tag_select|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Any",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4tagSelect"
+  ]
+ },
+ "m4dll|d4tag_selected|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4tagSelected"
+  ]
+ },
+ "m4dll|d4top|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4top"
+  ]
+ },
+ "m4dll|d4zap|3": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4zap"
+  ]
+ },
+ "m4dll|d4zap_data|3": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "d4zapData"
+  ]
+ },
+ "m4dll|e4free|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "e4free"
+  ]
+ },
+ "m4dll|e4parse|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "e4parse"
+  ]
+ },
+ "m4dll|e4true|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "e4true"
+  ]
+ },
+ "m4dll|f4assign|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assign"
+  ]
+ },
+ "m4dll|f4assign_char|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignChar"
+  ]
+ },
+ "m4dll|f4assign_double|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Double",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignDouble"
+  ]
+ },
+ "m4dll|f4assign_int|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignInt"
+  ]
+ },
+ "m4dll|f4assign_long|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignLong"
+  ]
+ },
+ "m4dll|f4assign_n|3": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignN"
+  ]
+ },
+ "m4dll|f4assign_ptr|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4assignPtr"
+  ]
+ },
+ "m4dll|f4blank|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4blank"
+  ]
+ },
+ "m4dll|f4char|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4char"
+  ]
+ },
+ "m4dll|f4decimals|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4decimals"
+  ]
+ },
+ "m4dll|f4data|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4data"
+  ]
+ },
+ "m4dll|f4double|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4double"
+  ]
+ },
+ "m4dll|f4int|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4int"
+  ]
+ },
+ "m4dll|f4len|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4len"
+  ]
+ },
+ "m4dll|f4long|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4long"
+  ]
+ },
+ "m4dll|f4name|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4name_cb"
+  ]
+ },
+ "m4dll|f4ncpy|3": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4ncpy"
+  ]
+ },
+ "m4dll|f4ptr|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4ptr"
+  ]
+ },
+ "m4dll|f4str|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4str_cb"
+  ]
+ },
+ "m4dll|f4true|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4true"
+  ]
+ },
+ "m4dll|f4type|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "f4type"
+  ]
+ },
+ "m4dll|i4close|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4close"
+  ]
+ },
+ "m4dll|i4lock|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4lock"
+  ]
+ },
+ "m4dll|i4open|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4open"
+  ]
+ },
+ "m4dll|i4reindex|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4reindex"
+  ]
+ },
+ "m4dll|i4tag|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4tag"
+  ]
+ },
+ "m4dll|i4unlock|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "i4unlock"
+  ]
+ },
+ "m4dll|u4ncpy|3": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "u4ncpy"
+  ]
+ },
+ "m4dll|u4commit|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "u4commit"
+  ]
+ },
+ "m4dll|v4cstring|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "v4Cstring"
+  ]
+ },
+ "m4dll|v4cstringfree|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory"
+  ],
+  "vbnames": [
+   "v4Cstringfree"
+  ]
+ },
+ "kernel|getwindowsdirectory|2": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster",
+   "Register"
+  ],
+  "vbnames": [
+   "GetWindowsDirectory"
+  ]
+ },
+ "kernel|getsystemdirectory|2": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "GetSystemDirectory"
+  ]
+ },
+ "user|getclassword|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster",
+   "PatienceSolitaire"
+  ],
+  "vbnames": [
+   "GetClassWord"
+  ]
+ },
+ "kernel|getfreespace|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster",
+   "NCC1701",
+   "Register",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetFreeSpace"
+  ]
+ },
+ "kernel|getwinflags|0": {
+  "sig": [],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster",
+   "NCC1701",
+   "Register"
+  ],
+  "vbnames": [
+   "GetWinFlags"
+  ]
+ },
+ "keyboard|getkeyboardtype|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "JREHomeInventory",
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "GetKeyBoardType"
+  ]
+ },
+ "qpro|getsystemresources|0": {
+  "sig": [],
+  "samples": [
+   "LottoWin"
+  ],
+  "vbnames": [
+   "GetSystemResources"
+  ]
+ },
+ "qpro|winver|0": {
+  "sig": [],
+  "samples": [
+   "LottoWin"
+  ],
+  "vbnames": [
+   "WinVer"
+  ]
+ },
+ "qpro|dosver|0": {
+  "sig": [],
+  "samples": [
+   "LottoWin"
+  ],
+  "vbnames": [
+   "DosVer"
+  ]
+ },
+ "toolhelp|localinfo|2": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "HeapAlert",
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "LocalInfo"
+  ]
+ },
+ "toolhelp|localfirst|2": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "HeapAlert",
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "LocalFirst"
+  ]
+ },
+ "toolhelp|localnext|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "HeapAlert",
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "LocalNext"
+  ]
+ },
+ "toolhelp|globalfirst|2": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "HeapAlert",
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "GlobalFirst"
+  ]
+ },
+ "toolhelp|globalnext|2": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "HeapAlert",
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "GlobalNext"
+  ]
+ },
+ "toolhelp|systemheapinfo|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "HeapAlert"
+  ],
+  "vbnames": [
+   "SystemHeapInfo"
+  ]
+ },
+ "user|getkeystate|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "Detour"
+  ],
+  "vbnames": [
+   "GetKeyState"
+  ]
+ },
+ "user|setsyscolors|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    false
+   ],
+   [
+    "Long",
+    false
+   ]
+  ],
+  "samples": [
+   "CSChange"
+  ],
+  "vbnames": [
+   "SetSysColors"
+  ]
+ },
+ "toolhelp|classfirst|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "ClassFirst"
+  ]
+ },
+ "toolhelp|classnext|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "ClassNext"
+  ]
+ },
+ "toolhelp|taskfirst|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "TaskFirst"
+  ]
+ },
+ "toolhelp|tasknext|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "TaskNext"
+  ]
+ },
+ "toolhelp|modulefirst|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "ModuleFirst"
+  ]
+ },
+ "toolhelp|modulenext|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "ModuleNext"
+  ]
+ },
+ "toolhelp|memmaninfo|1": {
+  "sig": [
+   [
+    "Any",
+    false
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "MemManInfo"
+  ]
+ },
+ "kernel|globaldosalloc|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "GlobalDOSAlloc"
+  ]
+ },
+ "kernel|globaldosfree|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MemoryAlert"
+  ],
+  "vbnames": [
+   "GlobalDosFree"
+  ]
+ },
+ "user|getdesktopwindow|0": {
+  "sig": [],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "GetDesktopWindow"
+  ]
+ },
+ "user|showwindow|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "ShowWindow"
+  ]
+ },
+ "user|setactivewindow|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster",
+   "WinEKG"
+  ],
+  "vbnames": [
+   "SetActiveWindow"
+  ]
+ },
+ "user|findwindow|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "FindWindow"
+  ]
+ },
+ "user|getnextwindow|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "GetNextWindow"
+  ]
+ },
+ "user|getwindowtext|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "GetWindowText"
+  ]
+ },
+ "user|messagebox|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MissileMaster"
+  ],
+  "vbnames": [
+   "MessageBox"
+  ]
+ },
+ "soundll|playnote|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "DialWord"
+  ],
+  "vbnames": [
+   "PlayNote"
+  ]
+ },
+ "user|loadmenu|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "LoadMenu"
+  ]
+ },
+ "user|setmenu|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "SetMenu"
+  ]
+ },
+ "user|hilitemenuitem|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "HiliteMenuItem"
+  ]
+ },
+ "user|getmenustring|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetMenuString"
+  ]
+ },
+ "user|getmenustate|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetMenuState"
+  ]
+ },
+ "user|drawmenubar|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "DrawMenuBar"
+  ]
+ },
+ "user|getsystemmenu|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetSystemMenu"
+  ]
+ },
+ "user|getmenuitemid|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetMenuItemID"
+  ]
+ },
+ "user|getmenuitemcount|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetMenuItemCount"
+  ]
+ },
+ "user|insertmenu|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Any",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "InsertMenu"
+  ]
+ },
+ "user|appendmenu|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Any",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "AppendMenu"
+  ]
+ },
+ "user|modifymenu|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Any",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "ModifyMenu"
+  ]
+ },
+ "user|removemenu|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "RemoveMenu"
+  ]
+ },
+ "user|deletemenu|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "DeleteMenu"
+  ]
+ },
+ "user|exitwindows|2": {
+  "sig": [
+   [
+    "Long",
+    true
+   ],
+   [
+    "Single",
+    false
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "ExitWindows"
+  ]
+ },
+ "user|getactivewindow|0": {
+  "sig": [],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetActiveWindow"
+  ]
+ },
+ "user|getsystemmetrics|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetSystemMetrics"
+  ]
+ },
+ "user|getfreesystemresources|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "GetFreeSystemResources"
+  ]
+ },
+ "user|flashwindow|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "WinEKG"
+  ],
+  "vbnames": [
+   "FlashWindow"
+  ]
+ },
+ "sound|scrlf|0": {
+  "sig": [],
+  "samples": [
+   "MixCase136"
+  ],
+  "vbnames": [
+   "sCRLF"
+  ]
+ },
+ "sound|scrlf|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MixCase136"
+  ],
+  "vbnames": [
+   "sCRLF"
+  ]
+ },
+ "sound|scrlf|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "MixCase136"
+  ],
+  "vbnames": [
+   "sCRLF"
+  ]
+ },
+ "kernel|freelibrary|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "FreeLibrary"
+  ]
+ },
+ "kernel|loadlibrary|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit",
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "LoadLibrary"
+  ]
+ },
+ "fmanager|psetup|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "Winvelope41"
+  ],
+  "vbnames": [
+   "PSetup"
+  ]
+ },
+ "user|opencomm|3": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "InContact"
+  ],
+  "vbnames": [
+   "OpenComm"
+  ]
+ },
+ "user|closecomm|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "InContact"
+  ],
+  "vbnames": [
+   "CloseComm"
+  ]
+ },
+ "user|writecomm|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "InContact"
+  ],
+  "vbnames": [
+   "WriteComm"
+  ]
+ },
+ "user|readcomm|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "InContact"
+  ],
+  "vbnames": [
+   "ReadComm"
+  ]
+ },
+ "ccfcurs|dwsethwndcursor|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwSetHwndCursor"
+  ]
+ },
+ "ccfcurs|dwsetcursor|3": {
+  "sig": [
+   [
+    "Any",
+    false
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwsetcursor"
+  ]
+ },
+ "ccfcurs|dwloadcursorfile|1": {
+  "sig": [
+   [
+    "String",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwloadcursorfile"
+  ]
+ },
+ "ccfcurs|dwdestroycursor|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwdestroycursor"
+  ]
+ },
+ "ccfcurs|dwcreatecursorfromicon|4": {
+  "sig": [
+   [
+    "String",
+    true
+   ],
+   [
+    "String",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwCreateCursorFromIcon"
+  ]
+ },
+ "ccfcurs|dwgetcursorposition|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwGetCursorPosition"
+  ]
+ },
+ "ccfcurs|dwgethwndforcursor|0": {
+  "sig": [],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwGetHwndForCursor"
+  ]
+ },
+ "ccfcurs|dwsetcursorposition|3": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwSetCursorPosition"
+  ]
+ },
+ "ccfcurs|dwclipcursor|5": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwClipCursor"
+  ]
+ },
+ "ccfcurs|dwxpixelstotwips|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwXPixelsToTwips"
+  ]
+ },
+ "ccfcurs|dwypixelstotwips|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwYPixelsToTwips"
+  ]
+ },
+ "ccfcurs|dwxtwipstopixels|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwXTwipsToPixels"
+  ]
+ },
+ "ccfcurs|dwytwipstopixels|1": {
+  "sig": [
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwYTwipsToPixels"
+  ]
+ },
+ "ccfcurs|dwgetcursormodule|0": {
+  "sig": [],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwGetCursorModule"
+  ]
+ },
+ "ccfcurs|dwgetinstance|0": {
+  "sig": [],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "dwGetInstance"
+  ]
+ },
+ "user|destroycursor|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "destroycursor"
+  ]
+ },
+ "user|setcapture|1": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "SetCapture"
+  ]
+ },
+ "user|releasecapture|0": {
+  "sig": [],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "ReleaseCapture"
+  ]
+ },
+ "user|getcursorpos|1": {
+  "sig": [
+   [
+    "Long",
+    false
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "getcursorpos"
+  ]
+ },
+ "user|setcursorpos|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "SetCursorPos"
+  ]
+ },
+ "user|getwindowword|2": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ]
+  ],
+  "samples": [
+   "PalaceOfDeceit"
+  ],
+  "vbnames": [
+   "GetWindowWord"
+  ]
+ },
+ "gdi|floodfill|4": {
+  "sig": [
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Integer",
+    true
+   ],
+   [
+    "Long",
+    true
+   ]
+  ],
+  "samples": [
+   "Empire15"
+  ],
+  "vbnames": [
+   "FloodFill"
+  ]
+ }
+}

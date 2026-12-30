@@ -1,0 +1,53 @@
+
+### explicit:DISPATCH_129_GUESS stmts=2
+ tokens: [((2, '0x35c9', 'DISPATCH_129_GUESS', ()), 1), ((3, '0x374f', 'DISPATCH_129_GUESS', ()), 1)]
+ 1x MeasurePleasure VB2 suoja_Proc2 @0x3be parts=['dispatch_guess()'] resid=['1', '5633', 'dispatch_guess()']
+    [('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x36ae', 'PUSH_IMM16', [5633]), ('0xe7b', 'INT_TO_LONG', []), ('0x35c9', 'DISPATCH_129_GUESS', [])]
+ 1x FontMonster VB3 seg5_Proc67 @0xcdc0 parts=['dispatch_guess()'] resid=['global_0380', 'var_seg5_0210', 'dispatch_guess()']
+    [('0x2a86', 'LOAD_GLOBAL_WORD', [896]), ('0x376d', 'TYPE_DESC_86', []), ('0x2aa3', 'LOAD', [528]), ('0x374f', 'DISPATCH_129_GUESS', [])]
+
+### explicit:DISPATCH_134_GUESS stmts=5
+ tokens: [((3, '0x36a4', 'DISPATCH_134_GUESS', ()), 5), ((3, '0x316d', 'LOAD_DESC_FARREF', (754,)), 1), ((3, '0x316d', 'LOAD_DESC_FARREF', (750,)), 1), ((3, '0x316d', 'LOAD_DESC_FARREF', (758,)), 1), ((3, '0x316d', 'LOAD_DESC_FARREF', (762,)), 1), ((3, '0x316d', 'LOAD_DESC_FARREF', (2288,)), 1)]
+ 5x MultiLabel VB3 Form1_Proc178 @0xae26 parts=['dispatch_guess()'] resid=['var_seg4_02f2', 'dispatch_guess()']
+    [('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x3692', 'FILE_INPUT_SETUP', []), ('0x316d', 'LOAD_DESC_FARREF', [754]), ('0x36a4', 'DISPATCH_134_GUESS', []), ('0x368c', 'FILE_INPUT_END', [])]
+
+### explicit:INT_BINOP_GUESS stmts=7
+ tokens: [((3, '0x34e5', 'INT_BINOP_GUESS', ()), 4), ((3, '0x315b', 'LOAD_DESC_FARREF', (202,)), 3), ((3, '0x2cc4', 'LOAD_DESC_C', (752,)), 1), ((3, '0x249e', 'FAR_STUB_GUESS', ()), 1), ((2, '0x2b50', 'LOAD_DESC_DWORD', (996,)), 1), ((2, '0x335f', 'INT_BINOP_GUESS', (34350,)), 1), ((2, '0x2b50', 'LOAD_DESC_DWORD', (1000,)), 1), ((2, '0x3359', 'INT_BINOP_GUESS', (34402,)), 1), ((2, '0x2b50', 'LOAD_DESC_DWORD', (1004,)), 1), ((2, '0x3359', 'INT_BINOP_GUESS', (34438,)), 1)]
+ 3x FontMonster VB3 seg5_Proc54 @0x78c0 parts=['var_seg5_00ca.field_0202'] resid=['var_seg5_00ca.field_0202']
+    [('0x315b', 'LOAD_DESC_FARREF', [202]), ('0x6bf1', 'LOAD_FIELD_DWORD_B', [514]), ('0x34e5', 'INT_BINOP_GUESS', []), ('0x7954', None, [])]
+ 2x Hurri101 VB2 Form1_Proc37 @0x862a parts=['GoTo @0x8686'] resid=['(local_03d8 And var_seg5_03e8)']
+    [('0x1f24', 'BRANCH', [34438]), ('0x2ca8', 'LOAD_LOCAL_LONG', [984]), ('0x2b50', 'LOAD_DESC_DWORD', [1000]), ('0x392f', 'AND_LONG', []), ('0x3359', 'INT_BINOP_GUESS', [34402])]
+ 1x FontMonster VB3 OKButton_Click @0x23b0 parts=['far_stub_call()'] resid=['var_seg18_02f0', 'far_stub_call()']
+    [('0x2cc4', 'LOAD_DESC_C', [752]), ('0x34e5', 'INT_BINOP_GUESS', []), ('0x249e', 'FAR_STUB_GUESS', [])]
+ 1x Hurri101 VB2 Form1_Proc37 @0x85fa parts=['(local_03d8 And var_seg5_03e4)'] resid=['(local_03d8 And var_seg5_03e4)']
+    [('0x2ca8', 'LOAD_LOCAL_LONG', [984]), ('0x2b50', 'LOAD_DESC_DWORD', [996]), ('0x392f', 'AND_LONG', []), ('0x335f', 'INT_BINOP_GUESS', [34350])]
+
+### explicit:VARIANT_OP_GUESS stmts=36
+ tokens: [((3, '0x3b4e', 'VARIANT_OP_GUESS', ()), 32), ((3, '0x43f9', 'VARIANT_OP_GUESS', ()), 4), ((3, '0x43e8', 'VARIANT_OP_GUESS', ()), 4), ((3, '0xcbd', 'LODS_OP_GUESS', (8970,)), 1), ((3, '0x2300', 'GRAPHICS_COORD_10_C', ()), 1), ((3, '0xcbd', 'LODS_OP_GUESS', (9016,)), 1), ((3, '0xcbd', 'LODS_OP_GUESS', (9062,)), 1), ((3, '0xcbd', 'LODS_OP_GUESS', (2552,)), 1)]
+ 12x DISKERS VB3 seg4_Proc7 @0x1f80 parts=['var_seg4_01d6 = "Printer drv"', 'GoTo @0x2166'] resid=[]
+    [('0x389a', 'PUSH_STRING_INLINE', [8070, 11]), ('0x3136', 'STORE_DESC_STRING_C', [470]), ('0x48ce', 'STMT_ENTRY_VAR', []), ('0x1f3e', 'BRANCH_DESC43', [8550]), ('0x2aa3', 'LOAD', [246]), ('0x3b4e', 'VARIANT_OP_GUESS', []), ('0xd43', 'IF_FALSE_INT_C', [8142, 8106])]
+ 11x DISKERS VB3 seg4_Proc7 @0x1dc6 parts=['GoTo @0x1ec4', 'If (var_seg4_00dc) = False Then GoTo @0x1dd6'] resid=[]
+    [('0x1f3e', 'BRANCH_DESC43', [7876]), ('0x2aa3', 'LOAD', [220]), ('0x3b4e', 'VARIANT_OP_GUESS', []), ('0xd43', 'IF_FALSE_INT_C', [7668, 7638])]
+ 7x FontMonster VB3 seg5_Proc0 @0xa8 parts=['GoTo @0x394', 'If (57) = False Then GoTo @0xba'] resid=[]
+    [('0x1f3e', 'BRANCH_DESC43', [916]), ('0x3834', 'PUSH_IMM16', [57]), ('0xe7b', 'INT_TO_LONG', []), ('0x3b4e', 'VARIANT_OP_GUESS', []), ('0xd43', 'IF_FALSE_INT_C', [276, 186])]
+ 2x DISKERS VB3 seg4_Proc7 @0x1f5e parts=['GoTo @0x2166', 'If (var_seg4_00f4) = False Then GoTo @0x1f7c'] resid=['local_01e6.field_01ea', 'local_01e6.field_01ea']
+    [('0x31ee', 'LOAD_LOCAL_ADDR_C', [486]), ('0x6bf1', 'LOAD_FIELD_DWORD_B', [490]), ('0xcff', 'DUP_SELECT_B', [8048]), ('0x48ce', 'STMT_ENTRY_VAR', []), ('0x1f3e', 'BRANCH_DESC43', [8550]), ('0x2aa3', 'LOAD', [244]), ('0x3b4e', 'VARIANT_OP_GUESS', []), ('0xd43', 'IF_FALSE_INT_C', [8094, 8060])]
+ 2x FONTMAN VB3 seg4_Proc13 @0x231c parts=['GoTo @0x237c', 'If ((select_expr = 71)) Then GoTo @0x233c Else GoTo @0x234e'] resid=['13', 'select_expr']
+    [('0x1f3e', 'BRANCH_DESC43', [9084]), ('0x3834', 'PUSH_IMM16', [13]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43f9', 'VARIANT_OP_GUESS', []), ('0xcbd', 'LODS_OP_GUESS', [9016]), ('0x232e', None, []), ('0x3834', 'PUSH_IMM16', [71]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43e8', 'VARIANT_OP_GUESS', []), ('0xd2f', 'IF_BRANCH2', [9038, 9020])]
+ 1x FONTMAN VB3 seg4_Proc13 @0x22f0 parts=['GoTo @0x237c', 'If ((select_expr = 12)) Then GoTo @0x230e Else GoTo @0x2320'] resid=[]
+    [('0x1f3e', 'BRANCH_DESC43', [9084]), ('0x37e5', 'PUSH_0', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43f9', 'VARIANT_OP_GUESS', []), ('0xcbd', 'LODS_OP_GUESS', [8970]), ('0x2300', 'GRAPHICS_COORD_10_C', []), ('0x3834', 'PUSH_IMM16', [12]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43e8', 'VARIANT_OP_GUESS', []), ('0xd2f', 'IF_BRANCH2', [8992, 8974])]
+
+### explicit:LODS_OP_GUESS stmts=72
+ tokens: [((3, '0x4fa6', 'LODS_OP_GUESS', (65510,)), 7), ((3, '0x2cc4', 'LOAD_DESC_C', (144,)), 7), ((3, '0x5170', 'FPU_CMP_GUESS', ()), 6), ((3, '0x4bc0', 'TABLE_DISPATCH_GUESS', ()), 4), ((3, '0x4d7d', 'LODS_OP_GUESS', (1, 426)), 4), ((3, '0x4fa6', 'LODS_OP_GUESS', (65508,)), 4), ((3, '0x4d7d', 'LODS_OP_GUESS', (1, 462)), 4), ((3, '0x43f9', 'VARIANT_OP_GUESS', ()), 4), ((3, '0x43e8', 'VARIANT_OP_GUESS', ()), 4), ((3, '0x4fa6', 'LODS_OP_GUESS', (65506,)), 3), ((3, '0x4a3a', 'LODS_OP_GUESS', (30,)), 3), ((3, '0x4a3a', 'LODS_OP_GUESS', (42,)), 3)]
+ 11x Infothek VB3 seg4_Proc0 @0x476 parts=['Left$(local_00dc, 1)'] resid=[]
+    [('0x4fa6', 'LODS_OP_GUESS', [65476]), ('0x65d9', 'PROC_CLEANUP', []), ('0xe5e', 'END_PROC', []), ('0xe5b', 'END_PROC2', [])]
+ 8x FONTMAN VB3 seg12_Proc9 @0xb6a parts=['If (local_00ba) = False Then GoTo @0xb8e', 'Call seg12_Proc10(local_00ba, global_003a)'] resid=[]
+    [('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [186]), ('0x4a3a', 'LODS_OP_GUESS', [30]), ('0x3503', 'IF_FALSE_INT', [2958]), ('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [186]), ('0x4fc3', 'DIM_LOCAL_C', []), ('0x2a86', 'LOAD_GLOBAL_WORD', [58]), ('0x6ad5', 'ARG_FRAME_STORE', [65534]), ('0x62dd', 'CALL_PROC', [2, 4352]), ('0x4ffc', 'CALL_FRAME', [1])]
+ 8x FONTMAN VB3 seg12_Proc12 @0xda2 parts=['If (local_00d2) = False Then GoTo @0xdbe', 'Call seg12_Proc13(local_00d2)'] resid=[]
+    [('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [210]), ('0x4a3a', 'LODS_OP_GUESS', [30]), ('0x3503', 'IF_FALSE_INT', [3518]), ('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [210]), ('0x4fc3', 'DIM_LOCAL_C', []), ('0x62dd', 'CALL_PROC', [1, 4520]), ('0x4ffc', 'CALL_FRAME', [1])]
+ 7x FONTMAN VB3 seg12_Proc5 @0x702 parts=['If (local_009c) = False Then GoTo @0x72e', 'Call seg12_Proc3(local_009c, var_seg12_0090, 0, -1)'] resid=[]
+    [('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [156]), ('0x4a3a', 'LODS_OP_GUESS', [30]), ('0x3503', 'IF_FALSE_INT', [1838]), ('0x4a7f', 'LOAD_LOCAL_DESC_FAR', [156]), ('0x4fc3', 'DIM_LOCAL_C', []), ('0x2cc4', 'LOAD_DESC_C', [144]), ('0x37e5', 'PUSH_0', []), ('0x6ad5', 'ARG_FRAME_STORE', [65532]), ('0x383d', 'PUSH_-1', []), ('0x6ad5', 'ARG_FRAME_STORE', [65534]), ('0x62dd', 'CALL_PROC', [4, 3960]), ('0x4ffc', 'CALL_FRAME', [1])]
+ 3x Infothek VB3 seg9_Proc16 @0x8ca parts=['LTrim$(var_seg9_0038(local_00c2))'] resid=[]
+    [('0x4fa6', 'LODS_OP_GUESS', [65506]), ('0x4fa6', 'LODS_OP_GUESS', [65510]), ('0x65d9', 'PROC_CLEANUP', []), ('0xe5e', 'END_PROC', []), ('0xe5b', 'END_PROC2', [])]
+ 3x FontMonster VB3 seg5_Proc5 @0x10b6 parts=['local_04e6'] resid=['local_04e6']
+    [('0x3200', 'LOAD_LOCAL_ADDR_C', [1254]), ('0x1d08', 'LODS_OP_GUESS', [65464]), ('0xfec', None, [])]

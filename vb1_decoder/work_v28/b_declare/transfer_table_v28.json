@@ -1,0 +1,4337 @@
+{
+ "chess|acceptconnection|2": [
+  "S4,I2",
+  1,
+  "B"
+ ],
+ "chess|acceptloop|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "chess|closewinsock|0": [
+  "",
+  1,
+  "B"
+ ],
+ "chess|loadwinsock|0": [
+  "",
+  1,
+  "B"
+ ],
+ "chess|recvdata|2": [
+  "I2,S4",
+  1,
+  "B"
+ ],
+ "chess|requestconnection|2": [
+  "I2,L4",
+  1,
+  "B"
+ ],
+ "chess|resolveaddr|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "chess|senddata|2": [
+  "I2,S4",
+  1,
+  "B"
+ ],
+ "chess|testforread|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "ctl3d|ctl3dautosubclass|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "ctl3d|ctl3dregister|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "ctl3d|ctl3dunregister|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "ctlhwnd|controlhwnd|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "diskstat|setfilehidden|2": [
+  "S4,S4",
+  1,
+  "B"
+ ],
+ "diskstat|setfilesystem|2": [
+  "S4,S4",
+  1,
+  "B"
+ ],
+ "fmonst|fmaddfont|5": [
+  "I2,S4,S4,S4,I2",
+  1,
+  "B"
+ ],
+ "fmonst|fmbeginfontchange|0": [
+  "",
+  1,
+  "B"
+ ],
+ "fmonst|fmendfontchange|0": [
+  "",
+  1,
+  "B"
+ ],
+ "fmonst|fmfontstatus|5": [
+  "I2,S4,S4,S4,I2",
+  1,
+  "B"
+ ],
+ "fmonst|fmgetversion|0": [
+  "",
+  1,
+  "B"
+ ],
+ "fmonst|fmproperlyloaded|0": [
+  "",
+  1,
+  "B"
+ ],
+ "fmonst|fmremovefont|3": [
+  "I2,I2,S4",
+  1,
+  "B"
+ ],
+ "gdi|abortdoc|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "gdi|addfontresource|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "gdi|bitblt|9": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,L4",
+  9,
+  "A"
+ ],
+ "gdi|createcompatiblebitmap|3": [
+  "I2,I2,I2",
+  3,
+  "A"
+ ],
+ "gdi|createcompatibledc|1": [
+  "I2",
+  7,
+  "A"
+ ],
+ "gdi|createfont|14": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,S4",
+  3,
+  "A"
+ ],
+ "gdi|createpen|3": [
+  "I2,I2,L4",
+  3,
+  "A"
+ ],
+ "gdi|createscalablefontresource|4": [
+  "I2,S4,S4,L4",
+  1,
+  "B"
+ ],
+ "gdi|createsolidbrush|1": [
+  "L4",
+  1,
+  "B"
+ ],
+ "gdi|deletedc|1": [
+  "I2",
+  7,
+  "A"
+ ],
+ "gdi|deleteobject|1": [
+  "I2",
+  6,
+  "A"
+ ],
+ "gdi|escape|5": [
+  "I2,I2,I2,L4,L4",
+  2,
+  "A"
+ ],
+ "gdi|extfloodfill|5": [
+  "I2,L4,I2,I2,I2",
+  1,
+  "B"
+ ],
+ "gdi|getbitmapbits|3": [
+  "I2,L4,L4",
+  1,
+  "B"
+ ],
+ "gdi|getdevicecaps|2": [
+  "I2,I2",
+  7,
+  "A"
+ ],
+ "gdi|getnearestcolor|2": [
+  "I2,L4",
+  1,
+  "B"
+ ],
+ "gdi|getstockobject|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "gdi|gettextextent|3": [
+  "I2,S4,I2",
+  1,
+  "B"
+ ],
+ "gdi|lineto|3": [
+  "I2,I2,I2",
+  2,
+  "A"
+ ],
+ "gdi|moveto|3": [
+  "I2,I2,I2",
+  2,
+  "A"
+ ],
+ "gdi|rectangle|5": [
+  "I2,I2,I2,I2,I2",
+  1,
+  "B"
+ ],
+ "gdi|removefontresource|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "gdi|restoredc|2": [
+  "I2,I2",
+  3,
+  "A"
+ ],
+ "gdi|savedc|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "gdi|selectobject|2": [
+  "I2,I2",
+  13,
+  "A"
+ ],
+ "gdi|setbitmapbits|3": [
+  "I2,L4,L4",
+  1,
+  "B"
+ ],
+ "gdi|setbkmode|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "gdi|setmapmode|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "gdi|setrop2|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "gdi|settextalign|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "gdi|settextcolor|2": [
+  "I2,L4",
+  1,
+  "B"
+ ],
+ "gdi|stretchblt|11": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2,I2,L4",
+  8,
+  "A"
+ ],
+ "gdi|textout|5": [
+  "I2,I2,I2,S4,I2",
+  3,
+  "A"
+ ],
+ "hotkey|createhk|4": [
+  "I2,I2,I2,I2",
+  1,
+  "B"
+ ],
+ "hotkey|killhk|1": [
+  "L4",
+  1,
+  "B"
+ ],
+ "kernel|_hread|3": [
+  "I2,L4,L4",
+  1,
+  "B"
+ ],
+ "kernel|_hwrite|3": [
+  "I2,L4,L4",
+  1,
+  "B"
+ ],
+ "kernel|_lclose|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "kernel|freelibrary|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "kernel|getdrivetype|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "kernel|getfreespace|1": [
+  "I2",
+  13,
+  "A"
+ ],
+ "kernel|getmodulefilename|3": [
+  "I2,S4,I2",
+  3,
+  "A"
+ ],
+ "kernel|getmodulehandle|1": [
+  "S4",
+  6,
+  "A"
+ ],
+ "kernel|getmoduleusage|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "kernel|getnumtasks|0": [
+  "",
+  1,
+  "B"
+ ],
+ "kernel|getprivateprofileint|4": [
+  "S4,S4,I2,S4",
+  12,
+  "A"
+ ],
+ "kernel|getprofileint|3": [
+  "S4,S4,I2",
+  5,
+  "A"
+ ],
+ "kernel|getsystemdirectory|2": [
+  "S4,I2",
+  4,
+  "A"
+ ],
+ "kernel|getversion|0": [
+  "",
+  20,
+  "A"
+ ],
+ "kernel|getwindowsdirectory|2": [
+  "S4,I2",
+  13,
+  "A"
+ ],
+ "kernel|getwinflags|0": [
+  "",
+  13,
+  "A"
+ ],
+ "kernel|globalalloc|2": [
+  "I2,L4",
+  4,
+  "A"
+ ],
+ "kernel|globalcompact|1": [
+  "L4",
+  1,
+  "B"
+ ],
+ "kernel|globalfree|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "kernel|globallock|1": [
+  "I2",
+  5,
+  "A"
+ ],
+ "kernel|globalunlock|1": [
+  "I2",
+  5,
+  "A"
+ ],
+ "kernel|hmemcpy|3": [
+  "A4,A4,L4",
+  2,
+  "A"
+ ],
+ "kernel|isdbcsleadbyte|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "kernel|loadlibrary|1": [
+  "S4",
+  3,
+  "A"
+ ],
+ "kernel|lstrcpy|2": [
+  "S4,S4",
+  3,
+  "A"
+ ],
+ "kernel|outputdebugstring|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "kernel|sethandlecount|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "kernel|winexec|2": [
+  "S4,I2",
+  5,
+  "A"
+ ],
+ "kernel|winexec|4": [
+  "I2,S4,I2,A4",
+  1,
+  "B"
+ ],
+ "messrecd|messagereceived|0": [
+  "",
+  1,
+  "B"
+ ],
+ "messrecd|setthehook|0": [
+  "",
+  1,
+  "B"
+ ],
+ "messrecd|unsetthehook|0": [
+  "",
+  1,
+  "B"
+ ],
+ "mmsystem|mciexecute|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "mmsystem|mcigeterrorstring|3": [
+  "L4,S4,I2",
+  2,
+  "A"
+ ],
+ "mmsystem|mcisendstring|4": [
+  "S4,S4,I2,I2",
+  1,
+  "B"
+ ],
+ "mmsystem|sndplaysound|2": [
+  "S4,I2",
+  12,
+  "A"
+ ],
+ "mmsystem|waveoutgetnumdevs|0": [
+  "",
+  4,
+  "A"
+ ],
+ "nddeapi|nddegetnodename|2": [
+  "S4,L4",
+  1,
+  "B"
+ ],
+ "nddeapi|nddesharedel|3": [
+  "L4,S4,I2",
+  1,
+  "B"
+ ],
+ "nedcalc|get_version|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "nedcalc|init_ned|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "netdlg|mywnetserverbrowsedialog|3": [
+  "I2,S4,S4",
+  1,
+  "B"
+ ],
+ "pporient|pporient|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "printenv|getsetprinter|4": [
+  "I2,I2,I2,I2",
+  1,
+  "B"
+ ],
+ "psetup|doprintersetup|4": [
+  "I2,S4,S4,S4",
+  2,
+  "A"
+ ],
+ "pvcsvmw|pvcscomputearchivename|3": [
+  "S4,S4,I2",
+  1,
+  "B"
+ ],
+ "pvcsvmw|pvcsgeterrormessage|3": [
+  "I2,S4,I2",
+  1,
+  "B"
+ ],
+ "pvcsvmw|pvcsgetrevision|10": [
+  "I2,S4,S4,L4,L4,L4,S4,S4,L4,L4",
+  1,
+  "B"
+ ],
+ "pvcsvmw|pvcsqueryconfiguration|4": [
+  "S4,S4,I2,L4",
+  1,
+  "B"
+ ],
+ "qcard|abortdrag|0": [
+  "",
+  3,
+  "A"
+ ],
+ "qcard|adjustcardblocked|2": [
+  "I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|dealcard|4": [
+  "I2,I2,I2,I2",
+  4,
+  "A"
+ ],
+ "qcard|dodrag|3": [
+  "I2,I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|drawback|4": [
+  "I2,I2,I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|drawcard|4": [
+  "I2,I2,I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|drawsymbol|4": [
+  "I2,I2,I2,I2",
+  4,
+  "A"
+ ],
+ "qcard|enddrag|3": [
+  "I2,I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|getcardblocked|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "qcard|getcardcolor|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "qcard|getcardsuit|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "qcard|getcardvalue|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "qcard|getcardx|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "qcard|getcardy|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "qcard|getuser2|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "qcard|getuser3|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "qcard|getuser4|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "qcard|initdrag|3": [
+  "I2,I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|initializedeck|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "qcard|iscarddisabled|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "qcard|iscardvisible|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "qcard|pointinfreecard|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|removecard|2": [
+  "I2,I2",
+  4,
+  "A"
+ ],
+ "qcard|returndrag|4": [
+  "I2,I2,I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|setcarddisabled|2": [
+  "I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|setcardstatus|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "qcard|setcardvisible|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "qcard|setcurrentback|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "qcard|setdefaultvalues|0": [
+  "",
+  4,
+  "A"
+ ],
+ "qcard|setuser2|2": [
+  "I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|setuser3|2": [
+  "I2,I2",
+  3,
+  "A"
+ ],
+ "qcard|setuser4|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "qpro200|lower|1": [
+  "L4",
+  1,
+  "B"
+ ],
+ "qpro200|upper|1": [
+  "L4",
+  1,
+  "B"
+ ],
+ "qsearch|findfile|3": [
+  "S4,S4,I2",
+  1,
+  "B"
+ ],
+ "shell|dragacceptfiles|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "shell|dragfinish|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "shell|dragqueryfile|4": [
+  "I2,I2,S4,I2",
+  1,
+  "B"
+ ],
+ "shell|extracticon|3": [
+  "I2,S4,I2",
+  1,
+  "B"
+ ],
+ "shell|shellabout|4": [
+  "I2,S4,S4,I2",
+  1,
+  "B"
+ ],
+ "shell|shellexecute|6": [
+  "I2,L4,S4,L4,S4,I2",
+  1,
+  "B"
+ ],
+ "tivlib|usrname|0": [
+  "",
+  1,
+  "B"
+ ],
+ "user|bringwindowtotop|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "user|closecomm|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "user|drawicon|4": [
+  "I2,I2,I2,I2",
+  1,
+  "B"
+ ],
+ "user|exitwindowsexec|2": [
+  "S4,S4",
+  1,
+  "B"
+ ],
+ "user|exitwindows|2": [
+  "L4,I2",
+  2,
+  "A"
+ ],
+ "user|flushcomm|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "user|getactivewindow|0": [
+  "",
+  2,
+  "A"
+ ],
+ "user|getclassword|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "user|getcommeventmask|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "user|getdc|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "user|getdoubleclicktime|0": [
+  "",
+  1,
+  "B"
+ ],
+ "user|getfocus|0": [
+  "",
+  4,
+  "A"
+ ],
+ "user|getfreesystemresources|1": [
+  "I2",
+  8,
+  "A"
+ ],
+ "user|getmenu|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "user|getnextwindow|2": [
+  "I2,I2",
+  2,
+  "A"
+ ],
+ "user|getsubmenu|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "user|getsyscolor|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "user|getsystemmenu|2": [
+  "I2,I2",
+  4,
+  "A"
+ ],
+ "user|getsystemmetrics|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "user|gettickcount|0": [
+  "",
+  6,
+  "A"
+ ],
+ "user|getwindowdc|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "user|getwindowlong|2": [
+  "I2,I2",
+  4,
+  "A"
+ ],
+ "user|getwindowtask|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "user|getwindowtextlength|1": [
+  "I2",
+  2,
+  "A"
+ ],
+ "user|getwindowtext|3": [
+  "I2,S4,I2",
+  4,
+  "A"
+ ],
+ "user|getwindowword|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "user|getwindow|2": [
+  "I2,I2",
+  5,
+  "A"
+ ],
+ "user|iswindow|1": [
+  "I2",
+  3,
+  "A"
+ ],
+ "user|loadbitmap|2": [
+  "I2,S4",
+  1,
+  "B"
+ ],
+ "user|messagebeep|1": [
+  "I2",
+  4,
+  "A"
+ ],
+ "user|opencomm|3": [
+  "S4,I2,I2",
+  2,
+  "A"
+ ],
+ "user|postmessage|4": [
+  "I2,I2,I2,S4",
+  2,
+  "A"
+ ],
+ "user|readcomm|3": [
+  "I2,S4,I2",
+  2,
+  "A"
+ ],
+ "user|releasedc|2": [
+  "I2,I2",
+  4,
+  "A"
+ ],
+ "user|removemenu|3": [
+  "I2,I2,I2",
+  4,
+  "A"
+ ],
+ "user|setcommeventmask|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "user|setcursorpos|2": [
+  "I2,I2",
+  4,
+  "A"
+ ],
+ "user|setfocus|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "user|setwindowlong|3": [
+  "I2,I2,L4",
+  4,
+  "A"
+ ],
+ "user|setwindowpos|4": [
+  "I2,I2,I2,A4",
+  1,
+  "B"
+ ],
+ "user|setwindowpos|7": [
+  "I2,I2,I2,I2,I2,I2,I2",
+  6,
+  "A"
+ ],
+ "user|setwindowtext|2": [
+  "I2,S4",
+  1,
+  "B"
+ ],
+ "user|setwindowword|3": [
+  "I2,I2,I2",
+  2,
+  "A"
+ ],
+ "user|showwindow|2": [
+  "I2,I2",
+  5,
+  "A"
+ ],
+ "user|showwindow|4": [
+  "I2,I2,S4,I2",
+  1,
+  "B"
+ ],
+ "user|trackpopupmenu|7": [
+  "I2,I2,I2,I2,I2,I2,L4",
+  1,
+  "B"
+ ],
+ "user|winhelp|3": [
+  "S4,S4,S4",
+  1,
+  "B"
+ ],
+ "user|writecomm|3": [
+  "I2,S4,I2",
+  2,
+  "A"
+ ],
+ "vbcards|cardversion|0": [
+  "",
+  1,
+  "B"
+ ],
+ "vbcards|getcard|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "vbcards|samecardvalue|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "vbcards|samesuit|2": [
+  "I2,I2",
+  1,
+  "B"
+ ],
+ "vbisammx|vmxclose|1": [
+  "L4",
+  2,
+  "A"
+ ],
+ "vbisammx|vmxkill|1": [
+  "A4",
+  2,
+  "A"
+ ],
+ "vbprint|printername|1": [
+  "S4",
+  1,
+  "B"
+ ],
+ "ver|getfileversioninfo|4": [
+  "S4,L4,L4,S4",
+  1,
+  "B"
+ ],
+ "winglib|diskfreespace|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "winsock|closesocket|1": [
+  "I2",
+  1,
+  "B"
+ ],
+ "winsock|wsacancelblockingcall|0": [
+  "",
+  1,
+  "B"
+ ],
+ "winsock|wsaisblocking|0": [
+  "",
+  1,
+  "B"
+ ],
+ "ccfcurs|dwclipcursor|5": [
+  "I2,I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwcreatecursorfromicon|4": [
+  "S4,S4,I2,I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwdestroycursor|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwgetcursormodule|0": [
+  "",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwgetcursorposition|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwgethwndforcursor|0": [
+  "",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwgetinstance|0": [
+  "",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwloadcursorfile|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwsetcursorposition|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwsetcursor|3": [
+  "A4,I2,I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwsethwndcursor|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwxpixelstotwips|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwxtwipstopixels|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwypixelstotwips|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "ccfcurs|dwytwipstopixels|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "fmanager|psetup|4": [
+  "I2,S4,S4,S4",
+  1,
+  "C"
+ ],
+ "gdi|combinergn|4": [
+  "I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|createrectrgn|4": [
+  "I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|ellipse|5": [
+  "I2,I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|floodfill|4": [
+  "I2,I2,I2,L4",
+  1,
+  "C"
+ ],
+ "gdi|framergn|5": [
+  "I2,I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|offsetrgn|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|ptinregion|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|selectcliprgn|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "gdi|setbkcolor|2": [
+  "I2,L4",
+  1,
+  "C"
+ ],
+ "gdi|setrectrgn|5": [
+  "I2,I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "kernel|globaldosalloc|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "kernel|globaldosfree|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "kernel|writeprivateprofilestring|4": [
+  "S4,S4,S4,S4",
+  8,
+  "C"
+ ],
+ "keyboard|getkeyboardtype|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "m4dll|a4format|3": [
+  "S4,S4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|a4init|3": [
+  "S4,S4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4append_start|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|d4append|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4bottom|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4check|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4close_all|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4close|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4deleted|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4delete|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4eof|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4field|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4flush_all|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4flush_record|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4go_eof|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4go|2": [
+  "L4,L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4index|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4open|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4pack|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4recall|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4recno|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4record|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4seek|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4skip|2": [
+  "L4,L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4tag_default|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4tag_selected|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4tag_select|2": [
+  "L4,A4",
+  1,
+  "C"
+ ],
+ "m4dll|d4tag|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|d4top|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4zap_data|3": [
+  "L4,L4,L4",
+  1,
+  "C"
+ ],
+ "m4dll|d4zap|3": [
+  "L4,L4,L4",
+  1,
+  "C"
+ ],
+ "m4dll|e4free|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|e4parse|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|e4true|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_char|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_double|2": [
+  "L4,D8",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_int|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_long|2": [
+  "L4,L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_n|3": [
+  "L4,S4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign_ptr|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4assign|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|f4blank|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4char|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4data|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4decimals|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4double|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4int|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4len|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4long|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4name|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4ncpy|3": [
+  "L4,S4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|f4ptr|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4str|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4true|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|f4type|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|i4close|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|i4lock|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|i4open|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|i4reindex|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|i4tag|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|i4unlock|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|u4commit|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|u4ncpy|3": [
+  "S4,L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4auto_open|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4create_error|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4cstringfree|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|v4cstring|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "m4dll|v4date_format|2": [
+  "L4,S4",
+  1,
+  "C"
+ ],
+ "m4dll|v4default_unique_error|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4error_code|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4init_undo|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "m4dll|v4init|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4open_error|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4read_lock|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4safety|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4tag_name_error|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "m4dll|v4wait|2": [
+  "L4,I2",
+  1,
+  "C"
+ ],
+ "mhen200|cvc|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|cvdmbf|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "mhen200|cvd|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|cvi|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|cvl|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|cvsmbf|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "mhen200|cvs|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhchoosecolor|4": [
+  "I2,L4,l4,L4",
+  1,
+  "C"
+ ],
+ "mhen200|mhdefaultdrive|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhdirectoryexists|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhecode|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhexename|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "mhen200|mhexepath|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "mhen200|mhfiledatecompare|2": [
+  "S4,S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhfileexists|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhfindtext|4": [
+  "I2,I2,l4,s4",
+  1,
+  "C"
+ ],
+ "mhen200|mhgetfiletitle|1": [
+  "S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhgettextdialog|3": [
+  "s4,l4,s4",
+  1,
+  "C"
+ ],
+ "mhen200|mhkilldialog|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhkillfiles|2": [
+  "I2,S4",
+  1,
+  "C"
+ ],
+ "mhen200|mhloadcommdlg|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhreplacetext|5": [
+  "s4,I2,I2,l4,s4",
+  1,
+  "C"
+ ],
+ "mhen200|mhscrmono|4": [
+  "S4,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "mhen200|mhsetdefaultdrive|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "mhen200|mhsystemdir|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhwindir|0": [
+  "",
+  1,
+  "C"
+ ],
+ "mhen200|mhwinversion|2": [
+  "i2,i2",
+  1,
+  "C"
+ ],
+ "mhen200|mkc|1": [
+  "c8",
+  1,
+  "C"
+ ],
+ "mhen200|mkdmbf|1": [
+  "d8",
+  1,
+  "C"
+ ],
+ "mhen200|mkd|1": [
+  "d8",
+  1,
+  "C"
+ ],
+ "mhen200|mki|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "mhen200|mkl|1": [
+  "L4",
+  1,
+  "C"
+ ],
+ "mhen200|mksmbf|1": [
+  "f4",
+  1,
+  "C"
+ ],
+ "mhen200|mks|1": [
+  "f4",
+  1,
+  "C"
+ ],
+ "pdqcomm|adjustrecbuffer|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|checksum|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|closecom|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|comeof|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|comerr|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|cominput|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|comloc|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|comprint|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|computback|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|crc16|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|dtr|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|endbreak|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|flushbuffer|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|flushsendbuffer|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|getlinestatus|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "pdqcomm|getportconfig|2": [
+  "I2,A4",
+  1,
+  "C"
+ ],
+ "pdqcomm|opencom|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|overrun|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|pdqexist|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|pdqtimer|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|rts|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|scancodes|2": [
+  "I2,s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|setactiveport|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|setcomerr|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "pdqcomm|setcom|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "pdqcomm|sethandshaking|1": [
+  "s4",
+  1,
+  "C"
+ ],
+ "pdqcomm|startbreak|0": [
+  "",
+  1,
+  "C"
+ ],
+ "pdqcomm|xoff|0": [
+  "",
+  1,
+  "C"
+ ],
+ "qpro|dosver|0": [
+  "",
+  1,
+  "C"
+ ],
+ "qpro|getsystemresources|0": [
+  "",
+  1,
+  "C"
+ ],
+ "qpro|winver|0": [
+  "",
+  1,
+  "C"
+ ],
+ "soundll|playnote|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "sound|closesound|0": [
+  "",
+  2,
+  "C"
+ ],
+ "sound|opensound|0": [
+  "",
+  2,
+  "C"
+ ],
+ "sound|scrlf|0": [
+  "",
+  1,
+  "C"
+ ],
+ "sound|scrlf|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "sound|scrlf|3": [
+  "I2,L4,I2",
+  1,
+  "C"
+ ],
+ "sound|setvoicesound|3": [
+  "I2,L4,I2",
+  2,
+  "C"
+ ],
+ "sound|startsound|0": [
+  "",
+  2,
+  "C"
+ ],
+ "sound|voicequeuesize|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "sound|waitsoundstate|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "toolhelp|classfirst|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|classnext|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|globalfirst|2": [
+  "A4,I2",
+  2,
+  "C"
+ ],
+ "toolhelp|globalnext|2": [
+  "A4,I2",
+  2,
+  "C"
+ ],
+ "toolhelp|localfirst|2": [
+  "A4,I2",
+  2,
+  "C"
+ ],
+ "toolhelp|localinfo|2": [
+  "A4,I2",
+  2,
+  "C"
+ ],
+ "toolhelp|localnext|1": [
+  "A4",
+  2,
+  "C"
+ ],
+ "toolhelp|memmaninfo|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|modulefirst|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|modulenext|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|systemheapinfo|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|taskfirst|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "toolhelp|tasknext|1": [
+  "A4",
+  1,
+  "C"
+ ],
+ "user|appendmenu|4": [
+  "I2,I2,I2,A4",
+  1,
+  "C"
+ ],
+ "user|deletemenu|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "user|destroycursor|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "user|drawmenubar|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "user|findwindow|2": [
+  "L4,L4",
+  1,
+  "C"
+ ],
+ "user|flashwindow|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "user|getcursorpos|1": [
+  "l4",
+  1,
+  "C"
+ ],
+ "user|getdesktopwindow|0": [
+  "",
+  1,
+  "C"
+ ],
+ "user|getkeystate|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "user|getmenuitemcount|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "user|getmenuitemid|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "user|getmenustate|3": [
+  "I2,I2,I2",
+  1,
+  "C"
+ ],
+ "user|getmenustring|5": [
+  "I2,I2,S4,I2,I2",
+  1,
+  "C"
+ ],
+ "user|getparent|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "user|hilitemenuitem|4": [
+  "I2,I2,I2,I2",
+  1,
+  "C"
+ ],
+ "user|insertmenu|5": [
+  "I2,I2,I2,I2,A4",
+  1,
+  "C"
+ ],
+ "user|loadmenu|2": [
+  "I2,S4",
+  1,
+  "C"
+ ],
+ "user|messagebox|4": [
+  "I2,S4,S4,I2",
+  1,
+  "C"
+ ],
+ "user|modifymenu|5": [
+  "I2,I2,I2,I2,A4",
+  1,
+  "C"
+ ],
+ "user|releasecapture|0": [
+  "",
+  1,
+  "C"
+ ],
+ "user|setactivewindow|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "user|setcapture|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "user|setmenu|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "user|setparent|2": [
+  "I2,I2",
+  1,
+  "C"
+ ],
+ "user|setsyscolors|3": [
+  "I2,i2,l4",
+  1,
+  "C"
+ ],
+ "user|showcursor|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "vbisammx|vmxbof|2": [
+  "i2,i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxcreate|6": [
+  "s4,i2,l4,i2,i2,s4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxdecode|3": [
+  "s4,s4,A4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxdelete|2": [
+  "i2,s4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxencode|3": [
+  "A4,s4,s4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxeof|2": [
+  "i2,i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxflush|1": [
+  "i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxget|7": [
+  "i2,i2,i2,s4,s4,s4,A4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxopen|4": [
+  "s4,i2,i2,i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxput|4": [
+  "i2,s4,A4,i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxreadnote|3": [
+  "i2,s4,s4",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxreturncode|1": [
+  "i2",
+  1,
+  "C"
+ ],
+ "vbisammx|vmxwritenote|3": [
+  "i2,s4,s4",
+  1,
+  "C"
+ ],
+ "wep4util|fchkwepvers|1": [
+  "I2",
+  1,
+  "C"
+ ],
+ "wep4util|wepabout3|6": [
+  "I2,I2,S4,S4,S4,S4",
+  1,
+  "C"
+ ],
+ "wep4util|wepabout|5": [
+  "I2,I2,S4,S4,S4",
+  1,
+  "C"
+ ],
+ "wep4util|wepfame|2": [
+  "I2,S4",
+  1,
+  "C"
+ ],
+ "wep4util|wepscore|3": [
+  "I2,S4,L4",
+  1,
+  "C"
+ ],
+ "weputil|centerhwnd|1": [
+  "I2",
+  3,
+  "C"
+ ],
+ "weputil|fchkwepvers|1": [
+  "I2",
+  2,
+  "C"
+ ],
+ "weputil|wepabout|5": [
+  "I2,I2,S4,S4,S4",
+  3,
+  "C"
+ ],
+ "weputil|wepfame|2": [
+  "I2,S4",
+  2,
+  "C"
+ ],
+ "weputil|wepscore|3": [
+  "I2,S4,L4",
+  2,
+  "C"
+ ],
+ "commdlg|choosecolor|1": [
+  "U:CHOOSECOLOR4",
+  0,
+  "D"
+ ],
+ "commdlg|getopenfilename|1": [
+  "U:OPENFILENAME4",
+  0,
+  "D"
+ ],
+ "commdlg|getsavefilename|1": [
+  "U:OPENFILENAME4",
+  0,
+  "D"
+ ],
+ "gdi|animatepalette|4": [
+  "I2,I2,I2,U:PALETTEENTRY4",
+  0,
+  "D"
+ ],
+ "gdi|arc|9": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|chord|9": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|closemetafile|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|copymetafile|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "gdi|createbitmapindirect|1": [
+  "U:BITMAP4",
+  0,
+  "D"
+ ],
+ "gdi|createbitmap|5": [
+  "I2,I2,I2,I2,A4",
+  0,
+  "D"
+ ],
+ "gdi|createbrushindirect|1": [
+  "U:LOGBRUSH4",
+  0,
+  "D"
+ ],
+ "gdi|createdc|4": [
+  "S4,S4,S4,A4",
+  0,
+  "D"
+ ],
+ "gdi|createdibitmap|6": [
+  "I2,U:BITMAPINFOHEADER4,L4,A4,U:BITMAPINFO4,I2",
+  0,
+  "D"
+ ],
+ "gdi|createdibpatternbrush|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|creatediscardablebitmap|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|createellipticrgnindirect|1": [
+  "U:RECT4",
+  0,
+  "D"
+ ],
+ "gdi|createellipticrgn|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|createfontindirect|1": [
+  "U:LOGFONT4",
+  0,
+  "D"
+ ],
+ "gdi|createhatchbrush|2": [
+  "I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|createic|4": [
+  "S4,S4,S4,A4",
+  0,
+  "D"
+ ],
+ "gdi|createmetafile|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "gdi|createpalette|1": [
+  "U:LOGPALETTE4",
+  0,
+  "D"
+ ],
+ "gdi|createpatternbrush|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|createpenindirect|1": [
+  "U:LOGPEN4",
+  0,
+  "D"
+ ],
+ "gdi|createpolygonrgn|3": [
+  "U:POINTAPI4,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|createpolypolygonrgn|4": [
+  "U:POINTAPI4,i2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|createrectrgnindirect|1": [
+  "U:RECT4",
+  0,
+  "D"
+ ],
+ "gdi|createroundrectrgn|6": [
+  "I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|deletemetafile|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|dptolp|3": [
+  "I2,U:POINTAPI4,I2",
+  0,
+  "D"
+ ],
+ "gdi|equalrgn|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|excludecliprect|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|exttextout|8": [
+  "I2,I2,I2,I2,U:RECT4,S4,I2,i2",
+  0,
+  "D"
+ ],
+ "gdi|fillrgn|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|getaspectratiofilter|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getbitmapdimension|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getbkcolor|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getbkmode|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getbrushorg|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getcharwidth|4": [
+  "I2,I2,I2,i2",
+  0,
+  "D"
+ ],
+ "gdi|getclipbox|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "gdi|getcurrentposition|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getdcorg|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getdibits|7": [
+  "I2,I2,I2,I2,A4,U:BITMAPINFO4,I2",
+  0,
+  "D"
+ ],
+ "gdi|getenvironment|3": [
+  "S4,S4,I2",
+  0,
+  "D"
+ ],
+ "gdi|getmapmode|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getmetafilebits|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getmetafile|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "gdi|getnearestpaletteindex|2": [
+  "I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|getobject|3": [
+  "I2,I2,A4",
+  0,
+  "D"
+ ],
+ "gdi|getpaletteentries|4": [
+  "I2,I2,I2,U:PALETTEENTRY4",
+  0,
+  "D"
+ ],
+ "gdi|getpixel|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|getpolyfillmode|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getrgnbox|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "gdi|getrop2|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getstretchbltmode|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getsystempaletteentries|4": [
+  "I2,I2,I2,U:PALETTEENTRY4",
+  0,
+  "D"
+ ],
+ "gdi|getsystempaletteuse|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|gettabbedtextextent|5": [
+  "I2,S4,I2,I2,i2",
+  0,
+  "D"
+ ],
+ "gdi|gettextalign|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|gettextcharacterextra|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|gettextcolor|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|gettextface|3": [
+  "I2,I2,S4",
+  0,
+  "D"
+ ],
+ "gdi|gettextmetrics|2": [
+  "I2,U:TEXTMETRIC4",
+  0,
+  "D"
+ ],
+ "gdi|getviewportext|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getviewportorg|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getwindowext|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|getwindoworg|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|intersectcliprect|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|invertrgn|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|lptodp|3": [
+  "I2,U:POINTAPI4,I2",
+  0,
+  "D"
+ ],
+ "gdi|muldiv|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|offsetcliprgn|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|offsetviewportorg|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|offsetwindoworg|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|paintrgn|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|patblt|6": [
+  "I2,I2,I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|pie|9": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|playmetafilerecord|4": [
+  "I2,A4,A4,I2",
+  0,
+  "D"
+ ],
+ "gdi|playmetafile|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|polygon|3": [
+  "I2,U:POINTAPI4,I2",
+  0,
+  "D"
+ ],
+ "gdi|polyline|3": [
+  "I2,U:POINTAPI4,I2",
+  0,
+  "D"
+ ],
+ "gdi|polypolygon|4": [
+  "I2,U:POINTAPI4,i2,I2",
+  0,
+  "D"
+ ],
+ "gdi|ptvisible|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|resizepalette|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|roundrect|7": [
+  "I2,I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|scaleviewportext|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|scalewindowext|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setbitmapdimension|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setbrushorg|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setdibitstodevice|12": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2,A4,U:BITMAPINFO4,I2",
+  0,
+  "D"
+ ],
+ "gdi|setdibits|7": [
+  "I2,I2,I2,I2,A4,U:BITMAPINFO4,I2",
+  0,
+  "D"
+ ],
+ "gdi|setenvironment|3": [
+  "S4,S4,I2",
+  0,
+  "D"
+ ],
+ "gdi|setmapperflags|2": [
+  "I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|setmetafilebits|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|setpaletteentries|4": [
+  "I2,I2,I2,U:PALETTEENTRY4",
+  0,
+  "D"
+ ],
+ "gdi|setpixel|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|setpolyfillmode|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setstretchbltmode|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setsystempaletteuse|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|settextcharacterextra|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|settextjustification|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setviewportext|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setviewportorg|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setwindowext|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|setwindoworg|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "gdi|stretchdibits|13": [
+  "I2,I2,I2,I2,I2,I2,I2,I2,I2,A4,U:BITMAPINFO4,I2,L4",
+  0,
+  "D"
+ ],
+ "gdi|unrealizeobject|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "gdi|updatecolors|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|_lcreat|2": [
+  "S4,I2",
+  0,
+  "D"
+ ],
+ "kernel|_llseek|3": [
+  "I2,L4,I2",
+  0,
+  "D"
+ ],
+ "kernel|_lopen|2": [
+  "S4,I2",
+  0,
+  "D"
+ ],
+ "kernel|_lread|3": [
+  "I2,A4,I2",
+  0,
+  "D"
+ ],
+ "kernel|_lwrite|3": [
+  "I2,A4,I2",
+  0,
+  "D"
+ ],
+ "kernel|accessresource|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|addatom|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "kernel|allocdstocsalias|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|allocresource|3": [
+  "I2,I2,L4",
+  0,
+  "D"
+ ],
+ "kernel|allocselector|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|catch|1": [
+  "A4",
+  0,
+  "D"
+ ],
+ "kernel|changeselector|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|debugbreak|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|deleteatom|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|fatalexit|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|findatom|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "kernel|findresource|3": [
+  "I2,S4,S4",
+  0,
+  "D"
+ ],
+ "kernel|freemodule|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|freeresource|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|freeselector|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|getatomhandle|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|getatomname|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "kernel|getcurrentpdb|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|getcurrenttask|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|getdosenvironment|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|getheapspaces|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|getinstancedata|3": [
+  "I2,A4,I2",
+  0,
+  "D"
+ ],
+ "kernel|getprivateprofilestring|6": [
+  "S4,S4,S4,S4,I2,S4",
+  0,
+  "D"
+ ],
+ "kernel|getprofilestring|5": [
+  "S4,S4,S4,S4,I2",
+  0,
+  "D"
+ ],
+ "kernel|gettempfilename|4": [
+  "I2,S4,I2,S4",
+  0,
+  "D"
+ ],
+ "kernel|globaladdatom|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "kernel|globaldeleteatom|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalfindatom|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "kernel|globalfix|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalflags|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalgetatomname|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "kernel|globalhandle|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globallrunewest|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globallruoldest|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalpagelock|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalpageunlock|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalrealloc|3": [
+  "I2,L4,I2",
+  0,
+  "D"
+ ],
+ "kernel|globalsize|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalunfix|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalunwire|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|globalwire|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|initatomtable|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|limitemspages|1": [
+  "L4",
+  0,
+  "D"
+ ],
+ "kernel|loadmodule|2": [
+  "S4,A4",
+  0,
+  "D"
+ ],
+ "kernel|loadresource|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|localalloc|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|localcompact|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localflags|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localfree|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localhandle|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localinit|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|locallock|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localrealloc|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|localshrink|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|localsize|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|localunlock|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|lockresource|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|locksegment|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|lstrcat|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "kernel|lstrcmpi|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "kernel|lstrcmp|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "kernel|lstrlen|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "kernel|muldiv|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|openfile|3": [
+  "S4,U:OFSTRUCT4,I2",
+  0,
+  "D"
+ ],
+ "kernel|seterrormode|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|setswapareasize|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|sizeofresource|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|swaprecording|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|switchstackback|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|switchstackto|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "kernel|throw|2": [
+  "A4,I2",
+  0,
+  "D"
+ ],
+ "kernel|unlocksegment|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "kernel|validatecodesegments|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|validatefreespaces|0": [
+  "",
+  0,
+  "D"
+ ],
+ "kernel|writeprofilestring|3": [
+  "S4,S4,S4",
+  0,
+  "D"
+ ],
+ "kernel|yield|0": [
+  "",
+  0,
+  "D"
+ ],
+ "keyboard|ansitooembuff|3": [
+  "S4,S4,I2",
+  0,
+  "D"
+ ],
+ "keyboard|ansitooem|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "keyboard|getkbcodepage|0": [
+  "",
+  0,
+  "D"
+ ],
+ "keyboard|getkeynametext|3": [
+  "L4,S4,I2",
+  0,
+  "D"
+ ],
+ "keyboard|mapvirtualkey|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "keyboard|oemkeyscan|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "keyboard|oemtoansibuff|3": [
+  "S4,S4,I2",
+  0,
+  "D"
+ ],
+ "keyboard|oemtoansi|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "keyboard|toascii|5": [
+  "I2,I2,A4,A4,I2",
+  0,
+  "D"
+ ],
+ "keyboard|vkkeyscan|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "pscript|devicemode|4": [
+  "I2,I2,S4,S4",
+  0,
+  "D"
+ ],
+ "sound|countvoicenotes|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "sound|getthresholdevent|0": [
+  "",
+  0,
+  "D"
+ ],
+ "sound|getthresholdstatus|0": [
+  "",
+  0,
+  "D"
+ ],
+ "sound|setsoundnoise|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "sound|setvoiceaccent|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "sound|setvoiceenvelope|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "sound|setvoicenote|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "sound|setvoicequeuesize|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "sound|setvoicethreshold|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "sound|stopsound|0": [
+  "",
+  0,
+  "D"
+ ],
+ "sound|syncallvoices|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|adjustwindowrectex|4": [
+  "U:RECT4,L4,I2,L4",
+  0,
+  "D"
+ ],
+ "user|adjustwindowrect|3": [
+  "U:RECT4,L4,I2",
+  0,
+  "D"
+ ],
+ "user|ansilowerbuff|2": [
+  "S4,I2",
+  0,
+  "D"
+ ],
+ "user|ansilower|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "user|ansinext|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "user|ansiprev|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "user|ansiupperbuff|2": [
+  "S4,I2",
+  0,
+  "D"
+ ],
+ "user|ansiupper|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "user|anypopup|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|arrangeiconicwindows|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|begindeferwindowpos|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|beginpaint|2": [
+  "I2,U:PAINTSTRUCT4",
+  0,
+  "D"
+ ],
+ "user|buildcommdcb|2": [
+  "S4,U:DCB4",
+  0,
+  "D"
+ ],
+ "user|callmsgfilter|2": [
+  "U:MSG4,I2",
+  0,
+  "D"
+ ],
+ "user|cascadechildwindows|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|changeclipboardchain|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|changemenu|5": [
+  "I2,I2,S4,I2,I2",
+  0,
+  "D"
+ ],
+ "user|checkdlgbutton|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|checkmenuitem|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|checkradiobutton|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|childwindowfrompoint|2": [
+  "I2,U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|clearcommbreak|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|clienttoscreen|2": [
+  "I2,U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|clipcursor|1": [
+  "U:RECT4",
+  0,
+  "D"
+ ],
+ "user|closeclipboard|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|closewindow|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|copyrect|2": [
+  "U:RECT4,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|countclipboardformats|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|createcaret|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|createcursor|7": [
+  "I2,I2,I2,I2,I2,A4,A4",
+  0,
+  "D"
+ ],
+ "user|createicon|7": [
+  "I2,I2,I2,I2,I2,A4,A4",
+  0,
+  "D"
+ ],
+ "user|createmenu|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|createpopupmenu|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|createwindowex|12": [
+  "L4,S4,S4,L4,I2,I2,I2,I2,I2,I2,I2,A4",
+  0,
+  "D"
+ ],
+ "user|createwindow|11": [
+  "S4,S4,L4,I2,I2,I2,I2,I2,I2,I2,A4",
+  0,
+  "D"
+ ],
+ "user|defdlgproc|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|deferwindowpos|8": [
+  "I2,I2,I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|defframeproc|5": [
+  "I2,I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|defmdichildproc|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|defwindowproc|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|destroycaret|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|destroyicon|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|destroymenu|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|destroywindow|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|dispatchmessage|1": [
+  "U:MSG4",
+  0,
+  "D"
+ ],
+ "user|dlgdirlistcombobox|5": [
+  "I2,S4,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|dlgdirlist|5": [
+  "I2,S4,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|dlgdirselectcombobox|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|dlgdirselect|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|drawfocusrect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|drawtext|5": [
+  "I2,S4,I2,U:RECT4,I2",
+  0,
+  "D"
+ ],
+ "user|emptyclipboard|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|enablecommnotification|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|enablehardwareinput|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|enablemenuitem|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|enablewindow|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|enddeferwindowpos|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|enddialog|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|endpaint|2": [
+  "I2,U:PAINTSTRUCT4",
+  0,
+  "D"
+ ],
+ "user|enumclipboardformats|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|equalrect|2": [
+  "U:RECT4,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|escapecommfunction|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|excludeupdatergn|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|fillrect|3": [
+  "I2,U:RECT4,I2",
+  0,
+  "D"
+ ],
+ "user|framerect|3": [
+  "I2,U:RECT4,I2",
+  0,
+  "D"
+ ],
+ "user|getasynckeystate|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|getcapture|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getcaretblinktime|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getcaretpos|1": [
+  "U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|getclasslong|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|getclassname|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|getclientrect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|getclipboarddata|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|getclipboardformatname|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|getclipboardowner|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getclipboardviewer|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getcommerror|2": [
+  "I2,U:COMSTAT4",
+  0,
+  "D"
+ ],
+ "user|getcommstate|2": [
+  "I2,U:DCB4",
+  0,
+  "D"
+ ],
+ "user|getcurrenttime|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getdesktophwnd|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getdialogbaseunits|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getdlgctrlid|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|getdlgitemint|4": [
+  "I2,I2,i2,I2",
+  0,
+  "D"
+ ],
+ "user|getdlgitemtext|4": [
+  "I2,I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|getdlgitem|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|getinputstate|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getkeyboardstate|1": [
+  "A4",
+  0,
+  "D"
+ ],
+ "user|getlastactivepopup|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|getmenucheckmarkdimensions|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getmessagepos|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getmessagetime|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|getmessage|4": [
+  "U:MSG4,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|getnextdlggroupitem|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|getnextdlgtabitem|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|getpriorityclipboardformat|2": [
+  "i2,I2",
+  0,
+  "D"
+ ],
+ "user|getprop|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "user|getscrollpos|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|getscrollrange|4": [
+  "I2,I2,i2,i2",
+  0,
+  "D"
+ ],
+ "user|getsysmodalwindow|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|gettopwindow|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|getupdaterect|3": [
+  "I2,U:RECT4,I2",
+  0,
+  "D"
+ ],
+ "user|getupdatergn|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|getwindowrect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|hidecaret|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|inflaterect|3": [
+  "U:RECT4,I2,I2",
+  0,
+  "D"
+ ],
+ "user|insendmessage|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|intersectrect|3": [
+  "U:RECT4,U:RECT4,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|invalidaterect|3": [
+  "I2,U:RECT4,I2",
+  0,
+  "D"
+ ],
+ "user|invalidatergn|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|invertrect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|ischaralphanumeric|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|ischaralpha|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|ischarlower|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|ischarupper|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|ischild|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|isclipboardformatavailable|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|isdialogmessage|2": [
+  "I2,U:MSG4",
+  0,
+  "D"
+ ],
+ "user|isdlgbuttonchecked|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|isiconic|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|isrectempty|1": [
+  "U:RECT4",
+  0,
+  "D"
+ ],
+ "user|iswindowenabled|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|iswindowvisible|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|iszoomed|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|killtimer|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|loadaccelerators|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "user|loadcursor|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "user|loadicon|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "user|loadmenuindirect|1": [
+  "A4",
+  0,
+  "D"
+ ],
+ "user|loadstring|4": [
+  "I2,I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|lstrcmpi|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "user|lstrcmp|2": [
+  "S4,S4",
+  0,
+  "D"
+ ],
+ "user|mapdialogrect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|movewindow|6": [
+  "I2,I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|offsetrect|3": [
+  "U:RECT4,I2,I2",
+  0,
+  "D"
+ ],
+ "user|openclipboard|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|openicon|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|peekmessage|5": [
+  "U:MSG4,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|postappmessage|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|postquitmessage|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|profclear|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|proffinish|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|profflush|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|profinschk|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|profsamprate|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|profsetup|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|profstart|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|profstop|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|ptinrect|2": [
+  "U:RECT4,U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|realizepalette|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|rectinregion|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|rectvisible|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|registerclipboardformat|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "user|registerwindowmessage|1": [
+  "S4",
+  0,
+  "D"
+ ],
+ "user|removeprop|2": [
+  "I2,S4",
+  0,
+  "D"
+ ],
+ "user|replymessage|1": [
+  "L4",
+  0,
+  "D"
+ ],
+ "user|screentoclient|2": [
+  "I2,U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|scrolldc|7": [
+  "I2,I2,I2,U:RECT4,U:RECT4,I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|scrollwindow|5": [
+  "I2,I2,I2,U:RECT4,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|selectpalette|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|senddlgitemmessage|5": [
+  "I2,I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|sendmessage|4": [
+  "I2,I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|setcaretblinktime|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setcaretpos|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|setclasslong|3": [
+  "I2,I2,L4",
+  0,
+  "D"
+ ],
+ "user|setclassword|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setclipboarddata|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|setclipboardviewer|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setcommbreak|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setcommstate|1": [
+  "U:DCB4",
+  0,
+  "D"
+ ],
+ "user|setcursor|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setdlgitemint|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setdlgitemtext|3": [
+  "I2,I2,S4",
+  0,
+  "D"
+ ],
+ "user|setdoubleclicktime|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setkeyboardstate|1": [
+  "A4",
+  0,
+  "D"
+ ],
+ "user|setmenuitembitmaps|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setmessagequeue|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|setprop|3": [
+  "I2,S4,I2",
+  0,
+  "D"
+ ],
+ "user|setrectempty|1": [
+  "U:RECT4",
+  0,
+  "D"
+ ],
+ "user|setrect|5": [
+  "U:RECT4,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setscrollpos|4": [
+  "I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setscrollrange|5": [
+  "I2,I2,I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|setsysmodalwindow|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|showcaret|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|showownedpopups|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|showscrollbar|3": [
+  "I2,I2,I2",
+  0,
+  "D"
+ ],
+ "user|swapmousebutton|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|systemparametersinfo|4": [
+  "I2,L4,A4,I2",
+  0,
+  "D"
+ ],
+ "user|tabbedtextout|8": [
+  "I2,I2,I2,S4,I2,I2,i2,I2",
+  0,
+  "D"
+ ],
+ "user|tilechildwindows|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|translateaccelerator|3": [
+  "I2,I2,U:MSG4",
+  0,
+  "D"
+ ],
+ "user|translatemdisysaccel|2": [
+  "I2,U:MSG4",
+  0,
+  "D"
+ ],
+ "user|translatemessage|1": [
+  "U:MSG4",
+  0,
+  "D"
+ ],
+ "user|transmitcommchar|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|ungetcommchar|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|unionrect|3": [
+  "U:RECT4,U:RECT4,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|unregisterclass|2": [
+  "S4,I2",
+  0,
+  "D"
+ ],
+ "user|updatewindow|1": [
+  "I2",
+  0,
+  "D"
+ ],
+ "user|validaterect|2": [
+  "I2,U:RECT4",
+  0,
+  "D"
+ ],
+ "user|validatergn|2": [
+  "I2,I2",
+  0,
+  "D"
+ ],
+ "user|waitmessage|0": [
+  "",
+  0,
+  "D"
+ ],
+ "user|windowfrompoint|1": [
+  "U:POINTAPI4",
+  0,
+  "D"
+ ],
+ "user|winhelp|4": [
+  "I2,S4,I2,L4",
+  0,
+  "D"
+ ],
+ "user|wvsprintf|3": [
+  "S4,S4,A4",
+  0,
+  "D"
+ ]
+}
