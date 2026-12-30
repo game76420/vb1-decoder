@@ -1,0 +1,42 @@
+
+=== VB2 0x693a sim_operand=0 sem=(None, None, False) raw_before=db2effa71969d600 raw=583c07770d50e8b0a8b8d600e8a50224
+6922: 	 68 e4 68             	push   $0x68e4
+6925: 	 f5                   	cmc
+6926: 	 68 f9 68             	push   $0x68f9
+6929: 	 71 13                	jno    0x693e
+692b: 	 d5 00                	aad    $0x0
+692d: 	 bf e4 68             	mov    $0x68e4,%di
+6930: 	 5b                   	pop    %bx
+6931: 	 03 db                	add    %bx,%bx
+6933: 	 2e ff a7 19 69       	jmp    *%cs:0x6919(%bx)
+6938: 	 d6                   	(bad)
+6939: 	 00 58 3c             	add    %bl,0x3c(%bx,%si)
+693c: 	 07                   	pop    %es
+693d: 	 77 0d                	ja     0x694c
+693f: 	 50                   	push   %ax
+6940: 	 e8 b0 a8             	call   0x11f3
+6943: 	 b8 d6 00             	mov    $0xd6,%ax
+6946: 	 e8 a5 02             	call   0x6bee
+6949: 	 24 d6                	and    $0xd6,%al
+694b: 	 00 e8                	add    %ch,%al
+694d: 	 9f                   	lahf
+694e: 	 02 25                	add    (%di),%ah
+6950: 	 dc 00                	faddl  (%bx,%si)
+6952: 	 e8 99 02             	call   0x6bee
+6955: 	 28 dd                	sub    %bl,%ch
+6957: 	 00 e8                	add    %ch,%al
+6959: 	 84 02                	test   %al,(%bp,%si)
+695b: 	 0a 6b 00             	or     0x0(%bp,%di),%ch
+695e: 	 26 ad                	lods   %es:(%si),%ax
+6960: 	 e9 40 03             	jmp    0x6ca3
+6963: 	 89 00                	mov    %ax,(%bx,%si)
+6965: 	 59                   	pop    %cx
+6966: 	 5f                   	pop    %di
+6967: 	 07                   	pop    %es
+6968: 	 96                   	xchg   %ax,%si
+6969: 	 5e                   	pop    %si
+696a: 	 1f                   	pop    %ds
+696b: 	 d1 e9                	shr    $1,%cx
+696d: 	 f3 a5                	rep movsw %ds:(%si),%es:(%di)
+696f: 	 13 c9                	adc    %cx,%cx
+6971: 	 f3                 	rep movsb %ds:(%si),%es:(%di)

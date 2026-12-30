@@ -390,7 +390,7 @@ else:
     print("SKIP VB3 樣本/runtime 不存在（work_v6/samples/vb3、work_v6/runtime）")
 # --- 第七輪迴歸：陣列非呼叫/屬性方向/比較方向/事件命名/Declare/表單 ---
 check("VB3 陣列家族非呼叫分母",
-      VB3_CALL_TOKENS == {0x62DD, 0x62E0, 0x62A7}
+      VB3_CALL_TOKENS == {0x62DD, 0x62E0, 0x62A7, 0x6298, 0x629B, 0x62A1}  # v31A 入口鏈變體
       and not (VB3_CALL_TOKENS & VB23_ARRAY_TOKENS)
       and vb23_token_semantics(3, 0x00CC)[0] == "STORE_ARRAY_ELEM"
       and vb23_token_semantics(3, 0x006A)[0] == "LOAD_ARRAY_ELEM_B"

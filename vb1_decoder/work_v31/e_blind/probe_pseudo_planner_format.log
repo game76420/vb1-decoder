@@ -1,0 +1,9 @@
+seg7 seg7_Proc0 10         var_seg7_000e = Format$(local_0010, "h:mm AM/PM")  ' partial @0x40
+seg7 seg7_Proc0 12         var_seg7_000e = Format$(select_expr, "h:mm am/pm")  ' partial @0x72
+seg7 seg7_Proc0 14         var_seg7_000e = Format$(select_expr, "h:mm a/p")  ' partial @0xa4
+seg7 seg7_Proc0 16         var_seg7_000e = Format$(select_expr, "h:mm:ss a/p")  ' partial @0xd4
+seg7 seg7_Proc0 18         var_seg7_000e = Format$(select_expr, "hh:mm:ss")  ' partial @0x106
+seg7 seg7_Proc0 20         var_seg7_000e = Format$(select_expr, "hh:mm")  ' partial @0x136
+Mainform Mainform_Proc1 4         var_seg13_0068 = Right$(Format$(0, "hh:mm"), 2)  ' partial @0x1dc
+Mainform Mainform_Proc1 5         var_seg13_006a = Right$(Format$(?, "hh:mm:ss"), 2)  ' partial @0x1fe
+stmt 4450 restored 4338 partial 112 desync 0

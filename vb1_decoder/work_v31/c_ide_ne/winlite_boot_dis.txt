@@ -1,0 +1,104 @@
+
+winlite_seg1.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000ded <.data+0xded>:
+ ded:	57                   	push   %di
+ dee:	56                   	push   %si
+ def:	1e                   	push   %ds
+ df0:	06                   	push   %es
+ df1:	0e                   	push   %cs
+ df2:	8c c8                	mov    %cs,%ax
+ df4:	0b c0                	or     %ax,%ax
+ df6:	74 f5                	je     0xded
+ df8:	8e c0                	mov    %ax,%es
+ dfa:	bb 96 00             	mov    $0x96,%bx
+ dfd:	e8 92 00             	call   0xe92
+ e00:	13 d8                	adc    %ax,%bx
+ e02:	06                   	push   %es
+ e03:	53                   	push   %bx
+ e04:	b8 03 35             	mov    $0x3503,%ax
+ e07:	cd 21                	int    $0x21
+ e09:	5a                   	pop    %dx
+ e0a:	1f                   	pop    %ds
+ e0b:	06                   	push   %es
+ e0c:	53                   	push   %bx
+ e0d:	b8 03 25             	mov    $0x2503,%ax
+ e10:	cd 21                	int    $0x21
+ e12:	5a                   	pop    %dx
+ e13:	1f                   	pop    %ds
+ e14:	8c de                	mov    %ds,%si
+ e16:	8b fa                	mov    %dx,%di
+ e18:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ e1d:	56                   	push   %si
+ e1e:	57                   	push   %di
+ e1f:	8e d8                	mov    %ax,%ds
+ e21:	8e c0                	mov    %ax,%es
+ e23:	bf 20 00             	mov    $0x20,%di
+ e26:	8b f7                	mov    %di,%si
+ e28:	4e                   	dec    %si
+ e29:	83 f6 04             	xor    $0x4,%si
+ e2c:	ad                   	lods   %ds:(%si),%ax
+ e2d:	f6 d8                	neg    %al
+ e2f:	c1 c8 06             	ror    $0x6,%ax
+ e32:	26 8b 1d             	mov    %es:(%di),%bx
+ e35:	50                   	push   %ax
+ e36:	31 07                	xor    %ax,(%bx)
+ e38:	53                   	push   %bx
+ e39:	fc                   	cld
+ e3a:	be ab 0d             	mov    $0xdab,%si
+ e3d:	56                   	push   %si
+ e3e:	8d 4c a6             	lea    -0x5a(%si),%cx
+ e41:	be 58 00             	mov    $0x58,%si
+ e44:	8b fe                	mov    %si,%di
+ e46:	cc                   	int3
+ e47:	e2 fd                	loop   0xe46
+ e49:	5e                   	pop    %si
+ e4a:	ad                   	lods   %ds:(%si),%ax
+ e4b:	50                   	push   %ax
+ e4c:	a3 04 00             	mov    %ax,0x4
+ e4f:	ad                   	lods   %ds:(%si),%ax
+ e50:	a3 08 00             	mov    %ax,0x8
+ e53:	8c c8                	mov    %cs,%ax
+ e55:	a3 0a 00             	mov    %ax,0xa
+ e58:	ad                   	lods   %ds:(%si),%ax
+ e59:	8b c8                	mov    %ax,%cx
+ e5b:	ad                   	lods   %ds:(%si),%ax
+ e5c:	8b f8                	mov    %ax,%di
+ e5e:	ad                   	lods   %ds:(%si),%ax
+ e5f:	8b d0                	mov    %ax,%dx
+ e61:	ad                   	lods   %ds:(%si),%ax
+ e62:	8b da                	mov    %dx,%bx
+ e64:	89 45 02             	mov    %ax,0x2(%di)
+ e67:	87 1d                	xchg   %bx,(%di)
+ e69:	8b fb                	mov    %bx,%di
+ e6b:	43                   	inc    %bx
+ e6c:	75 f4                	jne    0xe62
+ e6e:	e2 eb                	loop   0xe5b
+ e70:	59                   	pop    %cx
+ e71:	5f                   	pop    %di
+ e72:	5b                   	pop    %bx
+ e73:	5a                   	pop    %dx
+ e74:	1e                   	push   %ds
+ e75:	8b f7                	mov    %di,%si
+ e77:	ad                   	lods   %ds:(%si),%ax
+ e78:	33 c3                	xor    %bx,%ax
+ e7a:	ab                   	stos   %ax,%es:(%di)
+ e7b:	58                   	pop    %ax
+ e7c:	1f                   	pop    %ds
+ e7d:	51                   	push   %cx
+ e7e:	50                   	push   %ax
+ e7f:	b8 03 25             	mov    $0x2503,%ax
+ e82:	cd 21                	int    $0x21
+ e84:	58                   	pop    %ax
+ e85:	5b                   	pop    %bx
+ e86:	07                   	pop    %es
+ e87:	1f                   	pop    %ds
+ e88:	5e                   	pop    %si
+ e89:	5f                   	pop    %di
+ e8a:	53                   	push   %bx
+ e8b:	50                   	push   %ax
+ e8c:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ e91:	c3                   	ret

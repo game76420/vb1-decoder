@@ -1,0 +1,101 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -13622,7 +13622,21 @@
+ _VB28_STRING_CTX = {"TAG_STRING", "LEN_FN", "RTRIM_FN", "VAL_FN",
+                     "STR_CONCAT", "DIR_FN", "PRINT_ITEM_STRING_SEMI",
+                     "PUSH_STRING_LIT", "DECLARE_FARCALL",
+-                    "MSGBOX_STMT"}
++                    "MSGBOX_STMT",
++                    # 第三十一輪 B：單一字串引數函數/字串引數框
++                    # 標記緊跟 LOAD_LOCAL_LONG（棧頂即其引數，
++                    # 型別轉換會先插轉換 mnemonic 不會直達）。
++                    # 普查 6 樣本 ground truth LONG 參數 29 支
++                    # 全 String，後繼 UCASE_FN 10、
++                    # LOAD_LOCAL_VARIANT_ADDR 3、既有 ctx 15、
++                    # CALL_PROC 1（歧義不採）。
++                    "UCASE_FN", "LCASE_FN", "LTRIM_FN", "ASC_FN",
++                    "TEXT_WIDTH_FN", "TEXT_HEIGHT_FN", "SHELL_FN",
++                    "LOAD_PICTURE_FN", "LOAD_LOCAL_VARIANT_ADDR"}
++# 第三十一輪 B：Long 專屬一元後繼（TAG_STRING 定 String
++# 之對偶；String/Object far 指標不會直達 Long 標記/運算）
++_VB31_LONG_CTX = {"TAG_LONG", "STR_LONG_FN", "ABS_LONG",
++                  "SGN_LONG_B", "PRINT_ITEM_LONG_B"}
+ 
+ 
+ def _vb28_heap_templates(blob):
+@@ -13666,6 +13680,9 @@
+         return ("Integer", True)
+     if mn == {"LOAD_LOCAL_LONG"} and nexts & _VB28_STRING_CTX:
+         return ("String", False)
++    if mn == {"LOAD_LOCAL_LONG"} and slot == 4 \
++            and nexts & _VB31_LONG_CTX:
++        return ("Long", False)
+     return None
+ 
+ 
+@@ -13768,8 +13785,11 @@
+             mn <= {"LOAD_LOCAL_STRING_DEREF", "STORE_LOCAL_WORD_C"}:
+         return {"Integer"}
+     if mn == {"LOAD_LOCAL_LONG"}:
+-        return ({"String"} if nexts & _VB28_STRING_CTX
+-                else {"Integer", "String"})
++        if nexts & _VB28_STRING_CTX:
++            return {"String"}
++        if nexts & _VB31_LONG_CTX:
++            return {"Long"}
++        return {"Integer", "String"}
+     if mn <= {"LOAD_LOCAL_DESC_FAR", "LOAD_FAR_OBJECT_LOCAL",
+               "LOAD_LOCAL_STRING_B"}:
+         return {"Object"}
+@@ -18263,6 +18283,32 @@
+     'mhelp|mhctrlhwnd|1': ('U:ctl4', 1, 'E'),
+     'nddeapi|nddeshareadd|4': ('S4,I2,A4,L4', 0, 'E'),
+     'vbisammx|vmxinfo|2': ('i2,U:UDT4', 1, 'C'),
++    # 第三十一輪 B：公開原型 E 層補入（皆推定，與本樣本
++    # 證據分開計；守衛同上，衝突不套用）。DeleteT/
++    # ParseString 出自公開 VB 宣告清單（QuickPak for
++    # Windows qpro200.dll：DeleteT(Array As Any, ByVal
++    # Elsize%, ByVal Numels%)、ParseString$(CurPos&,
++    # Work$, delimit$)；ParseString 本樣本回傳型別為
++    # Variant 推定與公開形 String 不同，僅引數型別套
++    # 用、回傳不改，差異明標於報告）。PVCS 三支出自
++    # 官方 PVCS DTK 原型（PvcsCreateArchive 六引數
++    # char* x5+PVCS_FLAGS、PvcsGetUserInfo char*/ushort
++    # /char*/ushort/ushort*、PvcsPutRevision ARCHIVEHANDLE
++    # +char* x8+ushort+PVCS_FLAGS）；ARCHIVEHANDLE 依
++    # 既有 B 層 donor 慣例作 Integer、PVCS_FLAGS 作
++    # Long，char* 作 ByVal String（extAttribute 緩衝
++    # 亦同，為慣例推定非本樣本證實）。
++    'pvcsvmw|pvcscreatearchive|6': ('S4,S4,S4,S4,S4,L4', 0, 'E'),
++    'pvcsvmw|pvcsgetuserinfo|5': ('S4,I2,S4,I2,i2', 0, 'E'),
++    'pvcsvmw|pvcsputrevision|12': ('I2,S4,S4,S4,S4,S4,S4,S4,S4,S4,I2,L4', 0, 'E'),
++    'qpro200|deletet|3': ('A4,I2,I2', 0, 'E'),
++    'qpro200|parsestring|3': ('l4,S4,S4', 0, 'E'),
++    # GetWindowList 公開原型 (hWndArray As Integer,
++    # ByVal nArrayMax%, ByVal nMode%) 寬 [4,2,2]，本樣本
++    # 呼叫端寬 [2,4,2] 與之衝突（作者宣告變體：首引數
++    # ByVal、次引數 ByRef），依公開語意型別皆 Integer
++    # +本樣本寬度守衛作 E 層變體形推定。
++    'getwlst|getwindowlist|3': ('I2,i2,I2', 0, 'E'),
+ }
+ # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+ # 守衛衝突時才試，來源仍標 D 推定）
+@@ -18461,6 +18507,18 @@
+     'mhelp|mhctrlhwnd|1': ['X'],
+     'nddeapi|nddeshareadd|4': ['lpszServer', 'nLevel',
+                                'lpBuffer', 'cBufSize'],
++    # 第三十一輪 B：公開原型引數名（推定，來源同上）
++    'pvcsvmw|pvcscreatearchive|6': ['fileName', 'workfileName',
++        'fileDesc', 'accessList', 'owner', 'createFlags'],
++    'pvcsvmw|pvcsgetuserinfo|5': ['userID', 'userIDLen',
++        'loginSource', 'loginSourceLen', 'loginSourceValue'],
++    'pvcsvmw|pvcsputrevision|12': ['hArchive', 'locker',
++        'fileName', 'workfileName', 'revarg', 'changeDescr',
++        'fileDesc', 'versionLabel', 'groupName',
++        'extAttribute', 'extAttrCount', 'putFlags'],
++    'qpro200|deletet|3': ['Array', 'Elsize', 'Numels'],
++    'qpro200|parsestring|3': ['CurPos', 'Work', 'delimit'],
++    'getwlst|getwindowlist|3': ['hWndArray', 'nArrayMax', 'nMode'],
+ }
+ _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
+                         "A": "Any", "F": "Single", "D": "Double",

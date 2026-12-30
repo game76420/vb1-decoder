@@ -1,0 +1,29 @@
+seg4 seg4_Proc3 39                 global_00aa = (global_00aa & Right$(("00" & Asc(global_00ae)), 2))  ' partial @0x85c
+seg4 seg4_Proc3 49             global_004c = ((((((((((Right$(("000000" & global_0032), 6) & "   ") & Left$(global_00aa, 8)) & " ") & Mid$(global_00aa, 9, 8)) & " ") & Mid$(global_00aa, 17, 8)) & " ") & Right$(global_00aa, 8)) & "    ") & global_00a8)  ' partial @0x910
+seg4 seg4_Proc9 40         global_0038 = Right$(("000000" & (global_002a - 1)), 6)  ' partial @0x12be
+Form1 Menu_Find_Next_Click 14             global_00c8.prop_16 = (global_0052 \ global_013e)  ' partial @0xc52
+Form1 Menu_Open_Click 18     local_0148 = ((1024 * 1024) * 8)  ' partial @0xda0
+Form1 Menu_Open_Click 54             local_0164 = (local_0146 \ global_013e)  ' partial @0xfc8
+Form1 VScroll2_Change 21         If ((local_0192 <= local_016c.prop_0c)) = False Then GoTo Label_1816  ' 保留標籤：partial_if；partial@0x17d8
+Form1 VScroll2_Change 22         var_seg6_0052 = (global_0052 + (local_0192 * global_013e))  ' partial @0x17f0
+Form1 VScroll2_Change 25         If ((local_0192 <= local_016c.prop_0d)) = False Then GoTo Label_1852  ' 保留標籤：partial_if；partial@0x1816
+Form1 VScroll2_Change 26         var_seg6_0052 = (global_0052 + (local_0192 * global_013e))  ' partial @0x182e
+Form1 VScroll2_Change 28         var_seg6_0052 = ((local_016c.prop_0e * global_013e) + 1)  ' partial @0x1852
+FormA Form_Load 12     local_004e = indirect_7_30()  ' partial @0x110
+FormA Form_Load 19     local_004e = indirect_7_30()  ' partial @0x1be
+FormS Search_Button_OK_Click 26             global_003a.prop_16 = (global_004c \ global_004e)  ' partial @0x40a
+FormP Button_OK_Click 12         var_seg9_0024 = (global_0056 - 1)  ' partial @0x62
+FormP Button_OK_Click 14             var_seg9_0028 = (var_seg9_0030 - 1)  ' partial @0x8e
+FormP Button_OK_Click 16             var_seg9_0028 = ((global_0056 + global_0058) - 2)  ' partial @0xa6
+FormP Button_OK_Click 21         var_seg9_0028 = (var_seg9_0030 - 2)  ' partial @0xec
+FormP Opt_File_Click 3     local_006c.prop_0b = Right$((local_007a.prop_0b + (var_seg9_0030 - 1)), 6)  ' partial @0x49a
+FormP Opt_Page_Click 2     local_007a.prop_0b = Right$(("000000" & (global_0056 - 1)), 6)  ' partial @0x516
+FormP Opt_Page_Click 4         global_008c = (var_seg9_0030 - 1)  ' partial @0x560
+FormP Opt_Page_Click 6         global_008c = ((global_0056 + global_0058) - 2)  ' partial @0x578
+FormP Opt_Range_Click 2     local_007a.prop_0b = Right$(("000000" & (global_0056 - 1)), 6)  ' partial @0x618
+FormP Opt_Range_Click 3     local_006c.prop_0b = Right$(("000000" & (var_seg9_0030 - 1)), 6)  ' partial @0x648
+FormP FormP_Proc9 19             local_009c = dispatch_guess()  ' partial @0x812；DISPATCH_90_GUESS 身分推定（Tier B）
+FormP FormP_Proc9 20             If ((local_009c > 7)) = False Then GoTo Label_083a  ' 保留標籤：partial_if；partial@0x81e
+FormP FormP_Proc10 61             global_00cc = Right$(("000000" & global_0060), 6)  ' partial @0xf12
+FormP FormP_Proc10 89     global_00cc = Right$(("000000" & (global_0060 - 1)), 6)  ' partial @0x10f2
+stmt 1123 restored 1095 partial 28 desync 0

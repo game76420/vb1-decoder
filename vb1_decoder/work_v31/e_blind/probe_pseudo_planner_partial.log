@@ -1,0 +1,113 @@
+seg4 seg4_Proc1 7     var_seg4_004a = indirect_4_12(var_seg4_004a)  ' partial @0x204
+seg4 seg4_Proc8 6     var_seg4_0098 = indirect_4_16()  ' partial @0x9bc
+seg4 seg4_Proc8 12         local_009e = LoadLibrary((indirect_4_18(var_seg4_0098) & ".drv"))  ' partial @0xa86；間接呼叫 id2 模板命中 desc=0x218
+seg4 seg4_Proc8 19         local_00aa = indirect_4_10(var_seg4_00a6)  ' partial @0xb86
+seg4 seg4_Proc8 20         local_00ac = indirect_4_10(var_seg4_00a8)  ' partial @0xb9c
+seg4 seg4_Proc8 73             var_seg4_00ec(current_flag, 1)  ' partial @0x126e
+seg4 seg4_Proc8 74             local_00b8 = GetPrivateProfileString("REG20", "REGISTRATION NO", "No", 1, 6, "PLANNER.INI")  ' partial @0x1284；間接呼叫 id2 模板命中 desc=0xa38
+seg4 seg4_Proc8 75             If ((LCase$(1) <> LCase$("2888"))) = False Then GoTo Label_1368  ' 保留標籤：partial_if；partial@0x1324
+seg4 seg4_Proc13 14         Call seg4_Proc12(var_seg4_013a, local_0148, local_014a, local_0146)  ' partial @0x20cc
+seg4 seg4_Proc13 20         Call seg4_Proc14(var_seg4_013a, local_0148, local_014a, local_014c, local_0146)  ' partial @0x2196
+seg4 seg4_Proc13 37             Call seg4_Proc12(var_seg4_013a, local_0148, local_014a, local_014e)  ' partial @0x2304
+seg4 seg4_Proc13 43             Call seg4_Proc14(var_seg4_013a, local_0148, local_014a, local_014c, local_014e)  ' partial @0x23e4
+seg4 seg4_Proc14 17     local_0162 = indirect_4_26(var_seg4_015e)  ' partial @0x2628
+seg4 seg4_Proc16 14         Call seg4_Proc12(var_seg4_0178, local_0186, local_0188, local_0184)  ' partial @0x2a42
+seg4 seg4_Proc16 20         Call seg4_Proc14(var_seg4_0178, local_0186, local_0188, local_018a, local_0184)  ' partial @0x2b0e
+seg6 seg6_Proc0 48     LoadPicture(frame_space)  ' partial @0x5f6；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+seg6 seg6_Proc0 96     LoadPicture(frame_space)  ' partial @0xb9c；堆疊殘留 4 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+seg6 seg6_Proc0 152     0  ' partial @0x13ba；spurious_literal，降 partial（第十三輪 E）
+seg6 seg6_Proc1 34     LoadPicture(frame_space)  ' partial @0x16b6；堆疊殘留 4 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+seg6 seg6_Proc3 18             "vcpDate"  ' partial @0x2720；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 20                 "vcpText"  ' partial @0x276a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 22                 "vcpText"  ' partial @0x2796；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 24             "vcpFontName"  ' partial @0x27c8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 25             "vcpFontSize"  ' partial @0x27fa；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 26             "vcpFontBold"  ' partial @0x282c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 27             "vcpFontItalic"  ' partial @0x285e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 28             "vcpFontUnderline"  ' partial @0x2892；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 29             "vcpFontStrikeThru"  ' partial @0x28ca；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 30             "vcpFontColor"  ' partial @0x2902；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 56             "vcpDate"  ' partial @0x2bee；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 58                 "vcpText"  ' partial @0x2c38；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 60                 "vcpText"  ' partial @0x2c64；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 62             "vcpFontName"  ' partial @0x2c96；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 63             "vcpFontSize"  ' partial @0x2cc8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 64             "vcpFontBold"  ' partial @0x2cfa；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 65             "vcpFontItalic"  ' partial @0x2d2c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 66             "vcpFontUnderline"  ' partial @0x2d60；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 67             "vcpFontStrikeThru"  ' partial @0x2d98；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc3 68             "vcpFontColor"  ' partial @0x2dd0；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc0 10         var_seg7_000e = Format$(local_0010, "h:mm AM/PM")  ' partial @0x40
+seg7 seg7_Proc0 12         var_seg7_000e = Format$(select_expr, "h:mm am/pm")  ' partial @0x72
+seg7 seg7_Proc0 14         var_seg7_000e = Format$(select_expr, "h:mm a/p")  ' partial @0xa4
+seg7 seg7_Proc0 16         var_seg7_000e = Format$(select_expr, "h:mm:ss a/p")  ' partial @0xd4
+seg7 seg7_Proc0 18         var_seg7_000e = Format$(select_expr, "hh:mm:ss")  ' partial @0x106
+seg7 seg7_Proc0 20         var_seg7_000e = Format$(select_expr, "hh:mm")  ' partial @0x136
+lblMonthForm btnSave_Click 9     var_seg10_0024 = variant_op(global_001c.prop_02.prop_16)  ' partial @0x256；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+lblMonthForm Form_Load 5     var_seg10_0030(current_flag, 1)  ' partial @0x41e
+lblMonthForm Form_Load 6     var_seg10_0038(current_flag, 1)  ' partial @0x434
+lblMonthForm Form_Load 8     local_0046 = GetPrivateProfileString("DISPLAY MONTH", "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x470；間接呼叫 id2 模板命中 desc=0xa38
+lblMonthForm Form_Load 9     global_001c.prop_02 = 1  ' partial @0x516
+lblMonthForm Form_Load 13     local_004a = GetPrivateProfileString("DISPLAY MONTH", "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0x6ac；間接呼叫 id2 模板命中 desc=0xa38
+lblMonthForm Form_Load 14     global_001c.prop_02 = Val(1)  ' partial @0x74c
+lblMonthForm lblMonth_Click 5     var_seg10_004e(current_flag, 1)  ' partial @0x7f2
+lblMonthForm lblMonth_Click 6     var_seg10_0056(current_flag, 1)  ' partial @0x808
+lblMonthForm lblMonth_Click 7     local_005c = GetPrivateProfileString("DISPLAY MONTH", "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x81e；間接呼叫 id2 模板命中 desc=0xa38
+lblMonthForm lblMonth_Click 8     global_0028.prop_01 = 1  ' partial @0x8c4
+lblMonthForm lblMonth_Click 12     local_005e = GetPrivateProfileString("DISPLAY MONTH", "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0xa5c；間接呼叫 id2 模板命中 desc=0xa38
+lblMonthForm lblMonth_Click 13     global_0028.prop_01 = Val(1)  ' partial @0xafc
+PanelDayForm btnSave_Click 21         var_seg11_0028 = variant_op(ctl_2(local_0022).prop_16)  ' partial @0x2c6；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+LabelColor btnSave_Click 11         var_seg12_002a = variant_op(ctl_10(local_0020).prop_16)  ' partial @0x240；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+LabelColor Form_Load 5     var_seg12_0036(current_flag, 1)  ' partial @0x484
+LabelColor Form_Load 6     var_seg12_003e(current_flag, 1)  ' partial @0x49a
+LabelColor Form_Load 9         var_seg12_0036(current_flag, 1)  ' partial @0x4d2；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+LabelColor Form_Load 10         var_seg12_003e(current_flag, 1)  ' partial @0x4e0；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+LabelColor Form_Load 11         local_004a = GetPrivateProfileString(var_seg12_0046, "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x4ee；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor Form_Load 12         var_seg12_004e(local_0044).prop_10 = 1  ' partial @0x57e
+LabelColor Form_Load 16         local_0054 = GetPrivateProfileString(var_seg12_0046, "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0x6e6；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor Form_Load 17         var_seg12_004e(local_0044).prop_16 = Val(1)  ' partial @0x770
+LabelColor lblAllDay_Click 5     var_seg12_0058(current_flag, 1)  ' partial @0x856
+LabelColor lblAllDay_Click 6     var_seg12_0060(current_flag, 1)  ' partial @0x86c
+LabelColor lblAllDay_Click 7     local_0066 = GetPrivateProfileString("SUN", "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x882；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor lblAllDay_Click 8     global_002e.prop_01 = 1  ' partial @0x91e
+LabelColor lblAllDay_Click 12     local_0068 = GetPrivateProfileString("SUN", "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0xa9a；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor lblAllDay_Click 13     global_002e.prop_01 = Val(1)  ' partial @0xb30
+LabelColor lblSampleDay_Click 5     var_seg12_0082(current_flag, 1)  ' partial @0xd18
+LabelColor lblSampleDay_Click 6     var_seg12_008a(current_flag, 1)  ' partial @0xd2e
+LabelColor lblSampleDay_Click 8     var_seg12_0082(current_flag, 1)  ' partial @0xd56；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+LabelColor lblSampleDay_Click 9     var_seg12_008a(current_flag, 1)  ' partial @0xd64；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+LabelColor lblSampleDay_Click 10     local_0092 = GetPrivateProfileString(var_seg12_0090, "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0xd72；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor lblSampleDay_Click 11     global_002e.prop_01 = 1  ' partial @0xe02
+LabelColor lblSampleDay_Click 15     local_0094 = GetPrivateProfileString(var_seg12_0090, "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0xf5a；間接呼叫 id2 模板命中 desc=0xa38
+LabelColor lblSampleDay_Click 16     global_002e.prop_01 = Val(1)  ' partial @0xfe4
+Mainform Mainform_Proc1 4         var_seg13_0068 = Right$(Format$(0, "hh:mm"), 2)  ' partial @0x1dc
+Mainform Mainform_Proc1 5         var_seg13_006a = Right$(Format$(?, "hh:mm:ss"), 2)  ' partial @0x1fe
+Mainform Mainform_Proc7 59     LoadPicture(var_seg13_017c)  ' partial @0x160c；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+Mainform Form_Load 36     var_seg13_01ba(current_flag, 1)  ' partial @0x1b5a
+Mainform Form_Load 37     local_01c0 = GetPrivateProfileString("REG20", "REGISTRATION NO", "No", 1, 6, "PLANNER.INI")  ' partial @0x1b70；間接呼叫 id2 模板命中 desc=0xa38
+Mainform Form_Load 38     If ((LCase$(1) <> LCase$("2888"))) = False Then GoTo Label_1c90  ' 保留標籤：partial_if；partial@0x1c10
+Mainform Mainform_Proc13 2     var_seg13_01ee(current_flag, 1)  ' partial @0x2094
+Mainform Mainform_Proc13 3     var_seg13_01f6(current_flag, 1)  ' partial @0x20aa
+Mainform Mainform_Proc13 7     var_seg13_01ee(current_flag, 1)  ' partial @0x20da；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+Mainform Mainform_Proc13 8     var_seg13_01f6(current_flag, 1)  ' partial @0x20e8；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+Mainform Mainform_Proc13 9     local_01fc = GetPrivateProfileString(var_seg13_0142(local_01ea).prop_0f, "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x20f6；間接呼叫 id2 模板命中 desc=0xa38
+Mainform Mainform_Proc13 10     global_0050.prop_01 = 1  ' partial @0x2198
+Mainform Mainform_Proc13 14     local_01fe = GetPrivateProfileString(var_seg13_0142(local_01ea).prop_0f, "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0x2322；間接呼叫 id2 模板命中 desc=0xa38
+Mainform Mainform_Proc13 15     global_0050.prop_01 = Val(1)  ' partial @0x23be
+Mainform Mainform_Proc13 27     var_seg13_020c = variant_op(var_seg13_0142(local_01ea).prop_16)  ' partial @0x26ca；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+Mainform Mainform_Proc104 17             LoadPicture(frame_space)  ' partial @0x9760；堆疊殘留 4 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+Mainform Mainform_Proc111 32     var_seg13_0534(current_flag, 255)  ' partial @0xafde；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+Mainform tbDay_GotFocus 18         local_05c4 = GetPrivateProfileString("FONTCOLOR", var_seg13_0072, dispatch_guess(), var_seg13_05c2, 127, "PLANNER.INI")  ' partial @0xe87e；DISPATCH_66_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0xa38
+Mainform tbDay_GotFocus 19         local_05c6 = indirect_13_40(UCase$(Left$(var_seg13_05c2, local_05c4)))  ' partial @0xe90e
+ClockForm btnFonts_Click 5     var_seg15_0022(current_flag, 1)  ' partial @0x2c
+ClockForm btnFonts_Click 6     var_seg15_002a(current_flag, 1)  ' partial @0x42
+ClockForm btnFonts_Click 7     local_0032 = GetPrivateProfileString("CLOCK", "FONTNAME", "Arial", 1, 40, "PLANNER.INI")  ' partial @0x58；間接呼叫 id2 模板命中 desc=0xa38
+ClockForm btnFonts_Click 8     global_0036.prop_01 = 1  ' partial @0xf6
+ClockForm btnFonts_Click 12     local_003a = GetPrivateProfileString("CLOCK", "FONTCOLOR", "", 1, 10, "PLANNER.INI")  ' partial @0x272；間接呼叫 id2 模板命中 desc=0xa38
+ClockForm btnFonts_Click 13     global_0036.prop_01 = Val(1)  ' partial @0x30a
+ClockForm btnOk_Click 10     var_seg15_0052 = variant_op(global_0036.prop_0c.prop_16)  ' partial @0x6e8；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+PanelWeekForm btnSave_Click 21         var_seg19_002e = variant_op(var_seg19_0026(local_0022).prop_16)  ' partial @0x2b0；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+FindWordForm btnFindNext_Click 6         ?.method_26(global_0040)  ' partial @0x44；method id 原始編碼 0xc01a
+InitFontForm cmbFontName_event_idx6 5     var_seg21_0066(current_flag, 255)  ' partial @0x622；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+InitFontForm Form_Load 45     var_seg21_009e(current_flag, 255)  ' partial @0xe3e；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+stmt 4450 restored 4338 partial 112 desync 0

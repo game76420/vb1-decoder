@@ -1,0 +1,136 @@
+
+=== VB3 0x079d sim_operand=0 sem=('LOAD_OBJ_FLAG', 'LOAD_OBJ_FLAG（屬性 field 參照 load）', False) raw_before=0004900091001700 raw=368b1e061d5383e306368e87cc1c5b83
+785: 	 8e 1e f2 1c          	mov    0x1cf2,%ds
+789: 	 26 ad                	lods   %es:(%si),%ax
+78b: 	 ff e0                	jmp    *%ax
+78d: 	 00 02                	add    %al,(%bp,%si)
+78f: 	 04 04                	add    $0x4,%al
+791: 	 08 08                	or     %cl,(%bx,%si)
+793: 	 10 02                	adc    %al,(%bp,%si)
+795: 	 00 04                	add    %al,(%si)
+797: 	 90                   	nop
+798: 	 00 91 00 17          	add    %dl,0x1700(%bx,%di)
+79c: 	 00 36 8b 1e          	add    %dh,0x1e8b
+7a0: 	 06                   	push   %es
+7a1: 	 1d 53 83             	sbb    $0x8353,%ax
+7a4: 	 e3 06                	jcxz   0x7ac
+7a6: 	 36 8e 87 cc 1c       	mov    %ss:0x1ccc(%bx),%es
+7ab: 	 5b                   	pop    %bx
+7ac: 	 83 e3 f8             	and    $0xfff8,%bx
+7af: 	 26 8a 47 16          	mov    %es:0x16(%bx),%al
+7b3: 	 83 e0 01             	and    $0x1,%ax
+7b6: 	 50                   	push   %ax
+7b7: 	 e9 2b 72             	jmp    0x79e5
+7ba: 	 10 1c                	adc    %bl,(%si)
+7bc: 	 b8 10 14             	mov    $0x1410,%ax
+7bf: 	 b8 10 10             	mov    $0x1010,%ax
+7c2: 	 b8 10 08             	mov    $0x810,%ax
+7c5: 	 b8 10 0c             	mov    $0xc10,%ax
+7c8: 	 b8 10 04             	mov    $0x410,%ax
+7cb: 	 b8 10 00             	mov    $0x10,%ax
+7ce: 	 46                   	inc    %si
+7cf: 	 46                   	inc    %si
+7d0: 	 26 ad                	lods   %es:(%si),%ax
+7d2: 	 93                   	xchg   %ax,%bx
+7d3: 	 33 c9                	xor    %cx,%cx
+
+=== VB3 0x077a sim_operand=4 sem=('LOAD_ARRAY_ELEM_ADDR_B', 'LOAD_ARRAY_ELEM_ADDR_B（lods desc; call 元素解析; push far addr）', False) raw_before=0e0cb80e04b80e00 raw=464626ad93e876035053368e1ef21c26
+762: 	 f9                   	stc
+763: 	 0e                   	push   %cs
+764: 	 24 b8                	and    $0xb8,%al
+766: 	 0e                   	push   %cs
+767: 	 1c b8                	sbb    $0xb8,%al
+769: 	 0e                   	push   %cs
+76a: 	 14 b8                	adc    $0xb8,%al
+76c: 	 0e                   	push   %cs
+76d: 	 10 b8 0e 08          	adc    %bh,0x80e(%bx,%si)
+771: 	 b8 0e 0c             	mov    $0xc0e,%ax
+774: 	 b8 0e 04             	mov    $0x40e,%ax
+777: 	 b8 0e 00             	mov    $0xe,%ax
+77a: 	 46                   	inc    %si
+77b: 	 46                   	inc    %si
+77c: 	 26 ad                	lods   %es:(%si),%ax
+77e: 	 93                   	xchg   %ax,%bx
+77f: 	 e8 76 03             	call   0xaf8
+782: 	 50                   	push   %ax
+783: 	 53                   	push   %bx
+784: 	 36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+789: 	 26 ad                	lods   %es:(%si),%ax
+78b: 	 ff e0                	jmp    *%ax
+78d: 	 00 02                	add    %al,(%bp,%si)
+78f: 	 04 04                	add    $0x4,%al
+791: 	 08 08                	or     %cl,(%bx,%si)
+793: 	 10 02                	adc    %al,(%bp,%si)
+795: 	 00 04                	add    %al,(%si)
+797: 	 90                   	nop
+798: 	 00 91 00 17          	add    %dl,0x1700(%bx,%di)
+79c: 	 00 36 8b 1e          	add    %dh,0x1e8b
+7a0: 	 06                   	push   %es
+7a1: 	 1d 53 83             	sbb    $0x8353,%ax
+7a4: 	 e3 06                	jcxz   0x7ac
+7a6: 	 36 8e 87 cc 1c       	mov    %ss:0x1ccc(%bx),%es
+7ab: 	 5b                   	pop    %bx
+7ac: 	 83 e3 f8             	and    $0xfff8,%bx
+7af: 	 26 8a 47           	mov    %es:0x16(%bx),%al
+
+=== VB3 0x0816 sim_operand=0 sem=('MARK_ARRAY_DEREF', 'MARK_ARRAY_DEREF（陣列元素型別解參照 identity）', False) raw_before=80eb0c4401b81a00 raw=36c70676020000268b5cfc36c7067202
+7fe: 	 c7 06 76 02 00 80    	movw   $0x8000,0x276
+804: 	 eb 29                	jmp    0x82f
+806: 	 1a 00                	sbb    (%bx,%si),%al
+808: 	 36 c7 06 76 02 00 80 	movw   $0x8000,%ss:0x276
+80f: 	 eb 0c                	jmp    0x81d
+811: 	 44                   	inc    %sp
+812: 	 01 b8 1a 00          	add    %di,0x1a(%bx,%si)
+816: 	 36 c7 06 76 02 00 00 	movw   $0x0,%ss:0x276
+81d: 	 26 8b 5c fc          	mov    %es:-0x4(%si),%bx
+821: 	 36 c7 06 72 02 00 00 	movw   $0x0,%ss:0x272
+828: 	 36 c7 06 74 02 00 00 	movw   $0x0,%ss:0x274
+82f: 	 59                   	pop    %cx
+830: 	 5f                   	pop    %di
+831: 	 8b 57 04             	mov    0x4(%bx),%dx
+834: 	 8b c2                	mov    %dx,%ax
+836: 	 83 e0 0f             	and    $0xf,%ax
+839: 	 74 1a                	je     0x855
+83b: 	 3c 08                	cmp    $0x8,%al
+83d: 	 72 30                	jb     0x86f
+83f: 	 77 2e                	ja     0x86f
+841: 	 8b d0                	mov    %ax,%dx
+843: 	 8b c0                	mov    %ax,%ax
+845: 	 8b c0                	mov    %ax,%ax
+847: 	 8b c0                	mov    %ax,%ax
+849: 	 8b c0                	mov    %ax,%ax
+84b: 	 8b c0                	mov    %ax,%ax
+84d: 	 8b                 	mov    %ax,%ax
+
+=== VB3 0x49a6 sim_operand=4 sem=('EXPR_MARK_OP', 'EXPR_MARK_OP（mov 鏈跳 2 operand word，identity）', False) raw_before=4646b81500b81600 raw=4646b80d08b80d0cb80d14b80d10b80d
+498e: 	 ad                   	lods   %ds:(%si),%ax
+498f: 	 40                   	inc    %ax
+4990: 	 24 fe                	and    $0xfe,%al
+4992: 	 03 f0                	add    %ax,%si
+4994: 	 26 ad                	lods   %es:(%si),%ax
+4996: 	 ff e0                	jmp    *%ax
+4998: 	 2e 00 3b             	add    %bh,%cs:(%bp,%di)
+499b: 	 01 fb                	add    %di,%bx
+499d: 	 00 46 46             	add    %al,0x46(%bp)
+49a0: 	 b8 15 00             	mov    $0x15,%ax
+49a3: 	 b8 16 00             	mov    $0x16,%ax
+49a6: 	 46                   	inc    %si
+49a7: 	 46                   	inc    %si
+49a8: 	 b8 0d 08             	mov    $0x80d,%ax
+49ab: 	 b8 0d 0c             	mov    $0xc0d,%ax
+49ae: 	 b8 0d 14             	mov    $0x140d,%ax
+49b1: 	 b8 0d 10             	mov    $0x100d,%ax
+49b4: 	 b8 0d 1c             	mov    $0x1c0d,%ax
+49b7: 	 b8 0d 04             	mov    $0x40d,%ax
+49ba: 	 b8 0d 00             	mov    $0xd,%ax
+49bd: 	 46                   	inc    %si
+49be: 	 46                   	inc    %si
+49bf: 	 b8 1d 00             	mov    $0x1d,%ax
+49c2: 	 b8 1e 00             	mov    $0x1e,%ax
+49c5: 	 b8 1d 01             	mov    $0x11d,%ax
+49c8: 	 b8 6a 00             	mov    $0x6a,%ax
+49cb: 	 b8 ee 00             	mov    $0xee,%ax
+49ce: 	 26 ad                	lods   %es:(%si),%ax
+49d0: 	 ff e0                	jmp    *%ax
+49d2: 	 36 80 0e 6f 02 01    	orb    $0x1,%ss:0x26f
+49d8: 	 36 c7 06 78 02 00  	movw   $0x0,%ss:0x278

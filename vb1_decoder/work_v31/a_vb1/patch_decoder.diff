@@ -1,0 +1,252 @@
+--- a/work_v31/backup_v30_decoder.py
++++ b/work_v31/a_vb1/pkg_after_decoder.py
+@@ -952,6 +952,12 @@
+         return (f"PUSH_{small}", f"push 小整數 {small}")
+     if 0x3500 <= tok <= 0x37FF:
+         return ("TYPE_MARKER", "描述字表標記（未分類入口）")
++    if tok in globals().get("VB1_ARRAY_LOAD_TOKENS", ()):
++        return ("LOAD_ARRAY_ELEM", "陣列元素載入（kind0x0E 入口家族，"
++                                   "operand=[維度,描述子]；v31A）")
++    if tok in globals().get("VB1_ARRAY_STORE_TOKENS", ()):
++        return ("STORE_ARRAY_ELEM", "陣列元素存入（kind0x0F 入口家族，"
++                                    "operand=[維度,描述子]；v31A）")
+     if tok < 0x1000:
+         return ("DESC_ACCESS", "描述子入口家族（陣列/UDT 存取變體，"
+                                "operand 由模擬器決定）")
+@@ -3110,6 +3116,30 @@
+ # 字串函式 2 參數（序列 s, n, 13fe, fn；46df 為 InStr(s, sub)）
+ FN2_TOKENS = {0x46F1: "Left$", 0x475E: "Right$", 0x4742: "Left$?",
+               0x474A: "Right$?", 0x46DF: "InStr"}
++# v31A: VB1 陣列元素 load/store 全家族（VBRUN100 handler 靜態證實：
++# 入口 mov ax,0x0E（load）/0x0F（store）後收斂 lods2 或 inc2+lods
++# 本體，operand=[維度,描述子]；掃描 <0x1000 區 kind14 共 39 入口、
++# kind15 共 30 入口。舊清單僅子集，缺漏入口（如 0x015C/0x059B）
++# 被當 DESC_ACCESS 無堆疊效果，敘述誤呈裸字面（如 InContact
++# InitFields 67 句呈 "0"，實為 arr(0)=Len(...) 類陣列存入）。
++# 集合含入口與本體（入口+3）兩種 token 形。
++_VB1_ARRAY_LOAD_ENTRIES = (
++    0x00A0, 0x00BA, 0x00CF, 0x00E3, 0x0101, 0x0115, 0x01EA, 0x0204,
++    0x0219, 0x022D, 0x024E, 0x0268, 0x027D, 0x0291, 0x0378, 0x0392,
++    0x03A7, 0x03BB, 0x03D7, 0x03F1, 0x0406, 0x041A, 0x04FE, 0x0518,
++    0x052D, 0x0541, 0x05B2, 0x05C6, 0x05E4, 0x05F9, 0x0613, 0x0627,
++    0x0645, 0x065A, 0x0736, 0x0757, 0x0777, 0x079A, 0x07C3)
++_VB1_ARRAY_STORE_ENTRIES = (
++    0x0148, 0x015C, 0x018A, 0x01A3, 0x01B8, 0x01CC, 0x02B0, 0x02CA,
++    0x02DF, 0x02F3, 0x0314, 0x032E, 0x0343, 0x0357, 0x0439, 0x0453,
++    0x0468, 0x047C, 0x049A, 0x04B4, 0x04C9, 0x04DD, 0x0558, 0x0572,
++    0x0587, 0x059B, 0x0674, 0x0688, 0x06A6, 0x06BB)
++VB1_ARRAY_LOAD_TOKENS = frozenset(
++    _VB1_ARRAY_LOAD_ENTRIES) | frozenset(
++    t + 3 for t in _VB1_ARRAY_LOAD_ENTRIES)
++VB1_ARRAY_STORE_TOKENS = frozenset(
++    _VB1_ARRAY_STORE_ENTRIES) | frozenset(
++    t + 3 for t in _VB1_ARRAY_STORE_ENTRIES)
+ LOAD_EXTRA = {0x2833, 0x288A, 0x2836, 0x232C, 0x240A, 0x37EC, 0x27E8,
+               0x2763, 0x27AA, 0x28C7, 0x2812, 0x2791, 0x24F1, 0x2699,
+               0x2788, 0x279A,  # LOAD_UDT_ADDR(_B)：push UDT 變數本身，
+@@ -3173,17 +3203,22 @@
+             stack.append(slot_expr(ops[0]))
+         elif tok in (0x37DD, 0x3834) and ops:
+             stack.append(slot_expr(ops[0]))
+-        elif tok in (0x0118, 0x077A, 0x00E6, 0x0294, 0x075A,
+-                     0x0544, 0x00D2, 0x0518, 0x0530, 0x0613, 0x0616,
+-                     0x062A, 0x0739) and len(ops) >= 2:
++        elif tok in VB1_ARRAY_LOAD_TOKENS and len(ops) >= 2:
+             # operand[0]=維度數：2D 陣列須彈兩個索引（舊版只彈一個，
+             # xTrail(iw, iTrailT(iw)) 誤呈 xTrail(iTrailT(iw)) 並污染
+             # 後續呼叫引數順序，Rattler 稽核）
+             arr = slot_expr(ops[1])
+             ndim = ops[0] if 1 <= ops[0] <= 4 else 1
+-            idxs = [stack.pop() if stack else "?" for _ in range(ndim)]
+-            idxs.reverse()
+-            stack.append(f"{arr}({', '.join(idxs)})")
++            if len(stack) >= ndim:
++                idxs = [stack.pop() for _ in range(ndim)][::-1]
++                stack.append(f"{arr}({', '.join(idxs)})")
++            elif tok in (0x0118, 0x077A, 0x00E6, 0x0294, 0x075A,
++                         0x0544, 0x00D2, 0x0518, 0x0530, 0x0613,
++                         0x0616, 0x062A, 0x0739):
++                # 舊清單 token 維持舊行為（? 索引），不退步
++                idxs = [stack.pop() if stack else "?"
++                        for _ in range(ndim)][::-1]
++                stack.append(f"{arr}({', '.join(idxs)})")
+         elif tok == 0x1652:
+             stack.append("Rnd")  # Rnd 無參（handler call 48f9 thunk）
+         elif tok == 0x1658:
+@@ -3521,9 +3556,7 @@
+     # 陣列元素賦值：堆疊 [值, 索引...]，operand[0]=維度數；
+     # 01cf 為 2D 陣列位址存入（xTrail(iw, 2) = x，舊版左值遺失）
+     for insn in stmt:
+-        if insn["token"] in (0x015F, 0x01BB, 0x035A, 0x059E, 0x0572,
+-                             0x058A, 0x0674, 0x0677, 0x068B, 0x014B,
+-                             0x01CF) \
++        if insn["token"] in VB1_ARRAY_STORE_TOKENS \
+                 and len(insn["operands"]) >= 2:
+             arr = slot_expr(insn["operands"][1])
+             ndim = insn["operands"][0] \
+@@ -3532,7 +3565,12 @@
+                 idxs = stack[-ndim:]
+                 return (f"{arr}({', '.join(idxs)}) = "
+                         f"{stack[-ndim - 1]}"), True
+-            return f"{arr}(?) = ?", False
++            if insn["token"] in (0x015F, 0x01BB, 0x035A, 0x059E,
++                                 0x0572, 0x058A, 0x0674, 0x0677,
++                                 0x068B, 0x014B, 0x01CF):
++                return f"{arr}(?) = ?", False
++            # v31A 新家族 token 堆疊不足：不提前回傳，交舊 fallback
++            break
+     # 一般賦值（STORE_EXTRA 為 chain/解參照 store，不併入全域
+     # STORE_TOKENS 以免改變 slot 覆蓋率口徑）
+     for insn in stmt:
+@@ -4211,10 +4249,16 @@
+             stats["restored_legacy_incl_comment"] += 1
+         if "comment_only" in _flags:
+             stats["comment_only"] += 1
++            # v31A: 與 VB2/VB3 reason_ 口徑對齊（舊版 VB1 reasons
++            # 全空，差距組成不可見）；不改 restored/分母口徑
++            stats["reason_comment_only"] = \
++                stats.get("reason_comment_only", 0) + 1
+         elif restored:
+             stats["restored"] += 1
+         else:
+             stats["partial"] += 1
++            stats["reason_partial_unrestored"] = \
++                stats.get("reason_partial_unrestored", 0) + 1
+         for _f in _flags:
+             stats[f"strict_reason_{_f}"] = \
+                 stats.get(f"strict_reason_{_f}", 0) + 1
+@@ -6316,8 +6360,8 @@
+ VB3_TYPE_TOKENS = {0x0EB0, 0x11C3, 0x0F1C}
+ # 描述子 operand 分母集合（LOAD/STORE/PROP 類，依語意標籤前綴判定，
+ # 見 _vb23_is_descriptor_op）；呼叫分母集合：
+-VB2_CALL_TOKENS = {0x55F6, 0x55F9, 0x55C0}   # 真呼叫（直A/直B/間接）
+-VB3_CALL_TOKENS = {0x62DD, 0x62E0, 0x62A7}   # 真呼叫（第六輪誤把陣列
++VB2_CALL_TOKENS = {0x55F6, 0x55F9, 0x55C0, 0x55B1, 0x55B4, 0x55BA}  # 真呼叫（直A/直B/間接全入口，v31A）
++VB3_CALL_TOKENS = {0x62DD, 0x62E0, 0x62A7, 0x6298, 0x629B, 0x62A1}  # 真呼叫含間接變體入口（v31A；第六輪誤把陣列
+ # 家族 {00CC,006A,0609,050F,0481,024A,0425,007E} 當呼叫，本輪修正）
+ 
+ 
+@@ -7306,6 +7350,14 @@
+                      0x0481, 0x050F, 0x0609}
+ VB23_DIRECT_CALL_TOKENS = {2: {0x55F6, 0x55F9}, 3: {0x62DD, 0x62E0}}
+ VB23_INDIRECT_CALL_TOKEN = {2: 0x55C0, 3: 0x62A7}
++# v31A: CALL_PROC_C 入口鏈變體 token（ax=xx0E 入口收斂同一
++# 本體，operand 同為 [nargs,slot]；handler 證據見 token 表註解）。
++# 舊版 indirect_map 只掃主 token，變體 slot 從未進模板投票，
++# 致 call_indirect_unresolved 大宗（InvestorsToolkit 149 全為
++# VB3 0x6298、DISKERS 101 全為變體）。全入口一併投票/計數。
++VB23_INDIRECT_CALL_TOKENS = {
++    2: {0x55C0, 0x55B1, 0x55B4, 0x55BA},
++    3: {0x62A7, 0x6298, 0x629B, 0x62A1}}
+ 
+ 
+ def _vb23_scan_seg3_records(seg3, version):
+@@ -15274,7 +15326,7 @@
+     bos_range = VB2_BOS_RANGE if version == 2 else VB3_BOS_RANGE
+     bos_static = set(VB3_BOS_STATIC) if version == 3 else set()
+     direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
+-    indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
++    indirect_token = VB23_INDIRECT_CALL_TOKENS[version]  # v31A
+     indirect_map = indirect_map or {}
+ 
+     def is_bos(insn):
+@@ -17214,11 +17266,25 @@
+     if not blob or len(ne.segments) < 3:
+         return {}
+     seg3 = ne.segment_bytes(ne.segments[2])
+-    chain, seen_md, md = [], set(), 72
++    # v31A: 鏈首由全域描述子（seg3+136）w15 指向，多數為 72，
++    # WallpaperManager 為 760（760->3008->72->3520->4424，
++    # w13 32/3/12/0/2 與 seg4-7 程序數 32/3/12/2 恰對應）；
++    # 舊版固定 72 使該支模組對應全錯位。
++    md = 72
++    if len(seg3) >= 200:
++        _gw = struct.unpack_from("<32H", seg3, 136)
++        if _gw[0] == 22 and _gw[15] not in (0, 0xFFFF) \
++                and _gw[15] + 64 <= len(seg3):
++            md = _gw[15]
++    chain, seen_md = [], set()
+     while md != 0xFFFF and md not in seen_md and md + 64 <= len(seg3):
+         seen_md.add(md)
+         w = list(struct.unpack_from("<32H", seg3, md))
+-        if w[0] != 22 or w[21] != 0xFFFD or w[29] != 256:
++        # v31A: w29 有 256 與 4352 兩型（FontMonster md39416、
++        # WindowsMailManager md15768、circular md2104 皆 4352，
++        # 其 w13 與對應 seg 程序數恰合、w15 續鏈完整）；
++        # 舊版只認 256 使鏈在此斷裂、後續模組全無模板對應。
++        if w[0] != 22 or w[21] != 0xFFFD or w[29] not in (256, 4352):
+             break
+         chain.append((md, w))
+         md = w[15]
+@@ -17253,6 +17319,8 @@
+     proc_recs = seg3info.get("proc_records") or {}
+     known = set(proc_recs) | set(seg3info.get("ext_records") or ())
+     result = {}
++    _itoks = indirect_token if isinstance(
++        indirect_token, (set, frozenset)) else {indirect_token}
+     for d in seg_data:
+         seg_idx = d["seg"]["index"]
+         recs = templates.get(seg_md.get(seg_idx), [])
+@@ -17263,7 +17331,7 @@
+         # 單模板為其特例。模板間不一致者維持未解不猜。
+         votes = collections.defaultdict(collections.Counter)
+         for insn in d["insns"]:
+-            if insn["token"] != indirect_token or \
++            if insn["token"] not in _itoks or \
+                     len(insn["operands"]) < 2:
+                 continue
+             nargs, slot = insn["operands"][0], insn["operands"][1]
+@@ -17351,6 +17419,8 @@
+                              indirect_token, imap, seg_idx):
+     """單程序堆疊型別追蹤，回 Declare 呼叫點清單
+     （desc/nargs/frame/fixups/popped kinds）。"""
++    _itoks = indirect_token if isinstance(
++        indirect_token, (set, frozenset)) else {indirect_token}
+     stack, calls = [], []
+     frame, fixups = None, []
+     after_bos, pending_temp = False, None
+@@ -17369,7 +17439,7 @@
+             pending_temp = None
+             stack = []
+             continue
+-        if tok in direct_tokens or tok == indirect_token:
++        if tok in direct_tokens or tok in _itoks:
+             nargs = ops[0] if ops else 0
+             tgt = ops[1] if len(ops) > 1 else None
+             desc = tgt if tok in direct_tokens else imap.get(
+@@ -18666,7 +18736,7 @@
+     # w12 區塊差推定 nargs（NOISY 模組1 差=22+8*nargs 實測，推定）。
+     _ext_calls = collections.defaultdict(list)
+     _direct_toks = VB23_DIRECT_CALL_TOKENS[version]
+-    _indirect_tok = VB23_INDIRECT_CALL_TOKEN[version]
++    _indirect_tok = VB23_INDIRECT_CALL_TOKENS[version]  # v31A 全入口
+     indirect_map = _vb23_id2_indirect_map(
+         ne, seg3info, seg_data, _indirect_tok)
+     # 第二十五輪 B：呼叫端堆疊型別追蹤（逐引數型別證據）
+@@ -18691,7 +18761,7 @@
+                     len(_insn["operands"]) >= 2 and \
+                     _insn["operands"][1] in ext_recs:
+                 _target = _insn["operands"][1]
+-            elif _insn["token"] == _indirect_tok and \
++            elif _insn["token"] in _indirect_tok and \
+                     len(_insn["operands"]) >= 2:
+                 _t = indirect_map.get((_seg_idx, _insn["operands"][1]))
+                 if _t in ext_recs:
+@@ -19224,7 +19294,7 @@
+             off, f"ext_desc_{off:04x}")
+ 
+     direct_tokens = VB23_DIRECT_CALL_TOKENS[version]
+-    indirect_token = VB23_INDIRECT_CALL_TOKEN[version]
++    indirect_token = VB23_INDIRECT_CALL_TOKENS[version]  # v31A
+     # indirect_map 已於 Declare 段提前計算（第二十三輪 D）
+     module_reports = []
+     total = collections.Counter()
+@@ -19306,7 +19376,7 @@
+                     calls_resolved += 1
+                 else:
+                     calls_other += 1
+-            elif tok == indirect_token and len(ops) >= 2:
++            elif tok in indirect_token and len(ops) >= 2:
+                 calls_indirect += 1
+                 if (seg_idx, ops[1]) in indirect_map:
+                     calls_indirect_resolved += 1
