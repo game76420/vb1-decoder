@@ -1,0 +1,21 @@
+PASS decoder TextBox41 DataSource str parse_ok
+PASS decoder CheckBox23 TabStop bool parse_ok
+PASS decoder type table FileListBox16/GRAPH51
+PASS gui TextBox41 DataSource str parse_ok
+PASS gui CheckBox23 TabStop bool parse_ok
+PASS gui type table FileListBox16/GRAPH51
+PASS decoder Form control_box False 證實
+PASS decoder Form control_box 缺存 None 未解（不假設）
+PASS gui Form control_box False 證實
+PASS gui Form control_box 缺存 None 未解（不假設）
+PASS decoder z flat same color proven
+PASS decoder z flat diff color excluded
+PASS decoder z flat caption excluded
+PASS decoder z transparent label not flat band
+PASS gui z flat same color proven
+PASS gui z flat diff color excluded
+PASS gui z flat caption excluded
+PASS gui z transparent label not flat band
+PASS gui magic accepts 0x00/0x80
+PASS gui icon skip control_box
+synthetic: 20 PASS / 0 FAIL

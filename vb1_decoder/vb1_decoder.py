@@ -3169,7 +3169,10 @@ LOAD_EXTRA = {0x2833, 0x288A, 0x2836, 0x232C, 0x240A, 0x37EC, 0x27E8,
               # 後接 432e 欄位讀 / 43f1 欄位存（堆疊 [值, 目標]）
               # 第五輪 E：chain/解參照 load 入口（operand=slot）
               0x23C1, 0x27F2, 0x27F5, 0x2394, 0x23EF, 0x2423, 0x2461,
-              0x24B1, 0x24E0, 0x2797, 0x2821, 0x2874, 0x2887, 0x28B1}
+              0x24B1, 0x24E0, 0x2797, 0x2821, 0x2874, 0x2887, 0x28B1,
+              # v34A: 2348 push [desc+2]/[desc] Long 全域載入、
+              # 28a0 push ds/bx/[bx-8] call 4908 字串變數載入
+              0x2348, 0x28A0}
 # 渲染端 store 集合（不併 STORE_TOKENS，slot 口徑不變）
 STORE_EXTRA = {0x251E, 0x25F4, 0x251B, 0x2630, 0x261F, 0x2578, 0x25AC,
                0x272E, 0x2766, 0x28C4, 0x28EE, 0x2686, 0x26D4, 0x264A,
@@ -3248,6 +3251,20 @@ def simulate_stack_v5(stmt, slot_expr, proc_names=None, prop_expr=None):
                 idxs = [stack.pop() if stack else "?"
                         for _ in range(ndim)][::-1]
                 stack.append(f"{arr}({', '.join(idxs)})")
+        elif tok == 0x16C3:
+            stack.append("Now")  # v34A NOW_DOUBLE thunk id40
+        elif tok in (0x1699, 0x16A0, 0x16A7, 0x16AE, 0x16B5, 0x16BC):
+            # v34A: mov ax,59..64 jmp 1684 日期部件（fstpl Double 後
+            # dispatch），部件名順序未定案，中性 date_part_<ax>
+            _ax = {0x1699: 59, 0x16A0: 61, 0x16A7: 60, 0x16AE: 62,
+                   0x16B5: 63, 0x16BC: 64}[tok]
+            _a = stack.pop() if stack else "Now"
+            stack.append(f"date_part_{_ax}({_a})")
+        elif tok == 0x2C65 and len(ops) >= 2:
+            # v34A: flds es:[si] inline Single 4B
+            import struct as _st
+            _v = _st.unpack("<f", _st.pack("<HH", ops[0], ops[1]))[0]
+            stack.append(repr(_v) + "!")
         elif tok == 0x1652:
             stack.append("Rnd")  # Rnd 無參（handler call 48f9 thunk）
         elif tok == 0x1658:
@@ -4510,7 +4527,8 @@ BINOPS_NEW.update({0x302E: "<=", 0x2FDF: "=", 0x3175: ">", 0x34D5: "<"})
 # pseudo: GoSub/Return/If 分支與轉換 identity 建議
 IF_TOKENS_NEW = {0x2981, 0x2999, 0x299C, 0x29F6, 0x2922, 0x292B}
 IDENTITY_NEW |= {0x476A, 0x47C4, 0x478D, 0x48B6, 0x48BD, 0x48D2, 0x14D1, 0x2DEE, 0x2B7A}
-DOUBLE_SMALL_NEW = {0x2BE3: "8#"}
+DOUBLE_SMALL_NEW = {0x2BE3: "8#", 0x2BDC: "7#", 0x2BEA: "9#",
+                    0x2BF1: "10#"}  # v34A: fild cs:[2b97/2b9b/2b9d]=7/9/10
 FN0_NEW = {0x3B04: "Date$", 0x3B0A: "Time$", 0x2A86: "FreeFile"}
 
 
@@ -7308,6 +7326,152 @@ VB2_LABELS.update({
     0x3929: 'NEG_LONG',
     0x2A1A: 'POINT_FN',
     0x4000: 'MARK_POINT_B',
+})
+
+# --- 第三十四輪 A：敘述長尾（work_v34/a_statement）---
+# VB2 陣列元素族 call 63f9（lods dim/desc 兩 operand，模擬器
+# call 掃描遇 xchg 中斷只計 1 operand，desc 被誤解為下一 token
+# 連鎖錯位，Parsec family 29 根因）：64a3 型別表 load、
+# 64e7 String load、6594 Variant store（jmp 2e13 型別表）、
+# 65c2 Currency store（pop 8B）、65ec Double store（fstpl）、
+# 666b String store、669b 元素 far 位址、66b3/66c2 fixed-string
+# 欄位 load/store（operand=[dim,field_desc]，堆疊 [..,index,base]）。
+# 027f/03f9 kind0e14/0e1c 陣列元素 load 本體（同 VB3 0xfe）。
+# 35de TYPE_DESC_65 identity（mov ax,65 鏈入口，同 35db/35e1）。
+# 391a NOT_LONG（not [sp]/[sp+2]）；40f6 VARIANT_XOR 本體
+# （call 4055/40ca 後 xor 堆疊頂，Quick10 Xor 255 語境）；
+# 4251 CASE_TEST_VARIANT_EQ（cx=3ae0 比較表，Select 測試語境）；
+# 4fc7 TIME_FN（push 0 同 DATE_FN 4fbf push 1 dispatch 本體，
+# 同 VB3 5291）；6abb LIKE_OP（兩字串 Variant + 模式字串，
+# "*]*"/"*.LDF" 語境，call 6c1b 型別分派）；
+# 4a20/4a89 本機物件預設屬性 GET/SET（lods desc、本機 frame
+# 物件解析、jmp 4a02/4a73 dispatch ax=8/12，同全域形
+# 49f7/4a68）；5093 DATE_SET_GUESS（dispatch id63，敘述形
+# "12-12-92"/全域變數單獨消費，Date 指派推定 Tier B）。
+VB2_LABELS.update({
+    0x64A3: 'LOAD_ARRAY_ELEM_TYPED',
+    0x64E7: 'LOAD_ARRAY_ELEM_STRING_B',
+    0x6594: 'STORE_ARRAY_ELEM_VARIANT_C',
+    0x65C2: 'STORE_ARRAY_ELEM_CURRENCY',
+    0x65EC: 'STORE_ARRAY_ELEM_DOUBLE',
+    0x666B: 'STORE_ARRAY_ELEM_STRING_B',
+    0x669B: 'LOAD_ARRAY_ELEM_ADDR_C',
+    0x66B3: 'LOAD_ARRAY_ELEM_FIXED_STRING',
+    0x66C2: 'STORE_ARRAY_ELEM_FIXED_STRING',
+    0x027F: 'LOAD_ARRAY_ELEM_TYPED_B',
+    0x03F9: 'LOAD_ARRAY_ELEM_TYPED_C',
+    0x35DE: 'TYPE_DESC_65',
+    0x391A: 'NOT_LONG',
+    0x40F6: 'VARIANT_XOR',
+    0x4251: 'CASE_TEST_VARIANT_EQ',
+    0x4FC7: 'TIME_FN',
+    0x6ABB: 'LIKE_OP',
+    0x4A20: 'GET_PROP_DESC_LOCAL',
+    0x4A89: 'SET_PROP_DESC_LOCAL',
+    0x5093: 'DATE_SET_GUESS',
+    # Currency/Variant 比較族：transform 與 VB3 CURRENCY_*_CMP
+    # （3cb0 起）逐一相同——EQ neg/cmc/sbb、NE neg/sbb、
+    # LE dec/sar、GE sar/not、LT sar、GT neg/sar；WealthPartner
+    # 語境 Variant local 與 Currency 常數比較。
+    0x3B2A: 'CURRENCY_EQ_CMP',
+    0x3B3E: 'CURRENCY_NE_CMP',
+    0x3B51: 'CURRENCY_LE_CMP',
+    0x3B63: 'CURRENCY_GE_CMP',
+    0x3B76: 'CURRENCY_LT_CMP',
+    0x3B87: 'CURRENCY_GT_CMP',
+})
+VB2_OVERRIDE.update({0x64A3: 4, 0x64E7: 4, 0x6594: 4, 0x65C2: 4,
+                     0x65EC: 4, 0x666B: 4, 0x669B: 4, 0x66B3: 4,
+                     0x66C2: 4})
+# VB3：0xfe/0x3c kind0e 陣列元素 load 本體、0x1bd kind0f store
+# 本體（operand=[dim,desc]）；2a69 POINT_FN（di=16 座標轉換
+# call 2289、lcall 圖形、inc si 跳 operand word 0x4000=
+# MARK_POINT_B，同 VB2 2a1a/4000）；3b92 FPOW_SINGLE 更正
+# （fxch+dispatch id150 冪，舊 LOG_FN 誤名致 Log(2#) 殘留；
+# Log 為 3bc4 id149）；7551 INSTR_FN_4ARG（7535 InStr 三引數
+# 入口落入本體，cx=4/[276]=2，堆疊 [start,src,sub,compare]，
+# CDPROW/Crip/WQB200 InStr(1,s,sub,0) 語境）；43fc
+# CASE_TEST_VARIANT_EQ（cx=3c53 比較表，Select 語境）；
+# 538d DISPATCH_84_GUESS（同 VB2 508d id84 Tier B）；
+# 5393 DATE_SET_GUESS（dispatch id63，同 VB2 5093）。
+VB3_SEMANTICS.update({
+    0x00FE: ('LOAD', 'LOAD_ARRAY_ELEM_TYPED（kind0e 本體，operand=[dim,desc]）'),
+    0x003C: ('LOAD', 'LOAD_ARRAY_ELEM_TYPED_B（kind0e 入口，operand=[dim,desc]）'),
+    0x01BD: ('STORE', 'STORE_ARRAY_ELEM_TYPED（kind0f 本體，operand=[dim,desc]）'),
+    0x2A69: ('CALL', 'POINT_FN（座標轉換+圖形 lcall，operand word 跳過）'),
+    0x4000: ('MARK', 'MARK_POINT_B（Point operand 描述字 identity）'),
+    0x3B92: ('EXPR', 'FPOW_SINGLE（fxch+dispatch id150 冪運算）'),
+    0x7551: ('EXPR', 'INSTR_FN_4ARG（InStr 四引數本體，cx=4）'),
+    0x43FC: ('EXPR', 'CASE_TEST_VARIANT_EQ（cx 比較表 Select 測試）'),
+    0x538D: ('EXPR', 'DISPATCH_84_GUESS（dispatch id84 身分未證 Tier B）'),
+    0x5393: ('CALL', 'DATE_SET_GUESS（dispatch id63 Date 指派推定 Tier B）'),
+})
+
+# 第三十四輪 D 新盲測（work_v34/d_blind，handler 證據見 report.md）：
+# VB3 kind0E 索引屬性入口 0x4DC4/0x4DA0/0x4D69（entry kind
+# word 000E，lods dim/desc 解析物件元素 push far，operand
+# [dim,desc]，堆疊只彈索引同 4D51 descriptor-obj 形；
+# WEBMANIA ctl(i).Prop=字串 x576、netnote x43、WEBMANIA
+# desc("key") x7）；kind0E/0F 區域陣列 0x05D2/0x055B load、
+# 0x0624 store（lods dim->cx/desc->bx、mov di,[bx]、lds
+# [bp+di]、cmp cl,[bx+4] 型別檢查 je 尾，同 05E6/0638
+# LOAD_ARRAY_ELEM_VARIANT 入口形；ESUNITS 二維陣列）；
+# 0x0AE4/0x0AE9 LBound（push 1/ax=BE call 6E58，與 UBound
+# 0AEF/0AF4 push1/ax=DB call 6E4D 成對，ESUNITS LBound/
+# UBound 並列語境，原 DISPATCH_16_GUESS 升級）；Str$ 型別
+# stub 0x0EB9 id69 Integer/0x0F25 id70 Long/0x0F94 id71
+# Single（mov ax,006A call 793F id byte+1，id71 本體 0F97
+# STR_SINGLE_FN、id72 0FCA Double、id73 Currency 同族；
+# WEBMANIA "cmdCustom("&Str$(i)&")" 語境，原
+# DISPATCH_69_GUESS 升級）；0x6CAF kind13 陣列位址入口
+# （mov ax,0013/0413，operand [0x8000,desc] 同 077A
+# LOAD_ARRAY_ELEM_ADDR_B 形，ESUNITS LBound/UBound 前）；
+# 0x505F 區域物件釋放（lods desc add bp,bx call 507C 型別
+# 表走訪釋放，WEBMANIA LOCAL_RELEASE 串列尾）。
+VB3_SEMANTICS.update({
+    0x4DC4: ('EXPR', 'GET_PROP_IDX_D（kind0E 本地索引屬性參照，operand=[dim,desc]）'),
+    0x4DA0: ('EXPR', 'GET_PROP_IDX_D（kind0E 全域索引屬性參照，operand=[dim,desc]）'),
+    0x4D69: ('EXPR', 'GET_PROP_IDX_D（kind0E 本地索引屬性參照，operand=[dim,desc]）'),
+    0x05D2: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（kind0E 區域陣列 Variant 元素 load）'),
+    0x055B: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（kind0E 區域陣列 Variant 元素 load）'),
+    0x0624: ('STORE', 'STORE_ARRAY_ELEM_VARIANT（kind0F 區域陣列 Variant 元素 store）'),
+    0x0AE4: ('EXPR', 'LBOUND_FN（push 1 維度 dispatch LBound）'),
+    0x0AE9: ('EXPR', 'LBOUND_FN_DIM（LBound 帶維度本體）'),
+    0x0EB9: ('STRING', 'STR_FN（dispatch id69 Str$ Integer）'),
+    0x0EBC: ('STRING', 'STR_FN（dispatch id69 Str$ Integer 本體）'),
+    0x0F25: ('STRING', 'STR_LONG_FN（dispatch id70 Str$ Long）'),
+    0x0F94: ('STRING', 'STR_SINGLE_FN（dispatch id71 Str$ Single 入口）'),
+    0x6CAF: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind13 陣列元素位址，operand=[0x8000,desc]）'),
+    0x505F: ('RUNTIME', 'LOCAL_CLEANUP_OBJ_C（lods desc 區域物件釋放）'),
+})
+# VB2：kind0E/0F 區域陣列 0x03F9 load（同 VB3 03F9
+# LOAD_ARRAY_ELEM_VARIANT_B 位元組形）、0x0682/0x021E/
+# 0x0455 store；0x3C37 字串相等（mov ax,0026 call 3BCD
+# je 3C7E dec ax/push，Select Case 字串相等語境）；
+# 0x3392 真跳分支（kind46 入口 pop cx jcxz skip operand，
+# 非零 mov si,es:[si] 跳標籤，POVCAD FCMP_LT 後）；
+# Print stub 表 0x5372/0x533D Single（ax85/83 fstps 落入
+# 同尾，POVCAD Print # 單精度項目）、0x5344 Double
+# （ax6E 落入 5382 fstpl 尾）、0x5352 Long（al6D 同 VB3
+# 6039）；0x1AC8 FOR_SINGLE_SETUP（fld1/ax3F lods frame
+# fstps，operand 6->4，第三字原誤讀 BOS token）；
+# 0x1D8C/0x1D8F NEXT_SINGLE（kind4E 入口/code，lods frame
+# fstp/fadds 尾，WMORTPRO For Single 迴圈）。
+VB2_OVERRIDE.update({0x1AC8: 4})
+VB2_LABELS.update({
+    0x03F9: 'LOAD_ARRAY_ELEM_VARIANT_B',
+    0x0682: 'STORE_ARRAY_ELEM_VARIANT',
+    0x021E: 'STORE_ARRAY_ELEM_VARIANT',
+    0x0455: 'STORE_ARRAY_ELEM_VARIANT',
+    0x3C37: 'STR_EQ',
+    0x3392: 'IF_TRUE_BRANCH',
+    0x5372: 'PRINT_ITEM_SINGLE',
+    0x533D: 'PRINT_ITEM_SINGLE',
+    0x5344: 'PRINT_ITEM_DOUBLE',
+    0x5352: 'PRINT_ITEM_LONG_B',
+    0x1AC8: 'FOR_SINGLE_SETUP',
+    0x1D8C: 'NEXT_SINGLE',
+    0x1D8F: 'NEXT_SINGLE',
 })
 
 def vb23_token_semantics(version, tok):
@@ -10510,6 +10674,17 @@ _fp_pt(["VBX:csPicture"], [21, 30, 37, 49, 56, 58, 59, 63], "u8")
 _fp_pt(["VBX:csPicture"], [40, 41, 42, 43, 48, 50], "i32")
 _fp_pt(["VBX:csPicture"], [52], "u16")
 _fp_pt(["VBX:GRAPH"], [35, 37, 40, 41], "u8")
+# 第三十四輪 E：0x80 型表單（v33 B 路收錄）串流型別補齊。
+# TextBox41 DataSource=str（Infothek Editform 20 例皆
+# 'Datacontrol'、整鏈走完；prop42 DataField 型別仍未證不補）、
+# CheckBox23 TabStop=bool（runtime propmap 序號，BubbleChart
+# 2 例值 0 後接 ff 事件尾段）、FileListBox16 ReadOnly=bool
+# （runtime propmap 序號，1 例）、GRAPH51 (Help)=u8（Infothek
+# Graphform 1 例值 0 後接 prop61 i32 整鏈走完）。
+_fp_pt(["TextBox"], [41], "str")
+_fp_pt(["CheckBox"], [23], "bool")
+_fp_pt(["FileListBox"], [16], "bool")
+_fp_pt(["VBX:GRAPH"], [51], "u8")
 _fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
 _fp_pt(["VBX:GRAPH"], [81], "u16arr")
 
@@ -11607,6 +11782,22 @@ def _fp_appearance(stream, class_name):
                "VBX:Label3D": 20, "VBX:Mh3dButn": 20}.get(cls, 18)
     out["tab_index"] = props.get(tab_pid)
     conf["tab_index"] = base if tab_pid in props else "未解"
+    # 第三十四輪 E：Form MaxButton38/MinButton39/ControlBox40
+    # （runtime propmap 序號，u8 型別既有）。stored 值全語料
+    # 僅 0（稀疏序列化，缺存=預設 True 推定不計證實）；stored
+    # 0 且文法走完計證實。ControlBox=False 時標題列無系統
+    # 選單圖示，GUI 不繪 Icon（picture 證據子帶）。
+    for _fld, _pid in (("max_button", 38), ("min_button", 39),
+                       ("control_box", 40)):
+        if cls == "Form" and _pid in props:
+            out[_fld] = bool(props[_pid])
+            conf[_fld] = base
+        elif cls == "Form":
+            out[_fld] = None
+            conf[_fld] = "未解"
+        else:
+            out[_fld] = None
+            conf[_fld] = "不適用"
     out["scale_mode"] = props.get(25) if cls == "Form" else \
         (props.get(26) if cls == "PictureBox" else None)
     conf["scale_mode"] = "推定" if out["scale_mode"] is not None \
@@ -12065,9 +12256,24 @@ def _fp_zorder_evidence(controls):
             geom and _clean(ctl) and _overlap_clean > 0
             and not _z_ancestor and not _z_nothing
             and _fp_draws_nothing_proven(ctl))
+        # 第三十四輪 E：本體與全部重疊對象皆證實單色平塗且
+        # 同色（空 Label/無圖 PictureBox，見
+        # _fp_flat_paint_color），重疊區繪製結果與疊放次序
+        # 無關，計證實子帶 overlap_flat_same_color_z_irrelevant。
+        _flat_self = _fp_flat_paint_color(ctl)
+        _z_flat = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor and not _z_nothing
+            and not _z_subset and not _z_self_nothing
+            and _flat_self
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    or _fp_flat_paint_color(_o) == _flat_self
+                    for _o in _ovl_others))
         _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
                      or _z_nothing or _z_subset
-                     or _z_self_nothing)
+                     or _z_self_nothing or _z_flat)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -12093,6 +12299,9 @@ def _fp_zorder_evidence(controls):
                            else "overlap_nothing_self_"
                                 "z_irrelevant"
                            if _z_self_nothing
+                           else "overlap_flat_same_color_"
+                                "z_irrelevant"
+                           if _z_flat
                            else "overlap_painted_subset_"
                                 "disjoint_v32_z_irrelevant"
                            if _z_subset_v32
@@ -12120,6 +12329,10 @@ def _fp_zorder_evidence(controls):
                       else "本體證實不繪任何像素，z 對繪製結果"
                       "無效應（第三十二輪 D）"
                       if _z_self_nothing
+                      else "本體與重疊對象皆證實單色平塗且同色，"
+                      "重疊區繪製結果與疊放次序無關"
+                      "（第三十四輪 E）"
+                      if _z_flat
                       else "重疊對象繪製子集與重疊區不交"
                       "（Shape 透明框內/Line 線段不交），"
                       "z 對繪製結果無效應（第三十輪 D）"
@@ -12283,6 +12496,48 @@ def _fp_painted_subset_disjoint(ctl, other, inter):
             if _fp_seg_rect_dist(_p, _q, _rg) > _bw:
                 return True
     return False
+
+
+def _fp_flat_paint_color(ctl):
+    """第三十四輪 E：控制項證實為單色平塗（回顏色 hex 或 None）。
+    Label：caption 空證實、BackStyle 不透明（stored 1 或缺存
+    預設 1 預設證實）、BorderStyle 0 證實/預設證實、底色
+    stored/預設證實。PictureBox：無圖片 payload、BorderStyle
+    0 證實/預設證實、底色 stored/預設證實。任一欄推定回 None。
+    兩平塗同色者重疊區繪製結果與 z 序無關。"""
+    _cls = ctl.get("class_name") or ""
+    _app = ctl.get("appearance") or {}
+    _conf = _app.get("confidence") or {}
+    if not _app.get("parse_ok"):
+        return None
+    _col = _app.get("back_color") or _app.get("back_color_default")
+    if not _col or _conf.get("back_color") not in ("證實", "預設證實"):
+        return None
+    _bs = _app.get("border_style")
+    if _bs is None:
+        _bs = _app.get("border_style_default")
+    if _bs != 0 or _conf.get("border_style") not in ("證實", "預設證實"):
+        return None
+    if _cls == "Label":
+        _cap_proven = bool(
+            ctl.get("caption") == ""
+            and (ctl.get("caption_confidence") in ("證實", "預設證實")
+                 or ctl.get("caption_source") in (
+                     "ff00", "ff00-ff-u16", "ff00-seq",
+                     "caption-absent-empty-proven")))
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        if _cap_proven and _back == 1 and _conf.get(
+                "back_style") in ("證實", "預設證實"):
+            return _col
+        return None
+    if _cls == "PictureBox":
+        _has_pic = any(p.get("payload") and not p.get("sentinel")
+                       for p in ctl.get("pictures") or [])
+        if not _has_pic:
+            return _col
+    return None
 
 
 def _fp_draws_nothing_proven(ctl):
@@ -14310,7 +14565,7 @@ def _vb28_heap_templates(blob):
     return out
 
 
-def _vb28_classify_param(mn, slot, nexts):
+def _vb28_classify_param(mn, slot, nexts, nexts4=None):
     """存取 mnemonic 集合+槽寬+後繼上下文 -> (型別, byref) 或 None。
     FAR/DEREF/WORD_C 為 far 指標 word 解參照（事件 Integer 驗證）；
     LONG 僅字串上下文定 String，其餘歧義（Long/String/Object
@@ -14338,6 +14593,13 @@ def _vb28_classify_param(mn, slot, nexts):
         return ("Integer", True)
     if mn == {"LOAD_LOCAL_LONG"} and nexts & _VB28_STRING_CTX:
         return ("String", False)
+    # 第三十四輪 B: LONG 後 4 指令內 MsgBox/Open 字串引數框
+    # (GT 事件/tile String 槽 OPEN_FILE_DEFAULT 2/2, 無反例;
+    #  未完整 LONG 槽 MSGBOX 2/Open 2). 引數框標記由編譯器
+    #  依宣告型別產生, 與既有 STRING_CTX 同級證實分類.
+    if mn == {"LOAD_LOCAL_LONG"} and nexts4 and \
+            nexts4 & {"MSGBOX_STMT", "OPEN_FILE_DEFAULT"}:
+        return ("String", False)
     if mn == {"LOAD_LOCAL_LONG"} and slot == 4 \
             and nexts & _VB31_LONG_CTX:
         return ("Long", False)
@@ -14364,10 +14626,18 @@ def _vb28_param_access(insns, imgs, shared_ops):
         fr = frames[0]
         if not (6 <= fr <= 400 and fr % 2 == 0):
             continue
-        ent = by_frame.setdefault(fr, {"mn": set(), "nexts": set()})
+        ent = by_frame.setdefault(
+            fr, {"mn": set(), "nexts": set(), "nexts4": set()})
         ent["mn"].add(m)
         if i + 1 < len(insns):
             ent["nexts"].add(insns[i + 1].get("mnemonic") or "")
+        # 第三十四輪 B: lookahead 4 (BOS/CALL 前止) 供字串引數框
+        # 標記 (MSGBOX_STMT/OPEN_FILE_DEFAULT) 分類 LONG 槽
+        for _k in range(i + 1, min(len(insns), i + 5)):
+            _m2 = insns[_k].get("mnemonic") or ""
+            if _m2.startswith("BOS") or _m2.startswith("CALL"):
+                break
+            ent["nexts4"].add(_m2)
     return by_frame
 
 
@@ -14396,7 +14666,8 @@ def _vb28_param_tile(words, insns, imgs, shared_ops):
             inherent = 4
         if slot != inherent:
             return None
-        cls = _vb28_classify_param(mn, slot, by_frame[fr]["nexts"])
+        cls = _vb28_classify_param(mn, slot, by_frame[fr]["nexts"],
+                                   by_frame[fr].get("nexts4"))
         params.append((fr, cls))
     params.reverse()  # frame offset 最大者為第一參數
     out = []
@@ -14482,6 +14753,73 @@ def _vb30_event_shape_infer(words, nparam, by_frame):
         if ok and disc >= 1:
             cand.append(shape)
     return cand[0] if len(cand) == 1 else None
+
+
+# --- 第三十四輪 B：heap 模板參數描述子掃描（完整簽名證實）---
+# 證據（work_v34/b_sig_declare/analyze_desc2.py，sig34 普查）：
+# 參數描述子 word 在 local operand-4，模板 word 序列中參數 run
+# 為正偶數遞減至 6（槽寬 2/4、總和=引數框 w7hi*2、maximal 左界），
+# 已存取參數 operand word index 錨定 run 位置，同 w10 群程序序
+# operand 區間夾住搜尋範圍。槽寬限 {2,4}（槽 8/16 單參數 run
+# 與控制項陣列 Index 事件混淆，GT 誤判 25 例全屬此類，排除）。
+# GT 驗證：唯一候選 735 支（full 程序）nparam 全對、0 誤判；
+# 未完整 227 支唯一候選 166 支（其中 nparam 未證實 52 支由此
+# 升證實），無候選 61 支維持未解。型別仍依存取形分類
+# （_vb28_classify_param），未存取槽型別不猜（Variant 推定明標），
+# 全分類才計 types_proven。推定層（呼叫端/事件形狀/合併）因此
+# 可用於 nparam 新證實者，推定仍分開計。
+def _vb34_desc_seq_at(words, start, frame):
+    """words[start] 起參數描述子 seq -> (seq, slots) 或 None。"""
+    seq = []
+    i = start
+    while i < len(words):
+        w = words[i]
+        if w < 6 or w % 2 or w > 400:
+            return None
+        if seq and not (seq[-1] > w
+                        and seq[-1] - w in (2, 4, 8, 16)):
+            return None
+        seq.append(w)
+        i += 1
+        if w == 6:
+            break
+    else:
+        return None
+    if not seq or seq[-1] != 6:
+        return None
+    if len(seq) == 1:
+        pslots = [frame]
+    else:
+        slot0 = frame - (seq[0] - 6)
+        pslots = [slot0] + [seq[k] - seq[k + 1]
+                            for k in range(len(seq) - 2)] + \
+                 [seq[-2] - 6]
+    if any(x not in (2, 4) for x in pslots):
+        return None
+    if start > 0:
+        prev = words[start - 1]
+        if prev > seq[0] and prev % 2 == 0 and \
+                prev - seq[0] in (2, 4, 8, 16) and prev <= 400:
+            return None
+    return tuple(seq), tuple(pslots)
+
+
+def _vb34_desc_scan(words, lo, hi, frame, anchors):
+    """區間 [lo,hi) 內唯一參數 seq -> (seq, slots) 或 None。
+    anchors=[(word_idx, frame)] 已存取參數須落在 seq 位置。"""
+    cands = {}
+    for start in range(lo, hi):
+        got = _vb34_desc_seq_at(words, start, frame)
+        if not got:
+            continue
+        seq, slots = got
+        if all(0 <= wi - start < len(seq)
+               and seq[wi - start] == fr for wi, fr in anchors):
+            cands.setdefault(seq, slots)
+    if len(cands) != 1:
+        return None
+    seq = next(iter(cands))
+    return seq, cands[seq]
 
 
 # --- 第二十九輪 B：呼叫端引數框標記推定層（與證實分開計）---
@@ -14984,7 +15322,8 @@ _VB23_BINOPS.update({"VARIANT_AND": "And", "VARIANT_OR_B": "Or",
                      "STR_GT_CMP": ">", "STR_LT_CMP": "<"})
 _VB23_BINOP_WIDTH.update({"LONG_OR": 2})
 # 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
-_VB23_BINOPS.update({"LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
+_VB23_BINOPS.update({"LIKE_OP": "Like",
+                     "LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
                      "LONG_MOD": "Mod",
                      "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
 _VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2, "LONG_MOD": 2})
@@ -16233,6 +16572,9 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
         elif m == "PUSH_SINGLE_0":
             push("0#", 2)
+        elif m == "NOT_LONG":
+            push(f"(Not {pop('not_long')})", 2)
+            stats["not_long"] += 1
         elif m == "NEG_SINGLE":
             push(f"(-{pop('neg_single')})", 2)
         elif m == "ABS_SINGLE":
@@ -16383,7 +16725,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             # [value,index,obj] 形，舊版只彈 obj 作索引、真索引
             # 殘留 expr_operand_lost）
             if (version == 2 and tok == 0x4B7A) or \
-                    (version == 3 and tok == 0x4D51):
+                    (version == 3 and tok in (0x4D51, 0x4DC4,
+                                              0x4DA0, 0x4D69)):
                 # v33A: VB2 4b7a/VB3 4d51 handler lods desc 解析
                 # 物件（descriptor-obj 形），不彈堆疊物件、只彈索引
                 # （GradeBook/MathWiz 形；與 VB3 4ea9 stack-obj 形不同，
@@ -16742,6 +17085,12 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 return f"{_dst} = {_src}"
             elif m == "VARIANT_TABLE_OP_GUESS":
                 push(f"variant_op({pop('variant_table_op')})", 3)
+            elif m == "DATE_SET_GUESS":
+                return f"Date = {pop('date_set_guess')}"
+            elif m == "DISPATCH_84_GUESS":
+                # v34A: 堆疊恆一字串引數（Dir Path/變數），舊版不彈
+                # 致引數殘留；身分未證維持 Tier B。
+                push(f"dispatch_84({pop('dispatch_84')})", 2)
             elif m.startswith("DISPATCH_"):
                 # dispatch 身分未定案：依命名後綴無從得知回傳寬度，
                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
@@ -16821,6 +17170,15 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             _arr = pop("ubound")
             push(f"UBound({_arr}, {_dim})")
             stats["ubound_fn"] += 1
+        elif m == "LBOUND_FN":
+            _arr = pop("lbound")
+            push(f"LBound({_arr})")
+            stats["lbound_fn"] += 1
+        elif m == "LBOUND_FN_DIM":
+            _dim = pop("lbound_dim")
+            _arr = pop("lbound")
+            push(f"LBound({_arr}, {_dim})")
+            stats["lbound_fn"] += 1
         elif m == "LCASE_FN":
             push(f"LCase$({pop('lcase')})", 2)
             stats["dispatch_string_fn"] += 1
@@ -17266,6 +17624,25 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["dim_array_decl"] += 1
             return (f"Dim {desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
                     f"({_bound}) ' 陣列宣告（型別未定）")
+        elif m in ("LOAD_ARRAY_ELEM_FIXED_STRING",
+                   "STORE_ARRAY_ELEM_FIXED_STRING",
+                   "LOAD_ARRAY_ELEM_ADDR_C"):
+            # v34A: operand=[dim,field_desc]，堆疊 [..,index,base_far]
+            # （store 值在 index 下）；base 為 UDT 陣列變數位址，
+            # field_desc 為欄位身分（真欄位名不在 exe）。
+            _dim = ops[0] if ops and 1 <= ops[0] <= 8 else 1
+            _base = pop("array_elem_base")
+            _idx = [pop("array_idx") for _ in range(_dim)]
+            _elem = (f"{_base}({', '.join(reversed(_idx))})"
+                     + (f".field_string_{ops[1]:04x}"
+                        if m.endswith("FIXED_STRING") and len(ops) > 1
+                        else ""))
+            if m.startswith("LOAD"):
+                push(f"elemaddr:{_elem}" if m.endswith("ADDR_C")
+                     else _elem, 2)
+                stats["array_elem_fixed_string"] += 1
+            else:
+                return f"{_elem} = {pop('array_val')}"
         elif tok in _VB23_ARRAY_LOAD_TOKENS or \
                 m.startswith("LOAD_ARRAY_ELEM"):
             dim = ops[0] if ops and ops[0] <= 8 else 1
@@ -17296,7 +17673,8 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 push(_elem,
                      3 if "VARIANT" in m else
                      2 if any(k in m for k in ("SINGLE", "DOUBLE",
-                              "CURRENCY", "LONG", "STRING", "DWORD"))
+                              "CURRENCY", "LONG", "STRING", "DWORD",
+                              "TYPED"))
                      else 1)
         elif m == "STORE_ARRAY_TYPED":
             dim = ops[0] if ops and ops[0] <= 8 else 1
@@ -17435,6 +17813,15 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             obj = pop("prop_get")
             prop = (ops[0] & 0xFF) if ops else 0
             push(f"{obj}.prop_{prop:02x}")
+        elif m == "GET_PROP_DESC_LOCAL":
+            # v34A: 本機物件預設屬性 GET，operand=物件 desc，
+            # 不彈堆疊物件（handler 自 frame 解析），push Variant
+            push(desc_expr(m, ops[0] if ops else None), 3)
+            stats["get_prop_desc_local"] += 1
+        elif m == "SET_PROP_DESC_LOCAL":
+            _val = pop("prop_set_val")
+            stats["set_prop_desc_local"] += 1
+            return f"{desc_expr(m, ops[0] if ops else None)} = {_val}"
         elif m in _VB23_PROP_SET:
             target = pop("prop_set_target")
             val = pop("prop_set_val")
@@ -17761,6 +18148,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 return "On Error Resume Next"
             return (f"On Error GoTo @{tgt:#x}"
                     if tgt is not None else "On Error GoTo")
+        elif m == "IF_TRUE_BRANCH":
+            cond = pop("if_cond")
+            tgt = ops[-1] if ops else None
+            return (f"If ({cond}) Then GoTo @{tgt:#x}"
+                    if tgt is not None else "If ... Then")
         elif m.startswith(("IF_FALSE", "IF_BRANCH", "CASE_BRANCH",
                            "BRANCH_TYPED")):
             cond = pop("if_cond")
@@ -18278,7 +18670,13 @@ def _vb23_id2_indirect_map(ne, seg3info, seg_data, indirect_token):
                 templates[m].append((size, o + 4))
     _chain_mds = {m for m, _w in chain}
     proc_recs = seg3info.get("proc_records") or {}
-    known = set(proc_recs) | set(seg3info.get("ext_records") or ())
+    # v34A: desc_owner（模組表/chain 定錨之程序描述子）亦為已知
+    # 目標；proc_recs 判準 w7 低 byte==0x34 漏收 w7 低 byte
+    # 0x74/0xb4 型（DIGITIZE desc824、DAEDALUS seg10+ 小 slot
+    # 目標、Measures desc2168），模板值指向此類描述子時舊版
+    # 誤判 call_indirect_unresolved。
+    known = (set(proc_recs) | set(seg3info.get("ext_records") or ())
+             | set(seg3info.get("desc_owner") or ()))
     result = {}
     _itoks = indirect_token if isinstance(
         indirect_token, (set, frozenset)) else {indirect_token}
@@ -19347,8 +19745,7 @@ _VB23_DECLARE_TRANSFER = {
     # TestString lret4 far 指標字串複製至靜態緩衝；
     # Stab_NED lret16/Train_NED lret20 全 far 指標、
     # arg1 呼叫點字串實參、其餘陣列位址作 Any。
-    # MhPeekByte/MhPokeByte 無 DLL 本體、公開原型未驗證，
-    # 不入表（維持未解，不以外部知識灌分）。
+    # MhPeekByte/MhPokeByte 於第三十四輪 B 入 F 層（見下）。
     'chess|test|1': ('I2', 1, 'F'),
     'chess|teststring|1': ('S4', 1, 'F'),
     'jqwk|jlongtoqwk|5': ('l4,i2,i2,i2,i2', 1, 'F'),
@@ -19360,6 +19757,22 @@ _VB23_DECLARE_TRANSFER = {
     'qpro200|find|3': ('A4,S4,S4', 1, 'F'),
     'qpro200|sortt|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
     'qpro200|sortt2|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
+    # 第三十四輪 B：MhPeekByte/MhPokeByte 本體在語料內
+    # MUSCLE.VBX（MicroHelp Muscle，兩版：WIZFMT30 1993 版
+    # ord222/224、DISKERS 版 ord384/386）靜態反組譯
+    # （work_v34/b_sig_declare/probe_muscle.log，只反組譯
+    # 不執行）：共用本體 bl=1 PeekByte/3 PokeByte，
+    # [bp+8]=segment（mov %es）、[bp+6]=offset（mov %bx），
+    # Peek lret4 回 es:[bx] byte（ah 清零）、Poke 路徑
+    # [bp+0xa]=值 word 寫 es:[bx]、lret6。引數序
+    # Peek(ByVal seg%, ByVal off%) As Integer、
+    # Poke(ByVal value%, ByVal seg%, ByVal off%)。
+    # ViaPrint w12 區塊差 46/54（表頭 30=align2(12+17)
+    # +8*nargs）獨立吻合 nargs 2/3。Lib 名 mhelp.vbx 與
+    # MUSCLE.VBX 同廠同函數名（INP/OUT 本體亦同形），
+    # 型別仍屬 F 層推定與證實分開計。
+    'mhelp|mhpeekbyte|2': ('I2,I2', 1, 'F'),
+    'mhelp|mhpokebyte|3': ('I2,I2,I2', 1, 'F'),
 }
 # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
 # 守衛衝突時才試，來源仍標 D 推定）
@@ -20224,6 +20637,72 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     proc_signature = {}
     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
     _vb28_tpls = _vb28_heap_templates(global_blob)
+    # 第三十四輪 B：參數描述子掃描預算（同 w10 群程序序，
+    # operand 區間夾住搜尋；GT 735/735，見 _vb34_desc_scan）
+    _vb34_scan = {}
+    _vb34_groups = {}
+    for _d in seg_data:
+        _seg = _d["seg"]["index"]
+        _descs = (seg3info["modules"].get(_seg) or {}).get(
+            "procs") or []
+        _dmap = {x["code_off"]: x for x in _descs}
+        _shared = collections.Counter()
+        for _pr in _d["procs"]:
+            _shared.update({
+                _ins["operands"][0] for _ins in _pr["insns"]
+                if _ins.get("mnemonic")
+                and "LOCAL" in _ins["mnemonic"]
+                and _ins.get("operands")
+                and _ins["operands"][0] < 0x8000})
+        for _i, _pr in enumerate(_d["procs"]):
+            _desc = _dmap.get(_pr["start"])
+            if not _desc or len(_desc["words"]) <= 10:
+                continue
+            _ops = sorted({
+                _ins["operands"][0] for _ins in _pr["insns"]
+                if _ins.get("mnemonic")
+                and "LOCAL" in _ins["mnemonic"]
+                and _ins.get("operands")
+                and _ins["operands"][0] < 0x8000
+                and _shared.get(_ins["operands"][0], 0) == 1})
+            _vb34_groups.setdefault(_desc["words"][10], []).append(
+                (_seg, _i, _desc["words"], _ops))
+    for _w10, _items in _vb34_groups.items():
+        _imgs = _vb28_tpls.get(_w10, [])
+        if not _imgs:
+            continue
+        _img = _imgs[0]
+        _words = [struct.unpack_from("<h", _img, _o)[0]
+                  for _o in range(0, len(_img) - 1, 2)]
+        _ranges = []
+        for _seg, _i, _dw, _ops in _items:
+            _wo = [(_o - 4) // 2 for _o in _ops if _o >= 4]
+            _ranges.append((min(_wo), max(_wo)) if _wo else None)
+        for _idx, (_seg, _i, _dw, _ops) in enumerate(_items):
+            _frame = (_dw[7] >> 8) * 2
+            if not _frame:
+                continue
+            _anchors = []
+            for _o in _ops:
+                if _o >= 4 and (_o - 4) // 2 < len(_words):
+                    _fr = _words[(_o - 4) // 2]
+                    if 6 <= _fr <= 400 and _fr % 2 == 0:
+                        _anchors.append(((_o - 4) // 2, _fr))
+            _anchors = sorted(set(_anchors))
+            _lo = 0
+            for _k in range(_idx - 1, -1, -1):
+                if _ranges[_k]:
+                    _lo = _ranges[_k][1] + 1
+                    break
+            _hi = len(_words)
+            for _k in range(_idx + 1, len(_items)):
+                if _ranges[_k]:
+                    _hi = _ranges[_k][0]
+                    break
+            _got = _vb34_desc_scan(_words, _lo, _hi, _frame,
+                                   _anchors)
+            if _got:
+                _vb34_scan[(_seg, _i)] = _got
     event_named_count = 0
     for d in seg_data:
         seg_idx = d["seg"]["index"]
@@ -20324,6 +20803,54 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                     _sig["nparam_proven"] = False
                     _sig["source"] += (
                         "；w7 為引數框 word 數，參數數未證實（推定）")
+            # 第三十四輪 B：描述子掃描（tile 失敗時；唯一 seq
+            # 且呼叫 nargs 不矛盾、既有 nparam 證實不衝突才採；
+            # nparam/順序/槽寬證實，型別依存取形分類）
+            _sig["param_desc_scan"] = False
+            if ev is None and desc and not _sig["param_desc_tile"]:
+                _scan = _vb34_scan.get((seg_idx, i))
+                if _scan and (_call_nargs is None
+                              or _call_nargs == len(_scan[0])) and \
+                        not (_sig.get("nparam_proven")
+                             and _sig.get("nparam") != len(_scan[0])):
+                    _seq, _slots = _scan
+                    _by_frame = _vb28_param_access(
+                        proc["insns"],
+                        _vb28_tpls.get(desc["words"][10], [])
+                        if len(desc["words"]) > 10 else [],
+                        _shared_all)
+                    _params = []
+                    for _j, (_fr, _slot) in enumerate(
+                            zip(_seq, _slots)):
+                        _ent = _by_frame.get(_fr)
+                        _cls = (_vb28_classify_param(
+                            _ent["mn"], _slot, _ent["nexts"],
+                            _ent.get("nexts4")) if _ent else None)
+                        if _cls:
+                            _params.append({
+                                "name": f"arg{_j + 1}",
+                                "type": _cls[0], "byref": _cls[1],
+                                "proven": True,
+                                "frame_offset": _fr})
+                        else:
+                            _params.append({
+                                "name": f"arg{_j + 1}",
+                                "type": "Variant", "byref": None,
+                                "proven": False,
+                                "frame_offset": _fr})
+                    _sig["nparam"] = len(_seq)
+                    _sig["nparam_proven"] = True
+                    _sig["params"] = _params
+                    _sig["types_proven"] = all(
+                        _p["proven"] for _p in _params)
+                    _sig["param_desc_tile"] = True
+                    _sig["param_desc_scan"] = True
+                    _sig["source"] = (
+                        "程序描述子 w6/w7+heap 模板參數描述子掃描"
+                        "（唯一 seq，參數數/順序/槽寬證實"
+                        + ("；型別存取形分類證實）"
+                           if _sig["types_proven"] else
+                           "；部分型別未分類，Variant 推定明標）"))
             _sig["nargs_consistent"] = bool(
                 _call_nargs is not None
                 and _sig.get("nparam") == _call_nargs)
@@ -20489,6 +21016,126 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                         "推定明標，不計證實）")
             _sig["text"] = _vb23_signature_text(label, _sig)
             proc_signature[(seg_idx, i)] = _sig
+    # 第三十四輪 B：轉傳傳播推定（與證實/既有推定層分開計，
+    # 併入合併推定欄位並明標來源）。未完整程序參數以
+    # LOAD_LOCAL_LONG 直接作 CALL_PROC 引數（引數框建構
+    # load 數=nargs 可定位置）、被呼叫端該位置型別證實時，
+    # 參數型別以被呼叫端型別推定（編譯器型別不符會插
+    # 轉換/temp，無轉換直傳為證據）。GT 驗證（sig34 full
+    # 程序同法）：被呼叫端證實 10 處全吻合、0 誤判
+    # （work_v34/b_sig_declare/analyze_fwd.py）。
+    _desc_owner = seg3info.get("desc_owner") or {}
+    for _d in seg_data:
+        _seg = _d["seg"]["index"]
+        _descs = (seg3info["modules"].get(_seg) or {}).get(
+            "procs") or []
+        _dmap = {x["code_off"]: x for x in _descs}
+        for _i, _proc in enumerate(_d["procs"]):
+            _sig = proc_signature.get((_seg, _i))
+            if not _sig or _sig.get("types_proven") or \
+                    not _sig.get("nparam"):
+                continue
+            _desc = _dmap.get(_proc["start"])
+            if not _desc:
+                continue
+            _imgs = _vb28_tpls.get(_desc["words"][10], []) \
+                if len(_desc["words"]) > 10 else []
+            if not _imgs:
+                continue
+            _img = _imgs[0]
+            _n = _sig["nparam"]
+            _types = [None] * _n
+            for _pos, _prm in enumerate(_sig["params"]):
+                if _prm.get("proven"):
+                    _types[_pos] = _prm.get("type")
+            if _sig.get("types_combined_inferred"):
+                for _pos, _t in enumerate(
+                        _sig["types_combined_inferred"]):
+                    if _types[_pos] and _types[_pos] != _t:
+                        _types = None
+                        break
+                    _types[_pos] = _t
+                if _types is None:
+                    continue
+            _ins = _proc["insns"]
+            _ok = True
+            for _k, _insn in enumerate(_ins):
+                if _insn.get("mnemonic") != "LOAD_LOCAL_LONG":
+                    continue
+                _ops = _insn.get("operands") or []
+                if not _ops or _ops[0] < 4 or \
+                        _ops[0] - 4 + 2 > len(_img):
+                    continue
+                _fr = struct.unpack_from(
+                    "<h", _img, _ops[0] - 4)[0]
+                if not (6 <= _fr <= 400 and _fr % 2 == 0):
+                    continue
+                _offs = [_p.get("frame_offset")
+                         for _p in _sig["params"]]
+                if _fr in _offs:
+                    _pos = _offs.index(_fr)
+                elif _sig.get("frame_bytes") is None and \
+                        (_desc["words"][7] >> 8) % 2 == 0:
+                    _pos = _n - 1 - (_fr - 6) // 4
+                    if not (0 <= _pos < _n):
+                        continue
+                else:
+                    continue
+                _j = _k + 1
+                _loads = 0
+                while _j < len(_ins) and _j <= _k + 12 and \
+                        (_ins[_j].get("mnemonic") or "") in (
+                            "LOAD_LOCAL_LONG", "LOAD_GLOBAL_ADDR",
+                            "LOAD_GLOBAL_ADDR_B", "LOAD_DESC_ADDR",
+                            "PUSH_0B", "PUSH_1", "PUSH_2",
+                            "STORE_LOCAL_ADDR",
+                            "LOAD_GLOBAL_INT_DEREF",
+                            "LOAD_LOCAL_INT_B", "PUSH_IMM16",
+                            "TAG_INT", "ARG_FRAME_STORE_C"):
+                    if (_ins[_j].get("mnemonic") or "").startswith(
+                            ("LOAD_LOCAL_LONG", "LOAD_GLOBAL_ADDR")):
+                        _loads += 1
+                    _j += 1
+                if _j >= len(_ins) or \
+                        (_ins[_j].get("mnemonic") or "") not in (
+                            "CALL_PROC", "CALL_DESC", "CALL_PROC_C"):
+                    continue
+                _cops = _ins[_j].get("operands") or []
+                if len(_cops) < 2:
+                    continue
+                _nargs, _target = _cops[0], _cops[1]
+                _owner = _desc_owner.get(_target)
+                if not _owner:
+                    continue
+                _csig = proc_signature.get(_owner)
+                if not _csig:
+                    continue
+                if _loads + 1 == _nargs:
+                    _argpos = _nargs - 1 - _loads
+                elif _nargs == 1:
+                    _argpos = 0
+                else:
+                    continue
+                if _argpos >= len(_csig.get("params", [])):
+                    continue
+                _cprm = _csig["params"][_argpos]
+                if not _cprm.get("proven") or not _cprm.get("type"):
+                    continue
+                if _types[_pos] and _types[_pos] != _cprm["type"]:
+                    _ok = False
+                    break
+                _types[_pos] = _cprm["type"]
+            if _ok and all(_types) and \
+                    not _sig.get("complete_combined_inferred"):
+                _sig["types_combined_inferred"] = list(_types)
+                _sig["complete_combined_inferred"] = bool(
+                    _sig.get("kind") == "Sub"
+                    or _sig.get("return_type"))
+                for _prm, _t in zip(_sig["params"], _types):
+                    _prm["type_combined_inferred"] = _t
+                _sig["source"] += (
+                    "；轉傳傳播型別推定（參數直傳被呼叫端"
+                    "證實型別位置，推定明標，不計證實）")
     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
     for off in ext_recs:
         call_names[off] = declare_name_by_desc.get(
@@ -21376,6 +22023,7 @@ _EXP_VBX_CLASS_FILES = {
     'VBX:VBMsg': ('VBMSG.VBX',),
     'VBX:VideoSoftElastic': ('GS.VBX',),
     'VBX:VideoSoftIndexTab': ('GS.VBX',),
+    'VBX:CommonDialog': ('CMDIALOG.VBX',),
     'VBX:ccMouseWatch': ('CCMOUSE.VBX',),
     'VBX:vsDraw': ('GSV.VBX',),
     'VBX:vsInForm': ('GSV.VBX',),
@@ -22379,6 +23027,71 @@ def _exp_code_lines(module, stats, declares_first=True):
     return out
 
 
+def _exp_remap_frx(lines, frx):
+    """依 FRM 內 FRX 參照出現序重排 frx 記錄、改寫 offset。
+    未被參照的記錄附於尾端（覆蓋不遺失）。回新 lines。"""
+    if not frx.data or not frx.entries:
+        return lines
+    pat = re.compile("(" + re.escape(frx.filename) +
+                     r'"?:)([0-9A-Fa-f]+)', re.I)
+    order = []
+    for ln in lines:
+        for m in pat.finditer(ln):
+            off = int(m.group(2), 16)
+            if off not in order:
+                order.append(off)
+    by_off = {e["offset"]: e for e in frx.entries}
+    if any(off not in by_off for off in order):
+        return lines  # 參照與記錄表不一致時不動（保守）
+    new_data = bytearray()
+    new_off = {}
+    for off in order + [e["offset"] for e in frx.entries
+                        if e["offset"] not in order]:
+        e = by_off[off]
+        new_off[off] = len(new_data)
+        new_data += frx.data[off:off + e["record_bytes"]]
+        e["offset"] = new_off[off]
+    frx.data = new_data
+    frx.entries.sort(key=lambda e: e["offset"])
+    return [pat.sub(lambda m: "%s%04X" % (
+        m.group(1), new_off[int(m.group(2), 16)]), ln)
+        for ln in lines]
+
+
+def _exp_sort_design_lines(prop_lines):
+    """設計屬性行字母序（第三十四輪 C）：真 designer 文字 FRM
+    （語料 13 檔 VERSION 2.00、220 區塊）屬性全字母序，
+    fileformats.org VB6 forms 亦載 designer 字母序；舊匯出沿
+    二進位串流序。僅排序不改值；BeginProperty...EndProperty
+    整塊以屬性名（Font）為鍵；註解行不入本函式（呼叫端已分流
+    至 design notes）。IDE 是否在意順序無實測證據，格式對齊
+    designer 為目的，明標推定。"""
+    units = []
+    i = 0
+    while i < len(prop_lines):
+        ln = prop_lines[i]
+        s = ln.strip()
+        if s.startswith("BeginProperty"):
+            block = [ln]
+            i += 1
+            while i < len(prop_lines):
+                block.append(prop_lines[i])
+                if prop_lines[i].strip() == "EndProperty":
+                    i += 1
+                    break
+                i += 1
+            parts = s.split()
+            key = parts[1] if len(parts) > 1 else "BeginProperty"
+            units.append((key.lower(), block))
+            continue
+        m = re.match(r"([A-Za-z_]\w*)\s*=", s)
+        units.append(((m.group(1).lower() if m else s.lower()),
+                      [ln]))
+        i += 1
+    units.sort(key=lambda u: u[0])  # stable: 同名保原序
+    return [ln for _k, block in units for ln in block]
+
+
 def _exp_render_form(version, form, module, stats, target_vb6,
                      frm_filename):
     """回 (frm_text, frx_bytes_or_None)。"""
@@ -22417,12 +23130,21 @@ def _exp_render_form(version, form, module, stats, target_vb6,
                 "pictures": form.get("pictures") or [],
                 "array_index": None, "menu": None}
     # 表單幾何在 props 內時已展開；Client* 與幾何重複仍照解析值匯出
+    _form_props = []
     for ln in _exp_prop_lines(version, "Form", form_ctl, frx, stats,
                               target_vb6):
         if ln.lstrip().startswith("'"):
             design_notes.append((form_name, ln.strip()[1:].strip()))
         else:
-            lines.append("   " + ln)
+            _form_props.append(ln)
+    if target_vb6 and not any(
+            ln.strip().startswith("LinkTopic")
+            for ln in _form_props):
+        _form_props.append(f'LinkTopic = "{form_name}"'
+                           "   ' [generated]")
+        stats.inferred_lines += 1
+    lines.extend("   " + ln
+                 for ln in _exp_sort_design_lines(_form_props))
     if target_vb6 and not any(ln.strip().startswith("LinkTopic")
                               for ln in lines):
         lines.append(f'   LinkTopic = "{form_name}"'
@@ -22490,12 +23212,15 @@ def _exp_render_form(version, form, module, stats, target_vb6,
             begin_cls = ("VB." + cls) if target_vb6 and \
                 not cls_raw.startswith("VBX:") and cls_raw else cls
         lines.append(f"{ind}Begin {begin_cls} {name}")
+        _ctl_props = []
         for ln in _exp_prop_lines(version, cls_raw or cls, ctl, frx,
                                   stats, target_vb6):
             if ln.lstrip().startswith("'"):
                 design_notes.append((name, ln.strip()[1:].strip()))
             else:
-                lines.append(ind + "   " + ln)
+                _ctl_props.append(ln)
+        lines.extend(ind + "   " + ln
+                     for ln in _exp_sort_design_lines(_ctl_props))
         for child in children.get(pos, []):
             render(child, depth + 1)
         lines.append(f"{ind}End")
@@ -22518,6 +23243,10 @@ def _exp_render_form(version, form, module, stats, target_vb6,
     if module is not None:
         lines.append("")
         lines.extend(_exp_code_lines(module, stats))
+    # 第三十四輪 C：字母序排序後 FRX 參照出現序改變，依出現序
+    # 重排 FRX 記錄並改寫 offset，使參照 offset 單調遞增
+    # （designer 循序寫入形式；記錄內容不變）
+    lines = _exp_remap_frx(lines, frx)
     stats.forms += 1
     stats.frx_entries.extend(
         dict(e, form=form_name, frx=frx_name) for e in frx.entries)
@@ -22730,6 +23459,18 @@ def export_project(exe_path, report, out_dir):
                  .endswith((".VBX", ".DLL"))]
     from collections import Counter as _Counter
     _prefix_n = _Counter(x[0] for x in _orig_vbx if x)
+    # 第三十四輪 C：數字前綴 cohort。PLANNER 清單
+    # 7CMDIALOG/7MHGCMB/7MHGTXT/7SBCHOOK + 已去前綴的
+    # THREED（原 7THREED）、HotButton 7MHVIEW + MCI（原 7MCI）：
+    # 同一結構 byte '7' 併入每項 VBX 名。已證假影成員存在時，
+    # 同數字前綴且非已知真檔名（3DLABEL 等）者整組去前綴。
+    _digit_cohort = set()
+    for _pfx in {x[0] for x in _orig_vbx if x and x[0].isdigit()}:
+        _members = [x for x in _orig_vbx if x.startswith(_pfx)]
+        _proven = any(x[1:] in _known_vbx or len(x) - 4 > 8
+                      for x in _members)
+        if len(_members) >= 2 and _proven:
+            _digit_cohort.add(_pfx)
     vbx_files = []
     for f in original_files:
         base_f = os.path.basename(str(f)).upper()
@@ -22738,10 +23479,15 @@ def export_project(exe_path, report, out_dir):
             _stripped = base_f[1:]
             if (len(_stem) > 1 and _stripped in _known_vbx
                     and _prefix_n[base_f[0]] >= 2) or (
-                    len(_stem) > 8 and base_f[0].isalpha()
+                    len(_stem) > 8 and base_f[0].isalnum()
                     and len(_stripped) - 4 <= 8
                     and re.fullmatch(
-                        r"[A-Z0-9_][A-Z0-9_ -]*\.VBX", _stripped)):
+                        r"[A-Z0-9_][A-Z0-9_ -]*\.VBX", _stripped)) or (
+                    base_f[0] in _digit_cohort
+                    and base_f not in _known_vbx
+                    and len(_stem) > 2
+                    and re.fullmatch(
+                        r"[A-Z][A-Z0-9_]*\.VBX", _stripped)):
                 base_f = _stripped
                 stats.vbx_prefix_stripped += 1
         if base_f.endswith(".VBX") and base_f not in vbx_files:
@@ -23037,6 +23783,31 @@ def _exp_pic_magic(payload):
     return None
 
 
+def _exp_string_literals_closed(text):
+    """每行 VB 字串字面值閉合（字串不得跨行；註解 ' 後不計、
+    字串內 "" 為跳脫）。行界僅 \n（0x85 等 latin1 byte 不是
+    行界，勿用 splitlines）。"""
+    for ln in text.split("\n"):
+        in_str = False
+        i = 0
+        while i < len(ln):
+            c = ln[i]
+            if in_str:
+                if c == '"':
+                    if ln[i + 1:i + 2] == '"':
+                        i += 2
+                        continue
+                    in_str = False
+            elif c == '"':
+                in_str = True
+            elif c == "'":
+                break
+            i += 1
+        if in_str:
+            return False
+    return True
+
+
 def parse_exported_project(out_dir):
     """讀回匯出專案（.MAK/.vbp + .FRM/.FRX/.BAS）做往返驗證。
     回 {project_file, target, forms, checks:{名稱:{ok,total}},
@@ -23063,7 +23834,7 @@ def parse_exported_project(out_dir):
     is_vbp = proj_file.lower().endswith(".vbp")
     text = open(os.path.join(out_dir, proj_file), "rb").read() \
         .decode("latin1")
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
     form_files = []
     bas_files = []
     vbx_files = []
@@ -23131,6 +23902,8 @@ def parse_exported_project(out_dir):
             _ends = len(re.findall(
                 r"(?mi)^\s*End\s+(?:Sub|Function)\s*$", _bt))
             chk("bas_proc_balance", _subs == _ends)
+            chk("code_string_literals_closed",
+                _exp_string_literals_closed(_bt))
     for o in objects:
         chk("object_line_format", bool(re.match(
             r"\{[0-9A-Fa-f-]{36}\}#\d+\.\d+#\d+;\s*\S+\.OCX$", o, re.I)))
@@ -23189,7 +23962,7 @@ def parse_exported_project(out_dir):
             _bp = os.path.join(out_dir, _f)
             if os.path.isfile(_bp):
                 _first = open(_bp, "rb").read().decode(
-                    "latin1").splitlines()
+                    "latin1").split("\n")
                 chk("bas_attribute_first_line", bool(_first) and
                     bool(re.match(r'Attribute VB_Name = "[^"]+"$',
                                   _first[0].strip())))
@@ -23252,7 +24025,7 @@ def parse_exported_project(out_dir):
         # 原版合法：BLINC CardFile、GTG Program 證據）
         _tab_stack = []
         _tab_seen = {}
-        for _ln in ftext.splitlines():
+        for _ln in ftext.split("\n"):
             _s = _ln.strip()
             _bm = re.match(r"Begin\s+(\S+)\s+(\S+)\s*$", _s)
             if _bm:
@@ -23361,7 +24134,7 @@ def parse_exported_project(out_dir):
                 "DirListBox", "FileListBox", "Shape", "Line",
                 "Image", "Data", "OLE", "Menu")
             chk("frm_font_guid_rule", _has_guid != _builtin)
-        for _ln in ftext.splitlines():
+        for _ln in ftext.split("\n"):
             _s = _ln.strip()
             _bm = re.match(r"Begin\s+(\S+)\s+(\S+)$", _s)
             if _bm:
@@ -23392,10 +24165,59 @@ def parse_exported_project(out_dir):
                             break
                         _i += 1
                     _rest = _v[_i:].strip() if _closed else "x"
+                    # v34-C: 字串串接 "..." & Chr$(n) & "..."
+                    # 為合法 VB（SCHNEEM 證據），rest 以 & 起始放行
                     chk("frm_string_value_format", _closed and (
                         not _rest or _rest.startswith("'")
                         or _rest.startswith(":")
+                        or _rest.startswith("&")
                         or _rest in ("& _", "_")))
+        # 第三十四輪 C 往返擴項（真 designer FRM 13 檔 220
+        # 區塊字母序、fileformats.org Font 七欄序、FRX 參照
+        # designer 循序寫出、VB 字串字面值不得跨行、Attribute
+        # 布林 True/False；IDE 實開未測）
+        _alpha_stack = []
+        _frx_offs = []
+        for _ln in ftext.split("\n"):
+            _s = _ln.strip()
+            if _s.startswith("BeginProperty"):
+                _alpha_stack.append(None)  # Font 欄序非字母序
+                continue
+            if re.match(r"Begin\s+\S+\s+\S+\s*$", _s):
+                _alpha_stack.append([])
+                continue
+            if _s in ("End", "EndProperty"):
+                if _alpha_stack:
+                    _props = _alpha_stack.pop()
+                    if _props is not None and len(_props) >= 2:
+                        chk("frm_design_props_alpha",
+                            _props == sorted(_props,
+                                             key=str.lower))
+                continue
+            _pm2 = re.match(r"([A-Za-z_]\w*)\s*=", _s)
+            if _pm2 and _alpha_stack and _alpha_stack[-1] is not None:
+                _alpha_stack[-1].append(_pm2.group(1))
+            _fm2 = re.search(r'\.frx":([0-9A-Fa-f]+)', _s, re.I) or \
+                re.search(r"\.FRX:([0-9A-Fa-f]+)", _s)
+            if _fm2:
+                _frx_offs.append(int(_fm2.group(1), 16))
+        for _fm3 in re.finditer(
+                r"BeginProperty Font[^\n]*\n(.*?)\n\s*EndProperty",
+                ftext, re.S):
+            chk("frm_font_field_order",
+                re.findall(r"(?m)^\s*(\w+)\s*=", _fm3.group(1))
+                == ["Name", "Size", "Charset", "Weight",
+                    "Underline", "Italic", "Strikethrough"])
+        if _frx_offs:
+            chk("frx_offset_monotonic",
+                _frx_offs == sorted(_frx_offs))
+        for _am2 in re.finditer(
+                r"(?m)^Attribute (VB_GlobalNameSpace|VB_Creatable|"
+                r"VB_PredeclaredId|VB_Exposed) = (\S+)\s*$", ftext):
+            chk("frm_attribute_boolean_values",
+                _am2.group(2) in ("True", "False"))
+        chk("code_string_literals_closed",
+            _exp_string_literals_closed(ftext))
         target_vb6 = (parsed["version"] == "5.00")
         root_name = parsed["root"]["name"] if parsed["root"] else None
         refs = []
@@ -24251,13 +25073,9 @@ def analyze_pe_dll_bytes(data, filename=""):
     if pe is None:
         return None
     ext = os.path.splitext(filename)[1].lower()
-    upper_imports = [s.upper() for s in pe["imports"]]
-    vb_version = None
-    for dll, ver in (("MSVBVM60.DLL", 6), ("MSVBVM50.DLL", 5),
-                     ("VB40032.DLL", 4)):
-        if dll in upper_imports:
-            vb_version = ver
-            break
+    _scan = _scan_pe(data) or {}
+    vb_version, _rt_dll = _vb_runtime_version(
+        pe["imports"] + _scan.get("delay_imports", []))
     export_names = [e["name"] for e in pe["exports"] if e["name"]]
     activex = [n for n in ("DllRegisterServer", "DllUnregisterServer",
                            "DllGetClassObject", "DllCanUnloadNow",
@@ -24288,6 +25106,7 @@ def analyze_pe_dll_bytes(data, filename=""):
                           for r in pe["resources"]],
             "typelib": typelib, "typelib_source": typelib_source,
             "referral": vb56_referral_text(vb_version),
+            "referral_url": vb56_referral_url(vb_version),
             "unresolved": [
                 "VB5/6 OCX/DLL 本體（p-code/native）解碼不在本解碼器"
                 "範圍（VB1-3 NE 為主），僅靜態辨識與 type library 名稱層"
@@ -26923,7 +27742,13 @@ def winlite_layout(data):
                 "token 串流一致、週期 XOR/add 與 checksum "
                 "假設已否證（v32-C），「疑加密」推定減弱，"
                 "token 格式仍未解（v33-C bit-LZSS/LZW/RLE/"
-                "DEFLATE 網格皆不符，見 report）",
+                "DEFLATE、v34-C flag-byte LZSS/LZ4/Snappy/"
+                "LZNT1 網格皆不符，見 report）；v34-C 統計校正："
+                "seg2 order-1 條件熵與同直方圖洗牌基線無異"
+                "（5.650 vs 5.664），byte 對序列結構無證據，"
+                "v33「非加密」推定對 seg2 撤回；seg3 條件熵"
+                "顯著低於洗牌（4.052 vs 4.662）且尾段週期"
+                "重複，序列結構證實",
                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
                 "推定，解密區間已盤點），handler 混淆、"
                 "靜態轉寫未完成、不模擬執行",
@@ -27801,6 +28626,29 @@ def vb56_referral_text(vb_version):
             + VB6_DECOMPILER_REPO)
 
 
+def vb56_referral_url(vb_version):
+    """VB5/VB6 轉介網址（結構欄位，供 GUI 複製/開啟）；
+    非 VB5/VB6 回 None。第三十四輪 C。"""
+    return VB6_DECOMPILER_REPO if vb_version in (5, 6) else None
+
+
+def _vb_runtime_version(import_names):
+    """import 名清單 -> (VB 版本, runtime DLL 名) 或 (None, None)。
+    名稱正規化：去路徑、去 .DLL 後綴差異、大小寫不分
+    （第三十四輪 C：delay-load/無後綴 import 亦辨識）。"""
+    norm = {}
+    for name in import_names or []:
+        base = re.split(r"[\\/]", str(name))[-1].upper()
+        norm[base] = name
+        if base.endswith(".DLL"):
+            norm[base[:-4]] = name
+    for dll, ver in (("MSVBVM60", 6), ("MSVBVM50", 5),
+                     ("VB40032", 4), ("VB40016", 4)):
+        if dll in norm:
+            return ver, norm[dll]
+    return None, None
+
+
 def _scan_pe(data):
     """PE 表頭/區段/import DLL 名（靜態）。回 dict 或 None。"""
     if len(data) < 0x40 or data[:2] != b"MZ":
@@ -27836,6 +28684,34 @@ def _scan_pe(data):
                 return s["raw_ptr"] + (rva - s["vaddr"])
         return None
 
+    delay_imports = []
+    if dd_base + 13 * 8 + 8 <= len(data):
+        # 第三十四輪 C：delay-load import 目錄（index 13），
+        # ImgDelayDescr 32B，szName 在 +4（RVA 或 VA，attributes
+        # bit0 決定；VA 形以 image base 還原，取不到不猜）
+        _d_rva, _d_size = struct.unpack_from(
+            "<II", data, dd_base + 13 * 8)
+        _img_base = 0
+        _ib_off = opt + (24 if is64 else 28)
+        if _ib_off + (8 if is64 else 4) <= len(data):
+            _img_base = struct.unpack_from(
+                "<Q" if is64 else "<I", data, _ib_off)[0]
+        _p = rva_to_off(_d_rva) if _d_rva else None
+        _guard = 0
+        while _p is not None and _p + 32 <= len(data) and _guard < 256:
+            _guard += 1
+            _attrs, _name_rva = struct.unpack_from("<II", data, _p)
+            if not _attrs and not _name_rva:
+                break
+            _nr = _name_rva if _attrs & 1 else \
+                (_name_rva - _img_base if _img_base else None)
+            _no = rva_to_off(_nr) if _nr else None
+            if _no is not None:
+                _end = data.find(b"\x00", _no)
+                if _end > _no:
+                    delay_imports.append(data[_no:_end].decode(
+                        "latin1", "replace"))
+            _p += 32
     if dd_base + 16 <= len(data):
         imp_rva, _imp_size = struct.unpack_from("<II", data, dd_base + 8)
         p = rva_to_off(imp_rva) if imp_rva else None
@@ -27854,7 +28730,7 @@ def _scan_pe(data):
             p += 20
     return {"machine": machine, "is_dll": bool(characteristics & 0x2000),
             "is64": is64, "sections": [s["name"] for s in sections],
-            "imports": imports}
+            "imports": imports, "delay_imports": delay_imports}
 
 
 def scan_format_bytes(data, filename="", _depth=0):
@@ -27868,6 +28744,7 @@ def scan_format_bytes(data, filename="", _depth=0):
            "is_vbx": False, "is_ocx": False, "upx": False,
            "packers": [], "upx_info": None, "upx_error": None,
            "unpacked_scan": None, "referral": None,
+           "referral_url": None,
            "imports": [], "evidence": []}
     # packer 偵測（簽名/節名；UPX 不支援 NE/Win16 封裝）
     _pe_info = _upx_pe_info(data)
@@ -27895,6 +28772,7 @@ def scan_format_bytes(data, filename="", _depth=0):
                 out["vb_version"] = _sub["vb_version"]
                 out["code_kind"] = _sub["code_kind"]
                 out["referral"] = _sub.get("referral")
+                out["referral_url"] = _sub.get("referral_url")
         except Exception as _exc:
             out["evidence"].append(f"MS 解壓失敗：{_exc}")
         return out
@@ -27909,7 +28787,39 @@ def scan_format_bytes(data, filename="", _depth=0):
             data[:4096].decode("latin1", "replace"):
         out.update(format="text-frm", code_kind="form-design-only")
         out["evidence"].append("文字 FRM（VERSION/Begin）")
+        # 第三十四輪 C：VERSION 5.00 為 VB5/VB6 designer 表單，
+        # 明示轉介（表單本身已是文字原始碼，轉介供專案層處理）
+        _vm = re.match(r"\s*VERSION\s+(\d+)\.(\d+)", head)
+        if _vm and int(_vm.group(1)) >= 5:
+            # VERSION 5.00 為 VB5/VB6 共同 designer 格式，
+            # 無法區分版本，vb_version 不假定、轉介文字明示
+            out["evidence"].append(
+                f"VERSION {_vm.group(1)}.{_vm.group(2)}"
+                "（VB5/VB6 designer 格式，版本未區分）")
+            out["referral"] = (
+                "此檔案為 VB5/VB6 designer 表單（VERSION 5.00，"
+                "VB5/VB6 同格式未區分），本解碼器僅支援 "
+                "VB1/VB2/VB3；可用張書維的 VB6 反編譯器處理："
+                + VB6_DECOMPILER_REPO)
+            out["referral_url"] = VB6_DECOMPILER_REPO
+        elif _vm:
+            out["vb_version"] = 3 if _vm.group(1) == "2" else None
         return out
+    if ext == ".vbp" or head.lstrip().startswith("Type="):
+        _txt = data[:8192].decode("latin1", "replace")
+        if "Form=" in _txt or "Module=" in _txt:
+            # 第三十四輪 C：VB5/VB6 專案檔（.vbp）辨識轉介
+            out.update(format="vbp-project",
+                       code_kind="project-file")
+            out["evidence"].append(
+                "VBP 專案清單（Type/Form/Module，VB5/VB6 格式，"
+                "版本未區分）")
+            out["referral"] = (
+                "此檔案為 VB5/VB6 專案檔（.vbp，版本未區分），"
+                "本解碼器僅支援 VB1/VB2/VB3；可用張書維的 "
+                "VB6 反編譯器處理：" + VB6_DECOMPILER_REPO)
+            out["referral_url"] = VB6_DECOMPILER_REPO
+            return out
     if data[:4] == b"\x7fELF":
         out["format"] = "ELF"
         out["evidence"].append("ELF 魔數（非 VB）")
@@ -27933,16 +28843,22 @@ def scan_format_bytes(data, filename="", _depth=0):
         if any(s.upper().startswith("UPX") for s in pe["sections"]):
             out["upx"] = True
             out["evidence"].append("UPX 區段名")
-        upper = [s.upper() for s in pe["imports"]]
-        for dll, ver in (("MSVBVM60.DLL", 6), ("MSVBVM50.DLL", 5),
-                         ("VB40032.DLL", 4), ("VB40016.DLL", 4)):
-            if dll in upper:
-                out["vb_version"] = ver
-                out["code_kind"] = "vb5/6 未判定 native/p-code（無樣本）" \
-                    if ver >= 5 else "p-code（VB4 runtime 架構）"
-                out["evidence"].append(f"import {dll}")
-                out["referral"] = vb56_referral_text(ver)
-                break
+        _ver, _dll = _vb_runtime_version(
+            pe["imports"] + pe.get("delay_imports", []))
+        if _ver:
+            out["vb_version"] = _ver
+            out["code_kind"] = "vb5/6 未判定 native/p-code（無樣本）" \
+                if _ver >= 5 else "p-code（VB4 runtime 架構）"
+            _via = ("delay-load import" if _dll in
+                    pe.get("delay_imports", []) and
+                    _dll not in pe["imports"] else "import")
+            out["evidence"].append(f"{_via} {_dll}")
+            out["referral"] = vb56_referral_text(_ver)
+            out["referral_url"] = vb56_referral_url(_ver)
+            if _ver == 4:
+                out["evidence"].append(
+                    "VB4 本解碼器未支援；VB6 反編譯器是否支援 "
+                    "VB4 未驗證，不轉介宣稱")
         if ext == ".ocx":
             out["is_ocx"] = True
             out["evidence"].append("副檔名 .ocx（PE DLL）")
@@ -27967,6 +28883,7 @@ def scan_format_bytes(data, filename="", _depth=0):
                     out["vb_version"] = _sub["vb_version"]
                     out["code_kind"] = _sub["code_kind"]
                     out["referral"] = _sub.get("referral")
+                    out["referral_url"] = _sub.get("referral_url")
                     out["imports"] = _sub["imports"]
                     out["evidence"].append(
                         f"解包後 import {_sub['imports']} "

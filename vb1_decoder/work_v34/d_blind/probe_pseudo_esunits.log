@@ -1,0 +1,339 @@
+seg4 seg4_Proc3 31         local_018e = local_0198  ' partial @0x388
+seg4 seg4_Proc4 20     If ((global_008e = (0))) = False Then GoTo Label_0700  ' 保留標籤：partial_if；partial@0x6d2
+seg4 seg4_Proc4 25     var_seg4_01b2(0, 2, 0, 32)  ' partial @0x708；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc4 32         var_seg4_01c0(0, 2, 0, 32)  ' partial @0x792；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc4 52                     If ((global_0090 <> (0))) = False Then GoTo Label_0c52  ' 保留標籤：partial_if；partial@0x8dc
+seg4 seg4_Proc4 54                     var_seg4_01b2(0, 2, 0, 32)  ' partial @0x910；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc4 60                     local_01d8 = (global_0090 = 1)  ' partial @0x98a；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc4 69                     var_seg4_01c0(0, 2, 0, 32)  ' partial @0xa3c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc4 75                     If ((global_008e <> (0))) = False Then GoTo Label_0b26  ' 保留標籤：partial_if；partial@0xab6；間接呼叫 id2 模板命中 desc=0x2b38；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc5 9         If ((global_008e <> (0))) = False Then GoTo Label_0e28  ' 保留標籤：partial_if；partial@0xdb0；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc5 22             If ((global_00c0 >= UBound(var_seg4_00ba))) = False Then GoTo Label_0ed0  ' 保留標籤：partial_if；partial@0xea0；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc6 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg4 seg4_Proc7 9             If ((global_008e = (0))) = False Then GoTo Label_1128  ' 保留標籤：partial_if；partial@0x10fc
+seg4 seg4_Proc7 10             GoTo Label_1134  ' 保留標籤：partial_goto
+seg4 seg4_Proc7 14             If ((global_00d4 >= UBound(var_seg4_00ce))) = False Then GoTo Label_1172  ' 保留標籤：partial_if；partial@0x1142；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc9 9         If ((global_008e <> (0))) = False Then GoTo Label_13a4  ' 保留標籤：partial_if；partial@0x132c；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc9 27             If ((global_0090 = (0))) = False Then GoTo @0x145e  ' 保留標籤：partial_if；partial@0x1432
+seg4 seg4_Proc9 29             GoTo @0x1516  ' 保留標籤：branch_semantics_unverified；partial@0x145a
+seg4 seg4_Proc9 32             GoTo @0x1516  ' 保留標籤：branch_semantics_unverified；partial@0x1486；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc9 44             If ((global_00ca >= UBound(var_seg4_00c4))) = False Then GoTo Label_15a0  ' 保留標籤：partial_if；partial@0x156e；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc10 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg4 seg4_Proc12 3     var_seg4_00ba(0, 64)  ' partial @0x17ec；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc12 4     var_seg4_00f2(global_00e2, global_00e4, 0, global_00dc)  ' partial @0x17fc；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc13 3     var_seg4_00ce(0, 32)  ' partial @0x182c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc14 4     var_seg4_00c4(0, 512)  ' partial @0x1864；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc14 5     var_seg4_00ec(global_00e2, global_00e4, 0, global_00da)  ' partial @0x1874；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc15 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg4 seg4_Proc15 2     var_seg4_022c(0, 2, 0, 64)  ' partial @0x189c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc15 6         local_023e  ' partial @0x18de；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 7         local_023e  ' partial @0x18fc；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 11             If ((global_008e = (0))) = False Then GoTo Label_1986  ' 保留標籤：partial_if；partial@0x1954
+seg4 seg4_Proc15 12             GoTo Label_1992  ' 保留標籤：partial_goto
+seg4 seg4_Proc15 16             local_0244  ' partial @0x19a0；堆疊殘留 4 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 17             If ((local_0244 = (0))) = False Then GoTo @0x1a34  ' 保留標籤：partial_if；partial@0x19ce
+seg4 seg4_Proc15 18             local_0244  ' partial @0x19e8；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 19             local_0244  ' partial @0x1a06；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 23             local_023e  ' partial @0x1a4a；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 24             local_023e  ' partial @0x1a68；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc15 27     var_seg4_022c(UBound(var_seg4_022c, 1), var_seg4_022c, 2, local_023e)  ' partial @0x1a98；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc16 13         var_seg4_024e(0, 2, 0, 32)  ' partial @0x1d0c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc17 7         var_seg4_0260(0, 2, 0, 32)  ' partial @0x1e58；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc18 14             var_seg4_00f8(0, global_00de)  ' partial @0x21e0；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc18 16                 If ((global_0090 = (0))) = False Then GoTo Label_2326  ' 保留標籤：partial_if；partial@0x2202
+seg4 seg4_Proc18 18                 var_seg4_0276(0, 2, 0, 32)  ' partial @0x2242；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc18 32         var_seg4_0276(0, 2, 0, 32)  ' partial @0x233e；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc19 4         If ((global_008e = (0))) = False Then GoTo Label_2628  ' 保留標籤：partial_if；partial@0x25e0
+seg4 seg4_Proc20 9         If ((local_029c = (0))) = False Then GoTo Label_270e  ' 保留標籤：partial_if；partial@0x26c2
+seg4 seg4_Proc21 9         If ((local_02a6 = (0))) = False Then GoTo Label_27f4  ' 保留標籤：partial_if；partial@0x27a8
+seg4 seg4_Proc25 6         var_seg4_02be(0, 0)  ' partial @0x2932；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc28 4     local_0314 = global_0090  ' partial @0x2e50；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 12     If ((global_0090 = 1)) = False Then GoTo @0x2f10  ' 保留標籤：partial_if；partial@0x2ee2；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 14     GoTo Label_3634  ' 保留標籤：branch_semantics_unverified；partial@0x2f0c；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 23     GoTo Label_3634  ' 保留標籤：branch_semantics_unverified；partial@0x3016；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 27         If ((global_008e = (0))) = False Then GoTo Label_30e2  ' 保留標籤：partial_if；partial@0x3086
+seg4 seg4_Proc28 39     GoTo Label_3634  ' 保留標籤：branch_semantics_unverified；partial@0x326e；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 43         If ((global_008e = (0))) = False Then GoTo Label_333a  ' 保留標籤：partial_if；partial@0x32de
+seg4 seg4_Proc28 55     GoTo Label_3634  ' 保留標籤：branch_semantics_unverified；partial@0x3498；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc28 60         If ((global_0090 = (0))) = False Then GoTo Label_355c  ' 保留標籤：partial_if；partial@0x3516
+seg4 seg4_Proc29 10         If (("SQUARE" And (global_0090 = (0)))) = False Then GoTo @0x3782  ' 保留標籤：partial_if；partial@0x371a
+seg4 seg4_Proc29 13         GoTo Label_37fa  ' 保留標籤：branch_semantics_unverified；partial@0x377e
+seg4 seg4_Proc29 22             If (("SQ" And (global_0090 = (0)))) = False Then GoTo @0x386c  ' 保留標籤：partial_if；partial@0x3808
+seg4 seg4_Proc29 25             GoTo Label_38e0  ' 保留標籤：branch_semantics_unverified；partial@0x3868
+seg4 seg4_Proc29 37             GoTo Label_396e  ' 保留標籤：branch_semantics_unverified；partial@0x3904
+seg4 seg4_Proc30 5     If (global_008e) = False Then GoTo Label_3c54  ' 保留標籤：partial_if；partial@0x3c02
+seg4 seg4_Proc30 10     var_seg4_034e(2, global_00a6)  ' partial @0x3c7a；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc30 18         If ((global_0090 = (0))) = False Then GoTo Label_3db8  ' 保留標籤：partial_if；partial@0x3d2a
+seg4 seg4_Proc30 27             If (global_0090) = False Then GoTo Label_3e1e  ' 保留標籤：partial_if；partial@0x3dea
+seg4 seg4_Proc30 28             GoTo Label_3e2a  ' 保留標籤：partial_goto
+seg4 seg4_Proc30 32         If ((var_seg4_034e >= dispatch_guess())) = False Then GoTo Label_3ee4  ' 保留標籤：partial_if；partial@0x3e38；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc30 47         If ((global_0090 = (0))) = False Then GoTo Label_3ffe  ' 保留標籤：partial_if；partial@0x3f70
+seg4 seg4_Proc30 56             If (global_0090) = False Then GoTo Label_4064  ' 保留標籤：partial_if；partial@0x4030
+seg4 seg4_Proc30 57             GoTo Label_4070  ' 保留標籤：partial_goto
+seg4 seg4_Proc30 61         If ((var_seg4_034e >= dispatch_guess())) = False Then GoTo Label_412a  ' 保留標籤：partial_if；partial@0x407e；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc30 71     For UBound(var_seg4_034e) = var_seg4_034e To dispatch_guess() Step (-1)  ' partial @0x4146；DISPATCH_16_GUESS 身分推定（Tier B）
+seg4 seg4_Proc30 84         var_seg4_034a = (((var_seg4_034a & "  The following partially match: ") & var_seg4_0362) & ".")
+seg4 seg4_Proc31 5     GoTo Label_end  ' 保留標籤：branch_semantics_unverified；partial@0x4304；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc32 3     If ((global_008e <> (0))) = False Then GoTo Label_44a2  ' 保留標籤：partial_if；partial@0x442c；expr_operand_lost，降 partial（第二十輪 C）
+seg4 seg4_Proc32 6     If ((global_008e = (0))) = False Then GoTo Label_44ee  ' 保留標籤：partial_if；partial@0x44a2
+seg4 seg4_Proc32 9     var_seg4_0372(0, 2, 0, 64)  ' partial @0x44ee；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg4 seg4_Proc32 34     var_seg4_0372(UBound(var_seg4_0372, 1), var_seg4_0372, 2, local_037a)  ' partial @0x460c；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc32 54             local_037a  ' partial @0x46f0；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc32 55             local_037a  ' partial @0x4706；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg4 seg4_Proc32 61     ' （無運算式/宣告清理）  ' partial @0x474a；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg4 seg4_Proc33 6             local_0392 = var_seg4_00ce(local_038e).field_010e  ' partial @0x47a0；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc10 4     local_0394 = local_0398  ' partial @0x5b2e
+seg6 seg6_Proc10 11     If ((global_0090 <> (0))) = False Then GoTo Label_5c16  ' 保留標籤：partial_if；partial@0x5b62；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc11 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg6 seg6_Proc11 3         If ((VarType(local_03ae) = global_0118)) = False Then GoTo Label_5e3e  ' 保留標籤：partial_if；partial@0x5d62
+seg6 seg6_Proc11 4         local_03ae  ' partial @0x5d7a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc11 5         If ((Len(local_03ae) >= 2)) = False Then GoTo Label_5e3e  ' 保留標籤：partial_if；partial@0x5d96
+seg6 seg6_Proc11 6         If ((Left$(local_03ae, 1) = """")) = False Then GoTo Label_5e3e  ' 保留標籤：partial_if；partial@0x5db0
+seg6 seg6_Proc11 7         If ((Right$(local_03ae, 1) = """")) = False Then GoTo Label_5e3e  ' 保留標籤：partial_if；partial@0x5dd4
+seg6 seg6_Proc11 8         local_03ae  ' partial @0x5df8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc12 3     var_seg6_03ec(0, 64)  ' partial @0x5e5c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc12 4     var_seg6_03b4(0, 2, 0, 64)  ' partial @0x5e6c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc12 11                 var_seg6_03ec(dispatch_guess(), ((UBound(var_seg6_03ec) + UBound(var_seg6_03f8, 2)) * 2))  ' partial @0x5ef8；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc12 40             If ((global_0090 = (0))) = False Then GoTo Label_62d6  ' 保留標籤：partial_if；partial@0x613a
+seg6 seg6_Proc12 47                 If ((global_008e = (0))) = False Then GoTo Label_61e4  ' 保留標籤：partial_if；partial@0x61ba
+seg6 seg6_Proc12 48                 GoTo Label_61f0  ' 保留標籤：partial_goto
+seg6 seg6_Proc12 52                 local_040a  ' partial @0x61fe；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc12 54                 If ((local_03f4 >= UBound(var_seg6_03b4, 2))) = False Then GoTo Label_6286  ' 保留標籤：partial_if；partial@0x6236
+seg6 seg6_Proc12 57                 local_03f4  ' partial @0x6294；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc12 58                 local_03f4  ' partial @0x62aa；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc12 65                     If ((global_008e = (0))) = False Then GoTo Label_63fe  ' 保留標籤：partial_if；partial@0x630a
+seg6 seg6_Proc12 86                     If ((global_008e = (0))) = False Then GoTo Label_654a  ' 保留標籤：partial_if；partial@0x6466
+seg6 seg6_Proc12 105     var_seg6_03b4(UBound(var_seg6_03b4, 1), var_seg6_03b4, 2, local_03f4)  ' partial @0x656c；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 3     var_seg6_0424(0, 64)  ' partial @0x65ba；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc13 4     var_seg6_0410(0, 2, 0, 64)  ' partial @0x65ca；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc13 11                 var_seg6_0424(dispatch_guess(), ((UBound(var_seg6_0424) + UBound(var_seg6_0430, 2)) * 2))  ' partial @0x6656；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 37         If ((LTrim$(var_seg6_00c4(local_043e).field_string_0068) Or (global_008e <> (0)))) = False Then GoTo Label_6a10  ' 保留標籤：partial_if；partial@0x6860
+seg6 seg6_Proc13 44             If ((global_008e <> (0))) = False Then GoTo @0x69d8  ' 保留標籤：partial_if；partial@0x698c；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc13 66     var_seg6_0410(UBound(var_seg6_0410, 1), var_seg6_0410, 2, local_042c)  ' partial @0x6abc；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 70         If ((global_008e = (0))) = False Then GoTo Label_6b40  ' 保留標籤：partial_if；partial@0x6b16
+seg6 seg6_Proc13 71         GoTo Label_6b4c  ' 保留標籤：partial_goto
+seg6 seg6_Proc13 75         local_0446  ' partial @0x6b5a；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 77         If ((local_042c >= UBound(var_seg6_0410, 2))) = False Then GoTo Label_6be2  ' 保留標籤：partial_if；partial@0x6b92
+seg6 seg6_Proc13 80         local_042c  ' partial @0x6bf0；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 81         local_042c  ' partial @0x6c06；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc13 83     ' （無運算式/宣告清理）  ' partial @0x6c2c；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg6 seg6_Proc13 85     ' （無運算式/宣告清理）  ' partial @0x6c30；comment_only，降 partial（第十三輪 E）
+seg6 seg6_Proc14 7             If ((Sgn(local_0458) = local_0454)) = False Then GoTo Label_6dc4  ' 保留標籤：partial_if；partial@0x6c8c
+seg6 seg6_Proc14 19             var_seg6_0452 = (global_00e6 + local_0458)  ' partial @0x6d58
+seg6 seg6_Proc14 20             If ((Abs(local_0458) <> 1)) = False Then GoTo Label_6dc4  ' 保留標籤：partial_if；partial@0x6d76
+seg6 seg6_Proc14 21             var_seg6_0452 = (global_00e8 & Abs(local_0458))  ' partial @0x6d92
+seg6 seg6_Proc15 8             var_seg6_0464 = var_seg6_0462  ' partial @0x6e66
+seg6 seg6_Proc15 9             local_0466 = var_seg6_0462  ' partial @0x6e7e
+seg6 seg6_Proc15 12                 If ((global_008e = (-1))) = False Then GoTo Label_6ee4  ' 保留標籤：partial_if；partial@0x6eb0；Exit kind 0x3c（Exit For/Do 依目標推定）
+seg6 seg6_Proc15 15                 var_seg6_0468  ' partial @0x6ee4；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc15 16                 var_seg6_0468  ' partial @0x6f0c；堆疊殘留 3 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc15 19             var_seg6_0468  ' partial @0x6f4a；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc15 20             var_seg6_0468  ' partial @0x6f62；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc17 13         If ((local_047e <> (0))) = False Then GoTo Label_708c  ' 保留標籤：partial_if；partial@0x704e；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc19 8         local_0496 = local_0492  ' partial @0x711a；RECORD_COPY_GUESS 身分推定（Tier B）
+seg6 seg6_Proc20 9     var_seg6_0498(0, 128)  ' partial @0x7200；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc20 35     var_seg6_0498(dispatch_guess(), var_seg6_04b6)  ' partial @0x73c2；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc20 39     If ((var_seg6_04b6 >= UBound(var_seg6_0498))) = False Then GoTo Label_7448  ' 保留標籤：partial_if；partial@0x7410；DISPATCH_16_GUESS 身分推定（Tier B）
+seg6 seg6_Proc20 43         var_seg6_04b6  ' partial @0x7464；間接呼叫 id2 模板命中 desc=0x598；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc20 45         var_seg6_04b6  ' partial @0x749e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc22 7     local_04c6 = global_008e  ' partial @0x75aa；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc31 8         var_seg6_0544(0, UBound(var_seg6_052a, global_007a))  ' partial @0x7c34；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc31 11                 var_seg6_0540 = seg6_Proc68(var_seg6_053e)  ' partial @0x7c88；間接呼叫 id2 模板命中 desc=0x2eb8
+seg6 seg6_Proc31 12                 If ((global_008e = (0))) = False Then GoTo Label_7cea  ' 保留標籤：partial_if；partial@0x7cb4；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc31 32                 var_seg6_0540 = seg6_Proc45(var_seg6_053e)  ' partial @0x7de6；間接呼叫 id2 模板命中 desc=0x2e80
+seg6 seg6_Proc34 13         If ((local_0574 <> (0))) = False Then GoTo Label_805c  ' 保留標籤：partial_if；partial@0x8018；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc35 15         If ((local_058a <> (0))) = False Then GoTo Label_8152  ' 保留標籤：partial_if；partial@0x810e；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc37 11     local_05d0 = local_05c8  ' partial @0x8796；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc38 12         local_05d2 = local_05da  ' partial @0x8862
+seg6 seg6_Proc38 14         local_05d2 = UCase$(local_05da)  ' partial @0x8878
+seg6 seg6_Proc39 9             Call seg6_Proc52(var_seg6_05ee, var_seg6_05f0, var_seg6_05ea)  ' partial @0x892e
+seg6 seg6_Proc39 17         var_seg6_05f8(dispatch_guess(), UBound(var_seg6_05f2))  ' partial @0x89fa；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc39 33         var_seg6_05f8(0, var_seg6_05fe)  ' partial @0x8b02；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc43 17     local_0640 = local_063c  ' partial @0x8d72；RECORD_COPY_GUESS 身分推定（Tier B）
+seg6 seg6_Proc44 17     local_0650 = local_064c  ' partial @0x8e2c；RECORD_COPY_GUESS 身分推定（Tier B）
+seg6 seg6_Proc49 15         local_0690 = local_0688  ' partial @0x9182；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc50 13         local_06a6 = local_06a2  ' partial @0x92a0；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc51 11     local_06bc = local_06b4  ' partial @0x9398；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc52 5         local_06ca = global_008e  ' partial @0x942a；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc54 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg6 seg6_Proc55 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg6 seg6_Proc58 7         var_seg6_070a(local_0710, local_0714)  ' partial @0x9814；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc58 9             var_seg6_0718  ' partial @0x9842；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc59 5         var_seg6_071a(local_0726, local_072a)  ' partial @0x9890；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc59 7             var_seg6_072e  ' partial @0x98be；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc61 11         var_seg6_0774(0, 128)  ' partial @0x9a68；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc61 25                             If (call:seg4_Proc3(local_0782, var_seg6_0772, local_075e)) = False Then GoTo @0x9b80  ' 保留標籤：partial_if；partial@0x9b10；間接呼叫 id2 模板命中 desc=0x2d68
+seg6 seg6_Proc61 34                         If ((var_seg6_077e >= var_seg6_0772)) = False Then GoTo Label_9be8  ' 保留標籤：partial_if；partial@0x9bc4；Exit kind 0x3c（Exit For/Do 依目標推定）
+seg6 seg6_Proc61 43                             If (call:seg4_Proc3(local_0782, var_seg6_0772, local_075e)) = False Then GoTo @0x9ca4  ' 保留標籤：partial_if；partial@0x9c34；間接呼叫 id2 模板命中 desc=0x2d68
+seg6 seg6_Proc61 52                         If ((var_seg6_0780 <= var_seg6_0772)) = False Then GoTo Label_9d0c  ' 保留標籤：partial_if；partial@0x9ce8；Exit kind 0x3c（Exit For/Do 依目標推定）
+seg6 seg6_Proc61 58                     local_0784 = var_seg6_077e  ' partial @0x9d26
+seg6 seg6_Proc61 59                     var_seg6_077e  ' partial @0x9d3a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc61 60                     var_seg6_0780  ' partial @0x9d54；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc61 62                 local_0784 = var_seg6_077e  ' partial @0x9d6e
+seg6 seg6_Proc61 63                 var_seg6_077e  ' partial @0x9d82；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc61 64                 var_seg6_0772  ' partial @0x9d9c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc61 66                 If (((var_seg6_077a + 2) > UBound(var_seg6_0774))) = False Then GoTo Label_9df8  ' 保留標籤：partial_if；partial@0x9dba；DISPATCH_16_GUESS 身分推定（Tier B）
+seg6 seg6_Proc62 7             If ((var_seg6_07a2 <> var_seg6_07a2)) = False Then GoTo Label_a04a  ' 保留標籤：partial_if；partial@0x9fa6
+seg6 seg6_Proc62 8             Call seg6_Proc66(var_seg6_0788(), var_seg6_07a2, var_seg6_07a2)  ' partial @0x9fc0
+seg6 seg6_Proc62 9             var_seg6_079c(var_seg6_07a2)  ' partial @0x9fee；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc62 10             var_seg6_079c(var_seg6_07a2) = var_seg6_079c(var_seg6_07a2)  ' partial @0xa010
+seg6 seg6_Proc62 11             var_seg6_07a2  ' partial @0xa032；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc63 11         var_seg6_07ba(0, 128)  ' partial @0xa0d8；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc63 15                 local_07c2 = var_seg6_07b8  ' partial @0xa10a
+seg6 seg6_Proc63 24                     Loop While ((seg4_Proc3(var_seg6_07c6, local_07c2, local_07aa) = (-1)))  ' partial @0xa168；間接呼叫 id2 模板命中 desc=0x2d68；Loop While 尾條件 kind48 真跳回頭
+seg6 seg6_Proc63 30                     Loop While ((seg4_Proc3(var_seg6_07c8, local_07c2, local_07aa) = 1))  ' partial @0xa1d2；間接呼叫 id2 模板命中 desc=0x2d68；Loop While 尾條件 kind48 真跳回頭
+seg6 seg6_Proc63 34                     local_07ca = var_seg6_07c6  ' partial @0xa224
+seg6 seg6_Proc63 35                     var_seg6_07c6  ' partial @0xa236；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc63 36                     var_seg6_07c8  ' partial @0xa250；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc63 38                 local_07ca = var_seg6_07c6  ' partial @0xa268
+seg6 seg6_Proc63 39                 var_seg6_07c6  ' partial @0xa27a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc63 40                 var_seg6_07b8  ' partial @0xa294；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc63 41                 If (((var_seg6_07c0 + 2) > UBound(var_seg6_07ba))) = False Then GoTo Label_a2e4  ' 保留標籤：partial_if；partial@0xa2a6；DISPATCH_16_GUESS 身分推定（Tier B）
+seg6 seg6_Proc65 5         var_seg6_07f4(0, 1)  ' partial @0xa61a；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc65 6         1  ' partial @0xa628；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc65 10         var_seg6_07f4(0, 128)  ' partial @0xa65c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg6 seg6_Proc65 13             If ((var_seg6_0808 >= UBound(var_seg6_07f4))) = False Then GoTo Label_a6b6  ' 保留標籤：partial_if；partial@0xa67e；DISPATCH_16_GUESS 身分推定（Tier B）
+seg6 seg6_Proc65 16             local_080a = local_0802  ' partial @0xa6c6；expr_operand_lost，降 partial（第二十輪 C）
+seg6 seg6_Proc65 18                 var_seg6_0808  ' partial @0xa6f2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc65 22                 var_seg6_0808  ' partial @0xa722；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg6 seg6_Proc65 26         var_seg6_07f4(0, var_seg6_0808)  ' partial @0xa77e；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留至程序尾未消費，降 partial（第十一輪 D）
+seg6 seg6_Proc66 7         For var_seg6_080c = global_007a To UBound(var_seg6_080c, global_007a)  ' partial @0xa7c8
+seg6 seg6_Proc69 5             var_seg6_083a = local_083c  ' partial @0xa8fa
+seg6 seg6_Proc69 7             var_seg6_083a = ((var_seg6_083a & local_0836) & local_083c)  ' partial @0xa912
+seg7 seg7_Proc5 15             GoTo Label_12ac  ' 保留標籤：branch_semantics_unverified；partial@0x11ac；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc6 41             If ((var_seg7_00aa = 1)) = False Then GoTo @0x15ce  ' 保留標籤：partial_if；partial@0x1584；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc6 43             GoTo @0x1632  ' 保留標籤：branch_semantics_unverified；partial@0x15ca；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc7 10         If ((var_seg7_00ec = (0))) = False Then GoTo Label_1750  ' 保留標籤：partial_if；partial@0x16ee
+seg7 seg7_Proc7 13         If ((")" Or (var_seg7_00aa <> (0)))) = False Then GoTo Label_17be  ' 保留標籤：partial_if；partial@0x1750；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc7 49             If ((var_seg7_00ec <> (0))) = False Then GoTo Label_1b40  ' 保留標籤：partial_if；partial@0x1ae2；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc8 3     local_00fc = var_seg7_00aa  ' partial @0x1c2a；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc9 35             var_seg7_0136(1, 1, 1, 2)  ' partial @0x20c8；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc9 38             var_seg7_0136(1, 1, 1, 1)  ' partial @0x20f2；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc9 43         var_seg7_0136(1, 3, 1, 3)  ' partial @0x2186；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc9 61             var_seg7_0136(1, 1, 1, 2)  ' partial @0x22dc；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc9 146     ' （無運算式/宣告清理）  ' partial @0x289c；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc9 150         ' （無運算式/宣告清理）  ' partial @0x2910；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc10 58             var_seg7_0182(1, 5, 1, 2)  ' partial @0x2e06；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc10 63             var_seg7_0182(1, 5, 1, 1)  ' partial @0x2e54；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc10 73             var_seg7_0182(1, 5, 1, 4)  ' partial @0x2f32；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc10 78             var_seg7_0182(1, 5, 1, 3)  ' partial @0x2f80；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc10 154     ' （無運算式/宣告清理）  ' partial @0x361e；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc10 158         ' （無運算式/宣告清理）  ' partial @0x3692；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc14 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；呼叫端引數框標記型別推定（5 處可分段呼叫點，推定明標，不計證實）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg7 seg7_Proc15 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；呼叫端引數框標記型別推定（5 處可分段呼叫點，推定明標，不計證實）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg7 seg7_Proc16 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg7 seg7_Proc16 3         If ((var_seg7_0070 >= UBound(var_seg7_006a, 2))) = False Then GoTo Label_3cc8  ' 保留標籤：partial_if；partial@0x3c7a
+seg7 seg7_Proc17 19         var_seg7_006a(var_seg7_0054, var_seg7_0056, 0, 512)  ' partial @0x3e70；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc17 74         var_seg7_006a(UBound(var_seg7_006a, 1), var_seg7_006a, 2, var_seg7_0070)  ' partial @0x40e2；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc22 25     ' （無運算式/宣告清理）  ' partial @0x4964；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc24 25     ' （無運算式/宣告清理）  ' partial @0x4e8a；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc25 18     ' （無運算式/宣告清理）  ' partial @0x5080；comment_only，降 partial（第十三輪 E）
+seg7 seg7_Proc26 28                 If ((")" Or (var_seg7_00aa <> (0)))) = False Then GoTo Label_52a0  ' 保留標籤：partial_if；partial@0x5232；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc27 2     var_seg7_0250(0, var_seg7_024e)  ' partial @0x53ce；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc27 29                 If ((")" Or (var_seg7_00aa <> (0)))) = False Then GoTo Label_55ec  ' 保留標籤：partial_if；partial@0x557e；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc28 31                 If ((")" Or (var_seg7_00aa <> (0)))) = False Then GoTo Label_59fc  ' 保留標籤：partial_if；partial@0x598e；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc30 9     If (indirect_7_18()) = False Then GoTo Label_5d26  ' 保留標籤：partial_if；partial@0x5d04
+seg7 seg7_Proc31 18             var_seg7_005e(1, var_seg7_0066.field_04d8)  ' partial @0x5f1e；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc32 5         var_seg7_0058(1, 128)  ' partial @0x60d8；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc32 59         var_seg7_0058(54) = "When measurements cannot be recognized, the functions return a string error message suggesting possibe alternatives which either sound alike or partially match the unknown name."  ' @0x8128
+seg7 seg7_Proc32 106         var_seg7_0058(dispatch_guess(), 100)  ' partial @0xa18a；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc33 2     If ((var_seg7_00ec = (0))) = False Then GoTo Label_a1ec  ' 保留標籤：partial_if；partial@0xa1b0
+seg7 seg7_Proc33 12         local_029c = indirect_7_20()  ' partial @0xa21c
+seg7 seg7_Proc34 2     var_seg7_02a0(0, 32)  ' partial @0xa236；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc34 3     var_seg7_02a8(0, 32)  ' partial @0xa246；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc34 4     If ((var_seg7_00ec <> (0))) = False Then GoTo Label_a608  ' 保留標籤：partial_if；partial@0xa256
+seg7 seg7_Proc34 11         If ((var_seg7_00ec = (0))) = False Then GoTo Label_a3ce  ' 保留標籤：partial_if；partial@0xa2e8
+seg7 seg7_Proc34 12         If ((var_seg7_00ec = (0))) = False Then GoTo @0xa340  ' 保留標籤：partial_if；partial@0xa316
+seg7 seg7_Proc34 14         GoTo Label_a3ce  ' 保留標籤：branch_semantics_unverified；partial@0xa33c
+seg7 seg7_Proc34 16         If ((var_seg7_00aa = (0))) = False Then GoTo Label_a398  ' 保留標籤：partial_if；partial@0xa35e
+seg7 seg7_Proc34 19         GoTo Label_a3ce  ' 保留標籤：branch_semantics_unverified；partial@0xa398
+seg7 seg7_Proc34 24         If ((local_02ae >= UBound(var_seg7_02a8))) = False Then GoTo Label_a408  ' 保留標籤：partial_if；partial@0xa3d8；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc34 29         GoTo Label_a532  ' 保留標籤：branch_semantics_unverified；partial@0xa43e
+seg7 seg7_Proc34 34         If ((var_seg7_00ec = 1)) = False Then GoTo Label_a4c2  ' 保留標籤：partial_if；partial@0xa478；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc34 37         If ((var_seg7_00aa = (0))) = False Then GoTo Label_a50a  ' 保留標籤：partial_if；partial@0xa4c2；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc34 48         If ((local_02a6 >= UBound(var_seg7_02a0))) = False Then GoTo Label_a5a2  ' 保留標籤：partial_if；partial@0xa572；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc34 58     var_seg7_02a8(dispatch_guess(), local_02ae)  ' partial @0xa608；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc34 59     var_seg7_02a0(dispatch_guess(), local_02a6)  ' partial @0xa61e；DISPATCH_16_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc34 80     If ((var_seg7_00ec <> (0))) = False Then GoTo Label_aa8a  ' 保留標籤：partial_if；partial@0xa926
+seg7 seg7_Proc35 3     var_seg7_02cc(1, 2, 0, 32)  ' partial @0xab7c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc35 6         If ((var_seg7_00ec = (0))) = False Then GoTo Label_aeec  ' 保留標籤：partial_if；partial@0xabb8
+seg7 seg7_Proc35 8         If ((var_seg7_00ec <> (0))) = False Then GoTo Label_aeec  ' 保留標籤：partial_if；partial@0xabf0
+seg7 seg7_Proc35 9         If (("thermodynamic temperature" Or (var_seg7_00ec = (0)))) = False Then GoTo Label_aeec  ' 保留標籤：partial_if；partial@0xac0e
+seg7 seg7_Proc35 12         If ((var_seg7_00aa <> (0))) = False Then GoTo Label_aeec  ' 保留標籤：partial_if；partial@0xac90
+seg7 seg7_Proc35 13         If ((local_02d2 >= UBound(var_seg7_02cc, 2))) = False Then GoTo Label_acfc  ' 保留標籤：partial_if；partial@0xacb2
+seg7 seg7_Proc35 17         GoTo Label_ae0a  ' 保留標籤：branch_semantics_unverified；partial@0xad1e
+seg7 seg7_Proc35 22         If ((var_seg7_00ec = 1)) = False Then GoTo Label_ada0  ' 保留標籤：partial_if；partial@0xad54；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc35 25         If ((var_seg7_00aa = (0))) = False Then GoTo Label_adea  ' 保留標籤：partial_if；partial@0xada0；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc35 48             var_seg7_02cc(UBound(var_seg7_02cc, 1), var_seg7_02cc, 2, local_02d2)  ' partial @0xaf30；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc35 49             var_seg7_02e4(0, 1)  ' partial @0xaf5c；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc37 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg7 seg7_Proc37 2     local_02f8 = var_seg7_00aa  ' partial @0xb1c6；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc37 16         GoTo Label_b3e6  ' 保留標籤：branch_semantics_unverified；partial@0xb2fa；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc37 19             If ((var_seg7_00aa <> (0))) = False Then GoTo Label_b382  ' 保留標籤：partial_if；partial@0xb348；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc37 20             GoTo Label_b38e  ' 保留標籤：partial_goto
+seg7 seg7_Proc38 1 ' 簽名：程序描述子 w6/w7（kind/回傳/參數數證實；參數型別/ByVal-ByRef 未解，Variant 推定）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+seg7 seg7_Proc38 2     If ((var_seg7_00aa = (0))) = False Then GoTo @0xb4a0  ' 保留標籤：partial_if；partial@0xb444
+seg7 seg7_Proc38 5     GoTo Label_b5c8  ' 保留標籤：branch_semantics_unverified；partial@0xb49c；expr_operand_lost，降 partial（第二十輪 C）
+seg7 seg7_Proc39 10         var_seg7_0324(0, 128)  ' partial @0xb70e；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+seg7 seg7_Proc39 14                 var_seg7_032c = var_seg7_0322  ' partial @0xb740
+seg7 seg7_Proc39 23                     Loop While ((var_seg7_00ec = (-1)))  ' partial @0xb7a8；Loop While 尾條件 kind48 真跳回頭
+seg7 seg7_Proc39 29                     Loop While ((var_seg7_00ec = 1))  ' partial @0xb804；Loop While 尾條件 kind48 真跳回頭
+seg7 seg7_Proc39 33                     local_0332 = var_seg7_032e  ' partial @0xb848
+seg7 seg7_Proc39 34                     var_seg7_032e  ' partial @0xb85a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc39 35                     var_seg7_0330  ' partial @0xb874；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc39 37                 local_0332 = var_seg7_032e  ' partial @0xb88c
+seg7 seg7_Proc39 38                 var_seg7_032e  ' partial @0xb89e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc39 39                 var_seg7_0322  ' partial @0xb8b8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc39 40                 If (((var_seg7_032a + 2) > UBound(var_seg7_0324))) = False Then GoTo Label_b908  ' 保留標籤：partial_if；partial@0xb8ca；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc40 5         For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xba60；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 36     var_seg7_0066  ' partial @0xbef4；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc44 37     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xbf08；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 47     var_seg7_0066.field_0418 = seg6_Proc32("FontSize", var_seg7_0066.field_0418, 6)  ' partial @0xc086；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 48     var_seg7_0066.field_0420 = seg6_Proc32(var_seg7_0066.field_0420, dispatch_guess(), 2)  ' partial @0xc0c6；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 49     var_seg7_0066.field_0428 = seg6_Proc32(var_seg7_0066.field_0428, dispatch_guess(), 2)  ' partial @0xc10a；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 50     var_seg7_0066.field_0430 = seg6_Proc32(var_seg7_0066.field_0430, dispatch_guess(), 2)  ' partial @0xc14c；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 51     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xc18e；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 52         var_seg7_0450(local_035a) = seg6_Proc32(var_seg7_0450(local_035a), dispatch_guess(), 2)  ' partial @0xc1ba；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 54     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xc222；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 55         var_seg7_0438(local_035a) = seg6_Proc32(var_seg7_0438(local_035a), dispatch_guess(), 2)  ' partial @0xc24e；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 57     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xc2b8；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 58         var_seg7_0066  ' partial @0xc2e4；間接呼叫 id2 模板命中 desc=0x2908；堆疊殘留 4 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc44 60     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xc344；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 62         local_0358.field_03b8 = seg6_Proc32((("Window " & local_035a) & " Left"), local_0358.field_03b8, 24)  ' partial @0xc384；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 63         local_0358.field_03c0 = seg6_Proc32((("Window " & local_035a) & " Top"), local_0358.field_03c0, 24)  ' partial @0xc3e2；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 64         local_0358.field_03c8 = seg6_Proc32((("Window " & local_035a) & " Width"), local_0358.field_03c8, 24)  ' partial @0xc440；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 65         local_0358.field_03d0 = seg6_Proc32((("Window " & local_035a) & " Height"), local_0358.field_03d0, 24)  ' partial @0xc4a0；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 66         local_0358.field_03d8 = seg6_Proc32(local_0358.field_03d8, dispatch_guess(), 10)  ' partial @0xc500；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 67         local_0358.field_03e0 = seg6_Proc32(local_0358.field_03e0, dispatch_guess(), 10)  ' partial @0xc55e；DISPATCH_69_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x2908
+seg7 seg7_Proc44 69         var_seg7_0066  ' partial @0xc5d0；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc44 118     For UBound(var_seg7_0066) = var_seg7_0066 To dispatch_guess() Step (-1)  ' partial @0xc896；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 159     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xca8e；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc44 164     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xcb18；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc45 12     Call seg6_Proc70("FontSize", var_seg7_0066.field_0418)  ' partial @0xcf98
+seg7 seg7_Proc45 13     Call seg6_Proc70(var_seg7_0066.field_0420, dispatch_guess())  ' partial @0xcfcc；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 14     Call seg6_Proc70(var_seg7_0066.field_0428, dispatch_guess())  ' partial @0xd004；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 15     Call seg6_Proc70(var_seg7_0066.field_0430, dispatch_guess())  ' partial @0xd03a；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 16     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xd070；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc45 17         Call seg6_Proc70(var_seg7_0450(local_0374), dispatch_guess())  ' partial @0xd09c；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 19     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xd0f2；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc45 20         Call seg6_Proc70(var_seg7_0438(local_0374), dispatch_guess())  ' partial @0xd11e；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 22     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xd176；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc45 23         Call seg6_Proc70(local_0374, var_seg7_0066)  ' partial @0xd1a2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 34     var_seg7_0066  ' partial @0xd28c；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 35     For var_seg7_0066 = dispatch_guess() To UBound(var_seg7_0066)  ' partial @0xd2a0；DISPATCH_16_GUESS 身分推定（Tier B）
+seg7 seg7_Proc45 37         Call seg6_Proc70((("Window " & local_0374) & " Left"), local_0378.field_03b8)  ' partial @0xd2e0
+seg7 seg7_Proc45 38         Call seg6_Proc70((("Window " & local_0374) & " Top"), local_0378.field_03c0)  ' partial @0xd330
+seg7 seg7_Proc45 39         Call seg6_Proc70((("Window " & local_0374) & " Width"), local_0378.field_03c8)  ' partial @0xd380
+seg7 seg7_Proc45 40         Call seg6_Proc70((("Window " & local_0374) & " Height"), local_0378.field_03d0)  ' partial @0xd3d2
+seg7 seg7_Proc45 41         Call seg6_Proc70(local_0378.field_03d8, dispatch_guess())  ' partial @0xd424；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg7 seg7_Proc45 42         Call seg6_Proc70(local_0378.field_03e8, dispatch_guess())  ' partial @0xd476；DISPATCH_69_GUESS 身分推定（Tier B）；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）
+seg8 seg8_Proc0 20                 local_0034 = var_seg8_0022  ' partial @0x166；expr_operand_lost，降 partial（第二十輪 C）
+seg8 seg8_Proc0 44                     local_0034 = var_seg8_0022  ' partial @0x346；expr_operand_lost，降 partial（第二十輪 C）
+Recall Form_Load 4     For UBound(var_seg12_0024) = var_seg12_0024 To dispatch_guess() Step (-1)  ' partial @0x44；DISPATCH_16_GUESS 身分推定（Tier B）
+Recall Form_Load 5         If ((var_seg12_0024 <> "")) = False Then GoTo Label_00c6  ' 保留標籤：partial_if；partial@0x74
+Recall Form_Load 6         local_0026.method_2(var_seg12_0024, 0)  ' partial @0x94；method_2 推定 AddItem（Tier B 名稱）；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+Recall Form_Unload 3     For var_seg12_0024 = dispatch_guess() To UBound(var_seg12_0024)  ' partial @0x1c8；DISPATCH_16_GUESS 身分推定（Tier B）
+Recall Form_Unload 4         var_seg12_0024  ' partial @0x1f4；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+Recall Form_Unload 6     For 1 = seg6_Proc40(var_seg12_0024, dispatch_guess()) To seg6_Proc42(var_seg12_002a.prop_12, UBound(var_seg12_0024))  ' partial @0x21a；DISPATCH_16_GUESS 身分推定（Tier B）；間接呼叫 id2 模板命中 desc=0x6e8；間接呼叫 id2 模板命中 desc=0x720
+Recall Form_Unload 7         var_seg12_0024  ' partial @0x286；堆疊殘留 2 個運算式（跨敘述延續或遺失未區分）
+stmt 4875 restored 4557 partial 318 desync 0

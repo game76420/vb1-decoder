@@ -1,0 +1,65 @@
+
+=== VB3 handler 0x3b92 bytes 9b d9 c9 e8 c0 3d 95 d2 00 e8 ba 3d 97 ae 00 e8 b4 3d 8f d7 00 e8 ae 3d 98 aa 00 e8 a8 3d 8e b4 00 e8 a2 3d 90 d4 00 9b d9 fa 90 9b 26 ad ff e0
+    3b92:	9b d9 c9             	fxch   %st(1)
+    3b95:	e8 c0 3d             	call   0x7958
+    3b98:	95                   	xchg   %ax,%bp
+    3b99:	d2 00                	rolb   %cl,(%bx,%si)
+    3b9b:	e8 ba 3d             	call   0x7958
+    3b9e:	97                   	xchg   %ax,%di
+    3b9f:	ae                   	scas   %es:(%di),%al
+    3ba0:	00 e8                	add    %ch,%al
+    3ba2:	b4 3d                	mov    $0x3d,%ah
+    3ba4:	8f                   	(bad)
+    3ba5:	d7                   	xlat   %ds:(%bx)
+    3ba6:	00 e8                	add    %ch,%al
+    3ba8:	ae                   	scas   %es:(%di),%al
+    3ba9:	3d 98 aa             	cmp    $0xaa98,%ax
+    3bac:	00 e8                	add    %ch,%al
+    3bae:	a8 3d                	test   $0x3d,%al
+    3bb0:	8e b4 00 e8          	mov    -0x1800(%si),%?
+    3bb4:	a2 3d 90             	mov    %al,0x903d
+    3bb7:	d4 00                	aam    $0x0
+    3bb9:	9b d9 fa             	fsqrt
+    3bbc:	90                   	nop
+    3bbd:	9b                   	fwait
+    3bbe:	26 ad                	lods   %es:(%si),%ax
+    3bc0:	ff e0                	jmp    *%ax
+    3bc2:	c5 00                	lds    (%bx,%si),%ax
+    3bc4:	e8 91 3d             	call   0x7958
+    3bc7:	94                   	xchg   %ax,%sp
+    3bc8:	bc 00 e8             	mov    $0xe800,%sp
+    3bcb:	8b 3d                	mov    (%di),%di
+    3bcd:	93                   	xchg   %ax,%bx
+    3bce:	b6 00                	mov    $0x0,%dh
+    3bd0:	e8                   	.byte 0xe8
+    3bd1:	85                   	.byte 0x85
+
+=== VB3 handler 0x379a bytes bb 74 37 9b 2e df 07 26 ad ff e0 e4 0c bb 76 37 eb f1 e4 10 bb 78 37 eb ea e4 14 bb 7a 37 eb e3 e4 18 bb 7c 37 eb dc e4 1c bb 7e 37 eb d5 e4 20
+    379a:	bb 74 37             	mov    $0x3774,%bx
+    379d:	9b 2e df 07          	filds  %cs:(%bx)
+    37a1:	26 ad                	lods   %es:(%si),%ax
+    37a3:	ff e0                	jmp    *%ax
+    37a5:	e4 0c                	in     $0xc,%al
+    37a7:	bb 76 37             	mov    $0x3776,%bx
+    37aa:	eb f1                	jmp    0x379d
+    37ac:	e4 10                	in     $0x10,%al
+    37ae:	bb 78 37             	mov    $0x3778,%bx
+    37b1:	eb ea                	jmp    0x379d
+    37b3:	e4 14                	in     $0x14,%al
+    37b5:	bb 7a 37             	mov    $0x377a,%bx
+    37b8:	eb e3                	jmp    0x379d
+    37ba:	e4 18                	in     $0x18,%al
+    37bc:	bb 7c 37             	mov    $0x377c,%bx
+    37bf:	eb dc                	jmp    0x379d
+    37c1:	e4 1c                	in     $0x1c,%al
+    37c3:	bb 7e 37             	mov    $0x377e,%bx
+    37c6:	eb d5                	jmp    0x379d
+    37c8:	e4 20                	in     $0x20,%al
+    37ca:	bb 80 37             	mov    $0x3780,%bx
+    37cd:	eb ce                	jmp    0x379d
+    37cf:	e4 24                	in     $0x24,%al
+    37d1:	bb 82 37             	mov    $0x3782,%bx
+    37d4:	eb c7                	jmp    0x379d
+    37d6:	e4 28                	in     $0x28,%al
+    37d8:	bb                   	.byte 0xbb
+    37d9:	84                   	.byte 0x84

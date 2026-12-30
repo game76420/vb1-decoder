@@ -1,0 +1,98 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -75,6 +75,33 @@
+     return report_vb_version(report) == 1
+ 
+ 
++def vb56_scan_for_path(exe_path):
++    """VB5/VB6 辨識（第三十四輪 C）：回 (版本, 轉介文字, 網址)；
++    非 VB5/VB6 或讀檔失敗回 (None, None, None)。與核心 --scan
++    同一判定（含 UPX/MS 解包後、delay-load import）。"""
++    try:
++        if not exe_path or not os.path.isfile(exe_path):
++            return None, None, None
++        scan = core.scan_format(exe_path)
++    except Exception:
++        return None, None, None
++    if scan.get("referral"):
++        return scan.get("vb_version"), scan["referral"], \
++            scan.get("referral_url")
++    return None, None, None
++
++
++def vb4_for_path(exe_path):
++    """VB4 辨識（第三十四輪 C）：回 True/False。VB4 未支援且
++    VB6 反編譯器支援與否未驗證，訊息明示不假轉介。"""
++    try:
++        if not exe_path or not os.path.isfile(exe_path):
++            return False
++        return core.scan_format(exe_path).get("vb_version") == 4
++    except Exception:
++        return False
++
++
+ def vb56_referral_for_path(exe_path):
+     """VB5/VB6 辨識轉介文字（第三十三輪 C）：以核心 --scan
+     同一判定（MSVBVM50/60 import，含 UPX/MS 解包後）辨識；
+@@ -92,9 +119,15 @@
+ def non_vb1_message(exe_path, report=None):
+     """非支援版本檔案的友善錯誤訊息（函式名保留相容）。"""
+     name = os.path.basename(exe_path or "（未命名檔案）")
+-    referral = vb56_referral_for_path(exe_path)
++    ver56, referral, _url = vb56_scan_for_path(exe_path)
+     if referral:
+-        return f"「{name}」是 VB5/VB6 程式。\n\n" + referral
++        _vt = f"VB{ver56}" if ver56 else "VB5/VB6"
++        return f"「{name}」是 {_vt} 程式。\n\n" + referral
++    if vb4_for_path(exe_path):
++        return (f"「{name}」是 VB4 程式。\n\n"
++                "本解碼器僅支援 VB1/VB2/VB3；VB4 未支援，"
++                "張書維的 VB6 反編譯器是否支援 VB4 未驗證，"
++                "不假轉介。")
+     imported = ""
+     if report:
+         mods = (report.get("ne") or {}).get("imported_modules") or []
+@@ -7118,11 +7151,25 @@
+         self.progress.pack(side="right")
+         self.status_label = ttk.Label(bar, text="")
+         self.status_label.pack(side="left", fill="x", expand=True)
++        # 第三十四輪 C：VB5/VB6 轉介網址複製（狀態列長網址
++        # 不可選取，改按鈕複製到剪貼簿；無轉介時停用）
++        self.referral_url = None
++        self.referral_btn = ttk.Button(
++            bar, text="複製 VB6 反編譯器網址",
++            command=self._copy_referral_url, state="disabled")
++        self.referral_btn.pack(side="right", padx=(8, 0))
+ 
+     # -- 小工具 ----------------------------------------------------------
+     def set_status(self, text):
+         self.status_label.configure(text=text)
+ 
++    def _copy_referral_url(self):
++        if not self.referral_url:
++            return
++        self.root.clipboard_clear()
++        self.root.clipboard_append(self.referral_url)
++        self.set_status(f"已複製轉介網址：{self.referral_url}")
++
+     def _set_text(self, widget, content):
+         widget.configure(state="normal")
+         widget.delete("1.0", "end")
+@@ -7135,9 +7182,14 @@
+         self.exe_var.set(path)
+         ver, vb_runtime = core.detect_vb_version_file(path)
+         runtime = find_runtime(path, ver)
+-        referral = None if ver else vb56_referral_for_path(path)
+-        ver_text = f"VB{ver}（{vb_runtime}）" if ver else \
+-            ("VB5/VB6" if referral else "非 VB1/VB2/VB3")
++        ver56, referral, referral_url = (None, None, None) \
++            if ver else vb56_scan_for_path(path)
++        self.referral_url = referral_url
++        if hasattr(self, "referral_btn"):
++            self.referral_btn.configure(
++                state="normal" if referral_url else "disabled")
++        ver_text = f"VB{ver}（{vb_runtime}）" if ver else             ((f"VB{ver56}" if ver56 else "VB5/VB6")
++             if referral else "非 VB1/VB2/VB3")
+         if runtime:
+             self.runtime_var.set(runtime)
+             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}），"

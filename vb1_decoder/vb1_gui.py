@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v33（第三十三輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v34（第三十四輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -75,6 +75,33 @@ def is_vb1_report(report):
     return report_vb_version(report) == 1
 
 
+def vb56_scan_for_path(exe_path):
+    """VB5/VB6 辨識（第三十四輪 C）：回 (版本, 轉介文字, 網址)；
+    非 VB5/VB6 或讀檔失敗回 (None, None, None)。與核心 --scan
+    同一判定（含 UPX/MS 解包後、delay-load import）。"""
+    try:
+        if not exe_path or not os.path.isfile(exe_path):
+            return None, None, None
+        scan = core.scan_format(exe_path)
+    except Exception:
+        return None, None, None
+    if scan.get("referral"):
+        return scan.get("vb_version"), scan["referral"], \
+            scan.get("referral_url")
+    return None, None, None
+
+
+def vb4_for_path(exe_path):
+    """VB4 辨識（第三十四輪 C）：回 True/False。VB4 未支援且
+    VB6 反編譯器支援與否未驗證，訊息明示不假轉介。"""
+    try:
+        if not exe_path or not os.path.isfile(exe_path):
+            return False
+        return core.scan_format(exe_path).get("vb_version") == 4
+    except Exception:
+        return False
+
+
 def vb56_referral_for_path(exe_path):
     """VB5/VB6 辨識轉介文字（第三十三輪 C）：以核心 --scan
     同一判定（MSVBVM50/60 import，含 UPX/MS 解包後）辨識；
@@ -92,9 +119,15 @@ def vb56_referral_for_path(exe_path):
 def non_vb1_message(exe_path, report=None):
     """非支援版本檔案的友善錯誤訊息（函式名保留相容）。"""
     name = os.path.basename(exe_path or "（未命名檔案）")
-    referral = vb56_referral_for_path(exe_path)
+    ver56, referral, _url = vb56_scan_for_path(exe_path)
     if referral:
-        return f"「{name}」是 VB5/VB6 程式。\n\n" + referral
+        _vt = f"VB{ver56}" if ver56 else "VB5/VB6"
+        return f"「{name}」是 {_vt} 程式。\n\n" + referral
+    if vb4_for_path(exe_path):
+        return (f"「{name}」是 VB4 程式。\n\n"
+                "本解碼器僅支援 VB1/VB2/VB3；VB4 未支援，"
+                "張書維的 VB6 反編譯器是否支援 VB4 未驗證，"
+                "不假轉介。")
     imported = ""
     if report:
         mods = (report.get("ne") or {}).get("imported_modules") or []
@@ -3056,6 +3089,17 @@ _fp_pt(["VBX:csPicture"], [21, 30, 37, 49, 56, 58, 59, 63], "u8")
 _fp_pt(["VBX:csPicture"], [40, 41, 42, 43, 48, 50], "i32")
 _fp_pt(["VBX:csPicture"], [52], "u16")
 _fp_pt(["VBX:GRAPH"], [35, 37, 40, 41], "u8")
+# 第三十四輪 E：0x80 型表單（v33 B 路收錄）串流型別補齊。
+# TextBox41 DataSource=str（Infothek Editform 20 例皆
+# 'Datacontrol'、整鏈走完；prop42 DataField 型別仍未證不補）、
+# CheckBox23 TabStop=bool（runtime propmap 序號，BubbleChart
+# 2 例值 0 後接 ff 事件尾段）、FileListBox16 ReadOnly=bool
+# （runtime propmap 序號，1 例）、GRAPH51 (Help)=u8（Infothek
+# Graphform 1 例值 0 後接 prop61 i32 整鏈走完）。
+_fp_pt(["TextBox"], [41], "str")
+_fp_pt(["CheckBox"], [23], "bool")
+_fp_pt(["FileListBox"], [16], "bool")
+_fp_pt(["VBX:GRAPH"], [51], "u8")
 _fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
 _fp_pt(["VBX:GRAPH"], [81], "u16arr")
 
@@ -4149,6 +4193,22 @@ def _fp_appearance(stream, class_name):
                "VBX:Label3D": 20, "VBX:Mh3dButn": 20}.get(cls, 18)
     out["tab_index"] = props.get(tab_pid)
     conf["tab_index"] = base if tab_pid in props else "未解"
+    # 第三十四輪 E：Form MaxButton38/MinButton39/ControlBox40
+    # （runtime propmap 序號，u8 型別既有）。stored 值全語料
+    # 僅 0（稀疏序列化，缺存=預設 True 推定不計證實）；stored
+    # 0 且文法走完計證實。ControlBox=False 時標題列無系統
+    # 選單圖示，GUI 不繪 Icon（picture 證據子帶）。
+    for _fld, _pid in (("max_button", 38), ("min_button", 39),
+                       ("control_box", 40)):
+        if cls == "Form" and _pid in props:
+            out[_fld] = bool(props[_pid])
+            conf[_fld] = base
+        elif cls == "Form":
+            out[_fld] = None
+            conf[_fld] = "未解"
+        else:
+            out[_fld] = None
+            conf[_fld] = "不適用"
     out["scale_mode"] = props.get(25) if cls == "Form" else \
         (props.get(26) if cls == "PictureBox" else None)
     conf["scale_mode"] = "推定" if out["scale_mode"] is not None \
@@ -4607,9 +4667,24 @@ def _fp_zorder_evidence(controls):
             geom and _clean(ctl) and _overlap_clean > 0
             and not _z_ancestor and not _z_nothing
             and _fp_draws_nothing_proven(ctl))
+        # 第三十四輪 E：本體與全部重疊對象皆證實單色平塗且
+        # 同色（空 Label/無圖 PictureBox，見
+        # _fp_flat_paint_color），重疊區繪製結果與疊放次序
+        # 無關，計證實子帶 overlap_flat_same_color_z_irrelevant。
+        _flat_self = _fp_flat_paint_color(ctl)
+        _z_flat = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor and not _z_nothing
+            and not _z_subset and not _z_self_nothing
+            and _flat_self
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    or _fp_flat_paint_color(_o) == _flat_self
+                    for _o in _ovl_others))
         _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
                      or _z_nothing or _z_subset
-                     or _z_self_nothing)
+                     or _z_self_nothing or _z_flat)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -4635,6 +4710,9 @@ def _fp_zorder_evidence(controls):
                            else "overlap_nothing_self_"
                                 "z_irrelevant"
                            if _z_self_nothing
+                           else "overlap_flat_same_color_"
+                                "z_irrelevant"
+                           if _z_flat
                            else "overlap_painted_subset_"
                                 "disjoint_v32_z_irrelevant"
                            if _z_subset_v32
@@ -4662,6 +4740,10 @@ def _fp_zorder_evidence(controls):
                       else "本體證實不繪任何像素，z 對繪製結果"
                       "無效應（第三十二輪 D）"
                       if _z_self_nothing
+                      else "本體與重疊對象皆證實單色平塗且同色，"
+                      "重疊區繪製結果與疊放次序無關"
+                      "（第三十四輪 E）"
+                      if _z_flat
                       else "重疊對象繪製子集與重疊區不交"
                       "（Shape 透明框內/Line 線段不交），"
                       "z 對繪製結果無效應（第三十輪 D）"
@@ -4825,6 +4907,48 @@ def _fp_painted_subset_disjoint(ctl, other, inter):
             if _fp_seg_rect_dist(_p, _q, _rg) > _bw:
                 return True
     return False
+
+
+def _fp_flat_paint_color(ctl):
+    """第三十四輪 E：控制項證實為單色平塗（回顏色 hex 或 None）。
+    Label：caption 空證實、BackStyle 不透明（stored 1 或缺存
+    預設 1 預設證實）、BorderStyle 0 證實/預設證實、底色
+    stored/預設證實。PictureBox：無圖片 payload、BorderStyle
+    0 證實/預設證實、底色 stored/預設證實。任一欄推定回 None。
+    兩平塗同色者重疊區繪製結果與 z 序無關。"""
+    _cls = ctl.get("class_name") or ""
+    _app = ctl.get("appearance") or {}
+    _conf = _app.get("confidence") or {}
+    if not _app.get("parse_ok"):
+        return None
+    _col = _app.get("back_color") or _app.get("back_color_default")
+    if not _col or _conf.get("back_color") not in ("證實", "預設證實"):
+        return None
+    _bs = _app.get("border_style")
+    if _bs is None:
+        _bs = _app.get("border_style_default")
+    if _bs != 0 or _conf.get("border_style") not in ("證實", "預設證實"):
+        return None
+    if _cls == "Label":
+        _cap_proven = bool(
+            ctl.get("caption") == ""
+            and (ctl.get("caption_confidence") in ("證實", "預設證實")
+                 or ctl.get("caption_source") in (
+                     "ff00", "ff00-ff-u16", "ff00-seq",
+                     "caption-absent-empty-proven")))
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        if _cap_proven and _back == 1 and _conf.get(
+                "back_style") in ("證實", "預設證實"):
+            return _col
+        return None
+    if _cls == "PictureBox":
+        _has_pic = any(p.get("payload") and not p.get("sentinel")
+                       for p in ctl.get("pictures") or [])
+        if not _has_pic:
+            return _col
+    return None
 
 
 def _fp_draws_nothing_proven(ctl):
@@ -6412,7 +6536,11 @@ def form_preview_data(report, exe_path=None):
                         "controls": [],
                         "source": "報告（exe 不可用，幾何缺漏）"})
         return forms
-    magic = b"\xff\xcc\x2b\x00" if ver == 2 else b"\xff\xcc\x2c\x00"
+    # 第三十四輪 E：表單 magic 第 4 byte 0x00/0x80 兩型皆收
+    # （v33 B 路 decoder 三處已收、GUI form_preview_data 漏改；
+    # 0x80 型表單原退回報告 fallback，圖片 payload 缺失且
+    # 幾何/外觀非串流解析，92 支 20 張表單受影響）。
+    magic3 = b"\xff\xcc\x2b" if ver == 2 else b"\xff\xcc\x2c"
     for form in report.get("forms") or []:
         geometry = form.get("geometry")
         caption = form.get("caption")
@@ -6423,7 +6551,8 @@ def form_preview_data(report, exe_path=None):
         form_pictures = []
         form_appearance = form.get("appearance")
         form_geometry_evidence = form.get("geometry_evidence")
-        if blob and blob[:4] == magic:
+        if blob and blob[:3] == magic3 and len(blob) > 3 \
+                and blob[3] in (0x00, 0x80):
             form_pictures = [_fp_picture_meta(p, with_payload=True)
                              for p in _fp_parse_form_head_pictures(blob[15:])]
             head_caption, head_geometry = _fp_parse_form_head(blob[15:])
@@ -7118,10 +7247,24 @@ class Vb1GuiApp:
         self.progress.pack(side="right")
         self.status_label = ttk.Label(bar, text="")
         self.status_label.pack(side="left", fill="x", expand=True)
+        # 第三十四輪 C：VB5/VB6 轉介網址複製（狀態列長網址
+        # 不可選取，改按鈕複製到剪貼簿；無轉介時停用）
+        self.referral_url = None
+        self.referral_btn = ttk.Button(
+            bar, text="複製 VB6 反編譯器網址",
+            command=self._copy_referral_url, state="disabled")
+        self.referral_btn.pack(side="right", padx=(8, 0))
 
     # -- 小工具 ----------------------------------------------------------
     def set_status(self, text):
         self.status_label.configure(text=text)
+
+    def _copy_referral_url(self):
+        if not self.referral_url:
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(self.referral_url)
+        self.set_status(f"已複製轉介網址：{self.referral_url}")
 
     def _set_text(self, widget, content):
         widget.configure(state="normal")
@@ -7135,9 +7278,14 @@ class Vb1GuiApp:
         self.exe_var.set(path)
         ver, vb_runtime = core.detect_vb_version_file(path)
         runtime = find_runtime(path, ver)
-        referral = None if ver else vb56_referral_for_path(path)
-        ver_text = f"VB{ver}（{vb_runtime}）" if ver else \
-            ("VB5/VB6" if referral else "非 VB1/VB2/VB3")
+        ver56, referral, referral_url = (None, None, None) \
+            if ver else vb56_scan_for_path(path)
+        self.referral_url = referral_url
+        if hasattr(self, "referral_btn"):
+            self.referral_btn.configure(
+                state="normal" if referral_url else "disabled")
+        ver_text = f"VB{ver}（{vb_runtime}）" if ver else             ((f"VB{ver56}" if ver56 else "VB5/VB6")
+             if referral else "非 VB1/VB2/VB3")
         if runtime:
             self.runtime_var.set(runtime)
             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}），"
@@ -7847,8 +7995,19 @@ class Vb1GuiApp:
                                     oy - title_h - 3,
                                     fill=_bg, outline="")
         draw_chrome()
+        # 第三十四輪 E：ControlBox=False 已存證實（prop40=0）
+        # 或 BorderStyle=0 已存證實時，標題列無系統選單圖示，
+        # 不繪 Icon（舊版一律繪製，63/213 例誤繪）。
+        _icon_off = bool(
+            (_fapp.get("control_box") is False
+             and (_fapp.get("confidence") or {}).get(
+                 "control_box") == "證實")
+            or (_fapp.get("border_style") == 0
+                and (_fapp.get("confidence") or {}).get(
+                    "border_style") == "證實"))
         for pic in form.get("pictures") or []:
-            if pic.get("prop") == 0x23 and pic.get("payload"):
+            if pic.get("prop") == 0x23 and pic.get("payload") \
+                    and not _icon_off:
                 self._draw_picture(canvas, pic, ox + 2,
                                    oy - title_h + 2, ox + 16,
                                    oy - 2, "fit", "form_icon")

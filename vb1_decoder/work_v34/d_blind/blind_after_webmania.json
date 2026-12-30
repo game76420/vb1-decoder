@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "decoder": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v34/d_blind/vb1_decoder.py",
+  "sha256": "7e0634dd08d43b47976eee80744e26dcb82e73085d811c75039e650e4ea8d05f"
+ },
+ "agg": {
+  "all": {
+   "samples": 1,
+   "statements": 8609,
+   "restored": 8462,
+   "desyncs": 0,
+   "procs": 369,
+   "parse_error": 0,
+   "forms": 30,
+   "controls": 545,
+   "pct": 98.29,
+   "reasons": {
+    "explicit:VARIANT_TABLE_OP_GUESS": 13,
+    "bare_residual_unconsumed": 10,
+    "expr_operand_lost": 4,
+    "bare_array_fragment": 2,
+    "unknown": 1,
+    "comment_only": 1
+   }
+  },
+  "VB1": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB2": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB3": {
+   "samples": 1,
+   "statements": 8609,
+   "restored": 8462,
+   "desyncs": 0,
+   "procs": 369,
+   "parse_error": 0,
+   "forms": 30,
+   "controls": 545,
+   "pct": 98.29,
+   "reasons": {
+    "explicit:VARIANT_TABLE_OP_GUESS": 13,
+    "bare_residual_unconsumed": 10,
+    "expr_operand_lost": 4,
+    "bare_array_fragment": 2,
+    "unknown": 1,
+    "comment_only": 1
+   }
+  }
+ },
+ "samples": [
+  {
+   "name": "WEBMANIA",
+   "exe_path": "work_v34/d_blind/samples/WMNIA15A_ZIP/extracted/WEBMANIA.EXE",
+   "vb_version": 3,
+   "archive_id": "WMNIA15A_ZIP",
+   "exe_bytes": 504705,
+   "exe_sha256": "1ec2bab7150dafe008ca1cc30962d68a1450edc3aa5d75d369cd1d6fe1104862",
+   "ne_import": "VBRUN300",
+   "detected": 3,
+   "statements": 8609,
+   "restored": 8462,
+   "comment_only": 1,
+   "partial": 147,
+   "desyncs": 0,
+   "procs": 369,
+   "forms": 30,
+   "controls": 545,
+   "control_records": 760,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "explicit:VARIANT_TABLE_OP_GUESS": 13,
+    "bare_residual_unconsumed": 10,
+    "expr_operand_lost": 4,
+    "bare_array_fragment": 2,
+    "unknown": 1,
+    "comment_only": 1
+   },
+   "pct": 98.29
+  }
+ ]
+}

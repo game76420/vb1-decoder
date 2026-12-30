@@ -1,0 +1,26 @@
+
+=== VB3 handler 0x78a2 bytes 8b fc 83 c7 02 36 8a 1d 80 fb 01 74 5f 32 ff 2e 8a 9f b1 3e 36 8a 19 80 fb 01 74 50 59 5b d1 e3 bf ca 78 2e ff a7 69 12 36 8f 06 72 02 36 8f 06
+    78a2:	8b fc                	mov    %sp,%di
+    78a4:	83 c7 02             	add    $0x2,%di
+    78a7:	36 8a 1d             	mov    %ss:(%di),%bl
+    78aa:	80 fb 01             	cmp    $0x1,%bl
+    78ad:	74 5f                	je     0x790e
+    78af:	32 ff                	xor    %bh,%bh
+    78b1:	2e 8a 9f b1 3e       	mov    %cs:0x3eb1(%bx),%bl
+    78b6:	36 8a 19             	mov    %ss:(%bx,%di),%bl
+    78b9:	80 fb 01             	cmp    $0x1,%bl
+    78bc:	74 50                	je     0x790e
+    78be:	59                   	pop    %cx
+    78bf:	5b                   	pop    %bx
+    78c0:	d1 e3                	shl    $1,%bx
+    78c2:	bf ca 78             	mov    $0x78ca,%di
+    78c5:	2e ff a7 69 12       	jmp    *%cs:0x1269(%bx)
+    78ca:	36 8f 06 72 02       	pop    %ss:0x272
+    78cf:	36 8f 06 74 02       	pop    %ss:0x274
+    78d4:	5b                   	pop    %bx
+    78d5:	d1 e3                	shl    $1,%bx
+    78d7:	bf df 78             	mov    $0x78df,%di
+    78da:	2e ff a7 69 12       	jmp    *%cs:0x1269(%bx)
+    78df:	36                   	ss
+    78e0:	ff                   	.byte 0xff
+    78e1:	36                   	ss

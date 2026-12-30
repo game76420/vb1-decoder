@@ -1,0 +1,78 @@
+
+=== VB3 handler 0x7551 bytes b9 04 00 36 c7 06 76 02 02 00 e9 44 03 e8 de 03 0c bf 00 e8 d8 03 10 c1 00 e8 d2 03 12 c2 00 83 c4 04 26 ad 33 d2 eb 21 26 ad 50 26 ad ff e0 c2
+    7551:	b9 04 00             	mov    $0x4,%cx
+    7554:	36 c7 06 76 02 02 00 	movw   $0x2,%ss:0x276
+    755b:	e9 44 03             	jmp    0x78a2
+    755e:	e8 de 03             	call   0x793f
+    7561:	0c bf                	or     $0xbf,%al
+    7563:	00 e8                	add    %ch,%al
+    7565:	d8 03                	fadds  (%bp,%di)
+    7567:	10 c1                	adc    %al,%cl
+    7569:	00 e8                	add    %ch,%al
+    756b:	d2 03                	rolb   %cl,(%bp,%di)
+    756d:	12 c2                	adc    %dl,%al
+    756f:	00 83 c4 04          	add    %al,0x4c4(%bp,%di)
+    7573:	26 ad                	lods   %es:(%si),%ax
+    7575:	33 d2                	xor    %dx,%dx
+    7577:	eb 21                	jmp    0x759a
+    7579:	26 ad                	lods   %es:(%si),%ax
+    757b:	50                   	push   %ax
+    757c:	26 ad                	lods   %es:(%si),%ax
+    757e:	ff e0                	jmp    *%ax
+    7580:	c2 00 5b             	ret    $0x5b00
+    7583:	83 fb 01             	cmp    $0x1,%bx
+    7586:	74 f1                	je     0x7579
+    7588:	bf 94 75             	mov    $0x7594,%di
+    758b:	d1 e3                	shl    $1,%bx
+    758d:	2e                   	cs
+    758e:	ff                   	.byte 0xff
+    758f:	a7                   	cmpsw  %es:(%di),%ds:(%si)
+    7590:	69                   	.byte 0x69
+
+=== VB3 handler 0x750a bytes 36 8b 1e 06 1d 53 83 e3 06 36 8e 9f cc 1c 5b 83 e3 f8 8a 47 18 83 e0 03 50 33 c9 36 c7 06 76 02 00 00 e9 73 03 e8 0d 04 0b bb 00 36 8b 1e 06 1d
+    750a:	36 8b 1e 06 1d       	mov    %ss:0x1d06,%bx
+    750f:	53                   	push   %bx
+    7510:	83 e3 06             	and    $0x6,%bx
+    7513:	36 8e 9f cc 1c       	mov    %ss:0x1ccc(%bx),%ds
+    7518:	5b                   	pop    %bx
+    7519:	83 e3 f8             	and    $0xfff8,%bx
+    751c:	8a 47 18             	mov    0x18(%bx),%al
+    751f:	83 e0 03             	and    $0x3,%ax
+    7522:	50                   	push   %ax
+    7523:	33 c9                	xor    %cx,%cx
+    7525:	36 c7 06 76 02 00 00 	movw   $0x0,%ss:0x276
+    752c:	e9 73 03             	jmp    0x78a2
+    752f:	e8 0d 04             	call   0x793f
+    7532:	0b bb 00 36          	or     0x3600(%bp,%di),%di
+    7536:	8b 1e 06 1d          	mov    0x1d06,%bx
+    753a:	53                   	push   %bx
+    753b:	83 e3 06             	and    $0x6,%bx
+    753e:	36 8e 9f cc 1c       	mov    %ss:0x1ccc(%bx),%ds
+    7543:	5b                   	pop    %bx
+    7544:	83 e3 f8             	and    $0xfff8,%bx
+    7547:	8a 47 18             	mov    0x18(%bx),%al
+
+=== VB3 handler 0x7535 bytes 36 8b 1e 06 1d 53 83 e3 06 36 8e 9f cc 1c 5b 83 e3 f8 8a 47 18 83 e0 03 50 b8 39 01 b9 04 00 36 c7 06 76 02 02 00 e9 44 03 e8 de 03 0c bf 00 e8
+    7535:	36 8b 1e 06 1d       	mov    %ss:0x1d06,%bx
+    753a:	53                   	push   %bx
+    753b:	83 e3 06             	and    $0x6,%bx
+    753e:	36 8e 9f cc 1c       	mov    %ss:0x1ccc(%bx),%ds
+    7543:	5b                   	pop    %bx
+    7544:	83 e3 f8             	and    $0xfff8,%bx
+    7547:	8a 47 18             	mov    0x18(%bx),%al
+    754a:	83 e0 03             	and    $0x3,%ax
+    754d:	50                   	push   %ax
+    754e:	b8 39 01             	mov    $0x139,%ax
+    7551:	b9 04 00             	mov    $0x4,%cx
+    7554:	36 c7 06 76 02 02 00 	movw   $0x2,%ss:0x276
+    755b:	e9 44 03             	jmp    0x78a2
+    755e:	e8 de 03             	call   0x793f
+    7561:	0c bf                	or     $0xbf,%al
+    7563:	00 e8                	add    %ch,%al
+    7565:	d8 03                	fadds  (%bp,%di)
+    7567:	10 c1                	adc    %al,%cl
+    7569:	00 e8                	add    %ch,%al
+    756b:	d2 03                	rolb   %cl,(%bp,%di)
+    756d:	12 c2                	adc    %dl,%al
+    756f:	00 83 c4 04          	add    %al,0x4c4(%bp,%di)
+    7573:	26 ad                	lods   %es:(%si),%ax

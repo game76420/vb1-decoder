@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "decoder": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v34/d_blind/vb1_decoder.py",
+  "sha256": "7e0634dd08d43b47976eee80744e26dcb82e73085d811c75039e650e4ea8d05f"
+ },
+ "agg": {
+  "all": {
+   "samples": 1,
+   "statements": 4875,
+   "restored": 4671,
+   "desyncs": 0,
+   "procs": 316,
+   "parse_error": 0,
+   "forms": 7,
+   "controls": 44,
+   "pct": 95.82,
+   "reasons": {
+    "unknown": 98,
+    "expr_operand_lost": 46,
+    "comment_only": 8,
+    "bare_array_fragment": 5,
+    "explicit:RECORD_COPY_GUESS": 3,
+    "underflow:mid": 2,
+    "call_indirect_unresolved": 2
+   }
+  },
+  "VB1": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB2": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB3": {
+   "samples": 1,
+   "statements": 4875,
+   "restored": 4671,
+   "desyncs": 0,
+   "procs": 316,
+   "parse_error": 0,
+   "forms": 7,
+   "controls": 44,
+   "pct": 95.82,
+   "reasons": {
+    "unknown": 98,
+    "expr_operand_lost": 46,
+    "comment_only": 8,
+    "bare_array_fragment": 5,
+    "explicit:RECORD_COPY_GUESS": 3,
+    "underflow:mid": 2,
+    "call_indirect_unresolved": 2
+   }
+  }
+ },
+ "samples": [
+  {
+   "name": "ESUNITS",
+   "exe_path": "work_v34/d_blind/samples/ESUNITM_ZIP/extracted/ESUNITS.EXE",
+   "vb_version": 3,
+   "archive_id": "ESUNITM_ZIP",
+   "exe_bytes": 272147,
+   "exe_sha256": "e57f0c4e25da58c0213bd23c68da7e972cad38c82e0dbe6f0777638da008decd",
+   "ne_import": "VBRUN300",
+   "detected": 3,
+   "statements": 4875,
+   "restored": 4671,
+   "comment_only": 8,
+   "partial": 204,
+   "desyncs": 0,
+   "procs": 316,
+   "forms": 7,
+   "controls": 44,
+   "control_records": 16,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "unknown": 98,
+    "expr_operand_lost": 46,
+    "comment_only": 8,
+    "bare_array_fragment": 5,
+    "explicit:RECORD_COPY_GUESS": 3,
+    "underflow:mid": 2,
+    "call_indirect_unresolved": 2
+   },
+   "pct": 95.82
+  }
+ ]
+}

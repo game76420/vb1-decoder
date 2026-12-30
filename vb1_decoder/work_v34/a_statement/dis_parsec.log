@@ -1,0 +1,102 @@
+
+=== VB2 handler 0x3714 bytes 26 ad 26 83 7c 02 00 74 08 06 56 03 f0 26 ad ff e0 6a 00 6a 00 eb f4 5b 58 5a 36 3b 16 3c 0e 75 07 36 3b 06 3a 0e 76 02 ff e3 53 51 06 52 50 9a
+    3714:	26 ad                	lods   %es:(%si),%ax
+    3716:	26 83 7c 02 00       	cmpw   $0x0,%es:0x2(%si)
+    371b:	74 08                	je     0x3725
+    371d:	06                   	push   %es
+    371e:	56                   	push   %si
+    371f:	03 f0                	add    %ax,%si
+    3721:	26 ad                	lods   %es:(%si),%ax
+    3723:	ff e0                	jmp    *%ax
+    3725:	6a 00                	push   $0x0
+    3727:	6a 00                	push   $0x0
+    3729:	eb f4                	jmp    0x371f
+    372b:	5b                   	pop    %bx
+    372c:	58                   	pop    %ax
+    372d:	5a                   	pop    %dx
+    372e:	36 3b 16 3c 0e       	cmp    %ss:0xe3c,%dx
+    3733:	75 07                	jne    0x373c
+    3735:	36 3b 06 3a 0e       	cmp    %ss:0xe3a,%ax
+    373a:	76 02                	jbe    0x373e
+    373c:	ff e3                	jmp    *%bx
+    373e:	53                   	push   %bx
+    373f:	51                   	push   %cx
+    3740:	06                   	push   %es
+    3741:	52                   	push   %dx
+    3742:	50                   	push   %ax
+    3743:	9a ec 78 63 19       	lcall  $0x1963,$0x78ec
+    3748:	07                   	pop    %es
+    3749:	59                   	pop    %cx
+    374a:	c3                   	ret
+    374b:	a3 00 58             	mov    %ax,0x5800
+    374e:	8b dc                	mov    %sp,%bx
+    3750:	36 01 07             	add    %ax,%ss:(%bx)
+    3753:	70                   	.byte 0x70
+
+=== VB2 handler 0x66c2 bytes e8 34 fd 1e 53 52 e8 3c 05 13 6b 00 e8 64 f7 59 5a 16 50 52 51 36 8b 1e 1a 1d 53 26 8b 5c fa 83 c3 08 53 50 e8 1e 05 0d 7f 00 e8 18 05 20 1f 01
+    66c2:	e8 34 fd             	call   0x63f9
+    66c5:	1e                   	push   %ds
+    66c6:	53                   	push   %bx
+    66c7:	52                   	push   %dx
+    66c8:	e8 3c 05             	call   0x6c07
+    66cb:	13 6b 00             	adc    0x0(%bp,%di),%bp
+    66ce:	e8 64 f7             	call   0x5e35
+    66d1:	59                   	pop    %cx
+    66d2:	5a                   	pop    %dx
+    66d3:	16                   	push   %ss
+    66d4:	50                   	push   %ax
+    66d5:	52                   	push   %dx
+    66d6:	51                   	push   %cx
+    66d7:	36 8b 1e 1a 1d       	mov    %ss:0x1d1a,%bx
+    66dc:	53                   	push   %bx
+    66dd:	26 8b 5c fa          	mov    %es:-0x6(%si),%bx
+    66e1:	83 c3 08             	add    $0x8,%bx
+    66e4:	53                   	push   %bx
+    66e5:	50                   	push   %ax
+    66e6:	e8 1e 05             	call   0x6c07
+    66e9:	0d 7f 00             	or     $0x7f,%ax
+    66ec:	e8 18 05             	call   0x6c07
+    66ef:	20 1f                	and    %bl,(%bx)
+    66f1:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    66f4:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    66f9:	e9 98 05             	jmp    0x6c94
+    66fc:	96                   	xchg   %ax,%si
+    66fd:	00 e8                	add    %ch,%al
+    66ff:	06                   	push   %es
+    6700:	05                   	.byte 0x5
+    6701:	1a                   	.byte 0x1a
+
+=== VB2 handler 0x66b3 bytes e8 43 fd 1e 53 52 e8 32 05 11 14 1c b8 14 00 e8 34 fd 1e 53 52 e8 3c 05 13 6b 00 e8 64 f7 59 5a 16 50 52 51 36 8b 1e 1a 1d 53 26 8b 5c fa 83 c3
+    66b3:	e8 43 fd             	call   0x63f9
+    66b6:	1e                   	push   %ds
+    66b7:	53                   	push   %bx
+    66b8:	52                   	push   %dx
+    66b9:	e8 32 05             	call   0x6bee
+    66bc:	11 14                	adc    %dx,(%si)
+    66be:	1c b8                	sbb    $0xb8,%al
+    66c0:	14 00                	adc    $0x0,%al
+    66c2:	e8 34 fd             	call   0x63f9
+    66c5:	1e                   	push   %ds
+    66c6:	53                   	push   %bx
+    66c7:	52                   	push   %dx
+    66c8:	e8 3c 05             	call   0x6c07
+    66cb:	13 6b 00             	adc    0x0(%bp,%di),%bp
+    66ce:	e8 64 f7             	call   0x5e35
+    66d1:	59                   	pop    %cx
+    66d2:	5a                   	pop    %dx
+    66d3:	16                   	push   %ss
+    66d4:	50                   	push   %ax
+    66d5:	52                   	push   %dx
+    66d6:	51                   	push   %cx
+    66d7:	36 8b 1e 1a 1d       	mov    %ss:0x1d1a,%bx
+    66dc:	53                   	push   %bx
+    66dd:	26 8b 5c fa          	mov    %es:-0x6(%si),%bx
+    66e1:	83 c3 08             	add    $0x8,%bx
+    66e4:	53                   	push   %bx
+    66e5:	50                   	push   %ax
+    66e6:	e8 1e 05             	call   0x6c07
+    66e9:	0d 7f 00             	or     $0x7f,%ax
+    66ec:	e8 18 05             	call   0x6c07
+    66ef:	20 1f                	and    %bl,(%bx)
+    66f1:	01                   	.byte 0x1
+    66f2:	6a                   	.byte 0x6a

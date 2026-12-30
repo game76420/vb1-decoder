@@ -1,0 +1,177 @@
+{
+ "meta": {
+  "decoder": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v34/d_blind/vb1_decoder.py",
+  "sha256": "7e0634dd08d43b47976eee80744e26dcb82e73085d811c75039e650e4ea8d05f"
+ },
+ "agg": {
+  "all": {
+   "samples": 4,
+   "statements": 8455,
+   "restored": 8398,
+   "desyncs": 0,
+   "procs": 645,
+   "parse_error": 0,
+   "forms": 38,
+   "controls": 835,
+   "pct": 99.33,
+   "reasons": {
+    "explicit:DISPATCH_126_GUESS": 26,
+    "bare_residual_unconsumed": 18,
+    "underflow:array_idx": 12,
+    "family": 7,
+    "spurious_literal": 6,
+    "unknown": 3,
+    "explicit:GRAPHICS_ARC_FRAME_GUESS": 1
+   }
+  },
+  "VB1": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB2": {
+   "samples": 2,
+   "statements": 7609,
+   "restored": 7555,
+   "desyncs": 0,
+   "procs": 553,
+   "parse_error": 0,
+   "forms": 30,
+   "controls": 678,
+   "pct": 99.29,
+   "reasons": {
+    "explicit:DISPATCH_126_GUESS": 26,
+    "bare_residual_unconsumed": 18,
+    "underflow:array_idx": 12,
+    "family": 7,
+    "spurious_literal": 6,
+    "explicit:GRAPHICS_ARC_FRAME_GUESS": 1
+   }
+  },
+  "VB3": {
+   "samples": 2,
+   "statements": 846,
+   "restored": 843,
+   "desyncs": 0,
+   "procs": 92,
+   "parse_error": 0,
+   "forms": 8,
+   "controls": 157,
+   "pct": 99.65,
+   "reasons": {
+    "unknown": 3
+   }
+  }
+ },
+ "samples": [
+  {
+   "name": "POVCAD",
+   "exe_path": "work_v34/d_blind/samples/POVCAD1B_ZIP/extracted/POVCAD.EXE",
+   "vb_version": 2,
+   "archive_id": "POVCAD1B_ZIP",
+   "exe_bytes": 93996,
+   "exe_sha256": "ad290c82b58ac63fb85c2dad87b0d6e024dfd930119a1d1a6040ccd557c315dc",
+   "ne_import": "VBRUN200",
+   "detected": 2,
+   "statements": 2209,
+   "restored": 2168,
+   "comment_only": 0,
+   "partial": 41,
+   "desyncs": 0,
+   "procs": 160,
+   "forms": 6,
+   "controls": 140,
+   "control_records": 130,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "bare_residual_unconsumed": 18,
+    "underflow:array_idx": 12,
+    "family": 7,
+    "spurious_literal": 6,
+    "explicit:GRAPHICS_ARC_FRAME_GUESS": 1
+   },
+   "pct": 98.14
+  },
+  {
+   "name": "WMORTPRO",
+   "exe_path": "work_v34/d_blind/samples/WMORTPRO_ZIP/extracted/WMORTPRO.EXE",
+   "vb_version": 2,
+   "archive_id": "WMORTPRO_ZIP",
+   "exe_bytes": 312147,
+   "exe_sha256": "fcfadaebad1b28fee2d36ffc56ec87dab71e8607de888cfefb22de9f9fcc9d10",
+   "ne_import": "VBRUN200",
+   "detected": 2,
+   "statements": 5400,
+   "restored": 5387,
+   "comment_only": 0,
+   "partial": 13,
+   "desyncs": 0,
+   "procs": 393,
+   "forms": 24,
+   "controls": 538,
+   "control_records": 500,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "explicit:DISPATCH_126_GUESS": 26
+   },
+   "pct": 99.76
+  },
+  {
+   "name": "CRO_2",
+   "exe_path": "work_v34/d_blind/samples/CRO_2_ZIP/extracted/CRO_2.EXE",
+   "vb_version": 3,
+   "archive_id": "CRO_2_ZIP",
+   "exe_bytes": 25514,
+   "exe_sha256": "84f80b805d6537a67e585f91ae025b729f80e0ddbdd606e03a6d26244d680e79",
+   "ne_import": "VBRUN300",
+   "detected": 3,
+   "statements": 417,
+   "restored": 414,
+   "comment_only": 0,
+   "partial": 3,
+   "desyncs": 0,
+   "procs": 43,
+   "forms": 1,
+   "controls": 92,
+   "control_records": 148,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "unknown": 3
+   },
+   "pct": 99.28
+  },
+  {
+   "name": "netnote",
+   "exe_path": "work_v34/d_blind/samples/NN15SH_ZIP/extracted/netnote.exe",
+   "vb_version": 3,
+   "archive_id": "NN15SH_ZIP",
+   "exe_bytes": 37691,
+   "exe_sha256": "ae50e71030a22b28747a75070c4aa1cfe0ed102448cbf4b293ee9e269b2b2fbb",
+   "ne_import": "VBRUN300",
+   "detected": 3,
+   "statements": 429,
+   "restored": 429,
+   "comment_only": 0,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 49,
+   "forms": 7,
+   "controls": 65,
+   "control_records": 94,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {},
+   "pct": 100.0
+  }
+ ]
+}

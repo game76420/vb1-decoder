@@ -1,0 +1,231 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -3169,7 +3169,10 @@
+               # 後接 432e 欄位讀 / 43f1 欄位存（堆疊 [值, 目標]）
+               # 第五輪 E：chain/解參照 load 入口（operand=slot）
+               0x23C1, 0x27F2, 0x27F5, 0x2394, 0x23EF, 0x2423, 0x2461,
+-              0x24B1, 0x24E0, 0x2797, 0x2821, 0x2874, 0x2887, 0x28B1}
++              0x24B1, 0x24E0, 0x2797, 0x2821, 0x2874, 0x2887, 0x28B1,
++              # v34A: 2348 push [desc+2]/[desc] Long 全域載入、
++              # 28a0 push ds/bx/[bx-8] call 4908 字串變數載入
++              0x2348, 0x28A0}
+ # 渲染端 store 集合（不併 STORE_TOKENS，slot 口徑不變）
+ STORE_EXTRA = {0x251E, 0x25F4, 0x251B, 0x2630, 0x261F, 0x2578, 0x25AC,
+                0x272E, 0x2766, 0x28C4, 0x28EE, 0x2686, 0x26D4, 0x264A,
+@@ -3248,6 +3251,20 @@
+                 idxs = [stack.pop() if stack else "?"
+                         for _ in range(ndim)][::-1]
+                 stack.append(f"{arr}({', '.join(idxs)})")
++        elif tok == 0x16C3:
++            stack.append("Now")  # v34A NOW_DOUBLE thunk id40
++        elif tok in (0x1699, 0x16A0, 0x16A7, 0x16AE, 0x16B5, 0x16BC):
++            # v34A: mov ax,59..64 jmp 1684 日期部件（fstpl Double 後
++            # dispatch），部件名順序未定案，中性 date_part_<ax>
++            _ax = {0x1699: 59, 0x16A0: 61, 0x16A7: 60, 0x16AE: 62,
++                   0x16B5: 63, 0x16BC: 64}[tok]
++            _a = stack.pop() if stack else "Now"
++            stack.append(f"date_part_{_ax}({_a})")
++        elif tok == 0x2C65 and len(ops) >= 2:
++            # v34A: flds es:[si] inline Single 4B
++            import struct as _st
++            _v = _st.unpack("<f", _st.pack("<HH", ops[0], ops[1]))[0]
++            stack.append(repr(_v) + "!")
+         elif tok == 0x1652:
+             stack.append("Rnd")  # Rnd 無參（handler call 48f9 thunk）
+         elif tok == 0x1658:
+@@ -4510,7 +4527,8 @@
+ # pseudo: GoSub/Return/If 分支與轉換 identity 建議
+ IF_TOKENS_NEW = {0x2981, 0x2999, 0x299C, 0x29F6, 0x2922, 0x292B}
+ IDENTITY_NEW |= {0x476A, 0x47C4, 0x478D, 0x48B6, 0x48BD, 0x48D2, 0x14D1, 0x2DEE, 0x2B7A}
+-DOUBLE_SMALL_NEW = {0x2BE3: "8#"}
++DOUBLE_SMALL_NEW = {0x2BE3: "8#", 0x2BDC: "7#", 0x2BEA: "9#",
++                    0x2BF1: "10#"}  # v34A: fild cs:[2b97/2b9b/2b9d]=7/9/10
+ FN0_NEW = {0x3B04: "Date$", 0x3B0A: "Time$", 0x2A86: "FreeFile"}
+ 
+ 
+@@ -7310,6 +7328,85 @@
+     0x4000: 'MARK_POINT_B',
+ })
+ 
++# --- 第三十四輪 A：敘述長尾（work_v34/a_statement）---
++# VB2 陣列元素族 call 63f9（lods dim/desc 兩 operand，模擬器
++# call 掃描遇 xchg 中斷只計 1 operand，desc 被誤解為下一 token
++# 連鎖錯位，Parsec family 29 根因）：64a3 型別表 load、
++# 64e7 String load、6594 Variant store（jmp 2e13 型別表）、
++# 65c2 Currency store（pop 8B）、65ec Double store（fstpl）、
++# 666b String store、669b 元素 far 位址、66b3/66c2 fixed-string
++# 欄位 load/store（operand=[dim,field_desc]，堆疊 [..,index,base]）。
++# 027f/03f9 kind0e14/0e1c 陣列元素 load 本體（同 VB3 0xfe）。
++# 35de TYPE_DESC_65 identity（mov ax,65 鏈入口，同 35db/35e1）。
++# 391a NOT_LONG（not [sp]/[sp+2]）；40f6 VARIANT_XOR 本體
++# （call 4055/40ca 後 xor 堆疊頂，Quick10 Xor 255 語境）；
++# 4251 CASE_TEST_VARIANT_EQ（cx=3ae0 比較表，Select 測試語境）；
++# 4fc7 TIME_FN（push 0 同 DATE_FN 4fbf push 1 dispatch 本體，
++# 同 VB3 5291）；6abb LIKE_OP（兩字串 Variant + 模式字串，
++# "*]*"/"*.LDF" 語境，call 6c1b 型別分派）；
++# 4a20/4a89 本機物件預設屬性 GET/SET（lods desc、本機 frame
++# 物件解析、jmp 4a02/4a73 dispatch ax=8/12，同全域形
++# 49f7/4a68）；5093 DATE_SET_GUESS（dispatch id63，敘述形
++# "12-12-92"/全域變數單獨消費，Date 指派推定 Tier B）。
++VB2_LABELS.update({
++    0x64A3: 'LOAD_ARRAY_ELEM_TYPED',
++    0x64E7: 'LOAD_ARRAY_ELEM_STRING_B',
++    0x6594: 'STORE_ARRAY_ELEM_VARIANT_C',
++    0x65C2: 'STORE_ARRAY_ELEM_CURRENCY',
++    0x65EC: 'STORE_ARRAY_ELEM_DOUBLE',
++    0x666B: 'STORE_ARRAY_ELEM_STRING_B',
++    0x669B: 'LOAD_ARRAY_ELEM_ADDR_C',
++    0x66B3: 'LOAD_ARRAY_ELEM_FIXED_STRING',
++    0x66C2: 'STORE_ARRAY_ELEM_FIXED_STRING',
++    0x027F: 'LOAD_ARRAY_ELEM_TYPED_B',
++    0x03F9: 'LOAD_ARRAY_ELEM_TYPED_C',
++    0x35DE: 'TYPE_DESC_65',
++    0x391A: 'NOT_LONG',
++    0x40F6: 'VARIANT_XOR',
++    0x4251: 'CASE_TEST_VARIANT_EQ',
++    0x4FC7: 'TIME_FN',
++    0x6ABB: 'LIKE_OP',
++    0x4A20: 'GET_PROP_DESC_LOCAL',
++    0x4A89: 'SET_PROP_DESC_LOCAL',
++    0x5093: 'DATE_SET_GUESS',
++    # Currency/Variant 比較族：transform 與 VB3 CURRENCY_*_CMP
++    # （3cb0 起）逐一相同——EQ neg/cmc/sbb、NE neg/sbb、
++    # LE dec/sar、GE sar/not、LT sar、GT neg/sar；WealthPartner
++    # 語境 Variant local 與 Currency 常數比較。
++    0x3B2A: 'CURRENCY_EQ_CMP',
++    0x3B3E: 'CURRENCY_NE_CMP',
++    0x3B51: 'CURRENCY_LE_CMP',
++    0x3B63: 'CURRENCY_GE_CMP',
++    0x3B76: 'CURRENCY_LT_CMP',
++    0x3B87: 'CURRENCY_GT_CMP',
++})
++VB2_OVERRIDE.update({0x64A3: 4, 0x64E7: 4, 0x6594: 4, 0x65C2: 4,
++                     0x65EC: 4, 0x666B: 4, 0x669B: 4, 0x66B3: 4,
++                     0x66C2: 4})
++# VB3：0xfe/0x3c kind0e 陣列元素 load 本體、0x1bd kind0f store
++# 本體（operand=[dim,desc]）；2a69 POINT_FN（di=16 座標轉換
++# call 2289、lcall 圖形、inc si 跳 operand word 0x4000=
++# MARK_POINT_B，同 VB2 2a1a/4000）；3b92 FPOW_SINGLE 更正
++# （fxch+dispatch id150 冪，舊 LOG_FN 誤名致 Log(2#) 殘留；
++# Log 為 3bc4 id149）；7551 INSTR_FN_4ARG（7535 InStr 三引數
++# 入口落入本體，cx=4/[276]=2，堆疊 [start,src,sub,compare]，
++# CDPROW/Crip/WQB200 InStr(1,s,sub,0) 語境）；43fc
++# CASE_TEST_VARIANT_EQ（cx=3c53 比較表，Select 語境）；
++# 538d DISPATCH_84_GUESS（同 VB2 508d id84 Tier B）；
++# 5393 DATE_SET_GUESS（dispatch id63，同 VB2 5093）。
++VB3_SEMANTICS.update({
++    0x00FE: ('LOAD', 'LOAD_ARRAY_ELEM_TYPED（kind0e 本體，operand=[dim,desc]）'),
++    0x003C: ('LOAD', 'LOAD_ARRAY_ELEM_TYPED_B（kind0e 入口，operand=[dim,desc]）'),
++    0x01BD: ('STORE', 'STORE_ARRAY_ELEM_TYPED（kind0f 本體，operand=[dim,desc]）'),
++    0x2A69: ('CALL', 'POINT_FN（座標轉換+圖形 lcall，operand word 跳過）'),
++    0x4000: ('MARK', 'MARK_POINT_B（Point operand 描述字 identity）'),
++    0x3B92: ('EXPR', 'FPOW_SINGLE（fxch+dispatch id150 冪運算）'),
++    0x7551: ('EXPR', 'INSTR_FN_4ARG（InStr 四引數本體，cx=4）'),
++    0x43FC: ('EXPR', 'CASE_TEST_VARIANT_EQ（cx 比較表 Select 測試）'),
++    0x538D: ('EXPR', 'DISPATCH_84_GUESS（dispatch id84 身分未證 Tier B）'),
++    0x5393: ('CALL', 'DATE_SET_GUESS（dispatch id63 Date 指派推定 Tier B）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -14984,7 +15081,8 @@
+                      "STR_GT_CMP": ">", "STR_LT_CMP": "<"})
+ _VB23_BINOP_WIDTH.update({"LONG_OR": 2})
+ # 第二十輪 A：Long 乘除（farcall 目標+上下文）、字串比較 jcc 方向
+-_VB23_BINOPS.update({"LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
++_VB23_BINOPS.update({"LIKE_OP": "Like",
++                     "LONG_LE_CMP": "<=", "LONG_MUL": "*", "LONG_DIV": "\\",
+                      "LONG_MOD": "Mod",
+                      "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
+ _VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2, "LONG_MOD": 2})
+@@ -16233,6 +16331,9 @@
+             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
+         elif m == "PUSH_SINGLE_0":
+             push("0#", 2)
++        elif m == "NOT_LONG":
++            push(f"(Not {pop('not_long')})", 2)
++            stats["not_long"] += 1
+         elif m == "NEG_SINGLE":
+             push(f"(-{pop('neg_single')})", 2)
+         elif m == "ABS_SINGLE":
+@@ -16742,6 +16843,12 @@
+                 return f"{_dst} = {_src}"
+             elif m == "VARIANT_TABLE_OP_GUESS":
+                 push(f"variant_op({pop('variant_table_op')})", 3)
++            elif m == "DATE_SET_GUESS":
++                return f"Date = {pop('date_set_guess')}"
++            elif m == "DISPATCH_84_GUESS":
++                # v34A: 堆疊恆一字串引數（Dir Path/變數），舊版不彈
++                # 致引數殘留；身分未證維持 Tier B。
++                push(f"dispatch_84({pop('dispatch_84')})", 2)
+             elif m.startswith("DISPATCH_"):
+                 # dispatch 身分未定案：依命名後綴無從得知回傳寬度，
+                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
+@@ -17266,6 +17373,25 @@
+             stats["dim_array_decl"] += 1
+             return (f"Dim {desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
+                     f"({_bound}) ' 陣列宣告（型別未定）")
++        elif m in ("LOAD_ARRAY_ELEM_FIXED_STRING",
++                   "STORE_ARRAY_ELEM_FIXED_STRING",
++                   "LOAD_ARRAY_ELEM_ADDR_C"):
++            # v34A: operand=[dim,field_desc]，堆疊 [..,index,base_far]
++            # （store 值在 index 下）；base 為 UDT 陣列變數位址，
++            # field_desc 為欄位身分（真欄位名不在 exe）。
++            _dim = ops[0] if ops and 1 <= ops[0] <= 8 else 1
++            _base = pop("array_elem_base")
++            _idx = [pop("array_idx") for _ in range(_dim)]
++            _elem = (f"{_base}({', '.join(reversed(_idx))})"
++                     + (f".field_string_{ops[1]:04x}"
++                        if m.endswith("FIXED_STRING") and len(ops) > 1
++                        else ""))
++            if m.startswith("LOAD"):
++                push(f"elemaddr:{_elem}" if m.endswith("ADDR_C")
++                     else _elem, 2)
++                stats["array_elem_fixed_string"] += 1
++            else:
++                return f"{_elem} = {pop('array_val')}"
+         elif tok in _VB23_ARRAY_LOAD_TOKENS or \
+                 m.startswith("LOAD_ARRAY_ELEM"):
+             dim = ops[0] if ops and ops[0] <= 8 else 1
+@@ -17296,7 +17422,8 @@
+                 push(_elem,
+                      3 if "VARIANT" in m else
+                      2 if any(k in m for k in ("SINGLE", "DOUBLE",
+-                              "CURRENCY", "LONG", "STRING", "DWORD"))
++                              "CURRENCY", "LONG", "STRING", "DWORD",
++                              "TYPED"))
+                      else 1)
+         elif m == "STORE_ARRAY_TYPED":
+             dim = ops[0] if ops and ops[0] <= 8 else 1
+@@ -17435,6 +17562,15 @@
+             obj = pop("prop_get")
+             prop = (ops[0] & 0xFF) if ops else 0
+             push(f"{obj}.prop_{prop:02x}")
++        elif m == "GET_PROP_DESC_LOCAL":
++            # v34A: 本機物件預設屬性 GET，operand=物件 desc，
++            # 不彈堆疊物件（handler 自 frame 解析），push Variant
++            push(desc_expr(m, ops[0] if ops else None), 3)
++            stats["get_prop_desc_local"] += 1
++        elif m == "SET_PROP_DESC_LOCAL":
++            _val = pop("prop_set_val")
++            stats["set_prop_desc_local"] += 1
++            return f"{desc_expr(m, ops[0] if ops else None)} = {_val}"
+         elif m in _VB23_PROP_SET:
+             target = pop("prop_set_target")
+             val = pop("prop_set_val")
+@@ -18278,7 +18414,13 @@
+                 templates[m].append((size, o + 4))
+     _chain_mds = {m for m, _w in chain}
+     proc_recs = seg3info.get("proc_records") or {}
+-    known = set(proc_recs) | set(seg3info.get("ext_records") or ())
++    # v34A: desc_owner（模組表/chain 定錨之程序描述子）亦為已知
++    # 目標；proc_recs 判準 w7 低 byte==0x34 漏收 w7 低 byte
++    # 0x74/0xb4 型（DIGITIZE desc824、DAEDALUS seg10+ 小 slot
++    # 目標、Measures desc2168），模板值指向此類描述子時舊版
++    # 誤判 call_indirect_unresolved。
++    known = (set(proc_recs) | set(seg3info.get("ext_records") or ())
++             | set(seg3info.get("desc_owner") or ()))
+     result = {}
+     _itoks = indirect_token if isinstance(
+         indirect_token, (set, frozenset)) else {indirect_token}

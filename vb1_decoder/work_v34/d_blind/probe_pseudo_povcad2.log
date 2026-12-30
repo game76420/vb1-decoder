@@ -1,0 +1,330 @@
+seg6 seg6_Proc0 13             print_file.Print "//PROGRAM:   "  ' @0xfe
+seg6 seg6_Proc0 14             print_file.Print UCase$(global_000c)
+seg6 seg6_Proc0 15             print_file.Print " GENERATED WITH POVCAD 1.0 (c) Alfonso Hermida 1993"
+seg6 seg6_Proc0 16             print_file.Print "//Created on "  ' @0x168
+seg6 seg6_Proc0 17             print_file.Print Format$(date_now_id61(), "ddddd")
+seg6 seg6_Proc0 18             print_file.Print " "
+seg6 seg6_Proc0 19             print_file.Print Format$(date_now_id61(), "ttttt")
+seg6 seg6_Proc0 20             print_file.Print ""  ' @0x1c4
+seg6 seg6_Proc0 21             print_file.Print "#include "  ' @0x1dc
+seg6 seg6_Proc0 22             print_file.Print Chr$(34)
+seg6 seg6_Proc0 23             print_file.Print "colors.inc"
+seg6 seg6_Proc0 24             print_file.Print Chr$(34)
+seg6 seg6_Proc0 25             print_file.Print "#include "  ' @0x222
+seg6 seg6_Proc0 26             print_file.Print Chr$(34)
+seg6 seg6_Proc0 27             print_file.Print "textures.inc"
+seg6 seg6_Proc0 28             print_file.Print Chr$(34)
+seg6 seg6_Proc0 29             print_file.Print "#include "  ' @0x26a
+seg6 seg6_Proc0 30             print_file.Print Chr$(34)
+seg6 seg6_Proc0 31             print_file.Print "shapes.inc"
+seg6 seg6_Proc0 32             print_file.Print Chr$(34)
+seg6 seg6_Proc0 33             print_file.Print ""  ' @0x2b0
+seg6 seg6_Proc1 10         print_file.Print "// PLANE"
+seg6 seg6_Proc1 13         print_file.Print "object {"
+seg6 seg6_Proc1 16     print_file.Print "  quadric {Plane_YZ "  ' @0x640
+seg6 seg6_Proc1 19     print_file.Print "  quadric {Plane_XZ "  ' @0x68a
+seg6 seg6_Proc1 22     print_file.Print "  quadric {Plane_XY "  ' @0x6d4
+seg6 seg6_Proc1 24     print_file.Print "           rotate < "  ' partial @0x704
+seg6 seg6_Proc1 25     print_file.Print " "
+seg6 seg6_Proc1 26     print_file.Print " "
+seg6 seg6_Proc1 27     print_file.Print ">"
+seg6 seg6_Proc1 28     print_file.Print "           translate < "  ' partial @0x772
+seg6 seg6_Proc1 29     print_file.Print " "
+seg6 seg6_Proc1 30     print_file.Print " "
+seg6 seg6_Proc1 31     print_file.Print ">"
+seg6 seg6_Proc1 32     print_file.Print "           scale < "  ' partial @0x7e2
+seg6 seg6_Proc1 33     print_file.Print " "
+seg6 seg6_Proc1 34     print_file.Print " "
+seg6 seg6_Proc1 35     print_file.Print ">"
+seg6 seg6_Proc1 36     print_file.Print "  }"  ' @0x84e
+seg6 seg6_Proc1 38         print_file.Print " texture {"  ' @0x876
+seg6 seg6_Proc1 39         print_file.Print local_0026
+seg6 seg6_Proc1 40         print_file.Print "}"
+seg6 seg6_Proc1 41         print_file.Print "}"  ' @0x8aa
+seg6 seg6_Proc1 47         print_file.Print "// CYLINDER"
+seg6 seg6_Proc1 50         print_file.Print "object {"
+seg6 seg6_Proc1 52     print_file.Print " intersection {"  ' @0x956
+seg6 seg6_Proc1 53     print_file.Print "  intersection {"  ' @0x97c
+seg6 seg6_Proc1 54     print_file.Print "   quadric {Cylinder_Y}"  ' @0x9a4
+seg6 seg6_Proc1 55     print_file.Print "   plane {<0.0 1.0 0.0> "  ' @0x9d2
+seg6 seg6_Proc1 56     print_file.Print ((-Val(var_seg6_0012(3))) / 2.0#)
+seg6 seg6_Proc1 57     print_file.Print " inverse}"
+seg6 seg6_Proc1 58     print_file.Print "   plane {<0.0 1.0 0.0> "  ' @0xa2c
+seg6 seg6_Proc1 59     print_file.Print (Val(var_seg6_0012(3)) / 2.0#)
+seg6 seg6_Proc1 60     print_file.Print "}"
+seg6 seg6_Proc1 61     print_file.Print "  }"  ' @0xa7c
+seg6 seg6_Proc1 62     print_file.Print "   scale <"  ' @0xa96
+seg6 seg6_Proc1 63     print_file.Print Val(var_seg6_0012(2))
+seg6 seg6_Proc1 64     print_file.Print " 1 "
+seg6 seg6_Proc1 65     print_file.Print Val(var_seg6_0012(2))
+seg6 seg6_Proc1 66     print_file.Print ">"
+seg6 seg6_Proc1 67     print_file.Print "   rotate < "  ' partial @0xaea
+seg6 seg6_Proc1 68     print_file.Print " "
+seg6 seg6_Proc1 69     print_file.Print " "
+seg6 seg6_Proc1 70     print_file.Print ">"
+seg6 seg6_Proc1 71     print_file.Print "   translate < "  ' partial @0xb50
+seg6 seg6_Proc1 72     print_file.Print " "
+seg6 seg6_Proc1 73     print_file.Print " "
+seg6 seg6_Proc1 74     print_file.Print ">"
+seg6 seg6_Proc1 75     print_file.Print "   scale < "  ' partial @0xbb8
+seg6 seg6_Proc1 76     print_file.Print " "
+seg6 seg6_Proc1 77     print_file.Print " "
+seg6 seg6_Proc1 78     print_file.Print ">"
+seg6 seg6_Proc1 79     print_file.Print " }"  ' @0xc1c
+seg6 seg6_Proc1 81         print_file.Print " texture {"  ' @0xc44
+seg6 seg6_Proc1 82         print_file.Print local_0026
+seg6 seg6_Proc1 83         print_file.Print "}"
+seg6 seg6_Proc1 84         print_file.Print "}"  ' @0xc78
+seg6 seg6_Proc1 90         print_file.Print "// CONE"
+seg6 seg6_Proc1 93         print_file.Print "object {"
+seg6 seg6_Proc1 95     print_file.Print " intersection {"  ' @0xd20
+seg6 seg6_Proc1 96     print_file.Print "   intersection {"  ' @0xd46
+seg6 seg6_Proc1 97     print_file.Print "    quadric {QCone_Y}"  ' @0xd6e
+seg6 seg6_Proc1 98     print_file.Print "    plane {<0.0 1.0 0.0> 0}"  ' @0xd9a
+seg6 seg6_Proc1 99     print_file.Print "    plane {<0.0 1.0 0.0> "  ' @0xdcc
+seg6 seg6_Proc1 100     print_file.Print (-Val(var_seg6_0012(3)))
+seg6 seg6_Proc1 101     print_file.Print " inverse}"
+seg6 seg6_Proc1 102     print_file.Print "   } "  ' @0xe1e
+seg6 seg6_Proc1 103     print_file.Print "   scale <"  ' @0xe3a
+seg6 seg6_Proc1 104     print_file.Print Val(var_seg6_0012(2))
+seg6 seg6_Proc1 105     print_file.Print " 1 "
+seg6 seg6_Proc1 106     print_file.Print Val(var_seg6_0012(2))
+seg6 seg6_Proc1 107     print_file.Print ">"
+seg6 seg6_Proc1 108     print_file.Print "   scale < "  ' partial @0xe8e
+seg6 seg6_Proc1 109     print_file.Print " "
+seg6 seg6_Proc1 110     print_file.Print " "
+seg6 seg6_Proc1 111     print_file.Print ">"
+seg6 seg6_Proc1 112     print_file.Print "   rotate < "  ' partial @0xef2
+seg6 seg6_Proc1 113     print_file.Print " "
+seg6 seg6_Proc1 114     print_file.Print " "
+seg6 seg6_Proc1 115     print_file.Print ">"
+seg6 seg6_Proc1 116     print_file.Print "   translate < "  ' partial @0xf58
+seg6 seg6_Proc1 117     print_file.Print " "
+seg6 seg6_Proc1 118     print_file.Print " "
+seg6 seg6_Proc1 119     print_file.Print ">"
+seg6 seg6_Proc1 120     print_file.Print " }"  ' @0xfc0
+seg6 seg6_Proc1 122         print_file.Print " texture {"  ' @0xfe8
+seg6 seg6_Proc1 123         print_file.Print local_0026
+seg6 seg6_Proc1 124         print_file.Print "}"
+seg6 seg6_Proc1 125         print_file.Print "}"  ' @0x101c
+seg6 seg6_Proc1 137         print_file.Print "// SPHERE"
+seg6 seg6_Proc1 140         print_file.Print "object {"
+seg6 seg6_Proc1 142     print_file.Print " sphere {< "  ' partial @0x1136
+seg6 seg6_Proc1 143     print_file.Print " "
+seg6 seg6_Proc1 144     print_file.Print " "
+seg6 seg6_Proc1 145     print_file.Print ">"
+seg6 seg6_Proc1 146     print_file.Print (Val(var_seg6_0012(2)) * local_0032.field_006a)
+seg6 seg6_Proc1 147     print_file.Print "}"
+seg6 seg6_Proc1 149         print_file.Print " texture {"  ' @0x11ca
+seg6 seg6_Proc1 150         print_file.Print local_0026
+seg6 seg6_Proc1 151         print_file.Print "}"
+seg6 seg6_Proc1 152         print_file.Print "}"  ' @0x11fe
+seg6 seg6_Proc1 157     print_file.Print "// ELLIPSOID"  ' @0x1250
+seg6 seg6_Proc1 159         print_file.Print "object {"
+seg6 seg6_Proc1 161     print_file.Print " quadric {"  ' @0x12a0
+seg6 seg6_Proc1 162     print_file.Print "       <1 1 1>"  ' @0x12c2
+seg6 seg6_Proc1 163     print_file.Print "       <0 0 0>"  ' @0x12e8
+seg6 seg6_Proc1 164     print_file.Print "       <0 0 0>"  ' @0x130e
+seg6 seg6_Proc1 165     print_file.Print "        -1.0"  ' @0x1334
+seg6 seg6_Proc1 166     print_file.Print "   scale <"  ' @0x1358
+seg6 seg6_Proc1 167     print_file.Print Val(var_seg6_0012(2))
+seg6 seg6_Proc1 168     print_file.Print " "
+seg6 seg6_Proc1 169     print_file.Print Val(var_seg6_0012(3))
+seg6 seg6_Proc1 170     print_file.Print " "
+seg6 seg6_Proc1 171     print_file.Print Val(var_seg6_0012(4))
+seg6 seg6_Proc1 172     print_file.Print ">"
+seg6 seg6_Proc1 173     print_file.Print "   rotate < "  ' partial @0x13c2
+seg6 seg6_Proc1 174     print_file.Print " "
+seg6 seg6_Proc1 175     print_file.Print " "
+seg6 seg6_Proc1 176     print_file.Print ">"
+seg6 seg6_Proc1 177     print_file.Print "   translate < "  ' partial @0x1428
+seg6 seg6_Proc1 178     print_file.Print " "
+seg6 seg6_Proc1 179     print_file.Print " "
+seg6 seg6_Proc1 180     print_file.Print ">"
+seg6 seg6_Proc1 181     print_file.Print "   scale < "  ' partial @0x1490
+seg6 seg6_Proc1 182     print_file.Print " "
+seg6 seg6_Proc1 183     print_file.Print " "
+seg6 seg6_Proc1 184     print_file.Print ">"
+seg6 seg6_Proc1 185     print_file.Print " }"  ' @0x14f4
+seg6 seg6_Proc1 187         print_file.Print " texture {"  ' @0x151c
+seg6 seg6_Proc1 188         print_file.Print local_0026
+seg6 seg6_Proc1 189         print_file.Print "}"
+seg6 seg6_Proc1 190         print_file.Print "}"  ' @0x1550
+seg6 seg6_Proc1 196         print_file.Print "// TORUS"
+seg6 seg6_Proc1 199         print_file.Print "object {"
+seg6 seg6_Proc1 201     print_file.Print " quartic {"  ' @0x15fa
+seg6 seg6_Proc1 202     print_file.Print ("  < 1.0   0.0   0.0    0.0     2.0   0.0   0.0   2.0   0.0 " & Format$(((-2) * ((Val(var_seg6_0012(2)) ^ 2#) + (Val(var_seg6_0012(3)) ^ 2#))), "0.000E-##"))  ' @0x161c
+seg6 seg6_Proc1 203     print_file.Print "    0.0   0.0   0.0    0.0     0.0   0.0   0.0   0.0   0.0    0.0"  ' @0x16ae
+seg6 seg6_Proc1 204     print_file.Print (("    1.0   0.0   0.0    2.0     0.0  " & Format$((2# * ((Val(var_seg6_0012(3)) ^ 2#) - (Val(var_seg6_0012(2)) ^ 2#))), "0.000E-##")) & " 0.0   0.0   0.0    0.0")  ' @0x1706
+seg6 seg6_Proc1 205     print_file.Print (((("    1.0   0.0 " & Format$(((-2) * ((Val(var_seg6_0012(2)) ^ 2#) + (Val(var_seg6_0012(3)) ^ 2#))), "0.000E-##")) & " 0.0   ") & Format$((((Val(var_seg6_0012(3)) ^ 2#) - (Val(var_seg6_0012(2)) ^ 2#)) ^ 2#), "0.000E-##")) & ">")  ' @0x17a0
+seg6 seg6_Proc1 206     print_file.Print " rotate < "  ' partial @0x1860
+seg6 seg6_Proc1 207     print_file.Print " "
+seg6 seg6_Proc1 208     print_file.Print " "
+seg6 seg6_Proc1 209     print_file.Print ">"
+seg6 seg6_Proc1 210     print_file.Print " translate < "  ' partial @0x18c4
+seg6 seg6_Proc1 211     print_file.Print " "
+seg6 seg6_Proc1 212     print_file.Print " "
+seg6 seg6_Proc1 213     print_file.Print ">"
+seg6 seg6_Proc1 214     print_file.Print " scale < "  ' partial @0x192a
+seg6 seg6_Proc1 215     print_file.Print " "
+seg6 seg6_Proc1 216     print_file.Print " "
+seg6 seg6_Proc1 217     print_file.Print ">"
+seg6 seg6_Proc1 218     print_file.Print " }"  ' @0x198c
+seg6 seg6_Proc1 220         print_file.Print " texture {"  ' @0x19b4
+seg6 seg6_Proc1 221         print_file.Print local_0026
+seg6 seg6_Proc1 222         print_file.Print "}"
+seg6 seg6_Proc1 223         print_file.Print "}"  ' @0x19e8
+seg6 seg6_Proc1 229         print_file.Print "// BOX"
+seg6 seg6_Proc1 232         print_file.Print "object {"
+seg6 seg6_Proc1 234     print_file.Print " intersection{Cube"  ' @0x1a90
+seg6 seg6_Proc1 235     print_file.Print "            scale < "  ' partial @0x1aba
+seg6 seg6_Proc1 236     print_file.Print " "
+seg6 seg6_Proc1 237     print_file.Print " "
+seg6 seg6_Proc1 238     print_file.Print ">"
+seg6 seg6_Proc1 239     print_file.Print "            rotate < "  ' partial @0x1b28
+seg6 seg6_Proc1 240     print_file.Print " "
+seg6 seg6_Proc1 241     print_file.Print " "
+seg6 seg6_Proc1 242     print_file.Print ">"
+seg6 seg6_Proc1 243     print_file.Print "            translate < "  ' partial @0x1b96
+seg6 seg6_Proc1 244     print_file.Print " "
+seg6 seg6_Proc1 245     print_file.Print " "
+seg6 seg6_Proc1 246     print_file.Print ">"
+seg6 seg6_Proc1 247     print_file.Print " }"  ' @0x1c08
+seg6 seg6_Proc1 249         print_file.Print " texture {"  ' @0x1c30
+seg6 seg6_Proc1 250         print_file.Print local_0026
+seg6 seg6_Proc1 251         print_file.Print "}"
+seg6 seg6_Proc1 252         print_file.Print "}"  ' @0x1c64
+seg6 seg6_Proc1 259         print_file.Print "// HEIGHT_FIELD"
+seg6 seg6_Proc1 262         print_file.Print "object {"
+seg6 seg6_Proc1 264     print_file.Print " height_field {"  ' @0x1d2a
+seg6 seg6_Proc1 265     print_file.Print global_0040
+seg6 seg6_Proc1 266     print_file.Print " "
+seg6 seg6_Proc1 267     print_file.Print Chr$(34)
+seg6 seg6_Proc1 268     print_file.Print var_seg6_0012(2)
+seg6 seg6_Proc1 269     print_file.Print Chr$(34)
+seg6 seg6_Proc1 270     print_file.Print " water_level 0"
+seg6 seg6_Proc1 271     print_file.Print "     scale < "  ' partial @0x1d96
+seg6 seg6_Proc1 272     print_file.Print " "
+seg6 seg6_Proc1 273     print_file.Print " "
+seg6 seg6_Proc1 274     print_file.Print ">"
+seg6 seg6_Proc1 275     print_file.Print " }"  ' @0x1e14
+seg6 seg6_Proc1 277         print_file.Print " texture {"  ' @0x1e3c
+seg6 seg6_Proc1 278         print_file.Print local_0026
+seg6 seg6_Proc1 279         print_file.Print "}"
+seg6 seg6_Proc1 280         print_file.Print " rotate < "  ' partial @0x1e70
+seg6 seg6_Proc1 281         print_file.Print " "
+seg6 seg6_Proc1 282         print_file.Print " "
+seg6 seg6_Proc1 283         print_file.Print ">"
+seg6 seg6_Proc1 284         print_file.Print " translate < "  ' partial @0x1ed4
+seg6 seg6_Proc1 285         print_file.Print " "
+seg6 seg6_Proc1 286         print_file.Print " "
+seg6 seg6_Proc1 287         print_file.Print ">"
+seg6 seg6_Proc1 288         print_file.Print "}"  ' @0x1f3a
+seg6 seg6_Proc1 299         print_file.Print " object {"
+seg6 seg6_Proc1 301     print_file.Print "  union {"  ' @0x2028
+seg6 seg6_Proc1 305         print_file.Print " object {"
+seg6 seg6_Proc1 307     print_file.Print "  difference {"  ' @0x2096
+seg6 seg6_Proc1 311         print_file.Print " object {"
+seg6 seg6_Proc1 313     print_file.Print "  intersection {"  ' @0x210a
+seg6 seg6_Proc1 316     print_file.Print "composite{"  ' @0x2154
+seg6 seg6_Proc1 319     print_file.Print " }"  ' @0x2196
+seg6 seg6_Proc1 323         print_file.Print " }"  ' @0x21e0
+seg6 seg6_Proc1 324         print_file.Print " texture {"  ' @0x21fa
+seg6 seg6_Proc1 325         print_file.Print local_0026
+seg6 seg6_Proc1 326         print_file.Print "}"
+seg6 seg6_Proc1 327         print_file.Print "}"  ' @0x222e
+seg6 seg6_Proc1 329         print_file.Print " rotate < 0 0 0 >"  ' @0x224c
+seg6 seg6_Proc1 330         print_file.Print " translate < 0 0 0 >"  ' @0x2274
+seg6 seg6_Proc1 331         print_file.Print " scale < 1 1 1 >"  ' @0x22a0
+seg6 seg6_Proc1 332         print_file.Print "}"  ' @0x22c8
+seg6 seg6_Proc1 339         print_file.Print "// LIGHT_SOURCE"
+seg6 seg6_Proc1 342         print_file.Print "object {"
+seg6 seg6_Proc1 344     print_file.Print "  light_source{<"  ' partial @0x237c
+seg6 seg6_Proc1 345     print_file.Print " "
+seg6 seg6_Proc1 346     print_file.Print " "
+seg6 seg6_Proc1 347     print_file.Print " > color "
+seg6 seg6_Proc1 348     print_file.Print local_0026
+seg6 seg6_Proc1 349     print_file.Print " }"
+seg6 seg6_Proc1 351         print_file.Print "}"
+seg6 seg6_Proc1 354         print_file.Print ""
+Form1 CircularCMD_Click 25     print_file.Print local_0084.field_007a  ' partial @0xd24
+Form1 FreehandCMD_Click 11             print_file.Print var_seg7_004e(local_00aa).field_007a  ' partial @0x1916
+Form1 HelixCMD_Click 25     print_file.Print local_00c6.field_007a  ' partial @0x1dee
+Form1 LinearCMD_Click 15         print_file.Print local_00d0.field_007a  ' partial @0x230c
+Form1 Form1_Proc32 7             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_006a, "##.##")  ' @0x250c
+Form1 Form1_Proc32 8             print_file.Print
+Form1 Form1_Proc32 9             print_file.Print " "  ' @0x2540
+Form1 Form1_Proc32 10             print_file.Print
+Form1 Form1_Proc32 11             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_0072, "##.##")  ' @0x255a
+Form1 Form1_Proc32 12             print_file.Print
+Form1 Form1_Proc32 13             print_file.Print " "  ' @0x258e
+Form1 Form1_Proc32 14             print_file.Print
+Form1 Form1_Proc32 15             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_007a, "##.##")  ' @0x25a8
+Form1 Form1_Proc32 16             print_file.Print
+Form1 Form1_Proc32 17             print_file.Print " "  ' @0x25dc
+Form1 Form1_Proc32 18             print_file.Print
+Form1 Form1_Proc32 19             print_file.Print Format$(var_seg7_004e(local_00e6).field_006a, "##.##")  ' @0x25f6
+Form1 Form1_Proc32 20             print_file.Print
+Form1 Form1_Proc32 21             print_file.Print " "  ' @0x2626
+Form1 Form1_Proc32 22             print_file.Print
+Form1 Form1_Proc32 23             print_file.Print Format$(var_seg7_004e(local_00e6).field_0072, "##.##")  ' @0x2640
+Form1 Form1_Proc32 24             print_file.Print
+Form1 Form1_Proc32 25             print_file.Print " "  ' @0x2670
+Form1 Form1_Proc32 26             print_file.Print
+Form1 Form1_Proc32 27             print_file.Print Format$(var_seg7_004e(local_00e6).field_007a, "##.##")  ' @0x268a
+Form1 Form1_Proc32 28             print_file.Print
+Form1 Form1_Proc32 29             print_file.Print " "  ' @0x26ba
+Form1 Form1_Proc32 30             print_file.Print
+Form1 Form1_Proc32 31             print_file.Print Format$(local_00e0.field_006a, "##.##")  ' @0x26d4
+Form1 Form1_Proc32 32             print_file.Print
+Form1 Form1_Proc32 33             print_file.Print " "  ' @0x26fe
+Form1 Form1_Proc32 34             print_file.Print
+Form1 Form1_Proc32 35             print_file.Print Format$(local_00e0.field_0072, "##.##")  ' @0x2718
+Form1 Form1_Proc32 36             print_file.Print
+Form1 Form1_Proc32 37             print_file.Print " "  ' @0x2742
+Form1 Form1_Proc32 38             print_file.Print
+Form1 Form1_Proc32 39             print_file.Print Format$(local_00e0.field_007a, "##.##")  ' @0x275c
+Form1 Form1_Proc32 40             print_file.Print Format$(local_00e4.field_006a, "##.##")  ' @0x2784
+Form1 Form1_Proc32 41             print_file.Print
+Form1 Form1_Proc32 42             print_file.Print " "  ' @0x27ae
+Form1 Form1_Proc32 43             print_file.Print
+Form1 Form1_Proc32 44             print_file.Print Format$(local_00e4.field_0072, "##.##")  ' @0x27c8
+Form1 Form1_Proc32 45             print_file.Print
+Form1 Form1_Proc32 46             print_file.Print " "  ' @0x27f2
+Form1 Form1_Proc32 47             print_file.Print
+Form1 Form1_Proc32 48             print_file.Print Format$(local_00e4.field_007a, "##.##")  ' @0x280c
+Form1 Form1_Proc32 49             print_file.Print
+Form1 Form1_Proc32 50             print_file.Print " "  ' @0x2836
+Form1 Form1_Proc32 51             print_file.Print
+Form1 Form1_Proc32 52             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_006a, "##.##")  ' @0x2850
+Form1 Form1_Proc32 53             print_file.Print
+Form1 Form1_Proc32 54             print_file.Print " "  ' @0x2884
+Form1 Form1_Proc32 55             print_file.Print
+Form1 Form1_Proc32 56             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_0072, "##.##")  ' @0x289e
+Form1 Form1_Proc32 57             print_file.Print
+Form1 Form1_Proc32 58             print_file.Print " "  ' @0x28d2
+Form1 Form1_Proc32 59             print_file.Print
+Form1 Form1_Proc32 60             print_file.Print Format$(var_seg7_004e((local_00e6 + 1)).field_007a, "##.##")  ' @0x28ec
+Form1 Form1_Proc32 61             print_file.Print
+Form1 Form1_Proc32 62             print_file.Print " "  ' @0x2920
+Form1 Form1_Proc32 63             print_file.Print
+Form1 Form1_Proc32 64             print_file.Print Format$(local_00e0.field_006a, "##.##")  ' @0x293a
+Form1 Form1_Proc32 65             print_file.Print
+Form1 Form1_Proc32 66             print_file.Print " "  ' @0x2964
+Form1 Form1_Proc32 67             print_file.Print
+Form1 Form1_Proc32 68             print_file.Print Format$(local_00e0.field_0072, "##.##")  ' @0x297e
+Form1 Form1_Proc32 69             print_file.Print
+Form1 Form1_Proc32 70             print_file.Print " "  ' @0x29a8
+Form1 Form1_Proc32 71             print_file.Print
+Form1 Form1_Proc32 72             print_file.Print Format$(local_00e0.field_007a, "##.##")  ' @0x29c2
+Form1 ParabolicCMD_Click 25     print_file.Print local_0114.field_007a  ' partial @0x34ac
+Form1 SaveAsCMD_Click 12             print_file.Print var_seg7_0074(global_009e)  ' @0x41ea
+Form1 SaveAsCMD_Click 13             print_file.Print var_seg7_0096(global_009e)  ' @0x4204
+Form1 SaveAsCMD_Click 18         print_file.Print var_seg7_002e  ' partial @0x424c
+Form1 SaveAsCMD_Click 19         print_file.Print var_seg7_0030  ' partial @0x4264
+Form1 SaveCMD_Click 12             print_file.Print var_seg7_0074(global_009e)  ' @0x43a0
+Form1 SaveCMD_Click 13             print_file.Print var_seg7_0096(global_009e)  ' @0x43ba
+Form1 SaveCMD_Click 18         print_file.Print var_seg7_002e  ' partial @0x4402
+Form1 SaveCMD_Click 19         print_file.Print var_seg7_0030  ' partial @0x441a
+Form1 SavePathCMD_Click 36                     print_file.Print local_014a.field_007a  ' partial @0x46f8
+stmt 2209 restored 2032 partial 177 desync 0

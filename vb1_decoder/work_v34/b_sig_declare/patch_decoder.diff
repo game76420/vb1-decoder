@@ -1,0 +1,419 @@
+diff --git a/vb1_decoder.py b/vb1_decoder.py
+index dfa1986..33bfe4b 100644
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -14310,7 +14310,7 @@ def _vb28_heap_templates(blob):
+     return out
+ 
+ 
+-def _vb28_classify_param(mn, slot, nexts):
++def _vb28_classify_param(mn, slot, nexts, nexts4=None):
+     """存取 mnemonic 集合+槽寬+後繼上下文 -> (型別, byref) 或 None。
+     FAR/DEREF/WORD_C 為 far 指標 word 解參照（事件 Integer 驗證）；
+     LONG 僅字串上下文定 String，其餘歧義（Long/String/Object
+@@ -14338,6 +14338,13 @@ def _vb28_classify_param(mn, slot, nexts):
+         return ("Integer", True)
+     if mn == {"LOAD_LOCAL_LONG"} and nexts & _VB28_STRING_CTX:
+         return ("String", False)
++    # 第三十四輪 B: LONG 後 4 指令內 MsgBox/Open 字串引數框
++    # (GT 事件/tile String 槽 OPEN_FILE_DEFAULT 2/2, 無反例;
++    #  未完整 LONG 槽 MSGBOX 2/Open 2). 引數框標記由編譯器
++    #  依宣告型別產生, 與既有 STRING_CTX 同級證實分類.
++    if mn == {"LOAD_LOCAL_LONG"} and nexts4 and \
++            nexts4 & {"MSGBOX_STMT", "OPEN_FILE_DEFAULT"}:
++        return ("String", False)
+     if mn == {"LOAD_LOCAL_LONG"} and slot == 4 \
+             and nexts & _VB31_LONG_CTX:
+         return ("Long", False)
+@@ -14364,10 +14371,18 @@ def _vb28_param_access(insns, imgs, shared_ops):
+         fr = frames[0]
+         if not (6 <= fr <= 400 and fr % 2 == 0):
+             continue
+-        ent = by_frame.setdefault(fr, {"mn": set(), "nexts": set()})
++        ent = by_frame.setdefault(
++            fr, {"mn": set(), "nexts": set(), "nexts4": set()})
+         ent["mn"].add(m)
+         if i + 1 < len(insns):
+             ent["nexts"].add(insns[i + 1].get("mnemonic") or "")
++        # 第三十四輪 B: lookahead 4 (BOS/CALL 前止) 供字串引數框
++        # 標記 (MSGBOX_STMT/OPEN_FILE_DEFAULT) 分類 LONG 槽
++        for _k in range(i + 1, min(len(insns), i + 5)):
++            _m2 = insns[_k].get("mnemonic") or ""
++            if _m2.startswith("BOS") or _m2.startswith("CALL"):
++                break
++            ent["nexts4"].add(_m2)
+     return by_frame
+ 
+ 
+@@ -14396,7 +14411,8 @@ def _vb28_param_tile(words, insns, imgs, shared_ops):
+             inherent = 4
+         if slot != inherent:
+             return None
+-        cls = _vb28_classify_param(mn, slot, by_frame[fr]["nexts"])
++        cls = _vb28_classify_param(mn, slot, by_frame[fr]["nexts"],
++                                   by_frame[fr].get("nexts4"))
+         params.append((fr, cls))
+     params.reverse()  # frame offset 最大者為第一參數
+     out = []
+@@ -14484,6 +14500,73 @@ def _vb30_event_shape_infer(words, nparam, by_frame):
+     return cand[0] if len(cand) == 1 else None
+ 
+ 
++# --- 第三十四輪 B：heap 模板參數描述子掃描（完整簽名證實）---
++# 證據（work_v34/b_sig_declare/analyze_desc2.py，sig34 普查）：
++# 參數描述子 word 在 local operand-4，模板 word 序列中參數 run
++# 為正偶數遞減至 6（槽寬 2/4、總和=引數框 w7hi*2、maximal 左界），
++# 已存取參數 operand word index 錨定 run 位置，同 w10 群程序序
++# operand 區間夾住搜尋範圍。槽寬限 {2,4}（槽 8/16 單參數 run
++# 與控制項陣列 Index 事件混淆，GT 誤判 25 例全屬此類，排除）。
++# GT 驗證：唯一候選 735 支（full 程序）nparam 全對、0 誤判；
++# 未完整 227 支唯一候選 166 支（其中 nparam 未證實 52 支由此
++# 升證實），無候選 61 支維持未解。型別仍依存取形分類
++# （_vb28_classify_param），未存取槽型別不猜（Variant 推定明標），
++# 全分類才計 types_proven。推定層（呼叫端/事件形狀/合併）因此
++# 可用於 nparam 新證實者，推定仍分開計。
++def _vb34_desc_seq_at(words, start, frame):
++    """words[start] 起參數描述子 seq -> (seq, slots) 或 None。"""
++    seq = []
++    i = start
++    while i < len(words):
++        w = words[i]
++        if w < 6 or w % 2 or w > 400:
++            return None
++        if seq and not (seq[-1] > w
++                        and seq[-1] - w in (2, 4, 8, 16)):
++            return None
++        seq.append(w)
++        i += 1
++        if w == 6:
++            break
++    else:
++        return None
++    if not seq or seq[-1] != 6:
++        return None
++    if len(seq) == 1:
++        pslots = [frame]
++    else:
++        slot0 = frame - (seq[0] - 6)
++        pslots = [slot0] + [seq[k] - seq[k + 1]
++                            for k in range(len(seq) - 2)] + \
++                 [seq[-2] - 6]
++    if any(x not in (2, 4) for x in pslots):
++        return None
++    if start > 0:
++        prev = words[start - 1]
++        if prev > seq[0] and prev % 2 == 0 and \
++                prev - seq[0] in (2, 4, 8, 16) and prev <= 400:
++            return None
++    return tuple(seq), tuple(pslots)
++
++
++def _vb34_desc_scan(words, lo, hi, frame, anchors):
++    """區間 [lo,hi) 內唯一參數 seq -> (seq, slots) 或 None。
++    anchors=[(word_idx, frame)] 已存取參數須落在 seq 位置。"""
++    cands = {}
++    for start in range(lo, hi):
++        got = _vb34_desc_seq_at(words, start, frame)
++        if not got:
++            continue
++        seq, slots = got
++        if all(0 <= wi - start < len(seq)
++               and seq[wi - start] == fr for wi, fr in anchors):
++            cands.setdefault(seq, slots)
++    if len(cands) != 1:
++        return None
++    seq = next(iter(cands))
++    return seq, cands[seq]
++
++
+ # --- 第二十九輪 B：呼叫端引數框標記推定層（與證實分開計）---
+ # 證據：使用者程序呼叫前引數框建構標記 mnemonic 依宣告型別
+ # 由編譯器產生。主31+盲21 ground truth（完整簽名程序呼叫
+@@ -19347,8 +19430,7 @@ _VB23_DECLARE_TRANSFER = {
+     # TestString lret4 far 指標字串複製至靜態緩衝；
+     # Stab_NED lret16/Train_NED lret20 全 far 指標、
+     # arg1 呼叫點字串實參、其餘陣列位址作 Any。
+-    # MhPeekByte/MhPokeByte 無 DLL 本體、公開原型未驗證，
+-    # 不入表（維持未解，不以外部知識灌分）。
++    # MhPeekByte/MhPokeByte 於第三十四輪 B 入 F 層（見下）。
+     'chess|test|1': ('I2', 1, 'F'),
+     'chess|teststring|1': ('S4', 1, 'F'),
+     'jqwk|jlongtoqwk|5': ('l4,i2,i2,i2,i2', 1, 'F'),
+@@ -19360,6 +19442,22 @@ _VB23_DECLARE_TRANSFER = {
+     'qpro200|find|3': ('A4,S4,S4', 1, 'F'),
+     'qpro200|sortt|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
+     'qpro200|sortt2|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
++    # 第三十四輪 B：MhPeekByte/MhPokeByte 本體在語料內
++    # MUSCLE.VBX（MicroHelp Muscle，兩版：WIZFMT30 1993 版
++    # ord222/224、DISKERS 版 ord384/386）靜態反組譯
++    # （work_v34/b_sig_declare/probe_muscle.log，只反組譯
++    # 不執行）：共用本體 bl=1 PeekByte/3 PokeByte，
++    # [bp+8]=segment（mov %es）、[bp+6]=offset（mov %bx），
++    # Peek lret4 回 es:[bx] byte（ah 清零）、Poke 路徑
++    # [bp+0xa]=值 word 寫 es:[bx]、lret6。引數序
++    # Peek(ByVal seg%, ByVal off%) As Integer、
++    # Poke(ByVal value%, ByVal seg%, ByVal off%)。
++    # ViaPrint w12 區塊差 46/54（表頭 30=align2(12+17)
++    # +8*nargs）獨立吻合 nargs 2/3。Lib 名 mhelp.vbx 與
++    # MUSCLE.VBX 同廠同函數名（INP/OUT 本體亦同形），
++    # 型別仍屬 F 層推定與證實分開計。
++    'mhelp|mhpeekbyte|2': ('I2,I2', 1, 'F'),
++    'mhelp|mhpokebyte|3': ('I2,I2,I2', 1, 'F'),
+ }
+ # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+ # 守衛衝突時才試，來源仍標 D 推定）
+@@ -20224,6 +20322,72 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
+     proc_signature = {}
+     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
+     _vb28_tpls = _vb28_heap_templates(global_blob)
++    # 第三十四輪 B：參數描述子掃描預算（同 w10 群程序序，
++    # operand 區間夾住搜尋；GT 735/735，見 _vb34_desc_scan）
++    _vb34_scan = {}
++    _vb34_groups = {}
++    for _d in seg_data:
++        _seg = _d["seg"]["index"]
++        _descs = (seg3info["modules"].get(_seg) or {}).get(
++            "procs") or []
++        _dmap = {x["code_off"]: x for x in _descs}
++        _shared = collections.Counter()
++        for _pr in _d["procs"]:
++            _shared.update({
++                _ins["operands"][0] for _ins in _pr["insns"]
++                if _ins.get("mnemonic")
++                and "LOCAL" in _ins["mnemonic"]
++                and _ins.get("operands")
++                and _ins["operands"][0] < 0x8000})
++        for _i, _pr in enumerate(_d["procs"]):
++            _desc = _dmap.get(_pr["start"])
++            if not _desc or len(_desc["words"]) <= 10:
++                continue
++            _ops = sorted({
++                _ins["operands"][0] for _ins in _pr["insns"]
++                if _ins.get("mnemonic")
++                and "LOCAL" in _ins["mnemonic"]
++                and _ins.get("operands")
++                and _ins["operands"][0] < 0x8000
++                and _shared.get(_ins["operands"][0], 0) == 1})
++            _vb34_groups.setdefault(_desc["words"][10], []).append(
++                (_seg, _i, _desc["words"], _ops))
++    for _w10, _items in _vb34_groups.items():
++        _imgs = _vb28_tpls.get(_w10, [])
++        if not _imgs:
++            continue
++        _img = _imgs[0]
++        _words = [struct.unpack_from("<h", _img, _o)[0]
++                  for _o in range(0, len(_img) - 1, 2)]
++        _ranges = []
++        for _seg, _i, _dw, _ops in _items:
++            _wo = [(_o - 4) // 2 for _o in _ops if _o >= 4]
++            _ranges.append((min(_wo), max(_wo)) if _wo else None)
++        for _idx, (_seg, _i, _dw, _ops) in enumerate(_items):
++            _frame = (_dw[7] >> 8) * 2
++            if not _frame:
++                continue
++            _anchors = []
++            for _o in _ops:
++                if _o >= 4 and (_o - 4) // 2 < len(_words):
++                    _fr = _words[(_o - 4) // 2]
++                    if 6 <= _fr <= 400 and _fr % 2 == 0:
++                        _anchors.append(((_o - 4) // 2, _fr))
++            _anchors = sorted(set(_anchors))
++            _lo = 0
++            for _k in range(_idx - 1, -1, -1):
++                if _ranges[_k]:
++                    _lo = _ranges[_k][1] + 1
++                    break
++            _hi = len(_words)
++            for _k in range(_idx + 1, len(_items)):
++                if _ranges[_k]:
++                    _hi = _ranges[_k][0]
++                    break
++            _got = _vb34_desc_scan(_words, _lo, _hi, _frame,
++                                   _anchors)
++            if _got:
++                _vb34_scan[(_seg, _i)] = _got
+     event_named_count = 0
+     for d in seg_data:
+         seg_idx = d["seg"]["index"]
+@@ -20324,6 +20488,54 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
+                     _sig["nparam_proven"] = False
+                     _sig["source"] += (
+                         "；w7 為引數框 word 數，參數數未證實（推定）")
++            # 第三十四輪 B：描述子掃描（tile 失敗時；唯一 seq
++            # 且呼叫 nargs 不矛盾、既有 nparam 證實不衝突才採；
++            # nparam/順序/槽寬證實，型別依存取形分類）
++            _sig["param_desc_scan"] = False
++            if ev is None and desc and not _sig["param_desc_tile"]:
++                _scan = _vb34_scan.get((seg_idx, i))
++                if _scan and (_call_nargs is None
++                              or _call_nargs == len(_scan[0])) and \
++                        not (_sig.get("nparam_proven")
++                             and _sig.get("nparam") != len(_scan[0])):
++                    _seq, _slots = _scan
++                    _by_frame = _vb28_param_access(
++                        proc["insns"],
++                        _vb28_tpls.get(desc["words"][10], [])
++                        if len(desc["words"]) > 10 else [],
++                        _shared_all)
++                    _params = []
++                    for _j, (_fr, _slot) in enumerate(
++                            zip(_seq, _slots)):
++                        _ent = _by_frame.get(_fr)
++                        _cls = (_vb28_classify_param(
++                            _ent["mn"], _slot, _ent["nexts"],
++                            _ent.get("nexts4")) if _ent else None)
++                        if _cls:
++                            _params.append({
++                                "name": f"arg{_j + 1}",
++                                "type": _cls[0], "byref": _cls[1],
++                                "proven": True,
++                                "frame_offset": _fr})
++                        else:
++                            _params.append({
++                                "name": f"arg{_j + 1}",
++                                "type": "Variant", "byref": None,
++                                "proven": False,
++                                "frame_offset": _fr})
++                    _sig["nparam"] = len(_seq)
++                    _sig["nparam_proven"] = True
++                    _sig["params"] = _params
++                    _sig["types_proven"] = all(
++                        _p["proven"] for _p in _params)
++                    _sig["param_desc_tile"] = True
++                    _sig["param_desc_scan"] = True
++                    _sig["source"] = (
++                        "程序描述子 w6/w7+heap 模板參數描述子掃描"
++                        "（唯一 seq，參數數/順序/槽寬證實"
++                        + ("；型別存取形分類證實）"
++                           if _sig["types_proven"] else
++                           "；部分型別未分類，Variant 推定明標）"))
+             _sig["nargs_consistent"] = bool(
+                 _call_nargs is not None
+                 and _sig.get("nparam") == _call_nargs)
+@@ -20489,6 +20701,126 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
+                         "推定明標，不計證實）")
+             _sig["text"] = _vb23_signature_text(label, _sig)
+             proc_signature[(seg_idx, i)] = _sig
++    # 第三十四輪 B：轉傳傳播推定（與證實/既有推定層分開計，
++    # 併入合併推定欄位並明標來源）。未完整程序參數以
++    # LOAD_LOCAL_LONG 直接作 CALL_PROC 引數（引數框建構
++    # load 數=nargs 可定位置）、被呼叫端該位置型別證實時，
++    # 參數型別以被呼叫端型別推定（編譯器型別不符會插
++    # 轉換/temp，無轉換直傳為證據）。GT 驗證（sig34 full
++    # 程序同法）：被呼叫端證實 10 處全吻合、0 誤判
++    # （work_v34/b_sig_declare/analyze_fwd.py）。
++    _desc_owner = seg3info.get("desc_owner") or {}
++    for _d in seg_data:
++        _seg = _d["seg"]["index"]
++        _descs = (seg3info["modules"].get(_seg) or {}).get(
++            "procs") or []
++        _dmap = {x["code_off"]: x for x in _descs}
++        for _i, _proc in enumerate(_d["procs"]):
++            _sig = proc_signature.get((_seg, _i))
++            if not _sig or _sig.get("types_proven") or \
++                    not _sig.get("nparam"):
++                continue
++            _desc = _dmap.get(_proc["start"])
++            if not _desc:
++                continue
++            _imgs = _vb28_tpls.get(_desc["words"][10], []) \
++                if len(_desc["words"]) > 10 else []
++            if not _imgs:
++                continue
++            _img = _imgs[0]
++            _n = _sig["nparam"]
++            _types = [None] * _n
++            for _pos, _prm in enumerate(_sig["params"]):
++                if _prm.get("proven"):
++                    _types[_pos] = _prm.get("type")
++            if _sig.get("types_combined_inferred"):
++                for _pos, _t in enumerate(
++                        _sig["types_combined_inferred"]):
++                    if _types[_pos] and _types[_pos] != _t:
++                        _types = None
++                        break
++                    _types[_pos] = _t
++                if _types is None:
++                    continue
++            _ins = _proc["insns"]
++            _ok = True
++            for _k, _insn in enumerate(_ins):
++                if _insn.get("mnemonic") != "LOAD_LOCAL_LONG":
++                    continue
++                _ops = _insn.get("operands") or []
++                if not _ops or _ops[0] < 4 or \
++                        _ops[0] - 4 + 2 > len(_img):
++                    continue
++                _fr = struct.unpack_from(
++                    "<h", _img, _ops[0] - 4)[0]
++                if not (6 <= _fr <= 400 and _fr % 2 == 0):
++                    continue
++                _offs = [_p.get("frame_offset")
++                         for _p in _sig["params"]]
++                if _fr in _offs:
++                    _pos = _offs.index(_fr)
++                elif _sig.get("frame_bytes") is None and \
++                        (_desc["words"][7] >> 8) % 2 == 0:
++                    _pos = _n - 1 - (_fr - 6) // 4
++                    if not (0 <= _pos < _n):
++                        continue
++                else:
++                    continue
++                _j = _k + 1
++                _loads = 0
++                while _j < len(_ins) and _j <= _k + 12 and \
++                        (_ins[_j].get("mnemonic") or "") in (
++                            "LOAD_LOCAL_LONG", "LOAD_GLOBAL_ADDR",
++                            "LOAD_GLOBAL_ADDR_B", "LOAD_DESC_ADDR",
++                            "PUSH_0B", "PUSH_1", "PUSH_2",
++                            "STORE_LOCAL_ADDR",
++                            "LOAD_GLOBAL_INT_DEREF",
++                            "LOAD_LOCAL_INT_B", "PUSH_IMM16",
++                            "TAG_INT", "ARG_FRAME_STORE_C"):
++                    if (_ins[_j].get("mnemonic") or "").startswith(
++                            ("LOAD_LOCAL_LONG", "LOAD_GLOBAL_ADDR")):
++                        _loads += 1
++                    _j += 1
++                if _j >= len(_ins) or \
++                        (_ins[_j].get("mnemonic") or "") not in (
++                            "CALL_PROC", "CALL_DESC", "CALL_PROC_C"):
++                    continue
++                _cops = _ins[_j].get("operands") or []
++                if len(_cops) < 2:
++                    continue
++                _nargs, _target = _cops[0], _cops[1]
++                _owner = _desc_owner.get(_target)
++                if not _owner:
++                    continue
++                _csig = proc_signature.get(_owner)
++                if not _csig:
++                    continue
++                if _loads + 1 == _nargs:
++                    _argpos = _nargs - 1 - _loads
++                elif _nargs == 1:
++                    _argpos = 0
++                else:
++                    continue
++                if _argpos >= len(_csig.get("params", [])):
++                    continue
++                _cprm = _csig["params"][_argpos]
++                if not _cprm.get("proven") or not _cprm.get("type"):
++                    continue
++                if _types[_pos] and _types[_pos] != _cprm["type"]:
++                    _ok = False
++                    break
++                _types[_pos] = _cprm["type"]
++            if _ok and all(_types) and \
++                    not _sig.get("complete_combined_inferred"):
++                _sig["types_combined_inferred"] = list(_types)
++                _sig["complete_combined_inferred"] = bool(
++                    _sig.get("kind") == "Sub"
++                    or _sig.get("return_type"))
++                for _prm, _t in zip(_sig["params"], _types):
++                    _prm["type_combined_inferred"] = _t
++                _sig["source"] += (
++                    "；轉傳傳播型別推定（參數直傳被呼叫端"
++                    "證實型別位置，推定明標，不計證實）")
+     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
+     for off in ext_recs:
+         call_names[off] = declare_name_by_desc.get(

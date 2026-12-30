@@ -1,0 +1,38 @@
+FORMS BubbleChart 3 -> 6 ['datasheet', 'Bubbleform', 'Support']
+FORMS Infothek 7 -> 13 ['Labelform', 'SQLForm', 'Databaseform', 'Editform', 'Graphform', 'Support']
+FORMS WindowsMailManager 27 -> 31 ['BaseList', 'MsgIndex', 'Message', 'textwin']
+FORMS TurboThought 10 -> 12 ['FormFacts', 'FormLout']
+FORMS StockQuest 4 -> 6 ['Valkubeform', 'Support']
+FORMS MapDraw 3 -> 6 ['Plotter', 'Support', 'RegForm']
+PIC not payload/decode [(('Image', 2, False, True), 89), (('form', 35, False, True, False), 12)]
+ picex ('BubbleChart', 'Bubbleform', 'form', 35, 32, 32, False, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[2]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[3]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[9]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[8]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[7]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[6]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[5]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[4]', 2, 186, 186, False, True, True)
+ picex ('BubbleChart', 'Bubbleform', 'Image', 'Bubble[1]', 2, 58, 58, False, True, True)
+ picex ('Infothek', 'Labelform', 'form', 35, 32, 32, False, True)
+ picex ('Infothek', 'SQLForm', 'form', 35, 32, 32, False, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image8', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image7', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image6', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image5', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image4', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image3', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image2', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Image1', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Checkmarkbutton[1]', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Checkmarkbutton[0]', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Clearbutton', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Reportbutton', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Plusimage', 2, 12, 12, False, True, True)
+ picex ('Infothek', 'SQLForm', 'Image', 'Checkmark', 2, 16, 16, False, True, True)
+ picex ('Infothek', 'Editform', 'Image', 'Image8', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'Editform', 'Image', 'Image7', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'Editform', 'Image', 'Image6', 2, 24, 22, False, True, True)
+ picex ('Infothek', 'Editform', 'Image', 'Image5', 2, 24, 22, False, True, True)
+COORD inferred by cls [('TextBox', 21), ('VBX:vsInForm', 7), ('CheckBox', 2), ('VBX:vsPrinter', 2), ('VBX:MhTool', 2), ('VBX:TxtWnd', 1), ('VBX:MhInvisible', 1), ('未知類別', 1), ('VBX:GRAPH', 1), ('VBX:MhSpread', 1), ('VBX:MhInput', 1), ('VBX:MHChart', 1), ('VBX:VideoSoftAwk', 1), ('VBX:VideoSoftIndexTab', 1), ('VBX:CurTimeCtl', 1), ('FileListBox', 1), ('VBX:VBAScroll', 1), ('Line', 1), ('VBX:VBMsg', 1)] 48
