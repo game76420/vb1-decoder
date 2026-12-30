@@ -1,0 +1,233 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -22141,6 +22141,7 @@
+         form_name = f"Form{form.get('rcdata_id') or 1}"
+     form_name = _exp_sanitize(form_name, "Form")
+     lines = ["VERSION 5.00" if target_vb6 else "VERSION 2.00"]
++    design_notes = []  # (owner, text) 第三十三輪 C 搬移註解
+     if target_vb6:
+         # 本表單用到的已對映 OCX：VB6 FRM 標頭 Object 行
+         seen_ocx = []
+@@ -22150,10 +22151,14 @@
+                 seen_ocx.append(ocx)
+                 lines.append('Object = "%s#%s#0"; "%s"'
+                              % (ocx[1], ocx[2], ocx[3]))
+-    lines.append("' [exported by vb1_decoder v24: pseudo-recovery,"
+-                 " not original source; see recovery report]")
++    design_notes.append((form_name,
++                         "[exported by vb1_decoder v24: "
++                         "pseudo-recovery, not original source; "
++                         "see recovery report]"))
+     if generated_form:
+-        lines.append("' [generated-name] form name not recovered")
++        design_notes.append((form_name,
++                             "[generated-name] form name "
++                             "not recovered"))
+     begin_cls = "VB.Form" if target_vb6 else "Form"
+     lines.append(f"Begin {begin_cls} {form_name}")
+     form_ctl = {"appearance": form.get("appearance"),
+@@ -22164,7 +22169,10 @@
+     # 表單幾何在 props 內時已展開；Client* 與幾何重複仍照解析值匯出
+     for ln in _exp_prop_lines(version, "Form", form_ctl, frx, stats,
+                               target_vb6):
+-        lines.append("   " + ln)
++        if ln.lstrip().startswith("'"):
++            design_notes.append((form_name, ln.strip()[1:].strip()))
++        else:
++            lines.append("   " + ln)
+     if target_vb6 and not any(ln.strip().startswith("LinkTopic")
+                               for ln in lines):
+         lines.append(f'   LinkTopic = "{form_name}"'
+@@ -22223,20 +22231,21 @@
+                          f" (index {ctl.get('index')})")
+         name = _exp_sanitize(name, "ctl")
+         for note in notes:
+-            lines.append(f"{ind}' {note}")
++            design_notes.append((name, note))
+         if target_vb6 and cls_raw in _EXP_OCX_MAP:
+             begin_cls = _EXP_OCX_MAP[cls_raw][0]
+-            notes.append("[mapped to VB6 OCX class %s]"
+-                         % begin_cls)
+-            for note in notes[-1:]:
+-                lines.append(f"{ind}' {note}")
++            design_notes.append(
++                (name, "[mapped to VB6 OCX class %s]" % begin_cls))
+         else:
+             begin_cls = ("VB." + cls) if target_vb6 and \
+                 not cls_raw.startswith("VBX:") and cls_raw else cls
+         lines.append(f"{ind}Begin {begin_cls} {name}")
+         for ln in _exp_prop_lines(version, cls_raw or cls, ctl, frx,
+                                   stats, target_vb6):
+-            lines.append(ind + "   " + ln)
++            if ln.lstrip().startswith("'"):
++                design_notes.append((name, ln.strip()[1:].strip()))
++            else:
++                lines.append(ind + "   " + ln)
+         for child in children.get(pos, []):
+             render(child, depth + 1)
+         lines.append(f"{ind}End")
+@@ -22250,6 +22259,12 @@
+                   "Attribute VB_Creatable = False",
+                   "Attribute VB_PredeclaredId = True",
+                   "Attribute VB_Exposed = False"]
++    if design_notes:
++        lines.append("' [design notes: relocated from the form "
++                     "design section; designer files contain only "
++                     "Begin/End/BeginProperty/property lines there]")
++        for _owner, _note in design_notes:
++            lines.append(f"' [{_owner}] {_note}")
+     if module is not None:
+         lines.append("")
+         lines.extend(_exp_code_lines(module, stats))
+@@ -22519,6 +22534,10 @@
+         if first_form:
+             vbp += [f'IconForm="{first_form}"',
+                     f'Startup="{first_form}"']
++        else:
++            # 第三十三輪 C：無表單（PLAYNOW 證據）以 Sub Main
++            # 為啟動點、無 IconForm（公開 VBP 格式）
++            vbp += ['Startup="Sub Main"']
+         # 第二十七輪 C：補齊 VB6 設計器常寫欄位與順序
+         # （Command32 在 ExeName32/Name 之間；其後
+         # ServerSupportFiles/編譯選項/StartMode 等與
+@@ -22724,14 +22743,16 @@
+             if stack:
+                 stack.pop()
+             continue
+-        if not stack:
+-            continue
+         if line.startswith("'"):
++            # 第三十三輪 C：設計註解搬移至程式碼段，標籤計數
++            # 不限設計段內（stack 非空）才計。
+             if any(tag in line for tag in
+                    ("[unresolved]", "[runtime-only]", "[lost]",
+                     "[no-picture]")):
+                 props_comment += 1
+             continue
++        if not stack:
++            continue
+         m = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", line)
+         if m:
+             if m.group(1) in stack[-1]["props"]:
+@@ -22922,7 +22943,7 @@
+                 chk("bas_attribute_first_line", bool(_first) and
+                     bool(re.match(r'Attribute VB_Name = "[^"]+"$',
+                                   _first[0].strip())))
+-        for _k in ("Type", "IconForm", "Startup", "HelpFile",
++        for _k in ("Type", "Startup", "HelpFile",
+                    "Title", "ExeName32", "Command32", "Name",
+                    "HelpContextID", "CompatibleMode", "MajorVer",
+                    "MinorVer", "RevisionVer", "AutoIncrementVer",
+@@ -22934,6 +22955,8 @@
+                    "Retained", "ThreadPerObject",
+                    "MaxNumberOfThreads", "AutoRefresh"):
+             chk("vbp_designer_field_" + _k, _k in meta)
++        if form_files:
++            chk("vbp_designer_field_IconForm", "IconForm" in meta)
+     _quoted_keys = (("IconForm", "Startup", "HelpFile", "Title",
+                      "ExeName32", "Command32", "Name",
+                      "HelpContextID", "CompatibleMode")
+@@ -24014,9 +24037,12 @@
+             "resources": [{"path": r["path"], "size": r["size"]}
+                           for r in pe["resources"]],
+             "typelib": typelib, "typelib_source": typelib_source,
++            "referral": vb56_referral_text(vb_version),
+             "unresolved": [
+                 "VB5/6 OCX/DLL 本體（p-code/native）解碼不在本解碼器"
+-                "範圍（VB1-3 NE 為主），僅靜態辨識與 type library 名稱層",
++                "範圍（VB1-3 NE 為主），僅靜態辨識與 type library 名稱層"
++                + ("；" + vb56_referral_text(vb_version)
++                   if vb56_referral_text(vb_version) else ""),
+                 "type library 成員（func/var）記錄與類別歸屬深層解析"
+                 "未實作：名稱表全列、歸屬未解",
+             ]}
+@@ -24030,6 +24056,8 @@
+     if result["vb_version"]:
+         lines.append(f"VB 版本：VB{result['vb_version']}"
+                      "（runtime import 證實；本體解碼不在範圍）")
++    if result.get("referral"):
++        lines.append("轉介：" + result["referral"])
+     lines.append("區段：" + ", ".join(result["sections"]))
+     if result["imports"]:
+         lines.append("imports：" + ", ".join(result["imports"][:30]))
+@@ -26640,9 +26668,12 @@
+                 "segment LZ77 token 格式未證實（公開文件僅稱 "
+                 "LZ77 sliding dictionary；經典 byte-LZSS 參數"
+                 "網格靜態試解皆不符，見 v31-C report）",
+-                "reloc 表已定位（seg1/seg2 明文），但串流"
+-                "本體疑經 Virus Armor 加密（專利 compress+"
+-                "encrypt+seed），token 無法由密文反推",
++                "reloc 表已定位（seg1/seg2 明文）；串流"
++                "統計（小 byte 偏斜/token 圖樣重複）與純 LZ "
++                "token 串流一致、週期 XOR/add 與 checksum "
++                "假設已否證（v32-C），「疑加密」推定減弱，"
++                "token 格式仍未解（v33-C bit-LZSS/LZW/RLE/"
++                "DEFLATE 網格皆不符，見 report）",
+                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
+                 "推定，解密區間已盤點），handler 混淆、"
+                 "靜態轉寫未完成、不模擬執行",
+@@ -27504,6 +27535,22 @@
+ 
+ 
+ # --- 格式掃描器 -------------------------------------------------------------
++# 第三十三輪 C：VB5/VB6 辨識轉介。本解碼器僅支援 VB1/VB2/VB3；
++# 辨識到 VB5/VB6（MSVBVM50/60 import）時明示可用張書維的
++# VB6 反編譯器並給 repo 網址（僅轉介，不整合其核心、不複製
++# 其程式碼）。
++VB6_DECOMPILER_REPO = "https://github.com/game76420/vb6-decompiler"
++
++
++def vb56_referral_text(vb_version):
++    """VB5/VB6 轉介文字；非 VB5/VB6 回 None。"""
++    if vb_version not in (5, 6):
++        return None
++    return (f"此檔案為 VB{vb_version} 程式，本解碼器僅支援 "
++            "VB1/VB2/VB3；可用張書維的 VB6 反編譯器處理："
++            + VB6_DECOMPILER_REPO)
++
++
+ def _scan_pe(data):
+     """PE 表頭/區段/import DLL 名（靜態）。回 dict 或 None。"""
+     if len(data) < 0x40 or data[:2] != b"MZ":
+@@ -27570,7 +27617,7 @@
+            "vb_version": None, "code_kind": None, "is_dll": False,
+            "is_vbx": False, "is_ocx": False, "upx": False,
+            "packers": [], "upx_info": None, "upx_error": None,
+-           "unpacked_scan": None,
++           "unpacked_scan": None, "referral": None,
+            "imports": [], "evidence": []}
+     # packer 偵測（簽名/節名；UPX 不支援 NE/Win16 封裝）
+     _pe_info = _upx_pe_info(data)
+@@ -27597,6 +27644,7 @@
+             if _sub["vb_version"] is not None:
+                 out["vb_version"] = _sub["vb_version"]
+                 out["code_kind"] = _sub["code_kind"]
++                out["referral"] = _sub.get("referral")
+         except Exception as _exc:
+             out["evidence"].append(f"MS 解壓失敗：{_exc}")
+         return out
+@@ -27643,6 +27691,7 @@
+                 out["code_kind"] = "vb5/6 未判定 native/p-code（無樣本）" \
+                     if ver >= 5 else "p-code（VB4 runtime 架構）"
+                 out["evidence"].append(f"import {dll}")
++                out["referral"] = vb56_referral_text(ver)
+                 break
+         if ext == ".ocx":
+             out["is_ocx"] = True
+@@ -27667,6 +27716,7 @@
+                 if _sub["vb_version"] is not None:
+                     out["vb_version"] = _sub["vb_version"]
+                     out["code_kind"] = _sub["code_kind"]
++                    out["referral"] = _sub.get("referral")
+                     out["imports"] = _sub["imports"]
+                     out["evidence"].append(
+                         f"解包後 import {_sub['imports']} "
+@@ -27756,6 +27806,8 @@
+     if scan["imports"]:
+         lines.append("imports：" + ", ".join(scan["imports"][:20]))
+     lines.append("證據：" + "；".join(scan["evidence"]))
++    if scan.get("referral"):
++        lines.append("轉介：" + scan["referral"])
+     return "\n".join(lines)
+ 
+ 

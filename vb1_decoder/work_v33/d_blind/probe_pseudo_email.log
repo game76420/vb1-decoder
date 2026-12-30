@@ -1,0 +1,7 @@
+seg4 seg4_Proc12 3     If ((UCase$(dispatch_guess()) = "INT")) = False Then GoTo Label_0d7a  ' 保留標籤：partial_if；partial@0xd46；DISPATCH_8_GUESS 身分推定（Tier B）
+seg4 seg4_Proc12 8     If ((UCase$(var_seg4_00ae) = "YES")) Then  ' @0xda6
+seg4 seg4_Proc12 20     If ((UCase$(dispatch_guess()) = "YES")) = False Then GoTo Label_0e6e  ' 保留標籤：partial_if；partial@0xe40；DISPATCH_8_GUESS 身分推定（Tier B）
+seg4 seg4_Proc19 2     If ((UCase$(dispatch_guess()) <> "YES")) = False Then GoTo Label_1c9c  ' 保留標籤：partial_if；partial@0x1be2；DISPATCH_8_GUESS 身分推定（Tier B）
+Editor SendButton_Click 45             var_seg6_00f6 = (((((var_seg6_00ec & var_seg6_00ec) & "(") & "file attached: ") & UCase$(var_seg6_00f4)) & ")")  ' @0x136c
+Reply SendButton_Click 14                 var_seg8_00fa = (((((var_seg8_00e8 & var_seg8_00e8) & "(") & "file attached: ") & UCase$(var_seg8_00f8)) & ")")  ' @0xd3e
+stmt 2270 restored 2261 partial 9 desync 0

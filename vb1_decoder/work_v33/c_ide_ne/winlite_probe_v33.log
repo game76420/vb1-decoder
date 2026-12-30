@@ -1,0 +1,35 @@
+== A generic streams ==
+seg2 generic hits>64B: 0 (decl=24128)
+seg3 generic hits>64B: 0 (decl=52668)
+== B bit-LZSS grid (C, winlite_grid_v33.c) ==
+seg2: combos=960 valid=324 exact=0 decl=24128 inlen=14837 | best(full-consume) err=5057 msb=0 flag_lit=1 obits=13 lbits=3 minlen=2 obias=1 fill=0 out=29185 remain=0
+seg3: combos=960 valid=344 exact=0 decl=52668 inlen=6104 | best(full-consume) err=4247 msb=0 flag_lit=1 obits=12 lbits=6 minlen=2 obias=1 fill=0 out=56915 remain=0
+== C LZW grid ==
+seg2 msb=True early=True clear=True -> None decl=24128
+seg2 msb=True early=True clear=False -> None decl=24128
+seg2 msb=True early=False clear=True -> None decl=24128
+seg2 msb=True early=False clear=False -> None decl=24128
+seg2 msb=False early=True clear=True -> None decl=24128
+seg2 msb=False early=True clear=False -> None decl=24128
+seg2 msb=False early=False clear=True -> None decl=24128
+seg2 msb=False early=False clear=False -> None decl=24128
+seg3 msb=True early=True clear=True -> None decl=52668
+seg3 msb=True early=True clear=False -> None decl=52668
+seg3 msb=True early=False clear=True -> None decl=52668
+seg3 msb=True early=False clear=False -> None decl=52668
+seg3 msb=False early=True clear=True -> None decl=52668
+seg3 msb=False early=True clear=False -> None decl=52668
+seg3 msb=False early=False clear=True -> None decl=52668
+seg3 msb=False early=False clear=False -> None decl=52668
+== D RLE ==
+seg2 packbits (28054, 0.013, 0.359) decl=24128
+seg2 escape-RLE best [(9, 245, 3, 24137), (28, 248, 1, 24156)]
+seg3 packbits (13443, 0.008, 0.311) decl=52668
+seg3 escape-RLE best [(37292, 0, 3, 15376), (37478, 0, 1, 15190)]
+== E stats ==
+seg1 order1-cond-entropy=2.644 bit/B top-trigrams=[('ffff00', 15), ('ff0000', 15), ('000000', 11), ('58595a', 7), ('595a5b', 7)]
+seg2 order1-cond-entropy=5.650 bit/B top-trigrams=[('b933ea', 3), ('33eab8', 3), ('eab89c', 3), ('b89c80', 3), ('9c80d1', 2)]
+seg3 order1-cond-entropy=4.052 bit/B top-trigrams=[('010706', 149), ('070601', 148), ('060107', 127), ('020206', 34), ('060602', 34)]
+seg3 010706 positions [5546, 5549, 5557, 5560, 5563, 5566, 5569, 5572, 5575, 5583, 5586, 5589, 5592, 5595, 5598, 5601, 5609, 5612, 5615, 5618, 5621, 5624, 5627, 5635, 5638, 5641, 5644, 5647, 5650, 5653, 5661, 5664, 5667, 5670, 5673, 5676, 5679, 5687, 5690, 5693, 5696, 5699, 5702, 5705, 5713, 5716, 5719, 5722, 5725, 5728, 5731, 5739, 5742, 5745, 5748, 5751, 5754, 5757, 5765, 5768, 5771, 5774, 5777, 5780, 5783, 5791, 5794, 5797, 5800, 5803, 5806, 5809, 5817, 5820, 5823, 5826, 5829, 5832, 5835, 5843, 5846, 5849, 5852, 5855, 5858, 5861, 5869, 5872, 5875, 5878, 5881, 5884, 5887, 5895, 5898, 5901, 5904, 5907, 5910, 5913, 5921, 5924, 5927, 5930, 5933, 5936, 5939, 5947, 5950, 5953, 5956, 5959, 5962, 5965, 5973, 5976, 5979, 5982, 5985, 5988, 5991, 5999, 6002, 6005, 6008, 6011, 6014, 6017, 6025, 6028, 6031, 6034, 6037, 6040, 6043, 6051, 6054, 6057, 6060, 6063, 6066, 6069, 6077, 6080, 6083, 6086, 6089, 6092, 6095]
+seg3 last64 01 07 06 01 07 06 01 ad ab aa ad 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 01 ad ab aa ad 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 01 07 06 68 f9 97 01 00 00
+seg2 reloc flags/type Counter({(3, 1): 75, (5, 1): 2, (2, 0): 1}) offset range 60 23786

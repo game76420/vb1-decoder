@@ -1,0 +1,113 @@
+procs 4228 full 3846
+
+-- GT mn sets --
+('LOAD_LOCAL_FAR',) {'Integer': 186}
+('LOAD_LOCAL_STRING_DEREF',) {'Integer': 129}
+('LOAD_LOCAL_LONG',) {'String': 47}
+('LOAD_LOCAL_DESC_FAR',) {'Object': 38}
+('LOAD_LOCAL_STRING_DEREF', 'STORE_LOCAL_WORD_C') {'Integer': 38}
+('LOAD_LOCAL_VARIANT_C',) {'Variant': 36}
+('LOAD_LOCAL_SINGLE_B',) {'Single': 31}
+('LOAD_LOCAL_INT',) {'Integer': 30}
+('STORE_LOCAL_WORD_C',) {'Integer': 24}
+('LOAD_LOCAL_LONG', 'LOAD_LOCAL_STRING_DEREF') {'Integer': 20}
+('LOAD_LOCAL_FAR', 'STORE_LOCAL_WORD_C') {'Integer': 18}
+('LOAD_LOCAL_STRING_B',) {'Object': 17}
+('LOAD_LOCAL_LONG', 'LOAD_LOCAL_STRING_DEREF', 'STORE_LOCAL_WORD_C') {'Integer': 9}
+('LOAD_LOCAL_TYPED',) {'Variant': 4}
+('LOAD_LOCAL_DOUBLE_B',) {'Double': 3}
+('LOAD_LOCAL_TYPED', 'STORE_LOCAL_VARIANT_B') {'Variant': 3}
+('LOAD_LOCAL_INT', 'STORE_LOCAL_INT') {'Integer': 2}
+('LOAD_LOCAL_SINGLE_B', 'STORE_LOCAL_SINGLE_C') {'Single': 2}
+('LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_INT') {'Integer': 1}
+('LOAD_LOCAL_INT_B',) {'Integer': 1}
+('LOAD_FAR_OBJECT_LOCAL', 'LOAD_LOCAL_DESC_FAR') {'Object': 1}
+
+-- LONG nexts GT --
+CALL_PROC {'String': 2}
+DECLARE_FARCALL {'String': 5}
+DIR_FN {'String': 2}
+LEN_FN {'String': 8}
+LOAD_LOCAL_INT {'String': 2}
+LOAD_LOCAL_INT_B {'String': 6}
+LOAD_LOCAL_VARIANT_ADDR {'String': 4}
+PRINT_ITEM_STRING_SEMI {'String': 1}
+PUSH_0B {'String': 1}
+PUSH_1 {'String': 5}
+PUSH_2 {'String': 2}
+PUSH_STRING_LIT {'String': 25}
+RTRIM_FN {'String': 4}
+STR_CONCAT {'String': 2}
+TAG_STRING {'String': 10}
+UCASE_FN {'String': 10}
+VAL_FN {'String': 2}
+VARIANT_CMP {'String': 2}
+
+-- FAR_DWORD nexts GT --
+
+-- inc tile unclassified slot nexts --
+('LOAD_LOCAL_LONG', 'CALL_PROC') 17
+('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR') 15
+('LOAD_LOCAL_LONG', 'PUSH_0B') 13
+('LOAD_LOCAL_LONG', 'LOAD_LOCAL_LONG') 8
+('LOAD_LOCAL_LONG', 'PUSH_1') 7
+('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR_B') 4
+('LOAD_LOCAL_LONG', 'LOAD_LOCAL_INT_B') 3
+('LOAD_LOCAL_LONG', 'CALL_DESC') 3
+('LOAD_LOCAL_LONG', 'PUSH_IMM16') 2
+('LOAD_LOCAL_FAR_DWORD', 'LOAD_LOCAL_INT_B') 2
+('LOAD_LOCAL_LONG', 'PUSH_2') 2
+('LOAD_LOCAL_LONG', 'DUP_SELECT_B') 1
+('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_INT_DEREF') 1
+('LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR') 1
+('LOAD_LOCAL_FAR_DWORD', 'PUSH_IMM16') 1
+('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_INT') 1
+('LOAD_LOCAL_LONG', 'LOAD_DESC_STRING_FAR') 1
+('LOAD_LOCAL_FAR_DWORD', 'EXPR_MARK') 1
+
+-- inc non-tile with access: frame/nparam/call/by_frame keys --
+(12, 3, (3,), (10, 14)) 15
+(8, 2, (), (6,)) 12
+(8, 2, (), (10,)) 11
+(8, 2, (2,), (10,)) 6
+(8, 2, (2,), (6,)) 4
+(24, 6, (), (6, 14, 18, 22)) 3
+(12, 3, (3,), (6, 10)) 3
+(20, 5, (), (6, 10, 18, 22)) 3
+(16, 4, (), (18,)) 2
+(12, 3, (), (6, 14)) 2
+(20, 5, (), (22,)) 2
+(20, 5, (), (10, 14, 22)) 2
+(28, 7, (7,), (6, 10, 14, 18, 22)) 1
+(48, 12, (12,), (6, 10, 14)) 1
+(20, 5, (5,), (6, 10)) 1
+(40, 10, (10,), (10, 14, 18)) 1
+(256, 20, (20,), (18, 34, 50, 66, 82, 98, 114, 130, 146, 162, 178, 194, 210, 226, 242, 258, 260)) 1
+(4, 1, (), (6, 8)) 1
+(16, 4, (4,), (10, 14, 18)) 1
+(20, 5, (5,), (10, 14, 18, 22)) 1
+(16, 4, (), (10, 14, 18)) 1
+(24, 6, (6,), (6, 10, 18, 22, 26)) 1
+(24, 6, (), (6, 10, 14, 18, 26)) 1
+(16, 4, (4,), (14, 18)) 1
+(24, 6, (), (6, 10, 14, 18, 22)) 1
+(28, 7, (), (6, 10, 14, 18, 22, 26)) 1
+(28, 7, (), (10, 18, 22, 26)) 1
+(24, 6, (6,), (14, 18, 22, 26)) 1
+(20, 5, (5,), (14, 18, 22)) 1
+(16, 4, (), (6,)) 1
+(16, 4, (), (6, 10)) 1
+(32, 8, (8,), (6, 10, 14, 18, 22, 26, 30)) 1
+(12, 3, (3,), (14,)) 1
+(28, 7, (), (10, 22)) 1
+
+-- inc no_access frame/nparam/call --
+(16, 4, (), 'Sub') 108
+(4, 1, (1,), 'Sub') 34
+(4, 1, (), 'Sub') 31
+(20, 5, (), 'Sub') 26
+(4, 1, (), 'Function') 24
+(8, 2, (2,), 'Sub') 8
+(8, 2, (), 'Function') 5
+(8, 2, (), 'Sub') 2
+(12, 3, (), 'Function') 1

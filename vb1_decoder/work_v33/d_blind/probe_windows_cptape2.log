@@ -1,0 +1,72 @@
+
+=== VB2 0x3908 sim_operand=0 sem=('ARITH/CMP_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=a800585a0bd2790a raw=f7d8f5f7d283d20070c6525026adffe0
+38f0: 	 99                   	cwtd
+38f1: 	 f7 d9                	neg    %cx
+38f3: 	 eb b6                	jmp    0x38ab
+38f5: 	 d1 00                	rolw   $1,(%bx,%si)
+38f7: 	 59                   	pop    %cx
+38f8: 	 58                   	pop    %ax
+38f9: 	 0b c8                	or     %ax,%cx
+38fb: 	 58                   	pop    %ax
+38fc: 	 0b c8                	or     %ax,%cx
+38fe: 	 eb ed                	jmp    0x38ed
+3900: 	 a8 00                	test   $0x0,%al
+3902: 	 58                   	pop    %ax
+3903: 	 5a                   	pop    %dx
+3904: 	 0b d2                	or     %dx,%dx
+3906: 	 79 0a                	jns    0x3912
+3908: 	 f7 d8                	neg    %ax
+390a: 	 f5                   	cmc
+390b: 	 f7 d2                	not    %dx
+390d: 	 83 d2 00             	adc    $0x0,%dx
+3910: 	 70 c6                	jo     0x38d8
+3912: 	 52                   	push   %dx
+3913: 	 50                   	push   %ax
+3914: 	 26 ad                	lods   %es:(%si),%ax
+3916: 	 ff e0                	jmp    *%ax
+3918: 	 f4                   	hlt
+3919: 	 00 8b dc 36          	add    %cl,0x36dc(%bp,%di)
+391d: 	 f7 17                	notw   (%bx)
+391f: 	 36 f7 57 02          	notw   %ss:0x2(%bx)
+3923: 	 26 ad                	lods   %es:(%si),%ax
+3925: 	 ff e0                	jmp    *%ax
+3927: 	 f9                   	stc
+3928: 	 00 58 5a             	add    %bl,0x5a(%bx,%si)
+392b: 	 eb db                	jmp    0x3908
+392d: 	 a4                   	movsb  %ds:(%si),%es:(%di)
+392e: 	 00 58 5a             	add    %bl,0x5a(%bx,%si)
+3931: 	 8b dc                	mov    %sp,%bx
+3933: 	 36 21 07             	and    %ax,%ss:(%bx)
+3936: 	 36 21 57 02          	and    %dx,%ss:0x2(%bx)
+393a: 	 26 ad                	lods   %es:(%si),%ax
+393c: 	 ff e0                	jmp    *%ax
+393e: 	 f5                   	cmc
+
+=== VB2 0x699a sim_operand=0 sem=(None, None, False) raw_before=80b88a0033c0eb06 raw=8a80b88a00585b595a5f36c706560eff
+6982: 	 89 00                	mov    %ax,(%bx,%si)
+6984: 	 e8 80 02             	call   0x6c07
+6987: 	 13 8a 80 b8          	adc    -0x4780(%bp,%si),%cx
+698b: 	 8a 00                	mov    (%bx,%si),%al
+698d: 	 e8 97 fd             	call   0x6727
+6990: 	 b8 8a 80             	mov    $0x808a,%ax
+6993: 	 b8 8a 00             	mov    $0x8a,%ax
+6996: 	 33 c0                	xor    %ax,%ax
+6998: 	 eb 06                	jmp    0x69a0
+699a: 	 8a 80 b8 8a          	mov    -0x7548(%bx,%si),%al
+699e: 	 00 58 5b             	add    %bl,0x5b(%bx,%si)
+69a1: 	 59                   	pop    %cx
+69a2: 	 5a                   	pop    %dx
+69a3: 	 5f                   	pop    %di
+69a4: 	 36 c7 06 56 0e ff ff 	movw   $0xffff,%ss:0xe56
+69ab: 	 36 c7 06 58 0e 00 00 	movw   $0x0,%ss:0xe58
+69b2: 	 36 8f 06 52 0e       	pop    %ss:0xe52
+69b7: 	 36 8f 06 54 0e       	pop    %ss:0xe54
+69bc: 	 51                   	push   %cx
+69bd: 	 53                   	push   %bx
+69be: 	 50                   	push   %ax
+69bf: 	 57                   	push   %di
+69c0: 	 52                   	push   %dx
+69c1: 	 36 ff 36 58 0e       	push   %ss:0xe58
+69c6: 	 36 ff 36 56 0e       	push   %ss:0xe56
+69cb: 	 36 ff 36 54 0e       	push   %ss:0xe54
+69d0: 	 36 ff          	push   %ss:0xe52

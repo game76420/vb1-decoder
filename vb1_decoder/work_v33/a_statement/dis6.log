@@ -1,0 +1,56 @@
+
+=== VB3 handler 0x78a2 bytes 8b fc 83 c7 02 36 8a 1d 80 fb 01 74 5f 32 ff 2e 8a 9f b1 3e 36 8a 19 80 fb 01 74 50 59 5b d1 e3 bf ca 78 2e ff a7 69 12 36 8f 06 72 02 36 8f 06
+    78a2:	8b fc                	mov    %sp,%di
+    78a4:	83 c7 02             	add    $0x2,%di
+    78a7:	36 8a 1d             	mov    %ss:(%di),%bl
+    78aa:	80 fb 01             	cmp    $0x1,%bl
+    78ad:	74 5f                	je     0x790e
+    78af:	32 ff                	xor    %bh,%bh
+    78b1:	2e 8a 9f b1 3e       	mov    %cs:0x3eb1(%bx),%bl
+    78b6:	36 8a 19             	mov    %ss:(%bx,%di),%bl
+    78b9:	80 fb 01             	cmp    $0x1,%bl
+    78bc:	74 50                	je     0x790e
+    78be:	59                   	pop    %cx
+    78bf:	5b                   	pop    %bx
+    78c0:	d1 e3                	shl    $1,%bx
+    78c2:	bf ca 78             	mov    $0x78ca,%di
+    78c5:	2e ff a7 69 12       	jmp    *%cs:0x1269(%bx)
+    78ca:	36 8f 06 72 02       	pop    %ss:0x272
+    78cf:	36 8f 06 74 02       	pop    %ss:0x274
+    78d4:	5b                   	pop    %bx
+    78d5:	d1 e3                	shl    $1,%bx
+    78d7:	bf df 78             	mov    $0x78df,%di
+    78da:	2e ff a7 69 12       	jmp    *%cs:0x1269(%bx)
+    78df:	36                   	ss
+    78e0:	ff                   	.byte 0xff
+    78e1:	36                   	ss
+
+=== VB3 handler 0x4415 bytes ba cb 42 59 58 50 98 8b d8 c1 e0 03 03 c3 2e 8a 9f b1 3e 03 dc 36 8b 1f 02 c3 93 03 db 2e ff a7 3d 43 8b ca e8 31 04 83 f9 ff 74 13 e8 29 04 6a
+    4415:	ba cb 42             	mov    $0x42cb,%dx
+    4418:	59                   	pop    %cx
+    4419:	58                   	pop    %ax
+    441a:	50                   	push   %ax
+    441b:	98                   	cbtw
+    441c:	8b d8                	mov    %ax,%bx
+    441e:	c1 e0 03             	shl    $0x3,%ax
+    4421:	03 c3                	add    %bx,%ax
+    4423:	2e 8a 9f b1 3e       	mov    %cs:0x3eb1(%bx),%bl
+    4428:	03 dc                	add    %sp,%bx
+    442a:	36 8b 1f             	mov    %ss:(%bx),%bx
+    442d:	02 c3                	add    %bl,%al
+    442f:	93                   	xchg   %ax,%bx
+    4430:	03 db                	add    %bx,%bx
+    4432:	2e ff a7 3d 43       	jmp    *%cs:0x433d(%bx)
+    4437:	8b ca                	mov    %dx,%cx
+    4439:	e8 31 04             	call   0x486d
+    443c:	83 f9 ff             	cmp    $0xffff,%cx
+    443f:	74 13                	je     0x4454
+    4441:	e8 29 04             	call   0x486d
+    4444:	6a 00                	push   $0x0
+    4446:	6a 00                	push   $0x0
+    4448:	6a 01                	push   $0x1
+    444a:	83 f9 fe             	cmp    $0xfffe,%cx
+    444d:	74 02                	je     0x4451
+    444f:	ff e1                	jmp    *%cx
+    4451:	e9 52 12             	jmp    0x56a6
+    4454:	58                   	pop    %ax

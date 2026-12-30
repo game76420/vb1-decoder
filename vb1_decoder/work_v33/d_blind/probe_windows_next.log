@@ -1,0 +1,146 @@
+
+=== VB3 0x1d60 sim_operand=2 sem=('LOCAL_CLEANUP_B', 'LOCAL_CLEANUP_B（operand=-38 區域清理）', False) raw_before=b90300e9d7004d00 raw=b84e0026ad975b1f9bd9039bd8079bd9
+1d48: 	 02 71 ce             	add    -0x32(%bx,%di),%dh
+1d4b: 	 9b db 07             	fildl  (%bx)
+1d4e: 	 9b dd 1f             	fstpl  (%bx)
+1d51: 	 83 eb 02             	sub    $0x2,%bx
+1d54: 	 c7 07 05 00          	movw   $0x5,(%bx)
+1d58: 	 b9 03 00             	mov    $0x3,%cx
+1d5b: 	 e9 d7 00             	jmp    0x1e35
+1d5e: 	 4d                   	dec    %bp
+1d5f: 	 00 b8 4e 00          	add    %bh,0x4e(%bx,%si)
+1d63: 	 26 ad                	lods   %es:(%si),%ax
+1d65: 	 97                   	xchg   %ax,%di
+1d66: 	 5b                   	pop    %bx
+1d67: 	 1f                   	pop    %ds
+1d68: 	 9b d9 03             	flds   (%bp,%di)
+1d6b: 	 9b d8 07             	fadds  (%bx)
+1d6e: 	 9b d9 17             	fsts   (%bx)
+1d71: 	 9b d9 43 04          	flds   0x4(%bp,%di)
+1d75: 	 9b de d9             	fcompp
+1d78: 	 9b df e0             	fstsw  %ax
+1d7b: 	 90                   	nop
+1d7c: 	 9b                   	fwait
+1d7d: 	 f6 43 03 80          	testb  $0x80,0x3(%bp,%di)
+1d81: 	 36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+1d86: 	 75 10                	jne    0x1d98
+1d88: 	 9e                   	sahf
+1d89: 	 72 07                	jb     0x1d92
+1d8b: 	 26 8b 34             	mov    %es:(%si),%si
+1d8e: 	 26 ad                	lods   %es:(%si),%ax
+1d90: 	 ff e0                	jmp    *%ax
+1d92: 	 46                   	inc    %si
+1d93: 	 46                   	inc    %si
+1d94: 	 26 ad                	lods   %es:(%si),%ax
+1d96: 	 ff e0                	jmp    *%ax
+
+=== VB3 0x1aa6 sim_operand=4 sem=('FOR_VARIANT', 'FOR_VARIANT（For Variant 隱含 Step=1，push 0/1/0x3F 入口）', False) raw_before=268b34e92b023e00 raw=33c0504050b83f0026ad978f038f4302
+1a8e: 	 00 26 ad 97          	add    %ah,-0x6853
+1a92: 	 59                   	pop    %cx
+1a93: 	 89 0b                	mov    %cx,(%bp,%di)
+1a95: 	 58                   	pop    %ax
+1a96: 	 89 43 02             	mov    %ax,0x2(%bp,%di)
+1a99: 	 5a                   	pop    %dx
+1a9a: 	 5b                   	pop    %bx
+1a9b: 	 1f                   	pop    %ds
+1a9c: 	 89 17                	mov    %dx,(%bx)
+1a9e: 	 26 8b 34             	mov    %es:(%si),%si
+1aa1: 	 e9 2b 02             	jmp    0x1ccf
+1aa4: 	 3e 00 33             	add    %dh,%ds:(%bp,%di)
+1aa7: 	 c0 50 40 50          	rclb   $0x50,0x40(%bx,%si)
+1aab: 	 b8 3f 00             	mov    $0x3f,%ax
+1aae: 	 26 ad                	lods   %es:(%si),%ax
+1ab0: 	 97                   	xchg   %ax,%di
+1ab1: 	 8f 03                	pop    (%bp,%di)
+1ab3: 	 8f 43 02             	pop    0x2(%bp,%di)
+1ab6: 	 8f 43 04             	pop    0x4(%bp,%di)
+1ab9: 	 8f 43 06             	pop    0x6(%bp,%di)
+1abc: 	 59                   	pop    %cx
+1abd: 	 5a                   	pop    %dx
+1abe: 	 5b                   	pop    %bx
+1abf: 	 1f                   	pop    %ds
+1ac0: 	 26 8b 34             	mov    %es:(%si),%si
+1ac3: 	 e9 53 02             	jmp    0x1d19
+1ac6: 	 3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+1acb: 	 b8 3f 00             	mov    $0x3f,%ax
+1ace: 	 26 ad                	lods   %es:(%si),%ax
+1ad0: 	 97                   	xchg   %ax,%di
+1ad1: 	 9b d9 1b             	fstps  (%bp,%di)
+1ad4: 	 9b d9 5b 04          	fstps  0x4(%bp,%di)
+1ad8: 	 26 8b 34             	mov    %es:(%si),%si
+1adb: 	 5b                   	pop    %bx
+1adc: 	 1f                   	pop    %ds
+1add: 	 e9               	jmp    0x1d6e
+
+=== VB3 0x1ac8 sim_operand=4 sem=('FOR_SINGLE_SETUP', 'FOR_SINGLE_SETUP（fld1 step fstps limit/start operand=[frame,目標]）', False) raw_before=268b34e953023e00 raw=9bd9e8b83f0026ad979bd91b9bd95b04
+1ab0: 	 97                   	xchg   %ax,%di
+1ab1: 	 8f 03                	pop    (%bp,%di)
+1ab3: 	 8f 43 02             	pop    0x2(%bp,%di)
+1ab6: 	 8f 43 04             	pop    0x4(%bp,%di)
+1ab9: 	 8f 43 06             	pop    0x6(%bp,%di)
+1abc: 	 59                   	pop    %cx
+1abd: 	 5a                   	pop    %dx
+1abe: 	 5b                   	pop    %bx
+1abf: 	 1f                   	pop    %ds
+1ac0: 	 26 8b 34             	mov    %es:(%si),%si
+1ac3: 	 e9 53 02             	jmp    0x1d19
+1ac6: 	 3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+1acb: 	 b8 3f 00             	mov    $0x3f,%ax
+1ace: 	 26 ad                	lods   %es:(%si),%ax
+1ad0: 	 97                   	xchg   %ax,%di
+1ad1: 	 9b d9 1b             	fstps  (%bp,%di)
+1ad4: 	 9b d9 5b 04          	fstps  0x4(%bp,%di)
+1ad8: 	 26 8b 34             	mov    %es:(%si),%si
+1adb: 	 5b                   	pop    %bx
+1adc: 	 1f                   	pop    %ds
+1add: 	 e9 8e 02             	jmp    0x1d6e
+1ae0: 	 3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+1ae5: 	 b8 3f 00             	mov    $0x3f,%ax
+1ae8: 	 26 ad                	lods   %es:(%si),%ax
+1aea: 	 97                   	xchg   %ax,%di
+1aeb: 	 9b dd 1b             	fstpl  (%bp,%di)
+1aee: 	 9b dd 5b 08          	fstpl  0x8(%bp,%di)
+1af2: 	 26 8b 34             	mov    %es:(%si),%si
+1af5: 	 5b                   	pop    %bx
+1af6: 	 1f                   	pop    %ds
+1af7: 	 e9 ba 02             	jmp    0x1db4
+1afa: 	 3e 00 33             	add    %dh,%ds:(%bp,%di)
+1afd: 	 c0 50 50           	rclb   $0x50,0x50(%bx,%si)
+
+=== VB3 0x3200 sim_operand=2 sem=('LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_ADDR_C（本機位址載入）', False) raw_before=0b0cb80b04b80b00 raw=26ad938b0703c5165026adffe00b0026
+31e8: 	 26 ad                	lods   %es:(%si),%ax
+31ea: 	 ff e0                	jmp    *%ax
+31ec: 	 0b 00                	or     (%bx,%si),%ax
+31ee: 	 b8 0b 14             	mov    $0x140b,%ax
+31f1: 	 b8 0b 10             	mov    $0x100b,%ax
+31f4: 	 b8 0b 08             	mov    $0x80b,%ax
+31f7: 	 b8 0b 0c             	mov    $0xc0b,%ax
+31fa: 	 b8 0b 04             	mov    $0x40b,%ax
+31fd: 	 b8 0b 00             	mov    $0xb,%ax
+3200: 	 26 ad                	lods   %es:(%si),%ax
+3202: 	 93                   	xchg   %ax,%bx
+3203: 	 8b 07                	mov    (%bx),%ax
+3205: 	 03 c5                	add    %bp,%ax
+3207: 	 16                   	push   %ss
+3208: 	 50                   	push   %ax
+3209: 	 26 ad                	lods   %es:(%si),%ax
+320b: 	 ff e0                	jmp    *%ax
+320d: 	 0b 00                	or     (%bx,%si),%ax
+320f: 	 26 ad                	lods   %es:(%si),%ax
+3211: 	 93                   	xchg   %ax,%bx
+3212: 	 8b 47 02             	mov    0x2(%bx),%ax
+3215: 	 8b 3f                	mov    (%bx),%di
+3217: 	 83 7b 0a 00          	cmpw   $0x0,0xa(%bp,%di)
+321b: 	 75 0d                	jne    0x322a
+321d: 	 03 46 ea             	add    -0x16(%bp),%ax
+3220: 	 89 43 0a             	mov    %ax,0xa(%bp,%di)
+3223: 	 36 a1 22 0e          	mov    %ss:0xe22,%ax
+3227: 	 89 43 0c             	mov    %ax,0xc(%bp,%di)
+322a: 	 03 fd                	add    %bp,%di
+322c: 	 16                   	push   %ss
+322d: 	 57                   	push   %di
+322e: 	 26 ad                	lods   %es:(%si),%ax
+3230: 	 ff e0                	jmp    *%ax
+3232: 	 0b 1c                	or     (%si),%bx
+3234: 	 b8 0b 00             	mov    $0xb,%ax
+3237: 	 26                 	lods   %es:(%si),%ax

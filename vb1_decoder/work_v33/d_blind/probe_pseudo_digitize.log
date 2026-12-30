@@ -1,0 +1,23 @@
+seg4 seg4_Proc5 35             global_0056.prop_20.PSet ((local_0082, local_007a)), QBColor(global_0084)  ' @0x71e
+seg4 seg4_Proc5 37             global_0056.prop_20.PSet ((var_seg4_007c(local_006c), var_seg4_0074(local_006c))), QBColor(global_0084)  ' @0x746
+Digitize plot_Click 40             local_022e.PSet ((local_0376, local_0374)), QBColor(global_0116)  ' @0x42b0
+Digitize plot_MouseMove 12         local_0228.Line (0#, (local_0228.prop_19 / 2)), (local_0228.prop_18, (local_0228.prop_19 / 2)), QBColor(2)  ' @0x4e5e
+Digitize plot_MouseMove 13         local_0228.Line ((local_0228.prop_18 / 2), 0#), ((local_0228.prop_18 / 2), local_0228.prop_19), QBColor(2)  ' @0x4ea0
+Digitize plot_MouseMove 18         local_022e.Line ((global_03ca - local_03c8), (global_03cc - local_03c8)), ((global_03ca + local_03c8), (global_03cc + local_03c8)), QBColor(15) B  ' @0x4f28
+Digitize plot_MouseMove 19         local_022e.Line ((local_03c6 - local_03b6), (local_03c6 - local_03b8)), ((local_03b6 + local_03c6), (local_03b8 + local_03c6)), QBColor(15) B  ' @0x4f68
+Digitize plot_MouseMove 20         local_022e.Line ((local_03c8 - local_03b6), (local_03c8 - local_03b8)), ((local_03b6 + local_03c8), (local_03b8 + local_03c8)), QBColor(0) B  ' @0x4fb0
+Digitize plot_MouseMove 21         local_00d8.Line ((local_03c8 - local_03ba), (local_03c8 - local_03bc)), ((local_03ba + local_03c8), (local_03bc + local_03c8)), QBColor(15) B  ' @0x4ff6
+Digitize plot_MouseUp 5         local_022e.Line ((global_03ca - local_03e2), (global_03cc - local_03e2)), ((global_03ca + local_03e2), (global_03cc + local_03e2)), QBColor(15) B  ' @0x5a46
+Digitize Digitize_Proc86 23             If ((local_03f6 = QBColor(0))) = False Then GoTo Label_6032  ' 保留標籤：partial_if；partial@0x5f06
+Digitize Digitize_Proc86 27                 local_022e.PSet ((local_0400, local_0402)), QBColor(global_0114)
+Digitize Digitize_Proc92 53                 If ((local_048e = QBColor(0))) Then  ' @0x6b12
+Digitize Digitize_Proc92 72             local_022e.PSet ((local_046a, local_046c)), QBColor(global_0114)  ' @0x6c0a
+Digitize Digitize_Proc93 44                 If ((local_04aa = QBColor(0))) Then  ' @0x6fcc
+Digitize Digitize_Proc93 53                 local_022e.Line (local_0494, (local_04ac - local_0496)), (local_0494, (local_0496 + local_04ac)), QBColor(global_0114)  ' @0x7078
+Digitize Digitize_Proc93 54                 local_022e.PSet ((local_0494, local_0496)), QBColor(global_0116)  ' @0x70b6
+Digitize Digitize_Proc94 53                 If ((local_04d8 = QBColor(0))) Then  ' @0x75b0
+Digitize Digitize_Proc94 62                 local_022e.Line ((local_04da - local_04bc), local_04be), ((local_04bc + local_04da), local_04be), QBColor(global_0114)  ' @0x7682
+Digitize Digitize_Proc94 63                 local_022e.PSet ((local_04bc, local_04be)), QBColor(global_0116)  ' @0x76c0
+Digitize zoomer_event_idx1 12     local_0228.Line (0#, (local_0228.prop_19 / 2)), (local_0228.prop_18, (local_0228.prop_19 / 2)), QBColor(2)  ' @0x81c0
+Digitize zoomer_event_idx1 13     local_0228.Line ((local_0228.prop_18 / 2), 0#), ((local_0228.prop_18 / 2), local_0228.prop_19), QBColor(2)  ' @0x8202
+stmt 1616 restored 1570 partial 46 desync 0

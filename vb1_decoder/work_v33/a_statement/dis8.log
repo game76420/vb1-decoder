@@ -1,0 +1,59 @@
+
+=== VB2 handler 0x0af8 bytes 51 8b 4f 02 8a 47 05 24 07 74 12 a8 04 74 15 3c 05 74 22 8b 1f 03 dd 16 1f 8c d0 eb 0c 8b 1f 36 8e 1e 1a 1d 8c d8 8d 5f 06 0a c9 74 03 88 4f 04
+ af8:	51                   	push   %cx
+ af9:	8b 4f 02             	mov    0x2(%bx),%cx
+ afc:	8a 47 05             	mov    0x5(%bx),%al
+ aff:	24 07                	and    $0x7,%al
+ b01:	74 12                	je     0xb15
+ b03:	a8 04                	test   $0x4,%al
+ b05:	74 15                	je     0xb1c
+ b07:	3c 05                	cmp    $0x5,%al
+ b09:	74 22                	je     0xb2d
+ b0b:	8b 1f                	mov    (%bx),%bx
+ b0d:	03 dd                	add    %bp,%bx
+ b0f:	16                   	push   %ss
+ b10:	1f                   	pop    %ds
+ b11:	8c d0                	mov    %ss,%ax
+ b13:	eb 0c                	jmp    0xb21
+ b15:	8b 1f                	mov    (%bx),%bx
+ b17:	36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+ b1c:	8c d8                	mov    %ds,%ax
+ b1e:	8d 5f 06             	lea    0x6(%bx),%bx
+ b21:	0a c9                	or     %cl,%cl
+ b23:	74 03                	je     0xb28
+ b25:	88 4f 04             	mov    %cl,0x4(%bx)
+ b28:	08 6f 05             	or     %ch,0x5(%bx)
+ b2b:	59                   	pop    %cx
+ b2c:	c3                   	ret
+ b2d:	8b 3f                	mov    (%bx),%di
+ b2f:	8b 43 02             	mov    0x2(%bp,%di),%ax
+ b32:	8e d8                	mov    %ax,%ds
+ b34:	8b 1b                	mov    (%bp,%di),%bx
+ b36:	38                   	.byte 0x38
+ b37:	4f                   	dec    %di
+
+=== VB2 handler 0x0816 bytes 36 c7 06 e4 01 00 00 26 8b 5c fc 36 c7 06 e0 01 00 00 36 c7 06 e2 01 00 00 59 5f 8b 57 04 8b c2 83 e0 0f 74 1a 3c 08 72 30 77 2e 8b d0 8b c0 8b
+ 816:	36 c7 06 e4 01 00 00 	movw   $0x0,%ss:0x1e4
+ 81d:	26 8b 5c fc          	mov    %es:-0x4(%si),%bx
+ 821:	36 c7 06 e0 01 00 00 	movw   $0x0,%ss:0x1e0
+ 828:	36 c7 06 e2 01 00 00 	movw   $0x0,%ss:0x1e2
+ 82f:	59                   	pop    %cx
+ 830:	5f                   	pop    %di
+ 831:	8b 57 04             	mov    0x4(%bx),%dx
+ 834:	8b c2                	mov    %dx,%ax
+ 836:	83 e0 0f             	and    $0xf,%ax
+ 839:	74 1a                	je     0x855
+ 83b:	3c 08                	cmp    $0x8,%al
+ 83d:	72 30                	jb     0x86f
+ 83f:	77 2e                	ja     0x86f
+ 841:	8b d0                	mov    %ax,%dx
+ 843:	8b c0                	mov    %ax,%ax
+ 845:	8b c0                	mov    %ax,%ax
+ 847:	8b c0                	mov    %ax,%ax
+ 849:	8b c0                	mov    %ax,%ax
+ 84b:	8b c0                	mov    %ax,%ax
+ 84d:	8b c0                	mov    %ax,%ax
+ 84f:	90                   	nop
+ 850:	ff 77 fe             	push   -0x2(%bx)
+ 853:	eb 30                	jmp    0x885
+ 855:	8b                   	.byte 0x8b

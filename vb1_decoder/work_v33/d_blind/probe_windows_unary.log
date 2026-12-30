@@ -1,0 +1,106 @@
+
+=== VB3 0x4720 sim_operand=0 sem=('VARIANT_NEG_B', 'VARIANT_NEG_B（pop tag 型別表一元運算）', False) raw_before=c4476f47e547f900 raw=5b8bc303db2effa7d646a8005b8bc303
+4708: 	 61                   	popa
+4709: 	 47                   	inc    %di
+470a: 	 de 47 c9             	fiadds -0x37(%bx)
+470d: 	 42                   	inc    %dx
+470e: 	 83 47 83 47          	addw   $0x47,-0x7d(%bx)
+4712: 	 83 47 66 47          	addw   $0x47,0x66(%bx)
+4716: 	 6f                   	outsw  %ds:(%si),(%dx)
+4717: 	 47                   	inc    %di
+4718: 	 c4 47 6f             	les    0x6f(%bx),%ax
+471b: 	 47                   	inc    %di
+471c: 	 e5 47                	in     $0x47,%ax
+471e: 	 f9                   	stc
+471f: 	 00 5b 8b             	add    %bl,-0x75(%bp,%di)
+4722: 	 c3                   	ret
+4723: 	 03 db                	add    %bx,%bx
+4725: 	 2e ff a7 d6 46       	jmp    *%cs:0x46d6(%bx)
+472a: 	 a8 00                	test   $0x0,%al
+472c: 	 5b                   	pop    %bx
+472d: 	 8b c3                	mov    %bx,%ax
+472f: 	 03 db                	add    %bx,%bx
+4731: 	 2e ff a7 e8 46       	jmp    *%cs:0x46e8(%bx)
+4736: 	 bc 00 5b             	mov    $0x5b00,%sp
+4739: 	 8b c3                	mov    %bx,%ax
+473b: 	 03 db                	add    %bx,%bx
+473d: 	 2e ff a7 fa 46       	jmp    *%cs:0x46fa(%bx)
+4742: 	 b6 00                	mov    $0x0,%dh
+4744: 	 5b                   	pop    %bx
+4745: 	 8b c3                	mov    %bx,%ax
+4747: 	 03 db                	add    %bx,%bx
+4749: 	 2e ff a7 0c 47       	jmp    *%cs:0x470c(%bx)
+474e: 	 9b d9 e0             	fchs
+4751: 	 eb 30                	jmp    0x4783
+4753: 	 9b d9 e1             	fabs
+4756: 	 eb 2b                	jmp    0x4783
+
+=== VB3 0x472c sim_operand=0 sem=('VARIANT_ABS_B', 'VARIANT_ABS_B（pop tag 型別表 Abs，v24A 定案）', False) raw_before=db2effa7d646a800 raw=5b8bc303db2effa7e846bc005b8bc303
+4714: 	 66 47                	inc    %edi
+4716: 	 6f                   	outsw  %ds:(%si),(%dx)
+4717: 	 47                   	inc    %di
+4718: 	 c4 47 6f             	les    0x6f(%bx),%ax
+471b: 	 47                   	inc    %di
+471c: 	 e5 47                	in     $0x47,%ax
+471e: 	 f9                   	stc
+471f: 	 00 5b 8b             	add    %bl,-0x75(%bp,%di)
+4722: 	 c3                   	ret
+4723: 	 03 db                	add    %bx,%bx
+4725: 	 2e ff a7 d6 46       	jmp    *%cs:0x46d6(%bx)
+472a: 	 a8 00                	test   $0x0,%al
+472c: 	 5b                   	pop    %bx
+472d: 	 8b c3                	mov    %bx,%ax
+472f: 	 03 db                	add    %bx,%bx
+4731: 	 2e ff a7 e8 46       	jmp    *%cs:0x46e8(%bx)
+4736: 	 bc 00 5b             	mov    $0x5b00,%sp
+4739: 	 8b c3                	mov    %bx,%ax
+473b: 	 03 db                	add    %bx,%bx
+473d: 	 2e ff a7 fa 46       	jmp    *%cs:0x46fa(%bx)
+4742: 	 b6 00                	mov    $0x0,%dh
+4744: 	 5b                   	pop    %bx
+4745: 	 8b c3                	mov    %bx,%ax
+4747: 	 03 db                	add    %bx,%bx
+4749: 	 2e ff a7 0c 47       	jmp    *%cs:0x470c(%bx)
+474e: 	 9b d9 e0             	fchs
+4751: 	 eb 30                	jmp    0x4783
+4753: 	 9b d9 e1             	fabs
+4756: 	 eb 2b                	jmp    0x4783
+4758: 	 e8 49 ce             	call   0x15a4
+475b: 	 eb 04                	jmp    0x4761
+475d: 	 00 b8 05 00          	add    %bh,0x5(%bx,%si)
+4761: 	 50                   	push   %ax
+4762: 	 e8 f3              	call   0x7958
+
+=== VB3 0x4738 sim_operand=0 sem=('VARIANT_INT_B', 'VARIANT_INT_B（pop tag 型別表一元運算）', False) raw_before=db2effa7e846bc00 raw=5b8bc303db2effa7fa46b6005b8bc303
+4720: 	 5b                   	pop    %bx
+4721: 	 8b c3                	mov    %bx,%ax
+4723: 	 03 db                	add    %bx,%bx
+4725: 	 2e ff a7 d6 46       	jmp    *%cs:0x46d6(%bx)
+472a: 	 a8 00                	test   $0x0,%al
+472c: 	 5b                   	pop    %bx
+472d: 	 8b c3                	mov    %bx,%ax
+472f: 	 03 db                	add    %bx,%bx
+4731: 	 2e ff a7 e8 46       	jmp    *%cs:0x46e8(%bx)
+4736: 	 bc 00 5b             	mov    $0x5b00,%sp
+4739: 	 8b c3                	mov    %bx,%ax
+473b: 	 03 db                	add    %bx,%bx
+473d: 	 2e ff a7 fa 46       	jmp    *%cs:0x46fa(%bx)
+4742: 	 b6 00                	mov    $0x0,%dh
+4744: 	 5b                   	pop    %bx
+4745: 	 8b c3                	mov    %bx,%ax
+4747: 	 03 db                	add    %bx,%bx
+4749: 	 2e ff a7 0c 47       	jmp    *%cs:0x470c(%bx)
+474e: 	 9b d9 e0             	fchs
+4751: 	 eb 30                	jmp    0x4783
+4753: 	 9b d9 e1             	fabs
+4756: 	 eb 2b                	jmp    0x4783
+4758: 	 e8 49 ce             	call   0x15a4
+475b: 	 eb 04                	jmp    0x4761
+475d: 	 00 b8 05 00          	add    %bh,0x5(%bx,%si)
+4761: 	 50                   	push   %ax
+4762: 	 e8 f3 31             	call   0x7958
+4765: 	 93                   	xchg   %ax,%bx
+4766: 	 e8 3b ce             	call   0x15a4
+4769: 	 eb 04                	jmp    0x476f
+476b: 	 00 b8 05 00          	add    %bh,0x5(%bx,%si)
+476f: 	 50                   	push   %ax

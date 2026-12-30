@@ -1,0 +1,52 @@
+
+=== VB2 handler 0x4705 bytes 46 46 36 ff 0e e6 01 78 59 26 ad ff e0 05 00 83 c6 06 36 ff 0e e6 01 78 49 26 ad ff e0 00 5c b8 00 58 b8 00 54 b8 00 50 36 ff 0e e6 01 78 33 26
+    4705:	46                   	inc    %si
+    4706:	46                   	inc    %si
+    4707:	36 ff 0e e6 01       	decw   %ss:0x1e6
+    470c:	78 59                	js     0x4767
+    470e:	26 ad                	lods   %es:(%si),%ax
+    4710:	ff e0                	jmp    *%ax
+    4712:	05 00 83             	add    $0x8300,%ax
+    4715:	c6 06 36 ff 0e       	movb   $0xe,-0xca
+    471a:	e6 01                	out    %al,$0x1
+    471c:	78 49                	js     0x4767
+    471e:	26 ad                	lods   %es:(%si),%ax
+    4720:	ff e0                	jmp    *%ax
+    4722:	00 5c b8             	add    %bl,-0x48(%si)
+    4725:	00 58 b8             	add    %bl,-0x48(%bx,%si)
+    4728:	00 54 b8             	add    %dl,-0x48(%si)
+    472b:	00 50 36             	add    %dl,0x36(%bx,%si)
+    472e:	ff 0e e6 01          	decw   0x1e6
+    4732:	78 33                	js     0x4767
+    4734:	26 ad                	lods   %es:(%si),%ax
+    4736:	ff e0                	jmp    *%ax
+    4738:	00 4c b8             	add    %cl,-0x48(%si)
+    473b:	00 48 b8             	add    %cl,-0x48(%bx,%si)
+    473e:	00 44 b8             	add    %al,-0x48(%si)
+    4741:	00 60 b8             	add    %ah,-0x48(%bx,%si)
+
+=== VB2 handler 0x4714 bytes 83 c6 06 36 ff 0e e6 01 78 49 26 ad ff e0 00 5c b8 00 58 b8 00 54 b8 00 50 36 ff 0e e6 01 78 33 26 ad ff e0 00 4c b8 00 48 b8 00 44 b8 00 60 b8
+    4714:	83 c6 06             	add    $0x6,%si
+    4717:	36 ff 0e e6 01       	decw   %ss:0x1e6
+    471c:	78 49                	js     0x4767
+    471e:	26 ad                	lods   %es:(%si),%ax
+    4720:	ff e0                	jmp    *%ax
+    4722:	00 5c b8             	add    %bl,-0x48(%si)
+    4725:	00 58 b8             	add    %bl,-0x48(%bx,%si)
+    4728:	00 54 b8             	add    %dl,-0x48(%si)
+    472b:	00 50 36             	add    %dl,0x36(%bx,%si)
+    472e:	ff 0e e6 01          	decw   0x1e6
+    4732:	78 33                	js     0x4767
+    4734:	26 ad                	lods   %es:(%si),%ax
+    4736:	ff e0                	jmp    *%ax
+    4738:	00 4c b8             	add    %cl,-0x48(%si)
+    473b:	00 48 b8             	add    %cl,-0x48(%bx,%si)
+    473e:	00 44 b8             	add    %al,-0x48(%si)
+    4741:	00 60 b8             	add    %ah,-0x48(%bx,%si)
+    4744:	00 40 36             	add    %al,0x36(%bx,%si)
+    4747:	ff 0e e6 01          	decw   0x1e6
+    474b:	78 1a                	js     0x4767
+    474d:	26 ad                	lods   %es:(%si),%ax
+    474f:	ff e0                	jmp    *%ax
+    4751:	00 3c                	add    %bh,(%si)
+    4753:	b8                   	.byte 0xb8

@@ -1,0 +1,106 @@
+
+== PrinterDialog @ work_v13/blind/samples/BENV232_ZIP/extracted/PRINTENV.DLL
+  ord=2 seg=1 off=0x38c seglen=1423 insns_to_first_lret=166
+  LRET: 577:	ca 02 00             	lret   $0x2
+  [bp+0x6] x1: ['push   0x6(%bp)']
+
+== EnumWins @ work_v15/blind/samples/QDLR207_ZIP/extracted/QPRO200.DLL
+  ord=705 seg=20 off=0x4d seglen=293 insns_to_first_lret=100
+  [bp+0x6] x1: ['les    0x6(%bp),%bx']
+  [bp+0xa] x2: ['mov    0xa(%bp),%ax', 'mov    0xa(%bp),%cx']
+  FARPTR: les    0x6(%bp),%bx
+
+== SortT @ work_v15/blind/samples/QDLR207_ZIP/extracted/QPRO200.DLL
+  ord=2519 seg=5 off=0x126e seglen=6183 insns_to_first_lret=49
+  LRET: 12ce:	ca 0e 00             	lret   $0xe
+  [bp+0x6] x1: ['push   0x6(%bp)']
+  [bp+0x8] x1: ['push   0x8(%bp)']
+  [bp+0xa] x1: ['mov    0xa(%bp),%ax']
+  [bp+0xc] x1: ['mov    0xc(%bp),%ax']
+  [bp+0xe] x1: ['mov    0xe(%bp),%ax']
+  [bp+0x10] x2: ['push   0x10(%bp)', 'mov    0x10(%bp),%ax']
+  [bp+0x12] x2: ['push   0x12(%bp)', 'mov    0x12(%bp),%dx']
+
+== SortT2 @ work_v15/blind/samples/QDLR207_ZIP/extracted/QPRO200.DLL
+  ord=2619 seg=5 off=0x1273 seglen=6183 insns_to_first_lret=47
+  LRET: 12ce:	ca 0e 00             	lret   $0xe
+  [bp+0x6] x1: ['push   0x6(%bp)']
+  [bp+0x8] x1: ['push   0x8(%bp)']
+  [bp+0xa] x1: ['mov    0xa(%bp),%ax']
+  [bp+0xc] x1: ['mov    0xc(%bp),%ax']
+  [bp+0xe] x1: ['mov    0xe(%bp),%ax']
+  [bp+0x10] x2: ['push   0x10(%bp)', 'mov    0x10(%bp),%ax']
+  [bp+0x12] x2: ['push   0x12(%bp)', 'mov    0x12(%bp),%dx']
+
+== Find @ work_v16/blind_vb3/samples/MLTLBL_ZIP/extracted/QPRO200.DLL
+  ord=101 seg=27 off=0x0 seglen=1290 insns_to_first_lret=96
+  LRET: a9:	ca 0c 00             	lret   $0xc
+  [bp+0x6] x1: ['lds    0x6(%bp),%si']
+  [bp+0xa] x1: ['lds    0xa(%bp),%si']
+  [bp+0xe] x1: ['les    0xe(%bp),%bx']
+  FARPTR: lds    0xa(%bp),%si
+  FARPTR: lds    0x6(%bp),%si
+  FARPTR: les    0xe(%bp),%bx
+
+== Jlongtoqwk @ work_v16/blind_vb2/samples/WMM131_ZIP/extracted/JQWK.DLL
+  ord=3 seg=1 off=0x71 seglen=236 insns_to_first_lret=42
+  LRET: d4:	ca 14 00             	lret   $0x14
+  [bp+0x6] x1: ['les    0x6(%bp),%di']
+  [bp+0xa] x1: ['les    0xa(%bp),%di']
+  [bp+0xe] x1: ['les    0xe(%bp),%di']
+  [bp+0x12] x1: ['les    0x12(%bp),%di']
+  [bp+0x16] x1: ['les    0x16(%bp),%di']
+  FARPTR: les    0x16(%bp),%di
+  FARPTR: les    0x12(%bp),%di
+  FARPTR: les    0xe(%bp),%di
+  FARPTR: les    0xa(%bp),%di
+  FARPTR: les    0x6(%bp),%di
+
+== JQWKToLong @ work_v16/blind_vb2/samples/WMM131_ZIP/extracted/JQWK.DLL
+  ord=2 seg=1 off=0x2 seglen=236 insns_to_first_lret=42
+  LRET: 6e:	ca 10 00             	lret   $0x10
+  [bp+0x6] x1: ['les    0x6(%bp),%di']
+  [bp+0xa] x1: ['les    0xa(%bp),%di']
+  [bp+0xe] x1: ['les    0xe(%bp),%di']
+  [bp+0x12] x1: ['les    0x12(%bp),%di']
+  FARPTR: les    0x12(%bp),%di
+  FARPTR: les    0xe(%bp),%di
+  FARPTR: les    0xa(%bp),%di
+  FARPTR: les    0x6(%bp),%di
+
+== Test @ work_v16/blind_vb3/samples/NETCHESS_ZIP/extracted/CHESS.DLL
+  ord=2 seg=1 off=0x7e0 seglen=2905 insns_to_first_lret=10
+  LRET: 7f0:	ca 02 00             	lret   $0x2
+  [bp+0x6] x1: ['mov    0x6(%bp),%ax']
+
+== TestString @ work_v16/blind_vb3/samples/NETCHESS_ZIP/extracted/CHESS.DLL
+  ord=11 seg=1 off=0x7f4 seglen=2905 insns_to_first_lret=24
+  LRET: 82e:	ca 04 00             	lret   $0x4
+  [bp+0x6] x1: ['push   0x6(%bp)']
+  [bp+0x8] x1: ['push   0x8(%bp)']
+
+== Stab_NED @ work_v6/samples/vb2/neural-ned/NEDCALC.DLL
+  ord=4 seg=1 off=0x8f8 seglen=3245 insns_to_first_lret=64
+  LRET: 993:	ca 10 00             	lret   $0x10
+  [bp+0x6] x1: ['push   0x6(%bp)']
+  [bp+0x8] x1: ['push   0x8(%bp)']
+  [bp+0xa] x1: ['mov    0xa(%bp),%di']
+  [bp+0xc] x2: ['push   0xc(%bp)', 'mov    0xc(%bp),%es']
+  [bp+0xe] x1: ['push   0xe(%bp)']
+  [bp+0x10] x1: ['push   0x10(%bp)']
+  [bp+0x12] x1: ['push   0x12(%bp)']
+  [bp+0x14] x1: ['push   0x14(%bp)']
+
+== Train_NED @ work_v6/samples/vb2/neural-ned/NEDCALC.DLL
+  ord=5 seg=1 off=0x996 seglen=3245 insns_to_first_lret=96
+  LRET: a8a:	ca 14 00             	lret   $0x14
+  [bp+0x6] x2: ['push   0x6(%bp)', 'push   0x6(%bp)']
+  [bp+0x8] x2: ['push   0x8(%bp)', 'push   0x8(%bp)']
+  [bp+0xa] x3: ['mov    0xa(%bp),%di', 'add    0xa(%bp),%bx', 'add    0xa(%bp),%bx']
+  [bp+0xc] x3: ['mov    0xc(%bp),%es', 'mov    0xc(%bp),%es', 'mov    0xc(%bp),%es']
+  [bp+0xe] x2: ['push   0xe(%bp)', 'push   0xe(%bp)']
+  [bp+0x10] x2: ['push   0x10(%bp)', 'push   0x10(%bp)']
+  [bp+0x12] x3: ['mov    0x12(%bp),%cx', 'mov    0x12(%bp),%di', 'mov    0x12(%bp),%si']
+  [bp+0x14] x4: ['mov    0x14(%bp),%es', 'mov    0x14(%bp),%es', 'mov    0x14(%bp),%es', 'push   0x14(%bp)']
+  [bp+0x16] x3: ['mov    0x16(%bp),%ax', 'push   0x16(%bp)', 'push   0x16(%bp)']
+  [bp+0x18] x3: ['mov    0x18(%bp),%dx', 'push   0x18(%bp)', 'push   0x18(%bp)']

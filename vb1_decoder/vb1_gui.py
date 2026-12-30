@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v32（第三十二輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v33（第三十三輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -75,9 +75,26 @@ def is_vb1_report(report):
     return report_vb_version(report) == 1
 
 
+def vb56_referral_for_path(exe_path):
+    """VB5/VB6 辨識轉介文字（第三十三輪 C）：以核心 --scan
+    同一判定（MSVBVM50/60 import，含 UPX/MS 解包後）辨識；
+    非 VB5/VB6 或讀檔失敗回 None。僅轉介張書維的 VB6
+    反編譯器 repo，不整合其核心。"""
+    try:
+        if not exe_path or not os.path.isfile(exe_path):
+            return None
+        scan = core.scan_format(exe_path)
+    except Exception:
+        return None
+    return scan.get("referral")
+
+
 def non_vb1_message(exe_path, report=None):
     """非支援版本檔案的友善錯誤訊息（函式名保留相容）。"""
     name = os.path.basename(exe_path or "（未命名檔案）")
+    referral = vb56_referral_for_path(exe_path)
+    if referral:
+        return f"「{name}」是 VB5/VB6 程式。\n\n" + referral
     imported = ""
     if report:
         mods = (report.get("ne") or {}).get("imported_modules") or []
@@ -7118,7 +7135,9 @@ class Vb1GuiApp:
         self.exe_var.set(path)
         ver, vb_runtime = core.detect_vb_version_file(path)
         runtime = find_runtime(path, ver)
-        ver_text = f"VB{ver}（{vb_runtime}）" if ver else "非 VB1/VB2/VB3"
+        referral = None if ver else vb56_referral_for_path(path)
+        ver_text = f"VB{ver}（{vb_runtime}）" if ver else \
+            ("VB5/VB6" if referral else "非 VB1/VB2/VB3")
         if runtime:
             self.runtime_var.set(runtime)
             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}），"
@@ -7127,9 +7146,11 @@ class Vb1GuiApp:
             self.runtime_var.set("")
             need = core.VB_RUNTIME_FILES.get(ver, "vbrun100/200/300.dll")
             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}）；"
-                            f"同目錄找不到 {need}，可手動指定"
-                            + ("（VB2/VB3 無 runtime token 層未解碼）。"
-                               if ver in (2, 3) else "或直接解碼（覆蓋率可能降低）。"))
+                            + (referral if referral else
+                               f"同目錄找不到 {need}，可手動指定"
+                               + ("（VB2/VB3 無 runtime token 層未解碼）。"
+                                  if ver in (2, 3)
+                                  else "或直接解碼（覆蓋率可能降低）。")))
         self.decode_btn.configure(state="normal")
 
     # -- 事件 ------------------------------------------------------------

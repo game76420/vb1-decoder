@@ -1,0 +1,55 @@
+
+=== VB3 handler 0x48be bytes 83 c6 06 36 ff 0e 78 02 78 49 26 ad ff e0 00 5c b8 00 58 b8 00 54 b8 00 50 36 ff 0e 78 02 78 33 26 ad ff e0 00 4c b8 00 48 b8 00 44 b8 00 60 b8
+    48be:	83 c6 06             	add    $0x6,%si
+    48c1:	36 ff 0e 78 02       	decw   %ss:0x278
+    48c6:	78 49                	js     0x4911
+    48c8:	26 ad                	lods   %es:(%si),%ax
+    48ca:	ff e0                	jmp    *%ax
+    48cc:	00 5c b8             	add    %bl,-0x48(%si)
+    48cf:	00 58 b8             	add    %bl,-0x48(%bx,%si)
+    48d2:	00 54 b8             	add    %dl,-0x48(%si)
+    48d5:	00 50 36             	add    %dl,0x36(%bx,%si)
+    48d8:	ff 0e 78 02          	decw   0x278
+    48dc:	78 33                	js     0x4911
+    48de:	26 ad                	lods   %es:(%si),%ax
+    48e0:	ff e0                	jmp    *%ax
+    48e2:	00 4c b8             	add    %cl,-0x48(%si)
+    48e5:	00 48 b8             	add    %cl,-0x48(%bx,%si)
+    48e8:	00 44 b8             	add    %al,-0x48(%si)
+    48eb:	00 60 b8             	add    %ah,-0x48(%bx,%si)
+    48ee:	00 40 36             	add    %al,0x36(%bx,%si)
+    48f1:	ff 0e 78 02          	decw   0x278
+    48f5:	78 1a                	js     0x4911
+    48f7:	26 ad                	lods   %es:(%si),%ax
+    48f9:	ff e0                	jmp    *%ax
+    48fb:	00 3c                	add    %bh,(%si)
+    48fd:	b8                   	.byte 0xb8
+
+=== VB3 handler 0x4958 bytes 36 ff 0e 78 02 78 b2 26 ad ff e0 04 00 83 c6 04 36 ff 0e 78 02 78 a2 26 ad ff e0 21 00 83 c6 04 26 ad ff e0 19 00 b8 22 00 83 c6 06 26 ad ff e0
+    4958:	36 ff 0e 78 02       	decw   %ss:0x278
+    495d:	78 b2                	js     0x4911
+    495f:	26 ad                	lods   %es:(%si),%ax
+    4961:	ff e0                	jmp    *%ax
+    4963:	04 00                	add    $0x0,%al
+    4965:	83 c6 04             	add    $0x4,%si
+    4968:	36 ff 0e 78 02       	decw   %ss:0x278
+    496d:	78 a2                	js     0x4911
+    496f:	26 ad                	lods   %es:(%si),%ax
+    4971:	ff e0                	jmp    *%ax
+    4973:	21 00                	and    %ax,(%bx,%si)
+    4975:	83 c6 04             	add    $0x4,%si
+    4978:	26 ad                	lods   %es:(%si),%ax
+    497a:	ff e0                	jmp    *%ax
+    497c:	19 00                	sbb    %ax,(%bx,%si)
+    497e:	b8 22 00             	mov    $0x22,%ax
+    4981:	83 c6 06             	add    $0x6,%si
+    4984:	26 ad                	lods   %es:(%si),%ax
+    4986:	ff e0                	jmp    *%ax
+    4988:	98                   	cbtw
+    4989:	00 b8 76 00          	add    %bh,0x76(%bx,%si)
+    498d:	26 ad                	lods   %es:(%si),%ax
+    498f:	40                   	inc    %ax
+    4990:	24 fe                	and    $0xfe,%al
+    4992:	03 f0                	add    %ax,%si
+    4994:	26 ad                	lods   %es:(%si),%ax
+    4996:	ff e0                	jmp    *%ax

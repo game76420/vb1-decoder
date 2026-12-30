@@ -1,0 +1,39 @@
+PrintEnvelope PrinterDialog typed False transfer True F nargs 1 nargs_inf None
+    Declare Function PrinterDialog Lib "PrintEnv.DLL" (ByVal arg1 As Integer) As Integer
+    transfer_types [('Integer', True, '推定')]
+QDialer EnumWins typed False transfer True F nargs 2 nargs_inf None
+    Declare Function EnumWins Lib "QPRO200.DLL" (ByVal arg1 As Integer, ByRef arg2 As Any) As Integer
+    transfer_types [('Integer', True, '推定'), ('Integer', False, '推定')]
+QDialer SortT typed False transfer True F nargs 6 nargs_inf None
+    Declare Sub SortT Lib "QPRO200.DLL" (ByVal arg1 As Integer, ByVal arg2 As Integer, ByRef arg3 As Any, ByVal arg4 As Integer, ByVal arg5 As Integer, ByVal arg6 As Integer)
+    transfer_types [('Integer', True, '推定'), ('Integer', True, '推定'), ('Any', False, '推定'), ('Integer', True, '推定'), ('Integer', True, '推定'), ('Integer', True, '推定')]
+QDialer SortT2 typed False transfer True F nargs 6 nargs_inf None
+    Declare Sub SortT2 Lib "QPRO200.DLL" (ByVal arg1 As Integer, ByVal arg2 As Integer, ByRef arg3 As Any, ByVal arg4 As Integer, ByVal arg5 As Integer, ByVal arg6 As Integer)
+    transfer_types [('Integer', True, '推定'), ('Integer', True, '推定'), ('Any', False, '推定'), ('Integer', True, '推定'), ('Integer', True, '推定'), ('Integer', True, '推定')]
+WindowsMailManager Jlongtoqwk typed False transfer True F nargs 5 nargs_inf None
+    Declare Sub Jlongtoqwk Lib "jqwk.dll" (ByRef arg1 As Long, ByRef arg2 As Integer, ByRef arg3 As Integer, ByRef arg4 As Integer, ByRef arg5 As Integer)
+    transfer_types [('Long', False, '推定'), ('Integer', False, '推定'), ('Integer', False, '推定'), ('Integer', False, '推定'), ('Integer', False, '推定')]
+WindowsMailManager JQWKToLong typed False transfer True F nargs 4 nargs_inf None
+    Declare Function JQWKToLong Lib "jqwk.dll" (ByRef arg1 As Any, ByRef arg2 As Any, ByRef arg3 As Any, ByRef arg4 As Any) As Long
+    transfer_types [('Integer', False, '推定'), ('Integer', False, '推定'), ('Integer', False, '推定'), ('Integer', False, '推定')]
+MultiLabel Find typed False transfer True F nargs 3 nargs_inf 3
+    Declare Sub Find Lib "QPRO200.DLL" (ByRef arg1 As Any, ByVal arg2 As String, ByVal arg3 As String)
+    transfer_types [('Any', False, '推定'), ('String', True, '推定'), ('String', True, '推定')]
+NetChess Test typed False transfer True F nargs 1 nargs_inf None
+    Declare Function Test Lib "CHESS.DLL" (ByVal arg1 As Integer) As Integer
+    transfer_types [('Integer', True, '推定')]
+NetChess TestString typed False transfer True F nargs 1 nargs_inf None
+    Declare Function TestString Lib "CHESS.DLL" (ByVal arg1 As String) As Long
+    transfer_types [('String', True, '推定')]
+ViaPrint MhPeekByte typed False transfer False None nargs None nargs_inf None
+    Declare Function MhPeekByte Lib "c:\test\mhelp.vbx" (...) As Integer（參數個數未解）
+    transfer_types []
+ViaPrint MhPokeByte typed False transfer False None nargs None nargs_inf None
+    Declare Sub MhPokeByte Lib "c:\test\mhelp.vbx" (...)（參數個數未解）
+    transfer_types []
+NEDWORLD Stab_NED typed False transfer True F nargs 4 nargs_inf None
+    Declare Function Stab_NED Lib "NEDCALC.DLL" (ByVal arg1 As String, ByRef arg2 As Any, ByRef arg3 As Any, ByRef arg4 As Any) As Integer
+    transfer_types [('String', True, '推定'), ('Any', False, '推定'), ('Any', False, '推定'), ('Any', False, '推定')]
+NEDWORLD Train_NED typed False transfer True F nargs 5 nargs_inf None
+    Declare Function Train_NED Lib "NEDCALC.DLL" (ByVal arg1 As String, ByRef arg2 As Any, ByRef arg3 As Any, ByRef arg4 As Any, ByRef arg5 As Any) As Integer
+    transfer_types [('String', True, '推定'), ('Any', False, '推定'), ('Any', False, '推定'), ('Any', False, '推定'), ('Any', False, '推定')]

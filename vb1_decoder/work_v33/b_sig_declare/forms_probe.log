@@ -1,0 +1,258 @@
+
+== GroceryManager202 totals sig 449 324
+ form frmGroceryManager seg None ctrls 27 events 18 Counter({'picTop': 1, 'lbl3DTop': 1, 'lblStatus': 1, 'cmbStore': 1, 'lblGMW': 1, 'btnHelp': 1, 'btnCascade': 1, 'btnCreateMenu': 1, 'btnPrint': 1, 'btnExit': 1, 'lblStore': 1, 'mnuMain': 1, 'mnuFile': 1, 'mnuEdit': 1, 'mnuCreate': 1, 'mnuView': 1, 'mnuViewAisles': 1, 'mnuViewAisleSortSeq': 1, 'mnuViewDishes': 1, 'mnuViewIngs': 1, 'mnuCurrentStore': 1, 'mnuViewMIGs': 1, 'mnuList': 1, 'mnuSort': 1, 'mnuColumns': 1, 'mnuWindow': 1, 'mnuHelp': 1})
+   ev sample [('picTop', 'Resize', 5, 34), ('cmbStore', 'Click', 5, 15), ('btnHelp', 'Click', 5, 9), ('btnHelp', 'MouseDown', 5, 10), ('btnHelp', 'MouseUp', 5, 11)]
+ form frmAbout seg None ctrls 3 events 1 Counter({'btnProceed': 1, 'picIcon': 1, 'lblNotice': 1})
+   ev sample [('btnProceed', 'Click', 12, 0)]
+  mod seg4 seg 4 procs 55 bound 0 inc 33 Counter({1: 15, 2: 9, 4: 5, 3: 4})
+  mod frmGroceryManager seg 5 procs 36 bound 18 inc 6 Counter({1: 6})
+  mod seg6 seg 6 procs 40 bound 0 inc 8 Counter({4: 6, 1: 2})
+  mod seg7 seg 7 procs 44 bound 0 inc 10 Counter({4: 9, 5: 1})
+  mod seg8 seg 8 procs 15 bound 0 inc 3 Counter({4: 2, 1: 1})
+  mod seg9 seg 9 procs 17 bound 0 inc 4 Counter({4: 4})
+  mod seg10 seg 10 procs 44 bound 0 inc 8 Counter({1: 5, 4: 3})
+  mod seg11 seg 11 procs 10 bound 0 inc 4 Counter({4: 3, 1: 1})
+  mod seg13 seg 13 procs 17 bound 0 inc 3 Counter({4: 2, 1: 1})
+  mod seg14 seg 14 procs 26 bound 0 inc 7 Counter({4: 6, 2: 1})
+  mod seg15 seg 15 procs 10 bound 0 inc 2 Counter({4: 2})
+  mod seg16 seg 16 procs 41 bound 0 inc 10 Counter({4: 9, 5: 1})
+  mod seg17 seg 17 procs 22 bound 0 inc 6 Counter({4: 6})
+  mod seg18 seg 18 procs 27 bound 0 inc 11 Counter({4: 10, 1: 1})
+  mod seg19 seg 19 procs 23 bound 0 inc 6 Counter({4: 6})
+  mod seg20 seg 20 procs 8 bound 0 inc 1 Counter({1: 1})
+  mod seg21 seg 21 procs 7 bound 0 inc 2 Counter({4: 2})
+  mod seg22 seg 22 procs 6 bound 0 inc 1 Counter({1: 1})
+
+== CardsMore25 totals sig 232 151
+ form frmMDI seg None ctrls 2 events 0 Counter({'Picture1': 1, 'Commentbox': 1})
+   ev sample []
+ form Copyrightform seg None ctrls 4 events 4 Counter({'Printerdialog': 1, 'Copyright': 1, 'Exitbutton': 1, 'Printbutton': 1})
+   ev sample [('Exitbutton', 'Click', 8, 0), ('Printbutton', 'Click', 8, 3), ('Copyrightform', 'Load', 8, 2), ('Copyrightform', 'Activate', 8, 1)]
+ form Regform seg None ctrls 11 events 6 Counter({'Image1': 1, 'Line1': 1, 'Line2': 1, 'Line3': 1, 'Line4': 1, 'Label1': 1, 'Regbox': 1, 'Label2': 1, 'Detailbox': 1, 'Reminder': 1, 'Offerbox': 1})
+   ev sample [('Regbox', 'Change', 11, 5), ('Label1', 'Click', 11, 3), ('Label1', 'MouseDown', 11, 4), ('Regform', 'Load', 11, 2), ('Regform', 'Activate', 11, 0)]
+  mod seg4 seg 4 procs 8 bound 0 inc 1 Counter({1: 1})
+  mod seg5 seg 5 procs 154 bound 0 inc 75 Counter({5: 30, 4: 26, 1: 19})
+  mod seg7 seg 7 procs 20 bound 0 inc 2 Counter({5: 1, 4: 1})
+  mod seg9 seg 9 procs 16 bound 0 inc 1 Counter({2: 1})
+  mod seg10 seg 10 procs 22 bound 0 inc 2 Counter({1: 1, 2: 1})
+
+== Measures11 totals sig 468 424
+ form UnitMenu seg None ctrls 53 events 87 Counter({'picBtnLength': 1, 'Label2': 1, 'lblLawn': 1, 'lblAngles': 1, 'PicBtnLawn': 1, 'PicBtnAngles': 1, 'Label1': 1, 'PicBtnTime': 1, 'lblLength': 1, 'PicBtnAccel': 1, 'lblAcceleration': 1, 'PicBtnBits': 1, 'PicBtnDensity': 1, 'PicBtnPower': 1, 'lblPower': 1, 'lblBytes': 1, 'lblDensity': 1, 'PicBtnWork': 1, 'lblWork': 1, 'PicBtnCoffee': 1, 'lblCoffee': 1, 'PicBtnVelocity': 1, 'lblVelocity': 1, 'lblTemperature': 1, 'PicBtnTemperature': 1, 'lblWeight': 1, 'PicBtnWeight': 1, 'PicBtnVolume': 1, 'lblVolume': 1, 'lblArea': 1, 'PicBtnArea': 1, 'lblPressure': 1, 'PicBtnPressure': 1, 'cmdExit': 1, 'Selection': 1, 'Acceleration': 1, 'Angles': 1, 'Area': 1, 'BitsnBytes': 1, 'Coffee': 1, 'Density': 1, 'OilGas': 1, 'Length': 1, 'Power': 1, 'Pressure': 1, 'Speed': 1, 'Temperature': 1, 'Time': 1, 'Volume': 1, 'Weight': 1, 'Work': 1, 'RegisterNow': 1, 'AboutMeasures': 1})
+   ev sample [('picBtnLength', 'Click', 6, 53), ('picBtnLength', 'MouseDown', 6, 54), ('picBtnLength', 'MouseUp', 6, 55), ('lblLawn', 'Click', 6, 21), ('lblAngles', 'Click', 6, 12)]
+ form diaArea seg None ctrls 29 events 20 Counter({'Text5': 1, 'Frame': 1, 'btnSqInches': 1, 'btnSqFeet': 1, 'btnSqYards': 1, 'btnSqMiles': 1, 'btnSqMills': 1, 'btnSqCents': 1, 'btnSqMeters': 1, 'btnSqKms': 1, 'btnAcres': 1, 'btnHectares': 1, 'btnTownships': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'Label2': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnSqInches', 'Click', 7, 4), ('btnSqFeet', 'Click', 7, 3), ('btnSqYards', 'Click', 7, 9), ('btnSqMiles', 'Click', 7, 7), ('btnSqMills', 'Click', 7, 8)]
+ form diaTemp seg None ctrls 30 events 15 Counter({'Command1': 1, 'lblDegreesOut': 1, 'txtDegreesOut': 1, 'lblDegreesIn': 1, 'txtDegreesIn2': 1, 'txtDegreesIn1': 1, 'Frame2': 1, 'F_OUT': 1, 'C_OUT': 1, 'K_OUT': 1, 'R_OUT': 1, 'Frame1': 1, 'R_IN': 1, 'K_IN': 1, 'C_IN': 1, 'F_IN': 1, 'Label2': 1, 'Label4': 1, 'Label6': 1, 'Label3': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'mnuMainMenu': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuNotes': 1})
+   ev sample [('Command1', 'Click', 8, 2), ('F_OUT', 'Click', 8, 4), ('C_OUT', 'Click', 8, 1), ('K_OUT', 'Click', 8, 7), ('R_OUT', 'Click', 8, 14)]
+ form diaLength seg None ctrls 30 events 26 Counter({'Text5': 1, 'Frame1': 1, 'btnInches': 1, 'btnFeet': 1, 'btnYards': 1, 'btnMiles': 1, 'btnMillimeters': 1, 'btnCentimeters': 1, 'btnMeters': 1, 'btnKilometers': 1, 'cboOther': 1, 'cboSurveyor': 1, 'cboMariner': 1, 'cboMetrics': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'EqualSign': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnInches', 'Click', 9, 3), ('btnFeet', 'Click', 9, 2), ('btnYards', 'Click', 9, 8), ('btnMiles', 'Click', 9, 6), ('btnMillimeters', 'Click', 9, 7)]
+ form diaVolume seg None ctrls 30 events 23 Counter({'Text5': 1, 'Frame1': 1, 'btnCuMeters': 1, 'btnCuCents': 1, 'btnCuMillimeters': 1, 'btnCuYards': 1, 'btnCuFeet': 1, 'btnCuInches': 1, 'btnQuarts': 1, 'btnGallons': 1, 'btnLiters': 1, 'btnMilliliters': 1, 'cboUSLiquid': 1, 'cboOther': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'Label2': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnCuMeters', 'Click', 10, 3), ('btnCuCents', 'Click', 10, 0), ('btnCuMillimeters', 'Click', 10, 4), ('btnCuYards', 'Click', 10, 5), ('btnCuFeet', 'Click', 10, 1)]
+ form diaWeight seg None ctrls 31 events 22 Counter({'Text5': 1, 'Frame': 1, 'btnGrain': 1, 'btnTroyPound': 1, 'btnTroyOunce': 1, 'btnSlug': 1, 'btnShortTon': 1, 'btnMetricTon': 1, 'btnGram': 1, 'btnMg': 1, 'btnPound': 1, 'btnOunce': 1, 'btnKilogram': 1, 'btnLongTon': 1, 'cboOther': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'Label2': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnGrain', 'Click', 11, 0), ('btnTroyPound', 'Click', 11, 11), ('btnTroyOunce', 'Click', 11, 10), ('btnSlug', 'Click', 11, 9), ('btnShortTon', 'Click', 11, 8)]
+ form diaWork seg None ctrls 25 events 16 Counter({'Text5': 1, 'Frame1': 1, 'btnFtLb': 1, 'btnJ': 1, 'btnWs': 1, 'btnkWh': 1, 'btnkcal': 1, 'btnBtu': 1, 'btnkgfm': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnFtLb', 'Click', 12, 1), ('btnJ', 'Click', 12, 2), ('btnWs', 'Click', 12, 6), ('btnkWh', 'Click', 12, 5), ('btnkcal', 'Click', 12, 3)]
+ form diaCoffee seg None ctrls 22 events 14 Counter({'Frame2': 1, 'opt5oz': 1, 'opt4oz': 1, 'txtScoopsCoffee': 1, 'txtCupsWater': 1, 'Frame1': 1, 'txtStrength': 1, 'btnStrong': 1, 'btnNormal': 1, 'btnWeak': 1, 'txtDesiredCups': 1, 'Label9': 1, 'Label6': 1, 'Label8': 1, 'Label5': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1})
+   ev sample [('opt5oz', 'Click', 13, 10), ('opt4oz', 'Click', 13, 9), ('txtScoopsCoffee', 'KeyPress', 13, 16), ('txtCupsWater', 'KeyPress', 13, 13), ('txtStrength', 'KeyPress', 13, 17)]
+ form diaPressure seg None ctrls 31 events 22 Counter({'Text5': 1, 'Frame1': 1, 'btnPSI': 1, 'btnATM': 1, 'btnPSF': 1, 'btnFeetH2O': 1, 'btnMmHg': 1, 'btnInchH2O': 1, 'btnTorr': 1, 'btnBar': 1, 'btnNmm2': 1, 'btnNm2': 1, 'btnInchHg': 1, 'btnMmH2O': 1, 'txtNotes': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnPSI', 'Click', 14, 10), ('btnATM', 'Click', 14, 0), ('btnPSF', 'Click', 14, 9), ('btnFeetH2O', 'Click', 14, 2), ('btnMmHg', 'Click', 14, 6)]
+ form btn seg None ctrls 47 events 0 Counter({'Label17': 1, 'Label16': 1, 'Label15': 1, 'imgLawn': 1, 'imgAngles': 1, 'imgTime': 1, 'imgAccelDn': 1, 'imgAccelUp': 1, 'Label14': 1, 'imgWorkUp': 1, 'imgWorkDn': 1, 'imgVelocityUp': 1, 'imgPowerUp': 1, 'imgVelocityDn': 1, 'imgPowerDn': 1, 'Label13': 1, 'Label12': 1, 'Label11': 1, 'Label10': 1, 'Label9': 1, 'Bits': 1, 'imgBitsDn': 1, 'imgDensityDn': 1, 'imgBitsUp': 1, 'imgDensityUp': 1, 'imgWeightDn': 1, 'imgWeightUp': 1, 'Label8': 1, 'imgTempDn': 1, 'imgTempUp': 1, 'Label7': 1, 'Label6': 1, 'Label5': 1, 'imgCoffeeDn': 1, 'imgCoffeeUp': 1, 'imgVolumeDn': 1, 'imgVolumeUp': 1, 'imgAreaDn': 1, 'imgAreaUp': 1, 'Label4': 1, 'Label3': 1, 'Label2': 1, 'Label1': 1, 'imgLengthDn': 1, 'imgLengthUp': 1, 'imgPressureDn': 1, 'imgPressureUp': 1})
+   ev sample []
+ form diaPower seg None ctrls 26 events 18 Counter({'Text5': 1, 'Frame1': 1, 'btnHP': 1, 'btnW': 1, 'btnkW': 1, 'btnBtu_hr': 1, 'btnkcal_s': 1, 'btnBtu_s': 1, 'btnkgfm_s': 1, 'btnJ_s': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnHP', 'Click', 15, 2), ('btnW', 'Click', 15, 7), ('btnkW', 'Click', 15, 6), ('btnBtu_hr', 'Click', 15, 0), ('btnkcal_s', 'Click', 15, 4)]
+ form diaVelocity seg None ctrls 29 events 21 Counter({'Text5': 1, 'Frame1': 1, 'btnMilePerHr': 1, 'btnFtPerSec': 1, 'btnInchPerSec': 1, 'btnKnot': 1, 'btnMeterPerSec': 1, 'btnCmPerSec': 1, 'btnMach': 1, 'btnKiloPerHr': 1, 'btnKiloPerSec': 1, 'btnMilePerSec': 1, 'cboOther': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnMilePerHr', 'Click', 16, 8), ('btnFtPerSec', 'Click', 16, 1), ('btnInchPerSec', 'Click', 16, 2), ('btnKnot', 'Click', 16, 5), ('btnMeterPerSec', 'Click', 16, 7)]
+ form diaDensity seg None ctrls 24 events 14 Counter({'Text5': 1, 'Frame1': 1, 'btnGram': 1, 'btnLbin3': 1, 'btnLbFt3': 1, 'btnTonYd3': 1, 'btnLbGal': 1, 'Text2': 1, 'Text3': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'EqualSign': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnGram', 'Click', 17, 0), ('btnLbin3', 'Click', 17, 3), ('btnLbFt3', 'Click', 17, 1), ('btnTonYd3', 'Click', 17, 4), ('btnLbGal', 'Click', 17, 2)]
+ form diaAcceleration seg None ctrls 27 events 19 Counter({'Text5': 1, 'Frame1': 1, 'btnKnot_Sec': 1, 'btnMile_HrSec': 1, 'btnFt_MinMin': 1, 'btnFt_SecSec': 1, 'btnFt_HrSec': 1, 'btnKMtr_HrSec': 1, 'btnMtr_HrSec': 1, 'btnMtr_SecSec': 1, 'btnCm_SecSec': 1, 'Text1': 1, 'Text4': 1, 'Text2': 1, 'lbl3': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnKnot_Sec', 'Click', 18, 6), ('btnMile_HrSec', 'Click', 18, 7), ('btnFt_MinMin', 'Click', 18, 3), ('btnFt_SecSec', 'Click', 18, 4), ('btnFt_HrSec', 'Click', 18, 2)]
+ form diaAngles seg None ctrls 24 events 15 Counter({'text5': 1, 'Frame1': 1, 'btnRadians': 1, 'btnDegrees': 1, 'btnMinutes': 1, 'btnSeconds': 1, 'btnCircle': 1, 'btnQuadrants': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'EqualSign': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnRadians', 'Click', 19, 4), ('btnDegrees', 'Click', 19, 1), ('btnMinutes', 'Click', 19, 2), ('btnSeconds', 'Click', 19, 5), ('btnCircle', 'Click', 19, 0)]
+ form diaLawn seg None ctrls 38 events 6 Counter({'cboGasOilRatio': 1, 'Text1': 1, 'lblML': 1, 'lblCC': 1, 'lblTSP': 1, 'lblTBSP': 1, 'lblOZ': 1, 'lblGallons': 1, 'Line12': 1, 'Label15': 1, 'Label14': 1, 'Line11': 1, 'Label13': 1, 'Label12': 1, 'Line10': 1, 'Line9': 1, 'Line8': 1, 'Line7': 1, 'Line6': 1, 'Line5': 1, 'Label11': 1, 'Label10': 1, 'Line4': 1, 'Label9': 1, 'Label3': 1, 'Line3': 1, 'Line2': 1, 'Line1': 1, 'Label8': 1, 'Label4': 1, 'Label7': 1, 'Label6': 1, 'Label5': 1, 'Label2': 1, 'Label1': 1, 'mnuFile': 1, 'mnuMainmenu': 1, 'mnuExit': 1})
+   ev sample [('cboGasOilRatio', 'Click', 20, 0), ('cboGasOilRatio', 'GotFocus', 20, 1), ('Text1', 'Change', 20, 6), ('mnuMainmenu', 'Click', 20, 5), ('mnuExit', 'Click', 20, 4)]
+ form diaTime seg None ctrls 30 events 21 Counter({'Text5': 1, 'Frame': 1, 'btnSeconds': 1, 'btnMinutes': 1, 'btnHours': 1, 'btnDays': 1, 'btnWeeks': 1, 'btnMonth': 1, 'btnYear': 1, 'btnDecade': 1, 'btnCentury': 1, 'btnMillisecond': 1, 'btnMicrosecond': 1, 'btnNanosecond': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'Label2': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnSeconds', 'Click', 21, 9), ('btnMinutes', 'Click', 21, 6), ('btnHours', 'Click', 21, 3), ('btnDays', 'Click', 21, 1), ('btnWeeks', 'Click', 21, 10)]
+ form IntroScreen seg None ctrls 10 events 4 Counter({'Command3': 1, 'Command2': 1, 'Command1': 1, 'Label6': 1, 'Label5': 1, 'Label4': 1, 'Label3': 1, 'Label2': 1, 'Label1': 1, 'Image1': 1})
+   ev sample [('Command3', 'Click', 22, 2), ('Command2', 'Click', 22, 1), ('Command1', 'Click', 22, 0), ('IntroScreen', 'Load', 22, 3)]
+ form ExitScreen seg None ctrls 10 events 2 Counter({'Command2': 1, 'Command1': 1, 'Label6': 1, 'Label5': 1, 'Label4': 1, 'Label3': 1, 'Label2': 1, 'Image3': 1, 'Image2': 1, 'Image1': 1})
+   ev sample [('Command2', 'Click', 23, 1), ('Command1', 'Click', 23, 0)]
+ form regform1 seg None ctrls 14 events 6 Counter({'': 3, 'Command1': 1, 'Line1': 1, 'txtUserName': 1, 'Text4': 1, 'Label5': 1, 'MainMenu': 1, 'txtLicense2Match': 1, 'Label2': 1, 'Label3': 1, 'Command2': 1, 'txtLicenseNumber': 1})
+   ev sample [('txtLicenseNumber', 'KeyPress', 24, 5), ('Command2', 'Click', 24, 1), ('txtUserName', 'KeyPress', 24, 6), ('Command1', 'Click', 24, 0), ('MainMenu', 'Click', 24, 4)]
+ form regAlreadyForm seg None ctrls 5 events 3 Counter({'Command1': 1, 'Label3': 1, 'Label2': 1, 'Label1': 1, 'OrderInfo': 1})
+   ev sample [('Command1', 'Click', 25, 0), ('OrderInfo', 'Click', 25, 2), ('regAlreadyForm', 'Load', 25, 1)]
+ form RegInfo seg None ctrls 18 events 4 Counter({'Label10': 1, 'Label1': 1, 'Image4': 1, 'Image3': 1, 'Image2': 1, 'Image1': 1, 'Label11': 1, 'Label9': 1, 'Label8': 1, 'Label7': 1, 'Label6': 1, 'Label5': 1, 'Label4': 1, 'Label3': 1, 'Label2': 1, 'MainMenu': 1, 'EnterLicense': 1, 'PrintOrder': 1})
+   ev sample [('MainMenu', 'Click', 26, 2), ('EnterLicense', 'Click', 26, 0), ('PrintOrder', 'Click', 26, 3), ('RegInfo', 'Load', 26, 1)]
+ form Bug_List seg None ctrls 2 events 0 Counter({'Label2': 1, 'Label1': 1})
+   ev sample []
+ form diaBitsBytes seg None ctrls 25 events 17 Counter({'Text5': 1, 'Frame1': 1, 'btnBit': 1, 'btnByte': 1, 'btnWord': 1, 'btnKiloByte': 1, 'btnMegaByte': 1, 'btnGigaByte': 1, 'btnTeraByte': 1, 'Text2': 1, 'Text4': 1, 'Text1': 1, 'lbl3': 1, 'Label1': 1, 'EqualSign': 1, 'mnuFile': 1, 'mnuDash1': 1, 'toMain': 1, 'mnuDash2': 1, 'mnuExit': 1, 'mnuEdit': 1, 'mnuCopy': 1, 'mnuPaste': 1, 'mnuOptions': 1, 'mnuExp': 1})
+   ev sample [('btnBit', 'Click', 27, 0), ('btnByte', 'Click', 27, 1), ('btnWord', 'Click', 27, 7), ('btnKiloByte', 'Click', 27, 4), ('btnMegaByte', 'Click', 27, 5)]
+  mod seg5 seg 5 procs 45 bound 0 inc 31 Counter({2: 15, 1: 13, 7: 1, 4: 1, 3: 1})
+  mod diaArea seg 7 procs 21 bound 20 inc 1 Counter({3: 1})
+  mod diaLength seg 9 procs 28 bound 26 inc 1 Counter({3: 1})
+  mod diaVolume seg 10 procs 24 bound 23 inc 1 Counter({3: 1})
+  mod diaWeight seg 11 procs 23 bound 22 inc 1 Counter({3: 1})
+  mod diaWork seg 12 procs 17 bound 16 inc 1 Counter({3: 1})
+  mod diaPressure seg 14 procs 23 bound 22 inc 1 Counter({3: 1})
+  mod diaPower seg 15 procs 19 bound 18 inc 1 Counter({3: 1})
+  mod diaVelocity seg 16 procs 22 bound 21 inc 1 Counter({3: 1})
+  mod diaDensity seg 17 procs 15 bound 14 inc 1 Counter({3: 1})
+  mod diaAcceleration seg 18 procs 21 bound 19 inc 1 Counter({3: 1})
+  mod diaAngles seg 19 procs 16 bound 15 inc 1 Counter({3: 1})
+  mod diaTime seg 21 procs 22 bound 21 inc 1 Counter({3: 1})
+  mod diaBitsBytes seg 27 procs 19 bound 17 inc 1 Counter({3: 1})
+
+== Spades27 totals sig 272 241
+ form frmAbout seg None ctrls 14 events 5 Counter({'Timer1': 1, 'cmdOK': 1, 'Label5': 1, 'Label6': 1, 'Image2': 1, 'Line2': 1, 'lblBuild': 1, 'Label4': 1, 'Label3': 1, 'lblCopyRight': 1, 'Line1': 1, 'Label2': 1, 'Label1': 1, 'Label8': 1})
+   ev sample [('Timer1', 'Timer', 16, 9), ('cmdOK', 'Click', 16, 0), ('frmAbout', 'Load', 16, 1), ('frmAbout', 'QueryUnload', 16, 3), ('frmAbout', 'Paint', 16, 2)]
+ form frmDisplayScores seg None ctrls 1 events 4 Counter({'cmdOK': 1})
+   ev sample [('cmdOK', 'Click', 17, 0), ('frmDisplayScores', 'Load', 17, 1), ('frmDisplayScores', 'QueryUnload', 17, 3), ('frmDisplayScores', 'Paint', 17, 2)]
+ form frmSpades seg None ctrls 63 events 38 Counter({'cmdExit': 1, 'cmdCash': 1, 'cmdCredit': 1, 'cmdPlay': 1, 'picPictures': 1, 'cmdPass': 1, 'picPanal': 1, 'cmdNewGame': 1, 'cmdSort': 1, 'cmdSuggest': 1, 'cmdBack': 1, 'lblBroken': 1, 'lblBid': 1, 'lblTotBids': 1, 'lblTricks': 1, 'lblRemain': 1, 'Line4': 1, 'lblWin': 1, 'lblName': 1, 'lblType': 1, 'lblScore': 1, 'lblLoss': 1, 'Line1': 1, 'Line2': 1, 'Line3': 1, 'picCards': 1, 'mnuFile': 1, 'mnuNewGame': 1, 'mnuEndGame': 1, 'mnuRestart': 1, 'mnuSepp': 1, 'mnuSaveGame': 1, 'mnuLoadGame': 1, 'mnuSeppp': 1, 'mnuExit': 1, 'mnuOpt': 1, 'mnuScores': 1, 'mnuReview': 1, 'mnuSeppppp': 1, 'mnuAutoPlay': 1, 'mnuOptions': 1, 'mnuPlayers': 1, 'mnuPlayer1': 1, 'mnuShow1': 1, 'mnuPStyle1': 1, 'mnuStyle1': 1, 'mnuPlayer2': 1, 'mnuShow2': 1, 'mnuPStyle2': 1, 'mnuStyle2': 1, 'mnuPlayer3': 1, 'mnuShow3': 1, 'mnuPStyle3': 1, 'mnuStyle3': 1, 'mnuPlayer4': 1, 'mnuShow4': 1, 'mnuPStyle4': 1, 'mnuStyle4': 1, 'mnuHlp': 1, 'mnuHelp': 1, 'mnuSep': 1, 'mnuAbout': 1, 'mnuLogo': 1})
+   ev sample [('cmdExit', 'Click', 18, 3), ('cmdCash', 'Click', 18, 1), ('cmdCredit', 'Click', 18, 2), ('cmdPlay', 'Click', 18, 6), ('cmdPass', 'Click', 18, 5)]
+ form frmBid seg None ctrls 12 events 7 Counter({'cmdSuggest': 1, 'cmdOK': 1, 'hscBid': 1, 'lblBid': 1, 'Line3': 1, 'Line2': 1, 'Line1': 1, 'lblMyBid': 1, 'lblRemaining': 1, 'lblPlayer': 1, 'lblDealer': 1, 'Line4': 1})
+   ev sample [('cmdSuggest', 'Click', 19, 1), ('cmdOK', 'Click', 19, 0), ('hscBid', 'Change', 19, 6), ('hscBid', 'Scroll', 19, 7), ('frmBid', 'Load', 19, 3)]
+ form frmTabDlg seg None ctrls 66 events 46 Counter({'picTab': 1, 'cmdClose': 1, 'cmdApply': 1, 'cmdAdd': 1, 'cmdRemove': 1, 'cmdCloseUser': 1, 'txtName': 1, 'cmbPlayers': 1, 'cmdSet': 1, 'Label1': 1, 'Label4': 1, 'picScore': 1, 'txtOverNum': 1, 'txtOver': 1, 'txtDNil': 1, 'txtNil': 1, 'txtExtra': 1, 'txtRightOn': 1, 'Label3': 1, 'chkOver': 1, 'chkNoPass': 1, 'chkOptions': 1, 'chkPartners': 1, 'chkFixCorners': 1, 'chkSound': 1, 'chkAnimate': 1, 'cmdCloseGame': 1, 'cmdSetGame': 1, 'chkNumbers': 1, 'picSuit': 1, 'optSuitOrder': 1, 'picJokers': 1, 'optJokers': 1, 'picPlayTo': 1, 'optPlayTo': 1, 'picSpeed': 1, 'optSpeed': 1, 'optWave': 1, 'File1': 1, 'Dir1': 1, 'Drive1': 1, 'cmdSetWav': 1, 'cmdNothing': 1, 'cmdTest': 1, 'cmdCloseWav': 1, 'Line7': 1, 'Line6': 1, 'lblFile': 1, 'lblPath': 1, 'chkRandom': 1, 'optGroup': 1, 'txtCustom': 1, 'cmdSave': 1, 'cmdCloseOpp': 1, 'cmdSetOpp': 1, 'Line1': 1, 'lblName': 1, 'cmdReset': 1, 'cmdCloseColor': 1, 'Label7': 1, 'Label10': 1, 'Label9': 1, 'Label8': 1, 'Label6': 1, 'Label5': 1, 'Label2': 1})
+   ev sample [('picTab', 'MouseDown', 20, 38), ('picTab', 'Paint', 20, 39), ('cmdClose', 'Click', 20, 5), ('cmdApply', 'Click', 20, 4), ('cmdAdd', 'Click', 20, 3)]
+ form frmReview seg None ctrls 5 events 7 Counter({'lstTrick': 1, 'lstDeal': 1, 'cmdDisplay': 1, 'cmdClose': 1, 'Line2': 1})
+   ev sample [('lstTrick', 'Click', 21, 6), ('lstDeal', 'Click', 21, 5), ('cmdDisplay', 'Click', 21, 1), ('cmdClose', 'Click', 21, 0), ('frmReview', 'Load', 21, 2)]
+ form frmFAXOrder seg None ctrls 17 events 6 Counter({'picSendTo': 1, 'txtCopy': 1, 'Label': 1, 'lblTot': 1, 'lblShip': 1, 'lblCost': 1, 'cmdPrint': 1, 'cmdOK': 1, 'picName': 1, 'cmbCard': 1, 'txtExpDate': 1, 'txtCardNum': 1, 'txtZip': 1, 'txtCountry': 1, 'txtCity': 1, 'txtStreet': 1, 'txtName': 1})
+   ev sample [('picSendTo', 'Paint', 22, 5), ('txtCopy', 'Change', 22, 6), ('cmdPrint', 'Click', 22, 2), ('cmdOK', 'Click', 22, 1), ('picName', 'Paint', 22, 4)]
+ form frmCredit seg None ctrls 3 events 3 Counter({'cmdForm': 1, 'cmdOK': 1, 'lblInfo': 1})
+   ev sample [('cmdForm', 'Click', 23, 0), ('cmdOK', 'Click', 23, 1), ('frmCredit', 'Load', 23, 2)]
+ form frmLast seg None ctrls 3 events 4 Counter({'Command2': 1, 'Command1': 1, 'lblInfo': 1})
+   ev sample [('Command2', 'Click', 24, 1), ('Command1', 'Click', 24, 0), ('frmLast', 'Load', 24, 2), ('frmLast', 'Paint', 24, 3)]
+ form frmOrder seg None ctrls 15 events 6 Counter({'picSendTo': 1, 'txtCopy': 1, 'Label': 1, 'lblTot': 1, 'lblShip': 1, 'lblCost': 1, 'cmdPrint': 1, 'cmdOK': 1, 'picName': 1, 'txtEmail': 1, 'txtZip': 1, 'txtCountry': 1, 'txtCity': 1, 'txtStreet': 1, 'txtName': 1})
+   ev sample [('picSendTo', 'Paint', 25, 5), ('txtCopy', 'Change', 25, 6), ('cmdPrint', 'Click', 25, 2), ('cmdOK', 'Click', 25, 1), ('picName', 'Paint', 25, 4)]
+  mod seg4 seg 4 procs 14 bound 0 inc 1 Counter({2: 1})
+  mod seg5 seg 5 procs 44 bound 0 inc 14 Counter({6: 6, 4: 2, 3: 2, 7: 2, 1: 1, 2: 1})
+  mod seg6 seg 6 procs 6 bound 0 inc 1 Counter({2: 1})
+  mod seg7 seg 7 procs 17 bound 0 inc 5 Counter({3: 1, 6: 1, 1: 1, 2: 1, 5: 1})
+  mod seg8 seg 8 procs 3 bound 0 inc 2 Counter({1: 2})
+  mod seg13 seg 13 procs 2 bound 0 inc 2 Counter({2: 1, 4: 1})
+  mod frmAbout seg 16 procs 10 bound 5 inc 3 Counter({1: 3})
+  mod frmSpades seg 18 procs 41 bound 38 inc 1 Counter({1: 1})
+  mod frmTabDlg seg 20 procs 51 bound 46 inc 1 Counter({3: 1})
+  mod frmReview seg 21 procs 8 bound 7 inc 1 Counter({2: 1})
+
+== FootBall10 totals sig 280 254
+ form OpenForm seg None ctrls 11 events 3 Counter({'Picture1': 1, 'Label3': 1, 'aboutok': 1, 'Label1': 1, 'Label2': 1, 'Label4': 1, 'Label5': 1, 'Label6': 1, 'Label7': 1, 'Label8': 1, 'Picture2': 1})
+   ev sample [('aboutok', 'Click', 5, 0), ('OpenForm', 'Load', 5, 2), ('OpenForm', 'QueryUnload', 5, 3)]
+ form MainWindow seg None ctrls 24 events 22 Counter({'Picture1': 1, 'loadwindow': 1, 'passing': 1, 'receiving': 1, 'Command1': 1, 'Command2': 1, 'Command3': 1, 'Command4': 1, 'Command5': 1, 'rushing': 1, 'defensive': 1, 'Command6': 1, 'Command7': 1, 'Command8': 1, 'Command9': 1, 'Command10': 1, 'Command11': 1, 'Command12': 1, 'interception': 1, 'scoring': 1, 'punting': 1, 'koreturns': 1, 'puntreturns': 1, 'exitmenu': 1})
+   ev sample [('Command12', 'Click', 6, 3), ('Command11', 'Click', 6, 2), ('Command10', 'Click', 6, 1), ('Command9', 'Click', 6, 11), ('Command8', 'Click', 6, 10)]
+ form AboutForm seg None ctrls 7 events 2 Counter({'Label4': 1, '': 1, 'Picture1': 1, 'Label1': 1, 'Label2': 1, 'Label3': 1, 'aboutok': 1})
+   ev sample [('aboutok', 'Click', 7, 0), ('AboutForm', 'Load', 7, 1)]
+ form RUSureForm seg None ctrls 4 events 3 Counter({'': 1, 'Command2': 1, 'Command3': 1, 'CMDialog1': 1})
+   ev sample [('Command3', 'Click', 10, 1), ('Command2', 'Click', 10, 0), ('RUSureForm', 'Load', 10, 2)]
+ form OrderForm seg None ctrls 115 events 11 Counter({'': 88, 'CMDialog1': 1, 'Text4': 1, 'Label2': 1, 'Label5': 1, 'Label9': 1, 'Label10': 1, 'Label1': 1, 'Label11': 1, 'Label14': 1, 'Label20': 1, 'Label26': 1, 'Label27': 1, 'label28': 1, 'Label29': 1, 'Label30': 1, 'Text7': 1, 'Text8': 1, 'Text9': 1, 'Text10': 1, 'Text11': 1, 'Text12': 1, 'Option1': 1, 'Option2': 1, 'Command7': 1, 'Command8': 1, 'Label31': 1, 'Label32': 1})
+   ev sample [('Text12', 'KeyPress', 11, 9), ('Text11', 'KeyPress', 11, 8), ('Text10', 'KeyPress', 11, 7), ('Text9', 'KeyPress', 11, 16), ('Text8', 'KeyPress', 11, 15)]
+  mod MainWindow seg 6 procs 47 bound 22 inc 16 Counter({4: 14, 2: 2})
+  mod seg8 seg 8 procs 18 bound 0 inc 1 Counter({2: 1})
+  mod seg9 seg 9 procs 15 bound 0 inc 1 Counter({2: 1})
+  mod seg12 seg 12 procs 18 bound 0 inc 1 Counter({2: 1})
+  mod seg13 seg 13 procs 24 bound 0 inc 1 Counter({2: 1})
+  mod seg14 seg 14 procs 18 bound 0 inc 1 Counter({2: 1})
+  mod seg15 seg 15 procs 19 bound 0 inc 1 Counter({2: 1})
+  mod seg16 seg 16 procs 19 bound 0 inc 1 Counter({2: 1})
+  mod seg17 seg 17 procs 17 bound 0 inc 1 Counter({2: 1})
+  mod seg18 seg 18 procs 19 bound 0 inc 1 Counter({2: 1})
+  mod seg19 seg 19 procs 19 bound 0 inc 1 Counter({2: 1})
+
+== GradeBook302 totals sig 598 557
+ form AboutGB seg None ctrls 5 events 5 Counter({'': 1, 'Image1': 1, 'OKButton': 1, 'Timer1': 1, 'Picture2': 1})
+   ev sample [('OKButton', 'Click', 9, 1), ('Timer1', 'Timer', 9, 4), ('Picture2', 'KeyDown', 9, 2), ('Picture2', 'Paint', 9, 3), ('AboutGB', 'KeyDown', 9, 0)]
+ form Gradebk2 seg None ctrls 12 events 8 Counter({'': 1, 'OKButton': 1, 'VScroll1': 1, 'Label1': 1, 'List1': 1, 'CancelButton': 1, 'List2': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'Label5': 1, 'Label6': 1})
+   ev sample [('List1', 'Click', 10, 3), ('List2', 'Click', 10, 4), ('List2', 'DblClick', 10, 5), ('VScroll1', 'Change', 10, 7), ('CancelButton', 'Click', 10, 0)]
+ form Gradebk3 seg None ctrls 4 events 4 Counter({'DeleteButton': 1, 'CancelButton': 1, 'Label1': 1, 'List1': 1})
+   ev sample [('List1', 'DblClick', 11, 3), ('CancelButton', 'Click', 11, 0), ('DeleteButton', 'Click', 11, 1), ('Gradebk3', 'Load', 11, 2)]
+ form Gradeb35 seg None ctrls 4 events 5 Counter({'List1': 1, 'Label1': 1, 'SelectButton': 1, 'CancelButton': 1})
+   ev sample [('List1', 'DblClick', 12, 3), ('CancelButton', 'Click', 12, 0), ('SelectButton', 'Click', 12, 4), ('Gradeb35', 'Load', 12, 1), ('Gradeb35', 'Unload', 12, 2)]
+ form Gradebk5 seg None ctrls 19 events 4 Counter({'': 4, 'Command1': 1, 'CancelButton': 1, 'Text1': 1, 'Label1': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'VScroll1': 1, 'Frame1': 1, 'Label5': 1, 'Text2': 1, 'Check1': 1, 'Check3': 1, 'Check4': 1, 'Check5': 1})
+   ev sample [('VScroll1', 'Change', 13, 3), ('CancelButton', 'Click', 13, 0), ('Command1', 'Click', 13, 1), ('Gradebk5', 'Load', 13, 2)]
+ form Gradebk6 seg None ctrls 12 events 8 Counter({'AddButton': 1, 'CancelButton': 1, 'Label1': 1, 'Text1': 1, 'Label2': 1, 'List1': 1, 'Label3': 1, 'List2': 1, 'Label4': 1, 'Text2': 1, 'Text3': 1, 'Label5': 1})
+   ev sample [('Text3', 'GotFocus', 14, 6), ('Text3', 'KeyPress', 14, 7), ('Text2', 'GotFocus', 14, 4), ('Text2', 'KeyPress', 14, 5), ('CancelButton', 'Click', 14, 1)]
+ form Gradebk7 seg None ctrls 12 events 9 Counter({'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Text1': 1, 'Label2': 1, 'List1': 1, 'Label3': 1, 'List2': 1, 'Label4': 1, 'Text2': 1, 'Text3': 1, 'Label5': 1})
+   ev sample [('Text3', 'GotFocus', 15, 7), ('Text3', 'KeyPress', 15, 8), ('Text2', 'GotFocus', 15, 5), ('Text2', 'KeyPress', 15, 6), ('List1', 'Click', 15, 3)]
+ form Gradebk8 seg None ctrls 4 events 5 Counter({'DeleteButton': 1, 'CancelButton': 1, 'Label1': 1, 'List1': 1})
+   ev sample [('List1', 'DblClick', 16, 4), ('CancelButton', 'Click', 16, 0), ('DeleteButton', 'Click', 16, 1), ('Gradebk8', 'Load', 16, 2), ('Gradebk8', 'Unload', 16, 3)]
+ form Gradebk9 seg None ctrls 8 events 4 Counter({'': 2, 'ReorderButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Combo1': 1, 'Combo2': 1})
+   ev sample [('CancelButton', 'Click', 17, 0), ('ReorderButton', 'Click', 17, 3), ('Gradebk9', 'Load', 17, 1), ('Gradebk9', 'Unload', 17, 2)]
+ form Gradeb10 seg None ctrls 14 events 5 Counter({'SelectButton': 1, 'CancelButton': 1, 'Combo1': 1, 'Combo2': 1, 'Label1': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'Combo3': 1, 'Combo4': 1, 'Check1': 1, 'Check2': 1, 'Check3': 1, 'Check4': 1})
+   ev sample [('Combo4', 'KeyPress', 18, 2), ('Combo3', 'KeyPress', 18, 1), ('CancelButton', 'Click', 18, 0), ('SelectButton', 'Click', 18, 4), ('Gradeb10', 'Load', 18, 3)]
+ form Gradeb45 seg None ctrls 17 events 11 Counter({'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Label2': 1, 'Label6': 1, 'Text1': 1, 'Label3': 1, 'Text2': 1, 'Label4': 1, 'Text3': 1, 'Label5': 1, 'Label7': 1, 'Text5': 1, 'Label8': 1, 'Check1': 1, 'Check2': 1})
+   ev sample [('Text5', 'GotFocus', 19, 9), ('Text5', 'KeyPress', 19, 10), ('Text1', 'GotFocus', 19, 5), ('Text1', 'KeyPress', 19, 6), ('Text3', 'GotFocus', 19, 7)]
+ form Gradeb44 seg None ctrls 4 events 4 Counter({'OKButton': 1, 'CancelButton': 1, 'Frame1': 1, 'Check1': 1})
+   ev sample [('Check1', 'Click', 20, 1), ('CancelButton', 'Click', 20, 0), ('OKButton', 'Click', 20, 3), ('Gradeb44', 'Load', 20, 2)]
+ form Gradeb13 seg None ctrls 16 events 5 Counter({'': 5, 'AddButton': 1, 'DoneButton': 1, 'Label1': 1, 'Text1': 1, 'Label2': 1, 'Text2': 1, 'Label3': 1, 'Text3': 1, 'Label4': 1, 'Text4': 1, 'ImportButton': 1})
+   ev sample [('ImportButton', 'Click', 21, 4), ('DoneButton', 'Click', 21, 1), ('AddButton', 'Click', 21, 0), ('Gradeb13', 'Load', 21, 2), ('Gradeb13', 'Unload', 21, 3)]
+ form Gradeb14 seg None ctrls 6 events 6 Counter({'DeleteButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Label2': 1, 'Label3': 1})
+   ev sample [('Combo1', 'Click', 22, 1), ('Combo1', 'KeyPress', 22, 2), ('CancelButton', 'Click', 22, 0), ('DeleteButton', 'Click', 22, 3), ('Gradeb14', 'Load', 22, 4)]
+ form Gradeb15 seg None ctrls 12 events 10 Counter({'ReorderButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'AlphaButton': 1, 'Label2': 1, 'Combo2': 1, 'Label3': 1, 'Label4': 1, 'Label5': 1, 'Label6': 1, 'IDOrderButton': 1})
+   ev sample [('IDOrderButton', 'Click', 23, 8), ('Combo2', 'Click', 23, 4), ('Combo2', 'KeyPress', 23, 5), ('Combo1', 'Click', 23, 2), ('Combo1', 'KeyPress', 23, 3)]
+ form Gradeb16 seg None ctrls 16 events 6 Counter({'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Label3': 1, 'Combo1': 1, 'Label4': 1, 'Label5': 1, 'Label6': 1, 'Text1': 1, 'Text2': 1, 'Text3': 1, 'Label7': 1, 'Text4': 1, 'Label8': 1, 'Text5': 1})
+   ev sample [('Combo1', 'Click', 24, 1), ('Combo1', 'KeyPress', 24, 2), ('CancelButton', 'Click', 24, 0), ('ReviseButton', 'Click', 24, 5), ('Gradeb16', 'Load', 24, 3)]
+ form Gradeb34 seg None ctrls 16 events 4 Counter({'': 10, 'AddButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Label2': 1, 'Combo2': 1})
+   ev sample [('CancelButton', 'Click', 25, 1), ('AddButton', 'Click', 25, 0), ('Gradeb34', 'Load', 25, 2), ('Gradeb34', 'Unload', 25, 3)]
+ form Gradeb46 seg None ctrls 45 events 14 Counter({'': 25, 'ListButton': 1, 'CancelButton': 1, 'Check7': 1, 'Check2': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'Combo2': 1, 'Frame1': 1, 'Option1': 1, 'Option2': 1, 'Frame3': 1, 'Check3': 1, 'Check4': 1, 'Check5': 1, 'Check6': 1, 'Frame4': 1, 'Option5': 1, 'Frame6': 1, 'Option7': 1})
+   ev sample [('Combo2', 'Click', 26, 6), ('Combo2', 'KeyPress', 26, 7), ('Option5', 'Click', 26, 13), ('Check2', 'Click', 26, 1), ('Check6', 'Click', 26, 5)]
+ form Gradeb19 seg None ctrls 24 events 14 Counter({'': 10, 'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'DoneButton': 1, 'Label3': 1, 'Text1': 1, 'Combo1': 1, 'Text2': 1, 'Frame1': 1, 'Option1': 1, 'Frame2': 1, 'Option3': 1, 'Check1': 1})
+   ev sample [('Option3', 'Click', 27, 7), ('Option1', 'Click', 27, 6), ('Check1', 'Click', 27, 1), ('Text2', 'GotFocus', 27, 11), ('Text2', 'KeyPress', 27, 12)]
+ form Gradeb20 seg None ctrls 13 events 11 Counter({'Label1': 1, 'Combo1': 1, 'ReviseButton': 1, 'DoneButton': 1, 'CancelButton': 1, 'Label2': 1, 'Combo2': 1, 'Text1': 1, 'Frame1': 1, 'Option1': 1, '': 1, 'Label3': 1, 'EmptyButton': 1})
+   ev sample [('EmptyButton', 'Click', 28, 4), ('Option1', 'Click', 28, 7), ('Text1', 'GotFocus', 28, 9), ('Text1', 'KeyPress', 28, 10), ('Combo2', 'Click', 28, 2)]
+ form Gradeb21 seg None ctrls 7 events 3 Counter({'': 3, 'CancelButton': 1, 'List2': 1, 'DoneButton': 1, 'Label2': 1})
+   ev sample [('CancelButton', 'Click', 29, 0), ('DoneButton', 'Click', 29, 1), ('Gradeb21', 'Load', 29, 2)]
+ form Gradeb37 seg None ctrls 7 events 9 Counter({'ReviseButton': 1, 'DoneButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Combo1': 1, 'Text1': 1})
+   ev sample [('Text1', 'GotFocus', 30, 7), ('Text1', 'KeyPress', 30, 8), ('Combo1', 'Click', 30, 1), ('CancelButton', 'Click', 30, 0), ('DoneButton', 'Click', 30, 2)]
+ form Gradeb23 seg None ctrls 9 events 5 Counter({'File': 1, 'FilePrint': 1, 'FileExport': 1, 'FileExit': 1, 'Edit': 1, 'EditCopy': 1, 'Options': 1, 'Window': 1, 'WindowArrangeAll': 1})
+   ev sample [('Gradeb23', 'Load', 31, 5), ('Gradeb23', 'Resize', 31, 7), ('Gradeb23', 'Unload', 31, 8), ('Gradeb23', 'KeyDown', 31, 4), ('Gradeb23', 'Paint', 31, 6)]
+ form Gradeb24 seg None ctrls 9 events 5 Counter({'File': 1, 'FilePrint': 1, 'FileExport': 1, 'FileExit': 1, 'Edit': 1, 'EditCopy': 1, 'Options': 1, 'Window': 1, 'WindowArrangeAll': 1})
+   ev sample [('Gradeb24', 'Load', 32, 5), ('Gradeb24', 'Resize', 32, 7), ('Gradeb24', 'Unload', 32, 8), ('Gradeb24', 'KeyDown', 32, 4), ('Gradeb24', 'Paint', 32, 6)]
+ form Gradeb25 seg None ctrls 14 events 9 Counter({'Label1': 1, 'Label2': 1, 'Label3': 1, 'DoneButton': 1, 'CancelButton': 1, 'Text1': 1, 'Text2': 1, 'Text3': 1, 'Combo1': 1, 'Label4': 1, 'Combo2': 1, 'Label5': 1, 'Label6': 1, 'Text4': 1})
+   ev sample [('Text3', 'GotFocus', 33, 7), ('Text3', 'KeyPress', 33, 8), ('Text2', 'GotFocus', 33, 5), ('Text2', 'KeyPress', 33, 6), ('Text1', 'GotFocus', 33, 3)]
+ form Gradeb26 seg None ctrls 22 events 3 Counter({'': 4, 'SelectButton': 1, 'CancelButton': 1, 'Combo1': 1, 'Combo2': 1, 'Label1': 1, 'Label2': 1, 'Check1': 1, 'Check2': 1, 'Check3': 1, 'Check4': 1, 'Label3': 1, 'Label4': 1, 'Combo3': 1, 'Combo4': 1, 'Check5': 1, 'Check6': 1, 'Check7': 1, 'Check8': 1})
+   ev sample [('CancelButton', 'Click', 34, 0), ('SelectButton', 'Click', 34, 2), ('Gradeb26', 'Load', 34, 1)]
+ form Gradeb27 seg None ctrls 22 events 4 Counter({'': 5, 'Check1': 1, 'DoneButton': 1, 'CancelButton': 1, 'Combo1': 1, 'Label4': 1, 'Combo2': 1, 'Label5': 1, 'Label1': 1, 'Combo3': 1, 'Label2': 1, 'Combo4': 1, 'Label3': 1, 'Combo5': 1, 'Label6': 1, 'Combo6': 1, 'Label7': 1, 'Text1': 1})
+   ev sample [('Check1', 'Click', 35, 1), ('CancelButton', 'Click', 35, 0), ('DoneButton', 'Click', 35, 2), ('Gradeb27', 'Load', 35, 3)]
+ form Gradeb28 seg None ctrls 24 events 9 Counter({'': 14, 'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'DoneButton': 1, 'Text1': 1, 'Combo1': 1, 'Frame1': 1, 'Option1': 1, 'Check1': 1})
+   ev sample [('Option1', 'Click', 36, 5), ('Text1', 'GotFocus', 36, 7), ('Text1', 'KeyPress', 36, 8), ('Combo1', 'Click', 36, 1), ('CancelButton', 'Click', 36, 0)]
+ form Gradebk1 seg None ctrls 111 events 106 Counter({'FileScore': 1, 'FileScoreSave': 1, 'FileScoreImport': 1, 'FileScoreExport': 1, 'FileScoreExit': 1, 'EdScore': 1, 'EditScoreCopy': 1, 'EditScorePaste': 1, 'EditScoreSelect': 1, 'EditScoreSetValue': 1, 'File': 1, 'FileSelectDir': 1, 'FilePassword': 1, 'FileSepBar0': 1, 'FilePrint': 1, 'FilePrinterSetup': 1, 'FilePrinterMargins': 1, 'FileSepBar1': 1, 'FileExport': 1, 'FileBackup': 1, 'FileRestore': 1, 'FileSepBar2': 1, 'FileExit': 1, 'MainEdit': 1, 'EditCopy': 1, 'Term': 1, 'TermSelect': 1, 'TermList': 1, 'TermDelete': 1, 'TermCustom': 1, 'Class': 1, 'ClassSelect': 1, 'ClassList': 1, 'ClassAdd': 1, 'ClassDelete': 1, 'ClassRevise': 1, 'ClassCombine': 1, 'ClassPrint': 1, 'Students': 1, 'StudentList': 1, 'StudentAdd': 1, 'StudentDelete': 1, 'StudentRevise': 1, 'StudentReorder': 1, 'StudentExtract': 1, 'StudentAttendance': 1, 'AttendEdit': 1, 'AttendList': 1, 'Tasks': 1, 'TaskList': 1, 'TaskAdd': 1, 'TaskDelete': 1, 'TaskRevise': 1, 'TaskReorder': 1, 'HScroll1': 1, 'VScroll1': 1, 'Picture1': 1, 'TaskCustom': 1, 'TaskTransfer': 1, 'ScoreS': 1, 'ScoreList': 1, 'ScoreAdd': 1, 'ScoreEdit': 1, 'ScorePrevious': 1, 'ScoreTransfer': 1, 'ScoreDistribution': 1, 'ScoreChart': 1, 'ScoreScale': 1, 'Grades': 1, 'GradeList': 1, 'GradeDistribution': 1, 'GradeChart': 1, 'GradeCust': 1, 'GradeInp': 1, 'GradeOver': 1, 'Miscellaneous': 1, 'MiscCategoryNames': 1, 'Grid1': 1, 'MiscCategoryWeights': 1, 'MiscInterimWeights': 1, 'MiscSelectedTasks': 1, 'MiscGradingCurves': 1, 'MiscFinalScoreReqd': 1, 'MiscReportFonts': 1, 'MiscChartFonts': 1, 'MiscNote': 1, 'MiscAttend': 1, 'MiscFileNames': 1, 'Help': 1, 'HelpIndex': 1, 'Picture2': 1, 'Image1': 1, 'Image2': 1, 'Line1': 1, 'Line2': 1, 'Line3': 1, 'Text1': 1, 'Label1': 1, 'Line4': 1, 'Image3': 1, 'HlpCommands': 1, 'HelpRegistration': 1, 'HelpSepBar1': 1, 'HelpUsingHelp': 1, 'HelpSepBar2': 1, 'Image4': 1, 'Line6': 1, 'Text2': 1, 'Image5': 1, 'Image6': 1, 'HelpAbout': 1})
+   ev sample [('Text2', 'KeyPress', 37, 109), ('Grid1', 'KeyPress', 37, 47), ('Grid1', 'RowColChange', 37, 48), ('Text1', 'KeyPress', 37, 108), ('Image2', 'Click', 37, 61)]
+ form Gradeb29 seg None ctrls 9 events 3 Counter({'BackupButton': 1, 'Frame1': 1, 'CancelButton': 1, 'Option1': 1, 'Label1': 1, 'Label2': 1, 'List1': 1, '': 1, 'Combo1': 1})
+   ev sample [('CancelButton', 'Click', 38, 1), ('BackupButton', 'Click', 38, 0), ('Gradeb29', 'Load', 38, 2)]
+ form Gradeb30 seg None ctrls 12 events 4 Counter({'': 5, 'RestoreButton': 1, 'Frame1': 1, 'CancelButton': 1, 'Option1': 1, 'List1': 1, 'Label2': 1, 'Label1': 1})
+   ev sample [('CancelButton', 'Click', 39, 0), ('RestoreButton', 'Click', 39, 3), ('Gradeb30', 'Load', 39, 1), ('Gradeb30', 'Unload', 39, 2)]
+ form Gradeb31 seg None ctrls 5 events 6 Counter({'Dir1': 1, 'Label1': 1, 'SelectButton': 1, 'CancelButton': 1, 'Drive1': 1})
+   ev sample [('Drive1', 'Change', 40, 3), ('Dir1', 'Change', 40, 1), ('Dir1', 'KeyPress', 40, 2), ('CancelButton', 'Click', 40, 0), ('SelectButton', 'Click', 40, 5)]
+ form Gradeb42 seg None ctrls 8 events 9 Counter({'ReviseButton': 1, 'DoneButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Combo1': 1, 'Text1': 1, 'Check1': 1})
+   ev sample [('Check1', 'Click', 41, 1), ('Text1', 'GotFocus', 41, 7), ('Text1', 'KeyPress', 41, 8), ('Combo1', 'Click', 41, 2), ('CancelButton', 'Click', 41, 0)]
+ form Gradeb33 seg None ctrls 7 events 6 Counter({'ExtractButton': 1, 'CancelButton': 1, 'Label1': 1, 'List1': 1, 'Frame1': 1, 'Option1': 1, 'Text1': 1})
+   ev sample [('Text1', 'GotFocus', 42, 4), ('Text1', 'KeyPress', 42, 5), ('Option1', 'Click', 42, 3), ('CancelButton', 'Click', 42, 0), ('ExtractButton', 'Click', 42, 1)]
+ form Gradeb17 seg None ctrls 21 events 13 Counter({'': 3, 'AddButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'Combo2': 1, 'DoneButton': 1, 'Label5': 1, 'Text1': 1, 'Label6': 1, 'Label7': 1, 'Check1': 1, 'Frame1': 1, 'Label8': 1, 'Check3': 1, 'Check2': 1})
+   ev sample [('Check3', 'Click', 43, 3), ('Check1', 'Click', 43, 2), ('Text1', 'GotFocus', 43, 10), ('Text1', 'KeyDown', 43, 11), ('Text1', 'KeyPress', 43, 12)]
+ form Gradebk4 seg None ctrls 4 events 4 Counter({'List1': 1, 'Label1': 1, 'DeleteButton': 1, 'CancelButton': 1})
+   ev sample [('List1', 'DblClick', 44, 3), ('CancelButton', 'Click', 44, 0), ('DeleteButton', 'Click', 44, 1), ('Gradebk4', 'Load', 44, 2)]
+ form Gradeb36 seg None ctrls 8 events 8 Counter({'Text1': 1, 'DoneButton': 1, 'CancelButton': 1, 'Edit': 1, 'EditCut': 1, 'EditCopy': 1, 'EditPaste': 1, 'Help': 1})
+   ev sample [('CancelButton', 'Click', 45, 0), ('DoneButton', 'Click', 45, 1), ('Edit', 'Click', 45, 2), ('EditCut', 'Click', 45, 4), ('EditCopy', 'Click', 45, 3)]
+ form Gradeb32 seg None ctrls 9 events 9 Counter({'ReviseButton': 1, 'DoneButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Combo1': 1, 'Text1': 1, 'Frame1': 1, 'Option1': 1})
+   ev sample [('Option1', 'Click', 46, 5), ('Text1', 'GotFocus', 46, 7), ('Text1', 'KeyPress', 46, 8), ('Combo1', 'Click', 46, 1), ('CancelButton', 'Click', 46, 0)]
+ form Gradeb38 seg None ctrls 4 events 3 Counter({'DoneButton': 1, 'List1': 1, 'Label1': 1, 'CancelButton': 1})
+   ev sample [('CancelButton', 'Click', 47, 0), ('DoneButton', 'Click', 47, 1), ('Gradeb38', 'Load', 47, 2)]
+ form Gradeb39 seg None ctrls 3 events 3 Counter({'Text1': 1, 'Command1': 1, 'Label1': 1})
+   ev sample [('Text1', 'KeyPress', 48, 2), ('Command1', 'Click', 48, 0), ('Gradeb39', 'Load', 48, 1)]
+ form Gradeb40 seg None ctrls 16 events 13 Counter({'': 3, 'ScaleButton': 1, 'Text3': 1, 'Label1': 1, 'Label4': 1, 'CancelButton': 1, 'Combo1': 1, 'Picture1': 1, 'Frame1': 1, 'Option1': 1, 'Label2': 1, 'Text1': 1, 'Label3': 1, 'Text2': 1})
+   ev sample [('Text3', 'GotFocus', 49, 12), ('Text3', 'KeyPress', 49, 13), ('Combo1', 'Click', 49, 1), ('Text2', 'GotFocus', 49, 10), ('Text2', 'KeyPress', 49, 11)]
+ form Gradeb41 seg None ctrls 10 events 6 Counter({'CustomizeButton': 1, 'CancelButton': 1, 'Frame1': 1, 'Option1': 1, 'Combo1': 1, 'Label1': 1, 'List1': 1, 'Combo2': 1, 'Frame2': 1, 'Option2': 1})
+   ev sample [('List1', 'Click', 50, 4), ('Option1', 'Click', 50, 5), ('CancelButton', 'Click', 50, 0), ('CustomizeButton', 'Click', 50, 1), ('Gradeb41', 'Load', 50, 2)]
+ form Gradeb22 seg None ctrls 7 events 8 Counter({'ReviseButton': 1, 'DoneButton': 1, 'CancelButton': 1, 'Label1': 1, 'Label2': 1, 'Combo1': 1, 'Text1': 1})
+   ev sample [('Text1', 'GotFocus', 51, 6), ('Text1', 'KeyPress', 51, 7), ('Combo1', 'Click', 51, 1), ('CancelButton', 'Click', 51, 0), ('DoneButton', 'Click', 51, 2)]
+ form Gradeb43 seg None ctrls 4 events 5 Counter({'Label1': 1, 'Text1': 1, 'Command1': 1, 'Check1': 1})
+   ev sample [('Command1', 'Click', 52, 0), ('Text1', 'GotFocus', 52, 2), ('Text1', 'KeyPress', 52, 3), ('Text1', 'LostFocus', 52, 4), ('Gradeb43', 'Load', 52, 1)]
+ form Gradeb12 seg None ctrls 11 events 15 Counter({'OKButton': 1, 'CancelButton': 1, 'Frame1': 1, 'Label1': 1, 'Label2': 1, 'Text1': 1, 'Text2': 1, 'Label3': 1, 'Label4': 1, 'Text3': 1, 'Text4': 1})
+   ev sample [('Text4', 'GotFocus', 53, 12), ('Text4', 'KeyPress', 53, 13), ('Text4', 'LostFocus', 53, 14), ('Text2', 'GotFocus', 53, 6), ('Text2', 'KeyPress', 53, 7)]
+ form Gradeb11 seg None ctrls 12 events 5 Counter({'': 2, 'ReviseButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Label2': 1, 'Label3': 1, 'Text2': 1, 'Label4': 1, 'Text3': 1, 'Label5': 1})
+   ev sample [('Combo1', 'Click', 54, 1), ('CancelButton', 'Click', 54, 0), ('ReviseButton', 'Click', 54, 4), ('Gradeb11', 'Load', 54, 2), ('Gradeb11', 'Unload', 54, 3)]
+ form Gradeb18 seg None ctrls 45 events 15 Counter({'': 11, 'ListButton': 1, 'CancelButton': 1, 'Label1': 1, 'Combo1': 1, 'Option8': 1, 'Option9': 1, 'Option10': 1, 'Check1': 1, 'Check7': 1, 'Check2': 1, 'Label2': 1, 'Label3': 1, 'Label4': 1, 'Combo2': 1, 'Frame7': 1, 'Option11': 1, 'Frame1': 1, 'Option1': 1, 'Option2': 1, 'Frame2': 1, 'Option3': 1, 'Option4': 1, 'Check8': 1, 'Frame3': 1, 'Check3': 1, 'Check4': 1, 'Check5': 1, 'Check6': 1, 'Frame4': 1, 'Option5': 1, 'Frame5': 1, 'Option6': 1, 'Frame6': 1, 'Option7': 1})
+   ev sample [('Combo2', 'Click', 55, 7), ('Combo2', 'KeyPress', 55, 8), ('Option5', 'Click', 55, 14), ('Check1', 'Click', 55, 1), ('Check2', 'Click', 55, 2)]
+  mod seg4 seg 4 procs 44 bound 0 inc 10 Counter({1: 7, 2: 2, 8: 1})
+  mod seg5 seg 5 procs 37 bound 0 inc 13 Counter({1: 9, 2: 2, 3: 2})
+  mod seg6 seg 6 procs 17 bound 0 inc 1 Counter({1: 1})
+  mod seg7 seg 7 procs 22 bound 0 inc 13 Counter({1: 8, 2: 4, 3: 1})
+  mod seg8 seg 8 procs 21 bound 0 inc 2 Counter({1: 2})
+  mod Gradebk1 seg 37 procs 111 bound 106 inc 2 Counter({1: 2})

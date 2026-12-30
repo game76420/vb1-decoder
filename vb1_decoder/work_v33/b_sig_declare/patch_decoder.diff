@@ -1,0 +1,126 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -7420,7 +7420,10 @@
+ def _vb23_parse_forms(ne, version):
+     """回傳 (forms, project, global_rcdata, skipped)。
+     forms: [{rcdata_id, name, controls(含空名), count_byte}]"""
+-    magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
++    # 第三十三輪 B：表單定義第 4 byte 0x00/0x80 兩型皆為真表單
++    # （0x80 型散裝 .FRM 已於第二十四輪 D 實測，exe 內此前漏收：
++    # sig34 語料 31 張、declare99 語料 59 張，致其事件處理器全未綁定）。
++    magic3 = b"\xff\xcc\x2b" if version == 2 else b"\xff\xcc\x2c"
+     project = None
+     global_blob = None
+     form_defs = {}
+@@ -7434,7 +7437,8 @@
+             project = parse_project_info(blob)
+         elif res["id"] == 2:
+             global_blob = blob
+-        elif blob[:4] == magic:
++        elif blob[:3] == magic3 and len(blob) > 3 \
++                and blob[3] in (0x00, 0x80):
+             form_defs[res["id"]] = blob
+         elif res["id"] > 2:
+             names = _vb23_parse_name_list(blob)
+@@ -14546,13 +14550,18 @@
+     事件參照 = 串流尾段 ff<count> + count*u16 處理器陣列
+     （index=eventmap 序號，值=proc_desc_off+1，0=無處理器；
+     第二十三輪 B 定案，含表單本體 ff17 尾段）。"""
+-    magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
++    # 第三十三輪 B：表單定義第 4 byte 0x00/0x80 兩型皆為真表單
++    # （0x80 型散裝 .FRM 已於第二十四輪 D 實測，exe 內此前漏收：
++    # sig34 語料 31 張、declare99 語料 59 張，致其事件處理器全未綁定）。
++    magic3 = b"\xff\xcc\x2b" if version == 2 else b"\xff\xcc\x2c"
+     by_id = {f["rcdata_id"]: f for f in forms}
+     for res in ne.resources:
+         if res["type"] != "RCDATA":
+             continue
+         blob = ne.resource_bytes(res)
+-        if blob[:4] != magic or res["id"] not in by_id:
++        if blob[:3] != magic3 or len(blob) <= 3 \
++                or blob[3] not in (0x00, 0x80) \
++                or res["id"] not in by_id:
+             continue
+         form = by_id[res["id"]]
+         count = blob[4] if len(blob) > 4 else 0
+@@ -19119,6 +19128,36 @@
+     # PrinterPort(LPSTR szPortName)，與既有 B 層
+     # PrinterName(LPSTR) 同形；LPSTR 作 ByVal String。
+     'vbprint|printerport|1': ('S4', 0, 'E'),
++    # 第三十三輪 B：F 層＝第三方 DLL 本體靜態反組譯證據
++    # （語料內 DLL 只反組譯不執行；lret imm=frame 清理量、
++    # [bp+disp] 存取寬度/far 指標載入定引數形，型別仍屬
++    # 推定與證實分開計，守衛同上）。證據彙整見
++    # work_v33/b_sig_declare/dll_probe2.log：
++    # PrinterDialog lret2 單 word 引數；EnumWins lret6、
++    # [bp+0xa] word 旗標、[bp+6] far 指標寫 word（hwnd
++    # 陣列首元素）；SortT/SortT2 同體（dx 旗標別）lret14、
++    # 寬 [2,2,4,2,2,2] arg3 far 指標（與 SortT2 呼叫點
++    # 寬度證據一致）；Find lret12 三 far 指標、arg2/arg3
++    # 首 word 為 HLSTR 長度、arg1 far 指標型別未定作 Any；
++    # Jlongtoqwk lret20 五 far 指標、arg1 讀 dword、
++    # arg2-5 寫 word；JQWKToLong lret16 四 far 指標讀
++    # byte 回 Long；CHESS Test lret2 word 引數自加倍、
++    # TestString lret4 far 指標字串複製至靜態緩衝；
++    # Stab_NED lret16/Train_NED lret20 全 far 指標、
++    # arg1 呼叫點字串實參、其餘陣列位址作 Any。
++    # MhPeekByte/MhPokeByte 無 DLL 本體、公開原型未驗證，
++    # 不入表（維持未解，不以外部知識灌分）。
++    'chess|test|1': ('I2', 1, 'F'),
++    'chess|teststring|1': ('S4', 1, 'F'),
++    'jqwk|jlongtoqwk|5': ('l4,i2,i2,i2,i2', 1, 'F'),
++    'jqwk|jqwktolong|4': ('i2,i2,i2,i2', 1, 'F'),
++    'nedcalc|stab_ned|4': ('S4,A4,A4,A4', 1, 'F'),
++    'nedcalc|train_ned|5': ('S4,A4,A4,A4,A4', 1, 'F'),
++    'printenv|printerdialog|1': ('I2', 1, 'F'),
++    'qpro200|enumwins|2': ('I2,i2', 1, 'F'),
++    'qpro200|find|3': ('A4,S4,S4', 1, 'F'),
++    'qpro200|sortt|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
++    'qpro200|sortt2|6': ('I2,I2,A4,I2,I2,I2', 1, 'F'),
+ }
+ # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+ # 守衛衝突時才試，來源仍標 D 推定）
+@@ -19424,6 +19463,7 @@
+     "C": "VB1 語料 Declare 記錄真型別轉移",
+     "D": "Win16 API 標準 VB 宣告對照（API Viewer 慣例，未實測）",
+     "E": "公開第三方宣告對照（廠商/範例宣告檔，推定）",
++    "F": "第三方 DLL 本體靜態反組譯證據（lret/bp 存取，推定）",
+ }
+ 
+ 
+@@ -19461,7 +19501,7 @@
+             # （WinHelp D4 vs B3、SetWindowPos A7 vs B4）。
+             if call_sites or not cands:
+                 return None, 0, None, None
+-            for _prio in ("D", "E", "A", "C", "B"):
++            for _prio in ("D", "E", "A", "C", "B", "F"):
+                 _top = [(k, v) for k, v in cands if v[2] == _prio]
+                 if len(_top) == 1:
+                     cands = _top
+@@ -20601,7 +20641,7 @@
+     total["declare_typed_complete_zeroarg"] = sum(
+         1 for d in declares
+         if d.get("signature_typed_complete_zeroarg"))
+-    for _src in ("a", "b", "c", "d", "e"):
++    for _src in ("a", "b", "c", "d", "e", "f"):
+         total[f"declare_transfer_{_src}"] = sum(
+             1 for d in declares
+             if d.get("transfer_source") == _src.upper())
+@@ -21916,13 +21956,15 @@
+         if forms:
+             return forms
+     if version in (2, 3):
+-        magic = b"\xff\xcc\x2b\x00" if version == 2 else b"\xff\xcc\x2c\x00"
++        # 第三十三輪 B：同 _vb23_parse_forms，0x00/0x80 兩型皆收
++        magic3 = b"\xff\xcc\x2b" if version == 2 else b"\xff\xcc\x2c"
+         for form in report.get("forms") or []:
+             blob = blobs.get(form.get("rcdata_id"))
+             controls = []
+             pictures = []
+             appearance = form.get("appearance")
+-            if blob and blob[:4] == magic:
++            if blob and blob[:3] == magic3 and len(blob) > 3 \
++                    and blob[3] in (0x00, 0x80):
+                 recs, _anoms, _s, _a, _e = _fp_parse_vb23_record_list(blob)
+                 names = form.get("controls") or []
+                 for rec in recs:

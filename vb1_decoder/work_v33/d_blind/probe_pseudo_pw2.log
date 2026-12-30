@@ -1,0 +1,7 @@
+seg4 seg4_Proc1 7         var_seg4_0074 = Asc(Mid$(var_seg4_0070, (local_0076 + 1), 1))  ' partial @0xfc8
+seg4 seg4_Proc1 8         If ((Len(var_seg4_0074) = 1)) Then  ' @0xfe8
+seg4 seg4_Proc1 11         var_seg4_0072 = (var_seg4_0072 & var_seg4_0074)  ' @0x1010
+seg4 seg4_Proc1 12         var_seg4_0074 = Asc(Mid$(var_seg4_0070, local_0076, 1))  ' partial @0x1020
+seg4 seg4_Proc1 13         If ((Len(var_seg4_0074) = 1)) Then  ' @0x103a
+seg4 seg4_Proc1 16         var_seg4_0072 = (var_seg4_0072 & var_seg4_0074)  ' @0x1062
+stmt 314 restored 310 partial 4 desync 0

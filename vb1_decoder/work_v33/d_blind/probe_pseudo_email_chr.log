@@ -1,0 +1,44 @@
+seg4 seg4_Proc0 27         var_seg4_0024 = (((var_seg4_0024 & Chr$(13)) & Chr$(13)) & "(Try deleting any zero byte files in your Email user directory.)")  ' @0x1b2
+seg4 seg4_Proc12 109     var_seg4_00ec = (((((((Chr$(Val(var_seg4_00dc)) & Chr$(Val(var_seg4_00de))) & Chr$(Val(var_seg4_00e0))) & Chr$(Val(var_seg4_00e2))) & Chr$(Val(var_seg4_00e4))) & Chr$(Val(var_seg4_00e6))) & Chr$(Val(var_seg4_00e8))) & Chr$(Val(var_seg4_00ea)))  ' @0x13f6
+seg4 seg4_Proc12 120         var_seg4_00f4 = ((((var_seg4_00f4 & Chr$(13)) & Chr$(10)) & Chr$(13)) & Chr$(10))  ' @0x1572
+seg4 seg4_Proc12 122         var_seg4_00f4 = ((((var_seg4_00f4 & Chr$(13)) & Chr$(10)) & Chr$(13)) & Chr$(10))  ' @0x15e6
+seg4 seg4_Proc12 124             var_seg4_00f4 = (((var_seg4_00f4 & local_00f6) & Chr$(13)) & Chr$(10))  ' partial @0x161e
+seg4 seg4_Proc12 154     var_seg4_0104 = ((("Error in Main " & Error$) & Chr$(13)) & Chr$(13))  ' @0x17d0
+seg4 seg4_Proc21 36     Call seg4_Proc3(var_seg4_015c, Chr$(34), Chr$(127))  ' @0x21be
+seg4 seg4_Proc23 57         Call seg4_Proc3(var_seg4_0176, Chr$(34), Chr$(127))  ' @0x286e
+seg4 seg4_Proc23 90             var_seg4_018c = (((var_seg4_018c & Chr$(13)) & "Send file = ") & var_seg4_0182)  ' @0x2a90
+Editor EditInsertTab_Click 2     var_seg6_004a.prop_1b = Chr$(9)  ' @0x102
+Editor MsgSubj_KeyPress 4         SendKeys Chr$(9), 0  ' @0xa80
+Editor MsgTo_KeyPress 4         SendKeys Chr$(9), 0  ' @0xb88
+Editor SendButton_Click 4     var_seg6_00ec = (Chr$(13) & Chr$(10))  ' @0x1066
+MailBox MailBox_Proc7 28             var_seg7_006e = (((((var_seg7_006e & Chr$(13)) & Chr$(13)) & "Can't find path: ") & var_seg7_0068) & var_seg7_0034)  ' @0x876
+MailBox MailBox_Proc7 30             var_seg7_006e = ((((((var_seg7_006e & Chr$(13)) & Chr$(13)) & "Can't find path: ") & var_seg7_0068) & "\") & var_seg7_0034)  ' @0x8c8
+MailBox MailBox_Proc7 32             var_seg7_006e = ((((var_seg7_006e & Chr$(13)) & Chr$(13)) & "Can't find path: ") & var_seg7_006a)  ' @0x926
+MailBox MailBox_Proc7 34             var_seg7_006e = ((((var_seg7_006e & Chr$(13)) & Chr$(13)) & "Can't find path: ") & var_seg7_006a)  ' @0x972
+MailBox MailBox_Proc7 38     var_seg7_006e = ((((var_seg7_006e & Chr$(13)) & Chr$(13)) & "The route through algorithm was:") & Str$(local_006c))  ' @0x9ba；Str$（dispatch id45）
+MailBox MailBox_Proc14 2     var_seg7_0130 = (Chr$(13) & Chr$(10))  ' @0x1c4e
+MailBox MailList_Click 11     Call seg4_Proc3(var_seg7_0152, Chr$(127), Chr$(34))  ' @0x2376
+MailBox MailBox_Proc30 2     var_seg7_016c = (var_seg7_016c & Chr$(13))  ' @0x259c
+MailBox MailBox_Proc30 5         If ((var_seg7_0170 = Chr$(13))) Then  ' @0x25dc
+MailBox MailBox_Proc30 12         ElseIf ((var_seg7_0170 <> Chr$(10))) Then  ' @0x2640
+MailBox Timer1_Timer 50     var_seg7_019e = ((("Error in Timer1: " & Error$) & Chr$(13)) & Chr$(13))  ' @0x2c72
+MailBox Timer1_Timer 51     var_seg7_019e = (((var_seg7_019e & "Path: ") & CurDir$()) & Chr$(13))  ' @0x2ca6
+MailBox MailBox_Proc34 20         var_seg7_01a4 = ((var_seg7_01a4 & Chr$(13)) & Chr$(13))  ' @0x2efc
+MailBox MailBox_Proc35 3     var_seg7_01a6 = (((var_seg7_01a6 & " freeware Email plus the following:") & Chr$(13)) & Chr$(13))  ' @0x306a
+MailBox MailBox_Proc35 4     var_seg7_01a6 = ((var_seg7_01a6 & "     Save the messages you send") & Chr$(13))  ' @0x30b2
+MailBox MailBox_Proc35 5     var_seg7_01a6 = ((var_seg7_01a6 & "     Attach multiple files to a message") & Chr$(13))  ' @0x30ee
+MailBox MailBox_Proc35 6     var_seg7_01a6 = ((var_seg7_01a6 & "     Create, save, and recall named distribution lists") & Chr$(13))  ' @0x3132
+MailBox MailBox_Proc35 7     var_seg7_01a6 = ((var_seg7_01a6 & "     Easy-to-use DOS version") & Chr$(13))  ' @0x3186
+MailBox MailBox_Proc35 8     var_seg7_01a6 = ((var_seg7_01a6 & "     Open attached files from within Email") & Chr$(13))  ' @0x31c0
+MailBox MailBox_Proc35 9     var_seg7_01a6 = ((var_seg7_01a6 & "     Message receipt acknowledgment") & Chr$(13))  ' @0x3208
+MailBox MailBox_Proc35 10     var_seg7_01a6 = ((var_seg7_01a6 & "     Message encryption") & Chr$(13))  ' @0x3248
+MailBox MailBox_Proc35 11     var_seg7_01a6 = ((var_seg7_01a6 & "     100% compatible with freeware Email") & Chr$(13))  ' @0x327c
+MailBox MailBox_Proc35 12     var_seg7_01a6 = (((var_seg7_01a6 & "     And many more features") & Chr$(13)) & Chr$(13))  ' @0x32c2
+MailBox MailBox_Proc35 15     var_seg7_01a6 = ((var_seg7_01a6 & Chr$(13)) & Chr$(13))  ' @0x33c8
+MailBox MailBox_Proc35 27         var_seg7_01a6 = (((var_seg7_01a6 & " ") & Chr$(13)) & Chr$(13))  ' @0x3750
+MailBox MailBox_Proc35 31         var_seg7_01a6 = (((var_seg7_01a6 & " ") & Chr$(13)) & Chr$(13))  ' @0x3880
+Reply EditInsertTab_Click 2     var_seg8_003e.prop_1b = Chr$(9)  ' @0x104
+Reply SendButton_Click 3     var_seg8_00e8 = (Chr$(13) & Chr$(10))  ' @0xc9e
+OptionsForm MonoChromeCheck_Click 0 Sub MonoChromeCheck_Click()  ' 事件處理器證實：控制項真名（表單定義）+事件名（尾段 index + 事件表）；原名拼法推定（CheckBox（推定），index 0）
+HelpForm List1_Click 52     var_seg13_006e = ((var_seg13_006e & Chr$(13)) & Chr$(13))  ' @0x1650
+stmt 2270 restored 2261 partial 9 desync 0

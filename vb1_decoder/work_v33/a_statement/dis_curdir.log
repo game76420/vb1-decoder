@@ -1,0 +1,127 @@
+
+=== VB3 handler 0x5387 bytes e8 b5 25 52 02 01 e8 af 25 53 7d 00 e8 c2 25 3e 9d 00 e8 bc 25 40 3f 01 b9 01 00 eb 04 40 01 33 c9 ba ae 53 e9 e4 c0 51 e8 ba 25 4b 83 c4 04 36
+    5387:	e8 b5 25             	call   0x793f
+    538a:	52                   	push   %dx
+    538b:	02 01                	add    (%bx,%di),%al
+    538d:	e8 af 25             	call   0x793f
+    5390:	53                   	push   %bx
+    5391:	7d 00                	jge    0x5393
+    5393:	e8 c2 25             	call   0x7958
+    5396:	3e 9d                	ds popf
+    5398:	00 e8                	add    %ch,%al
+    539a:	bc 25 40             	mov    $0x4025,%sp
+    539d:	3f                   	aas
+    539e:	01 b9 01 00          	add    %di,0x1(%bx,%di)
+    53a2:	eb 04                	jmp    0x53a8
+    53a4:	40                   	inc    %ax
+    53a5:	01 33                	add    %si,(%bp,%di)
+    53a7:	c9                   	leave
+    53a8:	ba ae 53             	mov    $0x53ae,%dx
+    53ab:	e9 e4 c0             	jmp    0x1492
+    53ae:	51                   	push   %cx
+    53af:	e8 ba 25             	call   0x796c
+    53b2:	4b                   	dec    %bx
+    53b3:	83 c4 04             	add    $0x4,%sp
+    53b6:	36 8e 06 f4 1c       	mov    %ss:0x1cf4,%es
+    53bb:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+    53c0:	26 ad                	lods   %es:(%si),%ax
+    53c2:	ff e0                	jmp    *%ax
+    53c4:	03 01                	add    (%bx,%di),%ax
+    53c6:	e8                   	.byte 0xe8
+
+=== VB3 handler 0x4697 bytes 16 72 02 e8 55 cb 36 8b 16 72 02 e9 34 ff 36 c7 06 74 02 07 00 eb 07 36 c7 06 74 02 05 00 0a e4 78 dc 5b 53 0a ff 78 ab 42 74 0a e8 a8 01 e8 a5
+    4697:	16                   	push   %ss
+    4698:	72 02                	jb     0x469c
+    469a:	e8 55 cb             	call   0x11f2
+    469d:	36 8b 16 72 02       	mov    %ss:0x272,%dx
+    46a2:	e9 34 ff             	jmp    0x45d9
+    46a5:	36 c7 06 74 02 07 00 	movw   $0x7,%ss:0x274
+    46ac:	eb 07                	jmp    0x46b5
+    46ae:	36 c7 06 74 02 05 00 	movw   $0x5,%ss:0x274
+    46b5:	0a e4                	or     %ah,%ah
+    46b7:	78 dc                	js     0x4695
+    46b9:	5b                   	pop    %bx
+    46ba:	53                   	push   %bx
+    46bb:	0a ff                	or     %bh,%bh
+    46bd:	78 ab                	js     0x466a
+    46bf:	42                   	inc    %dx
+    46c0:	74 0a                	je     0x46cc
+    46c2:	e8 a8 01             	call   0x486d
+    46c5:	e8 a5 01             	call   0x486d
+    46c8:	0c 01                	or     $0x1,%al
+    46ca:	ff e1                	jmp    *%cx
+    46cc:	e8 9e 01             	call   0x486d
+    46cf:	83 c4 06             	add    $0x6,%sp
+    46d2:	0c 01                	or     $0x1,%al
+    46d4:	ff e1                	jmp    *%cx
+    46d6:	c9                   	leave
+
+=== VB2 handler 0x4690 bytes e8 25 00 eb eb 30 01 58 3c 08 74 0c 50 e8 18 00 fe c8 74 dc b0 ff eb d8 68 05 02 e8 6d 25 49 33 c0 0b d2 75 cb 48 eb c8 5f 5b 8b c3 03 db 2e ff
+    4690:	e8 25 00             	call   0x46b8
+    4693:	eb eb                	jmp    0x4680
+    4695:	30 01                	xor    %al,(%bx,%di)
+    4697:	58                   	pop    %ax
+    4698:	3c 08                	cmp    $0x8,%al
+    469a:	74 0c                	je     0x46a8
+    469c:	50                   	push   %ax
+    469d:	e8 18 00             	call   0x46b8
+    46a0:	fe c8                	dec    %al
+    46a2:	74 dc                	je     0x4680
+    46a4:	b0 ff                	mov    $0xff,%al
+    46a6:	eb d8                	jmp    0x4680
+    46a8:	68 05 02             	push   $0x205
+    46ab:	e8 6d 25             	call   0x6c1b
+    46ae:	49                   	dec    %cx
+    46af:	33 c0                	xor    %ax,%ax
+    46b1:	0b d2                	or     %dx,%dx
+    46b3:	75 cb                	jne    0x4680
+    46b5:	48                   	dec    %ax
+    46b6:	eb c8                	jmp    0x4680
+    46b8:	5f                   	pop    %di
+    46b9:	5b                   	pop    %bx
+    46ba:	8b c3                	mov    %bx,%ax
+    46bc:	03 db                	add    %bx,%bx
+    46be:	2e ff a7 65 46       	jmp    *%cs:0x4665(%bx)
+    46c3:	5f                   	pop    %di
+    46c4:	5b                   	pop    %bx
+    46c5:	03 db                	add    %bx,%bx
+    46c7:	2e ff a7 53 46       	jmp    *%cs:0x4653(%bx)
+    46cc:	83 c4 04             	add    $0x4,%sp
+    46cf:	83                   	.byte 0x83
+
+=== VB2 handler 0x4680 bytes 98 50 26 ad ff e0 2f 01 e8 2d 00 48 eb ee 31 01 e8 25 00 eb eb 30 01 58 3c 08 74 0c 50 e8 18 00 fe c8 74 dc b0 ff eb d8 68 05 02 e8 6d 25 49 33
+    4680:	98                   	cbtw
+    4681:	50                   	push   %ax
+    4682:	26 ad                	lods   %es:(%si),%ax
+    4684:	ff e0                	jmp    *%ax
+    4686:	2f                   	das
+    4687:	01 e8                	add    %bp,%ax
+    4689:	2d 00 48             	sub    $0x4800,%ax
+    468c:	eb ee                	jmp    0x467c
+    468e:	31 01                	xor    %ax,(%bx,%di)
+    4690:	e8 25 00             	call   0x46b8
+    4693:	eb eb                	jmp    0x4680
+    4695:	30 01                	xor    %al,(%bx,%di)
+    4697:	58                   	pop    %ax
+    4698:	3c 08                	cmp    $0x8,%al
+    469a:	74 0c                	je     0x46a8
+    469c:	50                   	push   %ax
+    469d:	e8 18 00             	call   0x46b8
+    46a0:	fe c8                	dec    %al
+    46a2:	74 dc                	je     0x4680
+    46a4:	b0 ff                	mov    $0xff,%al
+    46a6:	eb d8                	jmp    0x4680
+    46a8:	68 05 02             	push   $0x205
+    46ab:	e8 6d 25             	call   0x6c1b
+    46ae:	49                   	dec    %cx
+    46af:	33 c0                	xor    %ax,%ax
+    46b1:	0b d2                	or     %dx,%dx
+    46b3:	75 cb                	jne    0x4680
+    46b5:	48                   	dec    %ax
+    46b6:	eb c8                	jmp    0x4680
+    46b8:	5f                   	pop    %di
+    46b9:	5b                   	pop    %bx
+    46ba:	8b c3                	mov    %bx,%ax
+    46bc:	03 db                	add    %bx,%bx
+    46be:	2e                   	cs
+    46bf:	ff                   	.byte 0xff
