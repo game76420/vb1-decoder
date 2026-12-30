@@ -27,7 +27,7 @@ EXCLUDE_DIRS = {"__pycache__", "scratch", "samples", "backup_v22", "repo",
                 "personal_src", "upx_old_test", "screenshots", "exports_v30","exports_v30_base", "verify"}
 EXCLUDE_SUFFIX = (".exe", ".dll", ".vbx", ".bin", ".pkl", ".pyc", ".zip", ".frx")
 # 舊程式副本：decoder/gui 本體各種 vXX 命名、*_decoder.py、backup 檔
-COPY_RE = re.compile(r"^(_scratch.*|vb1_decoder.*|vb1_gui.*|decoder(_v\d+.*|_copy)?|"
+COPY_RE = re.compile(r"^(pkg_.*|test_v\d+|.*_v\d+copy|_scratch.*|vb1_decoder.*|vb1_gui.*|decoder(_v\d+.*|_copy)?|"
                      r"gui(_v\d+.*|_copy)?|.*_decoder|backup_.*|.*_backup.*)\.py$|"
                      r"^.*_backup\.(json|txt|md)$")
 EXCLUDE_NAMES = {"base_records.json", "base_records_full.json",

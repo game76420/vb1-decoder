@@ -42,7 +42,7 @@ EXC_DIRS = {"__pycache__", "samples", "scratch", "patched", "backup_v22",
             "repo", "exports", "loose_frm", "tools_bin", "test_out",
             "exports_v22base", "exports_v23", "export_test", "verify",
             "loose_frm_before", "loose_frm_after"}
-COPY_RE = re.compile(r"^(_scratch.*|vb1_decoder.*|vb1_gui.*|decoder(_v\d+.*|_copy)?|"
+COPY_RE = re.compile(r"^(pkg_.*|test_v\d+|.*_v\d+copy|_scratch.*|vb1_decoder.*|vb1_gui.*|decoder(_v\d+.*|_copy)?|"
                      r"gui(_v\d+.*|_copy)?|.*_decoder|backup_.*|.*_backup.*)\.py$|"
                      r"^.*_backup\.(json|txt|md)$")
 for dirpath, dirnames, filenames in os.walk(HERE):

@@ -23,7 +23,7 @@ GUI＋表單預覽、311 支量化、AI 說明、證據分級；不宣稱超越
 **下載輕量包（建議）**：[vb1-decoder-v30-輕量.zip](vb1-decoder-v30-%E8%BC%95%E9%87%8F.zip)
 （533,907 B，SHA-256 `8b54b69492595dc8584f8df745c61df56b14595ccaee7b6aaa91371d634dcdb6`；核心+GUI+啟動檔+說明+LICENSE）
 **下載完整包**：[vb1-decoder-v30.zip](vb1-decoder-v30.zip)
-（40,854,367 B，SHA-256 `86df206f2659a4ebdf5159e47bea9dd881fdcad170a65dd6087432eed420eea2`；含歷輪研究證據）
+（40,443,518 B，SHA-256 `ffc8d0fd5398ca4079577a842d6275b4fa4c677e0f5483631fa496833ec35bd8`；含歷輪研究證據）
 **附帶遊戲**：《老鼠復仇記》（Rodent's Revenge）HTML 重製版
 https://game76420.github.io/vb1-decoder/game/
 

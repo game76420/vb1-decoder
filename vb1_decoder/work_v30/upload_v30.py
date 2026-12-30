@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""上傳 v29 staging（work_v29/repo）到 GitHub game76420/vb1-decoder
+"""上傳 v30 staging（work_v30/repo）到 GitHub game76420/vb1-decoder
 via Git Data API：以現行 main HEAD 為 base，只上傳與遠端 tree
 不同的檔；舊 zip/game/docs/NOTICE 不在 staging、原樣保留。
-log 存 upload_v29.log（base/清單/commit）。不含樣本/runtime/VBX。"""
+log 存 upload_v30.log（base/清單/commit）。不含樣本/runtime/VBX。"""
 import base64, hashlib, json, os, subprocess, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ STAGE = os.path.join(HERE, "repo")
 REPO = "game76420/vb1-decoder"
 token = subprocess.run(["gh", "auth", "token"], capture_output=True,
                        text=True, check=True).stdout.strip()
-LOG = open(os.path.join(HERE, "upload_v29.log"), "w", encoding="utf-8")
+LOG = open(os.path.join(HERE, "upload_v30.log"), "w", encoding="utf-8")
 def log(*a):
     s = " ".join(str(x) for x in a); print(s); LOG.write(s + "\n"); LOG.flush()
 
@@ -66,7 +66,7 @@ log("changed", len(tree), "of", len(files))
 assert tree, "no changes"
 new_tree = api("POST", "git/trees", {"base_tree": base_tree, "tree": tree})
 commit = api("POST", "git/commits", {
-    "message": "第二十九輪 v29：290 支語料、Tier B 定案、Declare 含推定 97.5%、Shrinker NE 解包、匯出 strict 435778、表單九維度 86.76%（desync 0）",
+    "message": "第三十輪 v30：311 支語料 94.47%、敘述長尾定案、Declare 含推定 98.66%、Shrinker 真樣本 3 支、匯出 strict 655450、表單九維度 87.79%（desync 0）",
     "tree": new_tree["sha"], "parents": [base_commit]})
 api("PATCH", "git/refs/heads/main", {"sha": commit["sha"]})
 log("commit", commit["sha"])
