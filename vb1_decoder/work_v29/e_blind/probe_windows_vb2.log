@@ -1,0 +1,35 @@
+
+=== VB2 0x22ee sim_operand=0 sem=(None, None, False) raw_before=00e8bcfeebe76100 raw=bf1000e850ffebdd6200bf3200e8fafe
+22d6: 	 ff e0                	jmp    *%ax
+22d8: 	 60                   	pusha
+22d9: 	 00 bf 10 00          	add    %bh,0x10(%bx)
+22dd: 	 e8 8d ff             	call   0x226d
+22e0: 	 eb f1                	jmp    0x22d3
+22e2: 	 61                   	popa
+22e3: 	 00 bf 10 00          	add    %bh,0x10(%bx)
+22e7: 	 e8 bc fe             	call   0x21a6
+22ea: 	 eb e7                	jmp    0x22d3
+22ec: 	 61                   	popa
+22ed: 	 00 bf 10 00          	add    %bh,0x10(%bx)
+22f1: 	 e8 50 ff             	call   0x2244
+22f4: 	 eb dd                	jmp    0x22d3
+22f6: 	 62 00                	bound  %ax,(%bx,%si)
+22f8: 	 bf 32 00             	mov    $0x32,%di
+22fb: 	 e8 fa fe             	call   0x21f8
+22fe: 	 eb d3                	jmp    0x22d3
+2300: 	 62 00                	bound  %ax,(%bx,%si)
+2302: 	 bf 32 00             	mov    $0x32,%di
+2305: 	 e8 65 ff             	call   0x226d
+2308: 	 eb c9                	jmp    0x22d3
+230a: 	 63 00                	arpl   %ax,(%bx,%si)
+230c: 	 bf 32 00             	mov    $0x32,%di
+230f: 	 e8 94 fe             	call   0x21a6
+2312: 	 eb bf                	jmp    0x22d3
+2314: 	 63 00                	arpl   %ax,(%bx,%si)
+2316: 	 bf 32 00             	mov    $0x32,%di
+2319: 	 e8 28 ff             	call   0x2244
+231c: 	 eb b5                	jmp    0x22d3
+231e: 	 5e                   	pop    %si
+231f: 	 00 55 8b             	add    %dl,-0x75(%di)
+2322: 	 ec                   	in     (%dx),%al
+2323: 	 9b d9 5e           	fstps  0x3a(%bp)

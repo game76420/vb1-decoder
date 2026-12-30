@@ -1,29 +1,29 @@
-# VB1/VB2/VB3 萬用解碼器（Visual Basic 1.0/2.0/3.0 p-code 反編譯器）v28
+# VB1/VB2/VB3 萬用解碼器（Visual Basic 1.0/2.0/3.0 p-code 反編譯器）v29
 
 純 Python 標準函式庫寫成的 Visual Basic 1.0/2.0/3.0
 （VBRUN100/200/300）p-code 靜態解碼器／反編譯器，附繁體中文
 GUI 與表單預覽。把 1990 年代 Win3.1 時代的 VB 程式解回可讀的
 偽 Basic、常數表、符號表、表單預覽與完成度報告。
 
-第二十八輪（2026-12-30）：原則一樣，朝超越競品，五路研究整合
-（完整簽名、Declare、IDE/PKLite、長尾/表單、盲測），
-語料擴至 **269 支**；全 269 支偽 Basic restored
-**439,172/468,529＝93.73%**、desync 0；全 248 支 93.63→93.76%；
-主 31 VB2 99.65%/VB3 99.71%；完整簽名證實 90.94%（含推定
-91.56% 分開計）；Declare 寬度唯一解 99.3%（型別完整證實
-43.4%、含轉移推定 95.2% 分開計）；PKLite NE 解包、strict
-278,097/278,098（IDE 實開未測）。
+第二十九輪（2026-12-30）：各項朝超越競品，五路研究整合
+（Tier B 長尾、完整簽名/Declare、IDE/Shrinker、表單九維度、
+盲測），語料擴至 **290 支**；全 290 支偽 Basic restored
+**457,231/487,541＝93.78%**、desync 0；全 269 支 93.73→**93.82%**；
+主 31 VB2 99.65%/VB3 99.73%；
+完整簽名證實 90.94% 不變（呼叫端標記推定層 +29 分開計）；
+Declare 型別完整證實 43.5%（含轉移推定 97.5% 分開計）；
+Shrinker NE 解包、strict 435,778/435,789（IDE 實開未測）。
 競品對照表見展示頁與 DECODER_README：領先免費開源 MIT、繁中
-GUI＋表單預覽、269 支量化、AI 說明、證據分級；不宣稱超越
+GUI＋表單預覽、290 支量化、AI 說明、證據分級；不宣稱超越
 未實測競品，口徑不同明講。詳見
-`vb1_decoder/DECODER_README.md` 第二十八輪與
-`vb1_decoder/work_v28/integrate_report.md`。
+`vb1_decoder/DECODER_README.md` 第二十九輪與
+`vb1_decoder/work_v29/integrate_report.md`。
 
 **展示頁**：https://game76420.github.io/vb1-decoder/
-**下載輕量包（建議）**：[vb1-decoder-v28-輕量.zip](vb1-decoder-v28-%E8%BC%95%E9%87%8F.zip)
-（504,094 B，SHA-256 `24b01b7eb4fbdf8c4593cfe057bb8a82297c565cc7935c6dffa9cc1cb2f3b3a8`；核心+GUI+啟動檔+說明+LICENSE）
-**下載完整包**：[vb1-decoder-v28.zip](vb1-decoder-v28.zip)
-（35,189,683 B，SHA-256 `6284eecb5141ed89a6386b8bb53420da42fd0b3982cbe0dedbc97176a028ff76`；含歷輪研究證據）
+**下載輕量包（建議）**：[vb1-decoder-v29-輕量.zip](vb1-decoder-v29-%E8%BC%95%E9%87%8F.zip)
+（519,472 B，SHA-256 `a7f1aea600e570b925e6637f8716ecb1985cdf0df46a0252ca6f2485f655a3d2`；核心+GUI+啟動檔+說明+LICENSE）
+**下載完整包**：[vb1-decoder-v29.zip](vb1-decoder-v29.zip)
+（37,799,487 B，SHA-256 `a31b90810d474c5e33cb1065fe05e0d1eab8d96cca8c2477ddbc1dcadff8814f`；含歷輪研究證據）
 **附帶遊戲**：《老鼠復仇記》（Rodent's Revenge）HTML 重製版
 https://game76420.github.io/vb1-decoder/game/
 
@@ -36,7 +36,7 @@ https://game76420.github.io/vb1-decoder/game/
 ## 開始使用
 
 Windows：輕量包解壓到全新資料夾（勿覆蓋舊版），雙擊
-`啟動GUI.bat`，確認視窗標題含「v28（第二十八輪）」，
+`啟動GUI.bat`，確認視窗標題含「v29（第二十九輪）」，
 開啟 VB 程式 .exe 後按「開始解碼」。需 Python 3（勾選 tcl/tk）。
 
 ```bash
@@ -49,34 +49,33 @@ python3 vb1_gui.py [程式.exe]                              # 繁中 GUI
 AI agent 請先讀 `vb1_decoder/DECODER_README.md`「給 AI 的
 使用說明」節（跑法、輸出判讀、證據分級、還原率口徑、硬邊界）。
 
-## 畫面（第二十八輪，逐張分開）
+## 畫面（第二十九輪，逐張分開）
 
-WEREWOLF MAINSCREEN 表單預覽（新盲測 VB2）：
+CDPROW CDMLIST 表單預覽（新盲測 VB3）：
 
-![Werewolf](screenshots/formpreview-werewolf-vb2-v28.png)
+![CDPROW](screenshots/formpreview-cdprow-vb3-v29.png)
 
-BLINC Blinc 表單預覽（新盲測 VB2）：
+invoice Register 表單預覽（新盲測 VB2）：
 
-![Blinc](screenshots/formpreview-blinc-vb2-v28.png)
+![invoice](screenshots/formpreview-invoice-vb2-v29.png)
 
-BLINC 偽 Basic：
+CDPROW 偽 Basic：
 
-![偽 Basic](screenshots/pseudo-basic-blinc-v28.png)
+![偽 Basic](screenshots/pseudo-basic-cdprow-v29.png)
 
-## 量化對照（v27 → v28）
+## 量化對照（v28 → v29）
 
-| 組 | v27 | v28 | desync |
+| 組 | v28 | v29 | desync |
 |---|---|---|---|
-| 全 248 支 | 93.63% | **93.76%** | 0 |
-| 主 31 VB2/VB3 | 99.49% / 99.68% | **99.65% / 99.71%** | 0 |
-| 完整簽名（證實） | 81.08% | **90.94%**（含推定 91.56%） | 0 |
-| 新盲測 21 支 | 93.00%（v27 本體） | **93.36%** | 0 |
-| 全 269 支 | — | **93.73%** | 0 |
+| 全 269 支 | 93.73% | **93.82%** | 0 |
+| 主 31 VB2/VB3 | 99.65% / 99.71% | **99.65% / 99.73%** | 0 |
+| 完整簽名（證實） | 90.94% | **90.94%**（推定層分開計） | 0 |
+| 新盲測 21 支 | 91.20%（v28 本體，desync 2） | **92.78%** | 0 |
+| 全 290 支 | — | **93.78%** | 0 |
 
-Declare 寬度唯一解 99.3%（型別完整證實 43.4%、含轉移推定
-95.2% 分開計）、PKLite NE 解包、匯出 strict
-278,097/278,098（IDE 實開未測）。
-回歸 test_decoder 254/test_samples 215 ALL PASS、test_gui 86 PASS。
+Declare 型別完整證實 43.5%（含轉移推定 97.5% 分開計）、
+Shrinker NE 解包、匯出 strict 435,778/435,789（IDE 實開未測）。
+回歸 test_decoder 255/test_samples 215 ALL PASS、test_gui 86 PASS。
 
 ## 誠實邊界
 

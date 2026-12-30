@@ -6778,6 +6778,144 @@ VB3_SEMANTICS.update({
     0x19E9: ('LOAD', 'LOAD_ERL（push 0+push [DD8] Long，LOAD_ERR 同族）'),
 })
 
+# === 第二十九輪 A（work_v29/a_tail）：Tier B 長尾定案 ===
+# 證據：runtime handler 靜態反組譯（dis_handler.py）+ 全語料語境聚類
+# （harvest_before.json）。逐項證據與推定標記見 work_v29/a_tail/report.md。
+# VB2 0x424E/0x425F 原名 MARK_VARIANT_TEST_B/D：handler ax=0x2B/0x2C、
+# cx 表、dx=-1、peek tag 表分派，與 VB3 0x43E8/0x43F9 同構，
+# 語境恆為 Case lo To hi 範圍測試（lo 後 DUP_SELECT_C、hi 後
+# IF_BRANCH2），正名 CASE_RANGE_VARIANT_HI/LO。
+# VB2 0x1A94 / VB3 0x1AAE：lods frame、pop Variant 四字入 frame、
+# pop cx/dx/bx/ds、mov si,es:[si] 取目標字、jmp Next 比較尾，
+# 即 For Variant 顯式 Step 設定（同 FOR_VARIANT_CODE 堆疊形）；
+# VB3 0x1AA6 入口先 push 0/1/0x3F（Step=1）落入同一本體，
+# 即 For Variant 隱含 Step（同 FOR_VARIANT 堆疊形）。
+VB2_LABELS.update({
+    0x0CBD: 'DUP_SELECT_C',       # lods 空目標+continuation，依 tag dup 堆疊 Variant
+    0x488C: 'GET_PROP_INT',       # lods prop、pop far obj、vtable 分派、1 字結果槽
+    0x0DDC: 'ARG_FRAME_PUSH_B',   # 同 ARG_FRAME_PUSH 0x0DEA，清零變體
+    0x35DB: 'TYPE_DESC_64',       # mov ax,0x64 鏈 identity（TYPE_DESC 家族）
+    0x1A94: 'FOR_VARIANT_CODE',   # For Variant 顯式 Step（見上）
+    0x117A: 'COERCE_VARIANT_INT_C',  # push 型別碼 2 + dispatch helper
+    0x424E: 'CASE_RANGE_VARIANT_HI',
+    0x425F: 'CASE_RANGE_VARIANT_LO',
+})
+VB2_OVERRIDE.update({0x1A94: 4})  # [frame,目標]；模擬多讀 BOS 字
+VB3_SEMANTICS.update({
+    0x7535: ('EXPR', 'INSTR_FN_3ARG（SS prefix 入口，落入 0x7536 InStr 三引數本體）'),
+    0x0CBD: ('BRANCH', 'DUP_SELECT_C（lods 空目標+continuation，依 tag dup 堆疊 Variant）'),
+    0x4A3A: ('EXPR', 'GET_PROP_INT（lods prop、pop far obj、vtable 分派、1 字結果槽）'),
+    0x4D7D: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT_B（operand=[dim,desc]，索引屬性 Variant 值）'),
+    0x4CC1: ('LOAD', 'LOAD_ARRAY_ELEM_OBJECT（operand=[dim,desc]，索引物件 far 參照）'),
+    0x0DDC: ('CALL', 'ARG_FRAME_PUSH_B（同 ARG_FRAME_PUSH 0x0DEA，清零變體）'),
+    0x0E66: ('EXPR', 'EXPR_MARK_B（mov ax,0x18AB 鏈 identity）'),
+    0x1D08: ('LOOP', 'NEXT_LONG_B（lods frame、步進 Long 變數、界限比較分支）'),
+    0x1AAE: ('LOOP', 'FOR_VARIANT_CODE（For Variant 顯式 Step）'),
+    0x1AA6: ('LOOP', 'FOR_VARIANT（For Variant 隱含 Step=1，push 0/1/0x3F 入口）'),
+    0x4BC0: ('EXPR', 'VARIANT_TYPED_COERCE（pop tag 表分派，Variant 轉 typed 值）'),
+    0x1168: ('EXPR', 'COERCE_VARIANT_INT_C（push 型別碼 2 + dispatch helper）'),
+    0x1170: ('EXPR', 'COERCE_VARIANT_LONG_C（push 型別碼 3 + dispatch helper）'),
+    0x1189: ('EXPR', 'COERCE_VARIANT_DOUBLE_C（push 型別碼 5 + dispatch helper）'),
+    0x73EF: ('LOAD', 'LOAD_ARRAY_STRING_B（operand=[dim,desc] 字串元素 load，dispatch id19）'),
+    0x3BE8: ('EXPR', 'SGN_FN_B（fldz/fcompp 後 push -1/0/1）'),
+    0x3496: ('BRANCH', 'IF_ZERO_FPU（fldz/fcompp，=0 跳 operand 目標）'),
+    0x43F9: ('BRANCH', 'CASE_RANGE_VARIANT_LO（Case 範圍下限測試，ax=0x2C）'),
+    0x43E8: ('BRANCH', 'CASE_RANGE_VARIANT_HI（Case 範圍上限測試，ax=0x2B）'),
+})
+# operand 長度：0CBD/1AAE/1D08 皆 [operand,continuation/目標] 共 4 bytes
+# （模擬只讀 1 字，continuation 字被誤解為下一 token 致 unknown）；
+# 3496 [目標] 共 2 bytes。
+VB3_OVERRIDE.update({0x0CBD: 4, 0x1AAE: 4, 0x1D08: 4, 0x3496: 2})
+
+# --- 第二十九輪 E 新盲測（work_v29/e_blind）：handler 靜態
+# 反組譯（VBRUN300 handler segment，probe_windows*.log）---
+# CDPROW desync 2 根因：0x363A kind6C00 lods desc+word 共
+# operand 4（模擬誤計 2，次字 0x0379 被誤讀 token、段截斷）；
+# 0x689F kind6C00 pop ss:[272]、cx=8、dx=68DD jmp 684B
+# ARG_FRAME 族 operand 4（同 6877/6881/6895 override 4，
+# 模擬誤計 0、段截斷）。兩修後 CDPROW desync 2->0。
+# 0x363A DESC_REF_REGISTER：lods->[E3A]、模組 seg->[E3C]、
+# lods->[E38] 登記 desc far 參照結構，堆疊無效果 identity；
+# 語境 While Not EOF 內 ASSIGN_REF_MODE4 前。
+# 0x6C52/0x6C6C LOAD_FIELD_DOUBLE/VARIANT：kind 11 10/11 00
+# 入口（WORD 11 04、SINGLE 11 0C、CURRENCY 11 14 同族），
+# lods desc、pop base、fldl [bx]／mov tag jmp cs:[2AFF+2tag]
+# Variant tag 分派載入（CDPROW unknown 13+21）。
+# 0x6D7F/0x6D9B STORE_FIELD_DOUBLE/VARIANT：kind 12 10/12 00，
+# fstpl [bx]／jmp 2E2F Variant 存入（unknown 15+13）。
+# 0x2DE6 STORE_DESC_RECORD：kind 0C 00，lods desc、
+# di=[desc]、bx=[desc-2]、push seg jmp 6DBC 記錄複製
+# （同 2FB1 STORE_LOCAL_RECORD 尾；陣列元素位址後 unknown 5）。
+# 0x4832 ISNULL_FN／0x483A VARTYPE_FN：kind 2F 01/31 01，
+# call 4862（ax=tag、依型別清堆疊）後 dec/cmp1/sbb 得
+# tag==1 布林（IsNull）／push ax=tag（VarType）；4841
+# VARIANT_BOOL kind 30 01 同族（CDPROW unknown 6）。
+# 0x41E0 PUSH_VARIANT_NULL：push 0,push 0,push 1（tag1 Null），
+# 語境欄位 Variant 存入 Null（unknown 2）。
+# 0x115F STR_CURRENCY_FN：kind AB1C mov ax,6A 後本體，
+# call 793F id byte 48（id73，同 1162 本體入口；unknown 1）。
+# 0x53D1 DIR_FN：53CC mov ax,14B 後本體 call 793F id byte
+# 55（id86，同 53CC 入口；desync 復原區 unknown 1）。
+# 0x694F ARG_FRAME_CLEANUP_C：kind 6B00 call 6B35 引數框
+# 清理（6942 CLEANUP_B 同族；復原區 unknown 1）。
+# 0x6F79 LOCAL_RECORD_CLEANUP：kind 6C00 lods 兩字
+# [bp 偏移,desc]，call 6F0B 走 desc 表釋放字串/物件欄位，
+# 語境恆程序尾 PROC_CLEANUP 前（unknown 2）。
+# 0x3B36 LONG_GE_CMP／0x3B2A LONG_LE_CMP：kind 2C00/2B00
+# mov ax,DE/E2 call 3B00 Long 比較 jae／ja 反形（LT 3B1E、
+# GT 3B42、EQ 3B51、NE 3B61 同族；DIVSLOTS unknown 4）。
+# 0x19FB RND_FN_ARG：sub sp,4、fstps 單精度引數暫存、
+# call 792B Rnd helper（19F5 RND_FN 無引數形同 helper；
+# Z-SHARE Rnd(1)*x unknown 1）。
+# 0x72C3 LOAD_ARRAY_ELEM_ADDR_C：kind 13 00 mov ax,13
+# call 7135（lods [dim,desc]、邊界檢查、元素位址）後
+# push ds:bx far 位址；0x72D0/0x72EE kind 14 00/14 08
+# STORE 形（jmp 2E2F Variant 存入／pop dword 存入，
+# 72DB STORE_DESC_WORD_C kind 14 04 同族）。
+# 0x76A8 PUSH_IMM16_C：kind 6B00 lods 後 jmp 79F4 push ax
+# （DIVSLOTS 記錄複製大小字 unknown 1）。
+# Tier B guess（身分未定案明標、不計 restored）：
+# 0x7428 DISPATCH_33_GUESS：call 7958 id byte 20（id33）
+# stub 本體，語境恆 LOAD_ERR 後（unknown 19，復原區含）。
+# 0x0EBC DISPATCH_69_GUESS：call 793F id byte 44（id69）
+# stub 本體（0EB9 入口已 guess；CDPROW unknown 11）。
+# 0x76AF RECORD_COPY_GUESS：kind 89 00 pop cx/di/es、
+# pop si/ds、rep movsw 記錄複製尾（身分未定案）。
+# 0x74E1 VARIANT_TABLE_OP_GUESS：mov di,74F6、pop tag、
+# jmp cs:[74CD+2tag] Variant 運算表分派（運算身分未定案；
+# DIVSLOTS/PDH2JD unknown 2+2）。
+# VB2 0x22EE GRAPHICS_COORD_10_G：kind 61 00 mov di,10
+# call 2244 座標對槽（22CD/22DA E/F 同族；invoice unknown 1）。
+VB2_LABELS.update({0x22EE: 'GRAPHICS_COORD_10_G'})
+VB3_OVERRIDE.update({0x363A: 4, 0x689F: 4})
+VB3_SEMANTICS.update({
+    0x363A: ('RUNTIME', 'DESC_REF_REGISTER（lods desc+word 登記 E38 參照結構）'),
+    0x689F: ('CALL', 'ARG_FRAME_CALL_D（pop[272] cx=8 jmp 684B 引數框）'),
+    0x6C52: ('LOAD', 'LOAD_FIELD_DOUBLE（kind 11 10，fldl [base+欄位]）'),
+    0x6C6C: ('LOAD', 'LOAD_FIELD_VARIANT（kind 11 00，tag 分派載入）'),
+    0x6D7F: ('STORE', 'STORE_FIELD_DOUBLE（kind 12 10，fstpl [base+欄位]）'),
+    0x6D9B: ('STORE', 'STORE_FIELD_VARIANT（kind 12 00，jmp 2E2F 存入）'),
+    0x2DE6: ('STORE', 'STORE_DESC_RECORD（kind 0C 00，記錄複製 jmp 6DBC）'),
+    0x4832: ('EXPR', 'ISNULL_FN（call 4862 tag==1 布林）'),
+    0x483A: ('EXPR', 'VARTYPE_FN（call 4862 push tag）'),
+    0x41E0: ('PUSH', 'PUSH_VARIANT_NULL（push 0,0,1 tag1）'),
+    0x115F: ('EXPR', 'STR_CURRENCY_FN（mov ax,6A 本體，id73）'),
+    0x53D1: ('EXPR', 'DIR_FN（call 793F id86 本體）'),
+    0x694F: ('CALL', 'ARG_FRAME_CLEANUP_C（kind 6B00 call 6B35）'),
+    0x6F79: ('RUNTIME', 'LOCAL_RECORD_CLEANUP（desc 表走訪釋放欄位）'),
+    0x3B36: ('ARITH', 'LONG_GE_CMP（Long cmp helper jae 形）'),
+    0x3B2A: ('ARITH', 'LONG_LE_CMP（Long cmp helper ja 反形）'),
+    0x19FB: ('EXPR', 'RND_FN_ARG（fstps 引數 call 792B Rnd）'),
+    0x72C3: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_C（kind 13 00 call 7135）'),
+    0x72D0: ('STORE', 'STORE_ARRAY_ELEM_VARIANT_C（kind 14 00 call 7135）'),
+    0x72EE: ('STORE', 'STORE_ARRAY_ELEM_DWORD_C（kind 14 08 call 7135）'),
+    0x76A8: ('PUSH', 'PUSH_IMM16_C（kind 6B00 lods push ax）'),
+    0x7428: ('RUNTIME', 'DISPATCH_33_GUESS（id33 stub 本體，Tier B）'),
+    0x0EBC: ('RUNTIME', 'DISPATCH_69_GUESS（id69 stub 本體，Tier B）'),
+    0x76AF: ('STORE', 'RECORD_COPY_GUESS（rep movsw 記錄複製，Tier B）'),
+    0x74E1: ('EXPR', 'VARIANT_TABLE_OP_GUESS（tag 表分派，Tier B）'),
+})
+
 def vb23_token_semantics(version, tok):
     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
     if version == 2:
@@ -8872,6 +9010,7 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
                     autosize_candidate=props.get(0x23) == 0xFF,
                     scale_mode=props.get(0x1A),
                     dragicon=bool(drag),
+                    dragicon_clean_not_drawn=bool(drag),
                     dragicon_size=([drag[0]["width"], drag[0]["height"]]
                                    if drag else None),
                     confidence="裁切證實；AutoSize 候選推定；"
@@ -8939,11 +9078,14 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
         tail = _fp_tail_after_geometry(stream, geometry)
         props = {}
         i = 0
-        sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1, 0x15: 1,
+        sizes = {0x0F: 2, 0x14: 1, 0x15: 1,
                  0x17: 4, 0x18: 2, 0x19: 1}
         while i < len(tail):
             pid = tail[i]
-            if pid == 0x11:             # PictureUp：<i32 len><payload>
+            if pid in (0x11, 0x12, 0x13):
+                # PictureUp/Dn/DnChange：<i32 len><payload>
+                # （第二十九輪 D：舊版 0x12 當 4-byte 值，
+                # 其後 AutoSize 0x14 被截斷，16 例誤判 crop）
                 if i + 5 > len(tail):
                     break
                 ln = struct.unpack_from("<i", tail, i + 1)[0]
@@ -8958,6 +9100,39 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
                 tail[i + 1:i + 1 + sizes[pid]], "little")
             i += 1 + sizes[pid]
         autosize = props.get(0x14)
+        if autosize is None:
+            # 舊文法 fallback（0x12=4-byte 值/0x13=1-byte）：
+            # picture 文法讀不到 AutoSize 時才試，避免合成/
+            # 異版串流退步；真樣本 FontMonster 以 picture
+            # 文法讀得 AutoSize=0，不走此路（第二十九輪 D）
+            _old = {}
+            _sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1,
+                      0x15: 1, 0x17: 4, 0x18: 2, 0x19: 1}
+            _i = 0
+            while _i < len(tail):
+                _pid = tail[_i]
+                if _pid == 0x11:
+                    if _i + 5 > len(tail):
+                        break
+                    _ln = struct.unpack_from(
+                        "<i", tail, _i + 1)[0]
+                    if _ln < 0 or _i + 5 + _ln > len(tail):
+                        break
+                    _old[_pid] = _ln
+                    _i += 5 + _ln
+                    continue
+                if _pid not in _sizes or                         _i + 1 + _sizes[_pid] > len(tail):
+                    break
+                _old[_pid] = int.from_bytes(
+                    tail[_i + 1:_i + 1 + _sizes[_pid]], "little")
+                _i += 1 + _sizes[_pid]
+            if _old.get(0x14) in (0, 1, 2):
+                props = {k: v for k, v in _old.items()
+                         if k not in (0x11,)}
+                props.update({k: v for k, v in
+                              ((0x11, props.get(0x11)),)
+                              if v is not None})
+                autosize = _old.get(0x14)
         mode = {1: "stretch", 2: "natural", 0: "crop-top-left"}.get(
             autosize, "crop-top-left")
         return dict(kind="ssribbon", mode=mode, autosize=autosize,
@@ -11220,6 +11395,17 @@ def _fp_zorder_evidence(controls):
             and all(_pos_of[id(_o)] in _anc[pos]
                     or pos in _anc[_pos_of[id(_o)]]
                     for _o in _ovl_others))
+        # 第二十九輪 D：重疊對象全為祖先/後代或證實不繪任何
+        # 像素者（見 _fp_draws_nothing_proven），疊放次序對
+        # 繪製結果無效應，計證實子帶
+        # overlap_nothing_z_irrelevant；含一般重疊者維持推定。
+        _z_nothing = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    for _o in _ovl_others))
         # 第二十八輪 D：clean 預覽不繪者（本體/祖先 Visible=False
         # 證實、表單外停放且幾何證實）z 對繪製結果無效應；
         # clean 集原已排除其為重疊對象，本體原漏計推定。
@@ -11238,7 +11424,8 @@ def _fp_zorder_evidence(controls):
                              ).get("confidence") == "證實")
         _z_notdrawn = bool(geom and (_own_inv or _anc_inv
                                      or _outside))
-        _z_proven = _z_no_overlap or _z_ancestor or _z_notdrawn
+        _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
+                     or _z_nothing)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -11259,6 +11446,8 @@ def _fp_zorder_evidence(controls):
                            if _z_ancestor
                            else "not_drawn_z_irrelevant"
                            if _z_notdrawn
+                           else "overlap_nothing_z_irrelevant"
+                           if _z_nothing
                            else "record_order_inferred"),
             "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
                       "結果無效應（第二十六輪 C）" if _z_no_overlap
@@ -11270,9 +11459,127 @@ def _fp_zorder_evidence(controls):
                       "祖先隱藏/表單外停放幾何證實），z 對繪製"
                       "結果無效應（第二十八輪 D）"
                       if _z_notdrawn
+                      else "重疊對象全為祖先/後代或證實不繪任何"
+                      "像素者，z 對繪製結果無效應"
+                      "（第二十九輪 D）"
+                      if _z_nothing
                       else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
+    return controls
+
+
+def _fp_draws_nothing_proven(ctl):
+    """第二十九輪 D：控制項證實不繪任何像素（clean 預覽）。
+    Line/Shape BorderStyle=0（stored/預設證實）且 Shape
+    BackStyle 透明（stored 0/預設 0 證實）、FillStyle 非實心；
+    Label BackStyle=0 stored 證實、caption 空證實、BorderStyle
+    0/預設證實；Image 無圖片 payload 且 BorderStyle 0/預設
+    證實（底透明已證實）。任一欄位推定即回 False，不灌分。"""
+    _cls = ctl.get("class_name") or ""
+    _app = ctl.get("appearance") or {}
+    _conf = _app.get("confidence") or {}
+    _bs = _app.get("border_style")
+    if _bs is None:
+        _bs = _app.get("border_style_default")
+    _bs_proven = _conf.get("border_style") in ("證實", "預設證實")
+    if _cls == "Line":
+        return bool(_bs == 0 and _bs_proven)
+    if _cls == "Shape":
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        return bool(_bs == 0 and _bs_proven and _back == 0
+                    and _conf.get("back_style") in ("證實", "預設證實")
+                    and _app.get("fill_style") != 0)
+    if _cls == "Label":
+        _cap_proven = bool(
+            ctl.get("caption") == ""
+            and (ctl.get("caption_confidence") in ("證實", "預設證實")
+                 or ctl.get("caption_source") in (
+                     "ff00", "ff00-ff-u16", "ff00-seq")))
+        return bool(_app.get("back_style") == 0
+                    and _conf.get("back_style") == "證實"
+                    and _cap_proven and _bs == 0 and _bs_proven)
+    if _cls == "Image":
+        _has_pic = any(p.get("payload") and not p.get("sentinel")
+                       for p in ctl.get("pictures") or [])
+        return bool(not _has_pic and _bs == 0 and _bs_proven
+                    and _app.get("transparent_proven"))
+    return False
+
+
+def _fp_not_drawn_kinds(controls):
+    """第二十九輪 D：clean 預覽不繪種類（逐控制項，None=繪製）。
+    own=本體 Visible=False 證實、anc=祖先 Visible=False 證實、
+    outside=表單外停放且幾何證實（同 z not_drawn 判準，
+    Visible/幾何推定者不計）。"""
+    _anc = []
+    for _c in controls:
+        _s = set()
+        _p = _c.get("parent_pos")
+        _seen = 0
+        while _p is not None and 0 <= _p < len(controls) \
+                and _seen < 64:
+            _s.add(_p)
+            _p = controls[_p].get("parent_pos")
+            _seen += 1
+        _anc.append(_s)
+    _kinds = []
+    for _i, _c in enumerate(controls):
+        _app = _c.get("appearance") or {}
+        _conf = _app.get("confidence") or {}
+        _kind = None
+        if _c.get("geometry"):
+            if _app.get("visible") is False and _conf.get(
+                    "visible") in ("證實", "預設證實"):
+                _kind = "own"
+            elif any(
+                    (controls[_a].get("appearance") or {}).get(
+                        "visible") is False
+                    and ((controls[_a].get("appearance") or {}).get(
+                        "confidence") or {}).get("visible") in (
+                            "證實", "預設證實")
+                    for _a in _anc[_i]):
+                _kind = "anc"
+            elif _c.get("outside_form_full") and (
+                    _c.get("geometry_evidence") or {}).get(
+                        "confidence") == "證實":
+                _kind = "outside"
+        _kinds.append(_kind)
+    return _kinds
+
+
+def _fp_render_evidence(controls):
+    """第二十九輪 D：顏色/邊框證據（原地寫 color_evidence/
+    border_evidence）。clean 預覽不繪者（Visible=False 證實/
+    祖先隱藏/表單外停放幾何證實）顏色與邊框對繪製結果
+    無效應，計證實子帶 color_not_drawn_irrelevant/
+    border_not_drawn_irrelevant（同 z not_drawn、font
+    no_glyphs 先例；v28 明列待鏡像裁決，本輪一致化）。
+    繪製者維持原分級（stored/default 證實、其餘推定），
+    本函數不晉級繪製者。"""
+    _kinds = _fp_not_drawn_kinds(controls)
+    for _c, _kind in zip(controls, _kinds):
+        _nd = _kind is not None
+        _c["color_evidence"] = {
+            "confidence": "證實" if _nd else "推定",
+            "basis_band": ("color_not_drawn_irrelevant" if _nd
+                           else "color_render_as_classified"),
+            "not_drawn_kind": _kind,
+            "basis": ("clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），顏色對繪製"
+                      "結果無效應（第二十九輪 D）" if _nd else
+                      "繪製者顏色分級見 appearance 欄位")}
+        _c["border_evidence"] = {
+            "confidence": "證實" if _nd else "推定",
+            "basis_band": ("border_not_drawn_irrelevant" if _nd
+                           else "border_render_as_classified"),
+            "not_drawn_kind": _kind,
+            "basis": ("clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），邊框對繪製"
+                      "結果無效應（第二十九輪 D）" if _nd else
+                      "繪製者邊框分級見 appearance 欄位")}
     return controls
 
 
@@ -11293,7 +11600,8 @@ def _fp_font_evidence(controls):
                    "vbx-prop11-seq", "vbx-prop15-seq",
                    "vbx-prop22-seq", "vbx-prop33-seq",
                    "vbx-prop0-seq")
-    for _c in controls:
+    _nd_kinds = _fp_not_drawn_kinds(controls)
+    for _c, _nd_kind in zip(controls, _nd_kinds):
         _app = _c.get("appearance") or {}
         _cap_proven = bool(
             _c.get("caption") == ""
@@ -11304,14 +11612,26 @@ def _fp_font_evidence(controls):
             _c.get("class_name") in _cap_only
             and _c.get("geometry") and _cap_proven
             and not _app.get("font"))
+        # 第二十九輪 D：clean 預覽不繪者字型無效應（同 z
+        # not_drawn；含 TextBox 等執行期輸入類，因整體不繪）
+        _not_drawn = bool(_nd_kind is not None
+                          and not _app.get("font"))
         _c["font_evidence"] = {
-            "confidence": "證實" if _no_glyphs else "推定",
+            "confidence": "證實" if (_no_glyphs or _not_drawn)
+            else "推定",
             "basis_band": ("font_no_glyphs_empty_caption_proven"
                            if _no_glyphs
+                           else "font_not_drawn_irrelevant"
+                           if _not_drawn
                            else "font_default_or_parsed_inferred"),
+            "not_drawn_kind": _nd_kind,
             "basis": ("caption 空且證實、無解析字型，設計時"
                       "預覽無字形，字型無效應（第二十八輪 D）"
                       if _no_glyphs else
+                      "clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），字型對繪製"
+                      "結果無效應（第二十九輪 D）"
+                      if _not_drawn else
                       "解析字型證實或缺存預設推定，見 appearance"
                       " font/font_default 分級")}
     return controls
@@ -12283,6 +12603,7 @@ def _fp_parse_vb1_form(blob):
     _fp_menu_evidence(controls)  # 第二十六輪 C
     _fp_zorder_evidence(controls)
     _fp_font_evidence(controls)  # 第二十八輪 D
+    _fp_render_evidence(controls)  # 第二十九輪 D
     head_pics = [_fp_picture_meta(p, with_payload=True)
                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
     _head_end = min([c["record_off"] for c in controls
@@ -13069,6 +13390,56 @@ def _vb28_param_tile(words, insns, imgs, shared_ops):
             "types_proven": all(p["proven"] for p in out)}
 
 
+# --- 第二十九輪 B：呼叫端引數框標記推定層（與證實分開計）---
+# 證據：使用者程序呼叫前引數框建構標記 mnemonic 依宣告型別
+# 由編譯器產生。主31+盲21 ground truth（完整簽名程序呼叫
+# 點，標記數=nargs 可分段者 1,386 處）：String 標記
+# LOAD_LOCAL_VARIANT_ADDR 346/346 String ByVal、Object
+# 標記 DIM_LOCAL(_C) 343/343 Object、SINGLE_ARG_FRAME
+# 44/44 Single ByVal、Variant 標記（ARG_FRAME_STORE_C/
+# LOAD_DESC_INIT/ARG_FRAME_CALL_B）67/67 Variant ByRef、
+# VARIANT_DISPATCH 30/30 Integer ByVal、Integer ByRef
+# 標記（STORE_LOCAL_ADDR/ARG_FRAME_STORE/LOAD_DESC_
+# FARREF）625/636 Integer ByRef（9 Integer ByVal、2
+# Variant ByRef）。ByRef 位址標記（PUSH_LOCAL_ADDR/
+# LOAD_LOCAL_ADDR*）與 LOAD_GLOBAL_ADDR 型別歧義不分類。
+# 本層僅計 types_caller_inferred/complete_caller_
+# inferred，不升級 types_proven/完整證實。
+_VB29_CALLER_MARKERS = {
+    "LOAD_LOCAL_VARIANT_ADDR": ("String", False),
+    "DIM_LOCAL": ("Object", None),
+    "DIM_LOCAL_C": ("Object", None),
+    "SINGLE_ARG_FRAME": ("Single", False),
+    "SINGLE_ARG_FRAME_B": ("Single", False),
+    "DOUBLE_ARG_FRAME": ("Double", False),
+    "STORE_LOCAL_ADDR": ("Integer", True),
+    "ARG_FRAME_STORE": ("Integer", True),
+    "LOAD_DESC_FARREF": ("Integer", True),
+    "ARG_FRAME_STORE_C": ("Variant", True),
+    "LOAD_DESC_INIT": ("Variant", True),
+    "ARG_FRAME_CALL_B": ("Variant", True),
+    "VARIANT_DISPATCH": ("Integer", False),
+}
+
+
+def _vb29_caller_markers(insns, idx):
+    """呼叫指令 idx 前（同敘述 BOS 後）引數框標記序列；
+    歧義標記以 (None, None) 佔位。"""
+    out = []
+    for j in range(idx - 1, max(-1, idx - 80), -1):
+        m = insns[j].get("mnemonic") or ""
+        if m.startswith("BOS"):
+            break
+        if m in _VB29_CALLER_MARKERS:
+            out.append(_VB29_CALLER_MARKERS[m])
+        elif m == "PUSH_LOCAL_ADDR" or \
+                m.startswith("LOAD_LOCAL_ADDR") or \
+                m.startswith("LOAD_GLOBAL_ADDR"):
+            out.append((None, None))
+    out.reverse()
+    return out
+
+
 def _vb23_signature_text(name, sig):
     """簽名 dict -> 'Sub Name(Index As Integer, ...)' 文字。"""
     if not sig or not sig.get("kind"):
@@ -13263,6 +13634,7 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
             _ctl.setdefault("z_index", _zi)
         _fp_zorder_evidence(controls)  # 第十五輪 E
         _fp_font_evidence(controls)  # 第二十八輪 D
+        _fp_render_evidence(controls)  # 第二十九輪 D
         form["geometry_evidence"] = _fp_form_geometry_evidence(
             head, blob[15:_s], form_geom)
         form["appearance"] = _fp_appearance(blob[15:_s], "Form")
@@ -13450,6 +13822,7 @@ _VB23_IDENTITY_PREFIX = ("TAG_", "TYPE_DESC", "PUSH_TYPE", "EXPR_MARK",
                          "VARIANT_DISPATCH", "STMT_MARK", "PROC_EPILOGUE",
                          "PROC_CLEANUP", "END_PROC", "LOCAL_CLEANUP",
                          "END_STMT", "BOS", "PRECISION_",
+                         "LOCAL_RECORD_CLEANUP", "DESC_REF_REGISTER",
                          "STMT_ENTRY_VAR", "LONG_TO_",
                          "DOUBLE_ARG_FRAME", "FCOMPP_CLEANUP", "FXCH")
 # 屬性 get/set/resolve（descriptor kind 定案）：
@@ -14400,6 +14773,7 @@ _VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_10_E",
                              "GRAPHICS_COORD_32_E"})
 _VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_32_F", "GRAPHICS_COORD_32_G",
                              "GRAPHICS_COORD_32_H"})  # di=0x32 座標對槽
+_VB23_GRAPHICS_COORD.update({"GRAPHICS_COORD_10_G"})  # v29E di=0x10 座標對槽
 
 
 def _ctl_alone(t):
@@ -14547,6 +14921,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
     gfx = None          # 圖形 frame 狀態 {obj, coords:[(x,y)]}
     gfx_stack = []      # v28D 巢狀 frame 外層保存（TextWidth 內嵌）
     file_input_no = [None]  # v24A: Input # 檔案號（跨 token 狀態）
+    case_range_lo = [None]  # v29A: Case lo To hi 下限（跨 token 狀態）
 
     def push(expr, width=None):
         if width is None:
@@ -14608,7 +14983,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                     widths[-1] = 1
             return None
         # --- push ---
-        if m == "PUSH_IMM16":
+        if m in ("PUSH_IMM16", "PUSH_IMM16_C"):
             v = ops[0] if ops else 0
             push(str(v - 65536 if v >= 32768 else v))
         elif m in ("PUSH_0B", "PUSH_0C"):
@@ -14650,6 +15025,13 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         elif m == "RND_FN":
             push("Rnd()", 2)
             stats["rnd_fn"] += 1
+        elif m == "RND_FN_ARG":
+            push(f"Rnd({pop('rnd_arg')})", 2)
+            stats["rnd_fn"] += 1
+        elif m == "PUSH_VARIANT_NULL":
+            push("Null", 3)
+        elif m == "ISNULL_FN":
+            push(f"IsNull({pop('isnull')})")
         elif m == "PUSH_DOUBLE":
             raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
@@ -14659,13 +15041,45 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push(f"(-{pop('neg_single')})", 2)
         elif m == "ABS_SINGLE":
             push(f"Abs({pop('abs_single')})", 2)
-        elif m in ("DUP_SELECT", "DUP_SELECT_B"):
+        elif m in ("DUP_SELECT", "DUP_SELECT_B", "DUP_SELECT_C"):
             if stack:
                 push(stack[-1], widths[-1] if widths else 1)
             else:
                 reasons["underflow:dup_select"] += 1
                 push("select_expr", 3)
             stats["dup_select"] += 1
+        elif m == "GET_PROP_INT":
+            # v29A: operand=prop id（&0x1FF），彈 far obj，push 1 字結果
+            _obj = pop("prop_get_int")
+            push(f"{_obj}.prop_{(ops[0] & 0x1FF) if ops else 0:02x}")
+            stats["get_prop_int"] += 1
+        elif m == "CASE_RANGE_VARIANT_LO":
+            # v29A: Case lo To hi 下限；lo 暫存，堆疊頂換 select_expr
+            # 供後續 DUP_SELECT_C dup（真 Select 值在 frame，未還原）
+            case_range_lo[0] = pop("case_range_lo")
+            push("select_expr", 3)
+            stmt_notes.append("Case 範圍測試下限（v29A）")
+            stats["case_range_lo"] += 1
+        elif m == "CASE_RANGE_VARIANT_HI":
+            # v29A: 彈 hi 與 dup 的 select_expr，push 範圍條件
+            _hi = pop("case_range_hi")
+            pop("case_range_dup")
+            _lo = case_range_lo[0] if case_range_lo[0] is not None else "?"
+            case_range_lo[0] = None
+            push(f"(({_lo} <= select_expr) And (select_expr <= {_hi}))", 1)
+            stmt_notes.append("Case 範圍測試（select_expr 身分名，v29A）")
+            stats["case_range_hi"] += 1
+        elif m == "VARIANT_TYPED_COERCE":
+            # v29A: pop tag 表分派把 Variant 轉 typed 值，運算式身分
+            # 維持堆疊頂（同 COERCE identity 慣例）
+            stats["variant_typed_coerce"] += 1
+        elif m == "IF_ZERO_FPU":
+            # v29A: FPU 值 =0 跳 operand 目標，否則 fallthrough
+            _cond = pop("if_zero_fpu")
+            _tgt = ops[0] if ops else None
+            stats["if_zero_fpu"] += 1
+            return (f"If ({_cond} = 0) Then GoTo @{_tgt:#x}"
+                    if _tgt is not None else f"If ({_cond} = 0) Then")
         elif m == "LEN_FN":
             push(f"Len({pop('dispatch_fn')})")
             stats["dispatch_string_fn"] += 1
@@ -14681,7 +15095,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             fn = "Int" if m == "INT_FN" else "Fix"
             push(f"{fn}({pop('int_fix')})", 2)
             stats["int_fix_fn"] += 1
-        elif m == "SGN_FN":
+        elif m in ("SGN_FN", "SGN_FN_B"):
             push(f"Sgn({pop('sgn')})")
         elif m.startswith("PUSH_SINGLE_CONST_"):
             # 第二十輪 C：handler fild word cs:[bx]，後綴=(n+1)<<16|n，
@@ -14829,7 +15243,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                                          pop("for_long"), pop("for_long"))
             stats["for_setup"] += 1
             return f"For {var} = {start} To {limit} Step {step_v}"
-        elif m == "NEXT_LONG":
+        elif m in ("NEXT_LONG", "NEXT_LONG_B"):
             stats["next_rendered"] += 1
             return f"Next {pop('next_long')}"
         elif m == "ERR_HANDLER_MARK":
@@ -14860,7 +15274,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push(f"{desc_expr(m, ops[1] if len(ops) > 1 else None)}"
                  f"({', '.join(reversed(_idx))})", 2)
             stats["load_array_elem_object"] += 1
-        elif m == "LOAD_ARRAY_STRING":
+        elif m in ("LOAD_ARRAY_STRING", "LOAD_ARRAY_STRING_B"):
             _dim = ops[0] if ops and ops[0] <= 8 else 1
             _idx = [pop("array_idx") for _ in range(_dim)]
             push(f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
@@ -15049,6 +15463,13 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             elif m == "MID_ASSIGN_GUESS":
                 _src = pop("mid_assign_guess")
                 return f"Mid$ assign guess = {_src}"
+            elif m == "RECORD_COPY_GUESS":
+                _sz = pop("record_copy_size")
+                _dst = pop("record_copy_dst")
+                _src = pop("record_copy_src")
+                return f"{_dst} = {_src}"
+            elif m == "VARIANT_TABLE_OP_GUESS":
+                push(f"variant_op({pop('variant_table_op')})", 3)
             elif m.startswith("DISPATCH_"):
                 # dispatch 身分未定案：依命名後綴無從得知回傳寬度，
                 # 推 placeholder 寬度 2 供後續渲染（Tier B 不計 restored）
@@ -15435,6 +15856,21 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 _val = pop("array_val")
                 return (f"{_base}({', '.join(reversed(_idx))})"
                         f" = {_val}")
+        elif m in ("LOAD_ARRAY_ELEM_ADDR_C",
+                   "STORE_ARRAY_ELEM_VARIANT_C",
+                   "STORE_ARRAY_ELEM_DWORD_C"):
+            # v29E kind13/14 call 7135：operand=[dim,desc]，
+            # 堆疊頂 base farref、其下索引、store 值在索引下
+            _dim = ops[0] if ops and ops[0] <= 8 else 1
+            _base = pop("array_elem_base")
+            _idx = [pop("array_idx") for _ in range(_dim)]
+            _elem = (f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
+                     f"({', '.join(reversed(_idx))})")
+            if m.startswith("LOAD"):
+                push(_elem, 2)
+            else:
+                return f"{_elem} = {pop('array_val')}"
+            stats["array_elem_addr_c"] += 1
         # --- 陣列存取（非呼叫；operand=[維度, 描述子]）---
         elif tok in _VB23_ARRAY_LOAD_TOKENS or \
                 m.startswith("LOAD_ARRAY_ELEM"):
@@ -16072,7 +16508,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["end_stmt_rendered"] += 1
         if rendered_parts:
             parts = rendered_parts
-        elif stack and any(m in ("DUP_SELECT", "DUP_SELECT_B")
+        elif stack and any(m in ("DUP_SELECT", "DUP_SELECT_B", "DUP_SELECT_C")
                            for m in _mns):
             # v22 D P3：Select Case 頭裸呈陣列片段（Crossword
             # Buffer_Proc2 @0x2552）；建模渲染 Select Case <expr>。
@@ -16122,7 +16558,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             _resid = stack[prev_depth:]
             if len(_resid) >= 2 and "select_expr" not in _resid \
                     and not any((i["mnemonic"] or "") in
-                                ("DUP_SELECT", "DUP_SELECT_B")
+                                ("DUP_SELECT", "DUP_SELECT_B", "DUP_SELECT_C")
                                 for i in stmt) \
                     and not all(
                     x in ("0", "select_expr") or x.startswith("call:")
@@ -16168,7 +16604,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             pidx, pend_depth, bare_text = pending_bare
             peek = any((i["mnemonic"] or "") in
                        ("CMP_VARIANT_TEST", "STR_EQ_SELECT",
-                        "DUP_SELECT", "DUP_SELECT_B")
+                        "DUP_SELECT", "DUP_SELECT_B", "DUP_SELECT_C")
                        or (i["mnemonic"] or "").startswith(
                            ("SELECT", "IF_BRANCH2"))
                        for i in stmt)
@@ -17212,6 +17648,118 @@ _VB23_DECLARE_TRANSFER = {
     'weputil|centerhwnd|1': ('I2', 3, 'C'), 'weputil|fchkwepvers|1': ('I2', 2, 'C'), 'weputil|wepabout|5': ('I2,I2,S4,S4,S4', 3, 'C'),
     'weputil|wepfame|2': ('I2,S4', 2, 'C'), 'weputil|wepscore|3': ('I2,S4,L4', 2, 'C'), 'winglib|diskfreespace|1': ('I2', 1, 'B'),
     'winsock|closesocket|1': ('I2', 1, 'B'), 'winsock|wsacancelblockingcall|0': ('', 1, 'B'), 'winsock|wsaisblocking|0': ('', 1, 'B'),
+    # 第二十九輪 B donor 擴池（plan269 中 plan147 外 122 支；
+    # B=VB2/VB3 單 donor 呼叫端證據 47 條，C=VB1 Declare
+    # 記錄真型別 254 條，衝突鍵不入）+ E 層公開第三方宣告
+    # （qcard GLOBAL.BAS、MicroHelp muscle.vbx donor 同函數
+    # 集對 mhelp.vbx，皆推定）+ D GetTempDrive
+    # （WIN31API.TXT）。
+    'apiguide|agxtwipstopixels|1': ('L4', 1, 'B'), 'apiguide|agytwipstopixels|1': ('L4', 1, 'B'), 'bsisound|spchirp|3': ('I2,I2,I2', 1, 'B'),
+    'bsisound|spnosound|0': ('', 1, 'B'), 'bsisound|spsound|1': ('I2', 1, 'B'), 'commdlg|commdlgextendederror|0': ('', 1, 'C'),
+    'commdlg|getfiletitle|3': ('S4,S4,i2', 1, 'C'), 'ctl3dv2|ctl3dautosubclass|1': ('I2', 1, 'B'), 'ctl3dv2|ctl3dgetver|0': ('', 1, 'B'),
+    'ctl3dv2|ctl3dregister|1': ('I2', 1, 'B'), 'ctl3dv2|ctl3dsubclassctlex|2': ('I2,I2', 1, 'B'), 'ctl3dv2|ctl3dsubclassdlgex|2': ('I2,L4', 1, 'B'),
+    'ctl3dv2|ctl3dunregister|1': ('I2', 1, 'B'), 'ctl3dv2|ctl3dunsubclassctl|1': ('I2', 1, 'B'), 'gdi|getclientrect|2': ('I2,A4', 1, 'C'),
+    'gdi|timer2_timer|9': ('I2,I2,I2,I2,I2,I2,I2,I2,L4', 1, 'C'), 'kernel|gettempdrive|1': ('I2', 0, 'D'), 'kernel|timer2_timer|3': ('S4,S4,S4', 1, 'C'),
+    'kernel|timer2_timer|5': ('S4,S4,S4,S4,I2', 1, 'C'), 'lzexpand|copylzfile|2': ('I2,I2', 1, 'B'), 'lzexpand|getexpandedname|2': ('S4,S4', 1, 'B'),
+    'lzexpand|lzclose|1': ('I2', 1, 'B'), 'lzexpand|lzdone|0': ('', 1, 'B'), 'lzexpand|lzstart|0': ('', 1, 'B'),
+    'mhelp|inp|1': ('I2', 1, 'E'), 'mhelp|out|2': ('I2,I2', 1, 'E'), 'mhelp|sadd|1': ('s4', 1, 'E'),
+    'mhelp|ssegadd|1': ('s4', 1, 'E'), 'mhelp|sseg|1': ('s4', 1, 'E'), 'mhelp|varptr|1': ('A4', 1, 'E'),
+    'mhelp|varsegptr|1': ('A4', 1, 'E'), 'mhelp|varseg|1': ('A4', 1, 'E'), 'mmsystem|mcigetdeviceid|1': ('S4', 1, 'B'),
+    'mmsystem|mcisendcommand|4': ('I2,I2,L4,L4', 1, 'B'), 'mmsystem|messagebeep|1': ('I2', 1, 'C'), 'mmsystem|midioutgetvolume|2': ('I2,L4', 1, 'C'),
+    'mmsystem|midioutsetvolume|2': ('I2,L4', 1, 'C'), 'mmsystem|mmioclose|2': ('I2,I2', 1, 'B'), 'mmsystem|mmioopen|3': ('S4,L4,L4', 1, 'B'),
+    'mmsystem|mmiostringtofourcc|2': ('S4,I2', 1, 'B'), 'muscle|inpwd|1': ('I2', 1, 'C'), 'muscle|inp|1': ('I2', 1, 'C'),
+    'muscle|mharraytostrvb|2': ('i2,I2', 1, 'C'), 'muscle|mhasciileft|1': ('s4', 1, 'C'), 'muscle|mhasciimid|2': ('s4,I2', 1, 'C'),
+    'muscle|mhasciiright|1': ('s4', 1, 'C'), 'muscle|mhaverageintegervb|2': ('i2,I2', 1, 'C'), 'muscle|mhaveragelongintegervb|2': ('l4,I2', 1, 'C'),
+    'muscle|mhbinarystr|1': ('I2', 1, 'C'), 'muscle|mhbinaryval|1': ('s4', 1, 'C'), 'muscle|mhbitstate|2': ('I2,i2', 1, 'C'),
+    'muscle|mhbkwdinstrchar|3': ('I2,I2,s4', 1, 'C'), 'muscle|mhbkwdinstrns|3': ('I2,s4,s4', 1, 'C'), 'muscle|mhbkwdinstrs|3': ('I2,s4,s4', 1, 'C'),
+    'muscle|mhbreakformat|0': ('', 1, 'C'), 'muscle|mhbreakprocess|0': ('', 1, 'C'), 'muscle|mhcapm|2': ('s4,s4', 1, 'C'),
+    'muscle|mhcapslockon|0': ('', 1, 'C'), 'muscle|mhcboxclear|1': ('I2', 1, 'C'), 'muscle|mhchangedir|1': ('S4', 1, 'C'),
+    'muscle|mhchoosecolor|4': ('I2,L4,l4,L4', 1, 'C'), 'muscle|mhclearbit|2': ('I2,i2', 1, 'C'), 'muscle|mhclosefileeof|1': ('I2', 1, 'C'),
+    'muscle|mhclosefilem|1': ('I2', 1, 'C'), 'muscle|mhcommandm|0': ('', 1, 'C'), 'muscle|mhcomparewildcard|3': ('I2,s4,s4', 1, 'C'),
+    'muscle|mhcomportstatus|1': ('I2', 1, 'C'), 'muscle|mhcompressedtabtablevb|3': ('s4,i2,I2', 1, 'C'), 'muscle|mhcompressedtab|2': ('s4,I2', 1, 'C'),
+    'muscle|mhcoprocpresent|0': ('', 1, 'C'), 'muscle|mhcopyfile|2': ('S4,S4', 1, 'C'), 'muscle|mhcopymemory2|5': ('I2,I2,I2,I2,l4', 1, 'C'),
+    'muscle|mhcopytypevb|3': ('A4,A4,I2', 1, 'C'), 'muscle|mhcsetm|2': ('I2,s4', 1, 'C'), 'muscle|mhctrlispressed|0': ('', 1, 'C'),
+    'muscle|mhcurrentpath|1': ('I2', 1, 'C'), 'muscle|mhdefaultdriveletter|0': ('', 1, 'C'), 'muscle|mhdefaultdrive|0': ('', 1, 'C'),
+    'muscle|mhdirectoryexists|1': ('S4', 1, 'C'), 'muscle|mhdosversion|0': ('', 1, 'C'), 'muscle|mhecodeclear|0': ('', 1, 'C'),
+    'muscle|mhecodeset|1': ('I2', 1, 'C'), 'muscle|mhecode|0': ('', 1, 'C'), 'muscle|mhexename|1': ('I2', 1, 'C'),
+    'muscle|mhexepath|1': ('I2', 1, 'C'), 'muscle|mhexpandedtabtablevb|3': ('s4,i2,I2', 1, 'C'), 'muscle|mhexpandedtab|2': ('s4,I2', 1, 'C'),
+    'muscle|mhextendeddoserrorlen|1': ('I2', 1, 'C'), 'muscle|mhextendeddoserrortext|1': ('I2', 1, 'C'), 'muscle|mhfactorial|1': ('I2', 1, 'C'),
+    'muscle|mhfileattributesfull|1': ('I2', 1, 'C'), 'muscle|mhfileattributesshort|1': ('I2', 1, 'C'), 'muscle|mhfilecrc32|1': ('S4', 1, 'C'),
+    'muscle|mhfiledatecompare|2': ('S4,S4', 1, 'C'), 'muscle|mhfiledate|1': ('S4', 1, 'C'), 'muscle|mhfileexists|1': ('S4', 1, 'C'),
+    'muscle|mhfileinttodate|1': ('I2', 1, 'C'), 'muscle|mhfileinttotime|1': ('l4', 1, 'C'), 'muscle|mhfilelinecount|1': ('S4', 1, 'C'),
+    'muscle|mhfilesize|1': ('S4', 1, 'C'), 'muscle|mhfiletime|1': ('S4', 1, 'C'), 'muscle|mhfindtext|4': ('I2,I2,l4,s4', 1, 'C'),
+    'muscle|mhflushbuffer|1': ('I2', 1, 'C'), 'muscle|mhfromjulian|1': ('l4', 1, 'C'), 'muscle|mhfromsecondsap|1': ('l4', 1, 'C'),
+    'muscle|mhfromseconds|1': ('l4', 1, 'C'), 'muscle|mhfwdinstrchar|3': ('I2,I2,s4', 1, 'C'), 'muscle|mhfwdinstrns|3': ('I2,s4,s4', 1, 'C'),
+    'muscle|mhfwdinstrs|3': ('I2,s4,s4', 1, 'C'), 'muscle|mhgetdosalias|1': ('I2', 1, 'C'), 'muscle|mhgetdosmemoryblock|2': ('i2,I2', 1, 'C'),
+    'muscle|mhgetfileattr|2': ('S4,i2', 1, 'C'), 'muscle|mhgetfilepointer|1': ('I2', 1, 'C'), 'muscle|mhgetfiletitle|1': ('S4', 1, 'C'),
+    'muscle|mhgetprivateprofilestring|4': ('S4,S4,S4,S4', 1, 'C'), 'muscle|mhgetprofilestring|3': ('S4,S4,S4', 1, 'C'), 'muscle|mhgetselectorlimit|1': ('I2', 1, 'C'),
+    'muscle|mhgettextdialog|3': ('s4,l4,s4', 1, 'C'), 'muscle|mhgetvaliddrives|1': ('i2', 1, 'C'), 'muscle|mhgetvolumename|1': ('I2', 1, 'C'),
+    'muscle|mhget|3': ('A4,l4,I2', 1, 'C'), 'muscle|mhinstrlist|3': ('i2,s4,s4', 1, 'C'), 'muscle|mhkeycodefromstring|3': ('s4,i2,i2', 1, 'C'),
+    'muscle|mhkeycodetostring|2': ('I2,I2', 1, 'C'), 'muscle|mhkilldialog|0': ('', 1, 'C'), 'muscle|mhkilldirectory|1': ('S4', 1, 'C'),
+    'muscle|mhkillfiles|2': ('I2,S4', 1, 'C'), 'muscle|mhlastdriveletter|0': ('', 1, 'C'), 'muscle|mhlastdrive|0': ('', 1, 'C'),
+    'muscle|mhlboxclear|1': ('I2', 1, 'C'), 'muscle|mhleftshiftispressed|0': ('', 1, 'C'), 'muscle|mhloadcommdlg|0': ('', 1, 'C'),
+    'muscle|mhlockrecordm|4': ('I2,I2,L4,L4', 1, 'C'), 'muscle|mhlockregionm|3': ('I2,L4,L4', 1, 'C'), 'muscle|mhlockup|1': ('I2', 1, 'C'),
+    'muscle|mhlocompressed|1': ('s4', 1, 'C'), 'muscle|mhlof|1': ('I2', 1, 'C'), 'muscle|mhlogetuclen|1': ('s4', 1, 'C'),
+    'muscle|mhlowercase|1': ('s4', 1, 'C'), 'muscle|mhlprintcrlf|1': ('I2', 1, 'C'), 'muscle|mhlprintm|2': ('I2,s4', 1, 'C'),
+    'muscle|mhlptstatus|1': ('I2', 1, 'C'), 'muscle|mhlrtrimm|1': ('s4', 1, 'C'), 'muscle|mhlsetm|2': ('I2,s4', 1, 'C'),
+    'muscle|mhltrimm|1': ('s4', 1, 'C'), 'muscle|mhlzexpand|3': ('S4,S4,I2', 1, 'C'), 'muscle|mhmakedir|1': ('S4', 1, 'C'),
+    'muscle|mhmatchingfiles|2': ('S4,I2', 1, 'C'), 'muscle|mhmonthnamefull|1': ('I2', 1, 'C'), 'muscle|mhmonthnameshort|1': ('I2', 1, 'C'),
+    'muscle|mhmoucheckvb|0': ('', 1, 'C'), 'muscle|mhmouswap|0': ('', 1, 'C'), 'muscle|mhmuscleerrortext|1': ('I2', 1, 'B'),
+    'muscle|mhnotinstrbkwd|3': ('I2,I2,s4', 1, 'C'), 'muscle|mhnotinstrfwd|3': ('I2,I2,s4', 1, 'C'), 'muscle|mhnumlockison|0': ('', 1, 'C'),
+    'muscle|mhnumlockispressed|0': ('', 1, 'C'), 'muscle|mhnumlockoff|0': ('', 1, 'C'), 'muscle|mhnumlockon|0': ('', 1, 'C'),
+    'muscle|mhopenappend|2': ('I2,S4', 1, 'C'), 'muscle|mhopenfiledate|1': ('I2', 1, 'C'), 'muscle|mhopenfilesize|1': ('I2', 1, 'C'),
+    'muscle|mhopenfiletime|1': ('I2', 1, 'C'), 'muscle|mhopenrandom|3': ('I2,I2,S4', 1, 'C'), 'muscle|mhopenread|2': ('I2,S4', 1, 'C'),
+    'muscle|mhopenwrite|3': ('I2,I2,S4', 1, 'C'), 'muscle|mhpadstring|3': ('s4,I2,I2', 1, 'C'), 'muscle|mhparitycheck|2': ('I2,s4', 1, 'C'),
+    'muscle|mhparityset|2': ('I2,s4', 1, 'C'), 'muscle|mhparsevb|4': ('I2,A4,s4,s4', 1, 'C'), 'muscle|mhpartinthigh|1': ('I2', 1, 'B'),
+    'muscle|mhpartintlow|1': ('I2', 1, 'C'), 'muscle|mhpartlonghigh|1': ('L4', 1, 'C'), 'muscle|mhpartlonglow|1': ('L4', 1, 'C'),
+    'muscle|mhpathsearch|3': ('i2,s4,s4', 1, 'C'), 'muscle|mhprecisiontimerend|0': ('', 1, 'C'), 'muscle|mhprecisiontimerstart|0': ('', 1, 'C'),
+    'muscle|mhprinterinit|1': ('I2', 1, 'C'), 'muscle|mhprocessorspeed|0': ('', 1, 'C'), 'muscle|mhprocessortype|0': ('', 1, 'C'),
+    'muscle|mhprogramname|0': ('', 1, 'C'), 'muscle|mhpukill|1': ('I2', 1, 'C'), 'muscle|mhputasciimid|3': ('s4,I2,I2', 1, 'C'),
+    'muscle|mhputrack|4': ('I2,I2,I2,I2', 1, 'C'), 'muscle|mhput|3': ('A4,l4,I2', 1, 'C'), 'muscle|mhrandomint|2': ('I2,I2', 1, 'C'),
+    'muscle|mhrandomize|0': ('', 1, 'C'), 'muscle|mhrandomseed|1': ('I2', 1, 'C'), 'muscle|mhreadfilestring|2': ('I2,i2', 1, 'C'),
+    'muscle|mhreadtimer|1': ('I2', 1, 'C'), 'muscle|mhreleasediskmemory|0': ('', 1, 'B'), 'muscle|mhreleasedosmemoryblock|1': ('I2', 1, 'C'),
+    'muscle|mhreleasememoryblock|1': ('I2', 1, 'C'), 'muscle|mhremovedir|1': ('S4', 1, 'C'), 'muscle|mhremovetoken|2': ('s4,s4', 1, 'C'),
+    'muscle|mhremove|2': ('s4,s4', 1, 'C'), 'muscle|mhrenamefile|2': ('S4,S4', 1, 'C'), 'muscle|mhreplacechar|3': ('s4,I2,I2', 1, 'C'),
+    'muscle|mhreplacestr|4': ('i2,s4,s4,s4', 1, 'C'), 'muscle|mhreplacetext|5': ('s4,I2,I2,l4,s4', 1, 'C'), 'muscle|mhromdate|0': ('', 1, 'C'),
+    'muscle|mhroundm|2': ('I2,s4', 1, 'C'), 'muscle|mhrsetm|2': ('I2,s4', 1, 'C'), 'muscle|mhrtrimm|1': ('s4', 1, 'C'),
+    'muscle|mhscancodefromstring|3': ('s4,i2,i2', 1, 'C'), 'muscle|mhscancodetostring|2': ('I2,I2', 1, 'C'), 'muscle|mhscientifictodec|1': ('s4', 1, 'C'),
+    'muscle|mhscreenblankoff|0': ('', 1, 'C'), 'muscle|mhscreenblankon|1': ('I2', 1, 'C'), 'muscle|mhscrmono|4': ('S4,I2,I2,I2', 1, 'C'),
+    'muscle|mhseconds|0': ('', 1, 'C'), 'muscle|mhseekbof|1': ('I2', 1, 'C'), 'muscle|mhseekeof|1': ('I2', 1, 'C'),
+    'muscle|mhselectorbump|1': ('I2', 1, 'C'), 'muscle|mhsetbit|2': ('I2,i2', 1, 'C'), 'muscle|mhsetdefaultdrive|1': ('I2', 1, 'C'),
+    'muscle|mhsetfileattr|2': ('S4,i2', 1, 'C'), 'muscle|mhsetfilepointer|2': ('L4,I2', 1, 'C'), 'muscle|mhsetimagefilenamem|1': ('s4', 1, 'C'),
+    'muscle|mhsetopenfilesize|2': ('L4,I2', 1, 'C'), 'muscle|mhsetrecordtype|2': ('I2,I2', 1, 'C'), 'muscle|mhsetvolumename|2': ('I2,s4', 1, 'C'),
+    'muscle|mhshareinstalled|0': ('', 1, 'C'), 'muscle|mhshiftispressed|0': ('', 1, 'C'), 'muscle|mhsoundex|1': ('s4', 1, 'C'),
+    'muscle|mhsqueezechar|2': ('I2,s4', 1, 'C'), 'muscle|mhstarttimer|1': ('I2', 1, 'C'), 'muscle|mhstrcurr|1': ('c8', 1, 'C'),
+    'muscle|mhstringdatam|3': ('s4,i2,i2', 1, 'C'), 'muscle|mhstringusingm|3': ('I2,s4,s4', 1, 'C'), 'muscle|mhstrint|1': ('I2', 1, 'C'),
+    'muscle|mhstrlong|1': ('l4', 1, 'C'), 'muscle|mhstrtoarrayvb|3': ('s4,i2,I2', 1, 'C'), 'muscle|mhswapstr|2': ('s4,s4', 1, 'C'),
+    'muscle|mhswap|3': ('A4,A4,I2', 1, 'C'), 'muscle|mhsysreqispressed|0': ('', 1, 'C'), 'muscle|mhsystemdir|0': ('', 1, 'C'),
+    'muscle|mhtickcount|0': ('', 1, 'C'), 'muscle|mhtimediff|2': ('s4,s4', 1, 'C'), 'muscle|mhtimesum|2': ('s4,s4', 1, 'C'),
+    'muscle|mhtocelsius|1': ('I2', 1, 'C'), 'muscle|mhtofahrenheit|1': ('I2', 1, 'C'), 'muscle|mhtoggleanybits|2': ('I2,s4', 1, 'C'),
+    'muscle|mhtogglebit|2': ('I2,i2', 1, 'C'), 'muscle|mhtojulian|1': ('s4', 1, 'C'), 'muscle|mhtoseconds|1': ('s4', 1, 'C'),
+    'muscle|mhtotalintegervb|2': ('i2,I2', 1, 'C'), 'muscle|mhtotallongintegervb|2': ('l4,I2', 1, 'C'), 'muscle|mhtouchfiles|3': ('s4,s4,s4', 1, 'C'),
+    'muscle|mhtouchopenfile|3': ('I2,s4,s4', 1, 'C'), 'muscle|mhtruepathname|1': ('S4', 1, 'C'), 'muscle|mhunlockall|0': ('', 1, 'C'),
+    'muscle|mhunlockhandle|1': ('I2', 1, 'C'), 'muscle|mhunlocksingle|1': ('I2', 1, 'C'), 'muscle|mhuppercase|1': ('s4', 1, 'C'),
+    'muscle|mhvalidcardnumber|1': ('s4', 1, 'C'), 'muscle|mhvalint|1': ('s4', 1, 'C'), 'muscle|mhvallong|1': ('s4', 1, 'C'),
+    'muscle|mhverifyoff|0': ('', 1, 'C'), 'muscle|mhverifyon|0': ('', 1, 'C'), 'muscle|mhverifystate|0': ('', 1, 'C'),
+    'muscle|mhwaitseconds|1': ('I2', 1, 'C'), 'muscle|mhwaitticks|1': ('I2', 1, 'C'), 'muscle|mhwindir|0': ('', 1, 'C'),
+    'muscle|mhwinversion|2': ('i2,i2', 1, 'C'), 'muscle|mhwordcountfile|2': ('S4,s4', 1, 'C'), 'muscle|mhwordcount|2': ('s4,s4', 1, 'C'),
+    'muscle|mhwritefilestring|2': ('I2,s4', 1, 'C'), 'muscle|mhxcrypted|2': ('s4,s4', 1, 'C'), 'muscle|mhzeroarrayvb|3': ('A4,I2,I2', 1, 'C'),
+    'muscle|mksmbf|1': ('f4', 1, 'C'), 'muscle|outwd|2': ('I2,I2', 1, 'C'), 'muscle|out|2': ('I2,I2', 1, 'C'),
+    'muscle|sadd|1': ('s4', 1, 'C'), 'muscle|ssegadd|1': ('s4', 1, 'C'), 'muscle|sseg|1': ('s4', 1, 'C'),
+    'muscle|varptr|1': ('A4', 1, 'C'), 'muscle|varsegptr|1': ('A4', 1, 'C'), 'muscle|varseg|1': ('A4', 1, 'C'),
+    'nwnetapi|getconnectionnumber|0': ('', 1, 'B'), 'nwnetapi|verifybinderyobjectpassword|3': ('S4,I2,S4', 1, 'B'), 'ppfont|ppfontfamnum|1': ('I2', 1, 'B'),
+    'psetup|doprintersetup|3': ('I2,S4,S4', 1, 'C'), 'qcard|blockdrag|5': ('I2,i2,I2,I2,I2', 0, 'E'), 'qcard|endblockdrag|5': ('I2,i2,I2,I2,I2', 0, 'E'),
+    'qcard|getcardstatus|1': ('I2', 1, 'B'), 'qcard|getfreedestination|1': ('I2', 0, 'E'), 'qcard|getuser1|1': ('I2', 1, 'B'),
+    'qcard|pointincardtop|2': ('I2,I2', 0, 'E'), 'qcard|returnblockdrag|5': ('I2,i2,I2,I2,I2', 0, 'E'), 'qcard|setactivecard|1': ('I2', 0, 'E'),
+    'qcard|setcardx|2': ('I2,I2', 1, 'B'), 'qcard|setcardy|2': ('I2,I2', 1, 'B'), 'qcard|setuser1|2': ('I2,I2', 1, 'B'),
+    'qevbdbf|fdelete|2': ('L4,I2', 1, 'B'), 'qevbdbf|fdoquery|1': ('L4', 1, 'B'), 'qevbdbf|fendquery|1': ('L4', 1, 'B'),
+    'qevbdbf|finsert|2': ('L4,I2', 1, 'B'), 'qevbdbf|fnew|3': ('L4,I2,I2', 1, 'B'), 'qevbdbf|frandom|2': ('L4,L4', 1, 'B'),
+    'qevbdbf|fupdate|2': ('L4,I2', 1, 'B'), 'qpro200|readfile|1': ('L4', 1, 'B'), 'shell|regclosekey|1': ('L4', 1, 'B'),
+    'shell|regenumkey|4': ('L4,L4,S4,L4', 1, 'B'), 'shell|regsetvalue|5': ('L4,S4,L4,S4,L4', 1, 'B'), 'user|windowfrompoint|2': ('I2,I2', 1, 'B'),
+    'vbcards|cardvalue|1': ('I2', 1, 'C'), 'vbcards|getcardback|1': ('I2', 1, 'B'), 'vbcards|getcardmisc|1': ('I2', 1, 'B'),
+    'vbcards|iscardblack|1': ('I2', 1, 'C'), 'vbcards|iscardred|1': ('I2', 1, 'C'), 'vbcards|iscardsamecolor|2': ('I2,I2', 1, 'C'),
+    'vbcards|suitof|1': ('I2', 1, 'C'), 'vbtools|playstop|0': ('', 1, 'C'), 'vbtools|play|1': ('S4', 1, 'C'),
+    'wndfind|findcaptions|2': ('I2,S4', 1, 'C'),
 }
 # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
 # 守衛衝突時才試，來源仍標 D 推定）
@@ -17239,7 +17787,9 @@ _VB23_DECLARE_ALIAS_INFERRED = {
     'm4dll|v4init_undo': 'd4initundo', 'm4dll|v4open_error': 'c4OpenError',
     'm4dll|v4read_lock': 'c4readlock', 'm4dll|v4safety': 'c4safety',
     'm4dll|v4tag_name_error': 'c4tagNameError', 'm4dll|v4wait': 'c4wait',
-    'user|loadcursor': 'LoadCursorByname', 'user|setfocus': 'PutFocus',
+    'user|loadcursor': 'LoadCursorByname',
+    # 第二十九輪 B：user|setfocus 擴池 donor 衝突
+    # （PutFocus/APISetFocus）不唯一，移除推定候選。
 }
 # 第二十八輪 B：VB1 donor 引數名表
 # (dll|匯出名|nargs)->唯一引數名列（268 條，推定）
@@ -17266,9 +17816,9 @@ _VB23_DECLARE_ARGNAMES_INFERRED = {
     'gdi|rectangle|5': ['Hdc', 'X1', 'Y1', 'X2', 'Y2'], 'gdi|selectcliprgn|2': ['hdc', 'hRgn'],
     'gdi|setbkcolor|2': ['Hdc', 'crColor'], 'gdi|setrectrgn|5': ['hRgn', 'X1', 'y1', 'x2', 'Y2'],
     'kernel|_lclose|1': ['FHandle'], 'kernel|getmoduleusage|1': ['hModule'],
-    'kernel|getsystemdirectory|2': ['Buff', 'sizeBuf'], 'kernel|getwindowsdirectory|2': ['Buff', 'sizeBuf'],
+
     'kernel|globaldosalloc|1': ['dw'], 'kernel|globaldosfree|1': ['s'],
-    'kernel|openfile|3': ['fname', 'aStruct', 'ofstyle'], 'keyboard|getkeyboardtype|1': ['nFlag'],
+ 'keyboard|getkeyboardtype|1': ['nFlag'],
     'm4dll|a4format|3': ['DateForm', 'Result', 'Picture'], 'm4dll|a4init|3': ['DateForm', 'Value', 'Picture'],
     'm4dll|d4append_start|2': ['dbfPtr', 'UseMemoEntries'], 'm4dll|d4append|1': ['dbfPtr'],
     'm4dll|d4bottom|1': ['dbfPtr'], 'm4dll|d4check|1': ['dbfPtr'],
@@ -17341,14 +17891,14 @@ _VB23_DECLARE_ARGNAMES_INFERRED = {
     'toolhelp|globalfirst|2': ['p', 'w'], 'toolhelp|globalnext|2': ['p', 'w'],
     'toolhelp|localfirst|2': ['p', 'h'], 'toolhelp|localinfo|2': ['p', 'h'],
     'toolhelp|localnext|1': ['p'], 'toolhelp|memmaninfo|1': ['p'],
-    'toolhelp|modulefirst|1': ['p'], 'toolhelp|modulenext|1': ['p'],
+
     'toolhelp|systemheapinfo|1': ['p'], 'toolhelp|taskfirst|1': ['p'],
     'toolhelp|tasknext|1': ['p'], 'txtwnd|pdqprint|5': ['HCTRL', 'Text', 'X', 'Y', 'Attribute'],
     'txtwnd|refreshnow|1': ['HCTRL'], 'txtwnd|wscroll|3': ['HCTRL', 'NumberOfLines', 'Attribute'],
     'user|appendmenu|4': ['hMenu', 'wFlags', 'wIDNewItem', 'lpNewItem'], 'user|closecomm|1': ['a'],
     'user|deletemenu|3': ['hMenu', 'nPosition', 'wFlags'], 'user|destroycursor|1': ['curs'],
     'user|drawicon|4': ['hdc', 'x', 'y', 'hIcon'], 'user|drawmenubar|1': ['hWnd'],
-    'user|exitwindows|2': ['dwReserved', 'wReturnCode'], 'user|findwindow|2': ['Class', 'Caption'],
+    'user|exitwindows|2': ['dwReserved', 'wReturnCode'],
     'user|flashwindow|2': ['hWnd', 'bInvert'], 'user|getfreesystemresources|1': ['Resource'],
     'user|getkeystate|1': ['nVirtKey'], 'user|getmenuitemcount|1': ['hMenu'],
     'user|getmenuitemid|2': ['hMenu', 'nPos'], 'user|getmenustate|3': ['hMenu', 'wId', 'wFlags'],
@@ -17378,6 +17928,31 @@ _VB23_DECLARE_ARGNAMES_INFERRED = {
     'wep4util|wepfame|2': ['hwnd', 'szApp'], 'wep4util|wepscore|3': ['hwnd', 'szApp', 'Score'],
     'weputil|centerhwnd|1': ['hwnd'], 'weputil|fchkwepvers|1': ['vers'],
     'weputil|wepfame|2': ['hwnd', 'szApp'], 'weputil|wepscore|3': ['hwnd', 'szApp', 'score'],
+    # 第二十九輪 B：擴池 VB1 donor 引數名新增（唯一者；
+    # muscle 8 條名解析異常不入）+ qcard/GetTempDrive
+    # 公開宣告引數名（推定）；衝突鍵 6 條已移除。
+    'commdlg|getfiletitle|3': ['FName', 'Title', 'Size'], 'commdlg|getopenfilename|1': ['pOPENFILENAME'],
+    'commdlg|getsavefilename|1': ['pOPENFILENAME'], 'gdi|selectobject|2': ['hDC', 'hObject'],
+    'kernel|freelibrary|1': ['hinst'], 'kernel|freemodule|1': ['hinst'],
+    'kernel|getmodulefilename|3': ['hModule', 'ModuleName', 'nSize'], 'kernel|getmodulehandle|1': ['ModuleName'],
+    'kernel|getprivateprofileint|4': ['lpAppName', 'lpKeyName', 'nDefault', 'lpFileName'], 'kernel|gettempdrive|1': ['cDriveLetter'],
+    'kernel|globalalloc|2': ['wFlags', 'dwBytes'], 'kernel|globalcompact|1': ['dwMinFree'],
+    'kernel|globalfree|1': ['hMem'], 'kernel|globallock|1': ['hMem'],
+    'kernel|globalunlock|1': ['hMem'], 'kernel|hmemcpy|3': ['lpDest', 'lpSource', 'dwBytes'],
+    'kernel|loadlibrary|1': ['libname'], 'mmsystem|mciexecute|1': ['lpCoMMand'],
+    'mmsystem|mcigeterrorstring|3': ['dwError', 'lpBuffer', 'WReturnLength'], 'mmsystem|mcisendstring|4': ['lpCoMMand', 'lpReturnString', 'WReturnLength', 'hCallback'],
+    'mmsystem|messagebeep|1': ['Alert'], 'mmsystem|midioutgetvolume|2': ['DeviceID', 'Volume'],
+    'mmsystem|midioutsetvolume|2': ['DeviceID', 'Volume'], 'mmsystem|sndplaysound|2': ['SoundName', 'Flags'],
+    'qcard|blockdrag|5': ['hWnd', 'nFirst', 'nNumCards', 'x', 'y'], 'qcard|endblockdrag|5': ['hWnd', 'nFirst', 'nNumCards', 'x', 'y'],
+    'qcard|getfreedestination|1': ['nSource'], 'qcard|returnblockdrag|5': ['hWnd', 'nFirst', 'nNumCards', 'x', 'y'],
+    'qcard|setactivecard|1': ['nCard'], 'toolhelp|modulefindhandle|2': ['me', 'hmo'],
+    'toolhelp|modulefindname|2': ['me', 'mn'], 'user|iswindow|1': ['hWnd'],
+    'user|messagebeep|1': ['wType'], 'user|winhelp|4': ['hWnd', 'lpzFileName', 'wCmd', 'dwData'],
+    'vbcards|cardvalue|1': ['C'], 'vbcards|getcardback|1': ['C'],
+    'vbcards|getcardmisc|1': ['C'], 'vbcards|getcard|1': ['Card'],
+    'vbcards|iscardblack|1': ['C'], 'vbcards|iscardred|1': ['C'],
+    'vbcards|iscardsamecolor|2': ['c1', 'c2'], 'vbcards|samesuit|2': ['c1', 'c2'],
+    'vbcards|suitof|1': ['C'], 'vbtools|play|1': ['Lin'],
 }
 _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
                         "A": "Any", "F": "Single", "D": "Double",
@@ -17387,11 +17962,14 @@ _VB23_TRANSFER_SOURCE = {
     "B": "VB2/VB3 語料單 donor 呼叫端證據轉移",
     "C": "VB1 語料 Declare 記錄真型別轉移",
     "D": "Win16 API 標準 VB 宣告對照（API Viewer 慣例，未實測）",
+    "E": "公開第三方宣告對照（廠商/範例宣告檔，推定）",
 }
 
 
 def _vb23_declare_norm_dll(dll):
-    d = (dll or "").lower()
+    # 第二十九輪 B：Lib 路徑取檔名（c:\\test\\mhelp.vbx
+    # -> mhelp），與轉移表鍵口徑一致。
+    d = (dll or "").lower().rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
     for suf in (".exe", ".dll", ".drv", ".vbx", "."):
         if d.endswith(suf):
             d = d[:-len(suf)]
@@ -17418,10 +17996,11 @@ def _vb23_declare_transfer(name, dll, nargs, frame, arg_types,
             # 第二十八輪 B：多 nargs 候選且無呼叫點證據時，
             # 依 D（標準形）>A（多 donor）>C（VB1 真型別）>
             # B（單 donor 變體）唯一優先者推定 nargs
+            # （第二十九輪 B 優先序 D>E>A>C>B）
             # （WinHelp D4 vs B3、SetWindowPos A7 vs B4）。
             if call_sites or not cands:
                 return None, 0, None, None
-            for _prio in ("D", "A", "C", "B"):
+            for _prio in ("D", "E", "A", "C", "B"):
                 _top = [(k, v) for k, v in cands if v[2] == _prio]
                 if len(_top) == 1:
                     cands = _top
@@ -17695,6 +18274,28 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             if nargs is not None and _solved_calls:
                 arg_types, arg_stats = _vb23_declare_classify_args(
                     nargs, _solved_calls)
+            # 第二十九輪 B：同符號多描述子 nargs 變體（不同
+            # 模組宣告引數數不同，如 Cloner Tile/Cascade
+            # ChildWindows 1/2 引數兩形）；各變體呼叫點證據
+            # 皆 typed-complete 時計 typed-complete 並明標
+            # 變體，nargs 本欄不捏造單一值。
+            _nargs_variants = None
+            if nargs is None and _solved_calls:
+                _by_n = {}
+                for _c in _solved_calls:
+                    _by_n.setdefault(len(_c["widths"]),
+                                     []).append(_c)
+                if len(_by_n) > 1:
+                    _var = {}
+                    for _n, _cs in sorted(_by_n.items()):
+                        _at, _as = _vb23_declare_classify_args(
+                            _n, _cs)
+                        _var[_n] = (_at, _as)
+                    if all(_as["typed_complete"]
+                           for _at, _as in _var.values()):
+                        _nargs_variants = sorted(_var)
+                        _max_n = max(_var)
+                        arg_types, arg_stats = _var[_max_n]
             _transfer_types, _transfer_donors = (None, 0)
             _transfer_source, _nargs_inferred = None, None
             if not arg_stats["typed_complete"] and not (
@@ -17799,12 +18400,14 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 "arg_byref_any_positions":
                     arg_stats["byref_any_positions"],
                 "signature_typed_complete":
-                    bool(complete and (arg_stats["typed_complete"]
-                                       or nargs == 0)),
+                    bool((complete or _nargs_variants)
+                         and (arg_stats["typed_complete"]
+                              or nargs == 0)),
                 "signature_typed_complete_strict":
-                    bool(complete
+                    bool((complete or _nargs_variants)
                          and (arg_stats["typed_complete_strict"]
                               or nargs == 0)),
+                "nargs_variants": _nargs_variants,
                 "signature_typed_complete_zeroarg":
                     bool(complete and nargs == 0),
                 # 第二十六/二十七輪 B：轉移推定（分開計數）
@@ -17886,6 +18489,18 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                     and len(insn["operands"]) >= 2:
                 call_nargs_by_desc.setdefault(
                     insn["operands"][1], set()).add(insn["operands"][0])
+    # 第二十九輪 B：呼叫端標記序列（desc -> [標記 tuple]）
+    caller_markers_by_desc = {}
+    for d in seg_data:
+        _ins = d["insns"]
+        for _i, _insn in enumerate(_ins):
+            if _insn["token"] in VB23_DIRECT_CALL_TOKENS[version] \
+                    and len(_insn["operands"]) >= 2 \
+                    and _insn["operands"][0] > 0:
+                _mk = _vb29_caller_markers(_ins, _i)
+                if len(_mk) == _insn["operands"][0]:
+                    caller_markers_by_desc.setdefault(
+                        _insn["operands"][1], []).append(tuple(_mk))
     proc_label, proc_name_source, call_names = {}, {}, {}
     proc_signature = {}
     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
@@ -18015,6 +18630,45 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                         or _sig.get("return_type"))
                     for _prm, _tp in zip(_sig["params"], _inferred):
                         _prm["type_inferred"] = _tp
+            # 第二十九輪 B：呼叫端標記推定（推定分開計；
+            # 全位置標記唯一、非歧義、與 tile 證實參數
+            # 不衝突才採；nparam 須與呼叫 nargs 相符）
+            _sig["types_caller_inferred"] = None
+            _sig["complete_caller_inferred"] = False
+            if (ev is None and desc and _sig.get("kind_proven")
+                    and not _sig.get("types_proven")
+                    and _sig.get("nparam")
+                    and _call_nargs == _sig.get("nparam")):
+                _mks = caller_markers_by_desc.get(
+                    desc["desc_off"], [])
+                _labs = []
+                for _pos in range(_sig["nparam"]):
+                    _vals = {_m[_pos] for _m in _mks
+                             if len(_m) == _sig["nparam"]}
+                    _labs.append(next(iter(_vals))
+                                 if len(_vals) == 1 else None)
+                if _mks and all(_labs) and all(
+                        _t for _t, _b in _labs):
+                    _ok = True
+                    for _prm, (_t, _b) in zip(
+                            _sig["params"], _labs):
+                        if _prm.get("proven") and \
+                                _prm.get("type") != _t:
+                            _ok = False
+                    if _ok:
+                        _sig["types_caller_inferred"] = [
+                            _t for _t, _b in _labs]
+                        _sig["complete_caller_inferred"] = bool(
+                            _sig.get("kind") == "Sub"
+                            or _sig.get("return_type"))
+                        for _prm, (_t, _b) in zip(
+                                _sig["params"], _labs):
+                            _prm["type_caller_inferred"] = _t
+                            _prm["byref_caller_inferred"] = _b
+                        _sig["source"] += (
+                            "；呼叫端引數框標記型別推定"
+                            f"（{len(_mks)} 處可分段呼叫點，"
+                            "推定明標，不計證實）")
             _sig["text"] = _vb23_signature_text(label, _sig)
             proc_signature[(seg_idx, i)] = _sig
     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
@@ -18197,6 +18851,13 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             "pseudo_statements": pseudo_stats["statements"],
             "pseudo_restored": pseudo_stats["restored"],
             "pseudo_partial": pseudo_stats["partial"],
+            # v29A: exec 口徑（同 VB1：分母扣除 comment_only 敘述；
+            # comment_only 恆 partial，故 restored_exec = restored）
+            "pseudo_comment_only": pseudo_stats["reason_comment_only"],
+            "pseudo_statements_exec":
+                pseudo_stats["statements"]
+                - pseudo_stats["reason_comment_only"],
+            "pseudo_restored_exec": pseudo_stats["restored"],
             "pseudo_else_markers": pseudo_stats["else_markers"],
             "pseudo_structured_if": pseudo_stats["structured_if"],
             "pseudo_if_goto_total": pseudo_stats["if_goto_total"],
@@ -18307,6 +18968,12 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
         1 for s in _sigs if s.get("complete_inferred"))
     total["sig_full_with_inferred"] = (
         total["sig_full_proven"] + total["sig_full_inferred"])
+    # 第二十九輪 B：呼叫端標記推定完整（分開計）
+    total["sig_full_caller_inferred"] = sum(
+        1 for s in _sigs if s.get("complete_caller_inferred"))
+    total["sig_full_with_caller_inferred"] = (
+        total["sig_full_proven"]
+        + total["sig_full_caller_inferred"])
     total["sig_functions"] = sum(1 for s in _sigs
                                  if s.get("kind") == "Function")
     total["sig_subs"] = sum(1 for s in _sigs
@@ -18346,7 +19013,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     total["declare_typed_complete_zeroarg"] = sum(
         1 for d in declares
         if d.get("signature_typed_complete_zeroarg"))
-    for _src in ("a", "b", "c", "d"):
+    for _src in ("a", "b", "c", "d", "e"):
         total[f"declare_transfer_{_src}"] = sum(
             1 for d in declares
             if d.get("transfer_source") == _src.upper())
@@ -18962,6 +19629,21 @@ def _exp_prop_lines(version, cls, ctl, frx, stats, target_vb6):
     emitted = {}
 
     def _emit(name, line):
+        # 第二十九輪 C：負尺寸為原串流證據值（PDHPRO97
+        # picMask Width=-1），設計屬性輸出無效尺寸恐礙 IDE
+        # 載入；改註解保留值（格式層級，IDE 未實測）。
+        if name in ("Width", "Height", "ScaleWidth",
+                    "ScaleHeight"):
+            _m = re.match(r"(\w+) = (-[\d.]+)(.*)$", line)
+            if _m and float(_m.group(2)) < 0:
+                if name in emitted:
+                    return False
+                emitted[name] = line
+                stats.exported_comment += 1
+                lines.append(f"' [invalid-size] {line} (negative "
+                             "size in original stream; commented "
+                             "for IDE load, value preserved)")
+                return True
         if name in emitted:
             if emitted[name] != line:
                 lines.append(f"' [duplicate-suppressed] {line}"
@@ -19739,6 +20421,52 @@ def _exp_sanitize_code_line(line):
     return "".join(out)
 
 
+def _exp_wrap_code_line(line, limit=1000):
+    """VB 程式碼長行折行（第二十九輪 C）：>limit 字元以續行
+    " _" 折在字串外運算子（& + , (）處；無可折點時拆字串
+    字面值。VB 單行上限 1023 byte（公開文件），tri-yach
+    匯出曾達 1127 byte。回行清單。"""
+    if len(line) <= limit:
+        return [line]
+    # 找字串外、limit 內最靠右的折點
+    in_str = False
+    cut = None
+    i = 0
+    while i < min(len(line), limit):
+        c = line[i]
+        if c == '"':
+            if in_str and i + 1 < len(line) and line[i + 1] == '"':
+                i += 2
+                continue
+            in_str = not in_str
+        elif not in_str and line.startswith((" & ", " + ", ", "), i):
+            cut = i + 3
+        i += 1
+    if cut and cut > 40:
+        head, tail = line[:cut].rstrip(), line[cut:]
+        return [head + " _"] + _exp_wrap_code_line(
+            "    " + tail, limit)
+    # 拆字串字面值：limit 內找字串內位置
+    in_str = False
+    i = 0
+    pos = None
+    while i < min(len(line), limit - 10):
+        c = line[i]
+        if c == '"':
+            if in_str and i + 1 < len(line) and line[i + 1] == '"':
+                i += 2
+                continue
+            in_str = not in_str
+        elif in_str:
+            pos = i
+        i += 1
+    if pos and pos > 40:
+        head = line[:pos] + '" & _'
+        tail = '    "' + line[pos:]
+        return [head] + _exp_wrap_code_line(tail, limit)
+    return [line]  # 無可折點：原樣保留（strict 會抓，明標）
+
+
 def _exp_code_lines(module, stats, declares_first=True):
     """模組偽 Basic -> 可匯出行。VB23 程序無 Sub 包裝者補生成包裝
     並明標；(init) 宣告段原樣保留加註解；Declare 簽名原樣/
@@ -19792,7 +20520,11 @@ def _exp_code_lines(module, stats, declares_first=True):
                              else "End Sub")
         lines.append("")
         stats.procs_exported += 1
-    return [_exp_sanitize_code_line(ln) for ln in lines]
+    out = []
+    for ln in lines:
+        out.extend(_exp_wrap_code_line(
+            _exp_sanitize_code_line(ln)))
+    return out
 
 
 def _exp_render_form(version, form, module, stats, target_vb6,
@@ -19976,6 +20708,27 @@ def _exp_decode_text(data):
     return "".join(out)
 
 
+def _exp_filename(base, ext, used_names, target_vb6):
+    """匯出檔名：VB6 長檔名原樣；VB2/VB3 截斷 8.3 並唯一化
+    （碰撞時尾字改數字，如 ORDERFOR.FRM、ORDERFO2.FRM）。
+    used_names 為小寫檔名集合，呼叫端負責加入回傳值。"""
+    if target_vb6:
+        fname = base + ext
+        n = 2
+        while fname.lower() in used_names:
+            fname = f"{base}{n}" + ext
+            n += 1
+        return fname
+    stem = base[:8]
+    fname = stem + ext
+    n = 2
+    while fname.lower() in used_names:
+        tail = str(n)
+        fname = stem[:8 - len(tail)] + tail + ext
+        n += 1
+    return fname
+
+
 def export_project(exe_path, report, out_dir):
     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
@@ -20010,11 +20763,8 @@ def export_project(exe_path, report, out_dir):
         base = _exp_sanitize(form.get("name")
                              or f"Form{form.get('rcdata_id') or 1}",
                              "Form")
-        fname = base + (".frm" if target_vb6 else ".FRM")
-        n = 2
-        while fname.lower() in used_names:
-            fname = f"{base}{n}" + (".frm" if target_vb6 else ".FRM")
-            n += 1
+        fname = _exp_filename(base, ".frm" if target_vb6 else ".FRM",
+                              used_names, target_vb6)
         used_names.add(fname.lower())
         text, frx_data = _exp_render_form(version, form, module, stats,
                                           target_vb6, fname)
@@ -20050,11 +20800,8 @@ def export_project(exe_path, report, out_dir):
         generated = not raw_name or re.fullmatch(r"seg\d+", str(raw_name))
         base = _exp_sanitize(raw_name if not generated
                              else f"Module{i + 1}", "Module")
-        fname = base + (".bas" if target_vb6 else ".BAS")
-        n = 2
-        while fname.lower() in used_names:
-            fname = f"{base}{n}" + (".bas" if target_vb6 else ".BAS")
-            n += 1
+        fname = _exp_filename(base, ".bas" if target_vb6 else ".BAS",
+                              used_names, target_vb6)
         used_names.add(fname.lower())
         # 第二十七輪 C：VB6 .bas 以 Attribute VB_Name 為首行
         # （公開格式：標準模組首行即 Attribute，註解在其後）；
@@ -20178,7 +20925,7 @@ def export_project(exe_path, report, out_dir):
         if first_form:
             mak.append(f'IconForm="{first_form}"')
         mak += [f'Title="{proj}"', f'ExeName="{exe_name}"']
-        proj_file = proj + ".MAK"
+        proj_file = _exp_filename(proj, ".MAK", used_names, False)
         with open(os.path.join(out_dir, proj_file), "wb") as fh:
             fh.write(("\r\n".join(mak) + "\r\n").encode("latin1"))
     result = stats.as_dict()
@@ -20726,7 +21473,8 @@ def parse_exported_project(out_dir):
                     _rest = _v[_i:].strip() if _closed else "x"
                     chk("frm_string_value_format", _closed and (
                         not _rest or _rest.startswith("'")
-                        or _rest.startswith(":")))
+                        or _rest.startswith(":")
+                        or _rest in ("& _", "_")))
         target_vb6 = (parsed["version"] == "5.00")
         root_name = parsed["root"]["name"] if parsed["root"] else None
         refs = []
@@ -22929,6 +23677,7 @@ def _ne_parse(data):
             "stack_sp": u(0x18), "stack_ss": u(0x1A),
             "nseg": nseg, "segtab": segtab, "align": align,
             "resource_tab": lf + u(0x24) if u(0x24) else None,
+            "resident_tab": lf + u(0x26) if u(0x26) else None,
             "nonresident_off": struct.unpack_from(
                 "<I", data, lf + 0x2C)[0],
             "segments": segments}
@@ -23544,8 +24293,11 @@ def unpack_pklite_ne(data):
     if not segs:
         raise ValueError("PKLite NE 無 segment 資料")
     first_off = min(s["offset"] for s in segs)
-    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證
-    if ne["resource_tab"]:
+    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證。
+    # 空資源表 resource_tab 指向 resident 表時跳過（v29-C）。
+    if ne["resource_tab"] and not (
+            ne.get("resident_tab")
+            and ne["resource_tab"] >= ne["resident_tab"]):
         p = ne["resource_tab"]
         if p + 2 <= len(data):
             rshift = struct.unpack_from("<H", data, p)[0]
@@ -23637,12 +24389,152 @@ def unpack_pklite_ne(data):
     return bytes(out), info
 
 
+# --- Shrinker NE 解包（第二十九輪 C） ---------------------------------------
+# 格式依據：SHRINK16.DLL seg1 loader 靜態反組譯逐段對照 DEFLATE
+# （RFC1951）常數：LoadAppSeg(0x154) flags bit3=0x8 為封裝標記、
+# 呼叫 0x552；核心 0xb4c BFINAL+BTYPE（0 stored/1 fixed/2 dynamic/
+# 3 錯誤）、fixed litlen 288（8x144+9x112+7x24+8x8）/dist 32x5、
+# dynamic HLIT+257/HDIST+1/HCLEN+4、CL 順序
+# 16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15、repeat 16/17/18、
+# length/dist extra 表皆與 DEFLATE 一致；位元流 LSB-first。
+# 即封裝 segment 資料 = raw DEFLATE 串流（無 zlib 表頭/adler）。
+# 真樣本 SHRINK16.DLL：seg2/3/4/6 精確消耗、輸出恰等 alloc；
+# seg5 無 bit3 為 stored。reloc 在 segment 資料後 count+標準記錄、
+# 無 XOR（loader 100 筆分塊讀入）。輸出不足 alloc 時 loader 零填，
+# 重建 segment 長度取實際輸出、minalloc 不變。產出供靜態分析，
+# 不保證可執行，明標。loader segment 保留、self-loading 清除、
+# 封裝 bit3 清除。
+
+
+def unpack_shrinker_ne(data):
+    """Shrinker NE 靜態解包。回 (bytes, info)。"""
+    ne = _ne_parse(data)
+    if ne is None:
+        raise ValueError("不是 NE 檔")
+    det = detect_ne_packer(data)
+    if not det or det["name"] != "Shrinker NE":
+        raise ValueError("不是 Shrinker NE 封裝檔（簽名不符）")
+    segs = [s for s in ne["segments"] if s["offset"]]
+    if not segs:
+        raise ValueError("Shrinker NE 無 segment 資料")
+    first_off = min(s["offset"] for s in segs)
+    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證。
+    # 空資源表時 resource_tab 指向 resident name 表（SHRINK16
+    # 實證：兩者同為 lf+0x70），須跳過不可誤解析名字表。
+    if ne["resource_tab"] and not (
+            ne.get("resident_tab")
+            and ne["resource_tab"] >= ne["resident_tab"]):
+        p = ne["resource_tab"]
+        if p + 2 <= len(data):
+            rshift = struct.unpack_from("<H", data, p)[0]
+            p += 2
+            while p + 8 <= len(data):
+                rtype, rcount = struct.unpack_from("<HH", data, p)
+                if rtype == 0:
+                    break
+                p += 8
+                for _ in range(rcount):
+                    if p + 12 > len(data):
+                        break
+                    sector = struct.unpack_from("<H", data, p)[0]
+                    if sector and (sector << rshift) >= first_off:
+                        raise ValueError(
+                            "Shrinker NE 資源資料不在 prefix 內"
+                            "（佈局未驗證，明標）")
+                    p += 12
+    align = ne["align"]
+    unit = 1 << align
+    out = bytearray(data[:first_off])
+    seg_info = []
+    seg_end_max = first_off
+    for seg in ne["segments"]:
+        alloc = seg["minalloc"] or 0x10000
+        if not seg["offset"] or not seg["length"]:
+            struct.pack_into("<HH", out,
+                             ne["segtab"] + (seg["index"] - 1) * 8,
+                             0, 0)
+            seg_info.append({"index": seg["index"],
+                             "method": "empty", "bytes": 0,
+                             "alloc": alloc})
+            continue
+        sd = data[seg["offset"]:seg["offset"] + seg["length"]]
+        if len(sd) < seg["length"]:
+            raise ValueError(f"seg{seg['index']} 資料截斷")
+        reloc = b""
+        nrel = 0
+        table_end = seg["offset"] + seg["length"]
+        if seg["flags"] & 0x0100:
+            if table_end + 2 > len(data):
+                raise ValueError(f"seg{seg['index']} reloc 表截斷")
+            nrel = struct.unpack_from("<H", data, table_end)[0]
+            raw = data[table_end + 2:table_end + 2 + nrel * 8]
+            if len(raw) < nrel * 8:
+                raise ValueError(f"seg{seg['index']} reloc 表截斷")
+            table_end += 2 + nrel * 8
+            reloc = data[seg["offset"] + seg["length"]:table_end]
+        seg_end_max = max(seg_end_max, table_end)
+        if seg["index"] == 1 or not seg["flags"] & 0x0008:
+            plain, method, consumed = sd, "stored", len(sd)
+            unused = 0
+        else:
+            dobj = zlib.decompressobj(-15)
+            try:
+                plain = dobj.decompress(sd, alloc + 1)
+            except zlib.error as e:
+                raise ValueError(
+                    f"seg{seg['index']} DEFLATE 解壓失敗：{e}"
+                    "（格式不符，明標）")
+            if not dobj.eof:
+                raise ValueError(
+                    f"seg{seg['index']} DEFLATE 串流未結束"
+                    "（截斷，明標）")
+            if len(plain) > alloc:
+                raise ValueError(
+                    f"seg{seg['index']} 解壓輸出 {len(plain)} "
+                    f"超過 alloc {alloc}（格式不符，明標）")
+            unused = len(dobj.unused_data)
+            consumed = len(sd) - unused
+            method = "shrinker-deflate"
+        while len(out) % unit:
+            out.append(0)
+        seg_off = len(out)
+        out += plain
+        out += reloc
+        struct.pack_into("<HH", out,
+                         ne["segtab"] + (seg["index"] - 1) * 8,
+                         seg_off >> align, len(plain) & 0xFFFF)
+        # 清除封裝標記 bit3（解包後 segment 為 stored）
+        _fl = struct.unpack_from(
+            "<H", out, ne["segtab"] + (seg["index"] - 1) * 8 + 4)[0]
+        struct.pack_into("<H", out,
+                         ne["segtab"] + (seg["index"] - 1) * 8 + 4,
+                         _fl & ~0x0008)
+        seg_info.append({"index": seg["index"], "method": method,
+                         "compressed": seg["length"],
+                         "bytes": len(plain), "alloc": alloc,
+                         "relocs": nrel,
+                         "stream_consumed": consumed,
+                         "stream_exact": consumed == len(sd),
+                         "unused_tail": unused})
+    trailer = data[seg_end_max:] if seg_end_max < len(data) else b""
+    out += trailer
+    flags = struct.unpack_from("<H", out, ne["lf"] + 0x0C)[0]
+    struct.pack_into("<H", out, ne["lf"] + 0x0C, flags & ~0x0800)
+    info = {"name": "Shrinker NE", "segments": seg_info,
+            "trailer_bytes": len(trailer),
+            "self_loading_cleared": bool(flags & 0x0800),
+            "loader_segment_retained": True,
+            "packed_flag_cleared": True,
+            "verified": "true-sample"}
+    return bytes(out), info
+
+
 def unpack_ne_packed(data):
     """NE packer 靜態解包（PackWin LZ segment 型式）。
     逐 segment 嘗試 PackWin LZ 解壓，輸出長度恰等宣告長度
     才接受；重建 NE（清除 self-loading 旗標、segment 依序
     對齊排列、資源 sector 更新、loader segment 保留未用）。
-    WinLite/Shrinker NE 格式未解：解壓不符即 raise 明標，
+    WinLite NE 格式未解：解壓不符即 raise 明標，
     不宣稱成功。回 (bytes, info)。"""
     ne = _ne_parse(data)
     if ne is None:
@@ -23652,6 +24544,8 @@ def unpack_ne_packed(data):
         return unpack_optloader_ne(data)
     if det and det["name"] == "PKLite NE":
         return unpack_pklite_ne(data)
+    if det and det["name"] == "Shrinker NE":
+        return unpack_shrinker_ne(data)
     if det and not det.get("unpackable"):
         raise ValueError(f"{det['name']} segment 格式未解，"
                          "僅偵測未解包（明標）")
@@ -23807,7 +24701,9 @@ def detect_ne_packer(data):
       3 支真樣本 18 segment 精確消耗驗證）。
     - Shrinker NE：self-loading + seg1 內 "SHRINKER:"
       loader 字串（第二十六輪 D 真樣本 SHRINK16.DLL；
-      SHR3@48 為 DOS 型證據）。segment 格式未解，僅偵測。
+      SHR3@48 為 DOS 型證據）。第二十九輪 C loader 反組譯
+      證實 segment=raw DEFLATE、flags bit3 封裝標記，
+      真樣本解包驗證。
     - WinLite/self-loading：flags 0x0800 + segment1
       SELFLOADHEADER；僅有 Rosenthal/WinLite 字串才命名
       WinLite（Word/Excel/Optloader 亦用 self-loading，
@@ -23854,8 +24750,8 @@ def detect_ne_packer(data):
             return {"name": "Shrinker NE",
                     "evidence": "self-loading + seg1 SHRINKER: "
                                 "loader 字串（真樣本證實；"
-                                "segment 格式未解，僅偵測）",
-                    "unpackable": False, **base}
+                                "第二十九輪 C DEFLATE 解包驗證）",
+                    "unpackable": True, "verified": True, **base}
     if data[48:52] == b"SHR3":
         return {"name": "Shrinker NE（推定）",
                 "evidence": "SHR3@48（DOS 證據，NE 版識別未證實）",

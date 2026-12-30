@@ -1,0 +1,1488 @@
+
+=== VB2 0x0cbd LODS_OP_GUESS bytes 26 ad 59 0b c9 75 04 96 b8 56 00 5b 8b c3 03 db 2e ff a7 a9 0c 5f 5b 59 5a 52 51 53 57 50 52 51 53 57 50 eb 2a 59 5a 52
+ cbd:	26 ad                	lods   %es:(%si),%ax
+ cbf:	59                   	pop    %cx
+ cc0:	0b c9                	or     %cx,%cx
+ cc2:	75 04                	jne    0xcc8
+ cc4:	96                   	xchg   %ax,%si
+ cc5:	b8 56 00             	mov    $0x56,%ax
+ cc8:	5b                   	pop    %bx
+ cc9:	8b c3                	mov    %bx,%ax
+ ccb:	03 db                	add    %bx,%bx
+ ccd:	2e ff a7 a9 0c       	jmp    *%cs:0xca9(%bx)
+ cd2:	5f                   	pop    %di
+ cd3:	5b                   	pop    %bx
+ cd4:	59                   	pop    %cx
+ cd5:	5a                   	pop    %dx
+ cd6:	52                   	push   %dx
+ cd7:	51                   	push   %cx
+ cd8:	53                   	push   %bx
+ cd9:	57                   	push   %di
+ cda:	50                   	push   %ax
+ cdb:	52                   	push   %dx
+ cdc:	51                   	push   %cx
+ cdd:	53                   	push   %bx
+
+=== VB2 0x0ddc LODS_OP_GUESS bytes 26 ad 2b e0 8b fc 68 f2 0d e9 cf 4c 6b 00 26 ad 2b e0 8b fc 6a 00 16 57 26 ad ff e0 1a 01 26 ad 93 26 ad 50 32 ff 53 e8
+ ddc:	26 ad                	lods   %es:(%si),%ax
+ dde:	2b e0                	sub    %ax,%sp
+ de0:	8b fc                	mov    %sp,%di
+ de2:	68 f2 0d             	push   $0xdf2
+ de5:	e9 cf 4c             	jmp    0x5ab7
+ de8:	6b 00 26             	imul   $0x26,(%bx,%si),%ax
+ deb:	ad                   	lods   %ds:(%si),%ax
+ dec:	2b e0                	sub    %ax,%sp
+ dee:	8b fc                	mov    %sp,%di
+ df0:	6a 00                	push   $0x0
+ df2:	16                   	push   %ss
+ df3:	57                   	push   %di
+ df4:	26 ad                	lods   %es:(%si),%ax
+ df6:	ff e0                	jmp    *%ax
+ df8:	1a 01                	sbb    (%bx,%di),%al
+ dfa:	26 ad                	lods   %es:(%si),%ax
+ dfc:	93                   	xchg   %ax,%bx
+ dfd:	26 ad                	lods   %es:(%si),%ax
+ dff:	50                   	push   %ax
+ e00:	32 ff                	xor    %bh,%bh
+ e02:	53                   	push   %bx
+ e03:	e8 8e 62             	call   0x7094
+
+=== VB2 0x117a DISPATCH_74_GUESS bytes 6a 02 e8 74 5a 49 ab 08 6a 03 e8 67 5a 49 ab 10 6a 05 e8 8c 5a 49 8b d8 9b 36 dd 07 e9 70 fe ab 10 6a 05 e8 7b 5a 49 8b
+    117a:	6a 02                	push   $0x2
+    117c:	e8 74 5a             	call   0x6bf3
+    117f:	49                   	dec    %cx
+    1180:	ab                   	stos   %ax,%es:(%di)
+    1181:	08 6a 03             	or     %ch,0x3(%bp,%si)
+    1184:	e8 67 5a             	call   0x6bee
+    1187:	49                   	dec    %cx
+    1188:	ab                   	stos   %ax,%es:(%di)
+    1189:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    118c:	e8 8c 5a             	call   0x6c1b
+    118f:	49                   	dec    %cx
+    1190:	8b d8                	mov    %ax,%bx
+    1192:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1196:	e9 70 fe             	jmp    0x1009
+    1199:	ab                   	stos   %ax,%es:(%di)
+    119a:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    119d:	e8 7b 5a             	call   0x6c1b
+    11a0:	49                   	dec    %cx
+    11a1:	8b d8                	mov    %ax,%bx
+    11a3:	9b 36 dd 07          	fldl   %ss:(%bx)
+    11a7:	26 ad                	lods   %es:(%si),%ax
+    11a9:	ff e0                	jmp    *%ax
+
+=== VB2 0x1439 DISPATCH_73_GUESS bytes ff 77 04 36 ff 77 02 36 ff 37 e8 d5 57 48 59 83 c4 08 52 50 ff e7 08 00 08 08 02 02 08 04 06 a2 14 9b 14 9d 14 e2 14 a2
+    1439:	ff 77 04             	push   0x4(%bx)
+    143c:	36 ff 77 02          	push   %ss:0x2(%bx)
+    1440:	36 ff 37             	push   %ss:(%bx)
+    1443:	e8 d5 57             	call   0x6c1b
+    1446:	48                   	dec    %ax
+    1447:	59                   	pop    %cx
+    1448:	83 c4 08             	add    $0x8,%sp
+    144b:	52                   	push   %dx
+    144c:	50                   	push   %ax
+    144d:	ff e7                	jmp    *%di
+    144f:	08 00                	or     %al,(%bx,%si)
+    1451:	08 08                	or     %cl,(%bx,%si)
+    1453:	02 02                	add    (%bp,%si),%al
+    1455:	08 04                	or     %al,(%si)
+    1457:	06                   	push   %es
+    1458:	a2 14 9b             	mov    %al,0x9b14
+    145b:	14 9d                	adc    $0x9d,%al
+    145d:	14 e2                	adc    $0xe2,%al
+    145f:	14 a2                	adc    $0xa2,%al
+    1461:	14 36                	adc    $0x36,%al
+    1463:	15 c9 14             	adc    $0x14c9,%ax
+    1466:	f1                   	int1
+
+=== VB2 0x19e1 DISPATCH_26_GUESS bytes 83 ec 04 8b dc 9b 36 d9 1f 90 9b e8 eb 51 19 08 01 e8 f4 51 32 0c 01 e8 ee 51 34 09 01 6a 00 eb 04 0d 01 6a 01 e8 e0 51
+    19e1:	83 ec 04             	sub    $0x4,%sp
+    19e4:	8b dc                	mov    %sp,%bx
+    19e6:	9b 36 d9 1f          	fstps  %ss:(%bx)
+    19ea:	90                   	nop
+    19eb:	9b                   	fwait
+    19ec:	e8 eb 51             	call   0x6bda
+    19ef:	19 08                	sbb    %cx,(%bx,%si)
+    19f1:	01 e8                	add    %bp,%ax
+    19f3:	f4                   	hlt
+    19f4:	51                   	push   %cx
+    19f5:	32 0c                	xor    (%si),%cl
+    19f7:	01 e8                	add    %bp,%ax
+    19f9:	ee                   	out    %al,(%dx)
+    19fa:	51                   	push   %cx
+    19fb:	34 09                	xor    $0x9,%al
+    19fd:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    1a00:	eb 04                	jmp    0x1a06
+    1a02:	0d 01 6a             	or     $0x6a01,%ax
+    1a05:	01 e8                	add    %bp,%ax
+    1a07:	e0 51                	loopne 0x1a5a
+    1a09:	33 0e 01 b9          	xor    -0x46ff,%cx
+    1a0d:	36 00 58 83          	add    %bl,%ss:-0x7d(%bx,%si)
+
+=== VB2 0x1a94 LODS_OP_GUESS bytes 26 ad 97 8f 03 8f 43 02 8f 43 04 8f 43 06 59 5a 5b 1f 26 8b 34 e9 53 02 3e 00 9b d9 e8 b8 3f 00 26 ad 97 9b d9 1b 9b d9
+    1a94:	26 ad                	lods   %es:(%si),%ax
+    1a96:	97                   	xchg   %ax,%di
+    1a97:	8f 03                	pop    (%bp,%di)
+    1a99:	8f 43 02             	pop    0x2(%bp,%di)
+    1a9c:	8f 43 04             	pop    0x4(%bp,%di)
+    1a9f:	8f 43 06             	pop    0x6(%bp,%di)
+    1aa2:	59                   	pop    %cx
+    1aa3:	5a                   	pop    %dx
+    1aa4:	5b                   	pop    %bx
+    1aa5:	1f                   	pop    %ds
+    1aa6:	26 8b 34             	mov    %es:(%si),%si
+    1aa9:	e9 53 02             	jmp    0x1cff
+    1aac:	3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+    1ab1:	b8 3f 00             	mov    $0x3f,%ax
+    1ab4:	26 ad                	lods   %es:(%si),%ax
+    1ab6:	97                   	xchg   %ax,%di
+    1ab7:	9b d9 1b             	fstps  (%bp,%di)
+    1aba:	9b d9 5b 04          	fstps  0x4(%bp,%di)
+    1abe:	26 8b 34             	mov    %es:(%si),%si
+    1ac1:	5b                   	pop    %bx
+    1ac2:	1f                   	pop    %ds
+    1ac3:	e9 8e 02             	jmp    0x1d54
+
+=== VB2 0x3021 DESC_OP_GUESS bytes 26 ad 93 8b 3f 8b 1b 8e 5b 02 58 50 32 e4 8b f8 87 07 83 c3 02 3c 08 74 2d 3c 09 74 0a 83 c4 02 d1 e7 2e ff a5 0d 30 87
+    3021:	26 ad                	lods   %es:(%si),%ax
+    3023:	93                   	xchg   %ax,%bx
+    3024:	8b 3f                	mov    (%bx),%di
+    3026:	8b 1b                	mov    (%bp,%di),%bx
+    3028:	8e 5b 02             	mov    0x2(%bp,%di),%ds
+    302b:	58                   	pop    %ax
+    302c:	50                   	push   %ax
+    302d:	32 e4                	xor    %ah,%ah
+    302f:	8b f8                	mov    %ax,%di
+    3031:	87 07                	xchg   %ax,(%bx)
+    3033:	83 c3 02             	add    $0x2,%bx
+    3036:	3c 08                	cmp    $0x8,%al
+    3038:	74 2d                	je     0x3067
+    303a:	3c 09                	cmp    $0x9,%al
+    303c:	74 0a                	je     0x3048
+    303e:	83 c4 02             	add    $0x2,%sp
+    3041:	d1 e7                	shl    $1,%di
+    3043:	2e ff a5 0d 30       	jmp    *%cs:0x300d(%di)
+    3048:	87 47 fe             	xchg   %ax,-0x2(%bx)
+    304b:	c4 1f                	les    (%bx),%bx
+    304d:	36 8e 1e 12 1d       	mov    %ss:0x1d12,%ds
+    3052:	e9 1e 1a             	jmp    0x4a73
+
+=== VB2 0x3524 DISPATCH_126_GUESS bytes e8 e0 36 7d 82 00 e8 da 36 89 82 00 33 c0 50 b8 82 00 e8 ce 36 7e 82 00 5b 1f 1e 53 83 3f 09 73 0f 83 c3 0a 83 3f 00 75
+    3524:	e8 e0 36             	call   0x6c07
+    3527:	7d 82                	jge    0x34ab
+    3529:	00 e8                	add    %ch,%al
+    352b:	da 36 89 82          	fidivl -0x7d77
+    352f:	00 33                	add    %dh,(%bp,%di)
+    3531:	c0 50 b8 82          	rclb   $0x82,-0x48(%bx,%si)
+    3535:	00 e8                	add    %ch,%al
+    3537:	ce                   	into
+    3538:	36 7e 82             	ss jle 0x34bd
+    353b:	00 5b 1f             	add    %bl,0x1f(%bp,%di)
+    353e:	1e                   	push   %ds
+    353f:	53                   	push   %bx
+    3540:	83 3f 09             	cmpw   $0x9,(%bx)
+    3543:	73 0f                	jae    0x3554
+    3545:	83 c3 0a             	add    $0xa,%bx
+    3548:	83 3f 00             	cmpw   $0x0,(%bx)
+    354b:	75 03                	jne    0x3550
+    354d:	e8 a9 2d             	call   0x62f9
+    3550:	e8 b4 36             	call   0x6c07
+    3553:	8a e9                	mov    %cl,%ch
+    3555:	f9                   	stc
+    3556:	0a 87 00 5b          	or     0x5b00(%bx),%al
+
+=== VB2 0x35db LODS_OP_GUESS bytes b8 64 00 b8 65 00 b8 78 00 b8 69 00 b8 86 00 26 ad ff e0 02 00 03 00 04 00 05 00 06 00 07 00 08 00 09 00 0a 00 e4 00 9b
+    35db:	b8 64 00             	mov    $0x64,%ax
+    35de:	b8 65 00             	mov    $0x65,%ax
+    35e1:	b8 78 00             	mov    $0x78,%ax
+    35e4:	b8 69 00             	mov    $0x69,%ax
+    35e7:	b8 86 00             	mov    $0x86,%ax
+    35ea:	26 ad                	lods   %es:(%si),%ax
+    35ec:	ff e0                	jmp    *%ax
+    35ee:	02 00                	add    (%bx,%si),%al
+    35f0:	03 00                	add    (%bx,%si),%ax
+    35f2:	04 00                	add    $0x0,%al
+    35f4:	05 00 06             	add    $0x600,%ax
+    35f7:	00 07                	add    %al,(%bx)
+    35f9:	00 08                	add    %cl,(%bx,%si)
+    35fb:	00 09                	add    %cl,(%bx,%di)
+    35fd:	00 0a                	add    %cl,(%bp,%si)
+    35ff:	00 e4                	add    %ah,%ah
+    3601:	00 9b d9 ee          	add    %bl,-0x1127(%bp,%di)
+    3605:	26 ad                	lods   %es:(%si),%ax
+    3607:	ff e0                	jmp    *%ax
+    3609:	e4 04                	in     $0x4,%al
+    360b:	9b d9 e8             	fld1
+    360e:	26 ad                	lods   %es:(%si),%ax
+
+=== VB2 0x488c LODS_OP_GUESS bytes 26 ad 5b 07 83 ec 02 8b cc 06 53 80 e4 01 50 16 51 b8 1c 00 e8 27 01 26 ad ff e0 11 24 ba 01 00 e8 91 ff 26 ad ff e0 11
+    488c:	26 ad                	lods   %es:(%si),%ax
+    488e:	5b                   	pop    %bx
+    488f:	07                   	pop    %es
+    4890:	83 ec 02             	sub    $0x2,%sp
+    4893:	8b cc                	mov    %sp,%cx
+    4895:	06                   	push   %es
+    4896:	53                   	push   %bx
+    4897:	80 e4 01             	and    $0x1,%ah
+    489a:	50                   	push   %ax
+    489b:	16                   	push   %ss
+    489c:	51                   	push   %cx
+    489d:	b8 1c 00             	mov    $0x1c,%ax
+    48a0:	e8 27 01             	call   0x49ca
+    48a3:	26 ad                	lods   %es:(%si),%ax
+    48a5:	ff e0                	jmp    *%ax
+    48a7:	11 24                	adc    %sp,(%si)
+    48a9:	ba 01 00             	mov    $0x1,%dx
+    48ac:	e8 91 ff             	call   0x4840
+    48af:	26 ad                	lods   %es:(%si),%ax
+    48b1:	ff e0                	jmp    *%ax
+    48b3:	11 00                	adc    %ax,(%bx,%si)
+    48b5:	33 d2                	xor    %dx,%dx
+
+=== VB2 0x4fbf DISPATCH_75_GUESS bytes 6a 01 e8 25 1c 4a 42 01 6a 00 eb f6 b0 00 58 3c 08 74 0d 50 e8 1d c2 b8 b0 00 e8 12 1c 06 b0 00 e8 0c 1c 07 d9 00 e8 f2
+    4fbf:	6a 01                	push   $0x1
+    4fc1:	e8 25 1c             	call   0x6be9
+    4fc4:	4a                   	dec    %dx
+    4fc5:	42                   	inc    %dx
+    4fc6:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    4fc9:	eb f6                	jmp    0x4fc1
+    4fcb:	b0 00                	mov    $0x0,%al
+    4fcd:	58                   	pop    %ax
+    4fce:	3c 08                	cmp    $0x8,%al
+    4fd0:	74 0d                	je     0x4fdf
+    4fd2:	50                   	push   %ax
+    4fd3:	e8 1d c2             	call   0x11f3
+    4fd6:	b8 b0 00             	mov    $0xb0,%ax
+    4fd9:	e8 12 1c             	call   0x6bee
+    4fdc:	06                   	push   %es
+    4fdd:	b0 00                	mov    $0x0,%al
+    4fdf:	e8 0c 1c             	call   0x6bee
+    4fe2:	07                   	pop    %es
+    4fe3:	d9 00                	flds   (%bx,%si)
+    4fe5:	e8 f2 1b             	call   0x6bda
+    4fe8:	26 20 01             	and    %al,%es:(%bx,%di)
+    4feb:	6a 02                	push   $0x2
+
+=== VB2 0x4fd9 DISPATCH_7_GUESS bytes e8 12 1c 06 b0 00 e8 0c 1c 07 d9 00 e8 f2 1b 26 20 01 6a 02 b8 21 01 e8 a1 20 9a 0a 03 ff ff eb 6d 25 01 33 c0 eb 07 24
+    4fd9:	e8 12 1c             	call   0x6bee
+    4fdc:	06                   	push   %es
+    4fdd:	b0 00                	mov    $0x0,%al
+    4fdf:	e8 0c 1c             	call   0x6bee
+    4fe2:	07                   	pop    %es
+    4fe3:	d9 00                	flds   (%bx,%si)
+    4fe5:	e8 f2 1b             	call   0x6bda
+    4fe8:	26 20 01             	and    %al,%es:(%bx,%di)
+    4feb:	6a 02                	push   $0x2
+    4fed:	b8 21 01             	mov    $0x121,%ax
+    4ff0:	e8 a1 20             	call   0x7094
+    4ff3:	9a 0a 03 ff ff       	lcall  $0xffff,$0x30a
+    4ff8:	eb 6d                	jmp    0x5067
+    4ffa:	25 01 33             	and    $0x3301,%ax
+    4ffd:	c0 eb 07             	shr    $0x7,%bl
+    5000:	24 01                	and    $0x1,%al
+    5002:	b8 ff ff             	mov    $0xffff,%ax
+    5005:	50                   	push   %ax
+    5006:	50                   	push   %ax
+    5007:	50                   	push   %ax
+    5008:	e8 89 20             	call   0x7094
+    500b:	9a 44 02 46 37       	lcall  $0x3746,$0x244
+
+=== VB2 0x4fdf DISPATCH_8_GUESS bytes e8 0c 1c 07 d9 00 e8 f2 1b 26 20 01 6a 02 b8 21 01 e8 a1 20 9a 0a 03 ff ff eb 6d 25 01 33 c0 eb 07 24 01 b8 ff ff 50 50
+    4fdf:	e8 0c 1c             	call   0x6bee
+    4fe2:	07                   	pop    %es
+    4fe3:	d9 00                	flds   (%bx,%si)
+    4fe5:	e8 f2 1b             	call   0x6bda
+    4fe8:	26 20 01             	and    %al,%es:(%bx,%di)
+    4feb:	6a 02                	push   $0x2
+    4fed:	b8 21 01             	mov    $0x121,%ax
+    4ff0:	e8 a1 20             	call   0x7094
+    4ff3:	9a 0a 03 ff ff       	lcall  $0xffff,$0x30a
+    4ff8:	eb 6d                	jmp    0x5067
+    4ffa:	25 01 33             	and    $0x3301,%ax
+    4ffd:	c0 eb 07             	shr    $0x7,%bl
+    5000:	24 01                	and    $0x1,%al
+    5002:	b8 ff ff             	mov    $0xffff,%ax
+    5005:	50                   	push   %ax
+    5006:	50                   	push   %ax
+    5007:	50                   	push   %ax
+    5008:	e8 89 20             	call   0x7094
+    500b:	9a 44 02 46 37       	lcall  $0x3746,$0x244
+    5010:	e8 bf 0a             	call   0x5ad2
+    5013:	52                   	push   %dx
+    5014:	50                   	push   %ax
+
+=== VB2 0x4feb FAR_STUB_GUESS bytes 6a 02 b8 21 01 e8 a1 20 9a 0a 03 ff ff eb 6d 25 01 33 c0 eb 07 24 01 b8 ff ff 50 50 50 e8 89 20 9a 44 02 46 37 e8 bf 0a
+    4feb:	6a 02                	push   $0x2
+    4fed:	b8 21 01             	mov    $0x121,%ax
+    4ff0:	e8 a1 20             	call   0x7094
+    4ff3:	9a 0a 03 ff ff       	lcall  $0xffff,$0x30a
+    4ff8:	eb 6d                	jmp    0x5067
+    4ffa:	25 01 33             	and    $0x3301,%ax
+    4ffd:	c0 eb 07             	shr    $0x7,%bl
+    5000:	24 01                	and    $0x1,%al
+    5002:	b8 ff ff             	mov    $0xffff,%ax
+    5005:	50                   	push   %ax
+    5006:	50                   	push   %ax
+    5007:	50                   	push   %ax
+    5008:	e8 89 20             	call   0x7094
+    500b:	9a 44 02 46 37       	lcall  $0x3746,$0x244
+    5010:	e8 bf 0a             	call   0x5ad2
+    5013:	52                   	push   %dx
+    5014:	50                   	push   %ax
+    5015:	40                   	inc    %ax
+    5016:	74 53                	je     0x506b
+    5018:	33 c0                	xor    %ax,%ax
+    501a:	eb 50                	jmp    0x506c
+    501c:	26 01 e8             	es add %bp,%ax
+
+=== VB2 0x508d DISPATCH_84_GUESS bytes e8 5e 1b 53 7d 00 e8 71 1b 3e 9d 00 e8 6b 1b 40 3f 01 b9 01 00 eb 04 40 01 33 c9 ba ae 50 e9 dc c3 51 e8 69 1b 4b 83 c4
+    508d:	e8 5e 1b             	call   0x6bee
+    5090:	53                   	push   %bx
+    5091:	7d 00                	jge    0x5093
+    5093:	e8 71 1b             	call   0x6c07
+    5096:	3e 9d                	ds popf
+    5098:	00 e8                	add    %ch,%al
+    509a:	6b 1b 40             	imul   $0x40,(%bp,%di),%bx
+    509d:	3f                   	aas
+    509e:	01 b9 01 00          	add    %di,0x1(%bx,%di)
+    50a2:	eb 04                	jmp    0x50a8
+    50a4:	40                   	inc    %ax
+    50a5:	01 33                	add    %si,(%bp,%di)
+    50a7:	c9                   	leave
+    50a8:	ba ae 50             	mov    $0x50ae,%dx
+    50ab:	e9 dc c3             	jmp    0x148a
+    50ae:	51                   	push   %cx
+    50af:	e8 69 1b             	call   0x6c1b
+    50b2:	4b                   	dec    %bx
+    50b3:	83 c4 04             	add    $0x4,%sp
+    50b6:	36 8e 06 14 1d       	mov    %ss:0x1d14,%es
+    50bb:	36 8e 1e 12 1d       	mov    %ss:0x1d12,%ds
+    50c0:	26 ad                	lods   %es:(%si),%ax
+
+=== VB2 0x50e9 DISPATCH_90_GUESS bytes 6a 00 6a 00 e8 03 1b 59 50 01 6a 01 e8 0f 1b 59 83 00 e8 09 1b 65 8c 00 e8 03 1b 68 8d 00 e8 fd 1a 69 9a 00 e8 f7 1a 7c
+    50e9:	6a 00                	push   $0x0
+    50eb:	6a 00                	push   $0x0
+    50ed:	e8 03 1b             	call   0x6bf3
+    50f0:	59                   	pop    %cx
+    50f1:	50                   	push   %ax
+    50f2:	01 6a 01             	add    %bp,0x1(%bp,%si)
+    50f5:	e8 0f 1b             	call   0x6c07
+    50f8:	59                   	pop    %cx
+    50f9:	83 00 e8             	addw   $0xffe8,(%bx,%si)
+    50fc:	09 1b                	or     %bx,(%bp,%di)
+    50fe:	65 8c 00             	mov    %es,%gs:(%bx,%si)
+    5101:	e8 03 1b             	call   0x6c07
+    5104:	68 8d 00             	push   $0x8d
+    5107:	e8 fd 1a             	call   0x6c07
+    510a:	69 9a 00 e8 f7 1a    	imul   $0x1af7,-0x1800(%bp,%si),%bx
+    5110:	7c 5a                	jl     0x516c
+    5112:	36 ff 36 e4 1c       	push   %ss:0x1ce4
+    5117:	36 ff 36 e6 1c       	push   %ss:0x1ce6
+    511c:	36 ff 36 de 1c       	push   %ss:0x1cde
+    5121:	36 ff 36 dc 1c       	push   %ss:0x1cdc
+    5126:	36 ff 36 50 1f       	push   %ss:0x1f50
+    512b:	36                   	ss
+
+=== VB2 0x5c42 GRAPHICS_FRAME_GUESS bytes b9 08 00 e8 ed 01 8b 53 10 eb be 6b 00 e8 e3 01 16 50 ff 73 0c ff 73 0a b9 08 00 8b 03 e8 62 c2 ff 73 0c ff 73 0a 6a 00
+    5c42:	b9 08 00             	mov    $0x8,%cx
+    5c45:	e8 ed 01             	call   0x5e35
+    5c48:	8b 53 10             	mov    0x10(%bp,%di),%dx
+    5c4b:	eb be                	jmp    0x5c0b
+    5c4d:	6b 00 e8             	imul   $0xffe8,(%bx,%si),%ax
+    5c50:	e3 01                	jcxz   0x5c53
+    5c52:	16                   	push   %ss
+    5c53:	50                   	push   %ax
+    5c54:	ff 73 0c             	push   0xc(%bp,%di)
+    5c57:	ff 73 0a             	push   0xa(%bp,%di)
+    5c5a:	b9 08 00             	mov    $0x8,%cx
+    5c5d:	8b 03                	mov    (%bp,%di),%ax
+    5c5f:	e8 62 c2             	call   0x1ec4
+    5c62:	ff 73 0c             	push   0xc(%bp,%di)
+    5c65:	ff 73 0a             	push   0xa(%bp,%di)
+    5c68:	6a 00                	push   $0x0
+    5c6a:	ff 73 12             	push   0x12(%bp,%di)
+    5c6d:	ff 73 10             	push   0x10(%bp,%di)
+    5c70:	ff 73 14             	push   0x14(%bp,%di)
+    5c73:	e8 91 0f             	call   0x6c07
+    5c76:	01 c9                	add    %cx,%cx
+    5c78:	5c                   	pop    %sp
+
+=== VB2 0x5d02 ARG_FRAME_GUESS bytes e8 4e 01 36 8b 16 3c 0e 5b 03 db 2e ff a7 89 5c 59 50 52 50 83 ec 06 51 d1 eb 53 26 ad ff e0 59 5f 50 52 50 83 ec 04 57
+    5d02:	e8 4e 01             	call   0x5e53
+    5d05:	36 8b 16 3c 0e       	mov    %ss:0xe3c,%dx
+    5d0a:	5b                   	pop    %bx
+    5d0b:	03 db                	add    %bx,%bx
+    5d0d:	2e ff a7 89 5c       	jmp    *%cs:0x5c89(%bx)
+    5d12:	59                   	pop    %cx
+    5d13:	50                   	push   %ax
+    5d14:	52                   	push   %dx
+    5d15:	50                   	push   %ax
+    5d16:	83 ec 06             	sub    $0x6,%sp
+    5d19:	51                   	push   %cx
+    5d1a:	d1 eb                	shr    $1,%bx
+    5d1c:	53                   	push   %bx
+    5d1d:	26 ad                	lods   %es:(%si),%ax
+    5d1f:	ff e0                	jmp    *%ax
+    5d21:	59                   	pop    %cx
+    5d22:	5f                   	pop    %di
+    5d23:	50                   	push   %ax
+    5d24:	52                   	push   %dx
+    5d25:	50                   	push   %ax
+    5d26:	83 ec 04             	sub    $0x4,%sp
+    5d29:	57                   	push   %di
+
+=== VB2 0x65fa RECORD_ELEM_LOAD_GUESS bytes e8 fc fd 1e 8b c7 8b fb 36 8e 1e 1a 1d 26 8b 5c fe 8b 5f 04 e9 88 fa e8 01 00 cb 52 06 8c d8 8c d1 3b c1 36 a1 0c 1d 74
+    65fa:	e8 fc fd             	call   0x63f9
+    65fd:	1e                   	push   %ds
+    65fe:	8b c7                	mov    %di,%ax
+    6600:	8b fb                	mov    %bx,%di
+    6602:	36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+    6607:	26 8b 5c fe          	mov    %es:-0x2(%si),%bx
+    660b:	8b 5f 04             	mov    0x4(%bx),%bx
+    660e:	e9 88 fa             	jmp    0x6099
+    6611:	e8 01 00             	call   0x6615
+    6614:	cb                   	lret
+    6615:	52                   	push   %dx
+    6616:	06                   	push   %es
+    6617:	8c d8                	mov    %ds,%ax
+    6619:	8c d1                	mov    %ss,%cx
+    661b:	3b c1                	cmp    %cx,%ax
+    661d:	36 a1 0c 1d          	mov    %ss:0x1d0c,%ax
+    6621:	74 0c                	je     0x662f
+    6623:	83 3e 00 00 01       	cmpw   $0x1,0x0
+    6628:	74 05                	je     0x662f
+    662a:	33 c9                	xor    %cx,%cx
+    662c:	a1 00 00             	mov    0x0,%ax
+    662f:	51                   	push   %cx
+
+=== VB2 0x66ec DISPATCH_33_GUESS bytes e8 18 05 20 1f 01 6a 00 9a ff ff 00 00 e9 98 05 96 00 e8 06 05 1a 97 00 83 ec 08 8b dc 9b 36 dd 1f 90 9b e8 f5 04 1b 5b
+    66ec:	e8 18 05             	call   0x6c07
+    66ef:	20 1f                	and    %bl,(%bx)
+    66f1:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    66f4:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    66f9:	e9 98 05             	jmp    0x6c94
+    66fc:	96                   	xchg   %ax,%si
+    66fd:	00 e8                	add    %ch,%al
+    66ff:	06                   	push   %es
+    6700:	05 1a 97             	add    $0x971a,%ax
+    6703:	00 83 ec 08          	add    %al,0x8ec(%bp,%di)
+    6707:	8b dc                	mov    %sp,%bx
+    6709:	9b 36 dd 1f          	fstpl  %ss:(%bx)
+    670d:	90                   	nop
+    670e:	9b                   	fwait
+    670f:	e8 f5 04             	call   0x6c07
+    6712:	1b 5b 67             	sbb    0x67(%bp,%di),%bx
+    6715:	5b                   	pop    %bx
+    6716:	67 5e                	addr32 pop %si
+    6718:	67 5b                	addr32 pop %bx
+    671a:	67 4f                	addr32 dec %di
+    671c:	67 4f                	addr32 dec %di
+    671e:	67 55                	addr32 push %bp
+
+=== VB2 0x6b1e DISPATCH_42_GUESS bytes 36 8f 06 e2 01 e8 2f d5 e8 c1 a6 59 36 8f 06 e0 01 e8 b8 a6 36 ff 36 e0 01 51 36 ff 36 e2 01 e8 db 00 29 9e b8 00 00 74
+    6b1e:	36 8f 06 e2 01       	pop    %ss:0x1e2
+    6b23:	e8 2f d5             	call   0x4055
+    6b26:	e8 c1 a6             	call   0x11ea
+    6b29:	59                   	pop    %cx
+    6b2a:	36 8f 06 e0 01       	pop    %ss:0x1e0
+    6b2f:	e8 b8 a6             	call   0x11ea
+    6b32:	36 ff 36 e0 01       	push   %ss:0x1e0
+    6b37:	51                   	push   %cx
+    6b38:	36 ff 36 e2 01       	push   %ss:0x1e2
+    6b3d:	e8 db 00             	call   0x6c1b
+    6b40:	29 9e b8 00          	sub    %bx,0xb8(%bp)
+    6b44:	00 74 b0             	add    %dh,-0x50(%si)
+    6b47:	48                   	dec    %ax
+    6b48:	72 ad                	jb     0x6af7
+    6b4a:	b8 01 00             	mov    $0x1,%ax
+    6b4d:	eb a8                	jmp    0x6af7
+    6b4f:	36 01 8b fc 83       	add    %cx,%ss:-0x7c04(%bp,%di)
+    6b54:	c7 02 36 8a          	movw   $0x8a36,(%bp,%si)
+    6b58:	1d 80 fb             	sbb    $0xfb80,%ax
+    6b5b:	01 74 5f             	add    %si,0x5f(%si)
+    6b5e:	32 ff                	xor    %bh,%bh
+    6b60:	2e 8a 9f 2b 3d       	mov    %cs:0x3d2b(%bx),%bl
+
+=== VB3 0x0ae4 DISPATCH_16_GUESS bytes 6a 01 b8 be 00 e8 58 6e 0f da 00 6a 01 b8 db 00 e8 4d 6e 27 51 8b 4f 02 8a 47 05 24 07 74 12 a8 04 74 15 3c 05 74 22 8b
+ ae4:	6a 01                	push   $0x1
+ ae6:	b8 be 00             	mov    $0xbe,%ax
+ ae9:	e8 58 6e             	call   0x7944
+ aec:	0f da 00             	pminub (%bx,%si),%mm0
+ aef:	6a 01                	push   $0x1
+ af1:	b8 db 00             	mov    $0xdb,%ax
+ af4:	e8 4d 6e             	call   0x7944
+ af7:	27                   	daa
+ af8:	51                   	push   %cx
+ af9:	8b 4f 02             	mov    0x2(%bx),%cx
+ afc:	8a 47 05             	mov    0x5(%bx),%al
+ aff:	24 07                	and    $0x7,%al
+ b01:	74 12                	je     0xb15
+ b03:	a8 04                	test   $0x4,%al
+ b05:	74 15                	je     0xb1c
+ b07:	3c 05                	cmp    $0x5,%al
+ b09:	74 22                	je     0xb2d
+ b0b:	8b 1f                	mov    (%bx),%bx
+ b0d:	03 dd                	add    %bp,%bx
+ b0f:	16                   	push   %ss
+ b10:	1f                   	pop    %ds
+ b11:	8c d0                	mov    %ss,%ax
+
+=== VB3 0x0cbd LODS_OP_GUESS bytes 26 ad 59 0b c9 75 04 96 b8 56 00 5b 8b c3 03 db 2e ff a7 a9 0c 5f 5b 59 5a 52 51 53 57 50 52 51 53 57 50 eb 2a 59 5a 52
+ cbd:	26 ad                	lods   %es:(%si),%ax
+ cbf:	59                   	pop    %cx
+ cc0:	0b c9                	or     %cx,%cx
+ cc2:	75 04                	jne    0xcc8
+ cc4:	96                   	xchg   %ax,%si
+ cc5:	b8 56 00             	mov    $0x56,%ax
+ cc8:	5b                   	pop    %bx
+ cc9:	8b c3                	mov    %bx,%ax
+ ccb:	03 db                	add    %bx,%bx
+ ccd:	2e ff a7 a9 0c       	jmp    *%cs:0xca9(%bx)
+ cd2:	5f                   	pop    %di
+ cd3:	5b                   	pop    %bx
+ cd4:	59                   	pop    %cx
+ cd5:	5a                   	pop    %dx
+ cd6:	52                   	push   %dx
+ cd7:	51                   	push   %cx
+ cd8:	53                   	push   %bx
+ cd9:	57                   	push   %di
+ cda:	50                   	push   %ax
+ cdb:	52                   	push   %dx
+ cdc:	51                   	push   %cx
+ cdd:	53                   	push   %bx
+
+=== VB3 0x0ddc LODS_OP_GUESS bytes 26 ad 2b e0 8b fc 68 f2 0d e9 cf 59 6b 00 26 ad 2b e0 8b fc 6a 00 16 57 26 ad ff e0 1a 01 26 ad 93 26 ad 50 32 ff 53 e8
+ ddc:	26 ad                	lods   %es:(%si),%ax
+ dde:	2b e0                	sub    %ax,%sp
+ de0:	8b fc                	mov    %sp,%di
+ de2:	68 f2 0d             	push   $0xdf2
+ de5:	e9 cf 59             	jmp    0x67b7
+ de8:	6b 00 26             	imul   $0x26,(%bx,%si),%ax
+ deb:	ad                   	lods   %ds:(%si),%ax
+ dec:	2b e0                	sub    %ax,%sp
+ dee:	8b fc                	mov    %sp,%di
+ df0:	6a 00                	push   $0x0
+ df2:	16                   	push   %ss
+ df3:	57                   	push   %di
+ df4:	26 ad                	lods   %es:(%si),%ax
+ df6:	ff e0                	jmp    *%ax
+ df8:	1a 01                	sbb    (%bx,%di),%al
+ dfa:	26 ad                	lods   %es:(%si),%ax
+ dfc:	93                   	xchg   %ax,%bx
+ dfd:	26 ad                	lods   %es:(%si),%ax
+ dff:	50                   	push   %ax
+ e00:	32 ff                	xor    %bh,%bh
+ e02:	53                   	push   %bx
+ e03:	e8 36 73             	call   0x813c
+
+=== VB3 0x0e66 LODS_OP_GUESS bytes b8 ab 18 b8 ab 14 b8 ab 08 b8 ab 04 26 ad ff e0 ab 08 b8 6a 00 58 99 52 50 26 ad ff e0 ab 10 b8 ab 0c b8 6a 00 8b dc 9b
+ e66:	b8 ab 18             	mov    $0x18ab,%ax
+ e69:	b8 ab 14             	mov    $0x14ab,%ax
+ e6c:	b8 ab 08             	mov    $0x8ab,%ax
+ e6f:	b8 ab 04             	mov    $0x4ab,%ax
+ e72:	26 ad                	lods   %es:(%si),%ax
+ e74:	ff e0                	jmp    *%ax
+ e76:	ab                   	stos   %ax,%es:(%di)
+ e77:	08 b8 6a 00          	or     %bh,0x6a(%bx,%si)
+ e7b:	58                   	pop    %ax
+ e7c:	99                   	cwtd
+ e7d:	52                   	push   %dx
+ e7e:	50                   	push   %ax
+ e7f:	26 ad                	lods   %es:(%si),%ax
+ e81:	ff e0                	jmp    *%ax
+ e83:	ab                   	stos   %ax,%es:(%di)
+ e84:	10 b8 ab 0c          	adc    %bh,0xcab(%bx,%si)
+ e88:	b8 6a 00             	mov    $0x6a,%ax
+ e8b:	8b dc                	mov    %sp,%bx
+ e8d:	9b 36 df 07          	filds  %ss:(%bx)
+ e91:	90                   	nop
+ e92:	9b                   	fwait
+ e93:	58                   	pop    %ax
+
+=== VB3 0x0eb9 DISPATCH_69_GUESS bytes b8 6a 00 e8 80 6a 44 ab 04 b8 6a 00 58 99 59 50 3b ca 75 04 26 ad ff e0 e9 d8 2f ab 10 b8 6a 00 8b dc 9b 36 db 07 90 9b
+ eb9:	b8 6a 00             	mov    $0x6a,%ax
+ ebc:	e8 80 6a             	call   0x793f
+ ebf:	44                   	inc    %sp
+ ec0:	ab                   	stos   %ax,%es:(%di)
+ ec1:	04 b8                	add    $0xb8,%al
+ ec3:	6a 00                	push   $0x0
+ ec5:	58                   	pop    %ax
+ ec6:	99                   	cwtd
+ ec7:	59                   	pop    %cx
+ ec8:	50                   	push   %ax
+ ec9:	3b ca                	cmp    %dx,%cx
+ ecb:	75 04                	jne    0xed1
+ ecd:	26 ad                	lods   %es:(%si),%ax
+ ecf:	ff e0                	jmp    *%ax
+ ed1:	e9 d8 2f             	jmp    0x3eac
+ ed4:	ab                   	stos   %ax,%es:(%di)
+ ed5:	10 b8 6a 00          	adc    %bh,0x6a(%bx,%si)
+ ed9:	8b dc                	mov    %sp,%bx
+ edb:	9b 36 db 07          	fildl  %ss:(%bx)
+ edf:	90                   	nop
+ ee0:	9b                   	fwait
+ ee1:	83 c4 04             	add    $0x4,%sp
+
+=== VB3 0x10d4 COERCE_TAG_GUESS bytes b8 6a 00 bf 09 10 5b 03 db 2e ff a7 9f 12 b0 5e e8 4c 6d ab 18 6a 04 26 ad ff e0 6a 00 68 04 80 26 ad ff e0 ab 18 6a 05
+    10d4:	b8 6a 00             	mov    $0x6a,%ax
+    10d7:	bf 09 10             	mov    $0x1009,%di
+    10da:	5b                   	pop    %bx
+    10db:	03 db                	add    %bx,%bx
+    10dd:	2e ff a7 9f 12       	jmp    *%cs:0x129f(%bx)
+    10e2:	b0 5e                	mov    $0x5e,%al
+    10e4:	e8 4c 6d             	call   0x7e33
+    10e7:	ab                   	stos   %ax,%es:(%di)
+    10e8:	18 6a 04             	sbb    %ch,0x4(%bp,%si)
+    10eb:	26 ad                	lods   %es:(%si),%ax
+    10ed:	ff e0                	jmp    *%ax
+    10ef:	6a 00                	push   $0x0
+    10f1:	68 04 80             	push   $0x8004
+    10f4:	26 ad                	lods   %es:(%si),%ax
+    10f6:	ff e0                	jmp    *%ax
+    10f8:	ab                   	stos   %ax,%es:(%di)
+    10f9:	18 6a 05             	sbb    %ch,0x5(%bp,%si)
+    10fc:	26 ad                	lods   %es:(%si),%ax
+    10fe:	ff e0                	jmp    *%ax
+    1100:	6a 00                	push   $0x0
+    1102:	68 05 80             	push   $0x8005
+    1105:	26 ad                	lods   %es:(%si),%ax
+
+=== VB3 0x1168 DISPATCH_74_GUESS bytes 6a 02 e8 d7 67 49 ab 08 6a 03 e8 ca 67 49 ab 10 6a 05 e8 ef 67 49 8b d8 9b 36 dd 07 e9 70 fe ab 10 6a 05 e8 de 67 49 8b
+    1168:	6a 02                	push   $0x2
+    116a:	e8 d7 67             	call   0x7944
+    116d:	49                   	dec    %cx
+    116e:	ab                   	stos   %ax,%es:(%di)
+    116f:	08 6a 03             	or     %ch,0x3(%bp,%si)
+    1172:	e8 ca 67             	call   0x793f
+    1175:	49                   	dec    %cx
+    1176:	ab                   	stos   %ax,%es:(%di)
+    1177:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    117a:	e8 ef 67             	call   0x796c
+    117d:	49                   	dec    %cx
+    117e:	8b d8                	mov    %ax,%bx
+    1180:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1184:	e9 70 fe             	jmp    0xff7
+    1187:	ab                   	stos   %ax,%es:(%di)
+    1188:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    118b:	e8 de 67             	call   0x796c
+    118e:	49                   	dec    %cx
+    118f:	8b d8                	mov    %ax,%bx
+    1191:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1195:	26 ad                	lods   %es:(%si),%ax
+    1197:	ff e0                	jmp    *%ax
+
+=== VB3 0x1170 DISPATCH_74_GUESS bytes 6a 03 e8 ca 67 49 ab 10 6a 05 e8 ef 67 49 8b d8 9b 36 dd 07 e9 70 fe ab 10 6a 05 e8 de 67 49 8b d8 9b 36 dd 07 26 ad ff
+    1170:	6a 03                	push   $0x3
+    1172:	e8 ca 67             	call   0x793f
+    1175:	49                   	dec    %cx
+    1176:	ab                   	stos   %ax,%es:(%di)
+    1177:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    117a:	e8 ef 67             	call   0x796c
+    117d:	49                   	dec    %cx
+    117e:	8b d8                	mov    %ax,%bx
+    1180:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1184:	e9 70 fe             	jmp    0xff7
+    1187:	ab                   	stos   %ax,%es:(%di)
+    1188:	10 6a 05             	adc    %ch,0x5(%bp,%si)
+    118b:	e8 de 67             	call   0x796c
+    118e:	49                   	dec    %cx
+    118f:	8b d8                	mov    %ax,%bx
+    1191:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1195:	26 ad                	lods   %es:(%si),%ax
+    1197:	ff e0                	jmp    *%ax
+    1199:	ab                   	stos   %ax,%es:(%di)
+    119a:	14 6a                	adc    $0x6a,%al
+    119c:	06                   	push   %es
+    119d:	e8 cc 67             	call   0x796c
+
+=== VB3 0x1189 DISPATCH_74_GUESS bytes 6a 05 e8 de 67 49 8b d8 9b 36 dd 07 26 ad ff e0 ab 14 6a 06 e8 cc 67 49 8b d8 36 ff 77 06 36 ff 77 04 36 ff 77 02 36 ff
+    1189:	6a 05                	push   $0x5
+    118b:	e8 de 67             	call   0x796c
+    118e:	49                   	dec    %cx
+    118f:	8b d8                	mov    %ax,%bx
+    1191:	9b 36 dd 07          	fldl   %ss:(%bx)
+    1195:	26 ad                	lods   %es:(%si),%ax
+    1197:	ff e0                	jmp    *%ax
+    1199:	ab                   	stos   %ax,%es:(%di)
+    119a:	14 6a                	adc    $0x6a,%al
+    119c:	06                   	push   %es
+    119d:	e8 cc 67             	call   0x796c
+    11a0:	49                   	dec    %cx
+    11a1:	8b d8                	mov    %ax,%bx
+    11a3:	36 ff 77 06          	push   %ss:0x6(%bx)
+    11a7:	36 ff 77 04          	push   %ss:0x4(%bx)
+    11ab:	36 ff 77 02          	push   %ss:0x2(%bx)
+    11af:	36 ff 37             	push   %ss:(%bx)
+    11b2:	26 ad                	lods   %es:(%si),%ax
+    11b4:	ff e0                	jmp    *%ax
+    11b6:	ab                   	stos   %ax,%es:(%di)
+    11b7:	18 b8 ab 98          	sbb    %bh,-0x6755(%bx,%si)
+    11bb:	6a 08                	push   $0x8
+
+=== VB3 0x1a1e DISPATCH_52_GUESS bytes 6a 01 e8 17 5f 33 0e 01 b9 36 00 58 83 f8 01 74 1a 50 e8 5a f8 8b c1 83 ec 08 8b dc 9b 36 dd 1f 53 e8 20 5f 83 c4 08 50
+    1a1e:	6a 01                	push   $0x1
+    1a20:	e8 17 5f             	call   0x793a
+    1a23:	33 0e 01 b9          	xor    -0x46ff,%cx
+    1a27:	36 00 58 83          	add    %bl,%ss:-0x7d(%bx,%si)
+    1a2b:	f8                   	clc
+    1a2c:	01 74 1a             	add    %si,0x1a(%si)
+    1a2f:	50                   	push   %ax
+    1a30:	e8 5a f8             	call   0x128d
+    1a33:	8b c1                	mov    %cx,%ax
+    1a35:	83 ec 08             	sub    $0x8,%sp
+    1a38:	8b dc                	mov    %sp,%bx
+    1a3a:	9b 36 dd 1f          	fstpl  %ss:(%bx)
+    1a3e:	53                   	push   %bx
+    1a3f:	e8 20 5f             	call   0x7962
+    1a42:	83 c4 08             	add    $0x8,%sp
+    1a45:	50                   	push   %ax
+    1a46:	b8 02 00             	mov    $0x2,%ax
+    1a49:	e9 a8 5f             	jmp    0x79f4
+    1a4c:	0f 01 b9 37 00       	invlpg 0x37(%bx,%di)
+    1a51:	eb d6                	jmp    0x1a29
+    1a53:	10 01                	adc    %al,(%bx,%di)
+    1a55:	b9 39 00             	mov    $0x39,%cx
+
+=== VB3 0x1aa6 STORE_LOCAL_VARIANT_BRANCH_GUESS bytes 33 c0 50 40 50 b8 3f 00 26 ad 97 8f 03 8f 43 02 8f 43 04 8f 43 06 59 5a 5b 1f 26 8b 34 e9 53 02 3e 00 9b d9 e8 b8 3f 00
+    1aa6:	33 c0                	xor    %ax,%ax
+    1aa8:	50                   	push   %ax
+    1aa9:	40                   	inc    %ax
+    1aaa:	50                   	push   %ax
+    1aab:	b8 3f 00             	mov    $0x3f,%ax
+    1aae:	26 ad                	lods   %es:(%si),%ax
+    1ab0:	97                   	xchg   %ax,%di
+    1ab1:	8f 03                	pop    (%bp,%di)
+    1ab3:	8f 43 02             	pop    0x2(%bp,%di)
+    1ab6:	8f 43 04             	pop    0x4(%bp,%di)
+    1ab9:	8f 43 06             	pop    0x6(%bp,%di)
+    1abc:	59                   	pop    %cx
+    1abd:	5a                   	pop    %dx
+    1abe:	5b                   	pop    %bx
+    1abf:	1f                   	pop    %ds
+    1ac0:	26 8b 34             	mov    %es:(%si),%si
+    1ac3:	e9 53 02             	jmp    0x1d19
+    1ac6:	3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+    1acb:	b8 3f 00             	mov    $0x3f,%ax
+    1ace:	26 ad                	lods   %es:(%si),%ax
+    1ad0:	97                   	xchg   %ax,%di
+    1ad1:	9b d9 1b             	fstps  (%bp,%di)
+
+=== VB3 0x1aae LODS_OP_GUESS bytes 26 ad 97 8f 03 8f 43 02 8f 43 04 8f 43 06 59 5a 5b 1f 26 8b 34 e9 53 02 3e 00 9b d9 e8 b8 3f 00 26 ad 97 9b d9 1b 9b d9
+    1aae:	26 ad                	lods   %es:(%si),%ax
+    1ab0:	97                   	xchg   %ax,%di
+    1ab1:	8f 03                	pop    (%bp,%di)
+    1ab3:	8f 43 02             	pop    0x2(%bp,%di)
+    1ab6:	8f 43 04             	pop    0x4(%bp,%di)
+    1ab9:	8f 43 06             	pop    0x6(%bp,%di)
+    1abc:	59                   	pop    %cx
+    1abd:	5a                   	pop    %dx
+    1abe:	5b                   	pop    %bx
+    1abf:	1f                   	pop    %ds
+    1ac0:	26 8b 34             	mov    %es:(%si),%si
+    1ac3:	e9 53 02             	jmp    0x1d19
+    1ac6:	3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+    1acb:	b8 3f 00             	mov    $0x3f,%ax
+    1ace:	26 ad                	lods   %es:(%si),%ax
+    1ad0:	97                   	xchg   %ax,%di
+    1ad1:	9b d9 1b             	fstps  (%bp,%di)
+    1ad4:	9b d9 5b 04          	fstps  0x4(%bp,%di)
+    1ad8:	26 8b 34             	mov    %es:(%si),%si
+    1adb:	5b                   	pop    %bx
+    1adc:	1f                   	pop    %ds
+    1add:	e9 8e 02             	jmp    0x1d6e
+
+=== VB3 0x1d08 LODS_OP_GUESS bytes 26 ad 97 5b 1f 8b 0b 8b 53 02 03 0f 13 57 02 70 b4 89 57 02 89 0f 36 8e 1e f2 1c 52 51 ff 73 06 ff 73 04 e8 d2 1d 9f f6
+    1d08:	26 ad                	lods   %es:(%si),%ax
+    1d0a:	97                   	xchg   %ax,%di
+    1d0b:	5b                   	pop    %bx
+    1d0c:	1f                   	pop    %ds
+    1d0d:	8b 0b                	mov    (%bp,%di),%cx
+    1d0f:	8b 53 02             	mov    0x2(%bp,%di),%dx
+    1d12:	03 0f                	add    (%bx),%cx
+    1d14:	13 57 02             	adc    0x2(%bx),%dx
+    1d17:	70 b4                	jo     0x1ccd
+    1d19:	89 57 02             	mov    %dx,0x2(%bx)
+    1d1c:	89 0f                	mov    %cx,(%bx)
+    1d1e:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+    1d23:	52                   	push   %dx
+    1d24:	51                   	push   %cx
+    1d25:	ff 73 06             	push   0x6(%bp,%di)
+    1d28:	ff 73 04             	push   0x4(%bp,%di)
+    1d2b:	e8 d2 1d             	call   0x3b00
+    1d2e:	9f                   	lahf
+    1d2f:	f6 43 03 80          	testb  $0x80,0x3(%bp,%di)
+    1d33:	75 05                	jne    0x1d3a
+    1d35:	9e                   	sahf
+    1d36:	77 5a                	ja     0x1d92
+
+=== VB3 0x1ed2 STR_REGISTER_GUESS bytes 0a 50 ff e2 1e 56 e8 91 5a 1e eb 45 55 8b ec 56 57 c5 76 08 ba f2 1e 8b d8 03 db 2e ff a7 bb 1e 8b d9 bf 09 1f 03 db 2e
+    1ed2:	0a 50 ff             	or     -0x1(%bx,%si),%dl
+    1ed5:	e2 1e                	loop   0x1ef5
+    1ed7:	56                   	push   %si
+    1ed8:	e8 91 5a             	call   0x796c
+    1edb:	1e                   	push   %ds
+    1edc:	eb 45                	jmp    0x1f23
+    1ede:	55                   	push   %bp
+    1edf:	8b ec                	mov    %sp,%bp
+    1ee1:	56                   	push   %si
+    1ee2:	57                   	push   %di
+    1ee3:	c5 76 08             	lds    0x8(%bp),%si
+    1ee6:	ba f2 1e             	mov    $0x1ef2,%dx
+    1ee9:	8b d8                	mov    %ax,%bx
+    1eeb:	03 db                	add    %bx,%bx
+    1eed:	2e ff a7 bb 1e       	jmp    *%cs:0x1ebb(%bx)
+    1ef2:	8b d9                	mov    %cx,%bx
+    1ef4:	bf 09 1f             	mov    $0x1f09,%di
+    1ef7:	03 db                	add    %bx,%bx
+    1ef9:	2e 8b 9f e0 11       	mov    %cs:0x11e0(%bx),%bx
+    1efe:	58                   	pop    %ax
+    1eff:	03 d8                	add    %ax,%bx
+    1f01:	03 d8                	add    %ax,%bx
+
+=== VB3 0x249e FAR_STUB_GUESS bytes e8 bf 01 9a ff ff 00 00 8b e5 56 8d 76 10 f6 46 4c 08 74 11 ff 76 04 ff 76 06 9a ff ff 00 00 50 9a ff ff 00 00 16 1f c4
+    249e:	e8 bf 01             	call   0x2660
+    24a1:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    24a6:	8b e5                	mov    %bp,%sp
+    24a8:	56                   	push   %si
+    24a9:	8d 76 10             	lea    0x10(%bp),%si
+    24ac:	f6 46 4c 08          	testb  $0x8,0x4c(%bp)
+    24b0:	74 11                	je     0x24c3
+    24b2:	ff 76 04             	push   0x4(%bp)
+    24b5:	ff 76 06             	push   0x6(%bp)
+    24b8:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    24bd:	50                   	push   %ax
+    24be:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    24c3:	16                   	push   %ss
+    24c4:	1f                   	pop    %ds
+    24c5:	c4 7e 2c             	les    0x2c(%bp),%di
+    24c8:	26 8b 3d             	mov    %es:(%di),%di
+    24cb:	03 7e 30             	add    0x30(%bp),%di
+    24ce:	8b 46 2a             	mov    0x2a(%bp),%ax
+    24d1:	26 89 45 26          	mov    %ax,%es:0x26(%di)
+    24d5:	83 c7 0c             	add    $0xc,%di
+    24d8:	a5                   	movsw  %ds:(%si),%es:(%di)
+    24d9:	a5                   	movsw  %ds:(%si),%es:(%di)
+
+=== VB3 0x255e FAR_STUB_GUESS bytes 74 10 f6 c2 20 74 39 e8 f8 00 9a ff ff 00 00 e9 36 ff f6 c2 20 74 1e 8b 46 04 89 46 f8 89 46 fe e8 df 00 9a ff ff 00 00
+    255e:	74 10                	je     0x2570
+    2560:	f6 c2 20             	test   $0x20,%dl
+    2563:	74 39                	je     0x259e
+    2565:	e8 f8 00             	call   0x2660
+    2568:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    256d:	e9 36 ff             	jmp    0x24a6
+    2570:	f6 c2 20             	test   $0x20,%dl
+    2573:	74 1e                	je     0x2593
+    2575:	8b 46 04             	mov    0x4(%bp),%ax
+    2578:	89 46 f8             	mov    %ax,-0x8(%bp)
+    257b:	89 46 fe             	mov    %ax,-0x2(%bp)
+    257e:	e8 df 00             	call   0x2660
+    2581:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    2586:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    258b:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    2590:	e9 13 ff             	jmp    0x24a6
+    2593:	e8 ca 00             	call   0x2660
+    2596:	9a 82 25 00 00       	lcall  $0x0,$0x2582
+    259b:	e9 08 ff             	jmp    0x24a6
+    259e:	ff 76 04             	push   0x4(%bp)
+    25a1:	ff 76 e8             	push   -0x18(%bp)
+    25a4:	ff                   	.byte 0xff
+
+=== VB3 0x2a36 FAR_STUB_GUESS bytes bf 10 00 e8 d8 f7 f7 46 2a 04 00 75 e6 ff 76 04 e8 59 fc 9a ff ff 00 00 8b 5e 4a 36 89 1e 82 02 5d 83 c4 4c 52 50 36 8e
+    2a36:	bf 10 00             	mov    $0x10,%di
+    2a39:	e8 d8 f7             	call   0x2214
+    2a3c:	f7 46 2a 04 00       	testw  $0x4,0x2a(%bp)
+    2a41:	75 e6                	jne    0x2a29
+    2a43:	ff 76 04             	push   0x4(%bp)
+    2a46:	e8 59 fc             	call   0x26a2
+    2a49:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    2a4e:	8b 5e 4a             	mov    0x4a(%bp),%bx
+    2a51:	36 89 1e 82 02       	mov    %bx,%ss:0x282
+    2a56:	5d                   	pop    %bp
+    2a57:	83 c4 4c             	add    $0x4c,%sp
+    2a5a:	52                   	push   %dx
+    2a5b:	50                   	push   %ax
+    2a5c:	36 8e 06 f4 1c       	mov    %ss:0x1cf4,%es
+    2a61:	46                   	inc    %si
+    2a62:	46                   	inc    %si
+    2a63:	26 ad                	lods   %es:(%si),%ax
+    2a65:	ff e0                	jmp    *%ax
+    2a67:	c9                   	leave
+    2a68:	00 bf 10 00          	add    %bh,0x10(%bx)
+    2a6c:	e8 1a f8             	call   0x2289
+    2a6f:	eb cb                	jmp    0x2a3c
+
+=== VB3 0x301a STR_REGISTER_GUESS bytes ea 8b c2 89 4b 0a 89 43 08 51 50 e8 30 49 1e 79 2d 79 2d 5f 2d 79 2d d6 2d d6 2d 96 2d d6 2d 71 30 0c 00 26 ad 93 8b 3f
+    301a:	ea 8b c2 89 4b       	ljmp   $0x4b89,$0xc28b
+    301f:	0a 89 43 08          	or     0x843(%bx,%di),%cl
+    3023:	51                   	push   %cx
+    3024:	50                   	push   %ax
+    3025:	e8 30 49             	call   0x7958
+    3028:	1e                   	push   %ds
+    3029:	79 2d                	jns    0x3058
+    302b:	79 2d                	jns    0x305a
+    302d:	5f                   	pop    %di
+    302e:	2d 79 2d             	sub    $0x2d79,%ax
+    3031:	d6                   	(bad)
+    3032:	2d d6 2d             	sub    $0x2dd6,%ax
+    3035:	96                   	xchg   %ax,%si
+    3036:	2d d6 2d             	sub    $0x2dd6,%ax
+    3039:	71 30                	jno    0x306b
+    303b:	0c 00                	or     $0x0,%al
+    303d:	26 ad                	lods   %es:(%si),%ax
+    303f:	93                   	xchg   %ax,%bx
+    3040:	8b 3f                	mov    (%bx),%di
+    3042:	8b 1b                	mov    (%bp,%di),%bx
+    3044:	8e 5b 02             	mov    0x2(%bp,%di),%ds
+    3047:	58                   	pop    %ax
+
+=== VB3 0x339e FAR_STUB_GUESS bytes 36 83 2e 78 02 19 e8 fd 4d 5c 26 ad ff e0 e3 0d 51 53 e8 89 4d 9a ae 01 90 33 e8 e9 4d c3 33 01 8b dc 36 8b 4f 06 e3 38
+    339e:	36 83 2e 78 02 19    	subw   $0x19,%ss:0x278
+    33a4:	e8 fd 4d             	call   0x81a4
+    33a7:	5c                   	pop    %sp
+    33a8:	26 ad                	lods   %es:(%si),%ax
+    33aa:	ff e0                	jmp    *%ax
+    33ac:	e3 0d                	jcxz   0x33bb
+    33ae:	51                   	push   %cx
+    33af:	53                   	push   %bx
+    33b0:	e8 89 4d             	call   0x813c
+    33b3:	9a ae 01 90 33       	lcall  $0x3390,$0x1ae
+    33b8:	e8 e9 4d             	call   0x81a4
+    33bb:	c3                   	ret
+    33bc:	33 01                	xor    (%bx,%di),%ax
+    33be:	8b dc                	mov    %sp,%bx
+    33c0:	36 8b 4f 06          	mov    %ss:0x6(%bx),%cx
+    33c4:	e3 38                	jcxz   0x33fe
+    33c6:	36 8b 5f 04          	mov    %ss:0x4(%bx),%bx
+    33ca:	51                   	push   %cx
+    33cb:	53                   	push   %bx
+    33cc:	e8 dd ff             	call   0x33ac
+    33cf:	16                   	push   %ss
+    33d0:	1f                   	pop    %ds
+
+=== VB3 0x344e INT_BINOP_GUESS bytes 5b 59 83 ec 02 51 53 16 8b dc 83 c3 06 53 50 52 9a d4 01 27 34 e8 3e 4d 26 ad ff e0 5a 00 b8 4b 00 b8 31 00 b8 36 00 b8
+    344e:	5b                   	pop    %bx
+    344f:	59                   	pop    %cx
+    3450:	83 ec 02             	sub    $0x2,%sp
+    3453:	51                   	push   %cx
+    3454:	53                   	push   %bx
+    3455:	16                   	push   %ss
+    3456:	8b dc                	mov    %sp,%bx
+    3458:	83 c3 06             	add    $0x6,%bx
+    345b:	53                   	push   %bx
+    345c:	50                   	push   %ax
+    345d:	52                   	push   %dx
+    345e:	9a d4 01 27 34       	lcall  $0x3427,$0x1d4
+    3463:	e8 3e 4d             	call   0x81a4
+    3466:	26 ad                	lods   %es:(%si),%ax
+    3468:	ff e0                	jmp    *%ax
+    346a:	5a                   	pop    %dx
+    346b:	00 b8 4b 00          	add    %bh,0x4b(%bx,%si)
+    346f:	b8 31 00             	mov    $0x31,%ax
+    3472:	b8 36 00             	mov    $0x36,%ax
+    3475:	b8 45 00             	mov    $0x45,%ax
+    3478:	b8 49 00             	mov    $0x49,%ax
+    347b:	58                   	pop    %ax
+
+=== VB3 0x3496 FPU_CMP_GUESS bytes 9b d9 ee 9b de d9 9b df e0 90 9b 9e 74 47 eb 60 5a 00 b8 4b 00 b8 31 00 b8 36 00 b8 45 00 b8 49 00 bf 96 34 5b 03 db 2e
+    3496:	9b d9 ee             	fldz
+    3499:	9b de d9             	fcompp
+    349c:	9b df e0             	fstsw  %ax
+    349f:	90                   	nop
+    34a0:	9b                   	fwait
+    34a1:	9e                   	sahf
+    34a2:	74 47                	je     0x34eb
+    34a4:	eb 60                	jmp    0x3506
+    34a6:	5a                   	pop    %dx
+    34a7:	00 b8 4b 00          	add    %bh,0x4b(%bx,%si)
+    34ab:	b8 31 00             	mov    $0x31,%ax
+    34ae:	b8 36 00             	mov    $0x36,%ax
+    34b1:	b8 45 00             	mov    $0x45,%ax
+    34b4:	b8 49 00             	mov    $0x49,%ax
+    34b7:	bf 96 34             	mov    $0x3496,%di
+    34ba:	5b                   	pop    %bx
+    34bb:	03 db                	add    %bx,%bx
+    34bd:	2e ff a7 c2 34       	jmp    *%cs:0x34c2(%bx)
+    34c2:	e5 34                	in     $0x34,%ax
+    34c4:	e5 34                	in     $0x34,%ax
+    34c6:	00 35                	add    %dh,(%di)
+    34c8:	e5 34                	in     $0x34,%ax
+
+=== VB3 0x360d DISPATCH_82_GUESS bytes e8 2f 43 51 b7 00 e8 2e 43 5e b9 00 e8 23 43 5b c3 00 e8 1d 43 5c c4 00 e8 17 43 5d d0 00 e8 11 43 5f 7b 00 26 ad 50 e8
+    360d:	e8 2f 43             	call   0x793f
+    3610:	51                   	push   %cx
+    3611:	b7 00                	mov    $0x0,%bh
+    3613:	e8 2e 43             	call   0x7944
+    3616:	5e                   	pop    %si
+    3617:	b9 00 e8             	mov    $0xe800,%cx
+    361a:	23 43 5b             	and    0x5b(%bp,%di),%ax
+    361d:	c3                   	ret
+    361e:	00 e8                	add    %ch,%al
+    3620:	1d 43 5c             	sbb    $0x5c43,%ax
+    3623:	c4 00                	les    (%bx,%si),%ax
+    3625:	e8 17 43             	call   0x793f
+    3628:	5d                   	pop    %bp
+    3629:	d0 00                	rolb   $1,(%bx,%si)
+    362b:	e8 11 43             	call   0x793f
+    362e:	5f                   	pop    %di
+    362f:	7b 00                	jnp    0x3631
+    3631:	26 ad                	lods   %es:(%si),%ax
+    3633:	50                   	push   %ax
+    3634:	e8 21 43             	call   0x7958
+    3637:	4f                   	dec    %di
+    3638:	6c                   	insb   (%dx),%es:(%di)
+
+=== VB3 0x36b0 DISPATCH_138_GUESS bytes e8 a5 42 89 82 00 33 c0 50 b8 82 00 e8 99 42 7e 82 00 5b 1f 1e 53 83 3f 09 73 0f 83 c3 0a 83 3f 00 75 03 e8 6b 39 e8 7f
+    36b0:	e8 a5 42             	call   0x7958
+    36b3:	89 82 00 33          	mov    %ax,0x3300(%bp,%si)
+    36b7:	c0 50 b8 82          	rclb   $0x82,-0x48(%bx,%si)
+    36bb:	00 e8                	add    %ch,%al
+    36bd:	99                   	cwtd
+    36be:	42                   	inc    %dx
+    36bf:	7e 82                	jle    0x3643
+    36c1:	00 5b 1f             	add    %bl,0x1f(%bp,%di)
+    36c4:	1e                   	push   %ds
+    36c5:	53                   	push   %bx
+    36c6:	83 3f 09             	cmpw   $0x9,(%bx)
+    36c9:	73 0f                	jae    0x36da
+    36cb:	83 c3 0a             	add    $0xa,%bx
+    36ce:	83 3f 00             	cmpw   $0x0,(%bx)
+    36d1:	75 03                	jne    0x36d6
+    36d3:	e8 6b 39             	call   0x7041
+    36d6:	e8 7f 42             	call   0x7958
+    36d9:	8a e9                	mov    %cl,%ch
+    36db:	0d 0b 87             	or     $0x870b,%ax
+    36de:	00 5b 1f             	add    %bl,0x1f(%bp,%di)
+    36e1:	83 3f 09             	cmpw   $0x9,(%bx)
+    36e4:	73 f4                	jae    0x36da
+
+=== VB3 0x36c8 DISPATCH_139_GUESS bytes 09 73 0f 83 c3 0a 83 3f 00 75 03 e8 6b 39 e8 7f 42 8a e9 0d 0b 87 00 5b 1f 83 3f 09 73 f4 83 c3 0a 8b 07 8b 4f 02 0b c0
+    36c8:	09 73 0f             	or     %si,0xf(%bp,%di)
+    36cb:	83 c3 0a             	add    $0xa,%bx
+    36ce:	83 3f 00             	cmpw   $0x0,(%bx)
+    36d1:	75 03                	jne    0x36d6
+    36d3:	e8 6b 39             	call   0x7041
+    36d6:	e8 7f 42             	call   0x7958
+    36d9:	8a e9                	mov    %cl,%ch
+    36db:	0d 0b 87             	or     $0x870b,%ax
+    36de:	00 5b 1f             	add    %bl,0x1f(%bp,%di)
+    36e1:	83 3f 09             	cmpw   $0x9,(%bx)
+    36e4:	73 f4                	jae    0x36da
+    36e6:	83 c3 0a             	add    $0xa,%bx
+    36e9:	8b 07                	mov    (%bx),%ax
+    36eb:	8b 4f 02             	mov    0x2(%bx),%cx
+    36ee:	0b c0                	or     %ax,%ax
+    36f0:	75 03                	jne    0x36f5
+    36f2:	e8 4c 39             	call   0x7041
+    36f5:	c7 47 f6 08 00       	movw   $0x8,-0xa(%bx)
+    36fa:	8b d0                	mov    %ax,%dx
+    36fc:	33 db                	xor    %bx,%bx
+    36fe:	eb 0b                	jmp    0x370b
+    3700:	87 00                	xchg   %ax,(%bx,%si)
+
+=== VB3 0x3be8 FPU_CMP_GUESS bytes 9b d9 ee 9b de d9 9b df e0 90 9b 9e b8 01 00 72 04 74 01 48 48 50 26 ad ff e0 9b d9 c9 9b de d9 9b df e0 90 9b 9e c3 28
+    3be8:	9b d9 ee             	fldz
+    3beb:	9b de d9             	fcompp
+    3bee:	9b df e0             	fstsw  %ax
+    3bf1:	90                   	nop
+    3bf2:	9b                   	fwait
+    3bf3:	9e                   	sahf
+    3bf4:	b8 01 00             	mov    $0x1,%ax
+    3bf7:	72 04                	jb     0x3bfd
+    3bf9:	74 01                	je     0x3bfc
+    3bfb:	48                   	dec    %ax
+    3bfc:	48                   	dec    %ax
+    3bfd:	50                   	push   %ax
+    3bfe:	26 ad                	lods   %es:(%si),%ax
+    3c00:	ff e0                	jmp    *%ax
+    3c02:	9b d9 c9             	fxch   %st(1)
+    3c05:	9b de d9             	fcompp
+    3c08:	9b df e0             	fstsw  %ax
+    3c0b:	90                   	nop
+    3c0c:	9b                   	fwait
+    3c0d:	9e                   	sahf
+    3c0e:	c3                   	ret
+    3c0f:	28 00                	sub    %al,(%bx,%si)
+
+=== VB3 0x43e8 VARIANT_OP_GUESS bytes b8 2b 00 b9 66 3c eb 20 29 00 b9 79 3c eb 19 6a 00 b8 2c 00 b9 53 3c eb 0f 2a 00 b9 40 3c eb 08 28 00 b8 26 00 b9 1a 3c
+    43e8:	b8 2b 00             	mov    $0x2b,%ax
+    43eb:	b9 66 3c             	mov    $0x3c66,%cx
+    43ee:	eb 20                	jmp    0x4410
+    43f0:	29 00                	sub    %ax,(%bx,%si)
+    43f2:	b9 79 3c             	mov    $0x3c79,%cx
+    43f5:	eb 19                	jmp    0x4410
+    43f7:	6a 00                	push   $0x0
+    43f9:	b8 2c 00             	mov    $0x2c,%ax
+    43fc:	b9 53 3c             	mov    $0x3c53,%cx
+    43ff:	eb 0f                	jmp    0x4410
+    4401:	2a 00                	sub    (%bx,%si),%al
+    4403:	b9 40 3c             	mov    $0x3c40,%cx
+    4406:	eb 08                	jmp    0x4410
+    4408:	28 00                	sub    %al,(%bx,%si)
+    440a:	b8 26 00             	mov    $0x26,%ax
+    440d:	b9 1a 3c             	mov    $0x3c1a,%cx
+    4410:	ba ff ff             	mov    $0xffff,%dx
+    4413:	eb 04                	jmp    0x4419
+    4415:	ba cb 42             	mov    $0x42cb,%dx
+    4418:	59                   	pop    %cx
+    4419:	58                   	pop    %ax
+    441a:	50                   	push   %ax
+
+=== VB3 0x43f9 VARIANT_OP_GUESS bytes b8 2c 00 b9 53 3c eb 0f 2a 00 b9 40 3c eb 08 28 00 b8 26 00 b9 1a 3c ba ff ff eb 04 ba cb 42 59 58 50 98 8b d8 c1 e0 03
+    43f9:	b8 2c 00             	mov    $0x2c,%ax
+    43fc:	b9 53 3c             	mov    $0x3c53,%cx
+    43ff:	eb 0f                	jmp    0x4410
+    4401:	2a 00                	sub    (%bx,%si),%al
+    4403:	b9 40 3c             	mov    $0x3c40,%cx
+    4406:	eb 08                	jmp    0x4410
+    4408:	28 00                	sub    %al,(%bx,%si)
+    440a:	b8 26 00             	mov    $0x26,%ax
+    440d:	b9 1a 3c             	mov    $0x3c1a,%cx
+    4410:	ba ff ff             	mov    $0xffff,%dx
+    4413:	eb 04                	jmp    0x4419
+    4415:	ba cb 42             	mov    $0x42cb,%dx
+    4418:	59                   	pop    %cx
+    4419:	58                   	pop    %ax
+    441a:	50                   	push   %ax
+    441b:	98                   	cbtw
+    441c:	8b d8                	mov    %ax,%bx
+    441e:	c1 e0 03             	shl    $0x3,%ax
+    4421:	03 c3                	add    %bx,%ax
+    4423:	2e 8a 9f b1 3e       	mov    %cs:0x3eb1(%bx),%bl
+    4428:	03 dc                	add    %sp,%bx
+    442a:	36 8b 1f             	mov    %ss:(%bx),%bx
+
+=== VB3 0x4a3a LODS_OP_GUESS bytes 26 ad 5b 07 83 ec 02 8b cc 06 53 80 e4 01 50 16 51 b8 1c 00 e8 25 01 26 ad ff e0 11 24 ba 01 00 e8 91 ff 26 ad ff e0 11
+    4a3a:	26 ad                	lods   %es:(%si),%ax
+    4a3c:	5b                   	pop    %bx
+    4a3d:	07                   	pop    %es
+    4a3e:	83 ec 02             	sub    $0x2,%sp
+    4a41:	8b cc                	mov    %sp,%cx
+    4a43:	06                   	push   %es
+    4a44:	53                   	push   %bx
+    4a45:	80 e4 01             	and    $0x1,%ah
+    4a48:	50                   	push   %ax
+    4a49:	16                   	push   %ss
+    4a4a:	51                   	push   %cx
+    4a4b:	b8 1c 00             	mov    $0x1c,%ax
+    4a4e:	e8 25 01             	call   0x4b76
+    4a51:	26 ad                	lods   %es:(%si),%ax
+    4a53:	ff e0                	jmp    *%ax
+    4a55:	11 24                	adc    %sp,(%si)
+    4a57:	ba 01 00             	mov    $0x1,%dx
+    4a5a:	e8 91 ff             	call   0x49ee
+    4a5d:	26 ad                	lods   %es:(%si),%ax
+    4a5f:	ff e0                	jmp    *%ax
+    4a61:	11 00                	adc    %ax,(%bx,%si)
+    4a63:	33 d2                	xor    %dx,%dx
+
+=== VB3 0x4b28 LODS_OP_GUESS bytes 26 ad 83 ec 04 8b dc 50 16 53 16 1f 9a 86 0b fd 4a 0b c0 75 11 36 8e 06 f4 1c 36 8e 1e f2 1c 26 ad ff e0 b8 5b 00 36 89
+    4b28:	26 ad                	lods   %es:(%si),%ax
+    4b2a:	83 ec 04             	sub    $0x4,%sp
+    4b2d:	8b dc                	mov    %sp,%bx
+    4b2f:	50                   	push   %ax
+    4b30:	16                   	push   %ss
+    4b31:	53                   	push   %bx
+    4b32:	16                   	push   %ss
+    4b33:	1f                   	pop    %ds
+    4b34:	9a 86 0b fd 4a       	lcall  $0x4afd,$0xb86
+    4b39:	0b c0                	or     %ax,%ax
+    4b3b:	75 11                	jne    0x4b4e
+    4b3d:	36 8e 06 f4 1c       	mov    %ss:0x1cf4,%es
+    4b42:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+    4b47:	26 ad                	lods   %es:(%si),%ax
+    4b49:	ff e0                	jmp    *%ax
+    4b4b:	b8 5b 00             	mov    $0x5b,%ax
+    4b4e:	36 89 36 0a 1d       	mov    %si,%ss:0x1d0a
+    4b53:	e8 e4 32             	call   0x7e3a
+    4b56:	1b 01                	sbb    (%bx,%di),%ax
+    4b58:	e8 77 1c             	call   0x67d2
+    4b5b:	26 ad                	lods   %es:(%si),%ax
+    4b5d:	ff e0                	jmp    *%ax
+
+=== VB3 0x4bc0 TABLE_DISPATCH_GUESS bytes 5b 8b c3 03 db 2e ff a7 0b 51 0b 00 26 ad 93 8b 3f 83 7b 02 00 74 20 c4 1b eb d3 0b 00 26 ad 93 8b 1f 36 8e 1e fa 1c 83
+    4bc0:	5b                   	pop    %bx
+    4bc1:	8b c3                	mov    %bx,%ax
+    4bc3:	03 db                	add    %bx,%bx
+    4bc5:	2e ff a7 0b 51       	jmp    *%cs:0x510b(%bx)
+    4bca:	0b 00                	or     (%bx,%si),%ax
+    4bcc:	26 ad                	lods   %es:(%si),%ax
+    4bce:	93                   	xchg   %ax,%bx
+    4bcf:	8b 3f                	mov    (%bx),%di
+    4bd1:	83 7b 02 00          	cmpw   $0x0,0x2(%bp,%di)
+    4bd5:	74 20                	je     0x4bf7
+    4bd7:	c4 1b                	les    (%bp,%di),%bx
+    4bd9:	eb d3                	jmp    0x4bae
+    4bdb:	0b 00                	or     (%bx,%si),%ax
+    4bdd:	26 ad                	lods   %es:(%si),%ax
+    4bdf:	93                   	xchg   %ax,%bx
+    4be0:	8b 1f                	mov    (%bx),%bx
+    4be2:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    4be7:	83 7f 02 00          	cmpw   $0x0,0x2(%bx)
+    4beb:	75 bf                	jne    0x4bac
+    4bed:	8b 47 fe             	mov    -0x2(%bx),%ax
+    4bf0:	e8 f6 fe             	call   0x4ae9
+    4bf3:	8e c1                	mov    %cx,%es
+
+=== VB3 0x4cc1 LODS_OP_GUESS bytes 26 ad 50 26 ad 93 8b 3f 83 7b 02 00 74 23 c4 1b eb e3 0e 00 26 ad 50 26 ad 93 8b 1f 36 8e 1e fa 1c 83 7f 02 00 75 cc 8b
+    4cc1:	26 ad                	lods   %es:(%si),%ax
+    4cc3:	50                   	push   %ax
+    4cc4:	26 ad                	lods   %es:(%si),%ax
+    4cc6:	93                   	xchg   %ax,%bx
+    4cc7:	8b 3f                	mov    (%bx),%di
+    4cc9:	83 7b 02 00          	cmpw   $0x0,0x2(%bp,%di)
+    4ccd:	74 23                	je     0x4cf2
+    4ccf:	c4 1b                	les    (%bp,%di),%bx
+    4cd1:	eb e3                	jmp    0x4cb6
+    4cd3:	0e                   	push   %cs
+    4cd4:	00 26 ad 50          	add    %ah,0x50ad
+    4cd8:	26 ad                	lods   %es:(%si),%ax
+    4cda:	93                   	xchg   %ax,%bx
+    4cdb:	8b 1f                	mov    (%bx),%bx
+    4cdd:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    4ce2:	83 7f 02 00          	cmpw   $0x0,0x2(%bx)
+    4ce6:	75 cc                	jne    0x4cb4
+    4ce8:	8b 47 fe             	mov    -0x2(%bx),%ax
+    4ceb:	e8 fb fd             	call   0x4ae9
+    4cee:	8e c1                	mov    %cx,%es
+    4cf0:	eb c4                	jmp    0x4cb6
+    4cf2:	8b 47 fe             	mov    -0x2(%bx),%ax
+
+=== VB3 0x4d7d LODS_OP_GUESS bytes 26 ad 50 26 ad 93 8b 1f 36 8e 1e fa 1c 83 7f 02 00 75 cd 8b 47 fe e8 53 fd 8e c1 eb c5 97 e9 fe fc 0e 00 26 ad 91 26 ad
+    4d7d:	26 ad                	lods   %es:(%si),%ax
+    4d7f:	50                   	push   %ax
+    4d80:	26 ad                	lods   %es:(%si),%ax
+    4d82:	93                   	xchg   %ax,%bx
+    4d83:	8b 1f                	mov    (%bx),%bx
+    4d85:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    4d8a:	83 7f 02 00          	cmpw   $0x0,0x2(%bx)
+    4d8e:	75 cd                	jne    0x4d5d
+    4d90:	8b 47 fe             	mov    -0x2(%bx),%ax
+    4d93:	e8 53 fd             	call   0x4ae9
+    4d96:	8e c1                	mov    %cx,%es
+    4d98:	eb c5                	jmp    0x4d5f
+    4d9a:	97                   	xchg   %ax,%di
+    4d9b:	e9 fe fc             	jmp    0x4a9c
+    4d9e:	0e                   	push   %cs
+    4d9f:	00 26 ad 91          	add    %ah,-0x6e53
+    4da3:	26 ad                	lods   %es:(%si),%ax
+    4da5:	93                   	xchg   %ax,%bx
+    4da6:	8b 7f fe             	mov    -0x2(%bx),%di
+    4da9:	8d 5f 06             	lea    0x6(%bx),%bx
+    4dac:	e8 a8 bd             	call   0xb57
+    4daf:	8e da                	mov    %dx,%ds
+
+=== VB3 0x5289 DISPATCH_75_GUESS bytes 6a 01 e8 ac 26 4a 42 01 6a 00 eb f6 b0 00 58 3c 08 74 0d 50 e8 5b bf b8 b0 00 e8 99 26 06 b0 00 e8 93 26 07 d9 00 e8 79
+    5289:	6a 01                	push   $0x1
+    528b:	e8 ac 26             	call   0x793a
+    528e:	4a                   	dec    %dx
+    528f:	42                   	inc    %dx
+    5290:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    5293:	eb f6                	jmp    0x528b
+    5295:	b0 00                	mov    $0x0,%al
+    5297:	58                   	pop    %ax
+    5298:	3c 08                	cmp    $0x8,%al
+    529a:	74 0d                	je     0x52a9
+    529c:	50                   	push   %ax
+    529d:	e8 5b bf             	call   0x11fb
+    52a0:	b8 b0 00             	mov    $0xb0,%ax
+    52a3:	e8 99 26             	call   0x793f
+    52a6:	06                   	push   %es
+    52a7:	b0 00                	mov    $0x0,%al
+    52a9:	e8 93 26             	call   0x793f
+    52ac:	07                   	pop    %es
+    52ad:	d9 00                	flds   (%bx,%si)
+    52af:	e8 79 26             	call   0x792b
+    52b2:	26 20 01             	and    %al,%es:(%bx,%di)
+    52b5:	6a 02                	push   $0x2
+
+=== VB3 0x52a9 DISPATCH_8_GUESS bytes e8 93 26 07 d9 00 e8 79 26 26 20 01 6a 02 b8 21 01 e8 7f 2e 9a 0a 03 ff ff e9 a2 00 25 01 33 c0 eb 12 b8 ff ff 50 50 b8
+    52a9:	e8 93 26             	call   0x793f
+    52ac:	07                   	pop    %es
+    52ad:	d9 00                	flds   (%bx,%si)
+    52af:	e8 79 26             	call   0x792b
+    52b2:	26 20 01             	and    %al,%es:(%bx,%di)
+    52b5:	6a 02                	push   $0x2
+    52b7:	b8 21 01             	mov    $0x121,%ax
+    52ba:	e8 7f 2e             	call   0x813c
+    52bd:	9a 0a 03 ff ff       	lcall  $0xffff,$0x30a
+    52c2:	e9 a2 00             	jmp    0x5367
+    52c5:	25 01 33             	and    $0x3301,%ax
+    52c8:	c0 eb 12             	shr    $0x12,%bl
+    52cb:	b8 ff ff             	mov    $0xffff,%ax
+    52ce:	50                   	push   %ax
+    52cf:	50                   	push   %ax
+    52d0:	b8 ff ff             	mov    $0xffff,%ax
+    52d3:	50                   	push   %ax
+    52d4:	50                   	push   %ax
+    52d5:	b8 24 01             	mov    $0x124,%ax
+    52d8:	b8 ff ff             	mov    $0xffff,%ax
+    52db:	50                   	push   %ax
+    52dc:	50                   	push   %ax
+
+=== VB3 0x52b5 FAR_STUB_GUESS bytes 6a 02 b8 21 01 e8 7f 2e 9a 0a 03 ff ff e9 a2 00 25 01 33 c0 eb 12 b8 ff ff 50 50 b8 ff ff 50 50 b8 24 01 b8 ff ff 50 50
+    52b5:	6a 02                	push   $0x2
+    52b7:	b8 21 01             	mov    $0x121,%ax
+    52ba:	e8 7f 2e             	call   0x813c
+    52bd:	9a 0a 03 ff ff       	lcall  $0xffff,$0x30a
+    52c2:	e9 a2 00             	jmp    0x5367
+    52c5:	25 01 33             	and    $0x3301,%ax
+    52c8:	c0 eb 12             	shr    $0x12,%bl
+    52cb:	b8 ff ff             	mov    $0xffff,%ax
+    52ce:	50                   	push   %ax
+    52cf:	50                   	push   %ax
+    52d0:	b8 ff ff             	mov    $0xffff,%ax
+    52d3:	50                   	push   %ax
+    52d4:	50                   	push   %ax
+    52d5:	b8 24 01             	mov    $0x124,%ax
+    52d8:	b8 ff ff             	mov    $0xffff,%ax
+    52db:	50                   	push   %ax
+    52dc:	50                   	push   %ax
+    52dd:	50                   	push   %ax
+    52de:	e8 5b 2e             	call   0x813c
+    52e1:	9a 44 02 cc 38       	lcall  $0x38cc,$0x244
+    52e6:	e8 e9 14             	call   0x67d2
+    52e9:	52                   	push   %dx
+
+=== VB3 0x6039 RUNTIME_STMT_AL6D_GUESS bytes b0 6d eb 7c 73 00 b0 87 eb 76 74 00 b0 75 eb 70 74 00 b0 76 eb 6a e8 52 b5 eb 05 00 eb 12 74 00 b8 85 00 83 ec 04 8b dc
+    6039:	b0 6d                	mov    $0x6d,%al
+    603b:	eb 7c                	jmp    0x60b9
+    603d:	73 00                	jae    0x603f
+    603f:	b0 87                	mov    $0x87,%al
+    6041:	eb 76                	jmp    0x60b9
+    6043:	74 00                	je     0x6045
+    6045:	b0 75                	mov    $0x75,%al
+    6047:	eb 70                	jmp    0x60b9
+    6049:	74 00                	je     0x604b
+    604b:	b0 76                	mov    $0x76,%al
+    604d:	eb 6a                	jmp    0x60b9
+    604f:	e8 52 b5             	call   0x15a4
+    6052:	eb 05                	jmp    0x6059
+    6054:	00 eb                	add    %ch,%bl
+    6056:	12 74 00             	adc    0x0(%si),%dh
+    6059:	b8 85 00             	mov    $0x85,%ax
+    605c:	83 ec 04             	sub    $0x4,%sp
+    605f:	8b dc                	mov    %sp,%bx
+    6061:	9b 36 d9 1f          	fstps  %ss:(%bx)
+    6065:	eb 0e                	jmp    0x6075
+    6067:	74 00                	je     0x6069
+    6069:	b8 77 00             	mov    $0x77,%ax
+
+=== VB3 0x73ef LOAD_ARRAY_STRING_GUESS bytes e8 43 fd 1e 53 52 e8 47 05 11 14 1c b8 14 00 e8 34 fd 1e 53 52 e8 51 05 13 6b 00 e8 28 f7 59 5a 16 50 52 51 36 8b 1e fa
+    73ef:	e8 43 fd             	call   0x7135
+    73f2:	1e                   	push   %ds
+    73f3:	53                   	push   %bx
+    73f4:	52                   	push   %dx
+    73f5:	e8 47 05             	call   0x793f
+    73f8:	11 14                	adc    %dx,(%si)
+    73fa:	1c b8                	sbb    $0xb8,%al
+    73fc:	14 00                	adc    $0x0,%al
+    73fe:	e8 34 fd             	call   0x7135
+    7401:	1e                   	push   %ds
+    7402:	53                   	push   %bx
+    7403:	52                   	push   %dx
+    7404:	e8 51 05             	call   0x7958
+    7407:	13 6b 00             	adc    0x0(%bp,%di),%bp
+    740a:	e8 28 f7             	call   0x6b35
+    740d:	59                   	pop    %cx
+    740e:	5a                   	pop    %dx
+    740f:	16                   	push   %ss
+    7410:	50                   	push   %ax
+    7411:	52                   	push   %dx
+    7412:	51                   	push   %cx
+    7413:	36 8b 1e fa 1c       	mov    %ss:0x1cfa,%bx
+
+=== VB3 0x74b2 ASC_FN_GUESS bytes 08 00 5b 52 50 ff e3 ff 77 0c ff 77 0a ff e2 a9 00 e8 7e 04 04 ac 00 e8 73 04 05 f6 74 e2 10 ee 74 f6 74 f3 12 f3 12 e4
+    74b2:	08 00                	or     %al,(%bx,%si)
+    74b4:	5b                   	pop    %bx
+    74b5:	52                   	push   %dx
+    74b6:	50                   	push   %ax
+    74b7:	ff e3                	jmp    *%bx
+    74b9:	ff 77 0c             	push   0xc(%bx)
+    74bc:	ff 77 0a             	push   0xa(%bx)
+    74bf:	ff e2                	jmp    *%dx
+    74c1:	a9 00 e8             	test   $0xe800,%ax
+    74c4:	7e 04                	jle    0x74ca
+    74c6:	04 ac                	add    $0xac,%al
+    74c8:	00 e8                	add    %ch,%al
+    74ca:	73 04                	jae    0x74d0
+    74cc:	05 f6 74             	add    $0x74f6,%ax
+    74cf:	e2 10                	loop   0x74e1
+    74d1:	ee                   	out    %al,(%dx)
+    74d2:	74 f6                	je     0x74ca
+    74d4:	74 f3                	je     0x74c9
+    74d6:	12 f3                	adc    %bl,%dh
+    74d8:	12 e4                	adc    %ah,%ah
+    74da:	12 f3                	adc    %bl,%dh
+    74dc:	12 65 13             	adc    0x13(%di),%ah
+
+=== VB3 0x74f6 DISPATCH_66_GUESS bytes e8 46 04 41 36 ff 36 8c 02 eb 22 36 ff 36 8c 02 eb 49 ba 00 36 8b 1e 06 1d 53 83 e3 06 36 8e 9f cc 1c 5b 83 e3 f8 8a 47
+    74f6:	e8 46 04             	call   0x793f
+    74f9:	41                   	inc    %cx
+    74fa:	36 ff 36 8c 02       	push   %ss:0x28c
+    74ff:	eb 22                	jmp    0x7523
+    7501:	36 ff 36 8c 02       	push   %ss:0x28c
+    7506:	eb 49                	jmp    0x7551
+    7508:	ba 00 36             	mov    $0x3600,%dx
+    750b:	8b 1e 06 1d          	mov    0x1d06,%bx
+    750f:	53                   	push   %bx
+    7510:	83 e3 06             	and    $0x6,%bx
+    7513:	36 8e 9f cc 1c       	mov    %ss:0x1ccc(%bx),%ds
+    7518:	5b                   	pop    %bx
+    7519:	83 e3 f8             	and    $0xfff8,%bx
+    751c:	8a 47 18             	mov    0x18(%bx),%al
+    751f:	83 e0 03             	and    $0x3,%ax
+    7522:	50                   	push   %ax
+    7523:	33 c9                	xor    %cx,%cx
+    7525:	36 c7 06 76 02 00 00 	movw   $0x0,%ss:0x276
+    752c:	e9 73 03             	jmp    0x78a2
+    752f:	e8 0d 04             	call   0x793f
+    7532:	0b bb 00 36          	or     0x3600(%bp,%di),%di
+    7536:	8b 1e 06 1d          	mov    0x1d06,%bx
+
+=== VB3 0x7535 VARIANT_COERCE_GUESS bytes 36 8b 1e 06 1d 53 83 e3 06 36 8e 9f cc 1c 5b 83 e3 f8 8a 47 18 83 e0 03 50 b8 39 01 b9 04 00 36 c7 06 76 02 02 00 e9 44
+    7535:	36 8b 1e 06 1d       	mov    %ss:0x1d06,%bx
+    753a:	53                   	push   %bx
+    753b:	83 e3 06             	and    $0x6,%bx
+    753e:	36 8e 9f cc 1c       	mov    %ss:0x1ccc(%bx),%ds
+    7543:	5b                   	pop    %bx
+    7544:	83 e3 f8             	and    $0xfff8,%bx
+    7547:	8a 47 18             	mov    0x18(%bx),%al
+    754a:	83 e0 03             	and    $0x3,%ax
+    754d:	50                   	push   %ax
+    754e:	b8 39 01             	mov    $0x139,%ax
+    7551:	b9 04 00             	mov    $0x4,%cx
+    7554:	36 c7 06 76 02 02 00 	movw   $0x2,%ss:0x276
+    755b:	e9 44 03             	jmp    0x78a2
+    755e:	e8 de 03             	call   0x793f
+    7561:	0c bf                	or     $0xbf,%al
+    7563:	00 e8                	add    %ch,%al
+    7565:	d8 03                	fadds  (%bp,%di)
+    7567:	10 c1                	adc    %al,%cl
+    7569:	00 e8                	add    %ch,%al
+    756b:	d2 03                	rolb   %cl,(%bp,%di)
+    756d:	12 c2                	adc    %dl,%al
+    756f:	00 83 c4 04          	add    %al,0x4c4(%bp,%di)
+
+=== VB3 0x7753 DISPATCH_29_GUESS bytes 33 c0 50 b8 9b 00 e8 fc 01 1c 05 01 6a 00 6a 00 b8 06 01 59 58 5b 80 fb 04 75 19 e8 33 9e eb 06 00 bb 05 00 eb 21 83 ec
+    7753:	33 c0                	xor    %ax,%ax
+    7755:	50                   	push   %ax
+    7756:	b8 9b 00             	mov    $0x9b,%ax
+    7759:	e8 fc 01             	call   0x7958
+    775c:	1c 05                	sbb    $0x5,%al
+    775e:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    7761:	6a 00                	push   $0x0
+    7763:	b8 06 01             	mov    $0x106,%ax
+    7766:	59                   	pop    %cx
+    7767:	58                   	pop    %ax
+    7768:	5b                   	pop    %bx
+    7769:	80 fb 04             	cmp    $0x4,%bl
+    776c:	75 19                	jne    0x7787
+    776e:	e8 33 9e             	call   0x15a4
+    7771:	eb 06                	jmp    0x7779
+    7773:	00 bb 05 00          	add    %bh,0x5(%bp,%di)
+    7777:	eb 21                	jmp    0x779a
+    7779:	83 ec 04             	sub    $0x4,%sp
+    777c:	8b dc                	mov    %sp,%bx
+    777e:	9b 36 d9 1f          	fstps  %ss:(%bx)
+    7782:	bb 04 00             	mov    $0x4,%bx
+    7785:	eb 26                	jmp    0x77ad

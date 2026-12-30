@@ -1,0 +1,86 @@
+
+../../work_v28/c_ide/shrink_seg1.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000b4c <.data+0xb4c>:
+ b4c:	2b c0                	sub    %ax,%ax
+ b4e:	2b db                	sub    %bx,%bx
+ b50:	2b c9                	sub    %cx,%cx
+ b52:	2b d2                	sub    %dx,%dx
+ b54:	c6 06 2f ad 00       	movb   $0x0,-0x52d1
+ b59:	e8 d0 fd             	call   0x92c
+ b5c:	bf 6d 11             	mov    $0x116d,%di
+ b5f:	b5 08                	mov    $0x8,%ch
+ b61:	ad                   	lods   %ds:(%si),%ax
+ b62:	92                   	xchg   %ax,%dx
+ b63:	80 3e 2f ad 00       	cmpb   $0x0,-0x52d1
+ b68:	75 57                	jne    0xbc1
+ b6a:	e8 93 ff             	call   0xb00
+ b6d:	d0 16 2f ad          	rclb   $1,-0x52d1
+ b71:	e8 49 fe             	call   0x9bd
+ b74:	e8 c7 fd             	call   0x93e
+ b77:	84 e4                	test   %ah,%ah
+ b79:	75 0c                	jne    0xb87
+ b7b:	aa                   	stos   %al,%es:(%di)
+ b7c:	81 ff 6d a1          	cmp    $0xa16d,%di
+ b80:	72 f2                	jb     0xb74
+ b82:	e8 37 fc             	call   0x7bc
+ b85:	eb ed                	jmp    0xb74
+ b87:	3d 00 01             	cmp    $0x100,%ax
+ b8a:	74 d7                	je     0xb63
+ b8c:	2d fe 00             	sub    $0xfe,%ax
+ b8f:	50                   	push   %ax
+ b90:	e8 25 ff             	call   0xab8
+ b93:	91                   	xchg   %ax,%cx
+ b94:	59                   	pop    %cx
+ b95:	56                   	push   %si
+ b96:	8d 75 ff             	lea    -0x1(%di),%si
+ b99:	2b f3                	sub    %bx,%si
+ b9b:	72 06                	jb     0xba3
+ b9d:	81 fe 6d 11          	cmp    $0x116d,%si
+ ba1:	73 18                	jae    0xbbb
+ ba3:	bb 6d 11             	mov    $0x116d,%bx
+ ba6:	2b de                	sub    %si,%bx
+ ba8:	03 36 2b 0f          	add    0xf2b,%si
+ bac:	3b d9                	cmp    %cx,%bx
+ bae:	73 0b                	jae    0xbbb
+ bb0:	87 d9                	xchg   %bx,%cx
+ bb2:	2b d9                	sub    %cx,%bx
+ bb4:	f3 a4                	rep movsb %ds:(%si),%es:(%di)
+ bb6:	be 6d 11             	mov    $0x116d,%si
+ bb9:	87 d9                	xchg   %bx,%cx
+ bbb:	f3 a4                	rep movsb %ds:(%si),%es:(%di)
+ bbd:	5e                   	pop    %si
+ bbe:	91                   	xchg   %ax,%cx
+ bbf:	eb bb                	jmp    0xb7c
+ bc1:	8b cf                	mov    %di,%cx
+ bc3:	ba 6d 11             	mov    $0x116d,%dx
+ bc6:	2b ca                	sub    %dx,%cx
+ bc8:	e8 d5 fb             	call   0x7a0
+ bcb:	c3                   	ret
+ bcc:	80 f9 08             	cmp    $0x8,%cl
+ bcf:	77 12                	ja     0xbe3
+ bd1:	53                   	push   %bx
+ bd2:	33 c0                	xor    %ax,%ax
+ bd4:	33 db                	xor    %bx,%bx
+ bd6:	8a d9                	mov    %cl,%bl
+ bd8:	8a 87 bf 00          	mov    0xbf(%bx),%al
+ bdc:	22 c2                	and    %dl,%al
+ bde:	e8 26 ff             	call   0xb07
+ be1:	5b                   	pop    %bx
+ be2:	c3                   	ret
+ be3:	53                   	push   %bx
+ be4:	33 db                	xor    %bx,%bx
+ be6:	8a d9                	mov    %cl,%bl
+ be8:	b1 08                	mov    $0x8,%cl
+ bea:	2a d9                	sub    %cl,%bl
+ bec:	e8 e2 ff             	call   0xbd1
+ bef:	8a cb                	mov    %bl,%cl
+ bf1:	8a d8                	mov    %al,%bl
+ bf3:	e8 db ff             	call   0xbd1
+ bf6:	0a f8                	or     %al,%bh
+ bf8:	93                   	xchg   %ax,%bx
+ bf9:	5b                   	pop    %bx
+ bfa:	c3                   	ret

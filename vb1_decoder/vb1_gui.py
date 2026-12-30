@@ -28,7 +28,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v28（第二十八輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v29（第二十九輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -1987,6 +1987,7 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
                     autosize_candidate=props.get(0x23) == 0xFF,
                     scale_mode=props.get(0x1A),
                     dragicon=bool(drag),
+                    dragicon_clean_not_drawn=bool(drag),
                     dragicon_size=([drag[0]["width"], drag[0]["height"]]
                                    if drag else None),
                     confidence="裁切證實；AutoSize 候選推定；"
@@ -2054,11 +2055,14 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
         tail = _fp_tail_after_geometry(stream, geometry)
         props = {}
         i = 0
-        sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1, 0x15: 1,
+        sizes = {0x0F: 2, 0x14: 1, 0x15: 1,
                  0x17: 4, 0x18: 2, 0x19: 1}
         while i < len(tail):
             pid = tail[i]
-            if pid == 0x11:             # PictureUp：<i32 len><payload>
+            if pid in (0x11, 0x12, 0x13):
+                # PictureUp/Dn/DnChange：<i32 len><payload>
+                # （第二十九輪 D：舊版 0x12 當 4-byte 值，
+                # 其後 AutoSize 0x14 被截斷，16 例誤判 crop）
                 if i + 5 > len(tail):
                     break
                 ln = struct.unpack_from("<i", tail, i + 1)[0]
@@ -2073,6 +2077,39 @@ def _fp_picture_mode(stream, class_name, geometry, pictures):
                 tail[i + 1:i + 1 + sizes[pid]], "little")
             i += 1 + sizes[pid]
         autosize = props.get(0x14)
+        if autosize is None:
+            # 舊文法 fallback（0x12=4-byte 值/0x13=1-byte）：
+            # picture 文法讀不到 AutoSize 時才試，避免合成/
+            # 異版串流退步；真樣本 FontMonster 以 picture
+            # 文法讀得 AutoSize=0，不走此路（第二十九輪 D）
+            _old = {}
+            _sizes = {0x0F: 2, 0x12: 4, 0x13: 1, 0x14: 1,
+                      0x15: 1, 0x17: 4, 0x18: 2, 0x19: 1}
+            _i = 0
+            while _i < len(tail):
+                _pid = tail[_i]
+                if _pid == 0x11:
+                    if _i + 5 > len(tail):
+                        break
+                    _ln = struct.unpack_from(
+                        "<i", tail, _i + 1)[0]
+                    if _ln < 0 or _i + 5 + _ln > len(tail):
+                        break
+                    _old[_pid] = _ln
+                    _i += 5 + _ln
+                    continue
+                if _pid not in _sizes or                         _i + 1 + _sizes[_pid] > len(tail):
+                    break
+                _old[_pid] = int.from_bytes(
+                    tail[_i + 1:_i + 1 + _sizes[_pid]], "little")
+                _i += 1 + _sizes[_pid]
+            if _old.get(0x14) in (0, 1, 2):
+                props = {k: v for k, v in _old.items()
+                         if k not in (0x11,)}
+                props.update({k: v for k, v in
+                              ((0x11, props.get(0x11)),)
+                              if v is not None})
+                autosize = _old.get(0x14)
         mode = {1: "stretch", 2: "natural", 0: "crop-top-left"}.get(
             autosize, "crop-top-left")
         return dict(kind="ssribbon", mode=mode, autosize=autosize,
@@ -4289,6 +4326,17 @@ def _fp_zorder_evidence(controls):
             and all(_pos_of[id(_o)] in _anc[pos]
                     or pos in _anc[_pos_of[id(_o)]]
                     for _o in _ovl_others))
+        # 第二十九輪 D：重疊對象全為祖先/後代或證實不繪任何
+        # 像素者（見 _fp_draws_nothing_proven），疊放次序對
+        # 繪製結果無效應，計證實子帶
+        # overlap_nothing_z_irrelevant；含一般重疊者維持推定。
+        _z_nothing = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    for _o in _ovl_others))
         # 第二十八輪 D：clean 預覽不繪者（本體/祖先 Visible=False
         # 證實、表單外停放且幾何證實）z 對繪製結果無效應；
         # clean 集原已排除其為重疊對象，本體原漏計推定。
@@ -4307,7 +4355,8 @@ def _fp_zorder_evidence(controls):
                              ).get("confidence") == "證實")
         _z_notdrawn = bool(geom and (_own_inv or _anc_inv
                                      or _outside))
-        _z_proven = _z_no_overlap or _z_ancestor or _z_notdrawn
+        _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
+                     or _z_nothing)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -4328,6 +4377,8 @@ def _fp_zorder_evidence(controls):
                            if _z_ancestor
                            else "not_drawn_z_irrelevant"
                            if _z_notdrawn
+                           else "overlap_nothing_z_irrelevant"
+                           if _z_nothing
                            else "record_order_inferred"),
             "basis": ("與 clean 繪製集無重疊，z-order 對繪製"
                       "結果無效應（第二十六輪 C）" if _z_no_overlap
@@ -4339,9 +4390,127 @@ def _fp_zorder_evidence(controls):
                       "祖先隱藏/表單外停放幾何證實），z 對繪製"
                       "結果無效應（第二十八輪 D）"
                       if _z_notdrawn
+                      else "重疊對象全為祖先/後代或證實不繪任何"
+                      "像素者，z 對繪製結果無效應"
+                      "（第二十九輪 D）"
+                      if _z_nothing
                       else "記錄序=繪製序（無顯式 z 欄位；容器樹"
                       "深度優先序列化，同層序/父子序有結構證據）"),
         }
+    return controls
+
+
+def _fp_draws_nothing_proven(ctl):
+    """第二十九輪 D：控制項證實不繪任何像素（clean 預覽）。
+    Line/Shape BorderStyle=0（stored/預設證實）且 Shape
+    BackStyle 透明（stored 0/預設 0 證實）、FillStyle 非實心；
+    Label BackStyle=0 stored 證實、caption 空證實、BorderStyle
+    0/預設證實；Image 無圖片 payload 且 BorderStyle 0/預設
+    證實（底透明已證實）。任一欄位推定即回 False，不灌分。"""
+    _cls = ctl.get("class_name") or ""
+    _app = ctl.get("appearance") or {}
+    _conf = _app.get("confidence") or {}
+    _bs = _app.get("border_style")
+    if _bs is None:
+        _bs = _app.get("border_style_default")
+    _bs_proven = _conf.get("border_style") in ("證實", "預設證實")
+    if _cls == "Line":
+        return bool(_bs == 0 and _bs_proven)
+    if _cls == "Shape":
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        return bool(_bs == 0 and _bs_proven and _back == 0
+                    and _conf.get("back_style") in ("證實", "預設證實")
+                    and _app.get("fill_style") != 0)
+    if _cls == "Label":
+        _cap_proven = bool(
+            ctl.get("caption") == ""
+            and (ctl.get("caption_confidence") in ("證實", "預設證實")
+                 or ctl.get("caption_source") in (
+                     "ff00", "ff00-ff-u16", "ff00-seq")))
+        return bool(_app.get("back_style") == 0
+                    and _conf.get("back_style") == "證實"
+                    and _cap_proven and _bs == 0 and _bs_proven)
+    if _cls == "Image":
+        _has_pic = any(p.get("payload") and not p.get("sentinel")
+                       for p in ctl.get("pictures") or [])
+        return bool(not _has_pic and _bs == 0 and _bs_proven
+                    and _app.get("transparent_proven"))
+    return False
+
+
+def _fp_not_drawn_kinds(controls):
+    """第二十九輪 D：clean 預覽不繪種類（逐控制項，None=繪製）。
+    own=本體 Visible=False 證實、anc=祖先 Visible=False 證實、
+    outside=表單外停放且幾何證實（同 z not_drawn 判準，
+    Visible/幾何推定者不計）。"""
+    _anc = []
+    for _c in controls:
+        _s = set()
+        _p = _c.get("parent_pos")
+        _seen = 0
+        while _p is not None and 0 <= _p < len(controls) \
+                and _seen < 64:
+            _s.add(_p)
+            _p = controls[_p].get("parent_pos")
+            _seen += 1
+        _anc.append(_s)
+    _kinds = []
+    for _i, _c in enumerate(controls):
+        _app = _c.get("appearance") or {}
+        _conf = _app.get("confidence") or {}
+        _kind = None
+        if _c.get("geometry"):
+            if _app.get("visible") is False and _conf.get(
+                    "visible") in ("證實", "預設證實"):
+                _kind = "own"
+            elif any(
+                    (controls[_a].get("appearance") or {}).get(
+                        "visible") is False
+                    and ((controls[_a].get("appearance") or {}).get(
+                        "confidence") or {}).get("visible") in (
+                            "證實", "預設證實")
+                    for _a in _anc[_i]):
+                _kind = "anc"
+            elif _c.get("outside_form_full") and (
+                    _c.get("geometry_evidence") or {}).get(
+                        "confidence") == "證實":
+                _kind = "outside"
+        _kinds.append(_kind)
+    return _kinds
+
+
+def _fp_render_evidence(controls):
+    """第二十九輪 D：顏色/邊框證據（原地寫 color_evidence/
+    border_evidence）。clean 預覽不繪者（Visible=False 證實/
+    祖先隱藏/表單外停放幾何證實）顏色與邊框對繪製結果
+    無效應，計證實子帶 color_not_drawn_irrelevant/
+    border_not_drawn_irrelevant（同 z not_drawn、font
+    no_glyphs 先例；v28 明列待鏡像裁決，本輪一致化）。
+    繪製者維持原分級（stored/default 證實、其餘推定），
+    本函數不晉級繪製者。"""
+    _kinds = _fp_not_drawn_kinds(controls)
+    for _c, _kind in zip(controls, _kinds):
+        _nd = _kind is not None
+        _c["color_evidence"] = {
+            "confidence": "證實" if _nd else "推定",
+            "basis_band": ("color_not_drawn_irrelevant" if _nd
+                           else "color_render_as_classified"),
+            "not_drawn_kind": _kind,
+            "basis": ("clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），顏色對繪製"
+                      "結果無效應（第二十九輪 D）" if _nd else
+                      "繪製者顏色分級見 appearance 欄位")}
+        _c["border_evidence"] = {
+            "confidence": "證實" if _nd else "推定",
+            "basis_band": ("border_not_drawn_irrelevant" if _nd
+                           else "border_render_as_classified"),
+            "not_drawn_kind": _kind,
+            "basis": ("clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），邊框對繪製"
+                      "結果無效應（第二十九輪 D）" if _nd else
+                      "繪製者邊框分級見 appearance 欄位")}
     return controls
 
 
@@ -4362,7 +4531,8 @@ def _fp_font_evidence(controls):
                    "vbx-prop11-seq", "vbx-prop15-seq",
                    "vbx-prop22-seq", "vbx-prop33-seq",
                    "vbx-prop0-seq")
-    for _c in controls:
+    _nd_kinds = _fp_not_drawn_kinds(controls)
+    for _c, _nd_kind in zip(controls, _nd_kinds):
         _app = _c.get("appearance") or {}
         _cap_proven = bool(
             _c.get("caption") == ""
@@ -4373,14 +4543,26 @@ def _fp_font_evidence(controls):
             _c.get("class_name") in _cap_only
             and _c.get("geometry") and _cap_proven
             and not _app.get("font"))
+        # 第二十九輪 D：clean 預覽不繪者字型無效應（同 z
+        # not_drawn；含 TextBox 等執行期輸入類，因整體不繪）
+        _not_drawn = bool(_nd_kind is not None
+                          and not _app.get("font"))
         _c["font_evidence"] = {
-            "confidence": "證實" if _no_glyphs else "推定",
+            "confidence": "證實" if (_no_glyphs or _not_drawn)
+            else "推定",
             "basis_band": ("font_no_glyphs_empty_caption_proven"
                            if _no_glyphs
+                           else "font_not_drawn_irrelevant"
+                           if _not_drawn
                            else "font_default_or_parsed_inferred"),
+            "not_drawn_kind": _nd_kind,
             "basis": ("caption 空且證實、無解析字型，設計時"
                       "預覽無字形，字型無效應（第二十八輪 D）"
                       if _no_glyphs else
+                      "clean 預覽不繪（Visible=False 證實/祖先"
+                      "隱藏/表單外停放幾何證實），字型對繪製"
+                      "結果無效應（第二十九輪 D）"
+                      if _not_drawn else
                       "解析字型證實或缺存預設推定，見 appearance"
                       " font/font_default 分級")}
     return controls
@@ -5324,6 +5506,7 @@ def _fp_parse_vb1_form(blob):
     _fp_menu_evidence(controls)  # 第二十六輪 C
     _fp_zorder_evidence(controls)
     _fp_font_evidence(controls)  # 第二十八輪 D
+    _fp_render_evidence(controls)  # 第二十九輪 D
     head_pics = [_fp_picture_meta(p, with_payload=True)
                  for p in _fp_parse_form_head_pictures(blob[15 + ln:])]
     _head_end = min([c["record_off"] for c in controls
@@ -5780,6 +5963,7 @@ def form_preview_data(report, exe_path=None):
         _fp_menu_evidence(controls)  # 第二十六輪 C
         _fp_zorder_evidence(controls)  # 第十五輪 E：z-order 證據
         _fp_font_evidence(controls)  # 第二十八輪 D
+        _fp_render_evidence(controls)  # 第二十九輪 D
         forms.append({"name": form.get("name") or "表單",
                       "caption": caption,
                       "caption_source": caption_source,
@@ -6072,13 +6256,13 @@ def _fp_picture_png(rgba, w, h, tw, th, mode="fit", src_rect=None):
         if mode == "fit":
             s = min(tw / w, th / h)
             dw, dh = max(1, round(w * s)), max(1, round(h * s))
-        elif mode == "crop":
+        elif mode in ("crop", "center"):
             dw, dh = w, h
         else:                                # stretch
             dw, dh = tw, th
         out = bytearray(tw * th * 4)
-        ox = (tw - dw) // 2 if mode == "fit" else 0
-        oy = (th - dh) // 2 if mode == "fit" else 0
+        ox = (tw - dw) // 2 if mode in ("fit", "center") else 0
+        oy = (th - dh) // 2 if mode in ("fit", "center") else 0
         for y in range(dh):
             ty = oy + y
             if not (0 <= ty < th):
@@ -7411,6 +7595,11 @@ class Vb1GuiApp:
                 pm = ctl.get("picture_mode") or {}
                 if cls == "Image":
                     mode = "stretch" if pm.get("stretch") else "crop"
+                elif cls == "VBX:SSRibbon" and \
+                        pm.get("autosize") != 1:
+                    # 第二十九輪 D：AutoSize 0/2/缺存預設 2
+                    # 圖原尺寸置中（舊版 crop 左上）
+                    mode = "center"
                 elif pm.get("mode") in ("stretch-metafile",
                                         "stretch"):
                     mode = "stretch"

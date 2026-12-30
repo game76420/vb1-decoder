@@ -1,0 +1,35 @@
+
+../../work_v28/c_ide/shrink_seg1.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000552 <.data+0x552>:
+ 552:	55                   	push   %bp
+ 553:	53                   	push   %bx
+ 554:	56                   	push   %si
+ 555:	1e                   	push   %ds
+ 556:	2e 8e 1e 4c 00       	mov    %cs:0x4c,%ds
+ 55b:	89 1e 01 0c          	mov    %bx,0xc01
+ 55f:	89 0e 05 0c          	mov    %cx,0xc05
+ 563:	2b c0                	sub    %ax,%ax
+ 565:	a3 fb 0b             	mov    %ax,0xbfb
+ 568:	8c 06 fd 0b          	mov    %es,0xbfd
+ 56c:	89 26 27 0f          	mov    %sp,0xf27
+ 570:	8c 16 03 0c          	mov    %ss,0xc03
+ 574:	8c d8                	mov    %ds,%ax
+ 576:	8e d0                	mov    %ax,%ss
+ 578:	bc 31 bb             	mov    $0xbb31,%sp
+ 57b:	8e c0                	mov    %ax,%es
+ 57d:	e8 cc 05             	call   0xb4c
+ 580:	8b 3e fb 0b          	mov    0xbfb,%di
+ 584:	eb 02                	jmp    0x588
+ 586:	2b ff                	sub    %di,%di
+ 588:	8e 16 03 0c          	mov    0xc03,%ss
+ 58c:	8b 26 27 0f          	mov    0xf27,%sp
+ 590:	1f                   	pop    %ds
+ 591:	5e                   	pop    %si
+ 592:	5b                   	pop    %bx
+ 593:	5d                   	pop    %bp
+ 594:	c3                   	ret
+ 595:	90                   	nop

@@ -1,0 +1,43 @@
+
+-- seg4 seg4_Proc3 @2
+   0x4942 BOS []
+   0x3791 PUSH_SINGLE_1 []
+   0x19fb None []
+   0x2bf3 LOAD_LOCAL_FAR [310]
+   0xe8b INT_TO_SINGLE []
+   0x3b80 FMUL_SINGLE []
+   0x3bca INT_FN []
+   0x3791 PUSH_SINGLE_1 []
+
+-- ArrowMaze ArrowMaze_Proc48 @74
+   0x39cc CMP_LT_INT []
+   0x39e7 AND_INT []
+   0x3503 IF_FALSE_INT [10354]
+   0x3200 LOAD_LOCAL_ADDR_C [538]
+   0x3200 LOAD_LOCAL_ADDR_C [540]
+   0x2ca5 LOAD_LOCAL_INT [538]
+   0x2ca5 LOAD_LOCAL_INT [540]
+   0x315b LOAD_DESC_FARREF [186]
+   0x72c3 None [2, 154]
+   0x62dd CALL_PROC [3, 1408]
+   0x4945 BOS []
+   0x3200 LOAD_LOCAL_ADDR_C [540]
+   0x1c8a NEXT_INT [65508, 10294]
+   0x3200 LOAD_LOCAL_ADDR_C [538]
+
+-- ArrowMaze ArrowMaze_Proc49 @49
+   0x4945 BOS []
+   0x37ed PUSH_1 []
+   0x390b NEG_INT []
+   0x2ecc STORE_DESC_WORD [110]
+   0x4945 BOS []
+   0x315b LOAD_DESC_FARREF [186]
+   0x70b8 LOAD_FIELD_ADDR_B [194]
+   0x6ae2 ARG_FRAME_CALL_C [65528]
+   0x0 None []
+   0x62dd CALL_PROC [1, 3872]
+   0x6b1b ARG_FRAME_CALL_C [65528]
+   0x6a72 STRING_OP_B [1, 0]
+   0x4945 BOS []
+   0x62dd CALL_PROC [0, 3648]
+pseudo sample:

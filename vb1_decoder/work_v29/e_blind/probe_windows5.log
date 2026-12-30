@@ -1,0 +1,74 @@
+
+=== VB3 0x53d1 sim_operand=0 sem=(None, None, False) raw_before=5404016a00b84b01 raw=e86b25554c01e87e25564d01e85a2557
+53b9: 	 f4                   	hlt
+53ba: 	 1c 36                	sbb    $0x36,%al
+53bc: 	 8e 1e f2 1c          	mov    0x1cf2,%ds
+53c0: 	 26 ad                	lods   %es:(%si),%ax
+53c2: 	 ff e0                	jmp    *%ax
+53c4: 	 03 01                	add    (%bx,%di),%ax
+53c6: 	 e8 76 25             	call   0x793f
+53c9: 	 54                   	push   %sp
+53ca: 	 04 01                	add    $0x1,%al
+53cc: 	 6a 00                	push   $0x0
+53ce: 	 b8 4b 01             	mov    $0x14b,%ax
+53d1: 	 e8 6b 25             	call   0x793f
+53d4: 	 55                   	push   %bp
+53d5: 	 4c                   	dec    %sp
+53d6: 	 01 e8                	add    %bp,%ax
+53d8: 	 7e 25                	jle    0x53ff
+53da: 	 56                   	push   %si
+53db: 	 4d                   	dec    %bp
+53dc: 	 01 e8                	add    %bp,%ax
+53de: 	 5a                   	pop    %dx
+53df: 	 25 57 4e             	and    $0x4e57,%ax
+53e2: 	 01 e8                	add    %bp,%ax
+53e4: 	 59                   	pop    %cx
+53e5: 	 25 58 4f             	and    $0x4f58,%ax
+53e8: 	 01 6a 00             	add    %bp,0x0(%bp,%si)
+53eb: 	 6a 00                	push   $0x0
+53ed: 	 e8 54 25             	call   0x7944
+53f0: 	 59                   	pop    %cx
+53f1: 	 50                   	push   %ax
+53f2: 	 01 6a 01             	add    %bp,0x1(%bp,%si)
+53f5: 	 e8 60 25             	call   0x7958
+53f8: 	 59                   	pop    %cx
+53f9: 	 83 00 e8             	addw   $0xffe8,(%bx,%si)
+53fc: 	 5a                   	pop    %dx
+53fd: 	 25 65 8c             	and    $0x8c65,%ax
+5400: 	 00 e8                	add    %ch,%al
+5402: 	 54                   	push   %sp
+5403: 	 25 68 8d             	and    $0x8d68,%ax
+5406: 	 00 e8                	add    %ch,%al
+5408: 	 4e                   	dec    %si
+
+=== VB3 0x694f sim_operand=2 sem=(None, None, False) raw_before=018b5310ebbe6b00 raw=e8e3011650ff730cff730ab908008b03
+6937: 	 eb c9                	jmp    0x6902
+6939: 	 6b 00 b9             	imul   $0xffb9,(%bx,%si),%ax
+693c: 	 06                   	push   %es
+693d: 	 00 eb                	add    %ch,%bl
+693f: 	 c2 6b 00             	ret    $0x6b
+6942: 	 b9 08 00             	mov    $0x8,%cx
+6945: 	 e8 ed 01             	call   0x6b35
+6948: 	 8b 53 10             	mov    0x10(%bp,%di),%dx
+694b: 	 eb be                	jmp    0x690b
+694d: 	 6b 00 e8             	imul   $0xffe8,(%bx,%si),%ax
+6950: 	 e3 01                	jcxz   0x6953
+6952: 	 16                   	push   %ss
+6953: 	 50                   	push   %ax
+6954: 	 ff 73 0c             	push   0xc(%bp,%di)
+6957: 	 ff 73 0a             	push   0xa(%bp,%di)
+695a: 	 b9 08 00             	mov    $0x8,%cx
+695d: 	 8b 03                	mov    (%bp,%di),%ax
+695f: 	 e8 7c b5             	call   0x1ede
+6962: 	 ff 73 0c             	push   0xc(%bp,%di)
+6965: 	 ff 73 0a             	push   0xa(%bp,%di)
+6968: 	 6a 00                	push   $0x0
+696a: 	 ff 73 12             	push   0x12(%bp,%di)
+696d: 	 ff 73 10             	push   0x10(%bp,%di)
+6970: 	 ff 73 14             	push   0x14(%bp,%di)
+6973: 	 e8 e2 0f             	call   0x7958
+6976: 	 01 c9                	add    %cx,%cx
+6978: 	 69 c9 69 b7          	imul   $0xb769,%cx,%cx
+697c: 	 69 c9 69 d3          	imul   $0xd369,%cx,%cx
+6980: 	 69 d3 69 da          	imul   $0xda69,%bx,%dx
+6984: 	 69 d3 69           	imul   $0xec69,%bx,%dx

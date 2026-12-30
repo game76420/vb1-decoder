@@ -1,0 +1,277 @@
+VB1 partial/comment stmts harvested 20916
+ flags [('comment_only', 20741), ('placeholder_qmark', 156), ('partial_marker', 148), ('identity_name', 62)]
+ partial 303 comment_only flag 20741
+6811 ' W W/W 標記（W）
+6001 ' W 參數描述子
+5993 ' 程序尾清理（W，非 W/W）
+755 ' W
+555 ' W 記錄（見 W 清單）
+131 ' 陣列描述子引用 [[N], [N, N, N]]（W 陣列宣告段）
+107 ' 陣列描述子引用 [[N, N]]（W 陣列宣告段）
+107 ' 陣列描述子引用 [[N]]（W 陣列宣告段）
+78 ' 未還原: W(N,N) W
+73 ' W W 清理/W 入口（W @NW，非 W W 本體）
+59 W = ?
+55 ' W 模組初始化標記
+50 ?.W = ?
+23 ' W W 清理/W 入口（W @N，非 W W 本體）
+18 ' 未還原: W(N) W(N)
+18 W.W.W = ?
+13 W.W = ?
+11 ' 未還原: W
+6 ' 未還原: W(N) W(N) W
+5 W ? W
+4 ' 未還原: W(N) W W W(N) W W W W
+4 W (W = N#) W W = ?
+3 W W(W, W, W(N)) W ' 未還原: W(N)
+2 W (W(W, W, W) = N) W ' 未還原: W(N)
+2 ' 未還原: W(N) W W W W W W W
+2 W (W(W.W, W.W) = N) W ' 未還原: W(N)
+2 ' W W 清理/W 入口（W @W，非 W W 本體）
+2 W (W("S") <> N) W ' 未還原: W(N)
+2 ' 未還原: W(N) W W W(N) W W W
+2 W(N).W = ?
+2 ' 未還原: W(N)
+2 W (? > N#) W W.W = ?
+1 ' 未還原: W(N) W W W(N) W W W W W W W
+1 ' 未還原: W(N) W(N) W(N,N) W(N) W W W W W W
+1 W ((W > N) W (W < N)) W W = ?
+1 W W(W, W, "S") W ' 未還原: W(N)
+1 W (W(W, W, "S") = N) W ' 未還原: W(N)
+1 W: ' 未還原: W(N,N)
+1 W W("S") W ' 未還原: W(N)
+1 W (W <> W(W?(N, N))) W ' 未還原: W(N)
+
+VB23 delta reasons
+1638 bare_array_fragment
+1160 expr_operand_lost
+825 call_indirect_unresolved
+736 underflow:call_arg
+493 unknown
+237 explicit:LODS_OP_GUESS
+220 family
+217 digit_method_receiver_lost
+161 spurious_literal
+131 placeholder_operand
+100 underflow:store
+92 underflow:array_idx
+84 bare_var_ident
+79 explicit:OBJECT_RELEASE_GUESS
+76 explicit:DISPATCH_87_GUESS
+69 explicit:DISPATCH_128_GUESS
+66 explicit:VARIANT_COERCE_GUESS
+65 explicit:PRINT_MODE_GUESS
+63 underflow:binop
+63 explicit:RUNTIME_STMT_AL61_GUESS
+62 comment_only
+56 explicit:VARIANT_OP_GUESS
+54 explicit:RUNTIME_STMT_AL6C_GUESS
+44 exit_ambiguous
+44 underflow:prop_idx
+43 explicit:DISPATCH_129_GUESS
+40 explicit:INT_BINOP_GUESS
+38 explicit:TABLE_DISPATCH_GUESS
+32 explicit:PRINT_DISPATCH_GUESS
+31 explicit:GRAPHICS_FRAME_NO_OBJ
+30 explicit:DISPATCH_134_GUESS
+29 explicit:LOAD_ARRAY_STRING_GUESS
+26 underflow:mid
+25 explicit:DISPATCH_75_GUESS
+24 explicit:FAR_STUB_GUESS
+23 explicit:RUNTIME_STMT_AL71_GUESS
+23 explicit:STACK_CLEANUP_GUESS
+23 explicit:DISPATCH_74_GUESS
+22 underflow:assign_ref_val
+18 explicit:MID_ASSIGN_GUESS
+17 explicit:DESC_OP_GUESS
+16 explicit:DISPATCH_124_GUESS
+16 explicit:DISPATCH_92_GUESS
+16 explicit:FPU_CMP_GUESS
+14 explicit:DISPATCH_85_GUESS
+11 underflow:method_obj
+11 explicit:STORE_LOCAL_VARIANT_BRANCH_GUESS
+10 explicit:GRAPHICS_FRAME_GUESS
+9 explicit:OPEN_FILE_B
+7 explicit:DISPATCH_33_GUESS
+7 explicit:DISPATCH_103_GUESS
+6 explicit:DISPATCH_8_GUESS
+6 explicit:DISPATCH_52_GUESS
+6 explicit:DISPATCH_138_GUESS
+6 explicit:RUNTIME_STMT_AL87_GUESS
+6 explicit:DISPATCH_90_GUESS
+5 explicit:DISPATCH_16_GUESS
+5 explicit:RUNTIME_STMT_AL6D_GUESS
+4 explicit:DISPATCH_26_GUESS
+4 explicit:DISPATCH_84_GUESS
+4 underflow:array_val
+4 explicit:DISPATCH_69_GUESS
+4 underflow:print_frame_file
+4 underflow:assign_ref_target
+3 underflow:method_arg
+3 underflow:file_input_var
+3 explicit:DISPATCH_82_GUESS
+3 underflow:prop_set_val
+2 explicit:DISPATCH_126_GUESS
+2 explicit:DISPATCH_29_GUESS
+
+GUESS tokens
+66 VB3 0x7535 VARIANT_COERCE_GUESS | CalendarMaster seg4_Proc5 0x790 ['local_0160 = " "']
+    [('0x2ca5', 'LOAD_LOCAL_INT', [352]), ('0xe7b', 'INT_TO_LONG', []), ('0x2d21', 'LOAD_LOCAL_TYPED', [362]), ('0x389a', 'PUSH_STRING_INLINE', [1952, 1]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x7535', 'VARIANT_COERCE_GUESS', []), ('0x1050', 'COERCE_DISPATCH', []), ('0x2f3b', 'STORE_LOCAL_INT_C', [352])]
+63 VB3 0x6138 RUNTIME_STMT_AL61_GUESS | PrintSwitch PrintReorder_Click 0xa14 ['global_00a8.Print "          TOTAL --------------------------------------------- "', 'global_00a8.Print "";'
+    [('0x4aa7', 'LOAD_GLOBAL_DESC', [168]), ('0x3767', 'TYPE_DESC_78', []), ('0x2137', 'GFX_FRAME_OPEN', []), ('0x389a', 'PUSH_STRING_INLINE', [2594, 62]), ('0x6104', 'PRINT_ITEM_STRING_SEMI', []), ('0x37f8', 'PUSH_2', []), ('0x6138', 'RUNTIME_STMT_AL61_GUESS', []), ('0x60fd', 'PRINT_EMPTY_SEMI', []), ('0x4a6e', 'LOAD_DESC', [198]), ('0x4c09', 'GET_PROP_DESC_B', [49152]), ('0x60a4', 'PRINT_ITEM_VARIANT', [])]
+46 VB2 0xcbd LODS_OP_GUESS | FoxFire13Solitaire Form_MouseUp 0x89a ['GoTo @0xa90', 'If ((select_expr = 52)) Then GoTo @0x8b8 Else GoTo @0xa80']
+    [('0x1f24', 'BRANCH', [2704]), ('0x3667', 'PUSH_1', []), ('0xeb0', 'TAG_INT', []), ('0x425f', 'MARK_VARIANT_TEST_D', []), ('0xcbd', 'LODS_OP_GUESS', [2228, 2218]), ('0x36ae', 'PUSH_IMM16', [52]), ('0xeb0', 'TAG_INT', []), ('0x424e', 'MARK_VARIANT_TEST_B', []), ('0xd2f', 'IF_BRANCH2', [2688, 2232])]
+43 VB3 0x6032 RUNTIME_STMT_AL6C_GUESS | CARDWAR2.EXE Command1_Click 0x1ed4 ['Me.Print "p1="', 'Me.Print "p2="']
+    [('0x4a15', 'LOAD_FAR_OBJECT_THIS', []), ('0x2137', 'GFX_FRAME_OPEN', []), ('0x389a', 'PUSH_STRING_INLINE', [7902, 3]), ('0x6104', 'PRINT_ITEM_STRING_SEMI', []), ('0x37ed', 'PUSH_1', []), ('0x2b50', 'LOAD_DESC_WORD', [26]), ('0x7e', 'LOAD_ARRAY_ELEM_C', [2, 130]), ('0x6032', 'RUNTIME_STMT_AL6C_GUESS', []), ('0x389a', 'PUSH_STRING_INLINE', [7930, 3]), ('0x6104', 'PRINT_ITEM_STRING_SEMI', []), ('0x37f8', 'PUSH_2', []), ('0x2b50', 'LOAD_DESC_WORD', [26]), ('0x7e', 'LOAD_ARRAY_ELEM_C', [2, 130]), ('0x60de', 'PRINT_ITEM_VARIANT_B', [])]
+43 VB3 0x4a3a LODS_OP_GUESS | Infothek seg7_Proc19 0x233a ['If (var_seg7_01de) = False Then GoTo @0x2376']
+    [('0x4a6e', 'LOAD_DESC', [478]), ('0x4a3a', 'LODS_OP_GUESS', [72]), ('0x3500', 'IF_FALSE_BRANCH', [9078])]
+43 VB3 0x53d7 DISPATCH_87_GUESS | WingDir MainForm_Proc0 0x2de ['dispatch_guess()']
+    [('0x2b6c', 'LOAD_DESC_DWORD', [296]), ('0x2b6c', 'LOAD_DESC_DWORD', [300]), ('0x53d7', 'DISPATCH_87_GUESS', [])]
+40 VB2 0x35c3 DISPATCH_128_GUESS | SimpleLauncher Command1_Click 0x146 ['dispatch_guess()']
+    [('0x35c3', 'DISPATCH_128_GUESS', [])]
+38 VB3 0x6193 PRINT_MODE_GUESS | 3DXWD.EXE seg6_Proc6 0x375a ['print_file.Print var_seg6_0172']
+    [('0x6193', 'PRINT_MODE_GUESS', []), ('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x375b', 'FILE_PRINT_SETUP', []), ('0x2124', 'GFX_FRAME_FILE', []), ('0x376a', 'TYPE_DESC_69', []), ('0x3234', 'LOAD_DESC_REF', [370]), ('0x6132', 'PRINT_ITEM', [])]
+38 VB3 0x4bc0 TABLE_DISPATCH_GUESS | CalendarMaster seg4_Proc0 0xb8 ['local_00f2 = (LoadPicture(frame_space) - 1)']
+    [('0xdea', 'ARG_FRAME_PUSH', [12]), ('0x3237', 'LOAD_DESC_FARREF_C', [250]), ('0x2d21', 'LOAD_LOCAL_TYPED', [252]), ('0x1060', 'COERCE_VARIANT_LONG', []), ('0x2b15', 'LOAD_DESC_VARIANT_B', [10]), ('0x5170', 'ARG_FRAME_STORE_B', []), ('0x6819', 'ADJ_SP', [65534]), ('0xdfa', 'LOAD_PICTURE_FN', [32862, 3]), ('0x4bc0', 'TABLE_DISPATCH_GUESS', []), ('0x37ed', 'PUSH_1', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x416a', 'VARIANT_SUB', []), ('0x2fd4', 'STORE_LOCAL_VARIANT_B', [242])]
+33 VB3 0x7a26 OBJECT_RELEASE_GUESS | Infothek seg7_Proc13 0x1310 ['var_seg7_015a']
+    [('0x2b15', 'LOAD_DESC_VARIANT_B', [342]), ('0x4cd5', 'LOAD_PROP_REF_B', [1, 340]), ('0x4a63', 'RESOLVE_PROP_DESC', [49159]), ('0x316d', 'LOAD_DESC_FARREF', [346]), ('0x7a26', 'OBJECT_RELEASE_GUESS', [])]
+33 VB2 0x50d7 DISPATCH_87_GUESS | GradeBook seg4_Proc11 0x5fbc ['dispatch_guess()']
+    [('0x2c9c', 'LOAD_LOCAL_LONG', [614]), ('0x2c9c', 'LOAD_LOCAL_LONG', [616]), ('0x50d7', 'DISPATCH_87_GUESS', [])]
+29 VB3 0x3749 DISPATCH_128_GUESS | 3DXWD.EXE ClipBufferCheck_Click 0x2912 ['dispatch_guess()']
+    [('0x3749', 'DISPATCH_128_GUESS', [])]
+29 VB2 0x35c9 DISPATCH_129_GUESS | GradeBook seg4_Proc34 0xad5a ['dispatch_guess()']
+    [('0x2c86', 'LOAD_LOCAL_INT_B', [948]), ('0x35e7', 'TYPE_DESC_86', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [948]), ('0x349f', 'LOF_FN_B', []), ('0x36ae', 'PUSH_IMM16', [11]), ('0xe7b', 'INT_TO_LONG', []), ('0x38c7', 'SUB_LONG', []), ('0x35c9', 'DISPATCH_129_GUESS', [])]
+29 VB3 0x73ef LOAD_ARRAY_STRING_GUESS | Wingo130 seg7_Proc4 0x472 ['var_seg7_007c(((500 + local_0066) + 2)).prop_03 = var_seg7_0188(var_seg7_00a0)']
+    [('0x2d21', 'LOAD_LOCAL_TYPED', [102]), ('0x1050', 'COERCE_DISPATCH', []), ('0x315b', 'LOAD_DESC_FARREF', [160]), ('0x73ef', 'LOAD_ARRAY_STRING_GUESS', [1, 392]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x3834', 'PUSH_IMM16', [500]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x2d21', 'LOAD_LOCAL_TYPED', [102]), ('0x40df', 'VARIANT_ADD', []), ('0x37f8', 'PUSH_2', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x40df', 'VARIANT_ADD', []), ('0x4ca8', 'LOAD_PROP_REF', [1, 124]), ('0x4c72', 'SET_PROP_DESC', [49155])]
+28 VB3 0x43f9 VARIANT_OP_GUESS | QDialer seg4_Proc0 0x4fc ['GoTo @0x548', 'If (desc_????(65)) Then GoTo @0x51c Else GoTo @0x534']
+    [('0x1f3e', 'BRANCH_DESC43', [1352]), ('0x3834', 'PUSH_IMM16', [65]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43f9', 'VARIANT_OP_GUESS', []), ('0xcbd', 'LODS_OP_GUESS', [1304]), ('0x50e', 'LOAD_ARRAY_STRING', [14388]), ('0x5a', None, []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43e8', 'VARIANT_OP_GUESS', []), ('0xd2f', 'IF_BRANCH2', [1332, 1308])]
+28 VB3 0xcbd LODS_OP_GUESS | QDialer seg4_Proc0 0x4fc ['GoTo @0x548', 'If (desc_????(65)) Then GoTo @0x51c Else GoTo @0x534']
+    [('0x1f3e', 'BRANCH_DESC43', [1352]), ('0x3834', 'PUSH_IMM16', [65]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43f9', 'VARIANT_OP_GUESS', []), ('0xcbd', 'LODS_OP_GUESS', [1304]), ('0x50e', 'LOAD_ARRAY_STRING', [14388]), ('0x5a', None, []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43e8', 'VARIANT_OP_GUESS', []), ('0xd2f', 'IF_BRANCH2', [1332, 1308])]
+28 VB3 0x43e8 VARIANT_OP_GUESS | QDialer seg4_Proc0 0x4fc ['GoTo @0x548', 'If (desc_????(65)) Then GoTo @0x51c Else GoTo @0x534']
+    [('0x1f3e', 'BRANCH_DESC43', [1352]), ('0x3834', 'PUSH_IMM16', [65]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43f9', 'VARIANT_OP_GUESS', []), ('0xcbd', 'LODS_OP_GUESS', [1304]), ('0x50e', 'LOAD_ARRAY_STRING', [14388]), ('0x5a', None, []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x43e8', 'VARIANT_OP_GUESS', []), ('0xd2f', 'IF_BRANCH2', [1332, 1308])]
+27 VB2 0x54ac PRINT_MODE_GUESS | BALLCLIM.EXE Command2_Click 0x212 ['print_file.Print "-blank-",', 'print_file.Print "00-00-0000"']
+    [('0x54ac', 'PRINT_MODE_GUESS', []), ('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x35d5', 'FILE_PRINT_SETUP', []), ('0x2108', 'GFX_FRAME_FILE', []), ('0x35e4', 'TYPE_DESC_69', []), ('0x3714', 'PUSH_STRING_LIT', [548, 7]), ('0x5466', 'PRINT_ITEM_COMMA', []), ('0x2d05', 'LOAD_LOCAL_VARIANT', [150]), ('0x532b', 'PRINT_DISPATCH_GUESS', []), ('0x3714', 'PUSH_STRING_LIT', [572, 10]), ('0x544b', 'PRINT_ITEM', [])]
+24 VB3 0x4d7d LODS_OP_GUESS | Infothek seg4_Proc0 0x306 ['local_00dc = 1']
+    [('0x37ed', 'PUSH_1', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x4d7d', 'LODS_OP_GUESS', [1, 38]), ('0x2fd4', 'STORE_LOCAL_VARIANT_B', [220])]
+23 VB2 0x351e DISPATCH_134_GUESS | GradeBook seg4_Proc5 0x27e0 ['Input #file, var_seg4_0172(local_0108)']
+    [('0x2c86', 'LOAD_LOCAL_INT_B', [354]), ('0x35e7', 'TYPE_DESC_86', []), ('0x350c', 'FILE_INPUT_SETUP', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [264]), ('0x40d', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 370]), ('0x3530', 'FILE_INPUT_VAR_B', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [264]), ('0x709', 'LOAD_ARRAY_ELEM_D', [1, 376]), ('0x351e', 'DISPATCH_134_GUESS', []), ('0x3506', 'FILE_INPUT_END', [])]
+23 VB2 0x69f0 STACK_CLEANUP_GUESS | GradeBook seg4_Proc14 0x6266 ['var_seg4_0282(0).field_0f44']
+    [('0x2c86', 'LOAD_LOCAL_INT_B', [632]), ('0x367e', 'PUSH_4', []), ('0x3769', 'MUL_INT', []), ('0x3678', 'PUSH_3', []), ('0x375b', 'SUB_INT', []), ('0xe7b', 'INT_TO_LONG', []), ('0x367e', 'PUSH_4', []), ('0xe7b', 'INT_TO_LONG', []), ('0x365f', 'PUSH_0B', []), ('0x709', 'LOAD_ARRAY_ELEM_D', [1, 642]), ('0x6399', 'LOAD_FIELD_STRING', [3908]), ('0x2c86', 'LOAD_LOCAL_INT_B', [632]), ('0x3667', 'PUSH_1', []), ('0x374d', 'ADD_INT', []), ('0x4824', 'EXPR_MARK', []), ('0x367e', 'PUSH_4', [])]
+23 VB2 0x488c LODS_OP_GUESS | VirtualElectronicScorebook seg4_Proc1 0x17c ['If (prop_fe(local_01c0)) = False Then GoTo @0x220']
+    [('0x2c89', 'LOAD_LOCAL_INT', [458]), ('0xeb0', 'TAG_INT', []), ('0x48d2', 'LOAD_LOCAL_STRING_B', [448]), ('0x4cd9', 'SET_PROP_IDX', [1, 49406]), ('0x488c', 'LODS_OP_GUESS', [47]), ('0x337a', 'IF_FALSE', [544])]
+21 VB2 0x53a8 RUNTIME_STMT_AL71_GUESS | DBLMATCH.EXE seg4_Proc10 0x770 ['var_seg4_0020(local_009c)']
+    [('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x35d5', 'FILE_PRINT_SETUP', []), ('0x2108', 'GFX_FRAME_FILE', []), ('0x35e4', 'TYPE_DESC_69', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [156]), ('0x129', 'LOAD_ARRAY_ELEM_J', [1, 32]), ('0x53a8', 'RUNTIME_STMT_AL71_GUESS', [])]
+18 VB3 0x5289 DISPATCH_75_GUESS | Infothek seg7_Proc56 0x480a ['global_0338.Print ("Printed: " & Format$(dispatch_guess(), "short date"))']
+    [('0x4aa7', 'LOAD_GLOBAL_DESC', [824]), ('0x3767', 'TYPE_DESC_78', []), ('0x2137', 'GFX_FRAME_OPEN', []), ('0x389a', 'PUSH_STRING_INLINE', [18456, 9]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x5289', 'DISPATCH_75_GUESS', []), ('0x389a', 'PUSH_STRING_INLINE', [18478, 10]), ('0x7766', 'FORMAT_FN', []), ('0x11bb', 'PUSH_8', []), ('0x77b8', 'VARIANT_CONCAT', []), ('0x60a4', 'PRINT_ITEM_VARIANT', [])]
+18 VB3 0x7731 MID_ASSIGN_GUESS | InvestorsToolkit DlgButton_Click 0x330 ['Mid$ assign guess = var_seg9_0062']
+    [('0x2ca2', 'LOAD_LOCAL_INT', [100]), ('0xe7b', 'INT_TO_LONG', []), ('0x37ed', 'PUSH_1', []), ('0xe7b', 'INT_TO_LONG', []), ('0x389a', 'PUSH_STRING_INLINE', [832, 1]), ('0x3234', 'LOAD_DESC_REF', [98]), ('0x7731', 'MID_ASSIGN_GUESS', [])]
+18 VB3 0x1168 DISPATCH_74_GUESS | NetChess fMain_Proc15 0x1cae ['local_0168 = dispatch_guess()']
+    [('0x2cc4', 'LOAD_DESC_C', [356]), ('0x380a', 'PUSH_5', []), ('0xe7b', 'INT_TO_LONG', []), ('0x37fe', 'PUSH_3', []), ('0xe7b', 'INT_TO_LONG', []), ('0x75bc', 'MID_FN', []), ('0x1168', 'DISPATCH_74_GUESS', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x2fd4', 'STORE_LOCAL_VARIANT_B', [360])]
+17 VB3 0x1039 PRINT_DISPATCH_GUESS | Infothek seg7_Proc4 0x9d2 ['If ((var_seg7_00a0 < var_seg7_009c)) = False Then GoTo @0x9f4']
+    [('0x4ba3', 'LOAD_DESC_VARIANT', [160]), ('0x1039', 'PRINT_DISPATCH_GUESS', []), ('0xf2e', 'PRECISION_SINGLE', []), ('0x2cf0', 'LOAD_DESC_SINGLE', [156]), ('0x3c76', 'FCMP_LT', []), ('0x3500', 'IF_FALSE_BRANCH', [2548])]
+17 VB3 0x7a1f OBJECT_RELEASE_GUESS | Infothek seg7_Proc29 0x3214 ['var_seg7_01aa']
+    [('0xdea', 'ARG_FRAME_PUSH', [4]), ('0x4aa7', 'LOAD_GLOBAL_DESC', [336]), ('0x4fc3', 'DIM_LOCAL_C', []), ('0x3767', 'TYPE_DESC_78', []), ('0x4aa7', 'LOAD_GLOBAL_DESC', [350]), ('0x4c02', 'CONTROL_REF_B', [32773]), ('0x5170', 'ARG_FRAME_STORE_B', []), ('0x6819', 'ADJ_SP', [65532]), ('0x4b61', 'CALL_METHOD', [72, 16, 19288, 49178, 1]), ('0x4ffc', 'CALL_FRAME', [1]), ('0x316d', 'LOAD_DESC_FARREF', [426]), ('0x7a1f', 'OBJECT_RELEASE_GUESS', [])]
+17 VB2 0x5d02 ARG_FRAME_GUESS | Towers object_DragDrop 0x11a2 ['local_variant_1 = indirect_4_28(local_01a0.prop_01, Form1_Proc2(local_019c))', 'If (0) = False Then GoTo @0x
+    [('0x5ab1', 'PUSH_0', []), ('0x48d2', 'LOAD_LOCAL_STRING_B', [416]), ('0x4a5d', 'GET_PROP_DISPATCH', [1]), ('0x5d02', 'ARG_FRAME_GUESS', [0]), ('0x5aa8', 'FPU_SAVE', []), ('0x2bd7', 'LOAD_LOCAL_STRING_DEREF', [412]), ('0x55c0', 'CALL_PROC_C', [1, 26]), ('0x55c0', 'CALL_PROC_C', [2, 28]), ('0x5d72', 'STORE_LOCAL_VARIANT', [1, 0]), ('0x332e', 'IF_FALSE_VARIANT_ELSEIF', [4600]), ('0x48d2', 'LOAD_LOCAL_STRING_B', [416]), ('0x4a5d', 'GET_PROP_DISPATCH', [1]), ('0x5d02', 'ARG_FRAME_GUESS', [1]), ('0x5aa8', 'FPU_SAVE', []), ('0x2bd7', 'LOAD_LOCAL_STRING_DEREF', [412]), ('0x55c0', 'CALL_PROC_C', [1, 26])]
+17 VB2 0x3021 DESC_OP_GUESS | TurboThought seg4_Proc28 0x592c ['-1']
+    [('0x36b7', 'PUSH_-1', []), ('0xeb0', 'TAG_INT', []), ('0x3021', 'DESC_OP_GUESS', [566])]
+16 VB2 0x3518 DISPATCH_124_GUESS | DBLMATCH.EXE seg4_Proc8 0x5bc ['dispatch_guess()']
+    [('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x350c', 'FILE_INPUT_SETUP', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [146]), ('0x709', 'LOAD_ARRAY_ELEM_D', [1, 32]), ('0x3518', 'DISPATCH_124_GUESS', []), ('0x3506', 'FILE_INPUT_END', [])]
+16 VB2 0x3493 DISPATCH_92_GUESS | NEDWORLD.EXE mnuNedHelpTXT_Click 0xbac ['global_008c = dispatch_guess()']
+    [('0x2d05', 'LOAD_LOCAL_VARIANT', [148]), ('0x1072', 'COERCE_VARIANT_INT', []), ('0x2c86', 'LOAD_LOCAL_INT_B', [142]), ('0x3493', 'DISPATCH_92_GUESS', []), ('0x11d5', 'TAG_STRING', []), ('0x48fb', 'LOAD_GLOBAL_STRING', [140]), ('0x4ac6', 'SET_PROP_DISPATCH', [32769])]
+16 VB2 0x335f INT_BINOP_GUESS | SimpleLauncher Form_Load 0xb1a ['(local_00ee And var_seg16_003a)']
+    [('0x2ca8', 'LOAD_LOCAL_LONG', [238]), ('0x2b50', 'LOAD_DESC_DWORD', [58]), ('0x392f', 'AND_LONG', []), ('0x335f', 'INT_BINOP_GUESS', [2894])]
+16 VB3 0x1d08 LODS_OP_GUESS | FontMonster seg5_Proc5 0x10b6 ['local_04e6']
+    [('0x3200', 'LOAD_LOCAL_ADDR_C', [1254]), ('0x1d08', 'LODS_OP_GUESS', [65464]), ('0xfec', None, [])]
+15 VB3 0x7a0a OBJECT_RELEASE_GUESS | Infothek seg4_Proc0 0x98 ['var_seg4_0022']
+    [('0xdea', 'ARG_FRAME_PUSH', [4]), ('0x2d21', 'LOAD_LOCAL_TYPED', [192]), ('0x10a3', 'COERCE_DISPATCH_B', []), ('0x2d21', 'LOAD_LOCAL_TYPED', [200]), ('0x1050', 'COERCE_DISPATCH', []), ('0x6819', 'ADJ_SP', [65530]), ('0xdfa', 'LOAD_PICTURE_FN', [32838, 2]), ('0x316d', 'LOAD_DESC_FARREF', [34]), ('0x7a0a', 'OBJECT_RELEASE_GUESS', [])]
+14 VB3 0x3be8 FPU_CMP_GUESS | 3DXWD.EXE seg6_Proc8 0x3ada ['local_0194 = (((var_seg6_0184 - var_seg6_017e) * var_seg6_0190) / 2#)']
+    [('0x2cf0', 'LOAD_DESC_SINGLE', [388]), ('0x2cf0', 'LOAD_DESC_SINGLE', [382]), ('0x3b77', 'FSUBR_SINGLE', []), ('0x3be8', 'FPU_CMP_GUESS', []), ('0xe8b', 'INT_TO_SINGLE', []), ('0x2ae9', 'LOAD_DESC_SINGLE_B', [400]), ('0x3b80', 'FMUL_SINGLE', []), ('0x379a', 'PUSH_SINGLE_2', []), ('0x3b89', 'FDIV_SINGLE', []), ('0x2f74', 'STORE_LOCAL_SINGLE', [404])]
+14 VB3 0xddc LODS_OP_GUESS | CalendarMaster seg4_Proc2 0x3b4 ['local_0140 = LoadPicture(frame_space)']
+    [('0xdea', 'ARG_FRAME_PUSH', [12]), ('0x389a', 'PUSH_STRING_INLINE', [958, 1]), ('0x3237', 'LOAD_DESC_FARREF_C', [318]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x5170', 'ARG_FRAME_STORE_B', []), ('0xddc', 'LODS_OP_GUESS', [12]), ('0x389a', 'PUSH_STRING_INLINE', [980, 1]), ('0x37ed', 'PUSH_1', []), ('0xe7b', 'INT_TO_LONG', []), ('0x3237', 'LOAD_DESC_FARREF_C', [318]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x5170', 'ARG_FRAME_STORE_B', []), ('0x6819', 'ADJ_SP', [65534]), ('0xdfa', 'LOAD_PICTURE_FN', [32862, 3]), ('0x4bc0', 'TABLE_DISPATCH_GUESS', []), ('0x5170', 'ARG_FRAME_STORE_B', [])]
+14 VB3 0x7a11 OBJECT_RELEASE_GUESS | Infothek seg7_Proc13 0x1300 ['var_seg7_0154']
+    [('0x4aa7', 'LOAD_GLOBAL_DESC', [336]), ('0x4a63', 'RESOLVE_PROP_DESC', [49158]), ('0x316d', 'LOAD_DESC_FARREF', [340]), ('0x7a11', 'OBJECT_RELEASE_GUESS', [])]
+14 VB3 0x53c6 DISPATCH_85_GUESS | SlotsOfTriviaSports seg4_Proc4 0xa26 ['var_seg4_00f6 = dispatch_guess()']
+    [('0x53c6', 'DISPATCH_85_GUESS', []), ('0x2f9a', 'STORE_DESC_VAR', [246])]
+14 VB3 0x374f DISPATCH_129_GUESS | FontMonster seg5_Proc67 0xcdc0 ['dispatch_guess()']
+    [('0x2a86', 'LOAD_GLOBAL_WORD', [896]), ('0x376d', 'TYPE_DESC_86', []), ('0x2aa3', 'LOAD', [528]), ('0x374f', 'DISPATCH_129_GUESS', [])]
+13 VB3 0x2a36 FAR_STUB_GUESS | IconWorks seg4_Proc19 0x1b3e ['var_seg4_0048(Abs((local_0152 - 5))) = far_stub_call()']
+    [('0x37e5', 'PUSH_0', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x4aa7', 'LOAD_GLOBAL_DESC', [40]), ('0x4eb0', 'GET_PROP_IDX', [1, 32781]), ('0x2130', 'GFX_FRAME_OPEN', []), ('0x3767', 'TYPE_DESC_78', []), ('0x37ed', 'PUSH_1', []), ('0x37ed', 'PUSH_1', []), ('0x2a36', 'FAR_STUB_GUESS', []), ('0x4000', None, []), ('0x2ca5', 'LOAD_LOCAL_INT', [338]), ('0x380a', 'PUSH_5', []), ('0x38e1', 'SUB_INT', []), ('0x3958', 'ABS_INT', []), ('0x1e9', 'STORE_ARRAY_ELEM', [1, 72])]
+11 VB2 0x532b PRINT_DISPATCH_GUESS | BALLCLIM.EXE Command2_Click 0x212 ['print_file.Print "-blank-",', 'print_file.Print "00-00-0000"']
+    [('0x54ac', 'PRINT_MODE_GUESS', []), ('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x35d5', 'FILE_PRINT_SETUP', []), ('0x2108', 'GFX_FRAME_FILE', []), ('0x35e4', 'TYPE_DESC_69', []), ('0x3714', 'PUSH_STRING_LIT', [548, 7]), ('0x5466', 'PRINT_ITEM_COMMA', []), ('0x2d05', 'LOAD_LOCAL_VARIANT', [150]), ('0x532b', 'PRINT_DISPATCH_GUESS', []), ('0x3714', 'PUSH_STRING_LIT', [572, 10]), ('0x544b', 'PRINT_ITEM', [])]
+11 VB2 0x534b RUNTIME_STMT_AL6C_GUESS | Towers savebtn_Click 0x168a ['print_file.Print var_seg4_00b6(local_01ca, 2)']
+    [('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x35d5', 'FILE_PRINT_SETUP', []), ('0x2108', 'GFX_FRAME_FILE', []), ('0x35e4', 'TYPE_DESC_69', []), ('0x2d05', 'LOAD_LOCAL_VARIANT', [458]), ('0x1062', 'VARIANT_DISPATCH', []), ('0x365f', 'PUSH_0B', []), ('0x7e', 'LOAD_ARRAY_ELEM_C', [2, 182]), ('0x534b', 'RUNTIME_STMT_AL6C_GUESS', []), ('0x2d05', 'LOAD_LOCAL_VARIANT', [458]), ('0x1062', 'VARIANT_DISPATCH', []), ('0x3667', 'PUSH_1', []), ('0x7e', 'LOAD_ARRAY_ELEM_C', [2, 182]), ('0x534b', 'RUNTIME_STMT_AL6C_GUESS', []), ('0x2d05', 'LOAD_LOCAL_VARIANT', [458])]
+11 VB3 0x34e5 INT_BINOP_GUESS | FontMonster seg5_Proc54 0x78c0 ['var_seg5_00ca.field_0202']
+    [('0x315b', 'LOAD_DESC_FARREF', [202]), ('0x6bf1', 'LOAD_FIELD_DWORD_B', [514]), ('0x34e5', 'INT_BINOP_GUESS', []), ('0x7954', None, [])]
+11 VB3 0x1aa6 STORE_LOCAL_VARIANT_BRANCH_GUESS | PrintLabel PrtLab_Proc25 0xc10 ['Call PrtLab_Proc20(var_seg6_002a)']
+    [('0x3200', 'LOAD_LOCAL_ADDR_C', [178]), ('0x37ed', 'PUSH_1', []), ('0xe7b', 'INT_TO_LONG', []), ('0x4a6e', 'LOAD_DESC', [118]), ('0x4c09', 'GET_PROP_DESC_B', [49163]), ('0x104d', 'COERCE_DISPATCH', []), ('0x4a6e', 'LOAD_DESC', [154]), ('0x4c09', 'GET_PROP_DESC_B', [49163]), ('0x104d', 'COERCE_DISPATCH', []), ('0x38d3', 'ADD_INT', []), ('0x67a8', 'FPU_SAVE', []), ('0x4a6e', 'LOAD_DESC', [42]), ('0x50f0', 'ARG_FRAME_CALL_D', [65530]), ('0x62a7', 'CALL_PROC_C', [1, 26]), ('0x4ffc', 'CALL_FRAME', [1]), ('0x38e1', 'SUB_INT', [])]
+10 VB2 0x5c42 GRAPHICS_FRAME_GUESS | VirtualElectronicScorebook seg5_Proc0 0x154 ['local_variant_1 = seg5_Proc4(global_009e)', 'If (0) = False Then GoTo @0x19e']
+    [('0x5ab1', 'PUSH_0', []), ('0x3218', 'LOAD_GLOBAL_ADDR', [158]), ('0x5b95', 'ARG_FRAME_CALL_B', [65514, 0]), ('0x55c0', 'CALL_PROC_C', [1, 6]), ('0x5c42', 'GRAPHICS_FRAME_GUESS', [65514]), ('0x5d72', 'STORE_LOCAL_VARIANT', [1, 0]), ('0x337a', 'IF_FALSE', [414])]
+10 VB3 0xe66 LODS_OP_GUESS | PrintLabel seg4_Proc2 0x2a4 ['var_seg4_0040 = ((((((var_seg4_0010.field_0042 & dispatch_guess()) & var_seg4_0010.field_string_005c) & var_
+    [('0x315b', 'LOAD_DESC_FARREF', [16]), ('0x70d5', 'LOAD_FIELD_STRING', [20]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x315b', 'LOAD_DESC_FARREF', [16]), ('0x70d5', 'LOAD_FIELD_STRING', [40]), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x77b8', 'VARIANT_CONCAT', []), ('0x315b', 'LOAD_DESC_FARREF', [16]), ('0x70d5', 'LOAD_FIELD_STRING', [58]), ('0xe66', 'LODS_OP_GUESS', []), ('0x11c3', 'PUSH_TYPE_8008', []), ('0x77b8', 'VARIANT_CONCAT', []), ('0x315b', 'LOAD_DESC_FARREF', [16]), ('0x6bd2', 'LOAD_FIELD_WORD', [66]), ('0xeb9', 'DISPATCH_69_GUESS', []), ('0x11c3', 'PUSH_TYPE_8008', [])]
+9 VB2 0x335c INT_BINOP_GUESS | SimpleLauncher Form_Load 0xa88 ['local_0100.prop_00 = "Present"', 'GoTo @0xacc']
+    [('0x2ca8', 'LOAD_LOCAL_LONG', [238]), ('0x2b50', 'LOAD_DESC_DWORD', [70]), ('0x392f', 'AND_LONG', []), ('0x335c', 'INT_BINOP_GUESS', [2740]), ('0x3714', 'PUSH_STRING_LIT', [2716, 7]), ('0x11d5', 'TAG_STRING', []), ('0x48c0', 'LOAD_LOCAL_STRING', [256]), ('0x4ac6', 'SET_PROP_DISPATCH', [49152]), ('0x3478', 'BRANCH_C', [2764]), ('0x3714', 'PUSH_STRING_LIT', [2746, 4]), ('0x11d5', 'TAG_STRING', []), ('0x48c0', 'LOAD_LOCAL_STRING', [256]), ('0x4ac6', 'SET_PROP_DISPATCH', [49152])]
+8 VB3 0x4cc1 LODS_OP_GUESS | Infothek seg9_Proc16 0x7e8 ['If ((local_00c2.prop_03 < 8)) = False Then GoTo @0x84c']
+    [('0x2bf3', 'LOAD_LOCAL_FAR', [194]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x4cc1', 'LODS_OP_GUESS', [1, 198]), ('0x4c09', 'GET_PROP_DESC_B', [49155]), ('0x381c', 'PUSH_8', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x449e', 'VARIANT_LT_CMP', []), ('0x34b7', 'BRANCH_TYPED', [2124])]
+7 VB2 0x4fbf DISPATCH_75_GUESS | DBLMATCH.EXE High_Scores_Proc5 0x334 ['var_seg10_003c(local_0056) = dispatch_guess()']
+    [('0x4fbf', 'DISPATCH_75_GUESS', []), ('0x10b5', 'COERCE_VARIANT_STRING_B', []), ('0x2bd7', 'LOAD_LOCAL_STRING_DEREF', [86]), ('0x481', 'STORE_ARRAY_ELEM_I', [1, 60])]
+7 VB2 0x1a94 LODS_OP_GUESS | SimpleLauncher QFM_Proc0 0x6c ['local_0030.field_0002 = local_002e']
+    [('0x31db', 'LOAD_LOCAL_ADDR_B', [46]), ('0x3667', 'PUSH_1', []), ('0xe7b', 'INT_TO_LONG', []), ('0x2ca5', 'LOAD_LOCAL_LONG_B', [44]), ('0x3672', 'PUSH_2', []), ('0xe7b', 'INT_TO_LONG', []), ('0x1a94', 'LODS_OP_GUESS', [65490, 180, 18309]), ('0x2c86', 'LOAD_LOCAL_INT_B', [40]), ('0x35e7', 'TYPE_DESC_86', []), ('0x2ca5', 'LOAD_LOCAL_LONG_B', [46]), ('0x31e1', 'LOAD_LOCAL_ADDR', [48]), ('0x34dc', 'ASSIGN_REF_MODE6', [2])]
+7 VB2 0x66ec DISPATCH_33_GUESS | SimpleLauncher QFM_Proc0 0x14a ['dispatch_guess()']
+    [('0x19b4', 'LOAD_ERR', []), ('0x66ec', 'DISPATCH_33_GUESS', [])]
+7 VB3 0x36a4 DISPATCH_134_GUESS | MultiLabel Form1_Proc178 0xae26 ['dispatch_guess()']
+    [('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x3692', 'FILE_INPUT_SETUP', []), ('0x316d', 'LOAD_DESC_FARREF', [754]), ('0x36a4', 'DISPATCH_134_GUESS', []), ('0x368c', 'FILE_INPUT_END', [])]
+7 VB3 0x3708 DISPATCH_103_GUESS | MultiLabel openfilecom_Click 0x1482 ['dispatch_guess()']
+    [('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x3692', 'FILE_INPUT_SETUP', []), ('0x2d21', 'LOAD_LOCAL_TYPED', [392]), ('0x1050', 'COERCE_DISPATCH', []), ('0x4c0', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 30]), ('0x3708', 'DISPATCH_103_GUESS', []), ('0x0', None, [])]
+6 VB3 0x1a1e DISPATCH_52_GUESS | SWATM.EXE Timer1_Timer 0x7d42 ['local_0214 = dispatch_guess()']
+    [('0x5283', 'TIME_STR_FN', []), ('0x1a1e', 'DISPATCH_52_GUESS', []), ('0x106d', 'COERCE_DISPATCH_C', []), ('0x2f87', 'STORE_LOCAL_DOUBLE_DESC', [532])]
+6 VB2 0xddc LODS_OP_GUESS | SimpleLauncher Command1_Click 0x4c ['If ((local_0028.prop_0b = global_002e.method_8())) = False Then GoTo @0x88']
+    [('0x48c0', 'LOAD_LOCAL_STRING', [40]), ('0x4a5d', 'GET_PROP_DISPATCH', [49163]), ('0xddc', 'LODS_OP_GUESS', [4]), ('0x48fb', 'LOAD_GLOBAL_STRING', [46]), ('0x4da6', 'DIM_LOCAL', []), ('0x35e1', 'TYPE_DESC_78', []), ('0x5b19', 'ADJ_SP', [65534]), ('0x49b5', 'CALL_METHOD', [92, 2, 18860, 49160, 0]), ('0x11d5', 'TAG_STRING', []), ('0x4ddf', 'LOCAL_CLEANUP', [1]), ('0x42c6', 'VARIANT_EQ_CMP', []), ('0x3331', 'IF_FALSE_VARIANT', [136])]
+6 VB3 0x36b0 DISPATCH_138_GUESS | InvestorsToolkit Loadfile_Click 0x7be ['VarType(var_seg10_0022(global_008c, 1))']
+    [('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x3692', 'FILE_INPUT_SETUP', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37e5', 'PUSH_0', []), ('0x709', 'LOAD_ARRAY_ELEM_ADDR_B', [2, 76]), ('0x36b0', 'DISPATCH_138_GUESS', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37ed', 'PUSH_1', []), ('0x709', 'LOAD_ARRAY_ELEM_ADDR_B', [2, 76]), ('0x36b0', 'DISPATCH_138_GUESS', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37f8', 'PUSH_2', []), ('0x709', 'LOAD_ARRAY_ELEM_ADDR_B', [2, 76]), ('0x36b0', 'DISPATCH_138_GUESS', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140])]
+6 VB3 0x603f RUNTIME_STMT_AL87_GUESS | InvestorsToolkit SaveFile_Click 0xbfe ['print_file.Print var_seg10_0022(global_008c, 0)', 'print_file.Print date_convert_id52(var_seg10_0022(global_
+    [('0x6193', 'PRINT_MODE_GUESS', []), ('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x375b', 'FILE_PRINT_SETUP', []), ('0x2124', 'GFX_FRAME_FILE', []), ('0x376a', 'TYPE_DESC_69', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37e5', 'PUSH_0', []), ('0x2ab', 'LOAD_ARRAY_ELEM_CURRENCY', [2, 76]), ('0x603f', 'RUNTIME_STMT_AL87_GUESS', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37ed', 'PUSH_1', []), ('0x2ab', 'LOAD_ARRAY_ELEM_CURRENCY', [2, 76]), ('0x603f', 'RUNTIME_STMT_AL87_GUESS', []), ('0x2a83', 'LOAD_GLOBAL_WORD', [140]), ('0x37f8', 'PUSH_2', [])]
+6 VB2 0x50e9 DISPATCH_90_GUESS | WavSorter seg4_Proc5 0x4e4 ['local_006c = dispatch_guess()']
+    [('0x2ca8', 'LOAD_LOCAL_LONG', [106]), ('0x50e9', 'DISPATCH_90_GUESS', []), ('0x2f1f', 'STORE_LOCAL_INT', [108])]
+5 VB3 0xae4 DISPATCH_16_GUESS | Sticky muMailPrev_Click 0x11c8 ['If ((var_seg5_001c >= dispatch_guess())) = False Then GoTo @0x1220']
+    [('0x2b50', 'LOAD_DESC_WORD', [78]), ('0x37ed', 'PUSH_1', []), ('0x38e1', 'SUB_INT', []), ('0x77a', 'LOAD_ARRAY_ELEM_ADDR_B', [32768, 28]), ('0xae4', 'DISPATCH_16_GUESS', []), ('0x39a6', 'CMP_GE_INT_B', []), ('0x3500', 'IF_FALSE_BRANCH', [4640])]
+5 VB3 0x52b5 FAR_STUB_GUESS | PrintSwitch seg4_Proc5 0xe1a ['local_00dc = far_stub_call()']
+    [('0x67b1', 'PUSH_0', []), ('0x389a', 'PUSH_STRING_INLINE', [3618, 11]), ('0x52b5', 'FAR_STUB_GUESS', []), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x2fd4', 'STORE_LOCAL_VARIANT_B', [220])]
+5 VB3 0x1aae LODS_OP_GUESS | FontMonster seg5_Proc5 0xfd6 ['4']
+    [('0x3200', 'LOAD_LOCAL_ADDR_C', [1254]), ('0x37ed', 'PUSH_1', []), ('0xe7b', 'INT_TO_LONG', []), ('0x2cc4', 'LOAD_DESC_C', [1270]), ('0x3804', 'PUSH_4', []), ('0xe7b', 'INT_TO_LONG', []), ('0x1aae', 'LODS_OP_GUESS', [65464]), ('0x10be', None, [])]
+5 VB3 0x6039 RUNTIME_STMT_AL6D_GUESS | IconRmbr Form1_Proc60 0xaf84 ['print_file.Print 500']
+    [('0x6193', 'PRINT_MODE_GUESS', []), ('0x37ed', 'PUSH_1', []), ('0x376d', 'TYPE_DESC_86', []), ('0x375b', 'FILE_PRINT_SETUP', []), ('0x2124', 'GFX_FRAME_FILE', []), ('0x376a', 'TYPE_DESC_69', []), ('0x37e5', 'PUSH_0', []), ('0x6032', 'RUNTIME_STMT_AL6C_GUESS', []), ('0x3834', 'PUSH_IMM16', [255]), ('0x3834', 'PUSH_IMM16', [255]), ('0x3834', 'PUSH_IMM16', [255]), ('0x28da', 'RGB_FN', []), ('0x6039', 'RUNTIME_STMT_AL6D_GUESS', []), ('0x3834', 'PUSH_IMM16', [500]), ('0x60de', 'PRINT_ITEM_VARIANT_B', [])]
+4 VB2 0x19e1 DISPATCH_26_GUESS | KINGCORN.EXE Form1_Proc33 0x3042 ['local_0218 = Int((dispatch_guess() * 100))']
+    [('0x360b', 'PUSH_SINGLE_1', []), ('0x19e1', 'DISPATCH_26_GUESS', []), ('0x36ae', 'PUSH_IMM16', [100]), ('0xe8b', 'INT_TO_SINGLE', []), ('0x39fa', 'FMUL', []), ('0x3a44', 'INT_FN', []), ('0xf79', 'SINGLE_TO_INT', []), ('0x2f1f', 'STORE_LOCAL_INT', [536])]
+4 VB2 0x4feb FAR_STUB_GUESS | SimpleLauncher SLMForm_Proc16 0xd9e ['local_00b0 = far_stub_call()']
+    [('0x5ab1', 'PUSH_0', []), ('0x3714', 'PUSH_STRING_LIT', [3494, 12]), ('0x4feb', 'FAR_STUB_GUESS', []), ('0x2f1c', 'STORE_LOCAL_INT_B', [176])]
+4 VB2 0x35db LODS_OP_GUESS | SimpleLauncher FileForm_Proc24 0x2018 ['On Error GoTo @0xfffe']
+    [('0x35db', 'LODS_OP_GUESS', []), ('0x6e0e', 'ON_ERROR_GOTO', [65534])]
+4 VB2 0x104b PRINT_DISPATCH_GUESS | SimpleLauncher Command2_Click 0x156 ['local_002a.prop_1a = Len(global_0026)']
+    [('0x2a87', 'LOAD_GLOBAL_VARIANT_C', [38]), ('0x684a', 'LEN_FN', [1287]), ('0x104b', 'PRINT_DISPATCH_GUESS', []), ('0x1103', 'PUSH_TYPE_8004', []), ('0x48c0', 'LOAD_LOCAL_STRING', [42]), ('0x4ac6', 'SET_PROP_DISPATCH', [49178])]
+4 VB2 0x3359 INT_BINOP_GUESS | GradeBook Picture2_Paint 0x44c ['GoTo @0x496']
+    [('0x1f24', 'BRANCH', [1174]), ('0x2ca5', 'LOAD_LOCAL_LONG_B', [78]), ('0x3707', 'PUSH_LONG_CONST', [32, 0]), ('0x392f', 'AND_LONG', []), ('0x3359', 'INT_BINOP_GUESS', [1150])]
+4 VB2 0x508d DISPATCH_84_GUESS | Associator Directory_MouseUp 0x266 ['If ((dispatch_guess() <> "\\")) = False Then GoTo @0x2e4']
+    [('0x48c0', 'LOAD_LOCAL_STRING', [90]), ('0x4a5d', 'GET_PROP_DISPATCH', [49164]), ('0x10b5', 'COERCE_VARIANT_STRING_B', []), ('0x508d', 'DISPATCH_84_GUESS', []), ('0x3714', 'PUSH_STRING_LIT', [632, 1]), ('0x3c79', 'STR_NE', []), ('0x337a', 'IF_FALSE', [740])]
+4 VB3 0xeb9 DISPATCH_69_GUESS | NetChess fMain_Proc19 0x22b8 ['local_019a = seg4_Proc1(((dispatch_guess() & " ") & var_seg5_00ee))']
+    [('0x67b1', 'PUSH_0', []), ('0x2a86', 'LOAD_GLOBAL_WORD', [240]), ('0xeb9', 'DISPATCH_69_GUESS', []), ('0x389a', 'PUSH_STRING_INLINE', [8902, 1]), ('0x3d47', 'STR_CONCAT', []), ('0x2aa3', 'LOAD', [238]), ('0x3d47', 'STR_CONCAT', []), ('0x6a63', 'STRING_OP', [0]), ('0x62a7', 'CALL_PROC_C', [1, 48]), ('0x6a72', 'STRING_OP_B', [1, 0]), ('0xeb0', 'PUSH_TYPE_8002', []), ('0x2fd4', 'STORE_LOCAL_VARIANT_B', [410])]
+3 VB2 0x4fdf DISPATCH_8_GUESS | KINGCORN.EXE seg4_Proc1 0x38e ['global_0032 = dispatch_guess()']
+    [('0x3714', 'PUSH_STRING_LIT', [916, 4]), ('0x4fdf', 'DISPATCH_8_GUESS', []), ('0x2ddf', 'STORE_GLOBAL_STRING_B', [50])]
+3 VB3 0x52a9 DISPATCH_8_GUESS | IconWorks seg4_Proc6 0x64a ['var_seg4_0090 = dispatch_guess()']
+    [('0x389a', 'PUSH_STRING_INLINE', [1616, 4]), ('0x52a9', 'DISPATCH_8_GUESS', []), ('0x2f9d', 'STORE_DESC_STRING_B', [144])]
+3 VB3 0x360d DISPATCH_82_GUESS | FontMonster seg5_Proc28 0x2a9a ['local_05ce = dispatch_guess()']
+    [('0x2bf3', 'LOAD_LOCAL_FAR', [1484]), ('0x37f8', 'PUSH_2', []), ('0x360d', 'DISPATCH_82_GUESS', []), ('0xec5', 'LONG_TO_INT_CHECK', []), ('0x2f3b', 'STORE_LOCAL_INT_C', [1486])]
+3 VB3 0x4b28 LODS_OP_GUESS | FontMonster KeepButton_Click 0x1944 ['Set MessageBeep(var_seg7_0082) = local_0234']
+    [('0x4b28', 'LODS_OP_GUESS', [92]), ('0x3200', 'LOAD_LOCAL_ADDR_C', [564]), ('0x4f69', 'OBJECT_ASSIGN', [])]
+2 VB3 0x608f RUNTIME_STMT_AL71_GUESS | 3DXWD.EXE SPermanent_Click 0x15e8 ['LOF(1)']
+    [('0x3764', 'TYPE_DESC_65', []), ('0x2124', 'GFX_FRAME_FILE', []), ('0x376a', 'TYPE_DESC_69', []), ('0x37ed', 'PUSH_1', []), ('0x3625', 'LOF_FN_B', []), ('0x608f', 'RUNTIME_STMT_AL71_GUESS', [])]
+2 VB2 0x3524 DISPATCH_126_GUESS | EssentialHomeInventory seg4_Proc17 0x36de ['dispatch_guess()']
+    [('0x3667', 'PUSH_1', []), ('0x35e7', 'TYPE_DESC_86', []), ('0x350c', 'FILE_INPUT_SETUP', []), ('0x2c89', 'LOAD_LOCAL_INT', [960]), ('0x709', 'LOAD_ARRAY_ELEM_D', [1, 600]), ('0x3524', 'DISPATCH_126_GUESS', []), ('0x3506', 'FILE_INPUT_END', [])]
+2 VB3 0x7753 DISPATCH_29_GUESS | InvestorsToolkit seg5_Proc11 0x28d8 ['dispatch_guess()']
+    [('0x2cb8', 'LOAD_DESC_C', [160]), ('0x3234', 'LOAD_DESC_REF', [164]), ('0x7753', 'DISPATCH_29_GUESS', [])]
+2 VB2 0x117a DISPATCH_74_GUESS | TimeKeeper alarms_Proc12 0xd8e ['local_00de = dispatch_guess()']
+    [('0x3218', 'LOAD_GLOBAL_ADDR', [218]), ('0x117a', 'DISPATCH_74_GUESS', []), ('0xeb0', 'TAG_INT', []), ('0x2fb8', 'STORE_LOCAL_VARIANT', [222])]
+2 VB3 0x74f6 DISPATCH_66_GUESS | FontMonster seg5_Proc67 0xcc3e ['print_file.Print ((dispatch_guess() & "->") & var_seg5_03a8(local_07ac).field_0c98)']
+    [('0x3764', 'TYPE_DESC_65', []), ('0x2124', 'GFX_FRAME_FILE', []), ('0x376a', 'TYPE_DESC_69', []), ('0x2cc4', 'LOAD_DESC_C', [1944]), ('0x74f6', 'DISPATCH_66_GUESS', []), ('0x389a', 'PUSH_STRING_INLINE', [52304, 2]), ('0x3d47', 'STR_CONCAT', []), ('0x2ca5', 'LOAD_LOCAL_INT', [1964]), ('0x709', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 936]), ('0x6bf1', 'LOAD_FIELD_DWORD_B', [3224]), ('0x3d47', 'STR_CONCAT', []), ('0x6132', 'PRINT_ITEM', [])]
+2 VB3 0x3496 FPU_CMP_GUESS | FontMonster MainForm_Proc11 0x430 ['desc_????(Val(var_seg17_0070.prop_0d))']
+    [('0x4a6e', 'LOAD_DESC', [112]), ('0x4c09', 'GET_PROP_DESC_B', [13]), ('0x10a3', 'COERCE_DISPATCH_B', []), ('0x76a2', 'VAL_FN', []), ('0x3496', 'FPU_CMP_GUESS', []), ('0x462', 'LOAD_ARRAY_ELEM_VARIANT', [])]

@@ -1,0 +1,372 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -18962,6 +18962,21 @@
+     emitted = {}
+ 
+     def _emit(name, line):
++        # 第二十九輪 C：負尺寸為原串流證據值（PDHPRO97
++        # picMask Width=-1），設計屬性輸出無效尺寸恐礙 IDE
++        # 載入；改註解保留值（格式層級，IDE 未實測）。
++        if name in ("Width", "Height", "ScaleWidth",
++                    "ScaleHeight"):
++            _m = re.match(r"(\w+) = (-[\d.]+)(.*)$", line)
++            if _m and float(_m.group(2)) < 0:
++                if name in emitted:
++                    return False
++                emitted[name] = line
++                stats.exported_comment += 1
++                lines.append(f"' [invalid-size] {line} (negative "
++                             "size in original stream; commented "
++                             "for IDE load, value preserved)")
++                return True
+         if name in emitted:
+             if emitted[name] != line:
+                 lines.append(f"' [duplicate-suppressed] {line}"
+@@ -19739,6 +19754,52 @@
+     return "".join(out)
+ 
+ 
++def _exp_wrap_code_line(line, limit=1000):
++    """VB 程式碼長行折行（第二十九輪 C）：>limit 字元以續行
++    " _" 折在字串外運算子（& + , (）處；無可折點時拆字串
++    字面值。VB 單行上限 1023 byte（公開文件），tri-yach
++    匯出曾達 1127 byte。回行清單。"""
++    if len(line) <= limit:
++        return [line]
++    # 找字串外、limit 內最靠右的折點
++    in_str = False
++    cut = None
++    i = 0
++    while i < min(len(line), limit):
++        c = line[i]
++        if c == '"':
++            if in_str and i + 1 < len(line) and line[i + 1] == '"':
++                i += 2
++                continue
++            in_str = not in_str
++        elif not in_str and line.startswith((" & ", " + ", ", "), i):
++            cut = i + 3
++        i += 1
++    if cut and cut > 40:
++        head, tail = line[:cut].rstrip(), line[cut:]
++        return [head + " _"] + _exp_wrap_code_line(
++            "    " + tail, limit)
++    # 拆字串字面值：limit 內找字串內位置
++    in_str = False
++    i = 0
++    pos = None
++    while i < min(len(line), limit - 10):
++        c = line[i]
++        if c == '"':
++            if in_str and i + 1 < len(line) and line[i + 1] == '"':
++                i += 2
++                continue
++            in_str = not in_str
++        elif in_str:
++            pos = i
++        i += 1
++    if pos and pos > 40:
++        head = line[:pos] + '" & _'
++        tail = '    "' + line[pos:]
++        return [head] + _exp_wrap_code_line(tail, limit)
++    return [line]  # 無可折點：原樣保留（strict 會抓，明標）
++
++
+ def _exp_code_lines(module, stats, declares_first=True):
+     """模組偽 Basic -> 可匯出行。VB23 程序無 Sub 包裝者補生成包裝
+     並明標；(init) 宣告段原樣保留加註解；Declare 簽名原樣/
+@@ -19792,7 +19853,11 @@
+                              else "End Sub")
+         lines.append("")
+         stats.procs_exported += 1
+-    return [_exp_sanitize_code_line(ln) for ln in lines]
++    out = []
++    for ln in lines:
++        out.extend(_exp_wrap_code_line(
++            _exp_sanitize_code_line(ln)))
++    return out
+ 
+ 
+ def _exp_render_form(version, form, module, stats, target_vb6,
+@@ -19976,6 +20041,27 @@
+     return "".join(out)
+ 
+ 
++def _exp_filename(base, ext, used_names, target_vb6):
++    """匯出檔名：VB6 長檔名原樣；VB2/VB3 截斷 8.3 並唯一化
++    （碰撞時尾字改數字，如 ORDERFOR.FRM、ORDERFO2.FRM）。
++    used_names 為小寫檔名集合，呼叫端負責加入回傳值。"""
++    if target_vb6:
++        fname = base + ext
++        n = 2
++        while fname.lower() in used_names:
++            fname = f"{base}{n}" + ext
++            n += 1
++        return fname
++    stem = base[:8]
++    fname = stem + ext
++    n = 2
++    while fname.lower() in used_names:
++        tail = str(n)
++        fname = stem[:8 - len(tail)] + tail + ext
++        n += 1
++    return fname
++
++
+ def export_project(exe_path, report, out_dir):
+     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
+     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
+@@ -20010,11 +20096,8 @@
+         base = _exp_sanitize(form.get("name")
+                              or f"Form{form.get('rcdata_id') or 1}",
+                              "Form")
+-        fname = base + (".frm" if target_vb6 else ".FRM")
+-        n = 2
+-        while fname.lower() in used_names:
+-            fname = f"{base}{n}" + (".frm" if target_vb6 else ".FRM")
+-            n += 1
++        fname = _exp_filename(base, ".frm" if target_vb6 else ".FRM",
++                              used_names, target_vb6)
+         used_names.add(fname.lower())
+         text, frx_data = _exp_render_form(version, form, module, stats,
+                                           target_vb6, fname)
+@@ -20050,11 +20133,8 @@
+         generated = not raw_name or re.fullmatch(r"seg\d+", str(raw_name))
+         base = _exp_sanitize(raw_name if not generated
+                              else f"Module{i + 1}", "Module")
+-        fname = base + (".bas" if target_vb6 else ".BAS")
+-        n = 2
+-        while fname.lower() in used_names:
+-            fname = f"{base}{n}" + (".bas" if target_vb6 else ".BAS")
+-            n += 1
++        fname = _exp_filename(base, ".bas" if target_vb6 else ".BAS",
++                              used_names, target_vb6)
+         used_names.add(fname.lower())
+         # 第二十七輪 C：VB6 .bas 以 Attribute VB_Name 為首行
+         # （公開格式：標準模組首行即 Attribute，註解在其後）；
+@@ -20178,7 +20258,7 @@
+         if first_form:
+             mak.append(f'IconForm="{first_form}"')
+         mak += [f'Title="{proj}"', f'ExeName="{exe_name}"']
+-        proj_file = proj + ".MAK"
++        proj_file = _exp_filename(proj, ".MAK", used_names, False)
+         with open(os.path.join(out_dir, proj_file), "wb") as fh:
+             fh.write(("\r\n".join(mak) + "\r\n").encode("latin1"))
+     result = stats.as_dict()
+@@ -20726,7 +20806,8 @@
+                     _rest = _v[_i:].strip() if _closed else "x"
+                     chk("frm_string_value_format", _closed and (
+                         not _rest or _rest.startswith("'")
+-                        or _rest.startswith(":")))
++                        or _rest.startswith(":")
++                        or _rest in ("& _", "_")))
+         target_vb6 = (parsed["version"] == "5.00")
+         root_name = parsed["root"]["name"] if parsed["root"] else None
+         refs = []
+@@ -22929,6 +23010,7 @@
+             "stack_sp": u(0x18), "stack_ss": u(0x1A),
+             "nseg": nseg, "segtab": segtab, "align": align,
+             "resource_tab": lf + u(0x24) if u(0x24) else None,
++            "resident_tab": lf + u(0x26) if u(0x26) else None,
+             "nonresident_off": struct.unpack_from(
+                 "<I", data, lf + 0x2C)[0],
+             "segments": segments}
+@@ -23544,8 +23626,11 @@
+     if not segs:
+         raise ValueError("PKLite NE 無 segment 資料")
+     first_off = min(s["offset"] for s in segs)
+-    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證
+-    if ne["resource_tab"]:
++    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證。
++    # 空資源表 resource_tab 指向 resident 表時跳過（v29-C）。
++    if ne["resource_tab"] and not (
++            ne.get("resident_tab")
++            and ne["resource_tab"] >= ne["resident_tab"]):
+         p = ne["resource_tab"]
+         if p + 2 <= len(data):
+             rshift = struct.unpack_from("<H", data, p)[0]
+@@ -23637,12 +23722,152 @@
+     return bytes(out), info
+ 
+ 
++# --- Shrinker NE 解包（第二十九輪 C） ---------------------------------------
++# 格式依據：SHRINK16.DLL seg1 loader 靜態反組譯逐段對照 DEFLATE
++# （RFC1951）常數：LoadAppSeg(0x154) flags bit3=0x8 為封裝標記、
++# 呼叫 0x552；核心 0xb4c BFINAL+BTYPE（0 stored/1 fixed/2 dynamic/
++# 3 錯誤）、fixed litlen 288（8x144+9x112+7x24+8x8）/dist 32x5、
++# dynamic HLIT+257/HDIST+1/HCLEN+4、CL 順序
++# 16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15、repeat 16/17/18、
++# length/dist extra 表皆與 DEFLATE 一致；位元流 LSB-first。
++# 即封裝 segment 資料 = raw DEFLATE 串流（無 zlib 表頭/adler）。
++# 真樣本 SHRINK16.DLL：seg2/3/4/6 精確消耗、輸出恰等 alloc；
++# seg5 無 bit3 為 stored。reloc 在 segment 資料後 count+標準記錄、
++# 無 XOR（loader 100 筆分塊讀入）。輸出不足 alloc 時 loader 零填，
++# 重建 segment 長度取實際輸出、minalloc 不變。產出供靜態分析，
++# 不保證可執行，明標。loader segment 保留、self-loading 清除、
++# 封裝 bit3 清除。
++
++
++def unpack_shrinker_ne(data):
++    """Shrinker NE 靜態解包。回 (bytes, info)。"""
++    ne = _ne_parse(data)
++    if ne is None:
++        raise ValueError("不是 NE 檔")
++    det = detect_ne_packer(data)
++    if not det or det["name"] != "Shrinker NE":
++        raise ValueError("不是 Shrinker NE 封裝檔（簽名不符）")
++    segs = [s for s in ne["segments"] if s["offset"]]
++    if not segs:
++        raise ValueError("Shrinker NE 無 segment 資料")
++    first_off = min(s["offset"] for s in segs)
++    # 資源資料須在 prefix 內（真樣本佈局）；否則明標未驗證。
++    # 空資源表時 resource_tab 指向 resident name 表（SHRINK16
++    # 實證：兩者同為 lf+0x70），須跳過不可誤解析名字表。
++    if ne["resource_tab"] and not (
++            ne.get("resident_tab")
++            and ne["resource_tab"] >= ne["resident_tab"]):
++        p = ne["resource_tab"]
++        if p + 2 <= len(data):
++            rshift = struct.unpack_from("<H", data, p)[0]
++            p += 2
++            while p + 8 <= len(data):
++                rtype, rcount = struct.unpack_from("<HH", data, p)
++                if rtype == 0:
++                    break
++                p += 8
++                for _ in range(rcount):
++                    if p + 12 > len(data):
++                        break
++                    sector = struct.unpack_from("<H", data, p)[0]
++                    if sector and (sector << rshift) >= first_off:
++                        raise ValueError(
++                            "Shrinker NE 資源資料不在 prefix 內"
++                            "（佈局未驗證，明標）")
++                    p += 12
++    align = ne["align"]
++    unit = 1 << align
++    out = bytearray(data[:first_off])
++    seg_info = []
++    seg_end_max = first_off
++    for seg in ne["segments"]:
++        alloc = seg["minalloc"] or 0x10000
++        if not seg["offset"] or not seg["length"]:
++            struct.pack_into("<HH", out,
++                             ne["segtab"] + (seg["index"] - 1) * 8,
++                             0, 0)
++            seg_info.append({"index": seg["index"],
++                             "method": "empty", "bytes": 0,
++                             "alloc": alloc})
++            continue
++        sd = data[seg["offset"]:seg["offset"] + seg["length"]]
++        if len(sd) < seg["length"]:
++            raise ValueError(f"seg{seg['index']} 資料截斷")
++        reloc = b""
++        nrel = 0
++        table_end = seg["offset"] + seg["length"]
++        if seg["flags"] & 0x0100:
++            if table_end + 2 > len(data):
++                raise ValueError(f"seg{seg['index']} reloc 表截斷")
++            nrel = struct.unpack_from("<H", data, table_end)[0]
++            raw = data[table_end + 2:table_end + 2 + nrel * 8]
++            if len(raw) < nrel * 8:
++                raise ValueError(f"seg{seg['index']} reloc 表截斷")
++            table_end += 2 + nrel * 8
++            reloc = data[seg["offset"] + seg["length"]:table_end]
++        seg_end_max = max(seg_end_max, table_end)
++        if seg["index"] == 1 or not seg["flags"] & 0x0008:
++            plain, method, consumed = sd, "stored", len(sd)
++            unused = 0
++        else:
++            dobj = zlib.decompressobj(-15)
++            try:
++                plain = dobj.decompress(sd, alloc + 1)
++            except zlib.error as e:
++                raise ValueError(
++                    f"seg{seg['index']} DEFLATE 解壓失敗：{e}"
++                    "（格式不符，明標）")
++            if not dobj.eof:
++                raise ValueError(
++                    f"seg{seg['index']} DEFLATE 串流未結束"
++                    "（截斷，明標）")
++            if len(plain) > alloc:
++                raise ValueError(
++                    f"seg{seg['index']} 解壓輸出 {len(plain)} "
++                    f"超過 alloc {alloc}（格式不符，明標）")
++            unused = len(dobj.unused_data)
++            consumed = len(sd) - unused
++            method = "shrinker-deflate"
++        while len(out) % unit:
++            out.append(0)
++        seg_off = len(out)
++        out += plain
++        out += reloc
++        struct.pack_into("<HH", out,
++                         ne["segtab"] + (seg["index"] - 1) * 8,
++                         seg_off >> align, len(plain) & 0xFFFF)
++        # 清除封裝標記 bit3（解包後 segment 為 stored）
++        _fl = struct.unpack_from(
++            "<H", out, ne["segtab"] + (seg["index"] - 1) * 8 + 4)[0]
++        struct.pack_into("<H", out,
++                         ne["segtab"] + (seg["index"] - 1) * 8 + 4,
++                         _fl & ~0x0008)
++        seg_info.append({"index": seg["index"], "method": method,
++                         "compressed": seg["length"],
++                         "bytes": len(plain), "alloc": alloc,
++                         "relocs": nrel,
++                         "stream_consumed": consumed,
++                         "stream_exact": consumed == len(sd),
++                         "unused_tail": unused})
++    trailer = data[seg_end_max:] if seg_end_max < len(data) else b""
++    out += trailer
++    flags = struct.unpack_from("<H", out, ne["lf"] + 0x0C)[0]
++    struct.pack_into("<H", out, ne["lf"] + 0x0C, flags & ~0x0800)
++    info = {"name": "Shrinker NE", "segments": seg_info,
++            "trailer_bytes": len(trailer),
++            "self_loading_cleared": bool(flags & 0x0800),
++            "loader_segment_retained": True,
++            "packed_flag_cleared": True,
++            "verified": "true-sample"}
++    return bytes(out), info
++
++
+ def unpack_ne_packed(data):
+     """NE packer 靜態解包（PackWin LZ segment 型式）。
+     逐 segment 嘗試 PackWin LZ 解壓，輸出長度恰等宣告長度
+     才接受；重建 NE（清除 self-loading 旗標、segment 依序
+     對齊排列、資源 sector 更新、loader segment 保留未用）。
+-    WinLite/Shrinker NE 格式未解：解壓不符即 raise 明標，
++    WinLite NE 格式未解：解壓不符即 raise 明標，
+     不宣稱成功。回 (bytes, info)。"""
+     ne = _ne_parse(data)
+     if ne is None:
+@@ -23652,6 +23877,8 @@
+         return unpack_optloader_ne(data)
+     if det and det["name"] == "PKLite NE":
+         return unpack_pklite_ne(data)
++    if det and det["name"] == "Shrinker NE":
++        return unpack_shrinker_ne(data)
+     if det and not det.get("unpackable"):
+         raise ValueError(f"{det['name']} segment 格式未解，"
+                          "僅偵測未解包（明標）")
+@@ -23807,7 +24034,9 @@
+       3 支真樣本 18 segment 精確消耗驗證）。
+     - Shrinker NE：self-loading + seg1 內 "SHRINKER:"
+       loader 字串（第二十六輪 D 真樣本 SHRINK16.DLL；
+-      SHR3@48 為 DOS 型證據）。segment 格式未解，僅偵測。
++      SHR3@48 為 DOS 型證據）。第二十九輪 C loader 反組譯
++      證實 segment=raw DEFLATE、flags bit3 封裝標記，
++      真樣本解包驗證。
+     - WinLite/self-loading：flags 0x0800 + segment1
+       SELFLOADHEADER；僅有 Rosenthal/WinLite 字串才命名
+       WinLite（Word/Excel/Optloader 亦用 self-loading，
+@@ -23854,8 +24083,8 @@
+             return {"name": "Shrinker NE",
+                     "evidence": "self-loading + seg1 SHRINKER: "
+                                 "loader 字串（真樣本證實；"
+-                                "segment 格式未解，僅偵測）",
+-                    "unpackable": False, **base}
++                                "第二十九輪 C DEFLATE 解包驗證）",
++                    "unpackable": True, "verified": True, **base}
+     if data[48:52] == b"SHR3":
+         return {"name": "Shrinker NE（推定）",
+                 "evidence": "SHR3@48（DOS 證據，NE 版識別未證實）",
