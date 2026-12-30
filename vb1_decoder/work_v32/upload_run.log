@@ -1,0 +1,73 @@
+base f8d3f33176714961a0620538fbaaee23f629a6ec
+same LICENSE 1205
+same vb1_decoder/LICENSE 1205
+same vb1_decoder/test_decoder.py 81431
+same vb1_decoder/test_gui.py 18822
+same vb1_decoder/test_samples.py 9178
+README.md 4372
+index.html 18889
+screenshots/formpreview-daedalus-vb3-v32.png 167219
+screenshots/formpreview-einstein-vb1-v32.png 238974
+screenshots/formpreview-equator-vb2-v32.png 212938
+screenshots/formpreview-ohead22-vb2-v32.png 228789
+screenshots/formpreview-staff-vb3-v32.png 122494
+screenshots/formpreview-viewbdf-vb1-v32.png 184404
+screenshots/pseudo-basic-daedalus-v32.png 231013
+screenshots/pseudo-basic-equator-v32.png 210101
+vb1-decoder-v32-輕量.zip 555434
+Traceback (most recent call last):
+  File "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v32/upload_v32.py", line 63, in <module>
+    for entry, rel, n in ex.map(up, todo):
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v32/upload_v32.py", line 59, in up
+    blob = api("POST", "git/blobs",
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v32/upload_v32.py", line 26, in api
+    with urllib.request.urlopen(req, timeout=300) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 553, in error
+    result = self._call_chain(*args)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 745, in http_error_302
+    return self.parent.open(new, timeout=req.timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 404: Not Found

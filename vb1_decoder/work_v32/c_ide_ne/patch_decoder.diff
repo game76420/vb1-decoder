@@ -1,0 +1,46 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -20828,6 +20828,19 @@
+                          f" = {val!r} (picture-like name, integer"
+                          " value preserved)")
+             continue
++        # 字串型名稱但值為整數（sentinel/推定名可能有誤）：
++        # 不具名匯出，避免 IDE 把整數當字串屬性設定；原始值
++        # 註解保留（第三十二輪 C，Vegas StatusBar Caption=0
++        # 4 例證據；比照上方圖片名+整數規則）。
++        if isinstance(val, int) and name in (
++                "Caption", "Text", "Tag", "LinkTopic", "FontName"):
++            stats.exported_comment += 1
++            lines.append(f"' [unresolved] prop_{pid} ({name})"
++                         f" = {val!r} (string-like name, integer"
++                         " value preserved)")
++            if name == "Caption":
++                caption_done = True
++            continue
+         # List/ItemData 清單值 -> FRX 記錄
+         if name in ("List", "ItemData") and isinstance(
+                 val, (list, tuple)) and frx is not None:
+@@ -25925,7 +25938,23 @@
+                         break
+                 if ok and (reloc is None or cnt > reloc[1]):
+                     reloc = (s, cnt, end)
++        _stream = data[seg["offset"]:seg["offset"] + reloc[0]] \
++            if reloc else b""
++        _stats = None
++        if _stream:
++            _cnt = {}
++            for _b in _stream:
++                _cnt[_b] = _cnt.get(_b, 0) + 1
++            _n = len(_stream)
++            _stats = {
++                "bytes": _n,
++                "entropy_bits": round(
++                    -sum(c / _n * __import__("math").log2(c / _n)
++                         for c in _cnt.values()), 3),
++                "distinct_bytes": len(_cnt),
++                "zero_frac": round(_cnt.get(0, 0) / _n, 4)}
+         segs.append({
++            "stream_stats": _stats,
+             "index": seg["index"], "offset": seg["offset"],
+             "declared_length": seg["length"],
+             "minalloc": seg["minalloc"], "flags": seg["flags"],

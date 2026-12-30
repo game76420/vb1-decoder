@@ -1,0 +1,309 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -6100,7 +6100,7 @@
+     0x5D02: 'ARG_FRAME_GUESS',
+     0x5DC5: 'ARG_FRAME_STORE_B',
+     0x5EEE: 'LOAD_FIELD_DWORD',
+-    0x5F52: 'LOAD_DESC_DOUBLE',
++    0x5F52: 'LOAD_ADDR_DOUBLE_DEREF',  # v32A lods desc;pop far;fldl [bx]
+     0x605C: 'STORE_FIELD_DOUBLE',
+     0x608A: 'OBJECT_ASSIGN',
+     0x6231: 'LODS_OP_GUESS',
+@@ -6564,8 +6564,55 @@
+     0x3B61: ('ARITH', 'LONG_NE_CMP（Long cmp helper je 反形）'),
+     0x3DDB: ('ARITH', 'STR_GT_CMP（字串 cmp helper ja 形）'),
+     0x3DE4: ('ARITH', 'STR_LT_CMP（字串 cmp helper jb 形）'),
++    # v32A: 同族缺口（call 3d73 jae/jbe，VB2 3c4c/3c67 對應形）
++    0x3DD2: ('ARITH', 'STR_GE_CMP（字串 cmp helper jae 形）'),
++    0x3DED: ('ARITH', 'STR_LE_CMP（字串 cmp helper jbe 形）'),
+     0x3A88: ('ARITH', 'ABS_LONG（dword Abs，溢位檢查）'),
+ })
++# --- v32A 敘述長尾：handler 靜態反組譯定案 ---
++# VB3 6CFD ax=12 lods desc/pop target far/pop [bx]（同 6D00 本體）；
++# 31F4 kind 0xb 入口 lods desc push ss:[desc]+bp 位址；
++# 0E6F mov ax,4ab NEXT identity 標記；385E flds es:[si] add si,4
++# inline Single；7281 call 7130 operand=[dim,desc] farref 陣列
++# load（模擬 oplen 誤 0，override 4）；7317 call 7135 fstps
++# farref 陣列 store；021E 陣列 store 族首入口（ax=f 預置，
++# je 267 fstps 本體同 024A）；09CB pop value/array far 後逐
++# 元素 call 6f0b 填入。
++VB3_OVERRIDE.update({0x7281: 4})
++VB3_SEMANTICS.update({
++    0x6CFD: ('STORE', 'STORE_FIELD_WORD（ax=12 入口 pop target far 存 word）'),
++    0x31F4: ('LOAD', 'LOAD_LOCAL_ADDR_C（kind 0xb 入口 push desc 位址）'),
++    0x0E6F: ('EXPR', 'EXPR_MARK_C（mov ax,4ab NEXT identity）'),
++    0x385E: ('EXPR', 'PUSH_SINGLE_INLINE_VALUE（flds es:[si] inline Single）'),
++    0x7281: ('LOAD', 'LOAD_ARRAY_ELEM_FARREF（call 7130 operand=[dim,desc]）'),
++    0x7317: ('STORE', 'STORE_ARRAY_ELEM_FARREF（call 7135 fstps operand=[dim,desc]）'),
++    0x021E: ('STORE', 'STORE_ARRAY_SINGLE_ELEM（陣列 store 族首入口）'),
++    0x09CB: ('STORE', 'ARRAY_ASSIGN_FILL（pop value/array far 逐元素填入）'),
++})
++# VB2 0E9D 與 VB3 同 handler 形（pop ax farcall 定標）；
++# 68F5 call 6bee 後 fstpl variant 槽 push tag7（Double->Variant）；
++# 2C0E lods desc push far 4 words（Currency/Variant 8B load）；
++# 3B00 call 6c07 dispatch helper Variant->FPU 轉換入口。
++VB3_OVERRIDE.update({0x1AC8: 4})
++VB3_SEMANTICS.update({
++    0x1AC8: ('LOOP', 'FOR_SINGLE_SETUP（fld1 step fstps limit/start operand=[frame,目標]）'),
++    0x1021: ('COERCE', 'PRECISION_DOUBLE_B（fstpl/fldl 捨入 identity）'),
++    0x0FF7: ('COERCE', 'PRECISION_SINGLE_B（fstps/flds 捨入 identity）'),
++    0x0E88: ('EXPR', 'INT_TO_SINGLE（fild [sp] pop ax 入口）'),
++})
++VB2_OVERRIDE.update({0x1AAE: 4, 0x1AB4: 4})
++VB2_LABELS.update({
++    0x1AAE: 'FOR_SINGLE_SETUP',
++    0x1AB4: 'FOR_SINGLE_STEP_SETUP',
++    0x2EEE: 'STORE_DESC_SINGLE',
++    0x3B06: 'VARIANT_TO_DOUBLE_B',
++    0x3B0C: 'VARIANT_TO_DOUBLE_C',
++    0x3B12: 'VARIANT_TO_DOUBLE_D',
++    0x0E9D: 'CURRENCY_FROM_INT',
++    0x68F5: 'VARIANT_FROM_DOUBLE',
++    0x2C0E: 'LOAD_DESC_CURRENCY',
++    0x3B00: 'VARIANT_TO_DOUBLE',
++})
+ 
+ 
+ # --- 第二十五輪 A 第二批：family/unknown 續定案 ---
+@@ -15693,6 +15740,12 @@
+             stats["coerce_modelled"] += 1
+             return None
+         if m.startswith(_VB23_IDENTITY_PREFIX):
++            if m.startswith("PUSH_TYPE") and stack \
++                    and stack[-1] == "0":
++                # v32A: PUSH_0 後接型別標記為真 Variant 0 運算元
++                # （MathWiz 0 - call），非呼叫回傳槽；標記避免
++                # call_return_slot 誤吃。
++                stack[-1] = "(0)"
+             # 型別轉換 identity 改堆疊頂寬度（method 引數區 word 數
+             # 模型依賴寬度；第二十六輪 A digit_method 根因）
+             if widths:
+@@ -15902,10 +15955,18 @@
+                 return None
+             dim = ops[0] if len(ops) > 1 and 1 <= ops[0] <= 4 else 1
+             operand = ops[1] if len(ops) > 1 else (ops[0] if ops else None)
+-            if operand is not None and 0x8000 <= operand < 0x9000:
+-                pop("prop_idx_obj")
++            # v32A: handler 4eea pop dx/bx/es 恆彈 obj far+索引，
++            # operand 0xC000+prop 形亦然（舊版只彈 0x8000 控制項形，
++            # 致 obj 誤作索引、真索引殘留 expr_operand_lost）。
++            _obj = pop("prop_idx_obj") if operand is not None \
++                and operand >= 0x8000 else None
+             idx = [pop("prop_idx") for _ in range(dim)]
+-            push(f"{desc_expr(m, operand)}({', '.join(reversed(idx))})", 2)
++            if _obj is not None and operand >= 0xC000:
++                push(f"{_obj}.prop_{operand - 0xC000:02x}"
++                     f"({', '.join(reversed(idx))})", 2)
++            else:
++                push(f"{desc_expr(m, operand)}"
++                     f"({', '.join(reversed(idx))})", 2)
+             stats["prop_idx_modelled"] += 1
+         elif m == "VAL_FN":
+             push(f"Val({pop('val')})", 2)
+@@ -15960,7 +16021,16 @@
+         elif m == "DOEVENTS_STMT":
+             return "DoEvents"
+         elif m == "LOAD_PICTURE_FN":
+-            push(f"LoadPicture({pop('load_picture')})", 2)
++            if len(ops) >= 2 and ops[0] >= 0x8000 and ops[1] > 1:
++                # v32A: operand=[0x8000+dispatch id, nargs] 形
++                # （MathWiz ARG_FRAME_PUSH 後 6 引數），非 LoadPicture
++                _args = [pop("dispatch_arg")
++                         for _ in range(min(ops[1], 16))][::-1]
++                stats["dispatch_call"] += 1
++                push(f"call:dispatch_{ops[0] & 0x7FFF:02x}"
++                     f"({', '.join(_args)})", 2)
++            else:
++                push(f"LoadPicture({pop('load_picture')})", 2)
+         elif m == "FPU_SAVE":
+             stats["fpu_save"] += 1  # 前綴：保存 FPU 堆疊，無堆疊效果
+         elif m in ("VARIANT_IDIV_LONG", "VARIANT_MOD_LONG"):
+@@ -16447,6 +16517,47 @@
+             start = pop("mid_assign")
+             stats["mid_assign"] += 1
+             return f"Mid$({target}, {start}, {length}) = {source}"
++        elif m in ("LOAD_ARRAY_ELEM_FARREF", "STORE_ARRAY_ELEM_FARREF"):
++            # v32A: 堆疊 [.., value?, idx.., target_far]，
++            # operand=[dim,型別desc]（handler call 7130/7135）
++            _dim = ops[0] if ops and 1 <= ops[0] <= 4 else 1
++            _target = pop("array_farref_target")
++            _idx = [pop("array_idx") for _ in range(_dim)]
++            _elem = f"{_target}({', '.join(reversed(_idx))})"
++            if m.startswith("LOAD"):
++                push(_elem, 2)
++            else:
++                return f"{_elem} = {pop('array_val')}"
++            stats["array_farref"] += 1
++        elif m == "ARRAY_ASSIGN_FILL":
++            _val = pop("array_fill_val")
++            _target = pop("array_fill_target")
++            stats["array_assign_fill"] += 1
++            return f"{_target}() = {_val}"
++        elif m in ("FOR_SINGLE_SETUP", "FOR_SINGLE_STEP_SETUP"):
++            # v32A: 堆疊 [var_addr, start, limit, step?]，
++            # handler fstps limit/start、pop var far；1AAE/1AC8
++            # fld1 為 step=1，1AB4 step 在 FPU 頂。
++            if m == "FOR_SINGLE_STEP_SETUP":
++                _step = pop("for_single_step")
++            else:
++                _step = "1#"
++            _limit, _start, _var = (pop("for_single"),
++                                    pop("for_single"), pop("for_single"))
++            stats["for_setup"] += 1
++            return (f"For {_var} = {_start} To {_limit}"
++                    + (f" Step {_step}" if _step != "1#" else ""))
++        elif m == "VARIANT_FROM_DOUBLE" or \
++                m.startswith("VARIANT_TO_DOUBLE"):
++            if widths:
++                widths[-1] = 3 if m == "VARIANT_FROM_DOUBLE" else 2
++            stats["variant_double_coerce"] += 1
++        elif m == "LOAD_ADDR_DOUBLE_DEREF":
++            # v32A: handler pop far addr、fldl [bx]，operand 為
++            # 型別 desc 非變數名（PGTW array(i)/global 比較形）；
++            # 舊 generic LOAD 推 desc 名致位址殘留 expr_operand_lost。
++            push(pop("addr_double_deref"), 2)
++            stats["addr_double_deref"] += 1
+         elif m == "LOAD_ERL":
+             push("Erl", 2)
+             stats["erl_load"] += 1
+@@ -16744,10 +16855,15 @@
+             dim = ops[0] if len(ops) > 1 and 1 <= ops[0] <= 4 else 1
+             operand = ops[1] if len(ops) > 1 else (ops[0] if ops
+                                                     else None)
+-            if operand is not None and 0x8000 <= operand < 0x9000:
+-                pop("prop_idx_obj")
++            _obj = pop("prop_idx_obj") if operand is not None \
++                and operand >= 0x8000 else None
+             idx = [pop("prop_idx") for _ in range(dim)]
+-            push(f"{desc_expr(m, operand)}({', '.join(reversed(idx))})", 2)
++            if _obj is not None and operand >= 0xC000:
++                push(f"{_obj}.prop_{operand - 0xC000:02x}"
++                     f"({', '.join(reversed(idx))})", 2)
++            else:
++                push(f"{desc_expr(m, operand)}"
++                     f"({', '.join(reversed(idx))})", 2)
+             stats["prop_idx_modelled"] += 1
+         # --- 描述子參照/值載入 ---
+         elif m.startswith(("LOAD_", "PUSH_LOCAL_ADDR", "PUSH_DESC")) \
+@@ -16756,9 +16872,11 @@
+                 val = pop("string_store")
+                 return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+             if m == "LOAD_LOCAL_VARIANT_ADDR":
+-                if stack and stack[-1].startswith('"'):
+-                    # 第十一輪 D：堆疊字串字面值為此 byref 引數的值，
+-                    # 不得被 arg_ref 佔位覆蓋遺失（E_ARG_VALUE_LOST）
++                if stack and stack[-1] not in ("0", "frame_space") \
++                        and not stack[-1].startswith("arg_ref"):
++                    # v32A: handler call 5e53 把堆疊值轉 Variant 暫存
++                    # 再 push 其位址，值恆被消費（舊版僅字串字面值
++                    # 消費，prop/運算式值殘留 expr_operand_lost）。
+                     val = pop_expr()
+                     args.append(f"arg_ref({val})")
+                     stats["arg_value_from_stack"] += 1
+@@ -16797,13 +16915,35 @@
+                 target = f"{target}.prop_{ops[0] - 0xC000:02x}"
+             return f"{target} = {val}"
+         elif m.startswith("STORE_"):
++            if tok in (0x6FE8, 0x6FEB) and version == 3 \
++                    and len(stack) >= 2:
++                # v32A: handler lods desc; pop bx; add [di+6]; pop ds
++                # 堆疊 [.., value, target_far]，operand 為型別描述子
++                # 非目標名（desc 形 32c8 為 push desc+call 7958）。
++                _target = pop("store_desc_string_addr")
++                _val = pop("store_desc_string_val")
++                stats["store_desc_string_addr"] += 1
++                return f"{_target} = {_val}"
++            if m in ("STORE_FIELD_WORD", "STORE_FIELD_DWORD",
++                     "STORE_FIELD_CURRENCY") and len(stack) >= 2:
++                # v32A: handler pop target far 後 pop value 存入
++                _target = pop("store_field_target")
++                _val = pop("store_field_val")
++                stats["store_field_addr"] += 1
++                return f"{_target} = {_val}"
+             if m == "STORE_LOCAL_ADDR":
+                 val = pop("arg_store")
+                 args.append(val)
+                 push(f"arg_ref({val})", 2)
+                 return None
+             if m == "STORE_LOCAL_VARIANT" and len(ops) >= 2:
+-                val = pop("store_variant")
++                # v32A: handler 迴圈複製 Variant 至本機暫存槽，
++                # 堆疊值保留供後續 IF/store 消費（peek 不 pop；
++                # 舊版 pop 致 PUSH_0 回傳槽誤作條件/值）。
++                val = stack[-1] if stack else pop("store_variant")
++                if val.startswith("call:"):
++                    val = val[5:]
++                stats["store_local_variant_peek"] += 1
+                 return f"local_variant_{ops[0]} = {val}"
+             val = pop("store")
+             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+@@ -16957,6 +17097,11 @@
+                 call_args = [pop_expr() for _ in range(len(stack))][::-1]
+             call_args = [a[8:-1] if a.startswith("arg_ref(")
+                          and a.endswith(")") else a for a in call_args]
++            if stack and stack[-1] == "0":
++                # v32A: PUSH_0 回傳/status 槽（同 CALL_METHOD 模型），
++                # 引數下方的 0 為編譯器預置槽、呼叫消費之。
++                pop_expr()
++                stats["call_return_slot"] += 1
+             args.clear()
+             if m == "CALL_PROC_C":
+                 resolved = indirect_map.get((seg_idx, desc))
+@@ -17221,6 +17366,10 @@
+                     break
+                 # v30A:已彈滿供給引數數(非 frame_space)即停,
+                 # 引數區剩餘為填充,不得彈物件
++                if ops[4] and len(stack) <= 2 and sum(
++                        1 for e in entries
++                        if e != "frame_space") >= ops[4]:
++                    break
+                 if ops[4] and sum(1 for e in entries
+                                   if e != "frame_space") >= ops[4]                         and stack[-1] != "frame_space"                         and len(stack) >= 2 and stack[-2] == "0":
+                     # 堆疊頂為物件(其下 PUSH_0 return 槽)才停;
+@@ -17257,11 +17406,13 @@
+                 stats["call_frame_after_method"] += 1
+                 return None
+             if stack and stack[-1].startswith("call:"):
+-                # pop() 經 pop_expr 會剝 call: 前綴，須先看堆疊頂
+-                # （第二十五輪 A：comment_only 最大池根因）
+-                _v = pop_expr()
+-                stats["call_frame_call_stmt"] += 1
+-                return "Call " + _v
++                # v32A: handler 4ffc 為 Variant temp 清理迴圈，
++                # 不彈呼叫回傳值；後續 store/binop/setprop 消費之
++                # （CardsMore25/Spades27/PrintLabel 形）。敘述尾
++                # 裸 call: 由敘述尾渲染 Call 敘述、次敘述首
++                # consuming 檢查清理。
++                stats["call_frame_keep_result"] += 1
++                return None
+             _v = pop("cleanup")
+             return "' frame cleanup"
+         elif m == "CALL_DESC":
+@@ -17598,6 +17749,7 @@
+             if size and size % 2 == 0 and size <= 16384 and c == 0 \
+                     and d == 30 and o + 4 + size <= len(blob):
+                 templates[m].append((size, o + 4))
++    _chain_mds = {m for m, _w in chain}
+     proc_recs = seg3info.get("proc_records") or {}
+     known = set(proc_recs) | set(seg3info.get("ext_records") or ())
+     result = {}
+@@ -17626,10 +17778,15 @@
+                 if not val or (val & ~7) not in known:
+                     continue
+                 desc = val & ~7
+-                if desc in proc_recs:
+-                    w7 = proc_recs[desc][7] \
+-                        if len(proc_recs[desc]) > 7 else 0
+-                    if (w7 >> 8) not in (nargs, 2 * nargs):
++                if desc in proc_recs and len(proc_recs[desc]) > 10:
++                    # v32A: w7 高 byte 非 nargs（MathWiz desc4368
++                    # w7=0x0334 nargs2、Infothek desc3072
++                    # w7=0x0834 nargs1、PictureThis desc712
++                    # w7=0x0734 nargs4），舊驗證誤殺模板唯一
++                    # 已知描述子。改驗 proc 記錄 w10 模組歸屬：
++                    # 須在模組鏈內（Infothek
++                    # seg7/11 -> desc368 w10=72 全域）。
++                    if proc_recs[desc][10] not in _chain_mds:
+                         continue
+                 votes[slot][desc] += 1
+         for slot, counter in votes.items():

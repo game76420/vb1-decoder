@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""v31 全語料同口徑量化:311 支(v30 quant plan)+v31 新盲 21=332 支。
+用法 quant_v31.py <decoder_path> <out.json>。樣本只靜態分析不執行。
+agg 含 all185/all206/all227/all248/all269/all290/all311/all332/blind25..31 及各版別、main31。"""
+import collections, hashlib, importlib.util, json, os, sys
+from multiprocessing import Pool
+HERE=os.path.dirname(os.path.abspath(__file__))
+ROOT=os.path.abspath(os.path.join(HERE,"..",".."))
+sys.path.insert(0,os.path.join(ROOT,"work_v19","b"))
+sys.path.insert(0,os.path.join(ROOT,"work_v24"))
+import collect as C
+from collect185 import plan166  # 實為 185 支(檔名沿革)
+DEC=None
+def load(p):
+    s=importlib.util.spec_from_file_location("dec_mod",p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+def plan332():
+    p=list(plan166())
+    d=json.load(open(os.path.join(ROOT,"work_v25","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v25blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v26","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v26blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v27","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v27blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v28","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v28blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v29","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v29blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v30","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v30blind21") for s in d["selected"]]
+    d=json.load(open(os.path.join(ROOT,"work_v31","e_blind","sources.json"),encoding="utf-8"))
+    p+=[(s["name"],s["exe_path"],s["vb_version"],"v31blind21") for s in d["selected"]]
+    return p
+def init(dec):
+    global DEC; DEC=load(dec)
+def one(item):
+    name,rel,ver,grp=item; exe=os.path.join(ROOT,rel); rt=os.path.join(ROOT,C.RT[ver])
+    try: r=DEC.analyze(exe,rt)
+    except Exception as e:
+        return dict(name=name,rel=rel,ver=ver,group=grp,error=repr(e))
+    t=r["totals"]; reasons=collections.Counter()
+    for mod in r.get("modules",[]):
+        ps=(mod.get("stats") or {}).get("pseudo") or {}
+        for k,v in ps.items():
+            if k.startswith("reason_"): reasons[k[7:]]+=v
+    forms=r.get("forms") or []
+    if isinstance(forms,dict): forms=list(forms.values())
+    ctrls=[c for f in forms if isinstance(f,dict) and isinstance(f.get("controls"),list)
+           for c in f["controls"] if isinstance(c,dict)]
+    return dict(name=name,rel=rel,ver=ver,group=grp,
+        statements=t.get("pseudo_statements"),restored=t.get("pseudo_restored"),
+        partial=t.get("pseudo_partial"),desyncs=t.get("desyncs"),procs=t.get("procs"),
+        forms=len(forms),controls=t.get("controls_total") or t.get("control_records") or len(ctrls),
+        parse_error=sum(1 for c in ctrls if (c.get("appearance") or {}).get("parse_error")),
+        reasons=dict(reasons))
+def main():
+    dec=os.path.abspath(sys.argv[1]); out=sys.argv[2]
+    with Pool(4,initializer=init,initargs=(dec,)) as pool:
+        samples=pool.map(one,plan332())
+    agg={}
+    def add(key,ss):
+        a=dict(samples=len(ss),statements=sum(s["statements"] or 0 for s in ss),
+               restored=sum(s["restored"] or 0 for s in ss),desyncs=sum(s["desyncs"] or 0 for s in ss),
+               procs=sum(s["procs"] or 0 for s in ss),forms=sum(s.get("forms") or 0 for s in ss),
+               controls=sum(s.get("controls") or 0 for s in ss),
+               parse_error=sum(s.get("parse_error") or 0 for s in ss))
+        a["pct"]=round(100*a["restored"]/a["statements"],2) if a["statements"] else None
+        rc=collections.Counter()
+        for s in ss: rc.update(s.get("reasons") or {})
+        a["reasons"]=dict(rc.most_common()); agg[key]=a
+    ok=[s for s in samples if "error" not in s]
+    for grp in sorted(set(s["group"] for s in ok)): add(grp,[s for s in ok if s["group"]==grp])
+    for ver in (1,2,3):
+        add(f"main31_VB{ver}",[s for s in ok if s["group"]=="main31" and s["ver"]==ver])
+        add(f"all332_VB{ver}",[s for s in ok if s["ver"]==ver])
+        add(f"all311_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"]!="v31blind21"])
+        add(f"all290_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v30blind21","v31blind21")])
+        add(f"all269_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v29blind21","v30blind21","v31blind21")])
+        add(f"all227_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+        add(f"all206_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v26blind21","v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+        add(f"all185_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v25blind21","v26blind21","v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+        add(f"blind25_VB{ver}",[s for s in ok if s["group"]=="v25blind21" and s["ver"]==ver])
+        add(f"blind26_VB{ver}",[s for s in ok if s["group"]=="v26blind21" and s["ver"]==ver])
+        add(f"blind27_VB{ver}",[s for s in ok if s["group"]=="v27blind21" and s["ver"]==ver])
+        add(f"blind28_VB{ver}",[s for s in ok if s["group"]=="v28blind21" and s["ver"]==ver])
+        add(f"blind29_VB{ver}",[s for s in ok if s["group"]=="v29blind21" and s["ver"]==ver])
+        add(f"blind30_VB{ver}",[s for s in ok if s["group"]=="v30blind21" and s["ver"]==ver])
+        add(f"blind31_VB{ver}",[s for s in ok if s["group"]=="v31blind21" and s["ver"]==ver])
+        add(f"all248_VB{ver}",[s for s in ok if s["ver"]==ver and s["group"] not in ("v28blind21","v29blind21","v30blind21","v31blind21")])
+    add("all166",[s for s in ok if s["group"] not in ("v24blind19","v25blind21")])
+    add("all185",[s for s in ok if s["group"] not in ("v25blind21","v26blind21","v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+    add("blind25",[s for s in ok if s["group"]=="v25blind21"])
+    add("blind26",[s for s in ok if s["group"]=="v26blind21"])
+    add("all206",[s for s in ok if s["group"] not in ("v26blind21","v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+    add("all227",[s for s in ok if s["group"] not in ("v27blind21","v28blind21","v29blind21","v30blind21","v31blind21")])
+    add("blind27",[s for s in ok if s["group"]=="v27blind21"])
+    add("all248",[s for s in ok if s["group"] not in ("v28blind21","v29blind21","v30blind21","v31blind21")])
+    add("blind28",[s for s in ok if s["group"]=="v28blind21"])
+    add("blind29",[s for s in ok if s["group"]=="v29blind21"])
+    add("all269",[s for s in ok if s["group"] not in ("v29blind21","v30blind21","v31blind21")])
+    add("all290",[s for s in ok if s["group"] not in ("v30blind21","v31blind21")])
+    add("blind30",[s for s in ok if s["group"]=="v30blind21"])
+    add("all311",[s for s in ok if s["group"]!="v31blind21"])
+    add("blind31",[s for s in ok if s["group"]=="v31blind21"])
+    add("all332",ok)
+    meta=dict(decoder=dec,sha256=hashlib.sha256(open(dec,'rb').read()).hexdigest(),n=len(samples),
+              errors=[s["name"] for s in samples if "error" in s])
+    json.dump(dict(meta=meta,agg=agg,samples=samples),open(out,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    for k,a in agg.items(): print(k,a["samples"],f'{a["restored"]}/{a["statements"]}={a["pct"]}%',"desync",a["desyncs"],
+                                  "forms",a["forms"],"ctrls",a["controls"],"perr",a["parse_error"],list(a["reasons"].items())[:6])
+if __name__=="__main__": main()

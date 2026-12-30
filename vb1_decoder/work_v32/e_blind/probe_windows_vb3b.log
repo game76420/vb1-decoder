@@ -1,0 +1,157 @@
+
+=== VB3 0x3c86 sim_operand=0 sem=('CURRENCY_ADD_ID155', 'CURRENCY_ADD_ID155（dispatch id155 64-bit 加，中性名）', False) raw_before=405026adffe0a300 raw=e8cf3c9af700e8c93c9cf900e8c33c9b
+3c6e: 	 ad                   	lods   %ds:(%si),%ax
+3c6f: 	 ff e0                	jmp    *%ax
+3c71: 	 29 00                	sub    %ax,(%bx,%si)
+3c73: 	 b8 e3 00             	mov    $0xe3,%ax
+3c76: 	 e8 89 ff             	call   0x3c02
+3c79: 	 b8 ff ff             	mov    $0xffff,%ax
+3c7c: 	 72 01                	jb     0x3c7f
+3c7e: 	 40                   	inc    %ax
+3c7f: 	 50                   	push   %ax
+3c80: 	 26 ad                	lods   %es:(%si),%ax
+3c82: 	 ff e0                	jmp    *%ax
+3c84: 	 a3 00 e8             	mov    %ax,0xe800
+3c87: 	 cf                   	iret
+3c88: 	 3c 9a                	cmp    $0x9a,%al
+3c8a: 	 f7 00 e8 c9          	testw  $0xc9e8,(%bx,%si)
+3c8e: 	 3c 9c                	cmp    $0x9c,%al
+3c90: 	 f9                   	stc
+3c91: 	 00 e8                	add    %ch,%al
+3c93: 	 c3                   	ret
+3c94: 	 3c 9b                	cmp    $0x9b,%al
+3c96: 	 a8 00                	test   $0x0,%al
+3c98: 	 e8 bd 3c             	call   0x7958
+3c9b: 	 99                   	cwtd
+3c9c: 	 bc 00 e8             	mov    $0xe800,%sp
+3c9f: 	 b7 3c                	mov    $0x3c,%bh
+3ca1: 	 9d                   	popf
+3ca2: 	 b6 00                	mov    $0x0,%dh
+3ca4: 	 e8 b1 3c             	call   0x7958
+3ca7: 	 9e                   	sahf
+3ca8: 	 28 00                	sub    %al,(%bx,%si)
+3caa: 	 b8 26 00             	mov    $0x26,%ax
+3cad: 	 b8 a6 00             	mov    $0xa6,%ax
+3cb0: 	 9a 90 02 66 3a       	lcall  $0x3a66,$0x290
+3cb5: 	 f7 d8                	neg    %ax
+3cb7: 	 f5                   	cmc
+3cb8: 	 1b c0                	sbb    %ax,%ax
+3cba: 	 50                   	push   %ax
+3cbb: 	 26 ad                	lods   %es:(%si),%ax
+3cbd: 	 ff                 	jmp    *%ax
+
+=== VB3 0x3cb0 sim_operand=0 sem=('CURRENCY_EQ_CMP', 'CURRENCY_EQ_CMP（neg/cmc/sbb：等值真）', False) raw_before=2800b82600b8a600 raw=9a9002663af7d8f51bc05026adffe02d
+3c98: 	 e8 bd 3c             	call   0x7958
+3c9b: 	 99                   	cwtd
+3c9c: 	 bc 00 e8             	mov    $0xe800,%sp
+3c9f: 	 b7 3c                	mov    $0x3c,%bh
+3ca1: 	 9d                   	popf
+3ca2: 	 b6 00                	mov    $0x0,%dh
+3ca4: 	 e8 b1 3c             	call   0x7958
+3ca7: 	 9e                   	sahf
+3ca8: 	 28 00                	sub    %al,(%bx,%si)
+3caa: 	 b8 26 00             	mov    $0x26,%ax
+3cad: 	 b8 a6 00             	mov    $0xa6,%ax
+3cb0: 	 9a 90 02 66 3a       	lcall  $0x3a66,$0x290
+3cb5: 	 f7 d8                	neg    %ax
+3cb7: 	 f5                   	cmc
+3cb8: 	 1b c0                	sbb    %ax,%ax
+3cba: 	 50                   	push   %ax
+3cbb: 	 26 ad                	lods   %es:(%si),%ax
+3cbd: 	 ff e0                	jmp    *%ax
+3cbf: 	 2d 00 b8             	sub    $0xb800,%ax
+3cc2: 	 f1                   	int1
+3cc3: 	 00 9a 90 02          	add    %bl,0x290(%bp,%si)
+3cc7: 	 b3 3c                	mov    $0x3c,%bl
+3cc9: 	 f7 d8                	neg    %ax
+3ccb: 	 1b c0                	sbb    %ax,%ax
+3ccd: 	 50                   	push   %ax
+3cce: 	 26 ad                	lods   %es:(%si),%ax
+3cd0: 	 ff e0                	jmp    *%ax
+3cd2: 	 2b 00                	sub    (%bx,%si),%ax
+3cd4: 	 b8 e2 00             	mov    $0xe2,%ax
+3cd7: 	 9a 90 02 c7 3c       	lcall  $0x3cc7,$0x290
+3cdc: 	 48                   	dec    %ax
+3cdd: 	 d1 f8                	sar    $1,%ax
+3cdf: 	 50                   	push   %ax
+3ce0: 	 26 ad                	lods   %es:(%si),%ax
+3ce2: 	 ff e0                	jmp    *%ax
+3ce4: 	 2c 00                	sub    $0x0,%al
+3ce6: 	 b8 de              	mov    $0xde,%ax
+
+=== VB3 0x0e9d sim_operand=0 sem=('CURRENCY_FROM_INT', 'CURRENCY_FROM_INT（pop ax farcall seg58:02CF x10000 定標）', False) raw_before=adffe0ab14b86a00 raw=589acf02ed86e93f6bab186a0226adff
+e85: 	 b8 ab 0c             	mov    $0xcab,%ax
+e88: 	 b8 6a 00             	mov    $0x6a,%ax
+e8b: 	 8b dc                	mov    %sp,%bx
+e8d: 	 9b 36 df 07          	filds  %ss:(%bx)
+e91: 	 90                   	nop
+e92: 	 9b                   	fwait
+e93: 	 58                   	pop    %ax
+e94: 	 26 ad                	lods   %es:(%si),%ax
+e96: 	 ff e0                	jmp    *%ax
+e98: 	 ab                   	stos   %ax,%es:(%di)
+e99: 	 14 b8                	adc    $0xb8,%al
+e9b: 	 6a 00                	push   $0x0
+e9d: 	 58                   	pop    %ax
+e9e: 	 9a cf 02 ed 86       	lcall  $0x86ed,$0x2cf
+ea3: 	 e9 3f 6b             	jmp    0x79e5
+ea6: 	 ab                   	stos   %ax,%es:(%di)
+ea7: 	 18 6a 02             	sbb    %ch,0x2(%bp,%si)
+eaa: 	 26 ad                	lods   %es:(%si),%ax
+eac: 	 ff e0                	jmp    *%ax
+eae: 	 6a 00                	push   $0x0
+eb0: 	 68 02 80             	push   $0x8002
+eb3: 	 26 ad                	lods   %es:(%si),%ax
+eb5: 	 ff e0                	jmp    *%ax
+eb7: 	 ab                   	stos   %ax,%es:(%di)
+eb8: 	 1c b8                	sbb    $0xb8,%al
+eba: 	 6a 00                	push   $0x0
+ebc: 	 e8 80 6a             	call   0x793f
+ebf: 	 44                   	inc    %sp
+ec0: 	 ab                   	stos   %ax,%es:(%di)
+ec1: 	 04 b8                	add    $0xb8,%al
+ec3: 	 6a 00                	push   $0x0
+ec5: 	 58                   	pop    %ax
+ec6: 	 99                   	cwtd
+ec7: 	 59                   	pop    %cx
+ec8: 	 50                   	push   %ax
+ec9: 	 3b ca                	cmp    %dx,%cx
+ecb: 	 75 04                	jne    0xed1
+ecd: 	 26 ad                	lods   %es:(%si),%ax
+ecf: 	 ff e0                	jmp    *%ax
+ed1: 	 e9 d8 2f             	jmp    0x3eac
+ed4: 	 ab                   	stos   %ax,%es:(%di)
+
+=== VB3 0x2ab7 sim_operand=2 sem=('LOAD_DESC_CURRENCY_B', 'LOAD_DESC_CURRENCY_B（第二十輪A desc/field尾形 Tier A：push [bx+2]...push [bx] Currency desc）', False) raw_before=02ebde0b14b80b00 raw=26ad938b1f368e1efa1cff7706ff7704
+2a9f: 	 08 b8 0b 00          	or     %bh,0xb(%bx,%si)
+2aa3: 	 26 ad                	lods   %es:(%si),%ax
+2aa5: 	 93                   	xchg   %ax,%bx
+2aa6: 	 8b 1f                	mov    (%bx),%bx
+2aa8: 	 36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+2aad: 	 ff 77 02             	push   0x2(%bx)
+2ab0: 	 eb de                	jmp    0x2a90
+2ab2: 	 0b 14                	or     (%si),%dx
+2ab4: 	 b8 0b 00             	mov    $0xb,%ax
+2ab7: 	 26 ad                	lods   %es:(%si),%ax
+2ab9: 	 93                   	xchg   %ax,%bx
+2aba: 	 8b 1f                	mov    (%bx),%bx
+2abc: 	 36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+2ac1: 	 ff 77 06             	push   0x6(%bx)
+2ac4: 	 ff 77 04             	push   0x4(%bx)
+2ac7: 	 eb e4                	jmp    0x2aad
+2ac9: 	 0b 0c                	or     (%si),%cx
+2acb: 	 b8 0b 00             	mov    $0xb,%ax
+2ace: 	 26 ad                	lods   %es:(%si),%ax
+2ad0: 	 93                   	xchg   %ax,%bx
+2ad1: 	 8b 1f                	mov    (%bx),%bx
+2ad3: 	 36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+2ad8: 	 9b d9 07             	flds   (%bx)
+2adb: 	 36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+2ae0: 	 26 ad                	lods   %es:(%si),%ax
+2ae2: 	 ff e0                	jmp    *%ax
+2ae4: 	 0b 10                	or     (%bx,%si),%dx
+2ae6: 	 b8 0b 00             	mov    $0xb,%ax
+2ae9: 	 26 ad                	lods   %es:(%si),%ax
+2aeb: 	 93                   	xchg   %ax,%bx
+2aec: 	 8b 1f                	mov    (%bx),%bx
+2aee: 	 36           	mov    %ss:0x1cfa,%ds

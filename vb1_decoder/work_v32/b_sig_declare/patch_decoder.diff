@@ -1,0 +1,383 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -14157,6 +14157,82 @@
+     return out
+ 
+ 
++# --- 第三十二輪 B：合併證據推定層（與證實/既有推定層分開計）---
++# 未完整 382 支逐類普查（work_v32/b_sig_declare/census_v32.json）：
++# 無參數存取 239、tile partial 56（未分類槽 LONG 73/FAR_DWORD 4）、
++# min_frame>6 49、slot 缺口 38。單一證據層皆不足者，逐位置合併
++# tile 證實槽/partial slot 存取形/呼叫端標記/事件形狀/v27 推定，
++# 任一來源衝突即不採，全位置填滿才計 complete_combined_inferred。
++# 呼叫端標記擴充（sig34 ground truth 分段呼叫點驗證）：
++# LOAD_DESC_C 73/73、PUSH_LOCAL_ADDR 186/186、LOAD_ADDR 10/10、
++# LOAD_DESC_ADDR 4/4、LOAD_LOCAL_ADDR 40/40 皆 Integer；
++# LOAD_GLOBAL_ADDR 20/20、LOAD_GLOBAL_VALUE 8/8 皆 String。
++# LOAD_GLOBAL_ADDR_C（String10/Integer6）、LOAD_ARRAY_ELEM_ADDR_B
++# （Integer40/Variant20/Single6）、LOAD_LOCAL_ADDR_C
++# （Integer40/Variant12/Single1）歧義，僅佔位不分類（地址標記
++# 一律作 Integer 的誤判率 71/497，不採）。DOUBLE_ARG_FRAME_B
++# （fstpl Double 引數框）/SINGLE_TO_STACK（Single 存堆疊槽）/
++# STRING_OP（字串引數框轉換）無 ground truth 分段例，依 runtime
++# handler 語意 + 被呼叫端存取形一致性採入，僅計推定。
++# ARG_FRAME_STORE_B 為泛用 dword 框存入，僅前置 PUSH_TYPE_8004/
++# LOAD_LOCAL_TYPED（Variant）或 INT_TO_LONG（Long）時分類。
++# LOAD_LOCAL_FAR_DWORD 槽作 Long 推定（sig34 僅 4 支、無 ground
++# truth，上下文皆 Long 運算/INT_TO_LONG 呼叫端，不計證實）。
++_VB32_CALLER_MARKERS = dict(_VB29_CALLER_MARKERS)
++_VB32_CALLER_MARKERS.update({
++    "DOUBLE_ARG_FRAME_B": ("Double", None),
++    "SINGLE_TO_STACK": ("Single", False),
++    "STRING_OP": ("String", False),
++    "LOAD_GLOBAL_VALUE": ("String", False),
++    "LOAD_DESC_C": ("Integer", True),
++    "PUSH_LOCAL_ADDR": ("Integer", True),
++    "LOAD_ADDR": ("Integer", True),
++    "LOAD_DESC_ADDR": ("Integer", True),
++    "LOAD_LOCAL_ADDR": ("Integer", True),
++    "LOAD_GLOBAL_ADDR": ("String", False),
++})
++
++
++def _vb32_caller_markers(insns, idx):
++    """呼叫指令 idx 前引數框標記序列（v32 擴充版，歧義佔位）。"""
++    seq = []
++    for j in range(idx - 1, max(-1, idx - 80), -1):
++        m = insns[j].get("mnemonic") or ""
++        if m.startswith("BOS"):
++            break
++        seq.append(m)
++    seq.reverse()
++    out = []
++    for i, m in enumerate(seq):
++        if m == "ARG_FRAME_STORE_B":
++            prev = seq[i - 1] if i else ""
++            if prev in ("PUSH_TYPE_8004", "LOAD_LOCAL_TYPED"):
++                out.append(("Variant", False))
++            elif prev == "INT_TO_LONG":
++                out.append(("Long", False))
++            else:
++                out.append((None, None))
++        elif m in _VB32_CALLER_MARKERS:
++            out.append(_VB32_CALLER_MARKERS[m])
++        elif m.startswith("LOAD_LOCAL_ADDR") or \
++                m.startswith("LOAD_GLOBAL_ADDR") or \
++                m == "LOAD_ARRAY_ELEM_ADDR_B":
++            out.append((None, None))
++    return out
++
++
++def _vb32_slot_classify(mn, nexts):
++    """partial slot 存取形 -> 單一判別型別或 None（推定層）。"""
++    if mn == {"LOAD_LOCAL_FAR_DWORD"}:
++        return "Long"
++    if mn <= _VB28_INT_MN:
++        return "Integer"
++    cls = _vb30_shape_classify(mn, nexts)
++    if cls and len(cls) == 1:
++        return next(iter(cls))
++    return None
++
++
+ def _vb23_signature_text(name, sig):
+     """簽名 dict -> 'Sub Name(Index As Integer, ...)' 文字。"""
+     if not sig or not sig.get("kind"):
+@@ -18641,6 +18717,11 @@
+     # ByVal、次引數 ByRef），依公開語意型別皆 Integer
+     # +本樣本寬度守衛作 E 層變體形推定。
+     'getwlst|getwindowlist|3': ('I2,i2,I2', 0, 'E'),
++    # 第三十二輪 B：vbprint 公開 C 原型 E 層補入（推定）。
++    # Microsoft VBPRINT.C 原型 BOOL FAR PASCAL
++    # PrinterPort(LPSTR szPortName)，與既有 B 層
++    # PrinterName(LPSTR) 同形；LPSTR 作 ByVal String。
++    'vbprint|printerport|1': ('S4', 0, 'E'),
+ }
+ # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+ # 守衛衝突時才試，來源仍標 D 推定）
+@@ -18668,7 +18749,8 @@
+     'm4dll|v4init_undo': 'd4initundo', 'm4dll|v4open_error': 'c4OpenError',
+     'm4dll|v4read_lock': 'c4readlock', 'm4dll|v4safety': 'c4safety',
+     'm4dll|v4tag_name_error': 'c4tagNameError', 'm4dll|v4wait': 'c4wait',
+-    'user|loadcursor': 'LoadCursorByname',
++    # 第三十二輪 B：user|loadcursor 移除——擴池 donor 出現
++    # LoadCursorBynum 與既有 LoadCursorByname 衝突，非唯一
+     # 第二十九輪 B：user|setfocus 擴池 donor 衝突
+     # （PutFocus/APISetFocus）不唯一，移除推定候選。
+ }
+@@ -18679,7 +18761,7 @@
+     'ccfcurs|dwcreatecursorfromicon|4': ['ficon', 'fcur', 'hotx', 'hoty'], 'ccfcurs|dwdestroycursor|1': ['curs'],
+     'ccfcurs|dwgetcontrolhwnd|1': ['ctl'], 'ccfcurs|dwgetcursorposition|1': ['wnd'],
+     'ccfcurs|dwloadcursorfile|1': ['filename'], 'ccfcurs|dwsetcursorposition|3': ['wnd', 'xpos', 'ypos'],
+-    'ccfcurs|dwsetcursor|3': ['ctl', 'curs', 'staffpic_Click'], 'ccfcurs|dwsethwndcursor|3': ['wnd', 'curs', 'staffpic_Click'],
++
+     'ccfcurs|dwxpixelstotwips|1': ['pix'], 'ccfcurs|dwxtwipstopixels|1': ['twips'],
+     'ccfcurs|dwypixelstotwips|1': ['pix'], 'ccfcurs|dwytwipstopixels|1': ['twips'],
+     'ctlhwnd|controlhwnd|1': ['Ctl'], 'field100|flddirget|5': ['ctl', 'x', 'y', 'dirAbs', 'dirRel'],
+@@ -18766,8 +18848,8 @@
+     'pdqcomm|scancodes|2': ['Start', 'Text'], 'pdqcomm|setactiveport|1': ['Port'],
+     'pdqcomm|setcomerr|1': ['ErrNum'], 'pdqcomm|setcom|1': ['PortConfig'],
+     'pdqcomm|sethandshaking|1': ['Shake'], 'sound|scrlf|2': ['nVoice', 'nBytes'],
+-    'sound|scrlf|3': ['nVoice', 'lFrequency', 'nDuration'], 'sound|setvoicesound|3': ['nSource', 'Freq', 'nDuration'],
+-    'sound|voicequeuesize|2': ['nVoice', 'nBytes'], 'sound|waitsoundstate|1': ['State'],
++    'sound|scrlf|3': ['nVoice', 'lFrequency', 'nDuration'],
++    'sound|voicequeuesize|2': ['nVoice', 'nBytes'],
+     'toolhelp|classfirst|1': ['p'], 'toolhelp|classnext|1': ['p'],
+     'toolhelp|globalfirst|2': ['p', 'w'], 'toolhelp|globalnext|2': ['p', 'w'],
+     'toolhelp|localfirst|2': ['p', 'h'], 'toolhelp|localinfo|2': ['p', 'h'],
+@@ -18776,13 +18858,13 @@
+     'toolhelp|systemheapinfo|1': ['p'], 'toolhelp|taskfirst|1': ['p'],
+     'toolhelp|tasknext|1': ['p'], 'txtwnd|pdqprint|5': ['HCTRL', 'Text', 'X', 'Y', 'Attribute'],
+     'txtwnd|refreshnow|1': ['HCTRL'], 'txtwnd|wscroll|3': ['HCTRL', 'NumberOfLines', 'Attribute'],
+-    'user|appendmenu|4': ['hMenu', 'wFlags', 'wIDNewItem', 'lpNewItem'], 'user|closecomm|1': ['a'],
+-    'user|deletemenu|3': ['hMenu', 'nPosition', 'wFlags'], 'user|destroycursor|1': ['curs'],
++    'user|appendmenu|4': ['hMenu', 'wFlags', 'wIDNewItem', 'lpNewItem'],
++'user|destroycursor|1': ['curs'],
+     'user|drawicon|4': ['hdc', 'x', 'y', 'hIcon'], 'user|drawmenubar|1': ['hWnd'],
+     'user|exitwindows|2': ['dwReserved', 'wReturnCode'],
+     'user|flashwindow|2': ['hWnd', 'bInvert'], 'user|getfreesystemresources|1': ['Resource'],
+     'user|getkeystate|1': ['nVirtKey'], 'user|getmenuitemcount|1': ['hMenu'],
+-    'user|getmenuitemid|2': ['hMenu', 'nPos'], 'user|getmenustate|3': ['hMenu', 'wId', 'wFlags'],
++'user|getmenustate|3': ['hMenu', 'wId', 'wFlags'],
+     'user|getmenustring|5': ['hMenu', 'wIDItem', 'lpString', 'nMaxCount', 'wFlag'], 'user|getnextwindow|2': ['hWnd', 'wCmd'],
+     'user|getparent|1': ['wnd'], 'user|getsystemmenu|2': ['hWnd', 'bRevert'],
+     'user|getsystemmetrics|1': ['nIndex'], 'user|getwindowrect|2': ['hWnd', 'lpRect'],
+@@ -18790,13 +18872,13 @@
+     'user|getwindow|2': ['hWnd', 'wCmd'], 'user|hilitemenuitem|4': ['hWnd', 'hMenu', 'wIDHiliteItem', 'wHilite'],
+     'user|insertmenu|5': ['hMenu', 'nPosition', 'wFlags', 'wIDNewItem', 'lpNewItem'], 'user|loadcursor|2': ['h', 'lname'],
+     'user|loadmenu|2': ['hInstance', 'lpString'], 'user|messagebox|4': ['hWnd', 'lpText', 'lpCaption', 'wType'],
+-    'user|modifymenu|5': ['hMenu', 'nPosition', 'wFlags', 'wIDNewItem', 'lpString'], 'user|opencomm|3': ['a', 'b', 'c'],
++    'user|modifymenu|5': ['hMenu', 'nPosition', 'wFlags', 'wIDNewItem', 'lpString'],
+     'user|readcomm|3': ['nCid', 'lpBuf', 'nSize'], 'user|removemenu|3': ['hMenu', 'nPosition', 'wFlags'],
+-    'user|setcapture|1': ['wnd'], 'user|setcursorpos|2': ['xpos', 'ypos'],
++'user|setcursorpos|2': ['xpos', 'ypos'],
+     'user|setfocus|1': ['jWnd'], 'user|setmenu|2': ['hWnd', 'hMenu'],
+-    'user|setrect|5': ['lpRect', 'x1', 'y1', 'x2', 'y2'], 'user|setwindowpos|7': ['hWnd', 'hWndInsertAfter', 'x', 'y', 'cx', 'cy', 'wFlags'],
++
+     'user|showwindow|2': ['FALSE', 'nCmd'], 'user|unionrect|3': ['lpDestRect', 'lpSrc1Rect', 'lpSrc2Rect'],
+-    'user|writecomm|3': ['a', 'b', 'c'], 'vbisammx|vmxbof|2': ['DatasetNumber', 'Indx'],
++'vbisammx|vmxbof|2': ['DatasetNumber', 'Indx'],
+     'vbisammx|vmxclose|1': ['DatasetNumber'], 'vbisammx|vmxcreate|6': ['DatasetName', 'MaxPrimaryKeyLen', 'GroupSize', 'InitialAllocation', 'QuoteRecord', 'StandardFormat'],
+     'vbisammx|vmxdecode|3': ['InString', 'Frmat', 'ROutStructure'], 'vbisammx|vmxdelete|2': ['DatasetNumber', 'Right'],
+     'vbisammx|vmxencode|3': ['InStructure', 'Frmat', 'ROutString'], 'vbisammx|vmxeof|2': ['DatasetNumber', 'Indx'],
+@@ -18815,8 +18897,8 @@
+     'commdlg|getfiletitle|3': ['FName', 'Title', 'Size'], 'commdlg|getopenfilename|1': ['pOPENFILENAME'],
+     'commdlg|getsavefilename|1': ['pOPENFILENAME'], 'gdi|selectobject|2': ['hDC', 'hObject'],
+     'kernel|freelibrary|1': ['hinst'], 'kernel|freemodule|1': ['hinst'],
+-    'kernel|getmodulefilename|3': ['hModule', 'ModuleName', 'nSize'], 'kernel|getmodulehandle|1': ['ModuleName'],
+-    'kernel|getprivateprofileint|4': ['lpAppName', 'lpKeyName', 'nDefault', 'lpFileName'], 'kernel|gettempdrive|1': ['cDriveLetter'],
++
++'kernel|gettempdrive|1': ['cDriveLetter'],
+     'kernel|globalalloc|2': ['wFlags', 'dwBytes'], 'kernel|globalcompact|1': ['dwMinFree'],
+     'kernel|globalfree|1': ['hMem'], 'kernel|globallock|1': ['hMem'],
+     'kernel|globalunlock|1': ['hMem'], 'kernel|hmemcpy|3': ['lpDest', 'lpSource', 'dwBytes'],
+@@ -18828,7 +18910,7 @@
+     'qcard|getfreedestination|1': ['nSource'], 'qcard|returnblockdrag|5': ['hWnd', 'nFirst', 'nNumCards', 'x', 'y'],
+     'qcard|setactivecard|1': ['nCard'], 'toolhelp|modulefindhandle|2': ['me', 'hmo'],
+     'toolhelp|modulefindname|2': ['me', 'mn'], 'user|iswindow|1': ['hWnd'],
+-    'user|messagebeep|1': ['wType'], 'user|winhelp|4': ['hWnd', 'lpzFileName', 'wCmd', 'dwData'],
++    'user|messagebeep|1': ['wType'],
+     'vbcards|cardvalue|1': ['C'], 'vbcards|getcardback|1': ['C'],
+     'vbcards|getcardmisc|1': ['C'], 'vbcards|getcard|1': ['Card'],
+     'vbcards|iscardblack|1': ['C'], 'vbcards|iscardred|1': ['C'],
+@@ -18851,6 +18933,90 @@
+     'qpro200|deletet|3': ['Array', 'Elsize', 'Numels'],
+     'qpro200|parsestring|3': ['CurPos', 'Work', 'delimit'],
+     'getwlst|getwindowlist|3': ['hWndArray', 'nArrayMax', 'nMode'],
++    # 第三十二輪 B：vbprint 公開原型引數名（推定，來源同上）
++    'vbprint|printerport|1': ['szPortName'],
++    # 第三十二輪 B：donor 擴池（plan332 外 63 支 VB1）
++    # 引數名推定新增（唯一 donor 形，衝突不採）
++    'gdi|bitblt|9': ['destDC', 'X', 'Y', 'W', 'h', 'srcDC', 'XSrc', 'YSrc', 'Rop'],
++    'gdi|escape|5': ['hDC', 'nEscape', 'nCount', 'lplnData', 'lpOutData'],
++    'gdi|getdevicecaps|2': ['hDC', 'nIndex'],
++    'gdi|gettextextent|3': ['hDC', 'lpString', 'nCount'],
++    'gdi|setwindoworg|3': ['hDC', 'x', 'y'],
++    'kernel|getdrivetype|1': ['Drivenum'],
++    'kernel|getprivateprofilestring|6': ['lpApplicationName', 'lpKeyName', 'lpDefault', 'lpReturnedString', 'nSize', 'lpFileName'],
++    'kernel|getsystemdirectory|2': ['Buff', 'sizeBuf'],
++    'kernel|winexec|2': ['lpCmdLine', 'nCmdShow'],
++    'labnotes|controlhwnd|1': ['hCTL'],
++    'labnotes|cvc|1': ['c'],
++    'labnotes|cvd|1': ['D'],
++    'labnotes|cvi|1': ['i'],
++    'labnotes|cvl|1': ['L'],
++    'labnotes|cvs|1': ['S'],
++    'labnotes|getabs|1': ['Segment'],
++    'labnotes|inp|1': ['Port'],
++    'labnotes|interrupt|2': ['Registers', 'IntNum'],
++    'labnotes|mkc|1': ['c'],
++    'labnotes|mkd|1': ['D'],
++    'labnotes|mki|1': ['i'],
++    'labnotes|mkl|1': ['L'],
++    'labnotes|mks|1': ['S'],
++    'labnotes|monoprint|4': ['Msg', 'Row', 'Col', 'Attr'],
++    'labnotes|out|2': ['Port', 'Value'],
++    'labnotes|peek|1': ['SEG'],
++    'labnotes|poke|2': ['SEG', 'Dta'],
++    'labnotes|sadd|1': ['Var'],
++    'labnotes|seg|1': ['Var'],
++    'labnotes|sseg|1': ['Var'],
++    'labnotes|varptr|1': ['Var'],
++    'labnotes|varseg|1': ['Var'],
++    'msdos|msdos|1': ['Regs'],
++    'msdos|ofsof|1': ['V'],
++    'msdos|segof|1': ['V'],
++    'neodll1|fillregion|4': ['DC', 'Ppt', 'SizeCnt', 'Tcolor'],
++    'neodll1|getdiskfree|1': ['Drivenum'],
++    'neodll1|getdisksize|1': ['Drivenum'],
++    'qpro|compact|1': ['Old'],
++    'qpro|deletet|3': ['Array', 'ElSize', 'NumEls'],
++    'qpro|errormsg|1': ['ErrorNum'],
++    'qpro|exist|1': ['FileName'],
++    'qpro|fcreate|1': ['FileName'],
++    'qpro|fgetah|4': ['FileName', 'Array', 'ElSize', 'NumEls'],
++    'qpro|filesize|1': ['FileName'],
++    'qpro|fputah|4': ['FileName', 'Array', 'ElSize', 'NumEls'],
++    'qpro|killfile|1': ['FileName'],
++    'qpro|seterror|1': ['ErrNum'],
++    'sound|setvoicequeuesize|2': ['nVoice', 'nBytes'],
++    'sql|sqlcursorclose|3': ['User', 'Cursor', 'SqlControl'],
++    'sql|sqlcursoropen|2': ['User', 'SqlControl'],
++    'sql|sqldescribecolumn|5': ['User', 'Cursor', 'SqlControl', 'ColumnNumber', 'SqlColumn'],
++    'sql|sqldescribetable|4': ['User', 'Cursor', 'SqlControl', 'SqlTable'],
++    'sql|sqlexecute|4': ['User', 'Cursor', 'SqlControl', 'QueryText'],
++    'sql|sqlfetchfirst|4': ['User', 'Cursor', 'SqlControl', 'RecordBuffer'],
++    'sql|sqlfetchlast|4': ['User', 'Cursor', 'SqlControl', 'RecordBuffer'],
++    'sql|sqlfetchnext|4': ['User', 'Cursor', 'SqlControl', 'RecordBuffer'],
++    'sql|sqlfetchpositioned|5': ['User', 'Cursor', 'SqlControl', 'RecordPosition', 'RecordBuffer'],
++    'sql|sqlfetchprevious|4': ['User', 'Cursor', 'SqlControl', 'RecordBuffer'],
++    'sql|sqlgetstatus|4': ['User', 'Cursor', 'SqlControl', 'SqlStatus'],
++    'sql|sqllogin|3': ['SqlControl', 'UserName', 'UserPassword'],
++    'sql|sqllogout|2': ['User', 'SqlControl'],
++    'user|buildcommdcb|2': ['lpDef', 'lpDCB'],
++    'user|clearcommbreak|1': ['nCid'],
++    'user|drawfocusrect|2': ['hDC', 'lpRect'],
++    'user|flushcomm|2': ['nCid', 'nQueue'],
++    'user|getclassword|2': ['hWnd', 'nIndex'],
++    'user|getcommerror|2': ['nCid', 'COMSTAT'],
++    'user|getcommeventmask|2': ['nCid', 'nEvtMask'],
++    'user|getcommstate|2': ['nCid', 'DCB'],
++    'user|getcursorpos|1': ['lpPoint'],
++    'user|gettabbedtextextent|5': ['hDC', 'lpString', 'nCount', 'nTabPositions', 'lpnTabStopPositions'],
++    'user|ischaralphanumeric|1': ['cChar'],
++    'user|scrolldc|7': ['hDC', 'dx', 'dy', 'lprcScroll', 'lprcClip', 'hRgnUpdate', 'lprcUpdate'],
++    'user|sendmessage|4': ['hWnd', 'wMsg', 'wParam', 'lParam'],
++    'user|setactivewindow|1': ['hWnd'],
++    'user|setcommeventmask|2': ['nCid', 'nEvtMask'],
++    'user|setcommstate|1': ['DCB'],
++    'user|showcursor|1': ['bShow'],
++    'user|tabbedtextout|8': ['hDC', 'x', 'y', 'lpString', 'nCount', 'nTabPositions', 'lpnTabStopPos', 'nTabO'],
+ }
+ _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
+                         "A": "Any", "F": "Single", "D": "Double",
+@@ -19399,6 +19565,8 @@
+                     insn["operands"][1], set()).add(insn["operands"][0])
+     # 第二十九輪 B：呼叫端標記序列（desc -> [標記 tuple]）
+     caller_markers_by_desc = {}
++    # 第三十二輪 B：擴充標記序列（合併推定層專用，不改 v29 口徑）
++    caller_markers32_by_desc = {}
+     for d in seg_data:
+         _ins = d["insns"]
+         for _i, _insn in enumerate(_ins):
+@@ -19409,6 +19577,10 @@
+                 if len(_mk) == _insn["operands"][0]:
+                     caller_markers_by_desc.setdefault(
+                         _insn["operands"][1], []).append(tuple(_mk))
++                _mk32 = _vb32_caller_markers(_ins, _i)
++                if len(_mk32) == _insn["operands"][0]:
++                    caller_markers32_by_desc.setdefault(
++                        _insn["operands"][1], []).append(tuple(_mk32))
+     proc_label, proc_name_source, call_names = {}, {}, {}
+     proc_signature = {}
+     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
+@@ -19606,6 +19778,76 @@
+                     _sig["source"] += (
+                         "；標準事件形狀型別推定（未綁定事件、"
+                         "存取形判別一致，推定明標，不計證實）")
++            # 第三十二輪 B：合併證據推定（推定分開計；逐位置
++            # tile 證實/partial slot/呼叫端擴充標記/事件形狀/
++            # v27 推定合併，衝突即不採，全填滿才計完整推定）
++            _sig["types_combined_inferred"] = None
++            _sig["complete_combined_inferred"] = False
++            if (ev is None and desc and _sig.get("kind_proven")
++                    and not _sig.get("types_proven")
++                    and _sig.get("nparam")
++                    and (_call_nargs is None
++                         or _call_nargs == _sig.get("nparam"))):
++                _n = _sig["nparam"]
++                _types = [None] * _n
++                _ok = True
++                def _fill(_pos, _t):
++                    nonlocal _ok
++                    if _t is None:
++                        return
++                    if _types[_pos] and _types[_pos] != _t:
++                        _ok = False
++                    else:
++                        _types[_pos] = _t
++                _by_frame = _vb28_param_access(
++                    proc["insns"],
++                    _vb28_tpls.get(desc["words"][10], [])
++                    if len(desc["words"]) > 10 else [],
++                    _shared_all)
++                if _sig.get("param_desc_tile"):
++                    for _pos, _prm in enumerate(_sig["params"]):
++                        if _prm.get("proven"):
++                            _fill(_pos, _prm.get("type"))
++                        else:
++                            _ent = _by_frame.get(
++                                _prm.get("frame_offset"))
++                            if _ent:
++                                _fill(_pos, _vb32_slot_classify(
++                                    _ent["mn"], _ent["nexts"]))
++                elif (desc["words"][7] >> 8) * 2 == 4 * _n:
++                    for _pos in range(_n):
++                        _ent = _by_frame.get(6 + 4 * (_n - 1 - _pos))
++                        if _ent:
++                            _fill(_pos, _vb32_slot_classify(
++                                _ent["mn"], _ent["nexts"]))
++                for _pos in range(_n):
++                    _vals = {_m[_pos][0] for _m in
++                             caller_markers32_by_desc.get(
++                                 desc["desc_off"], [])
++                             if len(_m) == _n and _m[_pos][0]}
++                    if len(_vals) > 1:
++                        _ok = False
++                    elif _vals:
++                        _fill(_pos, next(iter(_vals)))
++                if _sig.get("types_event_shape_inferred"):
++                    for _pos, _t in enumerate(
++                            _sig["types_event_shape_inferred"]):
++                        _fill(_pos, _t)
++                if _sig.get("types_inferred"):
++                    for _pos, _t in enumerate(
++                            _sig["types_inferred"]):
++                        _fill(_pos, _t)
++                if _ok and all(_types):
++                    _sig["types_combined_inferred"] = list(_types)
++                    _sig["complete_combined_inferred"] = bool(
++                        _sig.get("kind") == "Sub"
++                        or _sig.get("return_type"))
++                    for _prm, _t in zip(_sig["params"], _types):
++                        _prm["type_combined_inferred"] = _t
++                    _sig["source"] += (
++                        "；合併證據型別推定（tile/partial slot/"
++                        "呼叫端標記/事件形狀逐位置合併，衝突不採，"
++                        "推定明標，不計證實）")
+             _sig["text"] = _vb23_signature_text(label, _sig)
+             proc_signature[(seg_idx, i)] = _sig
+     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
+@@ -19917,6 +20159,12 @@
+     total["sig_full_with_event_shape_inferred"] = (
+         total["sig_full_proven"]
+         + total["sig_full_event_shape_inferred"])
++    # 第三十二輪 B：合併證據推定完整（分開計）
++    total["sig_full_combined_inferred"] = sum(
++        1 for s in _sigs if s.get("complete_combined_inferred"))
++    total["sig_full_with_combined_inferred"] = (
++        total["sig_full_proven"]
++        + total["sig_full_combined_inferred"])
+     total["sig_functions"] = sum(1 for s in _sigs
+                                  if s.get("kind") == "Function")
+     total["sig_subs"] = sum(1 for s in _sigs

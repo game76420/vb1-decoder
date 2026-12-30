@@ -1,0 +1,65 @@
+dict_keys(['sample', 'mod', 'seg', 'name', 'desc', 'event', 'kind', 'ret', 'nparam', 'kp', 'np', 'tp', 'tile', 'types', 'byref', 'proven', 'call_nargs', 'complete_inferred', 'complete_caller_inferred', 'types_caller_inferred', 'complete_event_shape_inferred', 'types_event_shape_inferred', 'types_inferred', 'complete_combined_inferred', 'types_combined_inferred', 'words'])
+49
+GradeBook302 seg4_Proc14 ['Integer', 'Integer']
+GradeBook302 seg5_Proc9 ['Integer', 'Integer']
+GradeBook302 seg5_Proc10 ['Integer', 'Integer']
+GradeBook302 seg7_Proc17 ['String']
+GroceryManager202 seg4_Proc7 ['Integer', 'String']
+GroceryManager202 seg4_Proc8 ['String', 'Integer', 'Integer', 'String']
+GroceryManager202 seg4_Proc9 ['String', 'Integer', 'String', 'String']
+GroceryManager202 seg4_Proc10 ['Integer', 'Integer']
+GroceryManager202 seg4_Proc11 ['Integer', 'String']
+GroceryManager202 seg4_Proc18 ['Object', 'Integer']
+GroceryManager202 seg4_Proc20 ['String', 'String']
+GroceryManager202 seg4_Proc23 ['Integer']
+GroceryManager202 seg4_Proc24 ['Integer']
+GroceryManager202 seg4_Proc25 ['Integer']
+GroceryManager202 seg4_Proc26 ['Integer']
+GroceryManager202 seg4_Proc27 ['Integer']
+GroceryManager202 seg4_Proc28 ['Integer']
+GroceryManager202 seg4_Proc31 ['Integer']
+GroceryManager202 seg4_Proc33 ['Integer']
+GroceryManager202 seg4_Proc35 ['Integer']
+GroceryManager202 seg4_Proc36 ['Integer']
+GroceryManager202 seg4_Proc41 ['Integer']
+GroceryManager202 seg4_Proc44 ['Integer']
+GroceryManager202 seg10_Proc28 ['String']
+GroceryManager202 seg10_Proc42 ['String']
+GroceryManager202 seg14_Proc21 ['Integer', 'Integer']
+Measures11 seg5_Proc15 ['String', 'String']
+Measures11 diaArea_Proc11 ['Integer', 'Double', 'String']
+Measures11 diaLength_Proc9 ['Integer', 'Double', 'String']
+Measures11 diaVolume_Proc10 ['Integer', 'Double', 'String']
+Measures11 diaWeight_Proc12 ['Integer', 'Double', 'String']
+Measures11 diaWork_Proc7 ['Integer', 'Double', 'String']
+Measures11 diaPressure_Proc12 ['Integer', 'Double', 'String']
+Measures11 diaPower_Proc8 ['Integer', 'Double', 'String']
+Measures11 diaVelocity_Proc10 ['Integer', 'Double', 'String']
+Measures11 diaDensity_Proc5 ['Integer', 'Double', 'String']
+Measures11 diaAcceleration_Proc10 ['Integer', 'Double', 'String']
+Measures11 diaAngles_Proc6 ['Integer', 'Double', 'String']
+Measures11 diaTime_Proc12 ['Integer', 'Double', 'String']
+Measures11 diaBitsBytes_Proc8 ['Integer', 'Double', 'String']
+PrintSwitch13 seg5_Proc0 ['String', 'String', 'String', 'String', 'Integer']
+ViaPrint PrintInform_Proc5 ['Integer']
+ViaPrint PrintInform_Proc6 ['Integer']
+WinBond31a seg4_Proc2 ['Long']
+DBLMATCH.EXE seg4_Proc14 ['String', 'Integer']
+NEDWORLD.EXE seg4_Proc22 ['Long']
+ACCORD.EXE seg4_Proc8 ['String']
+BOGLE.EXE Boglefrm_Proc0 ['String']
+3DXWD.EXE seg5_Proc0 ['Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single']
+Counter({'GroceryManager202': 22, 'Measures11': 14, 'GradeBook302': 4, 'ViaPrint': 2, 'PrintSwitch13': 1, 'WinBond31a': 1, 'DBLMATCH.EXE': 1, 'NEDWORLD.EXE': 1, 'ACCORD.EXE': 1, 'BOGLE.EXE': 1, '3DXWD.EXE': 1})
+{'sample': 'PrintEnvelope', 'dll': 'PrintEnv.DLL', 'name': 'PrinterDialog', 'nargs': 1, 'frame': None, 'calls': 0, 'ret': 'Integer', 'arg_types': []}
+{'sample': 'QDialer', 'dll': 'QPRO200.DLL', 'name': 'EnumWins', 'nargs': 2, 'frame': 6, 'calls': 2, 'ret': 'Integer', 'arg_types': [['Integer', True, '強推定'], ['Any', False, '推定']]}
+{'sample': 'QDialer', 'dll': 'QPRO200.DLL', 'name': 'SortT', 'nargs': 6, 'frame': None, 'calls': 0, 'ret': None, 'arg_types': []}
+{'sample': 'QDialer', 'dll': 'QPRO200.DLL', 'name': 'SortT2', 'nargs': 6, 'frame': 14, 'calls': 2, 'ret': None, 'arg_types': [['Integer', True, '強推定'], ['Integer', True, '強推定'], ['Any', False, '推定'], ['Integer', True, '強推定'], ['Integer', True, '強推定'], ['Integer', True, '強推定']]}
+{'sample': 'WindowsMailManager', 'dll': 'jqwk.dll', 'name': 'Jlongtoqwk', 'nargs': 5, 'frame': None, 'calls': 0, 'ret': None, 'arg_types': []}
+{'sample': 'WindowsMailManager', 'dll': 'jqwk.dll', 'name': 'JQWKToLong', 'nargs': 4, 'frame': None, 'calls': 2, 'ret': 'Long', 'arg_types': [['Any', False, '推定'], ['Any', False, '推定'], ['Any', False, '推定'], ['Any', False, '推定']]}
+{'sample': 'MultiLabel', 'dll': 'QPRO200.DLL', 'name': 'Find', 'nargs': None, 'frame': None, 'calls': 0, 'ret': None, 'arg_types': []}
+{'sample': 'NetChess', 'dll': 'CHESS.DLL', 'name': 'Test', 'nargs': 1, 'frame': None, 'calls': 0, 'ret': 'Integer', 'arg_types': []}
+{'sample': 'NetChess', 'dll': 'CHESS.DLL', 'name': 'TestString', 'nargs': 1, 'frame': None, 'calls': 0, 'ret': 'Long', 'arg_types': []}
+{'sample': 'ViaPrint', 'dll': 'c:\\test\\mhelp.vbx', 'name': 'MhPeekByte', 'nargs': None, 'frame': None, 'calls': 0, 'ret': 'Integer', 'arg_types': []}
+{'sample': 'ViaPrint', 'dll': 'c:\\test\\mhelp.vbx', 'name': 'MhPokeByte', 'nargs': None, 'frame': None, 'calls': 0, 'ret': None, 'arg_types': []}
+{'sample': 'NEDWORLD.EXE', 'dll': 'NEDCALC.DLL', 'name': 'Stab_NED', 'nargs': 4, 'frame': None, 'calls': 3, 'ret': 'Integer', 'arg_types': [['String', True, '推定'], ['Any', False, '推定'], ['Any', False, '推定'], ['Any', False, '推定']]}
+{'sample': 'NEDWORLD.EXE', 'dll': 'NEDCALC.DLL', 'name': 'Train_NED', 'nargs': 5, 'frame': None, 'calls': 1, 'ret': 'Integer', 'arg_types': [['String', True, '推定'], ['Any', False, '推定'], ['Any', False, '推定'], ['Any', False, '推定'], ['Any', False, '推定']]}

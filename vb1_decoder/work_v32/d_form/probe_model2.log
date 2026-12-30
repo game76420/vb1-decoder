@@ -1,0 +1,420 @@
+
+== work_v16/blind_vb2/samples/ZIPIT21_ZIP/extracted/MHEN200.VBX
+-- Button defname='MhCommand' nprops=11 model_off=6228
+     0 Name                     common -1
+     1 hWnd                     common -3
+     2 BackColor                common -4
+     3 ForeColor                common -5
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+     8 Enabled                  common -10
+     9 Visible                  common -11
+    10 MousePointer             common -12
+-- Edit defname='MhInput' nprops=12 model_off=5494
+     0 AutoTerminate            custom type=1 default=664 (0x00000298)
+     1 Change                   custom type=0 default=0 (0x00000000)
+     2 hWnd                     common -3
+     3 BackColor                common -4
+     4 ForeColor                common -5
+     5 Left                     common -6
+     6 Top                      common -7
+     7 Width                    common -8
+     8 LinkClose                custom type=0 default=0 (0x00000000)
+     9 LinkError                custom type=1 default=703 (0x000002bf)
+    10 LinkOpen                 custom type=1 default=731 (0x000002db)
+    11 Height                   common -9
+-- ListBox defname='MhFileList' nprops=18 model_off=8280
+     0 Change                   custom type=0 default=0 (0x00000000)
+     1 ChangePath               custom type=0 default=0 (0x00000000)
+     2 ChangePattern            custom type=0 default=0 (0x00000000)
+     3 Name                     common -1
+     4 Close                    custom type=0 default=0 (0x00000000)
+     5 Index                    common -2
+     6 hWnd                     common -3
+     7 BackColor                common -4
+     8 ForeColor                common -5
+     9 Left                     common -6
+    10 Top                      common -7
+    11 Width                    common -8
+    12 Height                   common -9
+    13 Enabled                  common -10
+    14 Visible                  common -11
+    15 MousePointer             common -12
+    16 Move                     custom type=0 default=0 (0x00000000)
+    17 Resize                   custom type=0 default=0 (0x00000000)
+-- Mh3dButn defname='Mh3dButn' nprops=51 model_off=6908
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Parent                   common -21
+     3 BackColor                common -4
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+     8 Enabled                  common -10
+     9 Visible                  common -11
+    10 MousePointer             common -12
+    11 Caption                  common -13
+    12 FontName                 common -14
+    13 FontSize                 common -19
+    14 FontBold                 common -15
+    15 FontItalic               common -16
+    16 FontStrikethru           common -17
+    17 FontUnderline            common -18
+    18 DragMode                 common -22
+    19 DragIcon                 common -23
+    20 TabIndex                 common -20
+    21 TabStop                  common -25
+    22 Tag                      common -26
+    23 PictureUp                custom type=41484 default=0 (0x00000000)
+    24 PictureDown              custom type=41484 default=0 (0x00000000)
+    25 Autosize                 custom type=17412 default=1 (0x00000001)
+    26 ForeColor                common -5
+    27 Alignment                custom type=17414 default=0 (0x00000000)
+    28 FontTransParent          custom type=17412 default=0 (0x00000000)
+    29 MultiLine                custom type=17412 default=0 (0x00000000)
+    30 StateButton              custom type=17412 default=0 (0x00000000)
+    31 Value                    custom type=17412 default=0 (0x00000000)
+    32 PictureTop               custom type=17410 default=0 (0x00000000)
+    33 PictureLeft              custom type=17410 default=0 (0x00000000)
+    34 PictureRight             custom type=17410 default=0 (0x00000000)
+    35 PictureBottom            custom type=17410 default=0 (0x00000000)
+    36 CaptionTop               custom type=17410 default=0 (0x00000000)
+    37 CaptionLeft              custom type=17410 default=0 (0x00000000)
+    38 CaptionRight             custom type=17410 default=0 (0x00000000)
+    39 CaptionBottom            custom type=17410 default=0 (0x00000000)
+    40 PictureUpFocus           custom type=41484 default=0 (0x00000000)
+    41 PictureDownFocus         custom type=41484 default=0 (0x00000000)
+    42 PicturePressed           custom type=41484 default=0 (0x00000000)
+    43 BorderColor              custom type=17413 default=0 (0x00000000)
+    44 LightColor               custom type=17413 default=0 (0x00000000)
+    45 OuterFillColor           custom type=17413 default=0 (0x00000000)
+    46 ShadowColor              custom type=17413 default=0 (0x00000000)
+    47 Style                    custom type=19462 default=0 (0x00000000)
+    48 TextColor                custom type=17413 default=0 (0x00000000)
+    49 TextFillColor            custom type=17413 default=0 (0x00000000)
+    50 PictureDisabled          custom type=41484 default=0 (0x00000000)
+-- MhCommand defname='MhCommand' nprops=32 model_off=6226
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Parent                   common -21
+     3 BackColor                common -4
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+     8 Enabled                  common -10
+     9 Visible                  common -11
+    10 MousePointer             common -12
+    11 Caption                  common -13
+    12 FontName                 common -14
+    13 FontSize                 common -19
+    14 FontBold                 common -15
+    15 FontItalic               common -16
+    16 FontStrikethru           common -17
+    17 FontUnderline            common -18
+    18 DragMode                 common -22
+    19 DragIcon                 common -23
+    20 TabIndex                 common -20
+    21 TabStop                  common -25
+    22 Tag                      common -26
+    23 PictureUp                custom type=41484 default=0 (0x00000000)
+    24 PictureDown              custom type=41484 default=0 (0x00000000)
+    25 Autosize                 custom type=17412 default=0 (0x00000000)
+    26 ForeColor                common -5
+    27 Alignment                custom type=17414 default=0 (0x00000000)
+    28 FontTransParent          custom type=17412 default=0 (0x00000000)
+    29 MultiLine                custom type=17412 default=0 (0x00000000)
+    30 StateButton              custom type=17412 default=0 (0x00000000)
+    31 Value                    custom type=17412 default=0 (0x00000000)
+-- MhFlip defname='MhFlip' nprops=56 model_off=9066
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Parent                   common -21
+     3 BackColor                common -4
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+     8 Enabled                  common -10
+     9 Visible                  common -11
+    10 MousePointer             common -12
+    11 DragMode                 common -22
+    12 DragIcon                 common -23
+    13 TabIndex                 common -20
+    14 TabStop                  common -25
+    15 Tag                      common -26
+    16 BorderColor              custom type=41477 default=0 (0x00000000)
+    17 LightColor               custom type=41477 default=0 (0x00000000)
+    18 ShadowColor              custom type=41477 default=0 (0x00000000)
+    19 Style                    custom type=41478 default=0 (0x00000000)
+    20 Value                    custom type=41478 default=0 (0x00000000)
+    21 FillColor                custom type=41477 default=0 (0x00000000)
+    22 Picture1Up               custom type=41484 default=0 (0x00000000)
+    23 Picture1Down             custom type=41484 default=0 (0x00000000)
+    24 Picture2Up               custom type=41484 default=0 (0x00000000)
+    25 Picture2Down             custom type=41484 default=0 (0x00000000)
+    26 AutoSize                 custom type=41476 default=-1 (0xffffffff)
+    27 FontName                 common -14
+    28 FontSize                 common -19
+    29 FontBold                 common -15
+    30 FontItalic               common -16
+    31 FontStrikethru           common -17
+    32 FontUnderline            common -18
+    33 Alignment                custom type=41478 default=0 (0x00000000)
+    34 Multiline                custom type=41476 default=-1 (0xffffffff)
+    35 FontTransparent          custom type=41476 default=-1 (0xffffffff)
+    36 Picture1Top              custom type=9218 default=0 (0x00000000)
+    37 Picture1Left             custom type=9218 default=0 (0x00000000)
+    38 Picture1Right            custom type=9218 default=0 (0x00000000)
+    39 Picture1Bottom           custom type=9218 default=0 (0x00000000)
+    40 Caption1Top              custom type=9218 default=0 (0x00000000)
+    41 Caption1Left             custom type=9218 default=0 (0x00000000)
+    42 Caption1Right            custom type=9218 default=0 (0x00000000)
+    43 Caption1Bottom           custom type=9218 default=0 (0x00000000)
+    44 Caption1                 custom type=41473 default=0 (0x00000000)
+    45 Caption2                 custom type=41473 default=0 (0x00000000)
+    46 Caption2Left             custom type=9218 default=0 (0x00000000)
+    47 Caption2Right            custom type=9218 default=0 (0x00000000)
+    48 Caption2Bottom           custom type=9218 default=0 (0x00000000)
+    49 Caption2Top              custom type=9218 default=0 (0x00000000)
+    50 Picture2Top              custom type=9218 default=0 (0x00000000)
+    51 Picture2Left             custom type=9218 default=0 (0x00000000)
+    52 Picture2Right            custom type=9218 default=0 (0x00000000)
+    53 Picture2Bottom           custom type=9218 default=0 (0x00000000)
+    54 TextColor                custom type=41477 default=0 (0x00000000)
+    55 TextFillColor            custom type=41477 default=0 (0x00000000)
+-- MhHScroll defname='MhHScroll' nprops=22 model_off=4100
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Enabled                  common -10
+     7 Visible                  common -11
+     8 MousePointer             common -12
+     9 DragMode                 common -22
+    10 DragIcon                 common -23
+    11 TabIndex                 common -20
+    12 TabStop                  common -25
+    13 Tag                      common -26
+    14 LargeUp                  custom type=17410 default=1 (0x00000001)
+    15 LargeDown                custom type=17410 default=1 (0x00000001)
+    16 Max                      custom type=17410 default=32767 (0x00007fff)
+    17 Min                      custom type=17410 default=0 (0x00000000)
+    18 SmallUp                  custom type=17410 default=1 (0x00000001)
+    19 SmallDown                custom type=17410 default=1 (0x00000001)
+    20 Value                    custom type=17410 default=0 (0x00000000)
+    21 Parent                   common -21
+-- MhInput defname='MhInput' nprops=46 model_off=5492
+     0 BackColor                common -4
+     1 BorderStyle              custom type=17414 default=0 (0x00000000)
+     2 Name                     common -1
+     3 DragIcon                 common -23
+     4 DragMode                 common -22
+     5 Enabled                  common -10
+     6 FieldType                custom type=17414 default=0 (0x00000000)
+     7 FontBold                 common -15
+     8 FontName                 common -14
+     9 FontSize                 common -19
+    10 FontStrikethru           common -17
+    11 FontUnderline            common -18
+    12 ForeColor                common -5
+    13 Height                   common -9
+    14 Index                    common -2
+    15 Left                     common -6
+    16 LinkItem                 custom type=17409 default=0 (0x00000000)
+    17 LinkMode                 custom type=17410 default=0 (0x00000000)
+    18 LinkTimeOut              custom type=17410 default=0 (0x00000000)
+    19 LinkTopic                custom type=17409 default=0 (0x00000000)
+    20 Mask                     custom type=17409 default=0 (0x00000000)
+    21 MousePointer             common -12
+    22 Parent                   common -21
+    23 PassChar                 custom type=17409 default=0 (0x00000000)
+    24 Position                 custom type=19459 default=0 (0x00000000)
+    25 TabIndex                 common -20
+    26 TabStop                  common -25
+    27 Tag                      common -26
+    28 common-28                common -28
+    29 TextLen                  custom type=17411 default=0 (0x00000000)
+    30 Top                      common -7
+    31 Undo                     custom type=19458 default=0 (0x00000000)
+    32 Visible                  common -11
+    33 Width                    common -8
+    34 ScrollBars               custom type=17414 default=0 (0x00000000)
+    35 MultiLine                custom type=17412 default=0 (0x00000000)
+    36 Alignment                custom type=17414 default=0 (0x00000000)
+    37 CaretInsert              custom type=17410 default=0 (0x00000000)
+    38 CaretOverStrike          custom type=17410 default=0 (0x00000000)
+    39 WordWrap                 custom type=17412 default=0 (0x00000000)
+    40 TextRaw                  custom type=19457 default=0 (0x00000000)
+    41 SelStart                 custom type=19459 default=0 (0x00000000)
+    42 SelLength                custom type=19459 default=0 (0x00000000)
+    43 SelText                  custom type=19457 default=0 (0x00000000)
+    44 FontItalic               common -16
+    45 Indent                   custom type=17410 default=0 (0x00000000)
+-- MhMDI defname='MhMDI' nprops=42 model_off=9876
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Parent                   common -21
+     3 BackColor                common -4
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+     8 Enabled                  common -10
+     9 Visible                  common -11
+    10 MousePointer             common -12
+    11 DragMode                 common -22
+    12 DragIcon                 common -23
+    13 TabIndex                 common -20
+    14 TabStop                  common -25
+    15 Tag                      common -26
+    16 Caption                  common -13
+    17 BorderStyle              custom type=9222 default=0 (0x00000000)
+    18 Icon                     custom type=41484 default=0 (0x00000000)
+    19 ArrangeIcons             custom type=3074 default=0 (0x00000000)
+    20 Picture                  custom type=41484 default=0 (0x00000000)
+    21 WindowState              custom type=9222 default=0 (0x00000000)
+    22 ControlBox               custom type=9220 default=0 (0x00000000)
+    23 MinButton                custom type=9220 default=0 (0x00000000)
+    24 MaxButton                custom type=9220 default=0 (0x00000000)
+    25 RedrawMode               custom type=8710 default=0 (0x00000000)
+    26 ForeColor                common -5
+    27 ScaleHeight              custom type=17411 default=0 (0x00000000)
+    28 ScaleWidth               custom type=17411 default=0 (0x00000000)
+    29 Active                   custom type=14340 default=0 (0x00000000)
+    30 ScrollBars               custom type=17414 default=0 (0x00000000)
+    31 VScrollMin               custom type=17410 default=0 (0x00000000)
+    32 VScrollMax               custom type=17410 default=0 (0x00000000)
+    33 VScrollValue             custom type=17410 default=0 (0x00000000)
+    34 VScrollSmallChange       custom type=17410 default=0 (0x00000000)
+    35 VScrollLargeChange       custom type=17410 default=0 (0x00000000)
+    36 HScrollMin               custom type=17410 default=0 (0x00000000)
+    37 HScrollMax               custom type=17410 default=0 (0x00000000)
+    38 HScrollValue             custom type=17410 default=0 (0x00000000)
+    39 HScrollSmallChange       custom type=17410 default=0 (0x00000000)
+    40 HScrollLargeChange       custom type=17410 default=0 (0x00000000)
+    41 InstantScrollBars        custom type=8708 default=0 (0x00000000)
+-- MhTagBox defname='MhTagBox' nprops=40 model_off=4556
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Enabled                  common -10
+     7 Visible                  common -11
+     8 MousePointer             common -12
+     9 DragMode                 common -22
+    10 DragIcon                 common -23
+    11 TabIndex                 common -20
+    12 TabStop                  common -25
+    13 Tag                      common -26
+    14 FontName                 common -14
+    15 FontSize                 common -19
+    16 FontBold                 common -15
+    17 FontItalic               common -16
+    18 FontStrikethru           common -17
+    19 FontUnderline            common -18
+    20 Parent                   common -21
+    21 BackColor                common -4
+    22 ForeColor                common -5
+    23 List                     custom type=19713 default=0 (0x00000000)
+    24 Tagged                   custom type=19714 default=0 (0x00000000)
+    25 ListCount                custom type=18434 default=0 (0x00000000)
+    26 ListIndex                custom type=19458 default=0 (0x00000000)
+    27 Sorted                   custom type=17414 default=1 (0x00000001)
+    28 FindString               custom type=19457 default=0 (0x00000000)
+    29 FoundString              custom type=19458 default=0 (0x00000000)
+    30 SelectedCount            custom type=18434 default=0 (0x00000000)
+    31 TopIndex                 custom type=19458 default=0 (0x00000000)
+    32 ClearBox                 custom type=19458 default=0 (0x00000000)
+    33 ScreenUpdate             custom type=17412 default=1 (0x00000001)
+    34 MultiColumn              custom type=17412 default=0 (0x00000000)
+    35 SingleSelect             custom type=17412 default=0 (0x00000000)
+    36 ExtendedSelect           custom type=17412 default=0 (0x00000000)
+    37 HorizScroll              custom type=17412 default=0 (0x00000000)
+    38 ColumnWidth              custom type=17666 default=0 (0x00000000)
+    39 (About)                  custom type=18433 default=0 (0x00000000)
+-- MhThreed defname='MhThreed' nprops=43 model_off=5976
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Enabled                  common -10
+     7 Visible                  common -11
+     8 DragMode                 common -22
+     9 DragIcon                 common -23
+    10 Tag                      common -26
+    11 FontName                 common -14
+    12 FontSize                 common -19
+    13 FontBold                 common -15
+    14 FontItalic               common -16
+    15 FontStrikethru           common -17
+    16 FontUnderline            common -18
+    17 Parent                   common -21
+    18 BackColor                common -4
+    19 ForeColor                common -5
+    20 BorderColor              custom type=17413 default=0 (0x00000000)
+    21 ShadowColor              custom type=17413 default=0 (0x00000000)
+    22 LightColor               custom type=17413 default=0 (0x00000000)
+    23 OuterFillColor           custom type=41477 default=0 (0x00000000)
+    24 FillColor                custom type=17413 default=0 (0x00000000)
+    25 InnerTop                 custom type=17410 default=0 (0x00000000)
+    26 InnerLeft                custom type=17410 default=0 (0x00000000)
+    27 InnerRight               custom type=17410 default=0 (0x00000000)
+    28 InnerBottom              custom type=17410 default=0 (0x00000000)
+    29 Min                      custom type=17410 default=0 (0x00000000)
+    30 Max                      custom type=17410 default=32767 (0x00007fff)
+    31 Value                    custom type=17410 default=0 (0x00000000)
+    32 Alignment                custom type=17414 default=0 (0x00000000)
+    33 Caption                  common -13
+    34 Style                    custom type=17414 default=0 (0x00000000)
+    35 TextFillColor            custom type=41477 default=0 (0x00000000)
+    36 TextColor                custom type=17413 default=0 (0x00000000)
+    37 MultiLine                custom type=17412 default=0 (0x00000000)
+    38 MousePointer             common -12
+    39 TabIndex                 common -20
+    40 VerticalFill             custom type=17412 default=0 (0x00000000)
+    41 ReverseFill              custom type=17412 default=0 (0x00000000)
+    42 ScaleMode                custom type=17414 default=0 (0x00000000)
+-- MhVScroll defname='MhVScroll' nprops=22 model_off=3878
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Enabled                  common -10
+     7 Visible                  common -11
+     8 MousePointer             common -12
+     9 DragMode                 common -22
+    10 DragIcon                 common -23
+    11 TabIndex                 common -20
+    12 TabStop                  common -25
+    13 Tag                      common -26
+    14 LargeUp                  custom type=17410 default=1 (0x00000001)
+    15 LargeDown                custom type=17410 default=1 (0x00000001)
+    16 Max                      custom type=17410 default=32767 (0x00007fff)
+    17 Min                      custom type=17410 default=0 (0x00000000)
+    18 SmallUp                  custom type=17410 default=1 (0x00000001)
+    19 SmallDown                custom type=17410 default=1 (0x00000001)
+    20 Value                    custom type=17410 default=0 (0x00000000)
+    21 Parent                   common -21
+-- ScrollBar defname='MhVScroll' nprops=8 model_off=3880
+     0 Change1                  custom type=1 default=74 (0x0000004a)
+     1 hWnd                     common -3
+     2 BackColor                common -4
+     3 ForeColor                common -5
+     4 Left                     common -6
+     5 Top                      common -7
+     6 Width                    common -8
+     7 Height                   common -9
+
+== work_v16/blind_vb3/samples/MLTLBL_ZIP/extracted/CSPICTUR.VBX

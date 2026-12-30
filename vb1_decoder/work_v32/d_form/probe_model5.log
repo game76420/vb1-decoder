@@ -1,0 +1,120 @@
+
+== work_v16/blind_vb1/samples/go-figure/extracted/field100.dll
+-- ClfFld100 defname='Fld' nprops=14 model_off=212
+     0 Name                     common -1
+     1 Index                    common -2
+     2 BackColor                common -4
+     3 Left                     common -6
+     4 Top                      common -7
+     5 Width                    common -8
+     6 Height                   common -9
+     7 TabIndex                 common -20
+     8 TabStop                  common -25
+     9 cxField                  custom type=9218 default=0 (0x00000000)
+    10 cyField                  custom type=9218 default=0 (0x00000000)
+    11 cxChar                   custom type=9730 default=0 (0x00000000)
+    12 cyChar                   custom type=9730 default=0 (0x00000000)
+    13 CharSet                  custom type=9228 default=0 (0x00000000)
+
+== work_v16/blind_vb1/samples/go-figure/extracted/GAUGE.VBX
+-- Gauge defname='Gauge' nprops=29 model_off=576
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Enabled                  common -10
+     7 Visible                  common -11
+     8 DragMode                 common -22
+     9 DragIcon                 common -23
+    10 Tag                      common -26
+    11 Parent                   common -21
+    12 BackColor                common -4
+    13 ForeColor                common -5
+    14 InnerTop                 custom type=17410 default=0 (0x00000000)
+    15 InnerLeft                custom type=17410 default=0 (0x00000000)
+    16 InnerRight               custom type=17410 default=0 (0x00000000)
+    17 InnerBottom              custom type=17410 default=0 (0x00000000)
+    18 Min                      custom type=17410 default=0 (0x00000000)
+    19 Max                      custom type=17410 default=32767 (0x00007fff)
+    20 Value                    custom type=17410 default=0 (0x00000000)
+    21 Style                    custom type=17414 default=0 (0x00000000)
+    22 Autosize                 custom type=17412 default=0 (0x00000000)
+    23 MousePointer             common -12
+    24 Picture                  custom type=41484 default=0 (0x00000000)
+    25 TabIndex                 common -20
+    26 TabStop                  common -25
+    27 NeedleWidth              custom type=17410 default=0 (0x00000000)
+    28 (About)                  custom type=16385 default=0 (0x00000000)
+
+== work_v16/blind_vb2/samples/VES10_ZIP/extracted/VBASCROL.VBX
+-- VBAScroll defname='VBAScroll' nprops=19 model_off=726
+     0 Name                     common -1
+     1 common-37                common -37
+     2 common-38                common -38
+     3 (About)                  custom type=12289 default=0 (0x00000000)
+     4 Tag                      common -26
+     5 HorizLargeChange         custom type=9737 default=1 (0x00000001)
+     6 VirtualWidth             custom type=9737 default=0 (0x00000000)
+     7 HorizSmallChange         custom type=9737 default=1 (0x00000001)
+     8 HorizTracking            custom type=8708 default=1 (0x00000001)
+     9 HorizValue               custom type=9736 default=0 (0x00000000)
+    10 ScrollBars               custom type=9734 default=0 (0x00000000)
+    11 VertLargeChange          custom type=9739 default=1 (0x00000001)
+    12 VirtualHeight            custom type=9739 default=0 (0x00000000)
+    13 VertSmallChange          custom type=9739 default=1 (0x00000001)
+    14 VertTracking             custom type=8708 default=1 (0x00000001)
+    15 VertValue                custom type=9738 default=0 (0x00000000)
+    16 VirtualIsMax             custom type=8708 default=-1 (0xffffffff)
+    17 SavedWidth               custom type=14851 default=0 (0x00000000)
+    18 SavedHeight              custom type=14851 default=0 (0x00000000)
+
+== work_v16/blind_vb3/samples/PSW30_ZIP/extracted/VBMSG.VBX
+-- VBMsg defname='VBMsg' nprops=29 model_off=934
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Top                      common -7
+     4 Width                    common -8
+     5 Height                   common -9
+     6 Parent                   common -21
+     7 Tag                      common -26
+     8 hWnd                     common -3
+     9 (About)                  custom type=17409 default=0 (0x00000000)
+    10 (MessageSelector)        custom type=17409 default=0 (0x00000000)
+    11 MessageTypes             custom type=8710 default=0 (0x00000000)
+    12 MessageList              custom type=22786 default=0 (0x00000000)
+    13 MessageCount             custom type=14338 default=0 (0x00000000)
+    14 AddMessage               custom type=3075 default=0 (0x00000000)
+    15 RemoveMessage            custom type=3074 default=0 (0x00000000)
+    16 ClearMessages            custom type=3076 default=0 (0x00000000)
+    17 SubClasshWnd             custom type=11266 default=0 (0x00000000)
+    18 SendMessage              custom type=3075 default=0 (0x00000000)
+    19 PostMessage              custom type=3075 default=0 (0x00000000)
+    20 ReturnVal                custom type=10755 default=0 (0x00000000)
+    21 wParam                   custom type=19458 default=0 (0x00000000)
+    22 lParam                   custom type=11267 default=0 (0x00000000)
+    23 LoWord                   custom type=11778 default=0 (0x00000000)
+    24 HiWord                   custom type=11778 default=0 (0x00000000)
+    25 String                   custom type=11777 default=0 (0x00000000)
+    26 lParam2String            custom type=3076 default=0 (0x00000000)
+    27 MessageText              custom type=23809 default=0 (0x00000000)
+    28 PostDefault              custom type=8708 default=0 (0x00000000)
+
+== work_v16/blind_vb3/samples/PSW30_ZIP/extracted/INICON2.VBX
+-- Init defname='Init' nprops=14 model_off=256
+     0 Name                     common -1
+     1 Index                    common -2
+     2 Left                     common -6
+     3 Height                   common -9
+     4 Width                    common -8
+     5 Top                      common -7
+     6 Parent                   common -21
+     7 Tag                      common -26
+     8 DeleteApp                custom type=9220 default=0 (0x00000000)
+     9 DeleteParm               custom type=9220 default=0 (0x00000000)
+    10 Application              custom type=9729 default=0 (0x00000000)
+    11 Parameter                custom type=9729 default=0 (0x00000000)
+    12 Value                    custom type=9729 default=0 (0x00000000)
+    13 Filename                 custom type=9729 default=0 (0x00000000)

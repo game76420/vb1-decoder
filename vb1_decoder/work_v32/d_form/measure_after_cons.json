@@ -1,0 +1,282 @@
+{
+ "counters": {
+  "forms": 760,
+  "instances": 14080,
+  "menus": 2532,
+  "nonvisual": 136,
+  "picture_sentinel": 486,
+  "pictures": 1327,
+  "visual": 11412
+ },
+ "metrics": {
+  "border_parse": {
+   "denominator": 10572,
+   "proven": 8077,
+   "inferred": 1,
+   "unresolved": 2494,
+   "proven_pct": 76.4,
+   "coverage_pct": 76.41,
+   "breakdown": {
+    "inferred:parsed_border_style_inferred": 1,
+    "proven:bevel_stored_or_default_proven": 1212,
+    "proven:default_proven": 5272,
+    "proven:stored_proven": 1593,
+    "unresolved:border_style_not_stored_or_unparsed": 2494
+   }
+  },
+  "border_render": {
+   "denominator": 10572,
+   "proven": 10524,
+   "inferred": 38,
+   "unresolved": 10,
+   "proven_pct": 99.55,
+   "coverage_pct": 99.91,
+   "breakdown": {
+    "inferred:approx_hardcoded_per_class": 38,
+    "proven:bevel_effective_value_used": 1211,
+    "proven:border_bevel_colors_stored_proven": 12,
+    "proven:border_cgroupbox_raised_shadow_stored_proven": 8,
+    "proven:border_no_border_property_fixed_proven": 77,
+    "proven:border_not_drawn_irrelevant": 94,
+    "proven:default_border_used": 5268,
+    "proven:fixed_windows_chrome_proven": 2267,
+    "proven:stored_border_used": 1587,
+    "unresolved:not_drawn": 10
+   }
+  },
+  "caption_control": {
+   "denominator": 7497,
+   "proven": 7496,
+   "inferred": 1,
+   "unresolved": 0,
+   "proven_pct": 99.99,
+   "coverage_pct": 100.0,
+   "breakdown": {
+    "inferred:vbx-prop11-seq-partial（推定）": 1,
+    "proven:caption_absent_empty_proven": 1398,
+    "proven:ff00-seq": 5154,
+    "proven:ff00-seq_empty": 196,
+    "proven:vbx-prop11-seq": 480,
+    "proven:vbx-prop11-seq_empty": 15,
+    "proven:vbx-prop15-seq": 236,
+    "proven:vbx-prop15-seq_empty": 6,
+    "proven:vbx-prop22-seq": 10,
+    "proven:vbx-prop33-seq": 1
+   }
+  },
+  "caption_menu": {
+   "denominator": 2532,
+   "proven": 1978,
+   "inferred": 550,
+   "unresolved": 4,
+   "proven_pct": 78.12,
+   "coverage_pct": 99.84,
+   "breakdown": {
+    "inferred:menu-array-03": 381,
+    "inferred:menu-caption-absent-empty（推定）": 4,
+    "inferred:menu-stream（第十四輪 D，分隔線 '-' 推定）": 165,
+    "proven:menu-ff03": 1978,
+    "unresolved:caption_none": 4
+   }
+  },
+  "caption_parse": {
+   "denominator": 7497,
+   "proven": 7496,
+   "inferred": 1,
+   "unresolved": 0,
+   "proven_pct": 99.99,
+   "coverage_pct": 100.0,
+   "breakdown": {
+    "inferred:vbx-prop11-seq-partial（推定）": 1,
+    "proven:caption_absent_empty_proven": 1398,
+    "proven:ff00-seq": 5154,
+    "proven:ff00-seq_empty": 196,
+    "proven:vbx-prop11-seq": 480,
+    "proven:vbx-prop11-seq_empty": 15,
+    "proven:vbx-prop15-seq": 236,
+    "proven:vbx-prop15-seq_empty": 6,
+    "proven:vbx-prop22-seq": 10,
+    "proven:vbx-prop33-seq": 1
+   }
+  },
+  "color_parse": {
+   "denominator": 12172,
+   "proven": 11426,
+   "inferred": 11,
+   "unresolved": 735,
+   "proven_pct": 93.87,
+   "coverage_pct": 93.96,
+   "breakdown": {
+    "inferred:stored_inferred_field_only": 11,
+    "proven:default_proven_not_stored": 6262,
+    "proven:stored_proven_field": 5164,
+    "unresolved:no_color_property": 671,
+    "unresolved:parse_fail": 13,
+    "unresolved:vbx_unknown": 51
+   }
+  },
+  "color_render": {
+   "denominator": 12172,
+   "proven": 10805,
+   "inferred": 1356,
+   "unresolved": 11,
+   "proven_pct": 88.77,
+   "coverage_pct": 99.91,
+   "breakdown": {
+    "inferred:approx_hardcoded_form": 10,
+    "inferred:approx_hardcoded_palette": 33,
+    "inferred:default_property_paint_inferred": 1302,
+    "inferred:parsed_form_back_color_used": 11,
+    "proven:color_fixed_chrome_system_proven": 49,
+    "proven:color_no_color_property_fixed_proven": 8,
+    "proven:color_not_drawn_irrelevant": 113,
+    "proven:default_color_used": 4574,
+    "proven:default_form_back_used": 314,
+    "proven:no_color_property_transparent_proven": 610,
+    "proven:parsed_form_back_color_used": 424,
+    "proven:stored_color_used": 4713,
+    "unresolved:form_not_drawn": 1,
+    "unresolved:not_drawn": 10
+   }
+  },
+  "coord_control": {
+   "denominator": 11412,
+   "proven": 11368,
+   "inferred": 34,
+   "unresolved": 10,
+   "proven_pct": 99.61,
+   "coverage_pct": 99.91,
+   "breakdown": {
+    "inferred:anchored_or_scan_inferred": 34,
+    "proven:anchored_grammar_proven": 11368,
+    "unresolved:geometry_none_PictureBox": 1,
+    "unresolved:geometry_none_VBX:CGroupBox": 1,
+    "unresolved:geometry_none_VBX:CSFORM": 3,
+    "unresolved:geometry_none_VBX:CSPict": 1,
+    "unresolved:geometry_none_VBX:MDIChild": 1,
+    "unresolved:geometry_none_VBX:Mh3dCalendar": 1,
+    "unresolved:geometry_none_VBX:MsgBlaster": 2
+   }
+  },
+  "font_name_parse": {
+   "denominator": 9116,
+   "proven": 4217,
+   "inferred": 0,
+   "unresolved": 4899,
+   "proven_pct": 46.26,
+   "coverage_pct": 46.26,
+   "breakdown": {
+    "proven:default_font_name_size_proven": 1992,
+    "proven:parsed_font_name_size": 2225,
+    "unresolved:font_name_none": 4899
+   }
+  },
+  "font_render": {
+   "denominator": 9116,
+   "proven": 4500,
+   "inferred": 4615,
+   "unresolved": 1,
+   "proven_pct": 49.36,
+   "coverage_pct": 99.99,
+   "breakdown": {
+    "inferred:approx_hardcoded_no_parsed_font": 4615,
+    "proven:font_no_glyphs_empty_caption_proven": 1035,
+    "proven:font_no_glyphs_text_empty_proven": 772,
+    "proven:font_not_drawn_irrelevant": 468,
+    "proven:parsed_font_used_family_substituted": 2225,
+    "unresolved:not_drawn": 1
+   }
+  },
+  "menu_render": {
+   "denominator": 2532,
+   "proven": 2528,
+   "inferred": 4,
+   "unresolved": 0,
+   "proven_pct": 99.84,
+   "coverage_pct": 100.0,
+   "breakdown": {
+    "inferred:menu_bar_dropdown_drawn_state_inferred": 4,
+    "proven:menu_bar_level0_state_proven": 405,
+    "proven:menu_dropdown_caption_absent_empty_proven": 4,
+    "proven:menu_dropdown_state_proven": 2022,
+    "proven:menu_hidden_bar_state_proven": 13,
+    "proven:menu_separator_state_proven": 84
+   }
+  },
+  "picture_mode": {
+   "denominator": 1327,
+   "proven": 1113,
+   "inferred": 213,
+   "unresolved": 1,
+   "proven_pct": 83.87,
+   "coverage_pct": 99.92,
+   "breakdown": {
+    "inferred:approx_mode_assumed_fit_form_icon": 213,
+    "proven:dragicon_clean_not_drawn_proven": 12,
+    "proven:form_picture_crop_no_tile_proven": 23,
+    "proven:image_stretch_flag_proven_crop": 277,
+    "proven:image_stretch_flag_proven_stretch": 57,
+    "proven:mode_irrelevant_equal_size": 63,
+    "proven:picturebox_crop_or_metafile_proven": 665,
+    "proven:ssribbon_autosize_stored_proven": 16,
+    "unresolved:not_drawn": 1
+   }
+  },
+  "size_control": {
+   "denominator": 11412,
+   "proven": 11368,
+   "inferred": 34,
+   "unresolved": 10,
+   "proven_pct": 99.61,
+   "coverage_pct": 99.91,
+   "breakdown": {
+    "inferred:anchored_or_scan_inferred": 34,
+    "proven:anchored_grammar_proven": 11368,
+    "unresolved:geometry_none_PictureBox": 1,
+    "unresolved:geometry_none_VBX:CGroupBox": 1,
+    "unresolved:geometry_none_VBX:CSFORM": 3,
+    "unresolved:geometry_none_VBX:CSPict": 1,
+    "unresolved:geometry_none_VBX:MDIChild": 1,
+    "unresolved:geometry_none_VBX:Mh3dCalendar": 1,
+    "unresolved:geometry_none_VBX:MsgBlaster": 2
+   }
+  },
+  "vbx_appearance": {
+   "denominator": 1637,
+   "proven": 0,
+   "inferred": 1628,
+   "unresolved": 9,
+   "proven_pct": 0.0,
+   "coverage_pct": 99.45,
+   "breakdown": {
+    "inferred:vbx_kind_approx_drawn": 1628,
+    "unresolved:not_drawn": 9
+   }
+  },
+  "zorder_instance": {
+   "denominator": 11412,
+   "proven": 8153,
+   "inferred": 3249,
+   "unresolved": 10,
+   "proven_pct": 71.44,
+   "coverage_pct": 99.91,
+   "breakdown": {
+    "inferred:record_order_z_index_assigned": 3249,
+    "proven:ancestor_descendant_z_proven": 2082,
+    "proven:no_overlap_z_irrelevant": 4625,
+    "proven:not_drawn_z_irrelevant": 1393,
+    "proven:overlap_nothing_z_irrelevant": 29,
+    "proven:overlap_painted_subset_disjoint_v31_z_irrelevant": 6,
+    "proven:overlap_painted_subset_disjoint_z_irrelevant": 18,
+    "unresolved:not_drawn": 10
+   }
+  }
+ },
+ "composite": {
+  "equal_weight_proven_pct": 88.0,
+  "equal_weight_coverage_pct": 99.94,
+  "pooled_proven_pct": 87.61,
+  "pooled_proven": 67855,
+  "pooled_denominator": 77452
+ }
+}
