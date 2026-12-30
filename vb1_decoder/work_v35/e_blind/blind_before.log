@@ -1,0 +1,22 @@
+QRUNNER 1 99 / 147 67.35 desync 0 forms 5 ctrls 32 perr 0 
+NAGME 1 199 / 261 76.25 desync 0 forms 2 ctrls 36 perr 0 
+SANITY 1 259 / 444 58.33 desync 0 forms 7 ctrls 75 perr 2 
+WA12FG 1 789 / 1003 78.66 desync 0 forms 8 ctrls 129 perr 0 
+SLM2 1 1147 / 1410 81.35 desync 0 forms 11 ctrls 105 perr 0 
+TIMEBILL 1 3081 / 3990 77.22 desync 1 forms 17 ctrls 320 perr 3 
+ANSIKEY 1 725 / 893 81.19 desync 0 forms 4 ctrls 105 perr 0 
+SYSINRT1 2 23 / 24 95.83 desync 0 forms 1 ctrls 10 perr 0 
+SPLTMIDI 2 63 / 63 100.0 desync 0 forms 1 ctrls 42 perr 0 
+PROJCTIL 2 242 / 246 98.37 desync 0 forms 5 ctrls 80 perr 0 
+MP1 2 1008 / 1048 96.18 desync 0 forms 7 ctrls 102 perr 0 
+VAMPIRE 2 2213 / 2274 97.32 desync 0 forms 14 ctrls 149 perr 0 
+RUSSPAD 2 216 / 216 100.0 desync 0 forms 5 ctrls 29 perr 0 
+ORIENT 2 1906 / 1906 100.0 desync 0 forms 7 ctrls 91 perr 0 
+DLAUNCH 3 21 / 21 100.0 desync 0 forms 1 ctrls 7 perr 0 
+SSCONFIG 3 162 / 162 100.0 desync 0 forms 4 ctrls 57 perr 0 
+IPMGR 3 437 / 439 99.54 desync 0 forms 5 ctrls 89 perr 0 
+LSORTWN3 3 968 / 969 99.9 desync 0 forms 9 ctrls 325 perr 0 
+ADDER30 3 1451 / 1529 94.9 desync 0 forms 13 ctrls 102 perr 0 
+WINLABEL 3 3109 / 3195 97.31 desync 0 forms 15 ctrls 171 perr 0 
+phonebas 3 3655 / 3657 99.95 desync 0 forms 13 ctrls 539 perr 0 
+{"all": {"samples": 21, "statements": 23897, "restored": 21773, "desyncs": 1, "procs": 1774, "parse_error": 5, "forms": 154, "controls": 2595, "pct": 91.11, "reasons": {"comment_only": 1826, "unknown": 181, "partial_unrestored": 23, "underflow:array_idx": 22, "family": 12, "underflow:binop": 12, "spurious_literal": 11, "bare_residual_unconsumed": 11, "bare_array_fragment": 6, "exit_ambiguous": 3, "underflow:abs_single": 2, "underflow:format": 2, "explicit:DISPATCH_29_GUESS": 2, "underflow:fbinop": 2, "underflow:pow": 2, "explicit:RECORD_COPY_GUESS": 2, "expr_operand_lost": 1, "bare_residual_not_rendered": 1, "underflow:str_fn": 1, "underflow:math_fn": 1}}, "VB1": {"samples": 7, "statements": 8148, "restored": 6299, "desyncs": 1, "procs": 629, "parse_error": 5, "forms": 54, "controls": 802, "pct": 77.31, "reasons": {"comment_only": 1826, "partial_unrestored": 23}}, "VB2": {"samples": 7, "statements": 5777, "restored": 5671, "desyncs": 0, "procs": 448, "parse_error": 0, "forms": 40, "controls": 503, "pct": 98.17, "reasons": {"underflow:array_idx": 22, "family": 12, "bare_residual_unconsumed": 11, "spurious_literal": 10, "bare_array_fragment": 6, "exit_ambiguous": 3, "unknown": 2}}, "VB3": {"samples": 7, "statements": 9972, "restored": 9803, "desyncs": 0, "procs": 697, "parse_error": 0, "forms": 60, "controls": 1290, "pct": 98.31, "reasons": {"unknown": 179, "underflow:binop": 12, "underflow:abs_single": 2, "underflow:format": 2, "explicit:DISPATCH_29_GUESS": 2, "underflow:fbinop": 2, "underflow:pow": 2, "explicit:RECORD_COPY_GUESS": 2, "expr_operand_lost": 1, "bare_residual_not_rendered": 1, "spurious_literal": 1, "underflow:str_fn": 1, "underflow:math_fn": 1, "underflow:desc_store": 1, "underflow:call_arg": 1}}}

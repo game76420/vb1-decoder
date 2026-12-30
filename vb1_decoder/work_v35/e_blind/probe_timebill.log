@@ -1,0 +1,40 @@
+totals {'procs': 269, 'procs_ok': 269, 'tokens': 25758, 'known': 25401, 'family': 794, 'generic': 210, 'precise': 24397, 'type_toks': 7861, 'type_classified': 7856, 'calls': 260, 'calls_named': 260, 'slot_ops': 2117, 'slot_named': 2117, 'desyncs': 1, 'pseudo_statements': 3990, 'pseudo_restored': 3081, 'pseudo_comment_only': 888, 'pseudo_marker_only': 886, 'pseudo_unrestored_comment': 2, 'pseudo_partial': 21, 'pseudo_restored_exec': 3081, 'pseudo_restored_legacy_incl_comment': 3967, 'pseudo_restored_strict': 2792, 'pseudo_statements_exec': 3104, 'pseudo_restored_strict_exec': 2792, 'pseudo_identity_name_stmts': 296, 'forms': 17, 'form_geometry': 17, 'control_records': 320, 'control_geometry': 270}
+InvEditor Standard_Click desync_off 31342 0x7a6e keys ['desc', 'name', 'name_source', 'is_init', 'f3', 'ff', 'code_start', 'code_end', 'code_len', 'endproc_ok', 'entry', 'token_count', 'desync_off', 'instructions']
+n_insns 1450
+first_none_idx 690
+675 0x2c03 PUSH_1 [] 29615 None
+676 0x2ced NEG_INT [] 29617 None
+677 0x423b PUSH_TEMP_ADDR [65528] 29619 None
+678 0x2bfb PUSH_0 [] 29623 None
+679 0x423b PUSH_TEMP_ADDR [65530] 29625 None
+680 0x2bfb PUSH_0 [] 29629 None
+681 0x423b PUSH_TEMP_ADDR [65532] 29631 None
+682 0x2c03 PUSH_1 [] 29635 None
+683 0x2ced NEG_INT [] 29637 None
+684 0x423b PUSH_TEMP_ADDR [65534] 29639 None
+685 0x2c92 PUSH_STRING_LIT [3250, 1] 29643 None
+686 0x41a0 DECL_ARG [0] 29653 None
+687 0x3d49 CALL_VIA_SLOT [12, 52] 29657 None
+688 0x2928 CTRL_FAMILY [] 29663 None
+689 0xcce DESC_ACCESS [] 29665 None
+690 0xd60c None [] 29666 None
+691 0x541 LOAD_ARRAY_ELEM [43520, 35115] 29668 None
+692 0x26 DESC_ACCESS [] 29674 None
+693 0x380f CTL_PROP_FAMILY [] 29676 None
+694 0x1d36 RUNTIME_HELPER_FAMILY [] 29678 None
+695 0x9241 None [] 29680 None
+696 0xb2c DESC_ACCESS [] 29682 None
+697 0xd800 None [] 29684 None
+698 0x70c DESC_ACCESS [26112] 29686 None
+699 0x6569 None [] 29690 None
+700 0x646c None [] 29692 None
+701 0x3032 RUNTIME_FAMILY [] 29694 None
+702 0xa022 None [] 29696 None
+703 0x441 DESC_ACCESS [] 29698 None
+704 0x9200 None [] 29700 None
+last insns
+1445 0x6600 None []
+1446 0x5126 None []
+1447 0xd636 None []
+1448 0x5e3f None []
+1449 0x5b13 None []

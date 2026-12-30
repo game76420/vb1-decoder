@@ -1,0 +1,189 @@
+analyze keys ['vb_version', 'vb_runtime_import', 'is_vb1', 'supported', 'runtime_warning', 'ne', 'project', 'runtime', 'skipped_resources', 'modules', 'forms', 'naming', 'proc_names', 'totals', 'completion', 'completion_strict', 'completion_strict_exec']
+680 0x73bd 0x2bfb PUSH_0 []
+681 0x73bf 0x423b PUSH_TEMP_ADDR [65532]
+682 0x73c3 0x2c03 PUSH_1 []
+683 0x73c5 0x2ced NEG_INT []
+684 0x73c7 0x423b PUSH_TEMP_ADDR [65534]
+685 0x73cb 0x2c92 PUSH_STRING_LIT [3250, 1]
+686 0x73d5 0x41a0 DECL_ARG [0]
+687 0x73d9 0x3d49 CALL_VIA_SLOT [12, 52]
+688 0x73df 0x2928 CTRL_FAMILY []
+689 0x73e1 0xcce DESC_ACCESS []
+690 0x73e2 0xd60c None []
+691 0x73e4 0x541 LOAD_ARRAY_ELEM [43520, 35115]
+692 0x73ea 0x26 DESC_ACCESS []
+693 0x73ec 0x380f CTL_PROP_FAMILY []
+694 0x73ee 0x1d36 RUNTIME_HELPER_FAMILY []
+695 0x73f0 0x9241 None []
+696 0x73f2 0xb2c DESC_ACCESS []
+697 0x73f4 0xd800 None []
+698 0x73f6 0x70c DESC_ACCESS [26112]
+699 0x73fa 0x6569 None []
+700 0x73fc 0x646c None []
+pseudo around:
+  Sub Standard_Click()  ' desc=10152
+      ' PROCENTRY 參數描述子  ' @6723
+      MousePointer = 11  ' @672f
+      frmStatus.Show()  ' @673b
+      frmStatus.Status1.Caption = "Setting up Default Invoice"  ' @674d
+      frmStatus.Status2.Caption = "Please Wait"  ' @677f
+      frmStatus.Refresh()  ' @67a3
+      x = 1#  ' @67b5
+      x = 1#  ' @685b
+      x = 1#  ' @6907
+      x = 1#  ' @69b3
+      x = 1#  ' @6a5f
+      x = 1#  ' @6afd
+      x = 1#  ' @6ba5
+      x = 1#  ' @6c4d
+      x = 1#  ' @6d01
+      x = 1#  ' @6da1
+      x = 1#  ' @6e43
+      x = 1#  ' @6ee7
+      x = 1#  ' @6f83
+      x = 1#  ' @7023
+      x = 1#  ' @70c1
+      x = 1#  ' @7165
+      x = 1#  ' @7207
+      x = 1#  ' @72a7
+      slot_892b(slot_892b(slot_892b(slot_892b(slot_892b(slot_892b(slot_892b(Save_Routine("field19", "Tax", "Helv", 10, "NO", 5775, 3015, (-1), 0, 0, (-1), "N"))))))))  ' @7351
+      ' 未還原: tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_dc00 DESC_ACCESS(26112) tok_6569 tok_646c  ' @77ee
+      ' 未還原: tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_f000 DESC_ACCESS RUNTIME_FN_FAMILY tok_6c65 tok_a076 DESC_ACCESS CALL_FAMILY tok_fe2c PUSH_FAMILY tok_f042 tok_92ff DESC_ACCESS(2048) DESC_ACCESS RUNTIME_FN_FAMILY tok_a04f DESC_ACCESS RUNTIME_FN_FAMILY tok_b82c CALL_FAMILY tok_f442 RUNTIME_FN_FAMILY tok_782c CALL_FAMILY tok_f642 DESC_ACCESS tok_ed2c CALL_FAMILY tok_f842 tok_fbff CALL_FAMILY tok_fa42 tok_fbff CALL_FAMILY tok_fc42 tok_fbff CALL_FAMILY tok_fe42 tok_92ff DESC_ACCESS(16384,273) RUNTIME_FN_FAMILY tok_a022 DESC_ACCESS RUNTIME_FN_FAMILY DESC_ACCESS RUNTIME_FAMILY LOAD_ADDR_FAMILY tok_5c29 tok_d611 LOAD_ARRAY_ELEM(43520,35115) DESC_ACCESS CTL_PROP_FAMILY RUNTIME_HELPER_FAMILY tok_9241 DESC_ACCESS tok_6600 DESC_ACCESS(26112) tok_6569 tok_646c TYPE_MARKER tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_7a00 DESC_ACCESS(26112) tok_6569 tok_646c TYPE_MARKER tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_8e00 DESC_ACCESS RUNTIME_FN_FAMILY tok_6c65 tok_a076 DESC_ACCESS CALL_FAMILY tok_fe2c PUSH_FAMILY tok_f042 tok_92ff DESC_ACCESS(42496) DESC_ACCESS RUNTIME_FN_FAMILY tok_a04f DESC_ACCESS RUNTIME_FN_FAMILY tok_b82c CALL_FAMILY tok_f442 RUNTIME_FN_FAMILY tok_d02c CALL_FAMILY tok_f642 DESC_ACCESS tok_ed2c CALL_FAMILY tok_f842 tok_fbff CALL_FAMILY tok_fa42 tok_fbff CALL_FAMILY tok_fc42 tok_fbff CALL_FAMILY tok_fe42 tok_92ff DESC_ACCESS(56832,273) RUNTIME_FN_FAMILY tok_a022 DESC_ACCESS RUNTIME_FN_FAMILY DESC_ACCESS RUNTIME_FAMILY LOAD_ADDR_FAMILY tok_fa29 tok_d611 LOAD_ARRAY_ELEM(43520,35115) DESC_ACCESS CTL_PROP_FAMILY RUNTIME_HELPER_FAMILY tok_9241 DESC_ACCESS DESC_ACCESS DESC_ACCESS(26112) tok_6569 tok_646c CTL_PROP_FAMILY(40994) DESC_ACCESS tok_9200 DESC_ACCESS RUNTIME_HELPER_FAMILY DESC_ACCESS(26112) tok_6569 tok_646c CTL_PROP_FAMILY(40994) DESC_ACCESS tok_9200 DESC_ACCESS PUSH_FAMILY DESC_ACCESS RUNTIME_FN_FAMILY tok_6c65 tok_a076 DESC_ACCESS CALL_FAMILY tok_fe2c PUSH_FAMILY tok_f042 tok_92ff DESC_ACCESS(17408) DESC_ACCESS RUNTIME_FN_FAMILY tok_a04f DESC_ACCESS RUNTIME_FN_FAMILY tok_b82c CALL_FAMILY tok_f442 RUNTIME_FN_FAMILY LOAD_ADDR_FAMILY CALL_FAMILY tok_f642 DESC_ACCESS tok_ed2c CALL_FAMILY tok_f842 tok_fbff CALL_FAMILY tok_fa42 tok_fbff CALL_FAMILY tok_fc42 tok_fbff CALL_FAMILY tok_fe42 tok_92ff DESC_ACCESS(31744,274) RUNTIME_FN_FAMILY tok_a022 DESC_ACCESS RUNTIME_FN_FAMILY DESC_ACCESS RUNTIME_FAMILY LOAD_ADDR_FAMILY tok_9829 tok_d612 LOAD_ARRAY_ELEM(43520,35115) DESC_ACCESS CTL_PROP_FAMILY RUNTIME_HELPER_FAMILY tok_9241 DESC_ACCESS tok_a200 DESC_ACCESS(26112) tok_6569 tok_646c CTL_PROP_FAMILY tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_b600 DESC_ACCESS(26112) tok_6569 tok_646c CTL_PROP_FAMILY tok_a022 DESC_ACCESS tok_9200 DESC_ACCESS tok_ca00 DESC_ACCESS RUNTIME_FN_FAMILY tok_6c65 tok_a076 DESC_ACCESS CALL_FAMILY tok_fe2c PUSH_FAMILY tok_f042 tok_92ff DESC_ACCESS(57856) DESC_ACCESS RUNTIME_FN_FAMILY tok_a04f DESC_ACCESS RUNTIME_FN_FAMILY tok_b82c CALL_FAMILY tok_f442 RUNTIME_FN_FAMILY tok_802c CALL_FAMILY tok_f642 DESC_ACCESS tok_ed2c CALL_FAMILY tok_f842 tok_fbff CALL_FAMILY tok_fa42 tok_fbff CALL_FAMILY tok_fc42 tok_fbff CALL_FAMILY tok_fe42 tok_92ff DESC_ACCESS(6656,275) RUNTIME_FN_FAMILY tok_a022 DESC_ACCESS RUNTIME_FN_FAMILY DESC_ACCESS RUNTIME_FAMILY LOAD_ADDR_FAMILY TYPE_MARKER tok_d613 LOAD_ARRAY_ELEM(43520,35115) DESC_ACCESS CTL_PROP_FAMILY DESC_ACCESS PUSH_FAMILY tok_8a14 RUNTIME_HELPER_FAMILY CTL_PROP_FAMILY(30262) DESC_ACCESS tok_6600 tok_5126 tok_d636 tok_5e3f tok_5b13  ' @7802
+  End Sub
+
+=== handler 0x2975 oplen=0 bytes 26 8b 34 26 ad ff e0 5a 00 b8 4b 00 b8 31 00 b8 36 00 b8 49 00 b8 45 00 59 e3 e5 83 c6 02 26 ad ff e0 30 00 b8 4c 00 b8
+    2975:	26 8b 34             	mov    %es:(%si),%si
+    2978:	26 ad                	lods   %es:(%si),%ax
+    297a:	ff e0                	jmp    *%ax
+    297c:	5a                   	pop    %dx
+    297d:	00 b8 4b 00          	add    %bh,0x4b(%bx,%si)
+    2981:	b8 31 00             	mov    $0x31,%ax
+    2984:	b8 36 00             	mov    $0x36,%ax
+    2987:	b8 49 00             	mov    $0x49,%ax
+    298a:	b8 45 00             	mov    $0x45,%ax
+    298d:	59                   	pop    %cx
+    298e:	e3 e5                	jcxz   0x2975
+    2990:	83 c6 02             	add    $0x2,%si
+    2993:	26 ad                	lods   %es:(%si),%ax
+    2995:	ff e0                	jmp    *%ax
+    2997:	30 00                	xor    %al,(%bx,%si)
+    2999:	b8 4c 00             	mov    $0x4c,%ax
+    299c:	b8 48 00             	mov    $0x48,%ax
+    299f:	b8 46 00             	mov    $0x46,%ax
+    29a2:	59                   	pop    %cx
+    29a3:	e3 eb                	jcxz   0x2990
+    29a5:	26 8b 34             	mov    %es:(%si),%si
+    29a8:	26 ad                	lods   %es:(%si),%ax
+    29aa:	ff e0                	jmp    *%ax
+    29ac:	47                   	inc    %di
+
+=== handler 0x2990 oplen=2 bytes 83 c6 02 26 ad ff e0 30 00 b8 4c 00 b8 48 00 b8 46 00 59 e3 eb 26 8b 34 26 ad ff e0 47 00 33 d2 58 0b c2 74 db 26 8b 34
+    2990:	83 c6 02             	add    $0x2,%si
+    2993:	26 ad                	lods   %es:(%si),%ax
+    2995:	ff e0                	jmp    *%ax
+    2997:	30 00                	xor    %al,(%bx,%si)
+    2999:	b8 4c 00             	mov    $0x4c,%ax
+    299c:	b8 48 00             	mov    $0x48,%ax
+    299f:	b8 46 00             	mov    $0x46,%ax
+    29a2:	59                   	pop    %cx
+    29a3:	e3 eb                	jcxz   0x2990
+    29a5:	26 8b 34             	mov    %es:(%si),%si
+    29a8:	26 ad                	lods   %es:(%si),%ax
+    29aa:	ff e0                	jmp    *%ax
+    29ac:	47                   	inc    %di
+    29ad:	00 33                	add    %dh,(%bp,%di)
+    29af:	d2 58 0b             	rcrb   %cl,0xb(%bx,%si)
+    29b2:	c2 74 db             	ret    $0xdb74
+    29b5:	26 8b 34             	mov    %es:(%si),%si
+    29b8:	e8 bc e9             	call   0x1377
+    29bb:	26 ad                	lods   %es:(%si),%ax
+    29bd:	ff e0                	jmp    *%ax
+    29bf:	47                   	inc    %di
+    29c0:	00 58 5a             	add    %bl,0x5a(%bx,%si)
+    29c3:	0b d0                	or     %ax,%dx
+    29c5:	58                   	pop    %ax
+    29c6:	0b d0                	or     %ax,%dx
+
+=== handler 0x298d oplen=2 bytes 59 e3 e5 83 c6 02 26 ad ff e0 30 00 b8 4c 00 b8 48 00 b8 46 00 59 e3 eb 26 8b 34 26 ad ff e0 47 00 33 d2 58 0b c2 74 db
+    298d:	59                   	pop    %cx
+    298e:	e3 e5                	jcxz   0x2975
+    2990:	83 c6 02             	add    $0x2,%si
+    2993:	26 ad                	lods   %es:(%si),%ax
+    2995:	ff e0                	jmp    *%ax
+    2997:	30 00                	xor    %al,(%bx,%si)
+    2999:	b8 4c 00             	mov    $0x4c,%ax
+    299c:	b8 48 00             	mov    $0x48,%ax
+    299f:	b8 46 00             	mov    $0x46,%ax
+    29a2:	59                   	pop    %cx
+    29a3:	e3 eb                	jcxz   0x2990
+    29a5:	26 8b 34             	mov    %es:(%si),%si
+    29a8:	26 ad                	lods   %es:(%si),%ax
+    29aa:	ff e0                	jmp    *%ax
+    29ac:	47                   	inc    %di
+    29ad:	00 33                	add    %dh,(%bp,%di)
+    29af:	d2 58 0b             	rcrb   %cl,0xb(%bx,%si)
+    29b2:	c2 74 db             	ret    $0xdb74
+    29b5:	26 8b 34             	mov    %es:(%si),%si
+    29b8:	e8 bc e9             	call   0x1377
+    29bb:	26 ad                	lods   %es:(%si),%ax
+    29bd:	ff e0                	jmp    *%ax
+    29bf:	47                   	inc    %di
+    29c0:	00 58 5a             	add    %bl,0x5a(%bx,%si)
+    29c3:	0b d0                	or     %ax,%dx
+
+=== handler 0x41d6 oplen=2 bytes 26 ad 91 33 c0 e8 d5 00 97 51 36 ff 36 58 25 57 6a 00 9a 57 01 cb 41 59 47 47 e2 ed e8 b9 07 26 ad ff e0 6b 00 e8 9b 00
+    41d6:	26 ad                	lods   %es:(%si),%ax
+    41d8:	91                   	xchg   %ax,%cx
+    41d9:	33 c0                	xor    %ax,%ax
+    41db:	e8 d5 00             	call   0x42b3
+    41de:	97                   	xchg   %ax,%di
+    41df:	51                   	push   %cx
+    41e0:	36 ff 36 58 25       	push   %ss:0x2558
+    41e5:	57                   	push   %di
+    41e6:	6a 00                	push   $0x0
+    41e8:	9a 57 01 cb 41       	lcall  $0x41cb,$0x157
+    41ed:	59                   	pop    %cx
+    41ee:	47                   	inc    %di
+    41ef:	47                   	inc    %di
+    41f0:	e2 ed                	loop   0x41df
+    41f2:	e8 b9 07             	call   0x49ae
+    41f5:	26 ad                	lods   %es:(%si),%ax
+    41f7:	ff e0                	jmp    *%ax
+    41f9:	6b 00 e8             	imul   $0xffe8,(%bx,%si),%ax
+    41fc:	9b                   	fwait
+    41fd:	00 8f 03 8f          	add    %cl,-0x70fd(%bx)
+    4201:	43                   	inc    %bx
+    4202:	02 8f 43 04          	add    0x443(%bx),%cl
+    4206:	8f 43 06             	pop    0x6(%bp,%di)
+    4209:	16                   	push   %ss
+    420a:	50                   	push   %ax
+    420b:	26 ad                	lods   %es:(%si),%ax
+    420d:	ff                   	.byte 0xff
+
+=== handler 0x0541 oplen=4 bytes b8 0e 00 26 ad 91 26 ad 93 8d 5f 04 e8 01 05 52 53 26 ad ff e0 0f 18 b8 0f 00 26 ad 91 26 ad 93 8b 3f 8e 5b 02 8b 1b 3a
+ 541:	b8 0e 00             	mov    $0xe,%ax
+ 544:	26 ad                	lods   %es:(%si),%ax
+ 546:	91                   	xchg   %ax,%cx
+ 547:	26 ad                	lods   %es:(%si),%ax
+ 549:	93                   	xchg   %ax,%bx
+ 54a:	8d 5f 04             	lea    0x4(%bx),%bx
+ 54d:	e8 01 05             	call   0xa51
+ 550:	52                   	push   %dx
+ 551:	53                   	push   %bx
+ 552:	26 ad                	lods   %es:(%si),%ax
+ 554:	ff e0                	jmp    *%ax
+ 556:	0f 18 b8 0f 00       	nopw   0xf(%bx,%si)
+ 55b:	26 ad                	lods   %es:(%si),%ax
+ 55d:	91                   	xchg   %ax,%cx
+ 55e:	26 ad                	lods   %es:(%si),%ax
+ 560:	93                   	xchg   %ax,%bx
+ 561:	8b 3f                	mov    (%bx),%di
+ 563:	8e 5b 02             	mov    0x2(%bp,%di),%ds
+ 566:	8b 1b                	mov    (%bp,%di),%bx
+ 568:	3a 4f 04             	cmp    0x4(%bx),%cl
+ 56b:	74 3a                	je     0x5a7
+ 56d:	e9 d1 fb             	jmp    0x141
+ 570:	0f 18 b8 0f 00       	nopw   0xf(%bx,%si)
+ 575:	26 ad                	lods   %es:(%si),%ax
+ 577:	91                   	xchg   %ax,%cx
+ 578:	26                   	es

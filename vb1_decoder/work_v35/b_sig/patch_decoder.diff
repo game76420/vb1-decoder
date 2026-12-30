@@ -1,0 +1,530 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -14526,7 +14526,8 @@
+ # 不矛盾時，參數數與順序證實；型別依存取 mnemonic+上下文分類，
+ # 全分類才計 types_proven，部分分類逐參數明標。
+ _VB28_INT_MN = {"LOAD_LOCAL_INT", "LOAD_LOCAL_INT_B",
+-                "STORE_LOCAL_INT", "LOAD_LOCAL_ADDR_B"}
++                "STORE_LOCAL_INT", "STORE_LOCAL_INT_C",
++                "LOAD_LOCAL_ADDR_B"}
+ _VB28_SINGLE_MN = {"LOAD_LOCAL_SINGLE_B", "STORE_LOCAL_SINGLE_C"}
+ _VB28_DOUBLE_MN = {"LOAD_LOCAL_DOUBLE_B", "STORE_LOCAL_DOUBLE_C",
+                    "LOAD_LOCAL_DOUBLE", "STORE_LOCAL_DOUBLE"}
+@@ -14822,6 +14823,235 @@
+     return seq, cands[seq]
+ 
+ 
++# --- 第三十五輪 B：參數描述子掃描 v2（tag/placeholder/槽16）---
++# 證據（work_v35/b_sig/analyze_scan3.py，sig34 普查）：參數描述子
++# 並非恆 1 word：Variant 描述子 [frame,0]（槽4 ByRef/16 ByVal，
++# 存取 LOAD_LOCAL_VARIANT_C/LOAD_LOCAL_TYPED 錨定）、陣列描述子
++# [frame,維度,0xC5xx]（存取 LOAD/STORE_ARRAY_* operand=描述子，
++# 元素型別由 typed 陣列 mnemonic 定）、未存取參數描述子 frame
++# word 為 0（placeholder，位置/槽寬由前後 frame 與引數框總和定）。
++# 槽寬 {2,4,8,16}。候選生成以已存取 anchor 位置/存取 mnemonic
++# 類別/槽寬一致性/呼叫 nargs/既有 nparam 證實過濾，同 frames+
++# slots 取消費 word 最多者（maximal end），唯一才採。
++# GT 驗證（非事件 full 程序）：唯一候選 334 支 nparam 全對、
++# 誤判 0、多候選 0、無候選 13；未完整唯一 168+參數數新證實
++# 10、多候選 1、無候選 44。型別：Variant tag 證實 Variant；
++# 陣列 tag+typed 元素存取證實元素型別（array_dims 明標）；
++# 其餘依存取形分類，未分類不猜。
++_VB35_ARRAY_TAGS = (-15103, -15102, -15101, -15100)
++_VB35_VAR_MN = {"LOAD_LOCAL_VARIANT_C", "LOAD_LOCAL_TYPED",
++                "STORE_LOCAL_VARIANT_B", "LOAD_LOCAL_VARIANT"}
++_VB35_SLOT_MN = {
++    2: {"LOAD_LOCAL_INT", "LOAD_LOCAL_INT_B", "STORE_LOCAL_INT",
++        "STORE_LOCAL_INT_C", "LOAD_LOCAL_ADDR_B"},
++    4: {"LOAD_LOCAL_FAR", "LOAD_LOCAL_STRING_DEREF",
++        "STORE_LOCAL_WORD_C", "LOAD_LOCAL_LONG",
++        "LOAD_LOCAL_SINGLE_B", "STORE_LOCAL_SINGLE_C",
++        "LOAD_LOCAL_VARIANT_C", "LOAD_LOCAL_DESC_FAR",
++        "LOAD_LOCAL_STRING_B", "LOAD_FAR_OBJECT_LOCAL",
++        "LOAD_LOCAL_DOUBLE_B", "STORE_LOCAL_DOUBLE_C",
++        "LOAD_LOCAL_FAR_DWORD"},
++    8: {"LOAD_LOCAL_DOUBLE_B", "STORE_LOCAL_DOUBLE_C",
++        "LOAD_LOCAL_DOUBLE", "STORE_LOCAL_DOUBLE"},
++    16: {"LOAD_LOCAL_TYPED", "STORE_LOCAL_VARIANT_B"}}
++_VB35_ARRAY_ELEM = {
++    "LOAD_ARRAY_ELEM_INT": "Integer",
++    "LOAD_ARRAY_ELEM_INT_DEREF": "Integer",
++    "STORE_ARRAY_ELEM_INT_DEREF": "Integer",
++    "STORE_ARRAY_ELEM_M": "Integer",
++    "LOAD_ARRAY_ELEM_SINGLE": "Single",
++    "STORE_ARRAY_ELEM_SINGLE": "Single",
++    "STORE_ARRAY_SINGLE_ELEM": "Single",
++    "STORE_ARRAY_ELEM_V": "Single",
++    "STORE_ARRAY_ELEM_STRING": "String",
++    "STORE_ARRAY_ELEM_P": "String",
++    "STORE_ARRAY_STRING": "String",
++    "LOAD_ARRAY_ELEM_VARIANT": "Variant",
++    "STORE_ARRAY_ELEM_VARIANT": "Variant"}
++
++
++def _vb35_desc_candidates(words, start, frame_bytes, access,
++                          anchor_pos, maxn):
++    """start 起描述子 seq 候選 [(frames,slots,tags,pos)]。"""
++    out = []
++    budget = [20000]
++
++    def finish(frames, tags, pos):
++        n = len(frames)
++
++        def recb(idx, next_frame, assigned_rev):
++            if idx < 0:
++                assigned = list(reversed(assigned_rev))
++                slot0 = frame_bytes - (assigned[0] - 6)
++                if slot0 not in (2, 4, 8, 16):
++                    return
++                slots = [slot0] + [assigned[k - 1] - assigned[k]
++                                   for k in range(1, n)]
++                if any(x not in (2, 4, 8, 16) for x in slots):
++                    return
++                for tag, slot in zip(tags, slots):
++                    if tag in ("variant", "variant_placeholder") \
++                            and slot not in (4, 16):
++                        return
++                    if tag and tag.startswith("array") and slot != 4:
++                        return
++                if assigned[0] > 400:
++                    return
++                out.append((tuple(assigned), tuple(slots),
++                            tuple(tags), tuple(pos)))
++                return
++            fr = frames[idx]
++            if idx == n - 1:
++                if fr is not None and fr != 6:
++                    return
++                recb(idx - 1, 6, [6])
++                return
++            if fr is not None:
++                if fr - next_frame not in (2, 4, 8, 16):
++                    return
++                recb(idx - 1, fr, assigned_rev + [fr])
++            else:
++                for slot in (2, 4, 8, 16):
++                    recb(idx - 1, next_frame + slot,
++                         assigned_rev + [next_frame + slot])
++        recb(n - 1, None, [])
++
++    def rec(i, frames, tags, pos):
++        budget[0] -= 1
++        if budget[0] < 0 or i >= len(words) or len(frames) > maxn:
++            return
++        if anchor_pos and pos and i > max(anchor_pos) and \
++                not anchor_pos <= set(pos):
++            return
++        w = words[i]
++        opts = []
++        if 6 <= w <= 400 and w % 2 == 0:
++            if not frames and frame_bytes - (w - 6) \
++                    not in (2, 4, 8, 16):
++                return
++            opts.append((w, None, i + 1))
++            if i + 1 < len(words) and words[i + 1] == 0:
++                opts.append((w, "variant", i + 2))
++            if i + 2 < len(words) and 0 <= words[i + 1] <= 8 \
++                    and words[i + 2] in _VB35_ARRAY_TAGS:
++                opts.append((w, f"array:{words[i + 1]}", i + 3))
++        elif w == 0:
++            if i in anchor_pos:
++                return
++            opts.append((None, "placeholder", i + 1))
++            if i + 1 < len(words) and words[i + 1] == 0:
++                opts.append((None, "variant_placeholder", i + 2))
++            if i + 2 < len(words) and 0 <= words[i + 1] <= 8 \
++                    and words[i + 2] in _VB35_ARRAY_TAGS:
++                opts.append((None,
++                             f"array_placeholder:{words[i + 1]}",
++                             i + 3))
++        else:
++            return
++        mn = access.get(i)
++        for fr, tag, ni in opts:
++            if mn:
++                if tag == "variant" and not mn <= _VB35_VAR_MN:
++                    continue
++                if (tag is None or (tag and tag.startswith("array"))) \
++                        and mn <= _VB35_VAR_MN:
++                    continue
++                if tag and "placeholder" in tag:
++                    continue
++            if frames and frames[-1] is not None and fr is not None \
++                    and frames[-1] - fr not in (2, 4, 8, 16):
++                continue
++            nf, nt, np_ = frames + [fr], tags + [tag], pos + [i]
++            if fr == 6:
++                finish(nf, nt, np_)
++            elif fr is None:
++                finish(nf, nt, np_)
++                if len(nf) < maxn:
++                    rec(ni, nf, nt, np_)
++            elif len(nf) < maxn:
++                rec(ni, nf, nt, np_)
++    rec(start, [], [], [])
++    return list(dict.fromkeys(out))
++
++
++def _vb35_desc_scan(words, lo, hi, frame_bytes, anchors, access,
++                    array_access, call_nargs):
++    """區間內唯一描述子 seq -> (frames,slots,tags,pos) 或 None。"""
++    if not frame_bytes or frame_bytes > 512:
++        return None
++    maxn = call_nargs or max(1, frame_bytes // 2)
++    anchor_pos = {a[0] for a in anchors}
++    first_frames = {6 + frame_bytes - s for s in (2, 4, 8, 16)}
++    starts = [s for s in range(lo, min(hi, len(words)))
++              if words[s] in first_frames
++              or (words[s] == 0 and anchors)]
++    if anchors:
++        amin = min(anchor_pos)
++        starts = [s for s in starts
++                  if amin - 3 * maxn - 3 <= s <= amin]
++    cands = {}
++    for start in starts:
++        for frames, slots, tags, pos in _vb35_desc_candidates(
++                words, start, frame_bytes, access, anchor_pos, maxn):
++            if start > 0:
++                prev = words[start - 1]
++                if 6 <= prev <= 400 and prev % 2 == 0 \
++                        and prev > frames[0] \
++                        and prev - frames[0] in (2, 4, 8, 16):
++                    continue
++                if prev in _VB35_ARRAY_TAGS and start >= 3:
++                    pf = words[start - 3]
++                    if pf == 0 or (6 <= pf <= 400
++                                   and pf > frames[0]
++                                   and pf - frames[0]
++                                   in (2, 4, 8, 16)):
++                        continue
++                if prev == 0 and start >= 2:
++                    pf = words[start - 2]
++                    if 6 <= pf <= 400 and pf > frames[0] \
++                            and pf - frames[0] in (2, 4, 8, 16):
++                        continue
++            posmap = {p: f for p, f in zip(pos, frames)}
++            if any(wi not in posmap or posmap[wi] != fr
++                   for wi, fr in anchors):
++                continue
++            ok = True
++            for p_, _f, tag, slot in zip(pos, frames, tags, slots):
++                mn = access.get(p_)
++                if mn and not mn <= _VB35_SLOT_MN.get(slot, set()):
++                    ok = False
++                    break
++                if array_access.get(p_) and not (
++                        tag and tag.startswith("array")):
++                    ok = False
++                    break
++                if mn and tag and tag.startswith("array"):
++                    ok = False
++                    break
++            if not ok:
++                continue
++            if call_nargs is not None and len(frames) != call_nargs:
++                continue
++            end = pos[-1] + (3 if tags[-1] and
++                             tags[-1].startswith("array")
++                             else 2 if tags[-1] in
++                             ("variant", "variant_placeholder")
++                             else 1)
++            key = (frames, slots, tags)
++            if key not in cands or end > cands[key][1]:
++                cands[key] = (pos, end)
++    if not cands:
++        return None
++    maxend = {}
++    for (frames, slots, _tags), (_pos, end) in cands.items():
++        k = (frames, slots)
++        maxend[k] = max(maxend.get(k, 0), end)
++    out = [(frames, slots, tags, pos)
++           for (frames, slots, tags), (pos, end) in cands.items()
++           if end == maxend[(frames, slots)]]
++    return out[0] if len(out) == 1 else None
++
++
+ # --- 第二十九輪 B：呼叫端引數框標記推定層（與證實分開計）---
+ # 證據：使用者程序呼叫前引數框建構標記 mnemonic 依宣告型別
+ # 由編譯器產生。主31+盲21 ground truth（完整簽名程序呼叫
+@@ -14955,7 +15185,9 @@
+     parts = []
+     for p in sig["params"]:
+         prefix = "ByVal " if p.get("byref") is False else ""
+-        parts.append(f"{prefix}{p['name']} As {p['type'] or 'Variant'}")
++        arr = "()" if p.get("array_dims") else ""
++        parts.append(f"{prefix}{p['name']}{arr} As "
++                     f"{p['type'] or 'Variant'}")
+     text = f"{sig['kind']} {name}({', '.join(parts)})"
+     if sig["kind"] == "Function" and sig.get("return_type"):
+         text += f" As {sig['return_type']}"
+@@ -18958,6 +19190,12 @@
+                          "ON_ERROR", "RESUME", "CONTROL_REF",
+                          "TYPE_")):
+             continue
++        if m == "PUSH_LOCAL_ADDR":
++            # 第三十五輪 B：handler 證實 push ss:bp+slot far
++            # 位址（寬4），舊版 PUSH_ 前綴誤作 int 寬2，致
++            # Escape/ParseString 呼叫點 solver 無解。
++            stack.append("addr")
++            continue
+         if m.startswith("PUSH_STRING"):
+             stack.append("string")
+             continue
+@@ -20640,6 +20878,7 @@
+     # 第三十四輪 B：參數描述子掃描預算（同 w10 群程序序，
+     # operand 區間夾住搜尋；GT 735/735，見 _vb34_desc_scan）
+     _vb34_scan = {}
++    _vb35_ctx = {}
+     _vb34_groups = {}
+     for _d in seg_data:
+         _seg = _d["seg"]["index"]
+@@ -20665,8 +20904,21 @@
+                 and _ins.get("operands")
+                 and _ins["operands"][0] < 0x8000
+                 and _shared.get(_ins["operands"][0], 0) == 1})
++            _access35, _array35 = {}, {}
++            for _ins in _pr["insns"]:
++                _m35 = _ins.get("mnemonic") or ""
++                _o35 = _ins.get("operands") or []
++                if "LOCAL" in _m35 and _o35 and _o35[0] >= 4 \
++                        and _shared.get(_o35[0], 0) == 1:
++                    _access35.setdefault((_o35[0] - 4) // 2,
++                                         set()).add(_m35)
++                if "ARRAY" in _m35 and len(_o35) >= 2 \
++                        and _o35[1] >= 4:
++                    _array35.setdefault((_o35[1] - 4) // 2,
++                                        set()).add(_m35)
+             _vb34_groups.setdefault(_desc["words"][10], []).append(
+-                (_seg, _i, _desc["words"], _ops))
++                (_seg, _i, _desc["words"], _ops, _desc["desc_off"],
++                 _access35, _array35))
+     for _w10, _items in _vb34_groups.items():
+         _imgs = _vb28_tpls.get(_w10, [])
+         if not _imgs:
+@@ -20675,10 +20927,11 @@
+         _words = [struct.unpack_from("<h", _img, _o)[0]
+                   for _o in range(0, len(_img) - 1, 2)]
+         _ranges = []
+-        for _seg, _i, _dw, _ops in _items:
++        for _seg, _i, _dw, _ops, _doff, _acc35, _arr35 in _items:
+             _wo = [(_o - 4) // 2 for _o in _ops if _o >= 4]
+             _ranges.append((min(_wo), max(_wo)) if _wo else None)
+-        for _idx, (_seg, _i, _dw, _ops) in enumerate(_items):
++        for _idx, (_seg, _i, _dw, _ops, _doff, _acc35,
++                   _arr35) in enumerate(_items):
+             _frame = (_dw[7] >> 8) * 2
+             if not _frame:
+                 continue
+@@ -20703,6 +20956,15 @@
+                                    _anchors)
+             if _got:
+                 _vb34_scan[(_seg, _i)] = _got
++            # v2 掃描改 lazy：僅 tile 失敗或型別未證實時算
++            # （全程序預算 placeholder 分支成本過高，量化
++            # 逾時實測後改此；結果不變）
++            _cn35 = call_nargs_by_desc.get(_doff)
++            _vb35_ctx[(_seg, _i)] = (
++                _words, _lo, _hi, _frame, _anchors, _acc35,
++                _arr35,
++                next(iter(_cn35)) if _cn35 and len(_cn35) == 1
++                else None)
+     event_named_count = 0
+     for d in seg_data:
+         seg_idx = d["seg"]["index"]
+@@ -20803,41 +21065,82 @@
+                     _sig["nparam_proven"] = False
+                     _sig["source"] += (
+                         "；w7 為引數框 word 數，參數數未證實（推定）")
+-            # 第三十四輪 B：描述子掃描（tile 失敗時；唯一 seq
+-            # 且呼叫 nargs 不矛盾、既有 nparam 證實不衝突才採；
+-            # nparam/順序/槽寬證實，型別依存取形分類）
++            # 第三十四/三十五輪 B：描述子掃描（tile 失敗時；
++            # v2 tag/placeholder/槽16 唯一 seq，v1 為 fallback；
++            # 呼叫 nargs 不矛盾、既有 nparam 證實不衝突才採；
++            # nparam/順序/槽寬證實，型別依 tag/陣列元素存取/
++            # 存取形分類，未分類不猜）
+             _sig["param_desc_scan"] = False
++            _scan35 = None
++            if ev is None and desc and (
++                    not _sig["param_desc_tile"]
++                    or not _sig.get("types_proven")):
++                _ctx35 = _vb35_ctx.get((seg_idx, i))
++                if _ctx35:
++                    _scan35 = _vb35_desc_scan(*_ctx35)
+             if ev is None and desc and not _sig["param_desc_tile"]:
+-                _scan = _vb34_scan.get((seg_idx, i))
+-                if _scan and (_call_nargs is None
+-                              or _call_nargs == len(_scan[0])) and \
+-                        not (_sig.get("nparam_proven")
+-                             and _sig.get("nparam") != len(_scan[0])):
+-                    _seq, _slots = _scan
++                _scan = None
++                if _scan35 and (_call_nargs is None
++                                or _call_nargs == len(_scan35[0])) \
++                        and not (_sig.get("nparam_proven")
++                                 and _sig.get("nparam")
++                                 != len(_scan35[0])):
++                    _scan = _scan35
++                elif _vb34_scan.get((seg_idx, i)):
++                    _s34 = _vb34_scan[(seg_idx, i)]
++                    if (_call_nargs is None
++                            or _call_nargs == len(_s34[0])) and not (
++                            _sig.get("nparam_proven")
++                            and _sig.get("nparam") != len(_s34[0])):
++                        _scan = (_s34[0], _s34[1],
++                                 tuple([None] * len(_s34[0])),
++                                 tuple([None] * len(_s34[0])))
++                if _scan:
++                    _seq, _slots, _tags, _pos35 = _scan
+                     _by_frame = _vb28_param_access(
+                         proc["insns"],
+                         _vb28_tpls.get(desc["words"][10], [])
+                         if len(desc["words"]) > 10 else [],
+                         _shared_all)
++                    _arr_by_pos = {}
++                    for _ins35 in proc["insns"]:
++                        _m35 = _ins35.get("mnemonic") or ""
++                        _o35 = _ins35.get("operands") or []
++                        if "ARRAY" in _m35 and len(_o35) >= 2 \
++                                and _o35[1] >= 4:
++                            _arr_by_pos.setdefault(
++                                (_o35[1] - 4) // 2, set()).add(_m35)
+                     _params = []
+-                    for _j, (_fr, _slot) in enumerate(
+-                            zip(_seq, _slots)):
++                    for _j, (_fr, _slot, _tag) in enumerate(
++                            zip(_seq, _slots, _tags)):
+                         _ent = _by_frame.get(_fr)
+-                        _cls = (_vb28_classify_param(
+-                            _ent["mn"], _slot, _ent["nexts"],
+-                            _ent.get("nexts4")) if _ent else None)
+-                        if _cls:
+-                            _params.append({
+-                                "name": f"arg{_j + 1}",
+-                                "type": _cls[0], "byref": _cls[1],
+-                                "proven": True,
+-                                "frame_offset": _fr})
+-                        else:
+-                            _params.append({
+-                                "name": f"arg{_j + 1}",
+-                                "type": "Variant", "byref": None,
+-                                "proven": False,
+-                                "frame_offset": _fr})
++                        _cls = None
++                        _arr_dims = None
++                        if _tag in ("variant",
++                                    "variant_placeholder"):
++                            _cls = ("Variant", _slot == 4)
++                        elif _tag and _tag.startswith("array"):
++                            _arr_dims = int(_tag.split(":")[1])
++                            _ets = {_VB35_ARRAY_ELEM[_m]
++                                    for _m in _arr_by_pos.get(
++                                        _pos35[_j], [])
++                                    if _m in _VB35_ARRAY_ELEM}
++                            if len(_ets) == 1:
++                                _cls = (next(iter(_ets)), True)
++                        if _cls is None and _ent:
++                            _cls = _vb28_classify_param(
++                                _ent["mn"], _slot, _ent["nexts"],
++                                _ent.get("nexts4"))
++                        _prm = {
++                            "name": f"arg{_j + 1}",
++                            "type": _cls[0] if _cls else "Variant",
++                            "byref": _cls[1] if _cls else None,
++                            "proven": bool(_cls),
++                            "frame_offset": _fr,
++                            "desc_tag": _tag, "slot": _slot}
++                        if _arr_dims is not None:
++                            _prm["array_dims"] = _arr_dims
++                        _params.append(_prm)
+                     _sig["nparam"] = len(_seq)
+                     _sig["nparam_proven"] = True
+                     _sig["params"] = _params
+@@ -20847,10 +21150,85 @@
+                     _sig["param_desc_scan"] = True
+                     _sig["source"] = (
+                         "程序描述子 w6/w7+heap 模板參數描述子掃描"
+-                        "（唯一 seq，參數數/順序/槽寬證實"
+-                        + ("；型別存取形分類證實）"
++                        "v2（唯一 seq，參數數/順序/槽寬證實"
++                        + ("；型別 tag/存取形分類證實）"
+                            if _sig["types_proven"] else
+                            "；部分型別未分類，Variant 推定明標）"))
++            # 第三十五輪 B：呼叫端標記嚴格升級（證實層）。
++            # 條件：描述子 seq 已證實（tile/scan）且該槽 tag
++            # 為 plain（非 Variant/陣列/placeholder 描述子）、
++            # 槽寬與標記型別相符、存取形一致或未存取、全部
++            # 可分段呼叫點標記型別唯一。GT（sig34 full 程序
++            # 逐呼叫點，嚴格條件下）：Integer ByRef 681/681、
++            # String 495/495、Object 202/202、Single 42/42，
++            # 0 例外（v29 Integer 標記例外為 Integer ByVal
++            # 槽2/Variant ByRef 描述子，皆被嚴格條件排除）。
++            # 不符嚴格條件者維持既有推定層，分開計。
++            if (ev is None and desc and _sig.get("param_desc_tile")
++                    and not _sig.get("types_proven")
++                    and _sig.get("nparam")):
++                _mks35 = caller_markers32_by_desc.get(
++                    desc["desc_off"], [])
++                _tags35 = None
++                _slots35 = None
++                if _scan35 and len(_scan35[0]) == _sig["nparam"] \
++                        and list(_scan35[0]) == [
++                            _p.get("frame_offset")
++                            for _p in _sig["params"]]:
++                    _tags35, _slots35 = _scan35[2], _scan35[1]
++                if _mks35 and _tags35 is not None:
++                    _by_frame35 = _vb28_param_access(
++                        proc["insns"],
++                        _vb28_tpls.get(desc["words"][10], [])
++                        if len(desc["words"]) > 10 else [],
++                        _shared_all)
++                    _slot_ok35 = {("Integer", True): 4,
++                                  ("String", False): 4,
++                                  ("Single", False): 4,
++                                  ("Object", None): 4,
++                                  ("Long", False): 4,
++                                  ("Integer", False): 2}
++                    _acc_ok35 = {
++                        "Integer": {"LOAD_LOCAL_LONG",
++                                    "LOAD_LOCAL_FAR_DWORD"},
++                        "String": {"LOAD_LOCAL_LONG"},
++                        "Long": {"LOAD_LOCAL_LONG",
++                                 "LOAD_LOCAL_FAR_DWORD"},
++                        "Object": {"LOAD_LOCAL_LONG"},
++                        "Single": {"LOAD_LOCAL_SINGLE_B",
++                                   "STORE_LOCAL_SINGLE_C"}}
++                    _up35 = 0
++                    for _j, _prm in enumerate(_sig["params"]):
++                        if _prm.get("proven"):
++                            continue
++                        if _tags35[_j] is not None:
++                            continue
++                        _vals = {_m[_j] for _m in _mks35
++                                 if len(_m) == _sig["nparam"]}
++                        if len(_vals) != 1:
++                            continue
++                        _t35, _b35 = next(iter(_vals))
++                        if not _t35 or _slot_ok35.get(
++                                (_t35, _b35)) != _slots35[_j]:
++                            continue
++                        _ent35 = _by_frame35.get(
++                            _prm.get("frame_offset"))
++                        if _ent35 and not _ent35["mn"] <= \
++                                _acc_ok35.get(_t35, set()):
++                            continue
++                        _prm["type"] = _t35
++                        _prm["byref"] = _b35
++                        _prm["proven"] = True
++                        _prm["caller_strict_proven"] = True
++                        _up35 += 1
++                    if _up35:
++                        _sig["types_proven"] = all(
++                            _p["proven"] for _p in _sig["params"])
++                        _sig["source"] += (
++                            f"；呼叫端標記嚴格升級 {_up35} 槽"
++                            f"（{len(_mks35)} 處可分段呼叫點標記"
++                            "唯一+plain 描述子+槽寬/存取一致，"
++                            "證實）")
+             _sig["nargs_consistent"] = bool(
+                 _call_nargs is not None
+                 and _sig.get("nparam") == _call_nargs)

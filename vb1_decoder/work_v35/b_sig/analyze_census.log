@@ -1,0 +1,124 @@
+procs 4228 inc 223
+inc sample [('GroceryManager202', 44), ('Measures11', 44), ('GradeBook302', 41), ('Spades27', 31), ('CardsMore25', 16), ('FootBall10', 16), ('WinBond31a', 5), ('3DXWD.EXE', 5), ('ViaPrint', 4), ('DBLMATCH.EXE', 4), ('ACCORD.EXE', 3), ('PrintSwitch13', 2), ('NEDWORLD.EXE', 2), ('FoxFire13', 1), ('FS.EXE', 1), ('HANGEM.EXE', 1), ('ICICLE.EXE', 1), ('BOGLE.EXE', 1), ('AMAZONS.EXE', 1)]
+kp/np/tp/tile/scan Counter({(True, True, False, True, True): 112, (True, True, False, True, False): 50, (True, False, False, False, False): 40, (True, True, False, False, False): 21})
+nparam Counter({1: 102, 2: 50, 4: 26, 3: 26, 6: 7, 5: 4, 7: 4, 8: 1, 12: 1, 10: 1, 20: 1})
+comb 125 caller 25 eventshape 16 v27 50
+
+unproven slot access mn:
+150 None
+68 ('LOAD_LOCAL_LONG',)
+4 ('LOAD_LOCAL_FAR_DWORD',)
+2 ('LOAD_LOCAL_INT', 'STORE_LOCAL_INT_C')
+
+inc categories:
+91 ('tile/scan', (None,))
+33 ('tile/scan', (('LOAD_LOCAL_LONG',),))
+16 ('no_frame', False, 4, 16, 0, ())
+12 ('tile/scan', (None, None))
+11 ('no_frame', False, 1, 4, 0, ())
+7 ('no_frame', True, 1, 4, 0, (1,))
+7 ('tile/scan', (('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',)))
+5 ('tile/scan', (('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',)))
+3 ('no_frame', True, 2, 8, 0, (2,))
+3 ('tile/scan', (('LOAD_LOCAL_FAR_DWORD',),))
+3 ('tile/scan', (None, None, None))
+3 ('no_frame', False, 6, 24, 4, ())
+3 ('no_frame', True, 2, 8, 1, (2,))
+2 ('no_frame', False, 2, 8, 0, ())
+2 ('no_frame', True, 3, 12, 2, (3,))
+2 ('no_frame', False, 3, 12, 2, ())
+2 ('no_frame', False, 6, 24, 5, ())
+1 ('no_frame', False, 5, 20, 1, ())
+1 ('no_frame', True, 8, 32, 7, (8,))
+1 ('tile/scan', (('LOAD_LOCAL_LONG',), None))
+1 ('tile/scan', (('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',), ('LOAD_LOCAL_LONG',)))
+1 ('no_frame', True, 4, 16, 3, (4,))
+1 ('tile/scan', (None, None, None, None, None))
+1 ('tile/scan', (None, None, None, None))
+1 ('no_frame', True, 5, 20, 4, (5,))
+1 ('no_frame', True, 4, 16, 2, (4,))
+1 ('no_frame', False, 7, 28, 6, ())
+1 ('no_frame', False, 7, 28, 4, ())
+1 ('no_frame', True, 5, 20, 3, (5,))
+1 ('no_frame', True, 7, 28, 5, (7,))
+
+descriptor words distinct (full vs inc):
+0 full distinct 98 [(22, 2677), (24, 240), (26, 212), (28, 118)] inc distinct 39
+1 full distinct 16 [(0, 3189), (22, 218), (2, 173), (8, 143)] inc distinct 11
+2 full distinct 2190 [(2891, 46), (2869, 40), (1368, 24), (3072, 22)] inc distinct 197
+3 full distinct 7 [(0, 3489), (1, 334), (2, 116), (3, 38)] inc distinct 5
+4 full distinct 4 [(0, 2942), (8, 1053), (16, 7), (12, 3)] inc distinct 2
+5 full distinct 17 [(0, 3190), (1, 360), (2, 199), (3, 119)] inc distinct 9
+6 full distinct 8 [(1, 3762), (2049, 122), (258, 50), (1538, 28)] inc distinct 6
+7 full distinct 14 [(52, 2825), (564, 681), (2100, 214), (1076, 154)] inc distinct 12
+8 full distinct 1 [(0, 4005)] inc distinct 1
+9 full distinct 1684 [(44, 171), (72, 65), (100, 17), (84, 14)] inc distinct 215
+10 full distinct 269 [(200, 313), (72, 246), (2392, 140), (22456, 109)] inc distinct 48
+11 full distinct 2120 [(201, 12), (769, 12), (937, 12), (545, 11)] inc distinct 193
+12 full distinct 2666 [(0, 308), (16, 59), (80, 14), (96, 14)] inc distinct 207
+13 full distinct 2118 [(65535, 32), (312, 12), (424, 12), (256, 12)] inc distinct 185
+14 full distinct 2794 [(10, 77), (34, 16), (74, 15), (90, 15)] inc distinct 219
+15 full distinct 1 [(65535, 4005)] inc distinct 1
+16 full distinct 1 [(65535, 4005)] inc distinct 1
+17 full distinct 1 [(65535, 4005)] inc distinct 1
+18 full distinct 2797 [(16, 77), (40, 16), (80, 15), (96, 14)] inc distinct 219
+19 full distinct 2010 [(65535, 310), (918, 12), (638, 11), (694, 11)] inc distinct 176
+20 full distinct 2 [(4094, 2304), (4093, 1701)] inc distinct 2
+21 full distinct 204 [(65535, 3798), (1716, 2), (4802, 2), (1566, 2)] inc distinct 28
+22 full distinct 1 [(65535, 4005)] inc distinct 1
+23 full distinct 1 [(65535, 4005)] inc distinct 1
+24 full distinct 1 [(65535, 4005)] inc distinct 1
+25 full distinct 202 [(3, 825), (7, 326), (5, 302), (4, 292)] inc distinct 69
+26 full distinct 2666 [(0, 308), (16, 59), (80, 14), (96, 14)] inc distinct 207
+27 full distinct 1 [(0, 4005)] inc distinct 1
+
+w12 blocks:
+ext w12 blocks 391 nonzero192 391
+('Subliminal', '824', '0000000000000000f00000000f0022002f2c22007003380390028804c0041804a803500400000000000000000000000000000000000000000000000000002a00')
+('Subliminal', '880', '22007003380390028804c0041804a803500400000000000000000000000000000000000000000000000000002a00472b46400380000018400a80000044400980')
+('Subliminal', '936', '000000000000000000002a00472b46400380000018400a8000004440098000001440018000002a400580000006004540088000000100e8ff06002a4002800000')
+('Subliminal', '992', '000006004540088000000100e8ff06002a40028000004b800e004a80140001000a00060006400ac000002d801a00000000000100daff0300caff050022000000')
+('Subliminal', '1048', '060006400ac000002d801a00000000000100daff0300caff050022000000')
+('Subliminal', '1104', 'daff0300caff050022000000')
+('Subliminal', '1840', '0000000000000000cc0000000d001900c72b2200a007300768070000020007c10000000000000000000000000000000000000000000000000000000000000000')
+('Subliminal', '1896', '00000000000000000000000000002c00472b0000000000000000000000004b800e004a801400e8ff184002800000daff010006004340088000000800daff0100')
+('Subliminal', '1952', '4340088000000800daff01000a000000daff0100e8ff44400380000019000000')
+('PrintEnvelope', '200', '2e003000a200c2002601000000c058015a015c015e0160016201640168016c017001740178017c018001840188018c019001940198019c01a001a401a801ac01')
+
+pool:
+records 1707 dll 213
+record gaps [(0, 1632)]
+tail byte after link [(0, 1632), (18, 3), (132, 3), (44, 3), (78, 3), (82, 2), (70, 2), (142, 2), (42, 2), (134, 2), (50, 2), (230, 2), (244, 2), (144, 2), (250, 2), (190, 2), (10, 1), (104, 1), (80, 1), (54, 1), (20, 1), (224, 1), (164, 1), (24, 1), (152, 1), (140, 1), (62, 1), (40, 1), (86, 1), (72, 1), (212, 1), (148, 1), (52, 1), (92, 1), (110, 1), (60, 1), (98, 1), (146, 1), (6, 1), (218, 1), (240, 1), (74, 1), (150, 1), (120, 1), (192, 1), (34, 1), (182, 1), (46, 1), (226, 1), (128, 1), (102, 1), (180, 1), (48, 1), (206, 1), (100, 1), (88, 1), (16, 1)]
+link values distinct 807 [(0, 711), (72, 73), (210, 4), (360, 4), (384, 4)]
+samples with duplicate pool func names 0 []
+
+ext words:
+ext recs 1537
+0 distinct 104 [(22, 1328), (1801, 9), (1891, 7), (1990, 6)]
+1 distinct 1 [(0, 1537)]
+2 distinct 1073 [(171, 7), (233, 7), (489, 7), (197, 6)]
+3 distinct 1 [(0, 1537)]
+4 distinct 1 [(0, 1537)]
+5 distinct 1 [(0, 1537)]
+6 distinct 6 [(258, 1119), (1, 213), (514, 198), (1538, 4)]
+7 distinct 1 [(12, 1537)]
+8 distinct 1 [(0, 1537)]
+9 distinct 1 [(65535, 1537)]
+10 distinct 59 [(72, 1220), (200, 36), (312, 26), (7104, 18)]
+11 distinct 59 [(72, 1220), (200, 36), (312, 26), (7104, 18)]
+12 distinct 1132 [(6, 20), (2, 17), (4, 16), (12, 10)]
+13 distinct 774 [(368, 33), (256, 33), (200, 29), (312, 27)]
+14 distinct 1 [(65535, 1537)]
+15 distinct 1 [(65535, 1537)]
+16 distinct 1 [(65535, 1537)]
+17 distinct 1 [(65535, 1537)]
+18 distinct 2 [(0, 1531), (6, 6)]
+19 distinct 1 [(65535, 1537)]
+20 distinct 97 [(90, 551), (157, 269), (130, 151), (108, 62)]
+21 distinct 2 [(0, 1531), (65535, 6)]
+22 distinct 2 [(0, 1531), (65535, 6)]
+23 distinct 968 [(98, 25), (99, 17), (101, 17), (117, 9)]
+24 distinct 2 [(0, 1531), (65535, 6)]
+25 distinct 1 [(0, 1537)]
+26 distinct 2 [(0, 1531), (4, 6)]
+27 distinct 2 [(256, 1531), (258, 6)]

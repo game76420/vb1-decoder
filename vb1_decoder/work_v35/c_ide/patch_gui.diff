@@ -1,0 +1,102 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -75,17 +75,26 @@
+     return report_vb_version(report) == 1
+ 
+ 
+-def vb56_scan_for_path(exe_path):
+-    """VB5/VB6 辨識（第三十四輪 C）：回 (版本, 轉介文字, 網址)；
+-    非 VB5/VB6 或讀檔失敗回 (None, None, None)。與核心 --scan
+-    同一判定（含 UPX/MS 解包後、delay-load import）。"""
++def vb_scan_for_path(exe_path):
++    """格式掃描（第三十五輪 C）：回核心 scan dict 或 None。
++    referral_kind 分 vb56/vb4/vb456/dotnet，GUI 依 kind
++    顯示，不把 .NET/VB4 誤標 VB5/VB6。"""
+     try:
+         if not exe_path or not os.path.isfile(exe_path):
+-            return None, None, None
+-        scan = core.scan_format(exe_path)
++            return None
++        return core.scan_format(exe_path)
+     except Exception:
+-        return None, None, None
+-    if scan.get("referral"):
++        return None
++
++
++def vb56_scan_for_path(exe_path):
++    """VB5/VB6 辨識（第三十四輪 C）：回 (版本, 轉介文字, 網址)；
++    非 VB5/VB6 或讀檔失敗回 (None, None, None)。與核心 --scan
++    同一判定（含 UPX/MS 解包後、delay-load import）。
++    第三十五輪 C：僅 referral_kind=vb56 時回轉介。"""
++    scan = vb_scan_for_path(exe_path)
++    if scan and scan.get("referral_kind") == "vb56" \
++            and scan.get("referral"):
+         return scan.get("vb_version"), scan["referral"], \
+             scan.get("referral_url")
+     return None, None, None
+@@ -94,12 +103,9 @@
+ def vb4_for_path(exe_path):
+     """VB4 辨識（第三十四輪 C）：回 True/False。VB4 未支援且
+     VB6 反編譯器支援與否未驗證，訊息明示不假轉介。"""
+-    try:
+-        if not exe_path or not os.path.isfile(exe_path):
+-            return False
+-        return core.scan_format(exe_path).get("vb_version") == 4
+-    except Exception:
+-        return False
++    scan = vb_scan_for_path(exe_path)
++    return bool(scan) and (scan.get("vb_version") == 4
++                           or scan.get("referral_kind") == "vb4")
+ 
+ 
+ def vb56_referral_for_path(exe_path):
+@@ -123,6 +129,12 @@
+     if referral:
+         _vt = f"VB{ver56}" if ver56 else "VB5/VB6"
+         return f"「{name}」是 {_vt} 程式。\n\n" + referral
++    _scan = vb_scan_for_path(exe_path)
++    if _scan and _scan.get("referral_kind") == "dotnet":
++        return f"「{name}」是 .NET 程式。\n\n" + _scan["referral"]
++    if _scan and _scan.get("referral_kind") == "vb456":
++        return (f"「{name}」是 VB4/VB5/VB6 類別模組。\n\n"
++                + _scan["referral"])
+     if vb4_for_path(exe_path):
+         return (f"「{name}」是 VB4 程式。\n\n"
+                 "本解碼器僅支援 VB1/VB2/VB3；VB4 未支援，"
+@@ -7254,6 +7266,11 @@
+             bar, text="複製 VB6 反編譯器網址",
+             command=self._copy_referral_url, state="disabled")
+         self.referral_btn.pack(side="right", padx=(8, 0))
++        # 第三十五輪 C：直接開啟轉介網址（複製鈕保留）
++        self.referral_open_btn = ttk.Button(
++            bar, text="開啟 VB6 反編譯器網頁",
++            command=self._open_referral_url, state="disabled")
++        self.referral_open_btn.pack(side="right", padx=(8, 0))
+ 
+     # -- 小工具 ----------------------------------------------------------
+     def set_status(self, text):
+@@ -7266,6 +7283,13 @@
+         self.root.clipboard_append(self.referral_url)
+         self.set_status(f"已複製轉介網址：{self.referral_url}")
+ 
++    def _open_referral_url(self):
++        if not self.referral_url:
++            return
++        import webbrowser
++        webbrowser.open(self.referral_url)
++        self.set_status(f"已開啟轉介網頁：{self.referral_url}")
++
+     def _set_text(self, widget, content):
+         widget.configure(state="normal")
+         widget.delete("1.0", "end")
+@@ -7284,6 +7308,9 @@
+         if hasattr(self, "referral_btn"):
+             self.referral_btn.configure(
+                 state="normal" if referral_url else "disabled")
++        if hasattr(self, "referral_open_btn"):
++            self.referral_open_btn.configure(
++                state="normal" if referral_url else "disabled")
+         ver_text = f"VB{ver}（{vb_runtime}）" if ver else             ((f"VB{ver56}" if ver56 else "VB5/VB6")
+              if referral else "非 VB1/VB2/VB3")
+         if runtime:

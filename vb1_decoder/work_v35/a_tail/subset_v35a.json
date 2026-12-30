@@ -1,0 +1,637 @@
+[
+ {
+  "name": "SimpleLauncher",
+  "rel": "work_v13/blind/samples/SL20_ZIP/extracted/SL.EXE",
+  "ver": 2,
+  "group": "blind_new",
+  "statements": 6726,
+  "restored": 6707,
+  "partial": 19,
+  "desyncs": 0,
+  "procs": 511,
+  "forms": 44,
+  "controls": 755,
+  "parse_error": 0,
+  "reasons": {
+   "bare_residual_unconsumed": 4,
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "explicit:FAR_STUB_GUESS": 4,
+   "explicit:DISPATCH_7_GUESS": 1,
+   "bare_var_ident": 3
+  }
+ },
+ {
+  "name": "GroceryManager",
+  "rel": "work_v15/blind/samples/GMW107_ZIP/extracted/GMW.EXE",
+  "ver": 2,
+  "group": "v15new9",
+  "statements": 3991,
+  "restored": 3974,
+  "partial": 17,
+  "desyncs": 0,
+  "procs": 198,
+  "forms": 12,
+  "controls": 171,
+  "parse_error": 0,
+  "reasons": {
+   "bare_array_fragment": 4,
+   "underflow:binop": 2,
+   "exit_ambiguous": 1
+  }
+ },
+ {
+  "name": "IconWorks",
+  "rel": "work_v15/blind/samples/ICONWK5_ZIP/extracted/ICONWRKS.EXE",
+  "ver": 3,
+  "group": "v15new9",
+  "statements": 1306,
+  "restored": 1293,
+  "partial": 13,
+  "desyncs": 0,
+  "procs": 139,
+  "forms": 4,
+  "controls": 86,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "explicit:CASE_TEST_VARIANT_EQ_GUESS": 1,
+   "bare_array_fragment": 1,
+   "explicit:FAR_STUB_GUESS": 10,
+   "bare_residual_unconsumed": 1
+  }
+ },
+ {
+  "name": "WindowsMailManager",
+  "rel": "work_v16/blind_vb2/samples/WMM131_ZIP/extracted/WMM.EXE",
+  "ver": 2,
+  "group": "v16fresh",
+  "statements": 6888,
+  "restored": 6829,
+  "partial": 59,
+  "desyncs": 0,
+  "procs": 468,
+  "forms": 31,
+  "controls": 638,
+  "parse_error": 0,
+  "reasons": {
+   "spurious_literal": 2,
+   "bare_residual_unconsumed": 4,
+   "exit_ambiguous": 2
+  }
+ },
+ {
+  "name": "WingDir",
+  "rel": "work_v15/blind/samples/WDIR32_ZIP/extracted/WINGDIR.EXE",
+  "ver": 3,
+  "group": "v16nonfresh",
+  "statements": 905,
+  "restored": 902,
+  "partial": 3,
+  "desyncs": 0,
+  "procs": 66,
+  "forms": 3,
+  "controls": 83,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_29_GUESS": 1,
+   "underflow:mid": 4
+  }
+ },
+ {
+  "name": "WinFin25",
+  "rel": "work_v20/d_blind/samples/WinFin25/extracted/WINFIN.EXE",
+  "ver": 2,
+  "group": "v20blind34",
+  "statements": 3482,
+  "restored": 3468,
+  "partial": 14,
+  "desyncs": 0,
+  "procs": 518,
+  "forms": 22,
+  "controls": 1411,
+  "parse_error": 0,
+  "reasons": {
+   "underflow:binop": 2,
+   "expr_operand_lost": 11,
+   "comment_only": 2
+  }
+ },
+ {
+  "name": "Cloner",
+  "rel": "work_v20/d_blind/samples/Cloner/extracted/CLONER.EXE",
+  "ver": 2,
+  "group": "v20blind34",
+  "statements": 964,
+  "restored": 954,
+  "partial": 10,
+  "desyncs": 0,
+  "procs": 84,
+  "forms": 3,
+  "controls": 44,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_FRAME_GUESS": 4
+  }
+ },
+ {
+  "name": "PrintVB",
+  "rel": "work_v20/d_blind/samples/PrintVB/extracted/PRINTVB.EXE",
+  "ver": 2,
+  "group": "v20blind34",
+  "statements": 1642,
+  "restored": 1639,
+  "partial": 3,
+  "desyncs": 0,
+  "procs": 87,
+  "forms": 9,
+  "controls": 181,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_93_GUESS": 1
+  }
+ },
+ {
+  "name": "WordsearchMania",
+  "rel": "work_v20/d_blind/samples/WordsearchMania/extracted/WS.EXE",
+  "ver": 3,
+  "group": "v20blind34",
+  "statements": 3394,
+  "restored": 3367,
+  "partial": 27,
+  "desyncs": 0,
+  "procs": 275,
+  "forms": 25,
+  "controls": 272,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 1
+  }
+ },
+ {
+  "name": "Notebook23",
+  "rel": "work_v20/d_blind/samples/Notebook23/extracted/NOTEBOOK.EXE",
+  "ver": 3,
+  "group": "v20blind34",
+  "statements": 1867,
+  "restored": 1865,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 153,
+  "forms": 11,
+  "controls": 160,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "HebrewCalendar",
+  "rel": "work_v20/d_blind/samples/HebrewCalendar/extracted/HEBCALW.EXE",
+  "ver": 3,
+  "group": "v20blind34",
+  "statements": 7877,
+  "restored": 7852,
+  "partial": 25,
+  "desyncs": 0,
+  "procs": 590,
+  "forms": 27,
+  "controls": 371,
+  "parse_error": 0,
+  "reasons": {
+   "bare_var_ident": 11,
+   "comment_only": 11,
+   "expr_operand_lost": 2
+  }
+ },
+ {
+  "name": "CtDiskCopy",
+  "rel": "work_v20/d_blind/samples/CtDiskCopy/extracted/DISKCOPY.EXE",
+  "ver": 3,
+  "group": "v20blind34",
+  "statements": 860,
+  "restored": 858,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 32,
+  "forms": 3,
+  "controls": 62,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_125_GUESS": 2
+  }
+ },
+ {
+  "name": "GradeBook302",
+  "rel": "work_v22/c_blind/samples/GradeBook302/extracted/GRADEBK.EXE",
+  "ver": 3,
+  "group": "v22blind21",
+  "statements": 15770,
+  "restored": 15546,
+  "partial": 224,
+  "desyncs": 0,
+  "procs": 598,
+  "forms": 47,
+  "controls": 683,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 8,
+   "bare_var_ident": 11,
+   "explicit:GRAPHICS_FRAME_NO_OBJ": 8,
+   "spurious_literal": 3,
+   "bare_array_fragment": 1,
+   "bare_residual_unconsumed": 2
+  }
+ },
+ {
+  "name": "TiffMaker12",
+  "rel": "work_v22/c_blind/samples/TiffMaker12/extracted/TIFMAKER.EXE",
+  "ver": 3,
+  "group": "v22blind21",
+  "statements": 355,
+  "restored": 355,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 23,
+  "forms": 4,
+  "controls": 30,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "WinFin28",
+  "rel": "work_v23/e_vb1_blind/samples/WinFin28/extracted/WINFIN.EXE",
+  "ver": 2,
+  "group": "v23blind19",
+  "statements": 3667,
+  "restored": 3654,
+  "partial": 13,
+  "desyncs": 0,
+  "procs": 541,
+  "forms": 22,
+  "controls": 1058,
+  "parse_error": 0,
+  "reasons": {
+   "underflow:binop": 2,
+   "expr_operand_lost": 9,
+   "comment_only": 2,
+   "explicit:GRAPHICS_ARC_FRAME_GUESS": 1
+  }
+ },
+ {
+  "name": "SuperClock13",
+  "rel": "work_v23/e_vb1_blind/samples/SuperClock13/extracted/SUPRCLCK.EXE",
+  "ver": 3,
+  "group": "v23blind19",
+  "statements": 978,
+  "restored": 976,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 81,
+  "forms": 8,
+  "controls": 70,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DATE_SET_GUESS": 1,
+   "explicit:DISPATCH_76_GUESS": 1
+  }
+ },
+ {
+  "name": "FontMonster31",
+  "rel": "work_v24/e_blind/samples/VB2_FMONST31_ZIP/extracted/FMONSTER.EXE",
+  "ver": 2,
+  "group": "v24blind19",
+  "statements": 5420,
+  "restored": 5382,
+  "partial": 38,
+  "desyncs": 0,
+  "procs": 493,
+  "forms": 12,
+  "controls": 778,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:LONG_CHECK_GUESS": 1,
+   "exit_ambiguous": 4,
+   "bare_array_fragment": 5,
+   "explicit:GRAPHICS_FRAME_GUESS": 4
+  }
+ },
+ {
+  "name": "Zanti12b",
+  "rel": "work_v25/e_blind/samples/G630_ZANTI1/extracted/ZANTI12B.EXE",
+  "ver": 2,
+  "group": "v25blind21",
+  "statements": 1334,
+  "restored": 1329,
+  "partial": 5,
+  "desyncs": 0,
+  "procs": 62,
+  "forms": 10,
+  "controls": 97,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 5
+  }
+ },
+ {
+  "name": "TRIO",
+  "rel": "work_v26/e_blind/samples/G630_TRIO/extracted/TRIO.EXE",
+  "ver": 2,
+  "group": "v26blind21",
+  "statements": 658,
+  "restored": 654,
+  "partial": 4,
+  "desyncs": 0,
+  "procs": 93,
+  "forms": 9,
+  "controls": 312,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_COORD_GUESS": 1,
+   "underflow:for": 1
+  }
+ },
+ {
+  "name": "4acalc",
+  "rel": "work_v27/e_blind/samples/win3_4acalc/extracted/4acalc.exe",
+  "ver": 2,
+  "group": "v27blind21",
+  "statements": 178,
+  "restored": 177,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 35,
+  "forms": 1,
+  "controls": 121,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:OCT_FN_GUESS": 1
+  }
+ },
+ {
+  "name": "DPROTECT",
+  "rel": "work_v27/e_blind/samples/win3_dpro3win/extracted/DPROTECT.EXE",
+  "ver": 2,
+  "group": "v27blind21",
+  "statements": 354,
+  "restored": 353,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 37,
+  "forms": 6,
+  "controls": 31,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_84_GUESS": 1
+  }
+ },
+ {
+  "name": "WINSTIME",
+  "rel": "work_v27/e_blind/samples/win31_festival_WSTIM51B/extracted/WINSTIME.EXE",
+  "ver": 3,
+  "group": "v27blind21",
+  "statements": 559,
+  "restored": 551,
+  "partial": 8,
+  "desyncs": 0,
+  "procs": 51,
+  "forms": 3,
+  "controls": 65,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:RECORD_COPY_GUESS": 1,
+   "explicit:DISPATCH_76_GUESS": 2,
+   "explicit:DISPATCH_52_GUESS": 5
+  }
+ },
+ {
+  "name": "WCPD",
+  "rel": "work_v28/e_blind/samples/win31_festival_WCPD15/extracted/WCPD.EXE",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 800,
+  "restored": 786,
+  "partial": 14,
+  "desyncs": 0,
+  "procs": 32,
+  "forms": 4,
+  "controls": 26,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "BLINC",
+  "rel": "work_v28/e_blind/samples/win3_blinc205/extracted/BLINC.EXE",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 2748,
+  "restored": 2739,
+  "partial": 9,
+  "desyncs": 0,
+  "procs": 263,
+  "forms": 20,
+  "controls": 558,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:FAR_STUB_GUESS": 7,
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "explicit:GRAPHICS_COORD_GUESS": 1
+  }
+ },
+ {
+  "name": "davedude",
+  "rel": "work_v28/e_blind/samples/win3_dave_dude_in_the_holiday_story_95/extracted/davedude.exe",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 8402,
+  "restored": 8400,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 411,
+  "forms": 15,
+  "controls": 382,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "exit_ambiguous": 1
+  }
+ },
+ {
+  "name": "invoice",
+  "rel": "work_v29/e_blind/samples/win3_invit/extracted/invoice.exe",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 1266,
+  "restored": 1265,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 67,
+  "forms": 13,
+  "controls": 386,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 1
+  }
+ },
+ {
+  "name": "GTG",
+  "rel": "work_v29/e_blind/samples/win3_GettheGi/extracted/GTG.EXE",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 884,
+  "restored": 877,
+  "partial": 7,
+  "desyncs": 0,
+  "procs": 106,
+  "forms": 17,
+  "controls": 263,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_26_GUESS": 6
+  }
+ },
+ {
+  "name": "INDASHCD",
+  "rel": "work_v30/e_blind/samples/INDASHCD_ZIP/extracted/INDASHCD.EXE",
+  "ver": 2,
+  "group": "v30blind21",
+  "statements": 174,
+  "restored": 174,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 22,
+  "forms": 1,
+  "controls": 16,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "CP_TAPE",
+  "rel": "work_v33/d_blind/samples/CPTAPE13_ZIP/extracted/CP_TAPE.EXE",
+  "ver": 2,
+  "group": "v33blind21",
+  "statements": 573,
+  "restored": 569,
+  "partial": 4,
+  "desyncs": 0,
+  "procs": 50,
+  "forms": 4,
+  "controls": 41,
+  "parse_error": 0,
+  "reasons": {
+   "underflow:mid": 2
+  }
+ },
+ {
+  "name": "EMAIL",
+  "rel": "work_v33/d_blind/samples/EMAIL300_ZIP/extracted/EMAIL.EXE",
+  "ver": 3,
+  "group": "v33blind21",
+  "statements": 2270,
+  "restored": 2269,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 168,
+  "forms": 10,
+  "controls": 148,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_7_GUESS": 1
+  }
+ },
+ {
+  "name": "SCFILE",
+  "rel": "work_v34/d_blind/samples/SCFILE11_ZIP/extracted/SCFILE.EXE",
+  "ver": 2,
+  "group": "v34blind21",
+  "statements": 494,
+  "restored": 490,
+  "partial": 4,
+  "desyncs": 0,
+  "procs": 56,
+  "forms": 4,
+  "controls": 43,
+  "parse_error": 0,
+  "reasons": {
+   "spurious_literal": 1,
+   "underflow:array_idx": 2,
+   "bare_array_fragment": 1,
+   "underflow:mid": 2
+  }
+ },
+ {
+  "name": "POVCAD",
+  "rel": "work_v34/d_blind/samples/POVCAD1B_ZIP/extracted/POVCAD.EXE",
+  "ver": 2,
+  "group": "v34blind21",
+  "statements": 2209,
+  "restored": 2174,
+  "partial": 35,
+  "desyncs": 0,
+  "procs": 160,
+  "forms": 6,
+  "controls": 140,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_ARC_FRAME_GUESS": 1,
+   "spurious_literal": 6,
+   "underflow:array_idx": 12,
+   "bare_residual_unconsumed": 18
+  }
+ },
+ {
+  "name": "CRO_2",
+  "rel": "work_v34/d_blind/samples/CRO_2_ZIP/extracted/CRO_2.EXE",
+  "ver": 3,
+  "group": "v34blind21",
+  "statements": 417,
+  "restored": 417,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 43,
+  "forms": 1,
+  "controls": 92,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "ESUNITS",
+  "rel": "work_v34/d_blind/samples/ESUNITM_ZIP/extracted/ESUNITS.EXE",
+  "ver": 3,
+  "group": "v34blind21",
+  "statements": 4875,
+  "restored": 4781,
+  "partial": 94,
+  "desyncs": 0,
+  "procs": 316,
+  "forms": 7,
+  "controls": 44,
+  "parse_error": 0,
+  "reasons": {
+   "bare_array_fragment": 5,
+   "comment_only": 8,
+   "underflow:mid": 2,
+   "explicit:RECORD_COPY_GUESS": 3,
+   "explicit:DISPATCH_84_GUESS": 1,
+   "expr_operand_lost": 16
+  }
+ },
+ {
+  "name": "WEBMANIA",
+  "rel": "work_v34/d_blind/samples/WMNIA15A_ZIP/extracted/WEBMANIA.EXE",
+  "ver": 3,
+  "group": "v34blind21",
+  "statements": 8609,
+  "restored": 8462,
+  "partial": 147,
+  "desyncs": 0,
+  "procs": 369,
+  "forms": 30,
+  "controls": 545,
+  "parse_error": 0,
+  "reasons": {
+   "expr_operand_lost": 4,
+   "bare_residual_unconsumed": 10,
+   "explicit:VARIANT_TABLE_OP_GUESS": 13,
+   "bare_array_fragment": 2,
+   "comment_only": 1
+  }
+ }
+]

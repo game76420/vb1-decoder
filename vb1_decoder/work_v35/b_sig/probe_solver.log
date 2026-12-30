@@ -1,0 +1,31 @@
+
+== HelpColr 3 work_v13/blind/samples/HLPCOL_ZIP/extracted/HELPCOLR.EXE
+ declare GDI. GetNearestColor nargs 2 calls 24 desc_offs [592] arg_types []
+ declare User. WinHelp nargs 4 calls 1 desc_offs [424] arg_types [{'index': 1, 'width': 2, 'type': 'Integer', 'byval': True, 'grade': '強推定', 'kinds': ['variant'], 'string_actual': False, 'evidence': 'frame 寬度2+值 push（Boolean 同寬未排除）'}, {'index': 2, 'width': 4, 'type': 'String', 'byval': True, 'grade': '推定', 'kinds': ['string'], 'string_actual': True, 'evidence': '恆字串實參+fixup（Any 傳字串未排除）'}, {'index': 3, 'width': 2, 'type': 'Integer', 'byval': True, 'grade': '強推定', 'kinds': ['int'], 'string_actual': False, 'evidence': 'frame 寬度2+值 push（Boolean 同寬未排除）'}, {'index': 4, 'width': 4, 'type': 'Any', 'byval': False, 'grade': '推定', 'kinds': ['addr'], 'string_actual': False, 'evidence': '恆位址 push，ByRef 證實；UDT/Any 型別名未解'}]
+ call seg5 seg5_Proc2 CALL_PROC [1, 768]
+    -12 BOS []
+    -11 LOAD_GLOBAL_WORD [14]
+    -10 IF_FALSE_INT [258]
+    -9 LOAD_DESC_DWORD [18]
+    -8 LOAD_DESC_C [30]
+    -7 STR_CONCAT []
+    -6 LOAD_DESC_DWORD [6]
+    -5 STR_CONCAT []
+    -4 STRING_OP [0]
+    -3 RUNTIME_CALL_FRAME []
+    -2 CALL_FRAME_PUSH [4]
+    -1 ARRAY/FRAME_OP [0]
+    0 CALL_PROC [1, 768]
+    1 STRING_OP_B [1, 0]
+    2 BOS []
+
+
+== MultiLabel 3 work_v16/blind_vb3/samples/MLTLBL_ZIP/extracted/MLTLBL.EXE
+ declare GDI. CreateFontIndirect nargs 1 calls 3 desc_offs [760] arg_types [{'index': 1, 'width': 4, 'type': 'Any', 'byval': False, 'grade': '推定', 'kinds': ['addr'], 'string_actual': False, 'evidence': '恆位址 push，ByRef 證實；UDT/Any 型別名未解'}]
+ declare GDI. Escape nargs 5 calls 3 desc_offs [424] arg_types []
+ declare GDI. GetTextMetrics nargs 2 calls 3 desc_offs [1040] arg_types [{'index': 1, 'width': 2, 'type': 'Integer', 'byval': True, 'grade': '強推定', 'kinds': ['variant'], 'string_actual': False, 'evidence': 'frame 寬度2+值 push（Boolean 同寬未排除）'}, {'index': 2, 'width': 4, 'type': 'Any', 'byval': False, 'grade': '推定', 'kinds': ['addr'], 'string_actual': False, 'evidence': '恆位址 push，ByRef 證實；UDT/Any 型別名未解'}]
+ declare Kernel. OpenFile nargs 3 calls 1 desc_offs [200] arg_types [{'index': 1, 'width': 4, 'type': 'String', 'byval': True, 'grade': '推定', 'kinds': ['string'], 'string_actual': True, 'evidence': '恆字串實參+fixup（Any 傳字串未排除）'}, {'index': 2, 'width': 4, 'type': 'Any', 'byval': False, 'grade': '推定', 'kinds': ['addr'], 'string_actual': False, 'evidence': '恆位址 push，ByRef 證實；UDT/Any 型別名未解'}, {'index': 3, 'width': 2, 'type': 'Integer', 'byval': True, 'grade': '強推定', 'kinds': ['int'], 'string_actual': False, 'evidence': 'frame 寬度2+值 push（Boolean 同寬未排除）'}]
+ declare QPRO200.DLL ParseString nargs 3 calls 9 desc_offs [24136] arg_types []
+
+== MegaJatsy 3 work_v20/d_blind/samples/MegaJatsy/extracted/MEGAJAT.EXE
+ declare GDI. BitBlt nargs 9 calls 1 desc_offs [1544] arg_types []

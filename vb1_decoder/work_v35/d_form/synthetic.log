@@ -1,0 +1,22 @@
+PASS gui Data class
+PASS gui Data geom proven
+PASS gui Data caption/visible
+PASS gui Form48 parse_ok+backcolor
+PASS gui ControlBox default proven
+PASS gui ControlBox stored false proven
+PASS gui Line endpoints
+PASS gui Frame anchored rescue
+PASS gui MhInvisible shifted scan
+PASS decoder Data class
+PASS decoder Data geom proven
+PASS decoder Data caption/visible
+PASS decoder Form48 parse_ok+backcolor
+PASS decoder ControlBox default proven
+PASS decoder ControlBox stored false proven
+PASS decoder Line endpoints
+PASS decoder Frame anchored rescue
+PASS decoder MhInvisible shifted scan
+PASS z flat interior proven
+PASS z flat interior text excluded
+PASS z flat interior diff color excluded
+synthetic 21 PASS / 0 FAIL

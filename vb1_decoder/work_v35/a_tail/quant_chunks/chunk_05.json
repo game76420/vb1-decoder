@@ -1,0 +1,842 @@
+[
+ {
+  "name": "STARBAR",
+  "rel": "work_v28/e_blind/samples/win31_festival_STRBAR14/extracted/STARBAR.EXE",
+  "ver": 1,
+  "group": "v28blind21",
+  "statements": 242,
+  "restored": 153,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 38,
+  "forms": 3,
+  "controls": 26,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 89
+  }
+ },
+ {
+  "name": "ICONWAR",
+  "rel": "work_v28/e_blind/samples/win3_ICONWAR/extracted/ICONWAR.EXE",
+  "ver": 1,
+  "group": "v28blind21",
+  "statements": 357,
+  "restored": 282,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 33,
+  "forms": 5,
+  "controls": 195,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 75
+  }
+ },
+ {
+  "name": "SEXTANT",
+  "rel": "work_v28/e_blind/samples/win31_festival_SEXTANT1/extracted/SEXTANT.EXE",
+  "ver": 1,
+  "group": "v28blind21",
+  "statements": 652,
+  "restored": 424,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 87,
+  "forms": 12,
+  "controls": 134,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 228
+  }
+ },
+ {
+  "name": "JOURNAL",
+  "rel": "work_v28/e_blind/samples/win31_festival_JNAL10/extracted/JOURNAL.EXE",
+  "ver": 1,
+  "group": "v28blind21",
+  "statements": 2111,
+  "restored": 1542,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 69,
+  "forms": 6,
+  "controls": 119,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 568,
+   "partial_unrestored": 1
+  }
+ },
+ {
+  "name": "BONDS",
+  "rel": "work_v28/e_blind/samples/win3_bonds20/extracted/BONDS.EXE",
+  "ver": 1,
+  "group": "v28blind21",
+  "statements": 3049,
+  "restored": 2602,
+  "partial": 5,
+  "desyncs": 0,
+  "procs": 163,
+  "forms": 15,
+  "controls": 183,
+  "parse_error": 12,
+  "reasons": {
+   "comment_only": 442,
+   "partial_unrestored": 5
+  }
+ },
+ {
+  "name": "setuser",
+  "rel": "work_v28/e_blind/samples/win3_setuser/extracted/setuser.exe",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 150,
+  "restored": 150,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 29,
+  "forms": 5,
+  "controls": 44,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "getset",
+  "rel": "work_v28/e_blind/samples/win3_getset/extracted/getset.exe",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 702,
+  "restored": 694,
+  "partial": 8,
+  "desyncs": 0,
+  "procs": 43,
+  "forms": 3,
+  "controls": 51,
+  "parse_error": 0,
+  "reasons": {
+   "bare_residual_unconsumed": 3,
+   "expr_operand_lost": 1,
+   "explicit:DISPATCH_8_GUESS": 2,
+   "explicit:RECORD_ELEM_LOAD_GUESS": 2
+  }
+ },
+ {
+  "name": "WCPD",
+  "rel": "work_v28/e_blind/samples/win31_festival_WCPD15/extracted/WCPD.EXE",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 800,
+  "restored": 786,
+  "partial": 14,
+  "desyncs": 0,
+  "procs": 32,
+  "forms": 4,
+  "controls": 26,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "WEREWOLF",
+  "rel": "work_v28/e_blind/samples/win3_UCS1V100/extracted/WEREWOLF.EXE",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 1827,
+  "restored": 1782,
+  "partial": 45,
+  "desyncs": 0,
+  "procs": 158,
+  "forms": 15,
+  "controls": 152,
+  "parse_error": 0,
+  "reasons": {
+   "exit_ambiguous": 1
+  }
+ },
+ {
+  "name": "qfcs",
+  "rel": "work_v28/e_blind/samples/win3_qfcs/extracted/qfcs.exe",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 1907,
+  "restored": 1903,
+  "partial": 4,
+  "desyncs": 0,
+  "procs": 385,
+  "forms": 24,
+  "controls": 699,
+  "parse_error": 0,
+  "reasons": {
+   "bare_array_fragment": 3
+  }
+ },
+ {
+  "name": "BLINC",
+  "rel": "work_v28/e_blind/samples/win3_blinc205/extracted/BLINC.EXE",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 2748,
+  "restored": 2739,
+  "partial": 9,
+  "desyncs": 0,
+  "procs": 263,
+  "forms": 20,
+  "controls": 558,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:FAR_STUB_GUESS": 7,
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "explicit:GRAPHICS_COORD_GUESS": 1
+  }
+ },
+ {
+  "name": "davedude",
+  "rel": "work_v28/e_blind/samples/win3_dave_dude_in_the_holiday_story_95/extracted/davedude.exe",
+  "ver": 2,
+  "group": "v28blind21",
+  "statements": 8402,
+  "restored": 8400,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 411,
+  "forms": 15,
+  "controls": 382,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:GRAPHICS_FRAME_GUESS": 1,
+   "exit_ambiguous": 1
+  }
+ },
+ {
+  "name": "Lvledit",
+  "rel": "work_v28/e_blind/samples/win3_blobfact/extracted/Lvledit.exe",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 168,
+  "restored": 168,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 14,
+  "forms": 2,
+  "controls": 20,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "tri-yach",
+  "rel": "work_v28/e_blind/samples/win3_TRI_YACH/extracted/tri-yach.exe",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 492,
+  "restored": 492,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 31,
+  "forms": 2,
+  "controls": 62,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "TAILGUN",
+  "rel": "work_v28/e_blind/samples/win3_TAIL/extracted/TAILGUN.EXE",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 606,
+  "restored": 605,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 41,
+  "forms": 6,
+  "controls": 102,
+  "parse_error": 0,
+  "reasons": {
+   "bare_array_fragment": 1
+  }
+ },
+ {
+  "name": "ECNEUQES",
+  "rel": "work_v28/e_blind/samples/win3_ecneuq11/extracted/ECNEUQES.EXE",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 1763,
+  "restored": 1762,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 70,
+  "forms": 5,
+  "controls": 72,
+  "parse_error": 0,
+  "reasons": {
+   "bare_var_ident": 1
+  }
+ },
+ {
+  "name": "LUNARBBL",
+  "rel": "work_v28/e_blind/samples/win3_LNRBBL/extracted/LUNARBBL.EXE",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 1026,
+  "restored": 1024,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 47,
+  "forms": 2,
+  "controls": 52,
+  "parse_error": 0,
+  "reasons": {
+   "bare_array_fragment": 1
+  }
+ },
+ {
+  "name": "FISHAT3",
+  "rel": "work_v28/e_blind/samples/win3_FISHAT30/extracted/FISHAT3.EXE",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 733,
+  "restored": 733,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 117,
+  "forms": 16,
+  "controls": 225,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "PDHPRO97",
+  "rel": "work_v28/e_blind/samples/win3_PDHunt97/extracted/PDHPRO97.EXE",
+  "ver": 3,
+  "group": "v28blind21",
+  "statements": 1996,
+  "restored": 1994,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 69,
+  "forms": 3,
+  "controls": 36,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:VARIANT_TABLE_OP_GUESS": 2
+  }
+ },
+ {
+  "name": "myclock",
+  "rel": "work_v29/e_blind/samples/win3_myclock/extracted/myclock.exe",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 59,
+  "restored": 39,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 8,
+  "forms": 1,
+  "controls": 16,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 20
+  }
+ },
+ {
+  "name": "DDETEST",
+  "rel": "work_v29/e_blind/samples/win3_pfe00402/extracted/DDETEST.EXE",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 348,
+  "restored": 302,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 21,
+  "forms": 2,
+  "controls": 31,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 46
+  }
+ },
+ {
+  "name": "NUMGES",
+  "rel": "work_v29/e_blind/samples/win3_NUMGUESS/extracted/NUMGES.EXE",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 199,
+  "restored": 157,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 20,
+  "forms": 5,
+  "controls": 124,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 42
+  }
+ },
+ {
+  "name": "DRAGON",
+  "rel": "work_v29/e_blind/samples/win3_dragonc/extracted/DRAGON.EXE",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 1200,
+  "restored": 1084,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 49,
+  "forms": 5,
+  "controls": 80,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 116
+  }
+ },
+ {
+  "name": "arcshell",
+  "rel": "work_v29/e_blind/samples/win3_arcshell/extracted/arcshell.exe",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 533,
+  "restored": 332,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 87,
+  "forms": 7,
+  "controls": 63,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 201
+  }
+ },
+ {
+  "name": "NDWIN",
+  "rel": "work_v29/e_blind/samples/win3_ndwin/extracted/NDWIN.EXE",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 1106,
+  "restored": 853,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 115,
+  "forms": 6,
+  "controls": 90,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 253
+  }
+ },
+ {
+  "name": "EUCHRE",
+  "rel": "work_v29/e_blind/samples/win3_winech10/extracted/EUCHRE.EXE",
+  "ver": 1,
+  "group": "v29blind21",
+  "statements": 1821,
+  "restored": 1480,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 49,
+  "forms": 8,
+  "controls": 125,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 341
+  }
+ },
+ {
+  "name": "4alaunch",
+  "rel": "work_v29/e_blind/samples/win3_4alnch10/extracted/4alaunch.exe",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 84,
+  "restored": 84,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 16,
+  "forms": 2,
+  "controls": 15,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "unarjsw",
+  "rel": "work_v29/e_blind/samples/win3_unarjsw/extracted/unarjsw.exe",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 150,
+  "restored": 140,
+  "partial": 10,
+  "desyncs": 0,
+  "procs": 17,
+  "forms": 3,
+  "controls": 63,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_8_GUESS": 4,
+   "explicit:FAR_STUB_GUESS": 6
+  }
+ },
+ {
+  "name": "COLORMW",
+  "rel": "work_v29/e_blind/samples/win3_color12/extracted/COLORMW.EXE",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 67,
+  "restored": 67,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 12,
+  "forms": 2,
+  "controls": 33,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "circular",
+  "rel": "work_v29/e_blind/samples/win3_circular/extracted/circular.exe",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 799,
+  "restored": 797,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 43,
+  "forms": 4,
+  "controls": 45,
+  "parse_error": 0,
+  "reasons": {
+   "exit_ambiguous": 1
+  }
+ },
+ {
+  "name": "APPLMATH",
+  "rel": "work_v29/e_blind/samples/win3_APPLMATH/extracted/APPLMATH.EXE",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 2333,
+  "restored": 2332,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 50,
+  "forms": 6,
+  "controls": 86,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_8_GUESS": 1
+  }
+ },
+ {
+  "name": "invoice",
+  "rel": "work_v29/e_blind/samples/win3_invit/extracted/invoice.exe",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 1266,
+  "restored": 1265,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 67,
+  "forms": 13,
+  "controls": 386,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 1
+  }
+ },
+ {
+  "name": "GTG",
+  "rel": "work_v29/e_blind/samples/win3_GettheGi/extracted/GTG.EXE",
+  "ver": 2,
+  "group": "v29blind21",
+  "statements": 884,
+  "restored": 877,
+  "partial": 7,
+  "desyncs": 0,
+  "procs": 106,
+  "forms": 17,
+  "controls": 263,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:DISPATCH_26_GUESS": 6
+  }
+ },
+ {
+  "name": "TELEPATH",
+  "rel": "work_v29/e_blind/samples/win3_telepath/extracted/TELEPATH.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 322,
+  "restored": 322,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 24,
+  "forms": 1,
+  "controls": 25,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "RVBJ",
+  "rel": "work_v29/e_blind/samples/win3_RVBJ21/extracted/RVBJ.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 721,
+  "restored": 721,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 50,
+  "forms": 5,
+  "controls": 58,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "3SHUFF",
+  "rel": "work_v29/e_blind/samples/win3_3SHUFF10/extracted/3SHUFF.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 232,
+  "restored": 232,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 21,
+  "forms": 2,
+  "controls": 31,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "CDPROW",
+  "rel": "work_v29/e_blind/samples/win3_cdprow/extracted/CDPROW.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 4786,
+  "restored": 4770,
+  "partial": 16,
+  "desyncs": 0,
+  "procs": 378,
+  "forms": 15,
+  "controls": 344,
+  "parse_error": 0,
+  "reasons": {
+   "spurious_literal": 1,
+   "comment_only": 1
+  }
+ },
+ {
+  "name": "Z-SHARE",
+  "rel": "work_v29/e_blind/samples/win3_ZombieCa/extracted/Z-SHARE.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 1043,
+  "restored": 1043,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 90,
+  "forms": 11,
+  "controls": 147,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "PDH2JD",
+  "rel": "work_v29/e_blind/samples/win3_PDHunt2/extracted/PDH2JD.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 801,
+  "restored": 799,
+  "partial": 2,
+  "desyncs": 0,
+  "procs": 60,
+  "forms": 8,
+  "controls": 118,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:VARIANT_TABLE_OP_GUESS": 2
+  }
+ },
+ {
+  "name": "DIVSLOTS",
+  "rel": "work_v29/e_blind/samples/win3_Diversio/extracted/DIVSLOTS.EXE",
+  "ver": 3,
+  "group": "v29blind21",
+  "statements": 479,
+  "restored": 476,
+  "partial": 3,
+  "desyncs": 0,
+  "procs": 32,
+  "forms": 2,
+  "controls": 24,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:VARIANT_TABLE_OP_GUESS": 2,
+   "explicit:RECORD_COPY_GUESS": 1
+  }
+ },
+ {
+  "name": "WINPAD",
+  "rel": "work_v30/e_blind/samples/WINPAD_ZIP/extracted/WINPAD.EXE",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 74,
+  "restored": 24,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 26,
+  "forms": 1,
+  "controls": 26,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 50
+  }
+ },
+ {
+  "name": "WINMATH",
+  "rel": "work_v30/e_blind/samples/win3_WINMATH/extracted/WINMATH.EXE",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 191,
+  "restored": 140,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 22,
+  "forms": 4,
+  "controls": 52,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 51
+  }
+ },
+ {
+  "name": "meter",
+  "rel": "work_v30/e_blind/samples/win3_meter/extracted/meter.exe",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 356,
+  "restored": 318,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 13,
+  "forms": 2,
+  "controls": 11,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 38
+  }
+ },
+ {
+  "name": "CWCLIP",
+  "rel": "work_v30/e_blind/samples/win3_XWORDCLP/extracted/CWCLIP.EXE",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 996,
+  "restored": 795,
+  "partial": 1,
+  "desyncs": 0,
+  "procs": 65,
+  "forms": 5,
+  "controls": 57,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 200,
+   "partial_unrestored": 1
+  }
+ },
+ {
+  "name": "solarv10",
+  "rel": "work_v30/e_blind/samples/win3_solarv10/extracted/solarv10.exe",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 423,
+  "restored": 359,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 24,
+  "forms": 3,
+  "controls": 10,
+  "parse_error": 0,
+  "reasons": {
+   "comment_only": 64
+  }
+ },
+ {
+  "name": "ARCHIVER",
+  "rel": "work_v30/e_blind/samples/AWIN21_ZIP/extracted/ARCHIVER.EXE",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 3328,
+  "restored": 2824,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 147,
+  "forms": 11,
+  "controls": 228,
+  "parse_error": 5,
+  "reasons": {
+   "comment_only": 504
+  }
+ },
+ {
+  "name": "ACCIS",
+  "rel": "work_v30/e_blind/samples/ACCIS11_ZIP/extracted/ACCIS.EXE",
+  "ver": 1,
+  "group": "v30blind21",
+  "statements": 5025,
+  "restored": 4085,
+  "partial": 6,
+  "desyncs": 0,
+  "procs": 252,
+  "forms": 18,
+  "controls": 275,
+  "parse_error": 2,
+  "reasons": {
+   "comment_only": 934,
+   "partial_unrestored": 6
+  }
+ },
+ {
+  "name": "INDASHCD",
+  "rel": "work_v30/e_blind/samples/INDASHCD_ZIP/extracted/INDASHCD.EXE",
+  "ver": 2,
+  "group": "v30blind21",
+  "statements": 174,
+  "restored": 174,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 22,
+  "forms": 1,
+  "controls": 16,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "LOADER",
+  "rel": "work_v30/e_blind/samples/LOADER13_ZIP/extracted/LOADER.EXE",
+  "ver": 2,
+  "group": "v30blind21",
+  "statements": 479,
+  "restored": 479,
+  "partial": 0,
+  "desyncs": 0,
+  "procs": 68,
+  "forms": 5,
+  "controls": 54,
+  "parse_error": 0,
+  "reasons": {}
+ },
+ {
+  "name": "NEWSREAD",
+  "rel": "work_v30/e_blind/samples/NEWSRD20_ZIP/extracted/NEWSREAD.EXE",
+  "ver": 2,
+  "group": "v30blind21",
+  "statements": 1070,
+  "restored": 1054,
+  "partial": 16,
+  "desyncs": 0,
+  "procs": 109,
+  "forms": 9,
+  "controls": 107,
+  "parse_error": 0,
+  "reasons": {
+   "explicit:FAR_STUB_GUESS": 1,
+   "explicit:DISPATCH_84_GUESS": 12,
+   "explicit:DISPATCH_8_GUESS": 2,
+   "explicit:VARIANT_COMPARE_GUESS": 1
+  }
+ }
+]

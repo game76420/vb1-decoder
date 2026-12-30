@@ -1,0 +1,126 @@
+
+== VB1
+ BackColor    @0x13d2 type=0x2605 f3=32961 f4=22 default=-2147483643 (0x80000005) refs=1
+    CtlName Index hWnd [BackColor] ForeColor Left Top
+ BorderStyle  @0x13de type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    Parent DragMode DragIcon [BorderStyle] TabStop Tag FormName
+ Enabled      @0x143a type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    Top Width Height [Enabled] Visible MousePointer Caption
+ FontBold     @0x1446 type=0x4404 f3=36864 f4=0 default=1141116310 (0x44040d96) refs=1
+    MousePointer Caption FontName [FontBold] FontItalic FontStrikethru FontUnderline
+ ForeColor    @0x1476 type=0x2605 f3=32961 f4=26 default=-2147483640 (0x80000008) refs=1
+    Index hWnd BackColor [ForeColor] Left Top Width
+ Visible      @0x14ee type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    Width Height Enabled [Visible] MousePointer Caption FontName
+ ControlBox   @0x1724 type=0x3604 f3=225 f4=5170 default=-1 (0xffffffff) refs=1
+    LinkMode MaxButton MinButton [ControlBox] Image +0x17c0 +0x17cc
+ Icon         @0x1730 type=0x4402 f3=198 f4=0 default=0 (0x00000000) refs=1
+    AutoRedraw Picture BorderStyle [Icon] LinkTopic LinkMode MaxButton
+ MaxButton    @0x176e type=0x3604 f3=225 f4=5426 default=-1 (0xffffffff) refs=1
+    Icon LinkTopic LinkMode [MaxButton] MinButton ControlBox Image
+ MinButton    @0x177a type=0x3604 f3=225 f4=5682 default=-1 (0xffffffff) refs=1
+    LinkTopic LinkMode MaxButton [MinButton] ControlBox Image +0x17c0
+ BorderStyle  @0x19b8 type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    -17 -18 TabIndex [BorderStyle] LinkTopic LinkItem LinkMode
+ Caption      @0x1ca4 type=0xa601 f3=65 f4=10 default=490604772 (0x1d3e08e4) refs=1
+    -1 -2 Visible [Caption] Checked Enabled Separator
+ Enabled      @0x1cbc type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    Visible Caption Checked [Enabled] Separator +0x1cc8 +0x1c98
+ Visible      @0x1ce0 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    -1 -1 -2 [Visible] Caption Checked Enabled
+ Enabled      @0x20c2 type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    0 -1 -2 [Enabled] Interval -21 -26
+
+== VB2
+ BackColor    @0x1268 type=0x2605 f3=32977 f4=17 default=-2147483643 (0x80000005) refs=1
+    Name Index hWnd [BackColor] ForeColor Left Top
+ BorderStyle  @0x1274 type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    Parent DragMode DragIcon [BorderStyle] TabStop Tag Name
+ Caption      @0x1294 type=0x4401 f3=32970 f4=0 default=-62070 (0xffff0d8a) refs=1
+    Enabled Visible MousePointer [Caption] FontName FontBold FontItalic
+ Enabled      @0x12e0 type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    Top Width Height [Enabled] Visible MousePointer Caption
+ FontBold     @0x12ec type=0x4404 f3=36864 f4=0 default=1141114314 (0x440405ca) refs=1
+    MousePointer Caption FontName [FontBold] FontItalic FontStrikethru FontUnderline
+ ForeColor    @0x131c type=0x2405 f3=32977 f4=21 default=-2147483640 (0x80000008) refs=1
+    Index hWnd BackColor [ForeColor] Left Top Width
+ Visible      @0x13a4 type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    Width Height Enabled [Visible] MousePointer Caption FontName
+ BorderStyle  @0x1816 type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    -17 -18 TabIndex [BorderStyle] -35 -34 -33
+ BorderStyle  @0x1a40 type=0x3206 f3=225 f4=14134 default=2 (0x00000002) refs=1
+    DrawMode AutoRedraw Picture [BorderStyle] Icon LinkTopic LinkMode
+ ControlBox   @0x1a50 type=0x3204 f3=225 f4=5174 default=-1 (0xffffffff) refs=1
+    LinkMode MaxButton MinButton [ControlBox] Image +0x1aac +0x1ab4
+ Icon         @0x1a5c type=0xa60c f3=193 f4=52 default=0 (0x00000000) refs=2
+    AutoRedraw Picture BorderStyle [Icon] LinkTopic LinkMode MaxButton
+    -31 -31 -31 [Icon] LinkTopic LinkMode -31
+ MaxButton    @0x1a84 type=0x3204 f3=225 f4=5430 default=-1 (0xffffffff) refs=1
+    Icon LinkTopic LinkMode [MaxButton] MinButton ControlBox Image
+ MinButton    @0x1a90 type=0x3204 f3=225 f4=5686 default=-1 (0xffffffff) refs=1
+    LinkTopic LinkMode MaxButton [MinButton] ControlBox Image +0x1aac
+ WindowState  @0x1a9c type=0x4406 f3=193 f4=0 default=0 (0x00000000) refs=2
+    -8 -9 Enabled [WindowState] -12 FontName -19
+    -8 -9 Enabled [WindowState] -12 ScrollBars ActiveForm
+ BorderStyle  @0x1c24 type=0x2406 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    -17 -18 TabIndex [BorderStyle] Alignment -35 -34
+ BorderStyle  @0x1cce type=0x2406 f3=193 f4=4352 default=0 (0x00000000) refs=1
+    -22 -23 -26 [BorderStyle] 0 -1 -2
+ BorderStyle  @0x1e24 type=0x2286 f3=449 f4=28672 default=1 (0x00000001) refs=1
+    -21 -26 DrawMode [BorderStyle] BorderWidth 0 +0x200
+ Caption      @0x1f8a type=0xa601 f3=65 f4=10 default=428081462 (0x19840136) refs=1
+    -1 -2 Visible [Caption] Checked Enabled +0x1fba
+ Enabled      @0x1fa2 type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    Visible Caption Checked [Enabled] +0x1fba +0x1fae Shortcut
+ Visible      @0x1fc6 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    0 -1 -2 [Visible] Caption Checked Enabled
+ BorderStyle  @0x23de type=0x2486 f3=193 f4=29440 default=1 (0x00000001) refs=1
+    -26 Shape DrawMode [BorderStyle] BorderWidth FillColor BackStyle
+ Enabled      @0x246a type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    0 -1 -2 [Enabled] Interval -21 -26
+
+== VB3
+ BackColor    @0x148e type=0x2605 f3=32977 f4=17 default=-2147483643 (0x80000005) refs=1
+    Name Index hWnd [BackColor] ForeColor Left Top
+ BorderStyle  @0x149a type=0x4406 f3=32961 f4=0 default=0 (0x00000000) refs=1
+    Parent DragMode DragIcon [BorderStyle] TabStop Tag Name
+ Caption      @0x14ba type=0x4401 f3=32970 f4=0 default=350490022 (0x14e40da6) refs=1
+    Enabled Visible MousePointer [Caption] FontName FontBold FontItalic
+ Enabled      @0x154a type=0x4404 f3=32961 f4=0 default=-1 (0xffffffff) refs=1
+    Top Width Height [Enabled] Visible MousePointer Caption
+ FontBold     @0x1556 type=0x4404 f3=36864 f4=0 default=1141114566 (0x440406c6) refs=1
+    MousePointer Caption FontName [FontBold] FontItalic FontStrikethru FontUnderline
+ ForeColor    @0x1586 type=0x2405 f3=32977 f4=21 default=-2147483640 (0x80000008) refs=1
+    Index hWnd BackColor [ForeColor] Left Top Width
+ Visible      @0x163a type=0x4404 f3=32961 f4=4608 default=-1 (0xffffffff) refs=1
+    Width Height Enabled [Visible] MousePointer Caption FontName
+ BorderStyle  @0x1a7e type=0x3406 f3=225 f4=4096 default=1 (0x00000001) refs=1
+    -17 -18 TabIndex [BorderStyle] -35 -34 -33
+ BorderStyle  @0x1cbc type=0x3206 f3=225 f4=14134 default=2 (0x00000002) refs=1
+    DrawMode AutoRedraw Picture [BorderStyle] Icon LinkTopic LinkMode
+ ControlBox   @0x1ccc type=0x3204 f3=225 f4=5174 default=-1 (0xffffffff) refs=1
+    LinkMode MaxButton MinButton [ControlBox] Image +0x1d28 +0x1d30
+ Icon         @0x1cd8 type=0xa60c f3=193 f4=52 default=0 (0x00000000) refs=2
+    AutoRedraw Picture BorderStyle [Icon] LinkTopic LinkMode MaxButton
+    -31 -31 -31 [Icon] LinkTopic LinkMode -31
+ MaxButton    @0x1d00 type=0x3204 f3=225 f4=5430 default=-1 (0xffffffff) refs=1
+    Icon LinkTopic LinkMode [MaxButton] MinButton ControlBox Image
+ MinButton    @0x1d0c type=0x3204 f3=225 f4=5686 default=-1 (0xffffffff) refs=1
+    LinkTopic LinkMode MaxButton [MinButton] ControlBox Image +0x1d28
+ WindowState  @0x1d18 type=0x4406 f3=193 f4=0 default=0 (0x00000000) refs=2
+    -8 -9 Enabled [WindowState] -12 FontName -19
+    -8 -9 Enabled [WindowState] -12 ScrollBars ActiveForm
+ BorderStyle  @0x1ef6 type=0x2406 f3=193 f4=5376 default=0 (0x00000000) refs=1
+    -17 -18 TabIndex [BorderStyle] Alignment -35 -34
+ BorderStyle  @0x2108 type=0x2286 f3=449 f4=28672 default=1 (0x00000001) refs=1
+    -21 -26 DrawMode [BorderStyle] BorderWidth 0 Change
+ Caption      @0x227a type=0xa601 f3=65 f4=10 default=469631326 (0x1bfe015e) refs=1
+    -1 -2 Visible [Caption] Checked Enabled +0x22aa
+ Enabled      @0x2292 type=0x2404 f3=193 f4=4608 default=-1 (0xffffffff) refs=1
+    Visible Caption Checked [Enabled] +0x22aa +0x229e Shortcut
+ Visible      @0x22b6 type=0x2404 f3=193 f4=4352 default=-1 (0xffffffff) refs=1
+    0 -1 -2 [Visible] Caption Checked Enabled
+ BorderStyle  @0x27b8 type=0x2486 f3=193 f4=29440 default=1 (0x00000001) refs=1
+    -26 Shape DrawMode [BorderStyle] BorderWidth FillColor BackStyle
+ Enabled      @0x2846 type=0x2604 f3=193 f4=4096 default=-1 (0xffffffff) refs=1
+    0 -1 -2 [Enabled] Interval -21 -26

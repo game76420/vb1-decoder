@@ -1,0 +1,293 @@
+--- a/vb1_decoder.py	2026-12-30 20:03:06.452185708 +0000
++++ b/vb1_decoder.py	2026-12-30 20:03:06.535378837 +0000
+@@ -7474,6 +7474,115 @@
+     0x1D8F: 'NEXT_SINGLE',
+ })
+ 
++# --- 第三十五輪 A：敘述長尾 unknown/family（work_v35/a_tail）---
++# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
++# + 語料上下文；Tier B 猜測明標 *_GUESS，不計 restored。
++# VB3 786F StrComp 三引數本體（pop mode、字串 coerce、
++# dispatch id42、sahf 符號轉 -1/0/1；同 VB2 6B1E 定案），
++# 7851/ VB2 6B03 二引數入口（Option Compare mode 後落入本體）；
++# 7805 Like（compare mode + 兩字串 coerce + dispatch id35，
++# 同 VB2 6ABB）；740A/VB2 66CE 陣列描述子實體化（operand
++# frame temp、pop 陣列 far ptr、dispatch id14 終端，恆在
++# LBound/UBound 前，堆疊身分保留陣列運算式）；
++# 7223/73D7 陣列元素 far 位址（call 7135 解析後 push far，
++# 同 LOAD_ARRAY_ELEM_ADDR_C 堆疊形）；73A7 元素字串指派
++# （call 7135 後 dispatch id31）；7336 元素記錄複製到
++# 區域記錄（call 7135 後 jmp 6DBC rep movsw）；
++# 386B inline Double Date 序號（fldl es:[si]、push tag7）；
++# 0E69 kind AB 前綴（mov ax,14AB/08AB/04AB 後 NEXT）；
++# 70D2 LOAD_FIELD_STRING 前綴（mov ax,11 落入 70D5）；
++# 32DB/329E fixed-string desc store/load 前綴（ax 0C/0B）；
++# 4D15 索引屬性參照（lods dim/desc、desc 物件解析 jmp 4D0B，
++# descriptor-obj 形只彈索引）；3AAF Long 取負（pop ax/dx
++# jmp 3A8E neg/not/adc）；0F28 Str$ Long 本體（dispatch
++# id70，同 0F25 入口）；1AE2 For Double 設定（fld1 step、
++# lods frame、fstpl limit/start、operand=[frame,目標]，
++# 原目標字誤讀 unknown 0DCA）；1DA9 Next Double（lods
++# frame、fldl step faddl、fldl limit fcompp、operand=
++# [frame,目標]，原目標字誤讀 0D66）；01D1 kind0F 陣列
++# Long 元素 store（lods dim/desc jmp 0206 pop dword）。
++VB3_SEMANTICS.update({
++    0x786F: ('STRING', 'STRCOMP_FN（StrComp 三引數本體 dispatch id42）'),
++    0x7851: ('STRING', 'STRCOMP_FN_2ARG（StrComp 二引數入口）'),
++    0x7805: ('EXPR', 'LIKE_OP（Like 運算 dispatch id35）'),
++    0x740A: ('MARK', 'ARRAY_DESC_MATERIALIZE（陣列描述子實體化 identity）'),
++    0x7223: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_C（陣列元素 far 位址 call 7135）'),
++    0x73D7: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_C（陣列元素 far 位址 call 7135）'),
++    0x73A7: ('STORE', 'STORE_ARRAY_ELEM_STRING_C（陣列元素字串指派 dispatch id31）'),
++    0x7336: ('STORE', 'LOAD_ARRAY_ELEM_RECORD_C（陣列元素記錄複製至區域）'),
++    0x386B: ('PUSH', 'PUSH_DATE_CONST（inline Double Date 序號 tag7）'),
++    0x0E69: ('MARK', 'MARK_KIND_AB（kind AB 前綴 identity）'),
++    0x70D2: ('LOAD', 'LOAD_FIELD_STRING（field 字串 load 前綴 dispatch id18）'),
++    0x32DB: ('STORE', 'STORE_FIXED_STRING_DESC（fixed-string desc store 前綴）'),
++    0x329E: ('LOAD', 'LOAD_FIXED_STRING_DESC（fixed-string desc load 前綴）'),
++    0x4D15: ('EXPR', 'GET_PROP_IDX_D（索引屬性參照 descriptor-obj 形）'),
++    0x3AAF: ('ARITH', 'NEG_LONG（Long 取負 neg/not/adc）'),
++    0x0F28: ('STRING', 'STR_LONG_FN（Str$ Long 本體 dispatch id70）'),
++    0x1AE2: ('LOOP', 'FOR_DOUBLE_SETUP（For Double 設定 operand=[frame,目標]）'),
++    0x1DA9: ('LOOP', 'NEXT_DOUBLE（Next Double operand=[frame,目標]）'),
++    0x01D1: ('STORE', 'STORE_ARRAY_ELEM_LONG（kind0F 陣列 Long 元素 store）'),
++    # Tier B：身分未證，明標不計 restored。
++    0x7759: ('CALL', 'DISPATCH_29_GUESS（dispatch id29 指派形推定 Tier B）'),
++    0x540D: ('CALL', 'DISPATCH_125_GUESS（dispatch id125 終端推定 Tier B）'),
++    0x52A3: ('CALL', 'DISPATCH_7_GUESS（dispatch id7 字串轉換推定 Tier B）'),
++    0x539F: ('CALL', 'DISPATCH_76_GUESS（dispatch id76 Variant 終端推定 Tier B）'),
++    0x53A6: ('CALL', 'DISPATCH_76_GUESS（dispatch id76 Variant 終端推定 Tier B）'),
++    0x43F2: ('EXPR', 'CASE_TEST_VARIANT_EQ_GUESS（cx 比較表 Select 測試推定 Tier B）'),
++    0x2891: ('CALL', 'GRAPHICS_FRAME_GUESS（圖形 frame 收尾推定 Tier B）'),
++})
++VB3_OVERRIDE.update({0x1AE2: 4, 0x1DA9: 4, 0x386B: 8})
++# VB2 343B Variant 真跳（pop tag 表分派、真跳 mov si,es:[si]
++# operand=目標、假跳 add si,2；原 operand 誤讀 family
++# 40C6/038E/063C）；0AE4/0AE9 LBound（同 VB3 定案，
++# 與 UBound 0AEF 成對）；013A/00FE 陣列 Long 元素 load
++# （kind0E、lods dim/desc、元素解析後 push dword）；
++# 3356 Long 假跳 kind 入口（mov ax,36 落入 335F pop/or）；
++# 3951 Long Xor（pop ax/dx xor 堆疊 dword）；119B
++# Variant->Double（push 型別碼 5 + dispatch id74、fldl）；
++# 1A04 日期轉換（push 1 + dispatch id52，同 VB3 1A18）；
++# 19F8 TimeSerial（dispatch id53，同 VB3 1A12，三引數
++# Hour/Minute/Second 語境）；6993/69E4 Mid$ 指派入口
++# 前綴（mov ax,8A/8B 落入 6996/69E7 本體）；312D 記錄
++# 複製至 desc 變數（lods desc、push desc far、jmp 6099
++# rep movsw，來源為堆疊 far 位址）；497C desc 物件參照
++# load（lods desc、暫存物件 far ptr 留堆疊）；485A push
++# Nothing（push 0/push 0）；3148 desc far 參照 kind 入口
++# （ax 0C0B 落入 3151）；67A5 Hex$ Variant 入口（tag 表
++# 分派落入 67BA Hex$ 本體，"&H" 語境）；3AB4 Single >
++# kind 入口（mov ax,DF 落入 3AB7 FCMP_GT）；608A 記錄
++# 欄位複製更正（lods desc、pop di 目標偏移、jmp 6099
++# rep movsw，原誤標 OBJECT_ASSIGN）。
++VB2_LABELS.update({
++    0x343B: 'IF_TRUE_VARIANT',
++    0x0AE4: 'LBOUND_FN', 0x0AE9: 'LBOUND_FN_DIM',
++    0x66CE: 'ARRAY_DESC_MATERIALIZE',
++    0x6B03: 'STRCOMP_FN_2ARG',
++    0x013A: 'LOAD_ARRAY_ELEM_LONG', 0x00FE: 'LOAD_ARRAY_ELEM_LONG',
++    0x3356: 'IF_FALSE_LONG_B',
++    0x3951: 'LONG_XOR',
++    0x119B: 'COERCE_VARIANT_DOUBLE_C',
++    0x1A04: 'DATE_CONVERT_ID52',
++    0x19F8: 'TIMESERIAL_FN',
++    0x6993: 'MID_ASSIGN_STMT_2ARG',
++    0x69E4: 'MID_ASSIGN_STMT',
++    0x312D: 'RECORD_COPY_DESC',
++    0x497C: 'LOAD_DESC_OBJECT_REF',
++    0x485A: 'PUSH_NULL_OBJECT',
++    0x3148: 'LOAD_DESC_FARREF',
++    0x67A5: 'HEX_FN',
++    0x3AB4: 'FCMP_GT',
++    0x0F28: 'STR_LONG_FN',
++    0x608A: 'RECORD_COPY_FIELD',
++    # Tier B：身分未證，明標不計 restored。
++    0x3499: 'DISPATCH_93_GUESS',
++    0x0EC2: 'LONG_CHECK_GUESS',
++    0x689F: 'OCT_FN_GUESS',
++    0x27CC: 'GRAPHICS_FRAME_GUESS',
++    0x2364: 'GRAPHICS_COORD_GUESS',
++    0x22E4: 'GRAPHICS_COORD_GUESS',
++})
++VB2_OVERRIDE.update({0x343B: 2, 0x3356: 2})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -15327,6 +15436,8 @@
+                      "LONG_MOD": "Mod",
+                      "STR_GE_CMP": ">=", "STR_LE_CMP": "<="})
+ _VB23_BINOP_WIDTH.update({"LONG_MUL": 2, "LONG_DIV": 2, "LONG_MOD": 2})
++_VB23_BINOPS.update({"LONG_XOR": "Xor"})
++_VB23_BINOP_WIDTH.update({"LONG_XOR": 2})
+ _VB23_BINOPS.update({"INT_XOR_B": "Xor", "CURRENCY_MUL": "*",
+                      "CURRENCY_EQ_CMP": "=", "CURRENCY_NE_CMP": "<>",
+                      "CURRENCY_LE_CMP": "<=", "CURRENCY_GE_CMP": ">=",
+@@ -16570,6 +16681,14 @@
+         elif m == "PUSH_DOUBLE":
+             raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
+             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
++        elif m == "PUSH_DATE_CONST":
++            # v35A VB3 386B：inline Double + Date tag7，
++            # 值為 VB Date 序號（Variant 寬 3）。
++            raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
++            _serial = struct.unpack("<d", raw)[0]
++            push(f"{_serial:g}#", 3)
++            stmt_notes.append(f"Date 序號常數 {_serial:g}（v35A）")
++            stats["push_date_const"] += 1
+         elif m == "PUSH_SINGLE_0":
+             push("0#", 2)
+         elif m == "NOT_LONG":
+@@ -16726,7 +16845,8 @@
+             # 殘留 expr_operand_lost）
+             if (version == 2 and tok == 0x4B7A) or \
+                     (version == 3 and tok in (0x4D51, 0x4DC4,
+-                                              0x4DA0, 0x4D69)):
++                                              0x4DA0, 0x4D69,
++                                              0x4D15)):
+                 # v33A: VB2 4b7a/VB3 4d51 handler lods desc 解析
+                 # 物件（descriptor-obj 形），不彈堆疊物件、只彈索引
+                 # （GradeBook/MathWiz 形；與 VB3 4ea9 stack-obj 形不同，
+@@ -17016,10 +17136,33 @@
+             stats["on_goto_table"] += 1
+             return f"On {_expr} GoTo {_tgts}" if _tgts else f"On {_expr} GoTo"
+         elif m == "OBJECT_ASSIGN":
+-            _src = pop("object_assign")
++            # v35A handler 定案：堆疊 [src_far, dst_ptr_far]，
++            # AddRef src、Release 舊 dst、pop src 存入 dst；
++            # 舊版 pop 順序相反致 Set 方向顛倒（文字更正，
++            # 堆疊效果不變、不影響 restored 計數）。
+             _dst = pop("object_assign")
++            _src = pop("object_assign")
+             stats["object_assign"] += 1
+             return f"Set {_dst} = {_src}"
++        elif m == "RECORD_COPY_DESC":
++            # v35A VB2 312D：operand=目標記錄 desc，堆疊頂
++            # 來源 far 位址，rep movsw 複製至 desc 變數。
++            _src = pop("record_copy_desc_src")
++            stats["record_copy_desc"] += 1
++            return (f"{desc_expr(m, ops[0] if ops else None)}"
++                    f" = {_src}")
++        elif m == "RECORD_COPY_FIELD":
++            # v35A VB2 608A：堆疊 [src_far, dst_offset]，
++            # pop di 目標偏移後 rep movsw（原誤標物件指派）。
++            _dst = pop("record_copy_field_dst")
++            _src = pop("record_copy_field_src")
++            stats["record_copy_field"] += 1
++            return f"{_dst} = {_src}"
++        elif m == "LOAD_DESC_OBJECT_REF":
++            # v35A VB2 497C：lods desc 解析物件參照至暫存
++            # far ptr 留堆疊（Set 來源形）。
++            push(desc_expr(m, ops[0] if ops else None), 2)
++            stats["load_desc_object_ref"] += 1
+         elif m.endswith("_GUESS") or m.startswith(
+                 ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
+             # Tier B：身分推定明標、explicit reason 不計 restored；
+@@ -17087,6 +17230,26 @@
+                 push(f"variant_op({pop('variant_table_op')})", 3)
+             elif m == "DATE_SET_GUESS":
+                 return f"Date = {pop('date_set_guess')}"
++            elif m == "OCT_FN_GUESS":
++                # v35A: dispatch id67、"in octal notation"
++                # 語境推定 Oct$（Tier B 不計 restored）。
++                push(f"Oct$({pop('oct_guess')})", 2)
++            elif m == "DISPATCH_29_GUESS":
++                # v35A: 堆疊 [value, target_ref] 終端指派形
++                # 推定（Tier B 不計 restored）。
++                _tgt = pop("dispatch_29_guess")
++                return f"{_tgt} = {pop('dispatch_29_guess')}"
++            elif m in ("DISPATCH_125_GUESS", "DISPATCH_76_GUESS"):
++                # v35A: Variant 值終端消費（清理/存暫存推定，
++                # Tier B 不計 restored），不留殘值。
++                pop("dispatch_terminal_guess")
++            elif m == "CASE_TEST_VARIANT_EQ_GUESS":
++                # v35A: Select 測試形推定相等（比較表身分
++                # 未證，Tier B 不計 restored）。
++                _right = pop("case_test_guess")
++                _left = stack[-1] if stack and stack[-1] not in (
++                    "0", "1", "frame_space", "?") else "select_expr"
++                push(f"({_left} = {_right})")
+             elif m == "DISPATCH_84_GUESS":
+                 # v34A: 堆疊恆一字串引數（Dir Path/變數），舊版不彈
+                 # 致引數殘留；身分未證維持 Tier B。
+@@ -17170,6 +17333,14 @@
+             _arr = pop("ubound")
+             push(f"UBound({_arr}, {_dim})")
+             stats["ubound_fn"] += 1
++        elif m == "ARRAY_DESC_MATERIALIZE":
++            # v35A: 堆疊 [.., base_farref, array]，handler
++            # pop 陣列 far ptr 複製描述子至 frame temp 後
++            # 留 temp far ptr；運算式身分保留陣列、彈 base。
++            _arr = pop("array_desc_materialize")
++            pop("array_desc_base")
++            push(_arr, 2)
++            stats["array_desc_materialize"] += 1
+         elif m == "LBOUND_FN":
+             _arr = pop("lbound")
+             push(f"LBound({_arr})")
+@@ -17281,6 +17452,12 @@
+             _s2 = pop("strcomp")
+             push(f"StrComp({pop('strcomp')}, {_s2}, {_mode})")
+             stats["strcomp_fn"] += 1
++        elif m == "STRCOMP_FN_2ARG":
++            # v35A: Option Compare mode 由 handler 自行取，
++            # 堆疊僅兩字串。
++            _s2 = pop("strcomp2")
++            push(f"StrComp({pop('strcomp2')}, {_s2})")
++            stats["strcomp_fn"] += 1
+         elif m == "STORE_DESC_VARIANT_SWAP":
+             _val = pop("desc_variant_swap")
+             stats["desc_variant_swap"] += 1
+@@ -17345,7 +17522,8 @@
+             _target = pop("array_fill_target")
+             stats["array_assign_fill"] += 1
+             return f"{_target}() = {_val}"
+-        elif m in ("FOR_SINGLE_SETUP", "FOR_SINGLE_STEP_SETUP"):
++        elif m in ("FOR_SINGLE_SETUP", "FOR_SINGLE_STEP_SETUP",
++                   "FOR_DOUBLE_SETUP"):
+             # v32A: 堆疊 [var_addr, start, limit, step?]，
+             # handler fstps limit/start、pop var far；1AAE/1AC8
+             # fld1 為 step=1，1AB4 step 在 FPU 頂。
+@@ -17574,7 +17752,7 @@
+             return f"For {var} = {start} To {limit} Step {step_v}"
+         elif m in ("NEXT_INT", "NEXT_INT_B", "NEXT_VARIANT",
+                    "NEXT_VARIANT_B", "FOR_NEXT_INT", "FOR_NEXT_INT_B",
+-                   "NEXT_SINGLE"):
++                   "NEXT_SINGLE", "NEXT_DOUBLE"):
+             stats["next_rendered"] += 1
+             return f"Next {pop('next')}"
+         elif m in ("PUSH_STRING_LIT", "PUSH_STRING_INLINE"):
+@@ -17597,7 +17775,9 @@
+                         f" = {_val}")
+         elif m in ("LOAD_ARRAY_ELEM_ADDR_C", "LOAD_ARRAY_ELEM_DWORD_C",
+                    "STORE_ARRAY_ELEM_VARIANT_C", "STORE_ARRAY_ELEM_WORD_C",
+-                   "STORE_ARRAY_ELEM_DWORD_C"):
++                   "STORE_ARRAY_ELEM_DWORD_C",
++                   "STORE_ARRAY_ELEM_STRING_C",
++                   "LOAD_ARRAY_ELEM_RECORD_C"):
+             # v29E kind13/14 call 7135：operand=[dim,desc]，
+             # 堆疊頂 base farref、其下索引、store 值在索引下
+             _dim = ops[0] if ops and ops[0] <= 8 else 1
+@@ -17605,6 +17785,11 @@
+             _idx = [pop("array_idx") for _ in range(_dim)]
+             _elem = (f"{desc_expr('ARRAY', ops[1] if len(ops) > 1 else None)}"
+                      f"({', '.join(reversed(_idx))})")
++            if m == "LOAD_ARRAY_ELEM_RECORD_C":
++                # v35A VB3 7336：堆疊 [dest_addr, idx, base]，
++                # 元素記錄 rep movsw 複製至 dest。
++                stats["array_elem_record_c"] += 1
++                return f"{pop('array_record_dest')} = {_elem}"
+             if m.startswith("LOAD"):
+                 push(_elem, 2)
+             else:
+@@ -18148,7 +18333,7 @@
+                 return "On Error Resume Next"
+             return (f"On Error GoTo @{tgt:#x}"
+                     if tgt is not None else "On Error GoTo")
+-        elif m == "IF_TRUE_BRANCH":
++        elif m in ("IF_TRUE_BRANCH", "IF_TRUE_VARIANT"):
+             cond = pop("if_cond")
+             tgt = ops[-1] if ops else None
+             return (f"If ({cond}) Then GoTo @{tgt:#x}"

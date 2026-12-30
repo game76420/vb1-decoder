@@ -1,0 +1,3243 @@
+[
+ {
+  "name": "QRUNNER",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x299f",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 3,
+    "ctx": [
+     "PUSH_IMM16",
+     "INT_TO_DOUBLE",
+     "FCMP_NE",
+     "CTRL_FAMILY",
+     "BOS32",
+     "PUSH_1",
+     "TAG_INT"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "NAGME",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x299f",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 6,
+    "ctx": [
+     "PUSH_5",
+     "INT_TO_LONG",
+     "CMP_LONG_NE",
+     "CTRL_FAMILY",
+     "BOS0",
+     "PUSH_PROP_DESC",
+     "GET_PROP_QUAL"
+    ]
+   },
+   {
+    "token": "0x16a0",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_STRING_LIT",
+     "FORMAT_DOUBLE",
+     "LOAD_LOCAL_DOUBLE",
+     "RUNTIME_HELPER_FAMILY",
+     "RUNTIME_FN_FAMILY",
+     "RUNTIME_CALL2",
+     "STORE_GLOBAL_LONG_DEREF"
+    ]
+   },
+   {
+    "token": "0x48a9",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 1,
+    "ctx": [
+     "FORMAT_DOUBLE",
+     "LOAD_LOCAL_DOUBLE",
+     "RUNTIME_HELPER_FAMILY",
+     "RUNTIME_FN_FAMILY",
+     "RUNTIME_CALL2",
+     "STORE_GLOBAL_LONG_DEREF",
+     "BOS0"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "SANITY",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x421b",
+    "mnemonic": "DESC_FAMILY",
+    "count": 8,
+    "ctx": [
+     "LOAD_UDT_FIELD_DESC",
+     "LOAD_UDT_FIELD_DESC",
+     "NOW_DOUBLE",
+     "DESC_FAMILY",
+     "CALL_VIA_SLOT",
+     "CSNG_VARIANT",
+     "PUSH_6"
+    ]
+   },
+   {
+    "token": "0x1675",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 6,
+    "ctx": [
+     "GET_PROP_QUAL",
+     "VARIANT_TO_INT",
+     "PUSH_0",
+     "RUNTIME_HELPER_FAMILY",
+     "FADD",
+     "PUSH_0",
+     "PUSH_0"
+    ]
+   },
+   {
+    "token": "0x247e",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 2,
+    "ctx": [
+     "BOS16",
+     "BOS0",
+     "BOS16",
+     "LOAD_FAMILY",
+     "STORE_LOCAL_DOUBLE_DEREF",
+     "BOS16",
+     "LOAD_FAMILY"
+    ]
+   },
+   {
+    "token": "0x16ae",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "STORE_LOCAL_DOUBLE_DEREF",
+     "BOS16",
+     "LOAD_LOCAL_DOUBLE_DEREF",
+     "RUNTIME_HELPER_FAMILY",
+     "PUSH_IMM16",
+     "INT_TO_LONG",
+     "FAR_CALL"
+    ]
+   },
+   {
+    "token": "0x16b5",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "INT_TO_LONG",
+     "FAR_CALL",
+     "LOAD_LOCAL_DOUBLE_DEREF",
+     "RUNTIME_HELPER_FAMILY",
+     "PUSH_IMM16",
+     "INT_TO_LONG",
+     "FAR_CALL"
+    ]
+   },
+   {
+    "token": "0x16bc",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "FAR_CALL",
+     "ADD_LONG",
+     "LOAD_LOCAL_DOUBLE_DEREF",
+     "RUNTIME_HELPER_FAMILY",
+     "ADD_LONG",
+     "STORE_LOCAL_LONG",
+     "BOS0"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "WA12FG",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3b22",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "BOS0",
+     "BOS16",
+     "PUSH_STRING_LIT",
+     "CALL_FAMILY",
+     "STORE_GLOBAL_STRING_DEREF_B",
+     "BOS16",
+     "PUSH_STRING_LIT"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "SLM2",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3cd7",
+    "mnemonic": "CALL_FAMILY",
+    "count": 7,
+    "ctx": [
+     "FDIV",
+     "FADD",
+     "DOUBLE_TO_INT",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "LOAD_STRING_ADDR",
+     "PRINT_ITEM_STR_SEMI"
+    ]
+   },
+   {
+    "token": "0x3c9d",
+    "mnemonic": "CALL_FAMILY",
+    "count": 7,
+    "ctx": [
+     "FADD",
+     "DOUBLE_TO_INT",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "LOAD_STRING_ADDR",
+     "PRINT_ITEM_STR_SEMI",
+     "BOS16"
+    ]
+   },
+   {
+    "token": "0x47ca",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 3,
+    "ctx": [
+     "LOAD_STRING_ADDR",
+     "LEN_STR",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "STORE_STRING_VAR",
+     "BOS16",
+     "PUSH_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x1722",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_IMM16",
+     "INT_TO_DOUBLE",
+     "PUSH_DOUBLE_3",
+     "RUNTIME_HELPER_FAMILY",
+     "DESC_ACCESS",
+     "BOS32",
+     "PUSH_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x317e",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_LOCAL_LONG",
+     "CHR_STR",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FAMILY",
+     "LOAD_LOCAL_LONG",
+     "CHR_STR",
+     "PUSH_STRING_LIT"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "TIMEBILL",
+  "vb_version": 1,
+  "unknown_tokens": [
+   {
+    "token": "0xa022",
+    "count": 29,
+    "ctx": [
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY"
+    ]
+   },
+   {
+    "token": "0xfbff",
+    "count": 24,
+    "ctx": [
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x9200",
+    "count": 20,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY"
+    ]
+   },
+   {
+    "token": "0x92ff",
+    "count": 20,
+    "ctx": [
+     null,
+     "PUSH_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS",
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xed2c",
+    "count": 16,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x646c",
+    "count": 14,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x6569",
+    "count": 13,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x9241",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x6c65",
+    "count": 10,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "DESC_ACCESS",
+     null,
+     null,
+     "DESC_ACCESS",
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0xa076",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     "DESC_ACCESS",
+     null,
+     null,
+     "DESC_ACCESS",
+     "CALL_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0xfe2c",
+    "count": 10,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "CALL_FAMILY",
+     null,
+     "PUSH_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xf042",
+    "count": 10,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "PUSH_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xf442",
+    "count": 10,
+    "ctx": [
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0xf642",
+    "count": 10,
+    "ctx": [
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0xf842",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0xfa42",
+    "count": 10,
+    "ctx": [
+     null,
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0xfc42",
+    "count": 10,
+    "ctx": [
+     null,
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0xfe42",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xa04f",
+    "count": 6,
+    "ctx": [
+     "DESC_ACCESS",
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x5900",
+    "count": 4,
+    "ctx": [
+     null,
+     null,
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x5345",
+    "count": 4,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xb82c",
+    "count": 4,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0x756f",
+    "count": 3,
+    "ctx": [
+     null,
+     null,
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x5000",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x6572",
+    "count": 2,
+    "ctx": [
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY"
+    ]
+   },
+   {
+    "token": "0x6976",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x6142",
+    "count": 2,
+    "ctx": [
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x616c",
+    "count": 2,
+    "ctx": [
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x636e",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0xa065",
+    "count": 2,
+    "ctx": [
+     null,
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x9d2c",
+    "count": 2,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xc72c",
+    "count": 2,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x6c61",
+    "count": 2,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0x6e61",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x6563",
+    "count": 2,
+    "ctx": [
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xab2c",
+    "count": 2,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xd60e",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x6d75",
+    "count": 2,
+    "ctx": [
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xd610",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0xd611",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x6600",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xd60c",
+    "count": 1,
+    "ctx": [
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "DESC_ACCESS",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0xd800",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xec00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x7629",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xd60d",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x8000",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x9400",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "DESC_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x6575",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0xac00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x6168",
+    "count": 1,
+    "ctx": [
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x6772",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x6d41",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x746e",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x5600",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x862c",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0xc629",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xd000",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xe400",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x5300",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x5420",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     null,
+     "DESC_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x7861",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     null,
+     null,
+     "DESC_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x6f6d",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x6e75",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0xa074",
+    "count": 1,
+    "ctx": [
+     "DESC_FAMILY",
+     null,
+     null,
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xfe00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x8b2c",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0x6e29",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xd60f",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x7800",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_FAMILY"
+    ]
+   },
+   {
+    "token": "0x8c00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xa800",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x7765",
+    "count": 1,
+    "ctx": [
+     "TYPE_MARKER",
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xbe29",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xc800",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xdc00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xf000",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x782c",
+    "count": 1,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x5c29",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x7a00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x8e00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0xd02c",
+    "count": 1,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xfa29",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x9829",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xd612",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0xa200",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xb600",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xca00",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x802c",
+    "count": 1,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0xd613",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "TYPE_MARKER",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x8a14",
+    "count": 1,
+    "ctx": [
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     "PUSH_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x5126",
+    "count": 1,
+    "ctx": [
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0xd636",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x5e3f",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x5b13",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "family_tokens": [
+   {
+    "token": "0x27d6",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 347,
+    "ctx": [
+     "LOAD_GLOBAL_LONG_DIRECT",
+     "PUSH_3",
+     "MARK_86",
+     "LOAD_ADDR_FAMILY",
+     "VARIANT_TO_LONG",
+     "LONG_CMP",
+     "OPEN_FILE_B"
+    ]
+   },
+   {
+    "token": "0x2928",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 49,
+    "ctx": [
+     "PUSH_STRING_LIT",
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "DESC_ACCESS",
+     "DECL_CALL_CLEANUP",
+     "FLD1"
+    ]
+   },
+   {
+    "token": "0x48f5",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 34,
+    "ctx": [
+     "LOAD_ADDR_FAMILY",
+     "DESC_FAMILY",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "PUSH_6",
+     "PUSH_PROP_DESC",
+     "SET_PROP_QUAL"
+    ]
+   },
+   {
+    "token": "0x436c",
+    "mnemonic": "DESC_FAMILY",
+    "count": 31,
+    "ctx": [
+     "IF_INT",
+     "BOS64",
+     "LOAD_ADDR_FAMILY",
+     "DESC_FAMILY",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "PUSH_6"
+    ]
+   },
+   {
+    "token": "0x2abb",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 25,
+    "ctx": [
+     "LOAD_LOCAL_INT_B",
+     "INT_TO_LONG",
+     "LOAD_ADDR_FAMILY",
+     "CTRL_FAMILY",
+     "BOS32",
+     "PUSH_3",
+     "MARK_86"
+    ]
+   },
+   {
+    "token": "0x3b2b",
+    "mnemonic": "CALL_FAMILY",
+    "count": 24,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0x442c",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 22,
+    "ctx": [
+     "VARIANT_TO_DOUBLE",
+     "DOUBLE_TO_CURRENCY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_FN_FAMILY",
+     "BOS16",
+     "PUSH_PROP_DESC",
+     "GET_PROP_QUAL"
+    ]
+   },
+   {
+    "token": "0x2ad7",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 19,
+    "ctx": [
+     "LOAD_LOCAL_SINGLE",
+     "DOUBLE_FRAME",
+     "LOAD_ADDR_FAMILY",
+     "CTRL_FAMILY",
+     "BOS16",
+     "PUSH_5",
+     "MARK_86"
+    ]
+   },
+   {
+    "token": "0x3b2c",
+    "mnemonic": "CALL_FAMILY",
+    "count": 16,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     "CALL_FAMILY",
+     null,
+     null,
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0x4e00",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 14,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0x2605",
+    "mnemonic": "STORE_FAMILY",
+    "count": 11,
+    "ctx": [
+     "BOS64",
+     "PUSH_0",
+     "INT_TO_CURRENCY",
+     "STORE_FAMILY",
+     "BOS64",
+     "PUSH_0",
+     "INT_TO_CURRENCY"
+    ]
+   },
+   {
+    "token": "0x380f",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 11,
+    "ctx": [
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x1d36",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 10,
+    "ctx": [
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x3e00",
+    "mnemonic": "CALL_FAMILY",
+    "count": 10,
+    "ctx": [
+     null,
+     null,
+     "DESC_ACCESS",
+     "CALL_FAMILY",
+     null,
+     "PUSH_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x2b13",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     "CALL_FAMILY",
+     null,
+     "PUSH_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x4a00",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 10,
+    "ctx": [
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x4aff",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 10,
+    "ctx": [
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x4900",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 10,
+    "ctx": [
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY"
+    ]
+   },
+   {
+    "token": "0x3400",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 10,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x2800",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 10,
+    "ctx": [
+     "RUNTIME_FN_FAMILY",
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     null,
+     null,
+     "LOAD_ARRAY_ELEM"
+    ]
+   },
+   {
+    "token": "0x479e",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 9,
+    "ctx": [
+     "CALL_PROC",
+     "BOS32",
+     "LOAD_GLOBAL_CURRENCY",
+     "RUNTIME_FN_FAMILY",
+     "STORE_GLOBAL_STRING",
+     "BOS16",
+     "END_MARK"
+    ]
+   },
+   {
+    "token": "0x4800",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 9,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x23d5",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 8,
+    "ctx": [
+     "IF_INT",
+     "BOS32",
+     "BOS48",
+     "LOAD_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_FN_FAMILY",
+     "BOS48"
+    ]
+   },
+   {
+    "token": "0x3b0b",
+    "mnemonic": "CALL_FAMILY",
+    "count": 6,
+    "ctx": [
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x3b1e",
+    "mnemonic": "CALL_FAMILY",
+    "count": 4,
+    "ctx": [
+     null,
+     "RUNTIME_FN_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x4600",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 4,
+    "ctx": [
+     null,
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY"
+    ]
+   },
+   {
+    "token": "0x282c",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 3,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x1800",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x3086",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 2,
+    "ctx": [
+     "LOAD_GLOBAL_CURRENCY",
+     "PUSH_0",
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "IF_FALSE_BRANCH",
+     "CALL_PROC",
+     "BOS32"
+    ]
+   },
+   {
+    "token": "0x266d",
+    "mnemonic": "STORE_FAMILY",
+    "count": 2,
+    "ctx": [
+     "BOS16",
+     "PUSH_0",
+     "INT_TO_CURRENCY",
+     "STORE_FAMILY",
+     "BOS16",
+     "PUSH_1",
+     "STORE_LOCAL_INT_B"
+    ]
+   },
+   {
+    "token": "0x24c7",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 2,
+    "ctx": [
+     "RUNTIME_CALL2",
+     "STORE_STRING_VAR",
+     "BOS64",
+     "LOAD_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "DESC_FAMILY",
+     "ADD_CURRENCY"
+    ]
+   },
+   {
+    "token": "0x142c",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 2,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x2073",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 2,
+    "ctx": [
+     null,
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3b17",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x3b18",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x3b16",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     "RUNTIME_FAMILY"
+    ]
+   },
+   {
+    "token": "0x322c",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 2,
+    "ctx": [
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     "RUNTIME_FAMILY",
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x3832",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x3932",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 2,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x1669",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_LOCAL_INT_B",
+     "LOAD_LOCAL_INT_B",
+     "LOAD_LOCAL_INT_B",
+     "RUNTIME_HELPER_FAMILY",
+     "STORE_LOCAL_DOUBLE_DEREF",
+     "BOS16",
+     "LOAD_LOCAL_DOUBLE_DEREF"
+    ]
+   },
+   {
+    "token": "0x1052",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x10fc",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1198",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1240",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x12e4",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1390",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1438",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x14e2",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1588",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1626",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x16c4",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x1762",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DECL_ARG",
+     "CALL_VIA_SLOT",
+     "CTRL_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     "DECL_CALL_CLEANUP",
+     "FLD1",
+     "STORE_LOCAL_SINGLE"
+    ]
+   },
+   {
+    "token": "0x309a",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_FAMILY",
+     "PUSH_0",
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "IF_INT",
+     "BOS64",
+     "LOAD_ADDR_FAMILY"
+    ]
+   },
+   {
+    "token": "0x281b",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_GLOBAL_STRING_ADDR",
+     "LOAD_GLOBAL_STRING_ADDR",
+     "LOAD_GLOBAL_STRING_ADDR",
+     "LOAD_ADDR_FAMILY",
+     "LOAD_STRING_ADDR",
+     "LOAD_LOCAL_ADDR_B",
+     "LOAD_LOCAL_ADDR_B"
+    ]
+   },
+   {
+    "token": "0x3032",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x100c",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3132",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x4200",
+    "mnemonic": "DESC_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "DESC_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x4420",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     null,
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x1a29",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x2400",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "LOAD_FAMILY",
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3232",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x152c",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_FAMILY"
+    ]
+   },
+   {
+    "token": "0x3800",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x4320",
+    "mnemonic": "DESC_FAMILY",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY"
+    ]
+   },
+   {
+    "token": "0x2065",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_FAMILY",
+     null,
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3b15",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "RUNTIME_FN_FAMILY",
+     "LOAD_ADDR_FAMILY"
+    ]
+   },
+   {
+    "token": "0x3332",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x122c",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x4120",
+    "mnemonic": "DESC_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     null,
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3432",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "DESC_ACCESS",
+     null,
+     "RUNTIME_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x100f",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x1829",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "LOAD_ARRAY_ELEM",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x2200",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     null,
+     "DESC_ACCESS",
+     "RUNTIME_HELPER_FAMILY",
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x4220",
+    "mnemonic": "DESC_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null,
+     "DESC_FAMILY",
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x3b0f",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x3b11",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "RUNTIME_FN_FAMILY",
+     null,
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x2c00",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     null,
+     "DESC_ACCESS",
+     "PUSH_FAMILY",
+     "DESC_ACCESS",
+     "RUNTIME_FN_FAMILY",
+     null
+    ]
+   },
+   {
+    "token": "0x3b14",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     null,
+     "RUNTIME_FN_FAMILY",
+     "LOAD_ADDR_FAMILY",
+     "CALL_FAMILY",
+     null,
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x2b2c",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     "PUSH_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY"
+    ]
+   },
+   {
+    "token": "0x1e38",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DESC_ACCESS",
+     "PUSH_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     null
+    ]
+   },
+   {
+    "token": "0x3805",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_FAMILY",
+     null,
+     "RUNTIME_HELPER_FAMILY",
+     "CTL_PROP_FAMILY",
+     "DESC_ACCESS",
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x2c65",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 1,
+    "ctx": [
+     "CMP_STRING_EQ",
+     "IF_INT",
+     "BOS32",
+     "PUSH_FAMILY",
+     "PUSH_STRING_LIT",
+     "SINGLE_TO_VARIANT_B",
+     "PUSH_6"
+    ]
+   }
+  ],
+  "desyncs": [
+   {
+    "module": "InvEditor",
+    "proc": "Standard_Click",
+    "desync_off": 31342,
+    "n_insns": 1450,
+    "tail": [
+     [
+      "0x3d",
+      "DESC_ACCESS"
+     ],
+     [
+      "0x6600",
+      null
+     ],
+     [
+      "0x5126",
+      null
+     ],
+     [
+      "0xd636",
+      null
+     ],
+     [
+      "0x5e3f",
+      null
+     ],
+     [
+      "0x5b13",
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ANSIKEY",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "SYSINRT1",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3951",
+    "mnemonic": "ARITH/CMP_FAMILY",
+    "count": 1,
+    "ctx": [
+     "VARIANT_ADD",
+     "VARIANT_DISPATCH",
+     "PUSH_LONG_CONST",
+     "ARITH/CMP_FAMILY",
+     "LONG_TO_CURRENCY",
+     "STORE_DESC_VARIANT_B",
+     "BOS0"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "SPLTMIDI",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "PROJCTIL",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0xf8a",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 4,
+    "ctx": [
+     "PUSH_IMM16",
+     "INT_TO_SINGLE",
+     "FMUL",
+     "ARRAY_FAMILY",
+     "LONG_TO_SINGLE",
+     "PUSH_IMM16",
+     "INT_TO_SINGLE"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "MP1",
+  "vb_version": 2,
+  "unknown_tokens": [
+   {
+    "token": "0x22e4",
+    "count": 2,
+    "ctx": [
+     "GFX_FRAME_OPEN",
+     "PUSH_0B",
+     "PUSH_0B",
+     null,
+     "LOAD_LOCAL_INT",
+     "LOAD_LOCAL_INT",
+     "SUB_INT"
+    ]
+   }
+  ],
+  "family_tokens": [
+   {
+    "token": "0x3148",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 6,
+    "ctx": [
+     "DECLARE_FARCALL",
+     "LOAD_LOCAL_LONG_B",
+     "PUSH_LONG_CONST",
+     "LOAD/STORE_FAMILY",
+     "CALL_DESC",
+     "ARRAY_BOUNDS",
+     "ARRAY_BOUNDS"
+    ]
+   },
+   {
+    "token": "0xf25",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 1,
+    "ctx": [
+     "BOS32",
+     "DATE_FN",
+     "VARIANT_DISPATCH",
+     "ARRAY_FAMILY",
+     "PUSH_4",
+     "INT_TO_LONG",
+     "RIGHT_FN"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "VAMPIRE",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "RUSSPAD",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "ORIENT",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "DLAUNCH",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "SSCONFIG",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "IPMGR",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "LSORTWN3",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "ADDER30",
+  "vb_version": 3,
+  "unknown_tokens": [
+   {
+    "token": "0x2c65",
+    "count": 33,
+    "ctx": [
+     "CMP_EQ",
+     "IF_BRANCH2_C",
+     "BOS",
+     null,
+     "PUSH_TYPE_8005",
+     "PUSH_STRING_INLINE",
+     "FORMAT_FN"
+    ]
+   },
+   {
+    "token": "0x629e",
+    "count": 20,
+    "ctx": [
+     "BOS",
+     "PUSH_0",
+     "LOAD_DESC_REF",
+     null,
+     null,
+     "STORE_DESC_DOUBLE",
+     "BOS"
+    ]
+   },
+   {
+    "token": "0x31b6",
+    "count": 14,
+    "ctx": [
+     "PUSH_0",
+     "LOAD_GLOBAL_ADDR_C",
+     "LOAD_GLOBAL_ADDR_C",
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "token": "0x20",
+    "count": 8,
+    "ctx": [
+     "BOS",
+     "PUSH_0",
+     null,
+     null,
+     "STORE_LOCAL_DOUBLE_DESC",
+     "BOS",
+     "LOAD_GLOBAL_WORD"
+    ]
+   },
+   {
+    "token": "0x1a",
+    "count": 7,
+    "ctx": [
+     null,
+     null,
+     null,
+     null,
+     "STORE_DESC_DOUBLE",
+     "BOS",
+     "PUSH_0"
+    ]
+   },
+   {
+    "token": "0x3c1",
+    "count": 4,
+    "ctx": [
+     "BOS",
+     "LOAD_LOCAL_DOUBLE_B",
+     "LOAD_GLOBAL_WORD",
+     null,
+     "BOS",
+     "LOAD_LOCAL_DOUBLE_B",
+     "LOAD_GLOBAL_WORD"
+    ]
+   },
+   {
+    "token": "0x3119",
+    "count": 4,
+    "ctx": [
+     "BOS",
+     null,
+     "SQR_FN",
+     null,
+     "BOS",
+     "BRANCH",
+     "BOS"
+    ]
+   },
+   {
+    "token": "0x304",
+    "count": 4,
+    "ctx": [
+     "SET_PROP_DESC",
+     "BOS",
+     "LOAD_LOCAL_INT",
+     null,
+     "STORE_LOCAL_DOUBLE_DESC",
+     "BOS",
+     "LOAD_LOCAL_INT"
+    ]
+   },
+   {
+    "token": "0x1c",
+    "count": 3,
+    "ctx": [
+     "PUSH_0",
+     "LOAD_DESC_REF",
+     null,
+     null,
+     "STORE_DESC_DOUBLE",
+     "BOS",
+     "MARK_35"
+    ]
+   },
+   {
+    "token": "0x318",
+    "count": 3,
+    "ctx": [
+     "BOS",
+     "LOAD_LOCAL_DOUBLE",
+     "LOAD_LOCAL_INT",
+     null,
+     "FADD_SINGLE",
+     "STORE_LOCAL_DOUBLE_DESC",
+     "BOS"
+    ]
+   },
+   {
+    "token": "0xe85",
+    "count": 2,
+    "ctx": [
+     "INT_TO_LONG",
+     "MID_FN",
+     "ASC_FN",
+     null,
+     "PUSH_TYPE_8005",
+     "VARIANT_MUL",
+     "STORE_LOCAL_VARIANT_B"
+    ]
+   },
+   {
+    "token": "0x1e",
+    "count": 2,
+    "ctx": [
+     "LOAD_DESC_REF",
+     "LOAD_GLOBAL_ADDR_C",
+     null,
+     null,
+     "STORE_DESC_DOUBLE",
+     "BOS",
+     "MARK_35"
+    ]
+   },
+   {
+    "token": "0x3161",
+    "count": 2,
+    "ctx": [
+     "STORE_DESC_DOUBLE_B",
+     "BOS",
+     "PUSH_0",
+     null,
+     "LOAD_DESC_FARREF",
+     "CALL_PROC_C",
+     "STORE_DESC_VAR"
+    ]
+   },
+   {
+    "token": "0x3d5",
+    "count": 2,
+    "ctx": [
+     "GET_PROP_IDX_D",
+     "COERCE_DISPATCH_D",
+     "LOAD_LOCAL_INT",
+     null,
+     "BOS",
+     "LOAD_LOCAL_INT",
+     "PUSH_1"
+    ]
+   }
+  ],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "WINLABEL",
+  "vb_version": 3,
+  "unknown_tokens": [
+   {
+    "token": "0x7223",
+    "count": 19,
+    "ctx": [
+     "BOS",
+     "PUSH_2",
+     "LOAD_DESC_FARREF",
+     null,
+     "PUSH_TYPE_8008",
+     "LOAD_GLOBAL_DESC",
+     "RESOLVE_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x724f",
+    "count": 7,
+    "ctx": [
+     "BOS",
+     "PUSH_0",
+     "LOAD_DESC_FARREF",
+     null,
+     null,
+     null,
+     "PUSH_TYPE_8003"
+    ]
+   },
+   {
+    "token": "0x1",
+    "count": 7,
+    "ctx": [
+     "PUSH_0",
+     "LOAD_DESC_FARREF",
+     null,
+     null,
+     null,
+     "PUSH_TYPE_8003",
+     "LOAD_LOCAL_DESC_FAR"
+    ]
+   },
+   {
+    "token": "0x11a",
+    "count": 7,
+    "ctx": [
+     "LOAD_DESC_FARREF",
+     null,
+     null,
+     null,
+     "PUSH_TYPE_8003",
+     "LOAD_LOCAL_DESC_FAR",
+     "SET_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x73a7",
+    "count": 7,
+    "ctx": [
+     "LEFT_FN",
+     "PUSH_1",
+     "LOAD_DESC_FARREF",
+     null,
+     "BOS",
+     "PUSH_0",
+     "PUSH_STRING_INLINE"
+    ]
+   },
+   {
+    "token": "0x2f2c",
+    "count": 6,
+    "ctx": [
+     "CALL_PROC",
+     "BOS",
+     "LOAD_DESC_FARREF",
+     null,
+     "BOS",
+     "LOAD_DESC_FARREF",
+     null
+    ]
+   },
+   {
+    "token": "0x6fb3",
+    "count": 5,
+    "ctx": [
+     "PUSH_LOCAL_ADDR",
+     "LOAD_DESC_REF",
+     "LOAD_DESC_FARREF",
+     null,
+     "CALL_FRAME_PUSH",
+     "CALL_PROC_C",
+     "STR_CONCAT"
+    ]
+   },
+   {
+    "token": "0x3ad7",
+    "count": 4,
+    "ctx": [
+     "INT_TO_LONG",
+     "LOAD_DESC_C",
+     "LOAD_FIELD_DWORD_B",
+     null,
+     "LOAD_DESC_C",
+     "LOAD_FIELD_WORD",
+     "INT_TO_LONG"
+    ]
+   },
+   {
+    "token": "0x72eb",
+    "count": 2,
+    "ctx": [
+     "SINGLE_TO_LONG_FPU",
+     "PUSH_0",
+     "LOAD_DESC_FARREF",
+     null,
+     "BOS",
+     "PUSH_0",
+     "PUSH_STRING_INLINE"
+    ]
+   },
+   {
+    "token": "0x740a",
+    "count": 2,
+    "ctx": [
+     "BOS",
+     "LOAD_DESC_FARREF",
+     "LOAD_ARRAY_ELEM_ADDR_B",
+     null,
+     "UBOUND_FN",
+     "STORE_DESC_WORD",
+     "BOS"
+    ]
+   },
+   {
+    "token": "0x70d2",
+    "count": 2,
+    "ctx": [
+     "LOAD",
+     "STR_CONCAT",
+     "LOAD_DESC_FARREF",
+     null,
+     "LTRIM_FN",
+     "STR_CONCAT",
+     "LOAD"
+    ]
+   },
+   {
+    "token": "0x3aaf",
+    "count": 1,
+    "ctx": [
+     "LOAD_DESC_FARREF",
+     "LOAD_FIELD_DWORD_B",
+     "PUSH_LONG_CONST",
+     null,
+     "LONG_EQ_CMP",
+     "IF_FALSE_BRANCH",
+     "BOS"
+    ]
+   },
+   {
+    "token": "0x3c3a",
+    "count": 1,
+    "ctx": [
+     "BOS",
+     "BRANCH_DESC43",
+     "PUSH_SINGLE_1",
+     null,
+     "IF_BRANCH2_D",
+     "BOS",
+     "LOAD_LOCAL_INT"
+    ]
+   },
+   {
+    "token": "0x50d9",
+    "count": 1,
+    "ctx": [
+     "PUSH_0",
+     "LOAD_GLOBAL_DESC",
+     "RESOLVE_PROP_DESC",
+     null,
+     "PUSH_1",
+     "NEG_INT",
+     "LOAD_DESC_FARREF"
+    ]
+   }
+  ],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "phonebas",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ }
+]

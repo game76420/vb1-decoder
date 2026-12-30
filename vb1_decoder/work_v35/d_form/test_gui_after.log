@@ -1,0 +1,139 @@
+PASS 找到 rodent.exe 樣本 /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v3/orig/rodent.exe
+PASS 自動找到同目錄 vbrun100.dll /home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v3/orig/vbrun100.dll
+PASS 不存在目錄 runtime 回 None 
+PASS rodent 是 VB1 
+PASS 完成度 > 95% 97.6%
+PASS 完成度元件 7 項 ['程序切分', 'token 對齊解碼', 'token 語意命名', '型別/BOS 分類', '描述子/符號對應', '呼叫/Declare', '偽 Basic 還原']
+PASS 元件權重合計 1.0 
+PASS 總覽含完成度 
+PASS 總覽含模組清單 
+PASS 第九輪總覽含 VB1 Strict-A 三口徑 
+PASS 常數表含 mpitime 
+PASS 常數表含速度表值 
+PASS 常數表含 Declare 
+PASS 符號表非空 401 列
+PASS LevelDraw 偽 Basic 存在 
+PASS 偽 Basic 含 mplvlpery 
+PASS 不存在程序回 None 
+PASS 匯出 3 檔 report.txt, pseudo_basic.txt, report.json
+PASS VB1 表單預覽 3 張表單 ['Form1', 'Form2', 'Form3']
+PASS VB1 表單幾何全有 [[2040, 2085, 3765, 2640], [3045, 2070, 2775, 1470], [1680, 1605, 4125, 2535]]
+PASS VB1 pixTime 幾何 {'index': 93, 'name': 'pixTime', 'caption': None, 'caption_source': None, 'caption_confidence': None, 'text': None, 'text_source': None, 'text_confidence': None, 'class_code': 0, 'class_name': 'PictureBox', 'geometry': [3000, 0, 480, 480], 'geometry_source': 'marker5@637 score10', 'geometry_evidence': {'kind': 'marker-scan', 'confidence': '證實', 'basis': '循序文法走完，幾何屬性槽錨定（prop 5 @637）', 'anchored': {'pid': 5, 'pids': [5], 'present_pids': [5], 'vals': [3000, 0, 480, 480], 'offset': 637, 'ff_prefix': False, 'end': 646, 'occurrences': 1, 'parse_ok': True, 'parse_error': None, 'fail_after_geometry': True, 'unique_pid_table': True, 'prop2_present': False, 'variant_geom': False, 'extension_class': False}, 'scan': {'score': 10, 'second_score': None, 'margin': None, 'second_distinct_score': None, 'margin_distinct': None, 'n_candidates': 1, 'n_candidates_ge4': 1, 'marker': 5, 'marker_offset': 637, 'expected_marker': 5, 'marker_matches_expected': True, 'ff_prefix': False, 'thin_fix': False, 'raw_best': [[3000, 0, 480, 480], 637, 10], 'top_candidates': [[10, [3000, 0, 480, 480], 637]]}}, 'outside_form': False, 'pictures': [{'prop': 3, 'prop_name': 'Picture（PictureBox，推定）', 'marker': 'ff03', 'format': 'BMP', 'sentinel': False, 'bytes': 630, 'width': 32, 'height': 32, 'decode_ok': True, 'error': None, 'decode_partial': False, 'payload': b'BMv\x02\x00\x00\x00\x00\x00\x00v\x00\x00\x00(\x00\x00\x00 \x00\x00\x00 \x00\x00\x00\x01\x00\x04\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80\x00\x00\x80\x00\x00\x00\x80\x80\x00\x80\x00\x00\x00\x80\x00\x80\x00\x80\x80\x00\x00\x80\x80\x80\x00\xc0\xc0\xc0\x00\x00\x00\xff\x00\x00\xff\x00\x00\x00\xff\xff\x00\xff\x00\x00\x00\xff\x00\xff\x00\xff\xff\x00\x00\xff\xff\xff\x00\x88\x88\x88\x88\x88\x80\x00\x00\x00\x00\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x80\x07wwww\x00\x88\x88\x88\x88\x88\x88\x88\x88\x80\x07x\x88\x88\x88\x88w\x00\x88\x88\x88\x88\x88\x88\x88\x07x\x8f\xff\xf9\xff\xff\xffw\x08\x88\x88\x88\x88\x88\x80x\x8f\xff\xff\xff\xff\xff\xff\xf7p\x88\x88\x88\x88\x88\x07\x8f\xf9\xff\xff\xff\xff\xff\xf9\xffw\x08\x88\x88\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x88\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xffp\x88\x88\x88\x07\x8f\xff\xff\xff\xff\xff\xff\xff\xff\xff\xffw\x08\x88\x88\x07\x8f\x9f\xff\xff\xff\xff\xff\xff\xff\xff\x9f\xf7\x08\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xffp\x88\x80x\xff\xff\xff\xff\xff\x80\x8f\xff\xff\xff\xff\xffp\x88\x80x\x9f\xff\xff\xff\xff\x00\x0f\xff\xff\xff\xff\x9fp\x88\x80x\xff\xff\xff\xff\xff\x80\x8f\xff\xff\xff\xff\xffp\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x88\x07\x8f\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7\x08\x88\x88\x07\x8f\xff\xff\xff\xff\xff\xff\xff\xff\xff\x9fw\x08\x88\x88\x80x\x9f\xff\xff\xff\xff\xff\xff\xff\xff\xffp\x88\x88\x88\x80x\xff\xff\xff\xff\xff\xff\xff\xff\xff\xf7p\x88\x88\x88\x88\x07\x8f\xff\xff\xff\xff\xff\xff\xff\xffw\x08\x88\x88\x88\x00px\xff\x9f\xff\xff\xff\xff\x9f\xf7pp\x08\x88\x80\x87\x07\x07x\xff\xff\xff\xff\xff\xf7w\x08\x07p\x88\x80\xf8p\x80\x07\x7f\xff\xf9\xff\xffw\x00\x80\x88p\x88\x88\x0fp\x88\x80\x08\x88\x88\x88\x88\x00\x88\x80\xf8\x08\x88\x88\x80\x08\x88\x88\x80\x00\x00\x00\x00\x88\x88\x88\x00\x88\x88\x88\x88\x88\x88\x88\x88\x80\x87p\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x0f\x08\x07\x08\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x0f\x08\x07\x08\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x88\x80\x00\x00\x88\x88\x88\x88\x88\x88\x88'}], 'picture_mode': {'kind': 'picturebox', 'mode': 'crop-top-left', 'autosize_candidate': True, 'scale_mode': 3, 'dragicon': False, 'dragicon_clean_not_drawn': False, 'dragicon_size': None, 'confidence': '裁切證實；AutoSize 候選推定；DragIcon 循序解析 prop43=pic', 'evidence': 'prop 0x23=0xff 與幾何≈圖片相關（推定 AutoSize）；metafile 依 VB 語意縮放至控制項；DragIcon 第二張圖預覽以 inset 徽章繪出'}, 'menu': None, 'vbx': None, 'array_index': None, 'font': None, 'font_detail': None, 'appearance': {'parse_ok': True, 'parse_error': None, 'props': {'3': ['pic', 630], '5': [3000, 0, 480, 480], '18': 2, '26': 3, '98': 0, '35': 255, '36': 0}, 'confidence': {'back_color': '預設證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '預設證實', 'font': '未解', 'font_style': '未解', 'border_style': '證實', 'word_wrap': '不適用', 'auto_size': '不適用', 'multi_line': '不適用', 'alignment': '未解', 'enabled': '預設證實', 'visible': '預設證實', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '證實', 'max_button': '不適用', 'min_button': '不適用', 'control_box': '不適用', 'scale_mode': '推定', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': '#ffffff', 'back_color_default_raw': 2147483653, 'back_color_source': 'default', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': '#000000', 'fill_color_default_raw': 0, 'fill_color_source': 'default', 'color_classification': 'default', 'font': None, 'font_default': None, 'transparent_proven': False, 'fixed_chrome_proven': False, 'border_style': 0, 'border_style_default': None, 'border_style_source': 'stored', 'word_wrap': None, 'auto_size': None, 'multi_line': None, 'alignment': None, 'alignment_default': None, 'alignment_source': 'none', 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'back_style_default': None, 'back_style_source': 'none', 'default': None, 'cancel': None, 'value': None, 'tab_index': 2, 'max_button': None, 'min_button': None, 'control_box': None, 'scale_mode': 3, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}, 'record_off': 1913, 'marks': [1], 'parent_pos': None, 'depth': 0, 'parent_name': None, 'pops_before': 0, 'geometry_abs': [3000, 0, 480, 480], 'outside_form_full': False, 'z_index': 0, 'zorder_evidence': {'record_order': 0, 'tab_index': 2, 'container_frame': None, 'container_record_before': None, 'frame_contained': False, 'parent_name': None, 'depth': 0, 'sibling_index': 0, 'overlap_count': 0, 'overlap_clean_count': 0, 'confidence': '證實', 'basis_band': 'no_overlap_z_irrelevant', 'basis': '與 clean 繪製集無重疊，z-order 對繪製結果無效應（第二十六輪 C）'}, 'font_evidence': {'confidence': '推定', 'basis_band': 'font_default_or_parsed_inferred', 'not_drawn_kind': None, 'basis': '解析字型證實或缺存預設推定，見 appearance font/font_default 分級'}, 'color_evidence': {'confidence': '推定', 'basis_band': 'color_render_as_classified', 'not_drawn_kind': None, 'basis': '繪製者顏色分級見 appearance 欄位'}, 'border_evidence': {'confidence': '推定', 'basis_band': 'border_render_as_classified', 'not_drawn_kind': None, 'basis': '繪製者邊框分級見 appearance 欄位'}, 'missing': None}
+PASS VB1 fld VBX 幾何（第十三輪 C 已解） 
+PASS VB1 選單 caption 與缺漏原因 
+PASS VB1 Form2 Ok 按鈕幾何 
+PASS 幾何合理性拒絕雜值（表單外座標第十二輪起接受另標） 
+PASS 第十四輪 D VB1 選單階層 [('zGame', 0), ('uNew', 1), ('uPause', 1), ('uHigh', 1), ('zSep0', 1), ('uExit', 1), ('zSpeed', 0), ('uLevel', 1), ('zSep1', 1), ('uSize', 1), ('uSize', 1), ('zSep2', 1), ('uSpeed', 1), ('uSpeed', 1), ('uSpeed', 1), ('uSpeed', 1), ('uSpeed', 1), ('zHelp', 0), ('uIndex', 1), ('uPlay', 1), ('uCmds', 1), ('uUsing', 1), ('zSep3', 1), ('uAbout', 1)]
+PASS 第十四輪 D VB1 分隔線 caption '-' 與 Shortcut F2 
+PASS 第十四輪 D VB1 陣列選單逐實例 array_index 
+PASS 第十五輪 C 選單屬性文字（階層/Visible 定案） 
+PASS 第十四輪 D VBX 屬性文字近似明標 
+PASS 控制項屬性文字含推定與 twips 
+PASS 非支援判定 
+PASS 有 modules 不 fallback 成 VB1 
+PASS 非支援訊息友善且繁中 
+PASS VB2 find_runtime 版本參數 
+PASS VB2 支援判定（非 VB1） 
+PASS VB2 總覽含版本與程序名 0% 
+PASS VB2 完成度元件 7 項 
+PASS VB2 符號表含控制項 9 列
+PASS VB2 程序樹偽 Basic 可用 Command1_Click
+PASS VB2 表單/Declare 分頁（caption/事件/Declare） 
+PASS VB2 總覽含身分/真名與真呼叫 
+PASS VB2 表單預覽有表單與有座標控制項 forms=1 geom_forms=1 controls=9 drawn=8
+PASS VB2 預覽幾何皆合理（雜值已棄） 
+PASS VB2 第十二輪預覽逐實例（陣列/選單/空名槽欄位） controls=9 drawn=8
+PASS VB2 第九輪總覽含結構化與間接命中 
+PASS VB3 find_runtime 版本參數 
+PASS VB3 支援判定（非 VB1） 
+PASS VB3 總覽含版本與程序名 0% 
+PASS VB3 完成度元件 7 項 
+PASS VB3 符號表含控制項 22 列
+PASS VB3 程序樹偽 Basic 可用 seg4_Proc0
+PASS VB3 表單/Declare 分頁（caption/事件/Declare） 
+PASS VB3 總覽含身分/真名與真呼叫 
+PASS VB3 表單預覽有表單與有座標控制項 forms=4 geom_forms=4 controls=25 drawn=10
+PASS VB3 預覽幾何皆合理（雜值已棄） 
+PASS VB3 第十二輪預覽逐實例（陣列/選單/空名槽欄位） controls=25 drawn=10
+PASS VB3 第九輪總覽含結構化與間接命中 
+PASS 第十四輪 A tile 平鋪 PNG 
+PASS 第十四輪 A GraphicCell src_rect 裁切 PNG 
+PASS 第十四輪 A PictureClip 屬性文字含 Rows/GraphicCell 名稱：pc
+類別：VBX:PictureClip（推定）
+Caption：None
+幾何：缺漏（未解出）
+圖片模式：graphic-cell（推定）
+Rows=5 Cols=11 格 32x32px GraphicCell 目前格=0（無儲存值預設，推定；runtime 不可見）
+模式證據：test
+所屬表單：None（caption=None）
+PASS 第十四輪 A Image 屬性文字含 Stretch 名稱：im
+類別：Image（推定）
+Caption：None
+幾何：缺漏（未解出）
+圖片模式：stretch（證實）
+Stretch：True（prop 0x0a=255）
+模式證據：test
+所屬表單：None（caption=None）
+PASS 第十五輪 D MhCardDeck 屬性文字含真牌背名 名稱：deck
+類別：VBX:MhCardDeck（推定）
+Caption：None
+幾何：缺漏（未解出）
+圖片模式：card-back（證實）
+CardBack：0 Red Checks（缺省=預設 0）；牌面：down；真牌背圖集 MHCARDS.DLL BITMAP 1 列4（同目錄有檔時繪出）
+模式證據：test
+所屬表單：None（caption=None）
+PASS 第十五輪 D SSRibbon 屬性文字含 AutoSize 名稱：rib
+類別：VBX:SSRibbon（推定）
+Caption：None
+幾何：缺漏（未解出）
+圖片模式：stretch（證實）
+AutoSize：1 - Adjust Picture Size To Button；GroupNumber=0
+模式證據：test
+所屬表單：None（caption=None）
+PASS 第十四輪 C2 垂直 Line 零寬保留 {'name': 'ln', 'class_name': 'Line', 'caption': None, 'geometry': [100, 200, 0, 700], 'line_points': [100, 200, 100, 900], 'missing': None}
+PASS 第十四輪 C2 水平 Line 零高保留 {'name': 'ln2', 'class_name': 'Line', 'caption': None, 'geometry': [100, 200, 800, 0], 'line_points': [100, 200, 900, 200], 'missing': None}
+PASS 第十四輪 C2 屬性文字含 BackColor/Alignment/z-order 名稱：lbl
+類別：Label（推定）
+Caption：'Hi'
+幾何（twips，相對父容器）：Left=100 Top=100 Width=1000 Height=375
+換算 px（÷15）：(7, 7) 67×25
+BackColor：#c0c0c0（證實）
+ForeColor：#000000（預設證實，設計預設未儲存）
+BorderStyle：0（預設證實，設計預設未儲存）
+Alignment：2（證實）
+BackStyle：1（預設證實，設計預設未儲存）
+Enabled：True（預設證實）
+Visible：True（預設證實）
+Enabled 來源：未存（預設 True，runtime 描述子 default=-1）
+Visible 來源：未存（預設 True，runtime 描述子 default=-1）
+z-order：記錄序 #7（繪製序=記錄序，推定；無顯式 z 欄位）
+所屬表單：F（caption=None）
+PASS 第十四輪 C2 GUI/decoder 外觀解析一致 {'parse_ok': True, 'parse_error': None, 'props': {'0': 'Hi', '3': 12632256, '5': [100, 100, 1000, 375], '20': 2, 'TAIL': [0, '']}, 'confidence': {'back_color': '證實', 'fore_color': '預設證實', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '預設證實', 'word_wrap': '預設證實', 'auto_size': '預設證實', 'multi_line': '不適用', 'alignment': '證實', 'enabled': '預設證實', 'visible': '預設證實', 'back_style': '預設證實', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '未解', 'max_button': '不適用', 'min_button': '不適用', 'control_box': '不適用', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': '#c0c0c0', 'back_color_raw': 12632256, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'stored', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': '#000000', 'fore_color_default_raw': 2147483656, 'fore_color_source': 'default', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'stored', 'font': None, 'font_default': None, 'transparent_proven': False, 'fixed_chrome_proven': False, 'border_style': None, 'border_style_default': 0, 'border_style_source': 'default', 'word_wrap': False, 'auto_size': False, 'multi_line': None, 'alignment': 2, 'alignment_default': None, 'alignment_source': 'stored', 'enabled': True, 'visible': True, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': '未存（預設 True，runtime 描述子 default=-1）', 'enabled_visible_candidates': {}, 'back_style': None, 'back_style_default': 1, 'back_style_source': 'default', 'default': None, 'cancel': None, 'value': None, 'tab_index': None, 'max_button': None, 'min_button': None, 'control_box': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十四輪 C2 MhInvisible Visible=False（GUI） {'parse_ok': True, 'parse_error': None, 'props': {'5': [0, 0, 500, 500], '12': 4, 'TAIL': [0, '']}, 'confidence': {'back_color': '未解', 'fore_color': '未解', 'border_color': '未解', 'fill_color': '未解', 'font': '未解', 'font_style': '未解', 'border_style': '未解', 'word_wrap': '不適用', 'auto_size': '不適用', 'multi_line': '不適用', 'alignment': '未解', 'enabled': '預設證實', 'visible': '推定', 'back_style': '未解', 'default': '未解', 'cancel': '未解', 'value': '未解', 'tab_index': '證實', 'max_button': '不適用', 'min_button': '不適用', 'control_box': '不適用', 'scale_mode': '未解', 'tag': '未解'}, 'back_color': None, 'back_color_raw': None, 'back_color_default': None, 'back_color_default_raw': None, 'back_color_source': 'none', 'fore_color': None, 'fore_color_raw': None, 'fore_color_default': None, 'fore_color_default_raw': None, 'fore_color_source': 'none', 'border_color': None, 'border_color_raw': None, 'border_color_default': None, 'border_color_default_raw': None, 'border_color_source': 'none', 'fill_color': None, 'fill_color_raw': None, 'fill_color_default': None, 'fill_color_default_raw': None, 'fill_color_source': 'none', 'color_classification': 'vbx_unknown', 'font': None, 'font_default': None, 'transparent_proven': False, 'fixed_chrome_proven': False, 'border_style': None, 'border_style_default': None, 'border_style_source': 'none', 'word_wrap': None, 'auto_size': None, 'multi_line': None, 'alignment': None, 'alignment_default': None, 'alignment_source': 'none', 'enabled': True, 'visible': False, 'enabled_source': '未存（預設 True，runtime 描述子 default=-1）', 'visible_source': 'MODEL 無 Visible 屬性（設計時不可見，推定）', 'enabled_visible_candidates': {}, 'back_style': None, 'back_style_default': None, 'back_style_source': 'none', 'default': None, 'cancel': None, 'value': None, 'tab_index': 4, 'max_button': None, 'min_button': None, 'control_box': None, 'scale_mode': None, 'tag': None, 'shape': None, 'border_width': None, 'fill_style': None, 'color_candidates': {}}
+PASS 第十五輪 E 屬性文字含幾何證據/邊距 名稱：cmd
+類別：CommandButton（推定）
+Caption：'OK'
+幾何（twips，相對父容器）：Left=150 Top=300 Width=1200 Height=450
+換算 px（÷15）：(10, 20) 80×30
+幾何證據：證實（循序文法走完，幾何屬性槽錨定（prop 4 @7））
+幾何掃描：score 11 次佳 -1 邊距 12（異值次佳 -1 邊距 12） 候選 2
+z-order：記錄序 #3（繪製序=記錄序，推定；無顯式 z 欄位）
+所屬表單：F（caption=None）
+PASS 第十五輪 E 預覽控制項帶 geometry/zorder 證據 13 controls
+PASS 第十五輪 E 表單帶 geometry_evidence ['Form1', 'Form2', 'Form3']
+PASS UI 建構完成 
+PASS 分頁籤齊全 ['總覽報告', '偽 Basic', '常數表', '表單/Declare', '表單預覽', '符號表', '原始 JSON']
+PASS 預載 exe 後解碼鈕啟用 
+PASS runtime 自動填入 
+PASS 完成度大字顯示 97.6%
+PASS 程序樹有模組節點 
+PASS 符號表有列 
+PASS 程序樹找到 LevelDraw 
+PASS 點程序顯示偽 Basic 
+PASS 表單預覽清單有表單 3
+PASS 表單預覽畫布有繪圖物件 44
+PASS 表單預覽缺漏清單有選單/VBX 25
+PASS 搜尋有標記 
+PASS 清除搜尋標記 
+
+86 PASS / 0 FAIL
