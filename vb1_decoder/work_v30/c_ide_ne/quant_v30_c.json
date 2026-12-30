@@ -1,0 +1,464 @@
+{
+ "base151": {
+  "samples": 151,
+  "summary_all": {
+   "samples": 151,
+   "errors": [],
+   "parsed_props": 110638,
+   "exported_named": 105016,
+   "exported_comment": 5623,
+   "lost_props": 0,
+   "name_known": 106374,
+   "pictures": 2634,
+   "frx_records": 0,
+   "named_ratio": 0.9492,
+   "name_known_ratio": 0.9615
+  },
+  "by_vb": {
+   "VB1": {
+    "samples": 50,
+    "errors": [],
+    "parsed_props": 25650,
+    "exported_named": 23938,
+    "exported_comment": 1712,
+    "lost_props": 0,
+    "name_known": 24065,
+    "pictures": 634,
+    "frx_records": 0,
+    "named_ratio": 0.9333,
+    "name_known_ratio": 0.9382
+   },
+   "VB2": {
+    "samples": 50,
+    "errors": [],
+    "parsed_props": 41799,
+    "exported_named": 39778,
+    "exported_comment": 2021,
+    "lost_props": 0,
+    "name_known": 40634,
+    "pictures": 875,
+    "frx_records": 0,
+    "named_ratio": 0.9516,
+    "name_known_ratio": 0.9721
+   },
+   "VB3": {
+    "samples": 51,
+    "errors": [],
+    "parsed_props": 43189,
+    "exported_named": 41300,
+    "exported_comment": 1890,
+    "lost_props": 0,
+    "name_known": 41675,
+    "pictures": 1125,
+    "frx_records": 0,
+    "named_ratio": 0.9563,
+    "name_known_ratio": 0.9649
+   }
+  },
+  "roundtrip": {
+   "ok": 132430,
+   "total": 132441,
+   "kinds": 87,
+   "fails": {
+    "frm_tabindex_unique": {
+     "ok": 1024,
+     "total": 1035
+    }
+   }
+  },
+  "strict": {
+   "ok": 655204,
+   "total": 655217,
+   "kinds": 125,
+   "fails": {
+    "frm_tabindex_unique": {
+     "ok": 1024,
+     "total": 1035
+    },
+    "mak_filename_83": {
+     "ok": 1478,
+     "total": 1480
+    }
+   }
+  },
+  "strict_errors": [
+   {
+    "group": "v24blind19",
+    "name": "GroceryMgr200",
+    "error": "WTOOLBUTN.VBX"
+   },
+   {
+    "group": "v26blind21",
+    "name": "TRIO",
+    "error": "HallOfFa.FRM TabIndex dup"
+   },
+   {
+    "group": "v27blind21",
+    "name": "que",
+    "error": "Files_Box.frm TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BONDS",
+    "error": "add.frm TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BONDS",
+    "error": "Graph.frm TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "qfcs",
+    "error": "GTOOLBUTT.VBX"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "CardFile.FRM TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "AddForm.FRM TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "FindForm.FRM TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "PageForm.FRM TabIndex dup"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "GotoForm.FRM TabIndex dup"
+   },
+   {
+    "group": "v29blind21",
+    "name": "arcshell",
+    "error": "Form1.frm TabIndex dup"
+   },
+   {
+    "group": "v29blind21",
+    "name": "GTG",
+    "error": "Program.FRM TabIndex dup"
+   }
+  ],
+  "vbx_prefix_stripped_total": 0
+ },
+ "fixed151": {
+  "samples": 151,
+  "summary_all": {
+   "samples": 151,
+   "errors": [],
+   "parsed_props": 110638,
+   "exported_named": 105016,
+   "exported_comment": 5623,
+   "lost_props": 0,
+   "name_known": 106374,
+   "pictures": 2634,
+   "frx_records": 0,
+   "named_ratio": 0.9492,
+   "name_known_ratio": 0.9615
+  },
+  "by_vb": {
+   "VB1": {
+    "samples": 50,
+    "errors": [],
+    "parsed_props": 25650,
+    "exported_named": 23938,
+    "exported_comment": 1712,
+    "lost_props": 0,
+    "name_known": 24065,
+    "pictures": 634,
+    "frx_records": 0,
+    "named_ratio": 0.9333,
+    "name_known_ratio": 0.9382
+   },
+   "VB2": {
+    "samples": 50,
+    "errors": [],
+    "parsed_props": 41799,
+    "exported_named": 39778,
+    "exported_comment": 2021,
+    "lost_props": 0,
+    "name_known": 40634,
+    "pictures": 875,
+    "frx_records": 0,
+    "named_ratio": 0.9516,
+    "name_known_ratio": 0.9721
+   },
+   "VB3": {
+    "samples": 51,
+    "errors": [],
+    "parsed_props": 43189,
+    "exported_named": 41300,
+    "exported_comment": 1890,
+    "lost_props": 0,
+    "name_known": 41675,
+    "pictures": 1125,
+    "frx_records": 0,
+    "named_ratio": 0.9563,
+    "name_known_ratio": 0.9649
+   }
+  },
+  "roundtrip": {
+   "ok": 132427,
+   "total": 132436,
+   "kinds": 87,
+   "fails": {
+    "frm_tabindex_unique": {
+     "ok": 1026,
+     "total": 1035
+    }
+   }
+  },
+  "strict": {
+   "ok": 655450,
+   "total": 655459,
+   "kinds": 127,
+   "fails": {
+    "frm_tabindex_unique": {
+     "ok": 1026,
+     "total": 1035
+    }
+   }
+  },
+  "strict_errors": [
+   {
+    "group": "v26blind21",
+    "name": "TRIO",
+    "error": "HallOfFa.FRM TabIndex dup (same container)"
+   },
+   {
+    "group": "v27blind21",
+    "name": "que",
+    "error": "Files_Box.frm TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BONDS",
+    "error": "add.frm TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BONDS",
+    "error": "Graph.frm TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "AddForm.FRM TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "FindForm.FRM TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "PageForm.FRM TabIndex dup (same container)"
+   },
+   {
+    "group": "v28blind21",
+    "name": "BLINC",
+    "error": "GotoForm.FRM TabIndex dup (same container)"
+   },
+   {
+    "group": "v29blind21",
+    "name": "arcshell",
+    "error": "Form1.frm TabIndex dup (same container)"
+   }
+  ],
+  "vbx_prefix_stripped_total": 8
+ },
+ "shrinker_true_samples": [
+  {
+   "sample": "work_v28/c_ide/samples/SHRINK16.DLL",
+   "bytes": 58224,
+   "sha256": "7c2aebb26ecf3627b590292278507d4b325e7e2d258dc5a3ffe8732d9fdcbff9",
+   "unpacked_bytes": 139623,
+   "unpacked_sha256": "a56f6a5a37c59fce0f751785867436612996fdafa3dbdaa72552bbe2c7c6d765",
+   "resources_moved": 0,
+   "deflate_segments": 4,
+   "stream_exact_all": true,
+   "relocs": 40,
+   "redetect": null
+  },
+  {
+   "sample": "work_v29/e_blind/samples/win3_ChinSoli/extracted/CHINASOL.EXE",
+   "bytes": 148101,
+   "sha256": "eef7e8d760ef550924e375fdb917aa98f297a2bfe5b66fa8a88a033792287fbd",
+   "unpacked_bytes": 193413,
+   "unpacked_sha256": "9ec8856a67e8def80ceb8b3704f88fa2c9f0fbe4a33a884777b95cb01a865cba",
+   "resources_moved": 30,
+   "deflate_segments": 16,
+   "stream_exact_all": true,
+   "relocs": 28,
+   "redetect": null
+  },
+  {
+   "sample": "work_v29/e_blind/samples/win3_ChinSoli/extracted/chsol.dll",
+   "bytes": 156784,
+   "sha256": "305b3e2245c4737388c60b74e8aebd754f090d6146136b1b1485ed0803e0ff89",
+   "unpacked_bytes": 170720,
+   "unpacked_sha256": "32193bcad77a66fa352648927681dde129c65c3a14a585b3b9069121d6bdce8a",
+   "resources_moved": 78,
+   "deflate_segments": 2,
+   "stream_exact_all": true,
+   "relocs": 207,
+   "redetect": null
+  }
+ ],
+ "winlite": {
+  "detect": "WinLite",
+  "unpackable": false,
+  "layout": {
+   "name": "WinLite",
+   "file_bytes": 30224,
+   "segments": [
+    {
+     "index": 1,
+     "offset": 23056,
+     "declared_length": 3929,
+     "minalloc": 3929,
+     "flags": 3392,
+     "file_space_inferred": 4080,
+     "boundary_inferred": 27136
+    },
+    {
+     "index": 2,
+     "offset": 1456,
+     "declared_length": 24128,
+     "minalloc": 24128,
+     "flags": 3424,
+     "file_space_inferred": 15472,
+     "boundary_inferred": 16928
+    },
+    {
+     "index": 3,
+     "offset": 16928,
+     "declared_length": 52668,
+     "minalloc": 52668,
+     "flags": 3409,
+     "file_space_inferred": 6128,
+     "boundary_inferred": 23056
+    }
+   ],
+   "resources": [
+    {
+     "type": 32782,
+     "id": 156,
+     "offset": 27136,
+     "length": 32,
+     "flags": 7216
+    },
+    {
+     "type": 32782,
+     "id": 168,
+     "offset": 27168,
+     "length": 32,
+     "flags": 7216
+    },
+    {
+     "type": 32772,
+     "id": 183,
+     "offset": 27200,
+     "length": 112,
+     "flags": 7216
+    },
+    {
+     "type": 32773,
+     "id": 195,
+     "offset": 27312,
+     "length": 720,
+     "flags": 7216
+    },
+    {
+     "type": 32773,
+     "id": 204,
+     "offset": 27824,
+     "length": 368,
+     "flags": 7216
+    },
+    {
+     "type": 32773,
+     "id": 216,
+     "offset": 28112,
+     "length": 192,
+     "flags": 7216
+    },
+    {
+     "type": 32773,
+     "id": 221,
+     "offset": 28288,
+     "length": 272,
+     "flags": 7216
+    },
+    {
+     "type": 32773,
+     "id": 226,
+     "offset": 28512,
+     "length": 240,
+     "flags": 7216
+    },
+    {
+     "type": 32771,
+     "id": 32769,
+     "offset": 28720,
+     "length": 752,
+     "flags": 7216
+    },
+    {
+     "type": 32771,
+     "id": 32770,
+     "offset": 29472,
+     "length": 752,
+     "flags": 7216
+    }
+   ],
+   "resource_data_off": 27136,
+   "self_loading": {
+    "loader_segment": 1,
+    "version_bytes": "A0",
+    "boot_app": 3565,
+    "load_app_seg": 2119,
+    "entry_addr_proc": 3463
+   },
+   "anomalies": [
+    "seg3 宣告 52668B 超出檔案",
+    "seg2/seg3 檔案範圍重疊",
+    "seg3/seg1 檔案範圍重疊"
+   ],
+   "blockers": [
+    "segment LZ77 token 格式未證實（公開文件僅稱 LZ77 sliding dictionary）",
+    "封裝串流終點/reloc 表位置在加密 loader 內",
+    "loader 本體 INT3 逐 byte 解密（Virus Armor 推定），靜態轉寫未完成、不模擬執行",
+    "僅 1 支真樣本且疑含 Virus Armor，無 plain WinLite 樣本對照"
+   ]
+  }
+ },
+ "mslangload": {
+  "detect": "NE self-loading（MSLANGLOAD）",
+  "packer": false
+ },
+ "corpus_scan": {
+  "unique_exe_dll": 2657,
+  "ne": 2398,
+  "hits": 16,
+  "by_name_at_scan_time": {
+   "OPTLOADER": 8,
+   "PKLite NE": 3,
+   "NE self-loading（推定 packer）": 1,
+   "Shrinker NE": 3,
+   "WinLite": 1
+  },
+  "note": "winfit.dll 掃描時為推定 packer，v30 改判 MSLANGLOAD 非 packer"
+ },
+ "ide_real_open_tested": false
+}

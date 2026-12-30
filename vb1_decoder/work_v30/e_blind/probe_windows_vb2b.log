@@ -1,0 +1,105 @@
+
+=== VB2 0x2814 sim_operand=0 sem=(None, None, False) raw_before=f3a55ee9affca000 raw=558bec9bd8e2e891008956149bde7e14
+27fc: 	 26 89 45 26          	mov    %ax,%es:0x26(%di)
+2800: 	 83 c7 14             	add    $0x14,%di
+2803: 	 56                   	push   %si
+2804: 	 8d 76 18             	lea    0x18(%bp),%si
+2807: 	 16                   	push   %ss
+2808: 	 1f                   	pop    %ds
+2809: 	 b9 09 00             	mov    $0x9,%cx
+280c: 	 f3 a5                	rep movsw %ds:(%si),%es:(%di)
+280e: 	 5e                   	pop    %si
+280f: 	 e9 af fc             	jmp    0x24c1
+2812: 	 a0 00 55             	mov    0x5500,%al
+2815: 	 8b ec                	mov    %sp,%bp
+2817: 	 9b d8 e2             	fsub   %st(2),%st
+281a: 	 e8 91 00             	call   0x28ae
+281d: 	 89 56 14             	mov    %dx,0x14(%bp)
+2820: 	 9b de 7e 14          	fidivrs 0x14(%bp)
+2824: 	 89 46 10             	mov    %ax,0x10(%bp)
+2827: 	 9b d9 c0             	fld    %st(0)
+282a: 	 9b d9 e1             	fabs
+282d: 	 9b 36 d8 1e f2 01    	fcomps %ss:0x1f2
+2833: 	 9b df e0             	fstsw  %ax
+2836: 	 90                   	nop
+2837: 	 9b                   	fwait
+2838: 	 9e                   	sahf
+2839: 	 72 70                	jb     0x28ab
+283b: 	 9b d9 5e 26          	fstps  0x26(%bp)
+283f: 	 9b d8 e2             	fsub   %st(2),%st
+2842: 	 9b de 7e 10          	fidivrs 0x10(%bp)
+2846: 	 9b d9 c0             	fld    %st(0)
+2849: 	 9b d9 e1             	fabs
+
+=== VB2 0x2875 sim_operand=0 sem=(None, None, False) raw_before=00909be978ffa000 raw=585b595a558bec52515350e82b008946
+285d: 	 22 9b d9 5e          	and    0x5ed9(%bp,%di),%bl
+2861: 	 1e                   	push   %ds
+2862: 	 9b d9 5e 1a          	fstps  0x1a(%bp)
+2866: 	 c7 46 18 00 00       	movw   $0x0,0x18(%bp)
+286b: 	 b8 01 00             	mov    $0x1,%ax
+286e: 	 90                   	nop
+286f: 	 9b                   	fwait
+2870: 	 e9 78 ff             	jmp    0x27eb
+2873: 	 a0 00 58             	mov    0x5800,%al
+2876: 	 5b                   	pop    %bx
+2877: 	 59                   	pop    %cx
+2878: 	 5a                   	pop    %dx
+2879: 	 55                   	push   %bp
+287a: 	 8b ec                	mov    %sp,%bp
+287c: 	 52                   	push   %dx
+287d: 	 51                   	push   %cx
+287e: 	 53                   	push   %bx
+287f: 	 50                   	push   %ax
+2880: 	 e8 2b 00             	call   0x28ae
+2883: 	 89 46 22             	mov    %ax,0x22(%bp)
+2886: 	 89 56 26             	mov    %dx,0x26(%bp)
+2889: 	 5a                   	pop    %dx
+288a: 	 59                   	pop    %cx
+288b: 	 58                   	pop    %ax
+288c: 	 89 46 1e             	mov    %ax,0x1e(%bp)
+288f: 	 2b d0                	sub    %ax,%dx
+2891: 	 74 18                	je     0x28ab
+2893: 	 89 56 28             	mov    %dx,0x28(%bp)
+2896: 	 58                   	pop    %ax
+2897: 	 89 46 1a             	mov    %ax,0x1a(%bp)
+289a: 	 2b c8                	sub    %ax,%cx
+289c: 	 74 0d                	je     0x28ab
+289e: 	 89 4e 24             	mov    %cx,0x24(%bp)
+28a1: 	 c7 46 18 00 00       	movw   $0x0,0x18(%bp)
+28a6: 	 33 c0                	xor    %ax,%ax
+28a8: 	 e9 40 ff             	jmp    0x27eb
+28ab: 	 e9 d6              	jmp    0x2384
+
+=== VB2 0x2323 sim_operand=0 sem=(None, None, False) raw_before=ffebb55e00558bec raw=9bd95e3a804e4c018a463d0ac0790980
+230b: 	 00 bf 32 00          	add    %bh,0x32(%bx)
+230f: 	 e8 94 fe             	call   0x21a6
+2312: 	 eb bf                	jmp    0x22d3
+2314: 	 63 00                	arpl   %ax,(%bx,%si)
+2316: 	 bf 32 00             	mov    $0x32,%di
+2319: 	 e8 28 ff             	call   0x2244
+231c: 	 eb b5                	jmp    0x22d3
+231e: 	 5e                   	pop    %si
+231f: 	 00 55 8b             	add    %dl,-0x75(%di)
+2322: 	 ec                   	in     (%dx),%al
+2323: 	 9b d9 5e 3a          	fstps  0x3a(%bp)
+2327: 	 80 4e 4c 01          	orb    $0x1,0x4c(%bp)
+232b: 	 8a 46 3d             	mov    0x3d(%bp),%al
+232e: 	 0a c0                	or     %al,%al
+2330: 	 79 09                	jns    0x233b
+2332: 	 80 4e 4c 10          	orb    $0x10,0x4c(%bp)
+2336: 	 24 7f                	and    $0x7f,%al
+2338: 	 88 46 3d             	mov    %al,0x3d(%bp)
+233b: 	 5d                   	pop    %bp
+233c: 	 26 ad                	lods   %es:(%si),%ax
+233e: 	 ff e0                	jmp    *%ax
+2340: 	 5d                   	pop    %bp
+2341: 	 00 55 8b             	add    %dl,-0x75(%di)
+2344: 	 ec                   	in     (%dx),%al
+2345: 	 9b d9 5e 3e          	fstps  0x3e(%bp)
+2349: 	 80 4e 4c 02          	orb    $0x2,0x4c(%bp)
+234d: 	 8a 46 41             	mov    0x41(%bp),%al
+2350: 	 0a c0                	or     %al,%al
+2352: 	 79 09                	jns    0x235d
+2354: 	 80 4e 4c 20          	orb    $0x20,0x4c(%bp)
+2358: 	 24 7f                	and    $0x7f,%al
+235a: 	 88               	mov    %al,0x41(%bp)

@@ -1,0 +1,21 @@
+plan [('3DXWD.EXE', 3), ('AMAZONS.EXE', 3), ('InvestorsToolkit', 3), ('IconWorks', 3), ('QDialer', 3), ('WavSorter', 2), ('FontMonster', 3), ('HebrewCalendar', 3), ('BLACKOUT', 2), ('davedude', 2)]
+before 3DXWD.EXE 8454/8474 desync 0 {'digit_method_receiver_lost': 10, 'expr_operand_lost': 6}
+before AMAZONS.EXE 634/653 desync 0 {'expr_operand_lost': 18}
+before InvestorsToolkit 3208/3513 desync 0 {'call_indirect_unresolved': 149, 'expr_operand_lost': 64, 'unknown': 8, 'explicit:DISPATCH_138_GUESS': 6, 'digit_method_receiver_lost': 3, 'explicit:DISPATCH_29_GUESS': 2, 'underflow:store': 1, 'underflow:file_input_var': 1}
+before IconWorks 1278/1306 desync 0 {'unknown': 13, 'explicit:FAR_STUB_GUESS': 10, 'underflow:call_arg': 7, 'placeholder_operand': 4, 'underflow:store': 3, 'expr_operand_lost': 2, 'explicit:DISPATCH_8_GUESS': 1, 'bare_array_fragment': 1}
+before QDialer 1368/1436 desync 0 {'call_indirect_unresolved': 22, 'expr_operand_lost': 9, 'bare_residual_unconsumed': 5, 'unknown': 3, 'bare_residual_not_rendered': 3, 'spurious_literal': 2, 'bare_array_fragment': 2}
+before WavSorter 3381/3476 desync 0 {'underflow:prop_idx': 44, 'underflow:binop': 25, 'expr_operand_lost': 11, 'call_indirect_unresolved': 5, 'explicit:DISPATCH_90_GUESS': 1, 'family': 1, 'bare_array_fragment': 1, 'digit_method_receiver_lost': 1}
+before FontMonster 8392/8604 desync 0 {'underflow:call_arg': 107, 'call_indirect_unresolved': 36, 'unknown': 11, 'underflow:assign_ref_val': 7, 'expr_operand_lost': 7, 'underflow:store': 2, 'explicit:DISPATCH_82_GUESS': 2, 'underflow:mid_assign': 2}
+before HebrewCalendar 7228/7444 desync 0 {'underflow:call_arg': 141, 'call_indirect_unresolved': 29, 'underflow:store': 16, 'bare_var_ident': 15, 'unknown': 8, 'underflow:binop': 7, 'bare_residual_unconsumed': 7, 'spurious_literal': 6}
+before BLACKOUT 2309/2373 desync 0 {'placeholder_operand': 41, 'family': 8, 'expr_operand_lost': 6, 'underflow:binop': 3, 'unknown': 2, 'bare_residual_unconsumed': 1, 'underflow:prop_set_val': 1, 'digit_method_receiver_lost': 1}
+before davedude 8203/8402 desync 0 {'underflow:prop_idx': 146, 'call_indirect_unresolved': 34, 'family': 10, 'placeholder_operand': 8, 'underflow:assign_ref_val': 6, 'explicit:GRAPHICS_FRAME_GUESS': 1, 'exit_ambiguous': 1}
+after 3DXWD.EXE 8464/8474 desync 0 {'expr_operand_lost': 6}
+after AMAZONS.EXE 652/653 desync 0 {}
+after InvestorsToolkit 3275/3513 desync 0 {'call_indirect_unresolved': 149, 'explicit:DISPATCH_138_GUESS': 6, 'expr_operand_lost': 5, 'unknown': 3, 'explicit:DISPATCH_29_GUESS': 2, 'underflow:currency_binop': 1, 'bare_residual_unconsumed': 1, 'bare_array_fragment': 1}
+after IconWorks 1290/1306 desync 0 {'explicit:FAR_STUB_GUESS': 10, 'unknown': 3, 'explicit:DISPATCH_8_GUESS': 1, 'bare_array_fragment': 1, 'bare_residual_unconsumed': 1, 'expr_operand_lost': 1}
+after QDialer 1370/1436 desync 0 {'call_indirect_unresolved': 22, 'expr_operand_lost': 8, 'bare_residual_unconsumed': 5, 'bare_residual_not_rendered': 3, 'spurious_literal': 2, 'bare_array_fragment': 2}
+after WavSorter 3448/3476 desync 0 {'expr_operand_lost': 11, 'call_indirect_unresolved': 5, 'explicit:DISPATCH_90_GUESS': 1, 'family': 1, 'bare_array_fragment': 1, 'bare_residual_unconsumed': 1}
+after FontMonster 8509/8604 desync 0 {'call_indirect_unresolved': 36, 'expr_operand_lost': 10, 'explicit:DISPATCH_82_GUESS': 2, 'spurious_literal': 2, 'explicit:DISPATCH_66_GUESS': 1, 'explicit:LODS_OP_GUESS': 1}
+after HebrewCalendar 7375/7444 desync 0 {'call_indirect_unresolved': 29, 'bare_var_ident': 14, 'unknown': 7, 'spurious_literal': 6, 'bare_residual_unconsumed': 6, 'expr_operand_lost': 5, 'comment_only': 4, 'explicit:DISPATCH_69_GUESS': 1}
+after BLACKOUT 2351/2373 desync 0 {'family': 8, 'expr_operand_lost': 6, 'underflow:binop': 3, 'unknown': 2, 'bare_residual_unconsumed': 1, 'underflow:prop_set_val': 1}
+after davedude 8357/8402 desync 0 {'call_indirect_unresolved': 34, 'family': 10, 'underflow:assign_ref_val': 6, 'explicit:GRAPHICS_FRAME_GUESS': 1, 'exit_ambiguous': 1}

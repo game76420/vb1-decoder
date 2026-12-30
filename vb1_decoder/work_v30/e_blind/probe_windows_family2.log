@@ -1,0 +1,218 @@
+
+=== VB2 0x47f4 sim_operand=6 sem=('BOS_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=ffe02e003b01fb00 raw=4646b81500b816004646b80d08b80d0c
+47dc: 	 ff e0                	jmp    *%ax
+47de: 	 98                   	cbtw
+47df: 	 00 b8 76 00          	add    %bh,0x76(%bx,%si)
+47e3: 	 26 ad                	lods   %es:(%si),%ax
+47e5: 	 40                   	inc    %ax
+47e6: 	 24 fe                	and    $0xfe,%al
+47e8: 	 03 f0                	add    %ax,%si
+47ea: 	 26 ad                	lods   %es:(%si),%ax
+47ec: 	 ff e0                	jmp    *%ax
+47ee: 	 2e 00 3b             	add    %bh,%cs:(%bp,%di)
+47f1: 	 01 fb                	add    %di,%bx
+47f3: 	 00 46 46             	add    %al,0x46(%bp)
+47f6: 	 b8 15 00             	mov    $0x15,%ax
+47f9: 	 b8 16 00             	mov    $0x16,%ax
+47fc: 	 46                   	inc    %si
+47fd: 	 46                   	inc    %si
+47fe: 	 b8 0d 08             	mov    $0x80d,%ax
+4801: 	 b8 0d 0c             	mov    $0xc0d,%ax
+4804: 	 b8 0d 14             	mov    $0x140d,%ax
+4807: 	 b8 0d 10             	mov    $0x100d,%ax
+480a: 	 b8 0d 1c             	mov    $0x1c0d,%ax
+480d: 	 b8 0d 04             	mov    $0x40d,%ax
+4810: 	 b8 0d 00             	mov    $0xd,%ax
+4813: 	 46                   	inc    %si
+4814: 	 46                   	inc    %si
+4815: 	 b8 1d 00             	mov    $0x1d,%ax
+4818: 	 b8 1e 00             	mov    $0x1e,%ax
+481b: 	 b8 1d 01             	mov    $0x11d,%ax
+481e: 	 b8 6a 00             	mov    $0x6a,%ax
+4821: 	 b8 ee 00             	mov    $0xee,%ax
+4824: 	 26 ad                	lods   %es:(%si),%ax
+4826: 	 ff e0                	jmp    *%ax
+4828: 	 36 80 0e dd      	orb    $0x1,%ss:0x1dd
+
+=== VB2 0x47f9 sim_operand=4 sem=('BOS_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=01fb004646b81500 raw=b816004646b80d08b80d0cb80d14b80d
+47e1: 	 76 00                	jbe    0x47e3
+47e3: 	 26 ad                	lods   %es:(%si),%ax
+47e5: 	 40                   	inc    %ax
+47e6: 	 24 fe                	and    $0xfe,%al
+47e8: 	 03 f0                	add    %ax,%si
+47ea: 	 26 ad                	lods   %es:(%si),%ax
+47ec: 	 ff e0                	jmp    *%ax
+47ee: 	 2e 00 3b             	add    %bh,%cs:(%bp,%di)
+47f1: 	 01 fb                	add    %di,%bx
+47f3: 	 00 46 46             	add    %al,0x46(%bp)
+47f6: 	 b8 15 00             	mov    $0x15,%ax
+47f9: 	 b8 16 00             	mov    $0x16,%ax
+47fc: 	 46                   	inc    %si
+47fd: 	 46                   	inc    %si
+47fe: 	 b8 0d 08             	mov    $0x80d,%ax
+4801: 	 b8 0d 0c             	mov    $0xc0d,%ax
+4804: 	 b8 0d 14             	mov    $0x140d,%ax
+4807: 	 b8 0d 10             	mov    $0x100d,%ax
+480a: 	 b8 0d 1c             	mov    $0x1c0d,%ax
+480d: 	 b8 0d 04             	mov    $0x40d,%ax
+4810: 	 b8 0d 00             	mov    $0xd,%ax
+4813: 	 46                   	inc    %si
+4814: 	 46                   	inc    %si
+4815: 	 b8 1d 00             	mov    $0x1d,%ax
+4818: 	 b8 1e 00             	mov    $0x1e,%ax
+481b: 	 b8 1d 01             	mov    $0x11d,%ax
+481e: 	 b8 6a 00             	mov    $0x6a,%ax
+4821: 	 b8 ee 00             	mov    $0xee,%ax
+4824: 	 26 ad                	lods   %es:(%si),%ax
+4826: 	 ff e0                	jmp    *%ax
+4828: 	 36 80 0e dd 01 01    	orb    $0x1,%ss:0x1dd
+482e: 	 36 c7 06     	movw   $0x0,%ss:0x1e6
+
+=== VB2 0x021b sim_operand=4 sem=('ARRAY_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=121d26adffe00f0c raw=b80f0026ad9126ad938b3fc51b3a4f04
+203: 	 8d 5f 06             	lea    0x6(%bx),%bx
+206: 	 e8 4e 09             	call   0xb57
+209: 	 8e da                	mov    %dx,%ds
+20b: 	 8f 07                	pop    (%bx)
+20d: 	 8f 47 02             	pop    0x2(%bx)
+210: 	 36 8e 1e 12 1d       	mov    %ss:0x1d12,%ds
+215: 	 26 ad                	lods   %es:(%si),%ax
+217: 	 ff e0                	jmp    *%ax
+219: 	 0f 0c                	(bad)
+21b: 	 b8 0f 00             	mov    $0xf,%ax
+21e: 	 26 ad                	lods   %es:(%si),%ax
+220: 	 91                   	xchg   %ax,%cx
+221: 	 26 ad                	lods   %es:(%si),%ax
+223: 	 93                   	xchg   %ax,%bx
+224: 	 8b 3f                	mov    (%bx),%di
+226: 	 c5 1b                	lds    (%bp,%di),%bx
+228: 	 3a 4f 04             	cmp    0x4(%bx),%cl
+22b: 	 74 3a                	je     0x267
+22d: 	 e9 67 fe             	jmp    0x97
+230: 	 0f 0c                	(bad)
+232: 	 b8 0f 00             	mov    $0xf,%ax
+235: 	 26 ad                	lods   %es:(%si),%ax
+237: 	 91                   	xchg   %ax,%cx
+238: 	 26 ad                	lods   %es:(%si),%ax
+23a: 	 93                   	xchg   %ax,%bx
+23b: 	 8b 1f                	mov    (%bx),%bx
+23d: 	 03 dd                	add    %bp,%bx
+23f: 	 8c d0                	mov    %ss,%ax
+241: 	 8e d8                	mov    %ax,%ds
+243: 	 eb 22                	jmp    0x267
+245: 	 0f 0c                	(bad)
+247: 	 b8 0f 00             	mov    $0xf,%ax
+24a: 	 26 ad                	lods   %es:(%si),%ax
+24c: 	 91                   	xchg   %ax,%cx
+24d: 	 26 ad                	lods   %es:(%si),%ax
+24f: 	 93                   	xchg   %ax,%bx
+250: 	 8b 1f                	mov    (%bx),%bx
+252: 	 36           	mov    %ss:0x1d1a,%ds
+
+=== VB2 0x0247 sim_operand=4 sem=('ARRAY_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=8cd08ed8eb220f0c raw=b80f0026ad9126ad938b1f368e1e1a1d
+22f: 	 fe 0f                	decb   (%bx)
+231: 	 0c b8                	or     $0xb8,%al
+233: 	 0f 00 26 ad 91       	verr   -0x6e53
+238: 	 26 ad                	lods   %es:(%si),%ax
+23a: 	 93                   	xchg   %ax,%bx
+23b: 	 8b 1f                	mov    (%bx),%bx
+23d: 	 03 dd                	add    %bp,%bx
+23f: 	 8c d0                	mov    %ss,%ax
+241: 	 8e d8                	mov    %ax,%ds
+243: 	 eb 22                	jmp    0x267
+245: 	 0f 0c                	(bad)
+247: 	 b8 0f 00             	mov    $0xf,%ax
+24a: 	 26 ad                	lods   %es:(%si),%ax
+24c: 	 91                   	xchg   %ax,%cx
+24d: 	 26 ad                	lods   %es:(%si),%ax
+24f: 	 93                   	xchg   %ax,%bx
+250: 	 8b 1f                	mov    (%bx),%bx
+252: 	 36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+257: 	 eb 0b                	jmp    0x264
+259: 	 0f 0c                	(bad)
+25b: 	 b8 0f 00             	mov    $0xf,%ax
+25e: 	 26 ad                	lods   %es:(%si),%ax
+260: 	 91                   	xchg   %ax,%cx
+261: 	 26 ad                	lods   %es:(%si),%ax
+263: 	 93                   	xchg   %ax,%bx
+264: 	 8d 5f 06             	lea    0x6(%bx),%bx
+267: 	 e8 ed 08             	call   0xb57
+26a: 	 8e da                	mov    %dx,%ds
+26c: 	 9b d9 1f             	fstps  (%bx)
+26f: 	 36 8e 1e 12 1d       	mov    %ss:0x1d12,%ds
+274: 	 90                   	nop
+275: 	 9b                   	fwait
+276: 	 26 ad                	lods   %es:(%si),%ax
+278: 	 ff e0                	jmp    *%ax
+27a: 	 0e                   	push   %cs
+27b: 	 14 b8                	adc    $0xb8,%al
+27d: 	 0e                   	push   %cs
+
+=== VB2 0x2c9f sim_operand=2 sem=('LOAD/STORE_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=0b10b80b1cb80b0c raw=b80b04b80b08b80b0026ad938b3fff73
+2c87: 	 0b 00                	or     (%bx,%si),%ax
+2c89: 	 26 ad                	lods   %es:(%si),%ax
+2c8b: 	 93                   	xchg   %ax,%bx
+2c8c: 	 8b 3f                	mov    (%bx),%di
+2c8e: 	 ff 33                	push   (%bp,%di)
+2c90: 	 26 ad                	lods   %es:(%si),%ax
+2c92: 	 ff e0                	jmp    *%ax
+2c94: 	 0b 14                	or     (%si),%dx
+2c96: 	 b8 0b 10             	mov    $0x100b,%ax
+2c99: 	 b8 0b 1c             	mov    $0x1c0b,%ax
+2c9c: 	 b8 0b 0c             	mov    $0xc0b,%ax
+2c9f: 	 b8 0b 04             	mov    $0x40b,%ax
+2ca2: 	 b8 0b 08             	mov    $0x80b,%ax
+2ca5: 	 b8 0b 00             	mov    $0xb,%ax
+2ca8: 	 26 ad                	lods   %es:(%si),%ax
+2caa: 	 93                   	xchg   %ax,%bx
+2cab: 	 8b 3f                	mov    (%bx),%di
+2cad: 	 ff 73 02             	push   0x2(%bp,%di)
+2cb0: 	 ff 33                	push   (%bp,%di)
+2cb2: 	 26 ad                	lods   %es:(%si),%ax
+2cb4: 	 ff e0                	jmp    *%ax
+2cb6: 	 0b 14                	or     (%si),%dx
+2cb8: 	 b8 0b 00             	mov    $0xb,%ax
+2cbb: 	 26 ad                	lods   %es:(%si),%ax
+2cbd: 	 93                   	xchg   %ax,%bx
+2cbe: 	 8b 3f                	mov    (%bx),%di
+2cc0: 	 ff 73 06             	push   0x6(%bp,%di)
+2cc3: 	 ff 73 04             	push   0x4(%bp,%di)
+2cc6: 	 ff 73 02             	push   0x2(%bp,%di)
+2cc9: 	 ff 33                	push   (%bp,%di)
+2ccb: 	 26 ad                	lods   %es:(%si),%ax
+2ccd: 	 ff e0                	jmp    *%ax
+2ccf: 	 0b 0c                	or     (%si),%cx
+2cd1: 	 b8 0b 00             	mov    $0xb,%ax
+2cd4: 	 26 ad                	lods   %es:(%si),%ax
+2cd6: 	 93                   	xchg   %ax,%bx
+
+=== VB2 0x535e sim_operand=0 sem=('CALL/LOCAL_FAMILY', 'VB2 家族分類（推定，依 handler 區段）', True) raw_before=7300b087eb767400 raw=b075eb707400b076eb6ae82ec2eb0500
+5346: 	 00 eb                	add    %ch,%bl
+5348: 	 3c 73                	cmp    $0x73,%al
+534a: 	 00 b0 6c e9          	add    %dh,-0x1694(%bx,%si)
+534e: 	 82 00 73             	addb   $0x73,(%bx,%si)
+5351: 	 00 b0 6d eb          	add    %dh,-0x1493(%bx,%si)
+5355: 	 7c 73                	jl     0x53ca
+5357: 	 00 b0 87 eb          	add    %dh,-0x1479(%bx,%si)
+535b: 	 76 74                	jbe    0x53d1
+535d: 	 00 b0 75 eb          	add    %dh,-0x148b(%bx,%si)
+5361: 	 70 74                	jo     0x53d7
+5363: 	 00 b0 76 eb          	add    %dh,-0x148a(%bx,%si)
+5367: 	 6a e8                	push   $0xffe8
+5369: 	 2e c2 eb 05          	cs ret $0x5eb
+536d: 	 00 eb                	add    %ch,%bl
+536f: 	 12 74 00             	adc    0x0(%si),%dh
+5372: 	 b8 85 00             	mov    $0x85,%ax
+5375: 	 83 ec 04             	sub    $0x4,%sp
+5378: 	 8b dc                	mov    %sp,%bx
+537a: 	 9b 36 d9 1f          	fstps  %ss:(%bx)
+537e: 	 eb 0e                	jmp    0x538e
+5380: 	 74 00                	je     0x5382
+5382: 	 b8 77 00             	mov    $0x77,%ax
+5385: 	 83 ec 08             	sub    $0x8,%sp
+5388: 	 8b dc                	mov    %sp,%bx
+538a: 	 9b 36 dd 1f          	fstpl  %ss:(%bx)
+538e: 	 0a e4                	or     %ah,%ah
+5390: 	 90                   	nop
+5391: 	 9b                   	fwait
+5392: 	 74 40                	je     0x53d4
+5394: 	 eb 63                	jmp    0x53f9

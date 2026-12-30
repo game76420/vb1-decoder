@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""v29-C IDE 格式修正 + PKLite NE 解包單元/真樣本 + 負例測試。
+證明：Shortcut 代碼表/token、BAS 首行、VBP 欄位、FRX $ 前綴、
+strict v27 會抓舊偏差（數值 Shortcut、註解在 Attribute 前、
+缺 VBP 欄位、缺 $、錯誤 CLSID、孤兒 FRX、同名無 Index）。
+樣本只靜態分析；合成專案寫入暫存目錄。IDE 實開未測。"""
+import importlib.util, os, shutil, struct, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import strict_checker_v30 as strict
+spec = importlib.util.spec_from_file_location(
+    "dec", os.path.join(HERE, "vb1_decoder.py"))
+dec = importlib.util.module_from_spec(spec); spec.loader.exec_module(dec)
+PASS = FAIL = 0
+def chk(name, ok, extra=""):
+    global PASS, FAIL
+    if ok: PASS += 1
+    else:
+        FAIL += 1; print("FAIL", name, extra)
+
+# 1) Shortcut 全代碼表（MenuAccelConstants）
+expect_name = {1:"Ctrl+A",26:"Ctrl+Z",27:"F1",35:"F9",36:"F11",
+    37:"F12",38:"Ctrl+F1",48:"Ctrl+F12",49:"Shift+F1",59:"Shift+F12",
+    60:"Shift+Ctrl+F1",70:"Shift+Ctrl+F12",71:"Ctrl+Ins",
+    72:"Shift+Ins",73:"Del",74:"Shift+Del",75:"Alt+Bksp"}
+for c, n in expect_name.items():
+    chk(f"shortcut_name_{c}", dec._fp_shortcut_name(c) == n,
+        dec._fp_shortcut_name(c))
+expect_tok = {1:"^A",26:"^Z",27:"{F1}",35:"{F9}",36:"{F11}",
+    37:"{F12}",38:"^{F1}",48:"^{F12}",49:"+{F1}",59:"+{F12}",
+    60:"+^{F1}",70:"+^{F12}",71:"^{INSERT}",72:"+{INSERT}",
+    73:"{DEL}",74:"+{DEL}",75:"%{BKSP}"}
+for c, t in expect_tok.items():
+    chk(f"shortcut_tok_{c}", dec._exp_shortcut_token(c) == t,
+        dec._exp_shortcut_token(c))
+# F10 系列不存在：無任何代碼對映 F10
+chk("shortcut_no_f10", all(
+    "F10" not in (dec._fp_shortcut_name(c) or "")
+    and "F10" not in (dec._exp_shortcut_token(c) or "")
+    for c in range(1, 80)))
+for c in (0, 76, 77, 78, 79, 200, None):
+    chk(f"shortcut_unknown_{c}", dec._exp_shortcut_token(c) is None)
+chk("shortcut_all_1_75", all(dec._exp_shortcut_token(c)
+                             for c in range(1, 76)))
+
+# 2) FRX $ 前綴（_ExpFrx 單元）
+frx = dec._ExpFrx("Form1.frx", True)
+ref_cap = frx.add_string(b"x" * 300, "Label", "Caption", "caption")
+ref_txt = frx.add_string(b"a\r\nb", "TextBox", "Text", "text")
+chk("frx_caption_dollar", ref_cap.startswith('$"Form1.frx":'), ref_cap)
+chk("frx_text_no_dollar", ref_txt.startswith('"Form1.frx":'), ref_txt)
+frx3 = dec._ExpFrx("FORM1.FRX", False)
+chk("frx_vb3_bare", frx3.add_string(
+    b"x" * 300, "Label", "Caption", "caption").startswith("FORM1.FRX:"))
+
+# 3) 非有限浮點 / FontSize 整數化
+chk("fmt_nan_comment",
+    dec._exp_fmt_value(3, "Form", 0, "X", float("nan"))[1] == "comment")
+chk("fmt_inf_comment",
+    dec._exp_fmt_value(3, "Form", 0, "X", float("inf"))[1] == "comment")
+chk("fmt_num_int", dec._exp_fmt_num(12.0) == "12"
+    and dec._exp_fmt_num(9.75) == "9.75")
+
+# 4) 合成 VB6 專案：正例全過 + 負例逐項被抓
+def make_project(d, mutate=None):
+    if os.path.isdir(d): shutil.rmtree(d)
+    os.makedirs(d)
+    # FRX: caption-string 記錄（u32 len + bytes）
+    payload = b"x" * 300
+    frx_data = struct.pack("<I", len(payload)) + payload
+    open(os.path.join(d, "Form1.frx"), "wb").write(frx_data)
+    frm = [
+        "VERSION 5.00",
+        "Begin VB.Form Form1",
+        '   Caption         =   $"Form1.frx":0000',
+        "   Begin VB.Menu mnuFile",
+        '      Caption         =   "&File"',
+        "      Shortcut        =   ^X",
+        "   End",
+        "   Begin VB.Menu mnuHelp",
+        '      Caption         =   "&Help"',
+        "      Shortcut        =   +{F1}",
+        "   End",
+        "End",
+        'Attribute VB_Name = "Form1"',
+        "Attribute VB_GlobalNameSpace = False",
+        "Attribute VB_Creatable = False",
+        "Attribute VB_PredeclaredId = True",
+        "Attribute VB_Exposed = False",
+        "Option Explicit",
+    ]
+    bas = ['Attribute VB_Name = "Module1"',
+           "' [exported by vb1_decoder: pseudo-Basic]",
+           "Public Sub Main()", "End Sub"]
+    vbp = ['Type=Exe', 'Form=Form1.frm', 'Module=Module1; Module1.bas',
+           'IconForm="Form1"', 'Startup="Form1"', 'HelpFile=""',
+           'Title="T"', 'ExeName32="T.EXE"', 'Command32=""',
+           'Name="T"', 'HelpContextID="0"', 'CompatibleMode="0"',
+           "MajorVer=1", "MinorVer=0", "RevisionVer=0",
+           "AutoIncrementVer=0", "ServerSupportFiles=0",
+           "CompilationType=0", "OptimizationType=0",
+           "FavorPentiumPro(tm)=0", "CodeViewDebugInfo=0",
+           "NoAliasing=0", "BoundsCheck=0", "OverflowCheck=0",
+           "FlPointCheck=0", "FDIVCheck=0", "UnroundedFP=0",
+           "StartMode=0", "Unattended=0", "Retained=0",
+           "ThreadPerObject=0", "MaxNumberOfThreads=1",
+           "[MS Transaction Server]", "AutoRefresh=1"]
+    if mutate == "numeric_shortcut":
+        frm = [ln.replace("^X", "24") for ln in frm]
+    elif mutate == "missing_dollar":
+        frm = [ln.replace('$"Form1.frx"', '"Form1.frx"') for ln in frm]
+    elif mutate == "bas_comment_first":
+        bas = [bas[1], bas[0]] + bas[2:]
+    elif mutate == "vbp_missing_field":
+        vbp = [ln for ln in vbp if not ln.startswith("Command32")]
+    elif mutate == "orphan_frx":
+        open(os.path.join(d, "Orphan.frx"), "wb").write(b"\x00" * 8)
+    elif mutate == "dup_no_index":
+        frm = frm[:3] + ["   Begin VB.Label Label1", "   End",
+                         "   Begin VB.Label Label1", "   End"] + frm[3:]
+    elif mutate == "bad_clsid_picture":
+        # 圖片記錄用 v26 誤 CLSID，strict v27 必須抓
+        pic = b"BM" + b"\x00" * 60
+        bad = bytes.fromhex("0435e30b918fce11e3d900aa004bb851")
+        rec = struct.pack("<I", 16 + len(pic)) + bad + pic
+        open(os.path.join(d, "Form1.frx"), "wb").write(frx_data + rec)
+        frm = frm[:3] + [
+            '   Picture         =   "Form1.frx":%04X' % len(frx_data)
+        ] + frm[3:]
+    for name, lines in (("Form1.frm", frm), ("Module1.bas", bas),
+                        ("T.vbp", vbp)):
+        open(os.path.join(d, name), "wb").write(
+            ("\r\n".join(lines) + "\r\n").encode("latin1"))
+    return d
+
+tmp = tempfile.mkdtemp(prefix="ide_v28_")
+try:
+    good = make_project(os.path.join(tmp, "good"))
+    sc = strict.check_project(good)
+    fails = {k: v for k, v in sc["checks"].items() if v["ok"] < v["total"]}
+    chk("synthetic_good_strict", not fails, str(fails) + str(sc["errors"]))
+    rt = dec.parse_exported_project(good)
+    rfails = {k: v for k, v in rt["checks"].items() if v["ok"] < v["total"]}
+    chk("synthetic_good_roundtrip", not rfails,
+        str(rfails) + str(rt["errors"]))
+    neg_expect = {
+        "numeric_shortcut": "frm_shortcut_token_format",
+        "missing_dollar": "frx_string_dollar_prefix",
+        "bas_comment_first": "bas_attribute_first_line",
+        "vbp_missing_field": "vbp_designer_field_Command32",
+        "orphan_frx": "frx_no_orphan",
+        "dup_no_index": "frm_dup_name_index_valid",
+        "bad_clsid_picture": "frx_record_parse",
+    }
+    for mut, check_name in neg_expect.items():
+        d = make_project(os.path.join(tmp, mut), mut)
+        sc = strict.check_project(d)
+        c = sc["checks"].get(check_name, {"ok": 0, "total": 0})
+        chk(f"negative_{mut}", c["total"] > 0 and c["ok"] < c["total"],
+            f"{check_name}={c} errors={sc['errors'][:3]}")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+# 5) v28-C 編碼：cp950 中文 + latin1 位元組保留 + 回讀一致
+enc, rep = dec._exp_encode_text("中文註解 © ° ÿ")
+chk("encoding_cp950", rep == 0 and b"\xa4\xa4" in enc
+    and enc.endswith(b"\xa9 \xb0 \xff"), repr(enc))
+chk("encoding_roundtrip",
+    dec._exp_decode_text(enc) == "中文註解 © ° ÿ")
+chk("encoding_no_qmark",
+    b"????" not in dec._exp_encode_text("推定標籤保留")[0])
+
+# 6) v28-C PKLite NE：合成暫存尾 + 真樣本解包 + 未解明標
+# 合成串流：literal 'A' + 結束標記，暫存尾 'XY' append
+plain, consumed, saved = dec._pklite_ne_decompress(
+    bytes([0x82]) + b"XY" + bytes([0x00, 0x90, 0xBE, 0x00]), 100)
+chk("pklite_synthetic_saved_tail",
+    plain == b"AXY" and saved == 2 and consumed == 7,
+    f"{plain} {consumed} {saved}")
+for _name, _nseg in (("PKUNINST.EXE", 2), ("PKZIPW.EXE", 11),
+                     ("pk250w16.exe", 4)):
+    _p = os.path.join(HERE, "..", "..", "work_v28", "c_ide", "samples", _name)
+    if not os.path.isfile(_p):
+        print("SKIP sample", _name); continue
+    _data = open(_p, "rb").read()
+    _det = dec.detect_ne_packer(_data)
+    chk(f"pklite_detect_{_name}",
+        _det["name"] == "PKLite NE" and _det["unpackable"])
+    _out, _info = dec.unpack_ne_packed(_data)
+    _packed = [x for x in _info["segments"]
+               if x["method"] == "pklite-ne-lz"]
+    chk(f"pklite_unpack_{_name}",
+        len(_packed) == _nseg
+        and all(x["stream_exact"] for x in _packed)
+        and _info["self_loading_cleared"]
+        and dec._ne_segment_anomalies(_out, dec._ne_parse(_out)) == [],
+        str(_info["segments"]))
+    # reloc 表 XOR 解碼後型別/旗標合理
+    _ne = dec._ne_parse(_out); _sane = _tot = 0
+    for _seg in _ne["segments"]:
+        if _seg["offset"] and _seg["flags"] & 0x100:
+            _at = _seg["offset"] + _seg["length"]
+            _cnt = struct.unpack_from("<H", _out, _at)[0]
+            for _i in range(_cnt):
+                _typ, _flg = _out[_at + 2 + _i * 8], _out[_at + 3 + _i * 8]
+                _tot += 1
+                if _typ in (0, 2, 3, 5, 11) and not _flg & ~7:
+                    _sane += 1
+    chk(f"pklite_reloc_sane_{_name}", _tot > 0 and _sane == _tot,
+        f"{_sane}/{_tot}")
+# Shrinker NE 真樣本解包（v29-C DEFLATE）+ WinLite 僅偵測
+_p = os.path.join(HERE, "..", "..", "work_v28", "c_ide", "samples",
+                  "SHRINK16.DLL")
+if os.path.isfile(_p):
+    _data = open(_p, "rb").read()
+    _det = dec.detect_ne_packer(_data)
+    chk("shrinker_detect", _det["name"] == "Shrinker NE"
+        and _det["unpackable"] and _det["verified"])
+    _out, _info = dec.unpack_ne_packed(_data)
+    _packed = [x for x in _info["segments"]
+               if x["method"] == "shrinker-deflate"]
+    chk("shrinker_unpack_segments", len(_packed) == 4
+        and all(x["stream_exact"] and x["bytes"] == x["alloc"]
+                for x in _packed), str(_info["segments"]))
+    chk("shrinker_unpack_rebuild",
+        _info["self_loading_cleared"]
+        and dec._ne_segment_anomalies(_out, dec._ne_parse(_out)) == [])
+    _ne = dec._ne_parse(_out); _sane = _tot = 0
+    for _seg in _ne["segments"]:
+        if _seg["offset"] and _seg["flags"] & 0x100:
+            _at = _seg["offset"] + _seg["length"]
+            _cnt = struct.unpack_from("<H", _out, _at)[0]
+            for _i in range(_cnt):
+                _typ, _flg = _out[_at + 2 + _i * 8], _out[_at + 3 + _i * 8]
+                _tot += 1
+                if _typ in (0, 2, 3, 5, 11) and not _flg & ~7:
+                    _sane += 1
+    chk("shrinker_reloc_sane", _tot == 40 and _sane == _tot,
+        f"{_sane}/{_tot}")
+    # 合成: 截斷封裝 segment 應 raise 明標
+    try:
+        dec.unpack_shrinker_ne(_data[:40000])
+        chk("shrinker_truncated_raises", False)
+    except ValueError:
+        chk("shrinker_truncated_raises", True)
+else:
+    print("SKIP sample SHRINK16.DLL")
+_p = os.path.join(HERE, "..", "..", "work_v28", "c_ide", "samples",
+                  "WINLITE.EXE")
+if os.path.isfile(_p):
+    _data = open(_p, "rb").read()
+    chk("ne_detect_only_WINLITE.EXE",
+        not dec.detect_ne_packer(_data)["unpackable"])
+    try:
+        dec.unpack_ne_packed(_data)
+        chk("ne_unpack_raises_WINLITE.EXE", False)
+    except ValueError as _e:
+        chk("ne_unpack_raises_WINLITE.EXE", "未解" in str(_e), str(_e))
+
+# v29-C: MAK 8.3 檔名 / 長行折行 / 負尺寸
+_used = set()
+_f1 = dec._exp_filename("OrderForm", ".FRM", _used, False)
+_used.add(_f1.lower())
+_f2 = dec._exp_filename("OrderForm2", ".FRM", _used, False)
+chk("mak83_truncate", _f1 == "OrderFor.FRM" and _f2 == "OrderFo2.FRM",
+    _f1 + " " + _f2)
+chk("vb6_long_name_kept",
+    dec._exp_filename("OrderForm", ".frm", set(), True)
+    == "OrderForm.frm")
+_long = 'x = "' + "a" * 600 + '" & "' + "b" * 600 + '"'
+_wrapped = dec._exp_wrap_code_line(_long)
+chk("wrap_long_line", all(len(x) <= 1000 for x in _wrapped)
+    and _wrapped[0].endswith(" _"), str([len(x) for x in _wrapped]))
+_long2 = 'y = "' + "c" * 1500 + '"'
+_wrapped2 = dec._exp_wrap_code_line(_long2)
+chk("wrap_long_string", all(len(x) <= 1000 for x in _wrapped2),
+    str([len(x) for x in _wrapped2]))
+chk("wrap_short_unchanged",
+    dec._exp_wrap_code_line("x = 1") == ["x = 1"])
+
+# 7) strict v28 負例：???? 降級 / Menu 非法屬性 / 超長行
+tmp2 = tempfile.mkdtemp(prefix="ide_v28b_")
+try:
+    for mut, check_name in (("qmark", "text_no_qmark_run"),
+                            ("menu_prop", "menu_prop_known"),
+                            ("long_line", "text_line_length")):
+        d = make_project(os.path.join(tmp2, mut))
+        fp = os.path.join(d, "Form1.frm")
+        raw = open(fp, "rb").read()
+        if mut == "qmark":
+            raw = raw.replace(b"Option Explicit",
+                              b"' ????\r\nOption Explicit")
+        elif mut == "menu_prop":
+            raw = raw.replace(b"Shortcut        =   ^X",
+                              b"BackColor       =   &HFF&")
+        else:
+            raw = raw.replace(b"Option Explicit",
+                              b"' " + b"x" * 1100 + b"\r\nOption Explicit")
+        open(fp, "wb").write(raw)
+        sc = strict.check_project(d)
+        c = sc["checks"].get(check_name, {"ok": 0, "total": 0})
+        chk(f"negative_v28_{mut}",
+            c["total"] > 0 and c["ok"] < c["total"],
+            f"{check_name}={c}")
+finally:
+    shutil.rmtree(tmp2, ignore_errors=True)
+
+# v29-C strict 負例：MAK 非 8.3 / Object 行格式 / Type 不平衡
+tmp3 = tempfile.mkdtemp(prefix="ide_v29_")
+try:
+    d = os.path.join(tmp3, "mak83"); os.makedirs(d)
+    open(os.path.join(d, "OrderForm.FRM"), "wb").write(
+        b"VERSION 2.00\r\nBegin Form OrderForm\r\nEnd\r\n")
+    open(os.path.join(d, "TEST.MAK"), "wb").write(
+        b'OrderForm.FRM\r\nProjWinSize=100,373,248,215\r\n'
+        b'ProjWinShow=2\r\nTitle="TEST"\r\nExeName="TEST.EXE"\r\n')
+    sc = strict.check_project(d)
+    c = sc["checks"].get("mak_filename_83", {"ok": 0, "total": 0})
+    chk("negative_v29_mak83", c["total"] > 0 and c["ok"] < c["total"],
+        str(c))
+    d2 = make_project(os.path.join(tmp3, "objfmt"))
+    fp = os.path.join(d2, "Form1.frm")
+    raw = open(fp, "rb").read().replace(
+        b"VERSION 5.00",
+        b'VERSION 5.00\r\nObject = "{F9043C88-F6F2-101A-A3C9-'
+        b'08002B2F49FB}#1.2#0; COMDLG32.OCX"')
+    open(fp, "wb").write(raw)
+    sc = strict.check_project(d2)
+    c = sc["checks"].get("frm_object_line_format",
+                         {"ok": 0, "total": 0})
+    chk("negative_v29_object_format",
+        c["total"] > 0 and c["ok"] < c["total"], str(c))
+    d3 = make_project(os.path.join(tmp3, "typebal"))
+    fp = os.path.join(d3, "Module1.bas")
+    raw = open(fp, "rb").read() + b"Type Foo\r\n X As Integer\r\n"
+    open(fp, "wb").write(raw)
+    sc = strict.check_project(d3)
+    c = sc["checks"].get("bas_type_enum_balance",
+                         {"ok": 0, "total": 0})
+    chk("negative_v29_type_balance",
+        c["total"] > 0 and c["ok"] < c["total"], str(c))
+finally:
+    shutil.rmtree(tmp3, ignore_errors=True)
+
+# v30-C: Shrinker 多真樣本（資源尾段搬移）/ WinLite 佈局 /
+# MSLANGLOAD 非 packer / strict 容器 TabIndex + VBX 前綴重複
+def _res_bytes(data):
+    ne = dec._ne_parse(data); out = []
+    if ne["resource_tab"] and not (
+            ne.get("resident_tab")
+            and ne["resource_tab"] >= ne["resident_tab"]):
+        p = ne["resource_tab"]
+        shift = struct.unpack_from("<H", data, p)[0]; p += 2
+        while p + 8 <= len(data):
+            t, c = struct.unpack_from("<HH", data, p); p += 8
+            if t == 0:
+                break
+            for _ in range(c):
+                sec, ln, fl, rid, _r = struct.unpack_from(
+                    "<HHHHI", data, p); p += 12
+                if sec:
+                    out.append((t, rid, data[sec << shift:
+                                             (sec << shift)
+                                             + (ln << shift)]))
+    return out
+
+for _rel, _nres, _ndef in (
+        (("work_v29", "e_blind", "samples", "win3_ChinSoli",
+          "extracted", "CHINASOL.EXE"), 30, 16),
+        (("work_v29", "e_blind", "samples", "win3_ChinSoli",
+          "extracted", "chsol.dll"), 78, 2)):
+    _p = os.path.join(HERE, "..", "..", *_rel)
+    if not os.path.isfile(_p):
+        print("SKIP sample", _rel[-1]); continue
+    _data = open(_p, "rb").read()
+    _out, _info = dec.unpack_ne_packed(_data)
+    _packed = [x for x in _info["segments"]
+               if x["method"] == "shrinker-deflate"]
+    chk(f"shrinker_v30_{_rel[-1]}_deflate",
+        len(_packed) == _ndef
+        and all(x["stream_exact"] and x["bytes"] == x["alloc"]
+                for x in _packed), str(_info["segments"]))
+    chk(f"shrinker_v30_{_rel[-1]}_resources",
+        _info["resources_moved"] == _nres
+        and _res_bytes(_data) == _res_bytes(_out)
+        and dec.detect_ne_packer(_out) is None,
+        str(_info.get("resources_moved")))
+
+_p = os.path.join(HERE, "..", "..", "work_v28", "c_ide", "samples",
+                  "WINLITE.EXE")
+if os.path.isfile(_p):
+    _data = open(_p, "rb").read()
+    _det = dec.detect_ne_packer(_data)
+    chk("winlite_boilerplate_evidence",
+        _det["name"] == "WinLite"
+        and "boilerplate" in _det["evidence"]
+        and "identity" in _det["evidence"], _det["evidence"])
+    _lay = dec.winlite_layout(_data)
+    _seg = {x["index"]: x for x in _lay["segments"]}
+    chk("winlite_layout",
+        _seg[2]["file_space_inferred"] == 15472
+        and _seg[2]["declared_length"] == 24128
+        and _seg[3]["file_space_inferred"] == 6128
+        and _seg[3]["declared_length"] == 52668
+        and len(_lay["resources"]) == 10
+        and len(_lay["blockers"]) == 4, str(_lay)[:200])
+    chk("winlite_layout_none_for_other",
+        dec.winlite_layout(b"MZ" + b"\0" * 200) is None)
+
+_p = os.path.join(HERE, "..", "..", "work_v28", "e_blind", "samples",
+                  "win3_winfit", "extracted", "winfit.dll")
+if os.path.isfile(_p):
+    _data = open(_p, "rb").read()
+    _det = dec.detect_ne_packer(_data)
+    chk("mslangload_not_packer",
+        _det["name"] == "NE self-loading（MSLANGLOAD）"
+        and _det.get("packer") is False, str(_det))
+    try:
+        dec.unpack_ne_packed(_data)
+        chk("mslangload_unpack_raises", False)
+    except ValueError as _e:
+        chk("mslangload_unpack_raises", "非封裝" in str(_e), str(_e))
+
+tmp4 = tempfile.mkdtemp(prefix="ide_v30_")
+try:
+    # 跨容器 TabIndex 重複合法 / 同容器重複被抓
+    d = os.path.join(tmp4, "tab"); os.makedirs(d)
+    open(os.path.join(d, "Form1.FRM"), "wb").write(
+        b"VERSION 2.00\r\nBegin Form Form1\r\n"
+        b"   Begin PictureBox Pic1\r\n      TabIndex = 0\r\n"
+        b"      Begin TextBox Text1\r\n         TabIndex = 1\r\n"
+        b"      End\r\n   End\r\n"
+        b"   Begin Label Label1\r\n      TabIndex = 1\r\n"
+        b"   End\r\nEnd\r\n")
+    open(os.path.join(d, "TEST.MAK"), "wb").write(
+        b'Form1.FRM\r\nProjWinSize=100,373,248,215\r\n'
+        b'ProjWinShow=2\r\nTitle="TEST"\r\nExeName="TEST.EXE"\r\n')
+    sc = strict.check_project(d)
+    c = sc["checks"].get("frm_tabindex_unique",
+                         {"ok": 0, "total": 0})
+    chk("strict_tabindex_container_scope_ok",
+        c["total"] == 1 and c["ok"] == 1, str(c))
+    fp = os.path.join(d, "Form1.FRM")
+    raw = open(fp, "rb").read().replace(
+        b"Begin Label Label1\r\n      TabIndex = 1",
+        b"Begin Label Label1\r\n      TabIndex = 0")
+    open(fp, "wb").write(raw)
+    sc = strict.check_project(d)
+    c = sc["checks"].get("frm_tabindex_unique",
+                         {"ok": 0, "total": 0})
+    chk("strict_tabindex_same_container_dup_caught",
+        c["total"] == 1 and c["ok"] == 0, str(c))
+    # MAK VBX 前綴重複被抓
+    d2 = os.path.join(tmp4, "vbx"); os.makedirs(d2)
+    open(os.path.join(d2, "Form1.FRM"), "wb").write(
+        b"VERSION 2.00\r\nBegin Form Form1\r\nEnd\r\n")
+    open(os.path.join(d2, "TEST.MAK"), "wb").write(
+        b'Form1.FRM\r\nW3DLABEL.VBX\r\n3DLABEL.VBX\r\n'
+        b'ProjWinSize=100,373,248,215\r\nProjWinShow=2\r\n'
+        b'Title="TEST"\r\nExeName="TEST.EXE"\r\n')
+    sc = strict.check_project(d2)
+    c = sc["checks"].get("mak_vbx_no_prefix_dup",
+                         {"ok": 0, "total": 0})
+    chk("strict_vbx_prefix_dup_caught",
+        c["total"] == 1 and c["ok"] == 0, str(c))
+finally:
+    shutil.rmtree(tmp4, ignore_errors=True)
+
+print(f"PASS {PASS} FAIL {FAIL}")
+sys.exit(1 if FAIL else 0)

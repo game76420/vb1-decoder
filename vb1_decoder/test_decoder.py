@@ -353,10 +353,12 @@ if os.path.exists(_VB2_EXE) and os.path.exists(_VB2_RT):
                   for m in _r2["modules"] for p in m["procs"]))
     check("VB2 呼叫對應 seg3 描述子（推定名）",
           _t2["calls_named"] == _t2["calls"] == 10)
-    check("VB2 偽 Basic partial 明標",
-          any("partial" in line
-              for m in _r2["modules"]
-              for lines in m["pseudo_basic"].values() for line in lines))
+    check("VB2 偽 Basic 全還原（第三十輪 A 定案後 partial 0）",
+          _t2["pseudo_restored"] == _t2["pseudo_statements"] == 205
+          and not any("partial" in line
+                      for m in _r2["modules"]
+                      for lines in m["pseudo_basic"].values()
+                      for line in lines))
     _bad = analyze(_VB2_EXE, _VB3_RT)
     check("VB2 配錯 runtime 不使用、完成度 0",
           _bad["completion"]["percent"] == 0.0

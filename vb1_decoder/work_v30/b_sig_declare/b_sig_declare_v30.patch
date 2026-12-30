@@ -1,0 +1,227 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -13328,14 +13328,9 @@
+     return None
+ 
+ 
+-def _vb28_param_tile(words, insns, imgs, shared_ops):
+-    """參數描述子 tiling -> {nparam, params} 或 None（未完整 tiling）。
+-    params 依 frame offset 遞減（參數序），逐參數 proven 明標。"""
+-    if not words or len(words) < 8 or not imgs:
+-        return None
+-    frame_bytes = (words[7] >> 8) * 2
+-    if not frame_bytes or frame_bytes > 128:
+-        return None
++def _vb28_param_access(insns, imgs, shared_ops):
++    """參數 frame offset 存取形 {fr: {mn, nexts}}（heap 模板
++    對齊、段內唯一 operand；第三十輪 B 自 tiling 抽出共用）。"""
+     by_frame = {}
+     for i, insn in enumerate(insns):
+         m = insn.get("mnemonic") or ""
+@@ -13357,6 +13352,18 @@
+         ent["mn"].add(m)
+         if i + 1 < len(insns):
+             ent["nexts"].add(insns[i + 1].get("mnemonic") or "")
++    return by_frame
++
++
++def _vb28_param_tile(words, insns, imgs, shared_ops):
++    """參數描述子 tiling -> {nparam, params} 或 None（未完整 tiling）。
++    params 依 frame offset 遞減（參數序），逐參數 proven 明標。"""
++    if not words or len(words) < 8 or not imgs:
++        return None
++    frame_bytes = (words[7] >> 8) * 2
++    if not frame_bytes or frame_bytes > 128:
++        return None
++    by_frame = _vb28_param_access(insns, imgs, shared_ops)
+     offs = sorted(by_frame)
+     if not offs or offs[0] != 6:
+         return None
+@@ -13390,6 +13397,74 @@
+             "types_proven": all(p["proven"] for p in out)}
+ 
+ 
++# --- 第三十輪 B：事件形狀推定層（與證實分開計）---
++# 未綁定事件（表單/控制項事件表缺失）程序若參數數/框寬
++# 與標準事件形狀（_VB23_EVENT_PARAM_TYPES，含控制項陣列
++# Index Integer 前置）唯一相符、且已存取參數槽存取形全
++# 判別一致（Single/Int/Object/String 分類唯一、無歧義
++# LONG 槽），型別序列以推定明標。主31+盲21 ground truth
++# 驗證（綁定事件+tiling 證實使用者程序，忽略綁定套用）：
++# 唯一形狀 449 支全對、0 誤判。無存取參數者形狀不唯一
++# （空處理器）不採；ByRef 不推定。
++_VB30_EVENT_SHAPES = {
++    1: [("Integer",)],
++    2: [("Integer", "Integer"), ("String", "Integer")],
++    3: [("Object", "Single", "Single"),
++        ("Integer", "Integer", "Integer")],
++    4: [("Integer", "Integer", "Single", "Single"),
++        ("Object", "Single", "Single", "Integer"),
++        ("Integer", "Object", "Single", "Single")],
++    5: [("Integer", "Integer", "Integer", "Single", "Single"),
++        ("Integer", "Object", "Single", "Single", "Integer")],
++}
++
++
++def _vb30_shape_classify(mn, nexts):
++    """存取形 -> 判別型別集合（歧義回多元素、未知回 None）。"""
++    if mn <= {"LOAD_LOCAL_SINGLE_B", "STORE_LOCAL_SINGLE_C"}:
++        return {"Single"}
++    if mn <= {"LOAD_LOCAL_FAR", "STORE_LOCAL_WORD_C"} or \
++            mn <= {"LOAD_LOCAL_STRING_DEREF", "STORE_LOCAL_WORD_C"}:
++        return {"Integer"}
++    if mn == {"LOAD_LOCAL_LONG"}:
++        return ({"String"} if nexts & _VB28_STRING_CTX
++                else {"Integer", "String"})
++    if mn <= {"LOAD_LOCAL_DESC_FAR", "LOAD_FAR_OBJECT_LOCAL",
++              "LOAD_LOCAL_STRING_B"}:
++        return {"Object"}
++    if mn == {"LOAD_LOCAL_VARIANT_C"} or \
++            mn <= {"LOAD_LOCAL_TYPED", "STORE_LOCAL_VARIANT_B"}:
++        return {"Variant"}
++    if mn <= {"LOAD_LOCAL_DOUBLE_B"}:
++        return {"Double"}
++    return None
++
++
++def _vb30_event_shape_infer(words, nparam, by_frame):
++    """唯一事件形狀型別 tuple 或 None（推定層）。"""
++    if not words or len(words) < 8 or nparam not in _VB30_EVENT_SHAPES:
++        return None
++    if (words[7] >> 8) * 2 != 4 * nparam:
++        return None
++    cand = []
++    for shape in _VB30_EVENT_SHAPES[nparam]:
++        disc = 0
++        ok = True
++        for i, t in enumerate(shape):
++            fr = 6 + 4 * (nparam - 1 - i)
++            ent = by_frame.get(fr)
++            if ent is None:
++                continue
++            cls = _vb30_shape_classify(ent["mn"], ent["nexts"])
++            if cls is None or t not in cls or len(cls) != 1:
++                ok = False
++                break
++            disc += 1
++        if ok and disc >= 1:
++            cand.append(shape)
++    return cand[0] if len(cand) == 1 else None
++
++
+ # --- 第二十九輪 B：呼叫端引數框標記推定層（與證實分開計）---
+ # 證據：使用者程序呼叫前引數框建構標記 mnemonic 依宣告型別
+ # 由編譯器產生。主31+盲21 ground truth（完整簽名程序呼叫
+@@ -17760,6 +17835,14 @@
+     'vbcards|iscardblack|1': ('I2', 1, 'C'), 'vbcards|iscardred|1': ('I2', 1, 'C'), 'vbcards|iscardsamecolor|2': ('I2,I2', 1, 'C'),
+     'vbcards|suitof|1': ('I2', 1, 'C'), 'vbtools|playstop|0': ('', 1, 'C'), 'vbtools|play|1': ('S4', 1, 'C'),
+     'wndfind|findcaptions|2': ('I2,S4', 1, 'C'),
++    # 第三十輪 B：UDT/ctl 型別 donor 補入（VB1 記錄型別
++    # UDT_1328/ctl 先前編碼失敗未入表）+ NDdeShareAdd
++    # 16-bit 形（Win32 原型 5 引數含 pSD，樣本 nargs4/
++    # frame14 對應 WFW 形 server/level/buffer/bufsize，
++    # E 層推定，公開原型見報告）。
++    'mhelp|mhctrlhwnd|1': ('U:ctl4', 1, 'E'),
++    'nddeapi|nddeshareadd|4': ('S4,I2,A4,L4', 0, 'E'),
++    'vbisammx|vmxinfo|2': ('i2,U:UDT4', 1, 'C'),
+ }
+ # 第二十八輪 B：D 標準形 fallback（同鍵 A/B/C 變體
+ # 守衛衝突時才試，來源仍標 D 推定）
+@@ -17953,6 +18036,11 @@
+     'vbcards|iscardblack|1': ['C'], 'vbcards|iscardred|1': ['C'],
+     'vbcards|iscardsamecolor|2': ['c1', 'c2'], 'vbcards|samesuit|2': ['c1', 'c2'],
+     'vbcards|suitof|1': ['C'], 'vbtools|play|1': ['Lin'],
++    # 第三十輪 B：NDdeShareAdd 16-bit 原型引數名（推定）、
++    # MhCtrlHwnd VB1 donor 引數名 X（推定）
++    'mhelp|mhctrlhwnd|1': ['X'],
++    'nddeapi|nddeshareadd|4': ['lpszServer', 'nLevel',
++                               'lpBuffer', 'cBufSize'],
+ }
+ _VB23_TRANSFER_TYPES = {"I": "Integer", "L": "Long", "S": "String",
+                         "A": "Any", "F": "Single", "D": "Double",
+@@ -18037,20 +18125,30 @@
+     parts = spec.split(",") if spec else []
+     if len(parts) != nargs:
+         return None
+-    widths = [int(x.rsplit(":", 1)[-1][-1]) if x.startswith("U:")
++    # 第三十輪 B 守衛修正：spec 數字為型別寬（i2/d8/c8），
++    # ByRef（小寫/U:）在 VB2/VB3 引數框恆 far 指標寬 4
++    # （vbisammx VmxBOF 等呼叫點寬度 [4,4] 對照；舊守衛
++    # 以型別寬比對框寬，i2/d8/c8 條目有呼叫點時恆被擋）。
++    widths = [4 if (x.startswith("U:") or x[0].islower())
+               else int(x[1:]) for x in parts]
+     if frame is not None and sum(widths) != frame:
+         return None
+-    # 本樣本部分證據一致性：已知寬度/恆字串位置不得衝突
++    # 本樣本部分證據一致性：已知寬度/恆字串位置不得衝突。
++    # ByRef String（s4）實參可為位址/Variant/字串（無
++    # fixup），不以 string_actual 擋；ByVal String（S4）
++    # 實參恆非字串時擋，但 Long 實參（傳 0& 空指標）相容。
+     for i, a in enumerate(arg_types or []):
+         if i >= nargs:
+             return None
+         if a.get("width") and a["width"] != widths[i]:
+             return None
+-        if a.get("string_actual") is True and parts[i][0] != "S":
+-            return None
+-        if a.get("string_actual") is False and parts[i][0] == "S":
+-            return None
++        if parts[i][0] == "S":
++            if a.get("string_actual") is False and \
++                    set(a.get("kinds") or []) - {"long", "missing"}:
++                return None
++        elif parts[i][0] != "s":
++            if a.get("string_actual") is True:
++                return None
+     # 有呼叫點但無 frame 且無部分型別可核對：不套用
+     if call_sites and frame is None and not arg_types and nargs:
+         return None
+@@ -18669,6 +18767,35 @@
+                             "；呼叫端引數框標記型別推定"
+                             f"（{len(_mks)} 處可分段呼叫點，"
+                             "推定明標，不計證實）")
++            # 第三十輪 B：事件形狀推定（推定分開計；未綁定
++            # 事件、型別未證實、形狀唯一且存取形全判別一致）
++            _sig["types_event_shape_inferred"] = None
++            _sig["complete_event_shape_inferred"] = False
++            if (ev is None and desc and _sig.get("kind_proven")
++                    and not _sig.get("types_proven")
++                    and _sig.get("nparam")
++                    and (_call_nargs is None
++                         or _call_nargs == _sig.get("nparam"))):
++                _shape = _vb30_event_shape_infer(
++                    desc["words"], _sig["nparam"],
++                    _vb28_param_access(
++                        proc["insns"],
++                        _vb28_tpls.get(desc["words"][10], [])
++                        if len(desc["words"]) > 10 else [],
++                        _shared_all))
++                if _shape and all(
++                        not _prm.get("proven")
++                        or _prm.get("type") == _t
++                        for _prm, _t in zip(_sig["params"], _shape)):
++                    _sig["types_event_shape_inferred"] = list(_shape)
++                    _sig["complete_event_shape_inferred"] = bool(
++                        _sig.get("kind") == "Sub"
++                        or _sig.get("return_type"))
++                    for _prm, _t in zip(_sig["params"], _shape):
++                        _prm["type_event_shape_inferred"] = _t
++                    _sig["source"] += (
++                        "；標準事件形狀型別推定（未綁定事件、"
++                        "存取形判別一致，推定明標，不計證實）")
+             _sig["text"] = _vb23_signature_text(label, _sig)
+             proc_signature[(seg_idx, i)] = _sig
+     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
+@@ -18974,6 +19101,12 @@
+     total["sig_full_with_caller_inferred"] = (
+         total["sig_full_proven"]
+         + total["sig_full_caller_inferred"])
++    # 第三十輪 B：事件形狀推定完整（分開計）
++    total["sig_full_event_shape_inferred"] = sum(
++        1 for s in _sigs if s.get("complete_event_shape_inferred"))
++    total["sig_full_with_event_shape_inferred"] = (
++        total["sig_full_proven"]
++        + total["sig_full_event_shape_inferred"])
+     total["sig_functions"] = sum(1 for s in _sigs
+                                  if s.get("kind") == "Function")
+     total["sig_subs"] = sum(1 for s in _sigs

@@ -1,0 +1,137 @@
+
+=== VB2 0x064a sim_operand=4 sem=('LOAD_ARRAY_ELEM_VARIANT', 'VB2 handler 反組譯定案（vb2_format.md）', False) raw_before=8cd08ed8eb1c0f00 raw=26ad9126ad938b1f368e1e1a1deb080f
+632: 	 31 e9                	xor    %bp,%cx
+634: 	 61                   	popa
+635: 	 fa                   	cli
+636: 	 0f 00 26 ad 91       	verr   -0x6e53
+63b: 	 26 ad                	lods   %es:(%si),%ax
+63d: 	 93                   	xchg   %ax,%bx
+63e: 	 8b 1f                	mov    (%bx),%bx
+640: 	 03 dd                	add    %bp,%bx
+642: 	 8c d0                	mov    %ss,%ax
+644: 	 8e d8                	mov    %ax,%ds
+646: 	 eb 1c                	jmp    0x664
+648: 	 0f 00 26 ad 91       	verr   -0x6e53
+64d: 	 26 ad                	lods   %es:(%si),%ax
+64f: 	 93                   	xchg   %ax,%bx
+650: 	 8b 1f                	mov    (%bx),%bx
+652: 	 36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+657: 	 eb 08                	jmp    0x661
+659: 	 0f 00 26 ad 91       	verr   -0x6e53
+65e: 	 26 ad                	lods   %es:(%si),%ax
+660: 	 93                   	xchg   %ax,%bx
+661: 	 8d 5f 06             	lea    0x6(%bx),%bx
+664: 	 e8 f0 04             	call   0xb57
+667: 	 8e da                	mov    %dx,%ds
+669: 	 80 3f 08             	cmpb   $0x8,(%bx)
+66c: 	 75 0f                	jne    0x67d
+66e: 	 83 7f 0a 00          	cmpw   $0x0,0xa(%bx)
+672: 	 75 09                	jne    0x67d
+674: 	 83 c3 0a             	add    $0xa,%bx
+677: 	 e8 7f 5c             	call   0x62f9
+67a: 	 83 eb 0a             	sub    $0xa,%bx
+67d: 	 e9 93 27             	jmp    0x2e13
+680: 	 0f 00          	verr   -0x6e53
+
+=== VB2 0x05f8 sim_operand=4 sem=('LOAD_ARRAY_ELEM_VARIANT', 'VB2 handler 反組譯定案（vb2_format.md）', False) raw_before=8cd08ed8eb1c0e00 raw=26ad9126ad938b1f368e1e1a1deb080e
+5e0: 	 31 e9                	xor    %bp,%cx
+5e2: 	 b3 fa                	mov    $0xfa,%bl
+5e4: 	 0e                   	push   %cs
+5e5: 	 00 26 ad 91          	add    %ah,-0x6e53
+5e9: 	 26 ad                	lods   %es:(%si),%ax
+5eb: 	 93                   	xchg   %ax,%bx
+5ec: 	 8b 1f                	mov    (%bx),%bx
+5ee: 	 03 dd                	add    %bp,%bx
+5f0: 	 8c d0                	mov    %ss,%ax
+5f2: 	 8e d8                	mov    %ax,%ds
+5f4: 	 eb 1c                	jmp    0x612
+5f6: 	 0e                   	push   %cs
+5f7: 	 00 26 ad 91          	add    %ah,-0x6e53
+5fb: 	 26 ad                	lods   %es:(%si),%ax
+5fd: 	 93                   	xchg   %ax,%bx
+5fe: 	 8b 1f                	mov    (%bx),%bx
+600: 	 36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+605: 	 eb 08                	jmp    0x60f
+607: 	 0e                   	push   %cs
+608: 	 00 26 ad 91          	add    %ah,-0x6e53
+60c: 	 26 ad                	lods   %es:(%si),%ax
+60e: 	 93                   	xchg   %ax,%bx
+60f: 	 8d 5f 06             	lea    0x6(%bx),%bx
+612: 	 e8 42 05             	call   0xb57
+615: 	 8e da                	mov    %dx,%ds
+617: 	 8b 07                	mov    (%bx),%ax
+619: 	 8b f8                	mov    %ax,%di
+61b: 	 d1 e7                	shl    $1,%di
+61d: 	 2e ff a5 e3 2a       	jmp    *%cs:0x2ae3(%di)
+622: 	 0f 00 26 ad 91       	verr   -0x6e53
+627: 	 26 ad                	lods   %es:(%si),%ax
+629: 	 93                   	xchg   %ax,%bx
+62a: 	 8b 3f                	mov    (%bx),%di
+62c: 	 c5 1b                	lds    (%bp,%di),%bx
+62e: 	 3a 4f              	cmp    0x4(%bx),%cl
+
+=== VB2 0x0609 sim_operand=4 sem=('LOAD_ARRAY_ELEM_VARIANT', 'VB2 handler 反組譯定案（vb2_format.md）', False) raw_before=8e1e1a1deb080e00 raw=26ad9126ad938d5f06e842058eda8b07
+5f1: 	 d0 8e d8 eb          	rorb   $1,-0x1428(%bp)
+5f5: 	 1c 0e                	sbb    $0xe,%al
+5f7: 	 00 26 ad 91          	add    %ah,-0x6e53
+5fb: 	 26 ad                	lods   %es:(%si),%ax
+5fd: 	 93                   	xchg   %ax,%bx
+5fe: 	 8b 1f                	mov    (%bx),%bx
+600: 	 36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+605: 	 eb 08                	jmp    0x60f
+607: 	 0e                   	push   %cs
+608: 	 00 26 ad 91          	add    %ah,-0x6e53
+60c: 	 26 ad                	lods   %es:(%si),%ax
+60e: 	 93                   	xchg   %ax,%bx
+60f: 	 8d 5f 06             	lea    0x6(%bx),%bx
+612: 	 e8 42 05             	call   0xb57
+615: 	 8e da                	mov    %dx,%ds
+617: 	 8b 07                	mov    (%bx),%ax
+619: 	 8b f8                	mov    %ax,%di
+61b: 	 d1 e7                	shl    $1,%di
+61d: 	 2e ff a5 e3 2a       	jmp    *%cs:0x2ae3(%di)
+622: 	 0f 00 26 ad 91       	verr   -0x6e53
+627: 	 26 ad                	lods   %es:(%si),%ax
+629: 	 93                   	xchg   %ax,%bx
+62a: 	 8b 3f                	mov    (%bx),%di
+62c: 	 c5 1b                	lds    (%bp,%di),%bx
+62e: 	 3a 4f 04             	cmp    0x4(%bx),%cl
+631: 	 74 31                	je     0x664
+633: 	 e9 61 fa             	jmp    0x97
+636: 	 0f 00 26 ad 91       	verr   -0x6e53
+63b: 	 26 ad                	lods   %es:(%si),%ax
+63d: 	 93                   	xchg   %ax,%bx
+63e: 	 8b 1f                	mov    (%bx),%bx
+640: 	 03                 	add    %bp,%bx
+
+=== VB2 0x065b sim_operand=4 sem=('LOAD_ARRAY_ELEM_VARIANT', 'VB2 handler 反組譯定案（vb2_format.md）', False) raw_before=8e1e1a1deb080f00 raw=26ad9126ad938d5f06e8f0048eda803f
+643: 	 d0 8e d8 eb          	rorb   $1,-0x1428(%bp)
+647: 	 1c 0f                	sbb    $0xf,%al
+649: 	 00 26 ad 91          	add    %ah,-0x6e53
+64d: 	 26 ad                	lods   %es:(%si),%ax
+64f: 	 93                   	xchg   %ax,%bx
+650: 	 8b 1f                	mov    (%bx),%bx
+652: 	 36 8e 1e 1a 1d       	mov    %ss:0x1d1a,%ds
+657: 	 eb 08                	jmp    0x661
+659: 	 0f 00 26 ad 91       	verr   -0x6e53
+65e: 	 26 ad                	lods   %es:(%si),%ax
+660: 	 93                   	xchg   %ax,%bx
+661: 	 8d 5f 06             	lea    0x6(%bx),%bx
+664: 	 e8 f0 04             	call   0xb57
+667: 	 8e da                	mov    %dx,%ds
+669: 	 80 3f 08             	cmpb   $0x8,(%bx)
+66c: 	 75 0f                	jne    0x67d
+66e: 	 83 7f 0a 00          	cmpw   $0x0,0xa(%bx)
+672: 	 75 09                	jne    0x67d
+674: 	 83 c3 0a             	add    $0xa,%bx
+677: 	 e8 7f 5c             	call   0x62f9
+67a: 	 83 eb 0a             	sub    $0xa,%bx
+67d: 	 e9 93 27             	jmp    0x2e13
+680: 	 0f 00 26 ad 91       	verr   -0x6e53
+685: 	 26 ad                	lods   %es:(%si),%ax
+687: 	 93                   	xchg   %ax,%bx
+688: 	 8b 3f                	mov    (%bx),%di
+68a: 	 c5 1b                	lds    (%bp,%di),%bx
+68c: 	 3a 4f 04             	cmp    0x4(%bx),%cl
+68f: 	 74 31                	je     0x6c2
+691: 	 e9 03              	jmp    0x97

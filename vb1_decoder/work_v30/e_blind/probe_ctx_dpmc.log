@@ -1,0 +1,17 @@
+
+-- seg4 seg4_Proc1 @10
+   0x4935 BOS []
+   0x67b1 PUSH_0 []
+   0x67ea CALL_FRAME_PUSH [0]
+   0x62a7 CALL_PROC_C [0, 18]
+   0x2f4b STORE_LOCAL_DWORD_DESC [74]
+   0x4935 BOS []
+   0x2cc4 LOAD_DESC_C [74]
+   0x2b6c LOAD_DESC_DWORD [44]
+   0x3ab5 AND_LONG []
+   0x34e5 IF_FALSE_LONG_B []
+   0xbc None []
+   0x491f BOS []
+   0x389a PUSH_STRING_INLINE [172, 3]
+   0x2f9d STORE_DESC_STRING_B [72]
+   0x491f BOS []
