@@ -7692,6 +7692,54 @@ VB2_LABELS.update({
     0x0F25: 'DISPATCH_69_GUESS',
 })
 
+# --- 第三十七輪 A：敘述長尾 unknown1/family3/partial（work_v37/a_tail）---
+# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
+# + 語料上下文（MINICAL/FONTPRT2 VB2、TRAP/VBTEST2 VB3）。
+# VB2 1478/VB3 1480 IsDate：cx=-1 預置、pop Variant tag、
+# byte 表（144F/同構）索引 handler 表；tag7 Date 回 cx=-1、
+# tag8 String 走日期解析（VB2 call 4050）、其餘 tag not cx
+# 回 0，結果 push cx（14F1）。MINICAL Text 欄位後 <>-1
+# 跳過「not a valid date」MsgBox 語境吻合。VB2 1482 cx=7
+# 同表轉 Date 型別入口（同 VB3 148A）；VB2 148A di=146C
+# 通用型別轉換表入口（cx 由前置 kind 設定），identity。
+# VB2 4FFC InputBox xpos/ypos 形：xor ax、jmp 5007 本體
+# （call 7094、lcall seg:0244 同 5002 INPUTBOX_FN、call
+# 5AD2 清理、push dx:ax），同 VB3 52C7 INPUTBOX_FN_XY；
+# FONTPRT2 堆疊 [回傳槽,default,prompt,title,x,y] 吻合。
+VB2_LABELS.update({
+    0x1478: 'ISDATE_FN',
+    0x1482: 'COERCE_DISPATCH_TYPE7',
+    0x148A: 'COERCE_DISPATCH',
+    0x4FFC: 'INPUTBOX_FN_XY',
+})
+# VB3 1480 IsDate（同 VB2 1478，表 di=1460；舊標
+# COERCE_DISPATCH_TYPE_M1 更正）；74E1 Hex$ Variant 形：
+# pop tag、jmp cs:[74CD+2tag]；tag2 Integer 入 74EE
+# （pop 值、push 0/值、ax=B8 dispatch id184 Hex$）、
+# tag3 Long/0 Empty 直入 74F6 dispatch 本體、tag4/5/7
+# FPU 值 12F3 fistpl 轉 Long 後入本體、tag6 Currency
+# 12E4 fildll/fdiv 轉 Long、tag8 String 1365 dispatch
+# 轉 Long（push 3）後入本體、tag1 Null 10E2 錯誤；
+# 結果字串（後置 TAG_STRING_B 存 Variant）。TRAP 註冊碼
+# Asc 累加*69 後 Hex$ 與儲存字串比對語境吻合。舊標
+# VARIANT_TABLE_OP_GUESS（Tier B）升級 Tier A。
+# VB3 陣列 kind 入口更正（舊全標 LOAD_ARRAY_ELEM_ADDR_B）：
+# 003F call 0B57 解析後 push [bx] Integer 元素 load；
+# 00A1 pop [bx] Integer 元素 store；015E/0175 flds
+# Single 元素 load；0235 fstps Single 元素 store
+# （VBTEST2 陣列指派主因）；0751 dim 相符 je 732
+# call 0B57 後 push dx/bx Variant 元素 far 參照。
+VB3_SEMANTICS.update({
+    0x1480: ('EXPR', 'ISDATE_FN（cx=-1 tag 表，Date 真/字串解析/其餘假）'),
+    0x74E1: ('EXPR', 'HEX_VARIANT_FN（tag 表分派 dispatch id184 Hex$）'),
+    0x003F: ('LOAD', 'LOAD_ARRAY_ELEM_INT（push [bx] Integer 元素）'),
+    0x00A1: ('STORE', 'STORE_ARRAY_ELEM_INT（pop [bx] Integer 元素）'),
+    0x015E: ('LOAD', 'LOAD_ARRAY_ELEM_SINGLE（flds [bx] Single 元素）'),
+    0x0175: ('LOAD', 'LOAD_ARRAY_ELEM_SINGLE（flds [bx] Single 元素）'),
+    0x0235: ('STORE', 'STORE_ARRAY_ELEM_SINGLE（fstps [bx] Single 元素）'),
+    0x0751: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（Variant 元素 far 參照）'),
+})
+
 def vb23_token_semantics(version, tok):
     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
     if version == 2:
@@ -11022,6 +11070,60 @@ _fp_pt(["Form"], [32], "bool")
 # 與 v34 定案 (Help)=u8 衝突，實測改 color 使 Graphcontrol
 # 整鏈中斷，維持 u8 不改；缺存預設未定案不入預設表）。
 _fp_pt(["VBX:GRAPH"], [36], "color")
+# 第三十七輪 D：長尾 VBX 文法補齊/誤型修正（隨包 VBX MODEL
+# pprops+PROPINFO 型別靜態解析，probe12/13.log；樣本/VBX 只
+# 靜態不執行）。型別碼 1=str/2=u16/3=i32/4=bool/5=color/
+# 6=enum(u8)/12=pic。MhInput 幾何15=common-6（舊表缺幾何槽，
+# LabStats 1 例掃描幾何為亂值）、PassChar23=str 等全表；
+# Mh3dCalendar BevelSizeDate37=u16（舊 u8 誤型使尾 byte 0
+# 成 unknown prop0）、WallPaper34/Picture35 等後段槽；
+# VideoSoftIndexTab BorderWidth47=u16/MultiRow52=bool（舊
+# color 誤型錯位 unknown prop84）、TabOutlineColor46/
+# FrontTabForeColor51=color、ConvInfo62=vsblob11；
+# vsPrinter FontUnderline18=bool（舊缺槽 unknown prop18）、
+# Port67=str（舊 u16 DPI 誤指，DPI=71）、ConvInfo89=vsblob11
+# （舊 u8 只讀 blob 首 byte 0x12）、Columns38=u16 等全表；
+# vsInForm ButtonsLeft45/ButtonsRight46=enum（舊 str 誤型
+# 錯位 unknown prop90/102）、FrameButtons54=bool。
+_fp_pt(["VBX:MhInput"], [15], "geom8")
+_fp_pt(["VBX:MhInput"], [0, 12], "color")
+_fp_pt(["VBX:MhInput"], [6, 34, 36], "u8")
+_fp_pt(["VBX:MhInput"], [8], "font")
+_fp_pt(["VBX:MhInput"], [16, 19, 20, 23], "str")
+_fp_pt(["VBX:MhInput"], [17, 18, 45], "u16")
+_fp_pt(["VBX:MhInput"], [24, 29], "i32")
+_fp_pt(["VBX:MhInput"], [35, 39], "bool")
+_fp_pt(["VBX:Mh3dCalendar"], [34, 36, 42, 48, 50, 51, 58, 79, 80], "u8")
+_fp_pt(["VBX:Mh3dCalendar"], [35], "pic")
+_fp_pt(["VBX:Mh3dCalendar"], [37, 38, 44, 59, 77], "u16")
+_fp_pt(["VBX:Mh3dCalendar"], [43, 64, 67], "color")
+_fp_pt(["VBX:Mh3dCalendar"], [68, 73, 81], "bool")
+_fp_pt(["VBX:VideoSoftIndexTab"], [42, 48, 49, 52, 63], "bool")
+_fp_pt(["VBX:VideoSoftIndexTab"], [43], "str")
+_fp_pt(["VBX:VideoSoftIndexTab"], [45, 59], "u8")
+_fp_pt(["VBX:VideoSoftIndexTab"], [46, 51], "color")
+_fp_pt(["VBX:VideoSoftIndexTab"], [47], "u16")
+_fp_pt(["VBX:VideoSoftIndexTab"], [57, 60], "i32")
+_fp_pt(["VBX:VideoSoftIndexTab"], [62], "vsblob11")
+_fp_pt(["VBX:vsPrinter"], [15], "i32")
+_fp_pt(["VBX:vsPrinter"], [16, 17, 18, 21, 22, 23, 26, 72, 87], "bool")
+_fp_pt(["VBX:vsPrinter"], [20, 38, 48, 50, 51, 71, 83], "u16")
+_fp_pt(["VBX:vsPrinter"], [41, 42, 67], "str")
+_fp_pt(["VBX:vsPrinter"], [43, 44, 45, 46, 47, 52, 53, 54], "i32")
+_fp_pt(["VBX:vsPrinter"], [49, 84, 86, 88], "u8")
+_fp_pt(["VBX:vsPrinter"], [74, 75, 82, 85], "color")
+_fp_pt(["VBX:vsPrinter"], [89], "vsblob11")
+_fp_pt(["VBX:vsInForm"], [45, 46], "u8")
+_fp_pt(["VBX:vsInForm"], [54], "bool")
+# MhInput common 槽 (TabIndex25=u16 等, LabStats 整鏈後段)
+_fp_pt(["VBX:MhInput"], [25, 14, 22], "u16")
+_fp_pt(["VBX:MhInput"], [21, 4], "u8")
+_fp_pt(["VBX:MhInput"], [26], "bool")
+_fp_pt(["VBX:MhInput"], [27], "str")
+_fp_pt(["VBX:MhInput"], [3], "pic")
+# Mh3dCalendar 後段 (Year56=u16 等)
+_fp_pt(["VBX:Mh3dCalendar"], [49, 52, 56, 60, 61, 62, 63], "u16")
+_fp_pt(["VBX:Mh3dCalendar"], [40, 46, 54], "str")
 
 # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
 # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
@@ -11201,6 +11303,18 @@ def _fp_parse_props_once(stream, class_name, want_pos=False,
                     (pos + 1, True, len(stream)))
                 return _ret(True, None)
 
+        # 第三十七輪 D：串流尾段全零填充（VBMsg MessageList
+        # 陣列後零填充，pid0=Name common 從不儲存）；已有
+        # 解析 props 且餘段全零才計走完，保留 TAIL raw；
+        # 僅 VBMsg（通用零尾會誤走 MhThreed ff 尾，v37 實測）。
+        if cls == "VBX:VBMsg" and props and stream[pos] == 0:
+            _rest = stream[pos:].lstrip(b"\x00")
+            if not _rest or (_rest[0] == 0xFF and len(_rest) >= 2
+                             and 2 + 2 * _rest[1] == len(_rest)):
+                props["TAIL"] = (0, stream[pos:].hex())
+                positions.setdefault("TAIL", []).append(
+                    (pos, False, len(stream)))
+                return _ret(True, None)
         _ff_prefix = stream[pos] == 0xFF
         if _ff_prefix:
             if pos + 1 >= len(stream):
@@ -11380,6 +11494,11 @@ _FP_PROP_VARIANTS = {
                         21: "color", 33: "bool", 39: "str",
                         46: "i32", 49: "u8", 50: "u8", 56: "str",
                         57: "str", 65: "u8", 72: "str", 75: "bool"}],
+    # 第三十七輪 D：TextBox42 DataField（41 DataSource=str
+    # 已定案，42 型別未證）與 Timer5 未知槽，僅 variant
+    # 整鏈走完才採（守衛同上），不入主表不灌分。
+    "TextBox": [{42: "str"}],
+    "Timer": [{5: "u8"}, {5: "u16"}, {5: "i32"}, {5: "str"}],
 }
 
 
@@ -11560,7 +11679,7 @@ _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
                  "VBX:PicBtn": 12, "VBX:StatusBar": 11,
                  # 第三十二輪 D：MODEL FontName 槽
                  "VBX:MhFileList": 14, "VBX:csPicture": 11,
-                 "VBX:SSMenu": 4, "VBX:Mh3dCalendar": 9, "VBX:vsPrinter": 14,
+                 "VBX:SSMenu": 4, "VBX:Mh3dCalendar": 9, "VBX:vsPrinter": 14, "VBX:MhInput": 8,
                  "VBX:Threed": 11, "VBX:Input": 8}  # PicBtn v24-E/StatusBar v25-E/Threed+Input v26-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
@@ -12668,10 +12787,29 @@ def _fp_zorder_evidence(controls, form_geom=None):
                     or _fp_draws_nothing_proven(_o)
                     or _fp_flat_paint_color(_o) == _flat_self
                     for _o in _ovl_others))
+        # 第三十七輪 D：逐對象組合（子集 v37/平塗 v37 與
+        # 既有子集/不繪混合皆可），全對象皆無效應才計
+        _z_v37 = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor and not _z_nothing
+            and not _z_subset and not _z_self_nothing
+            and not _z_flat and not _z_flat_at and not _z_flat_v36
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    or _fp_painted_subset_disjoint(
+                        ctl, _o, _inter, form_geom, controls)
+                    or _fp_painted_subset_disjoint_v37(
+                        ctl, _o, _inter)
+                    or (_fp_flat_paint_color_at_v37(ctl, _inter)
+                        and _fp_flat_paint_color_at_v37(ctl, _inter)
+                        == _fp_flat_paint_color_at_v37(_o, _inter))
+                    for _o, _inter in zip(_ovl_others,
+                                          _ovl_inters)))
         _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
                      or _z_nothing or _z_subset
                      or _z_self_nothing or _z_flat or _z_flat_at
-                     or _z_flat_v36)
+                     or _z_flat_v36 or _z_v37)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -12706,6 +12844,8 @@ def _fp_zorder_evidence(controls, form_geom=None):
                            else "overlap_flat_interior_v36_"
                                 "same_color_z_irrelevant"
                            if _z_flat_v36
+                           else "overlap_v37_z_irrelevant"
+                           if _z_v37
                            else "overlap_painted_subset_"
                                 "disjoint_v36_z_irrelevant"
                            if _z_subset_v36
@@ -12748,6 +12888,10 @@ def _fp_zorder_evidence(controls, form_geom=None):
                       "平塗且同色（有字避字形帶/橢圓實心），"
                       "z 對繪製結果無效應（第三十六輪 D）"
                       if _z_flat_v36
+                      else "重疊對象逐對象繪製子集不交或"
+                      "同色平塗（字形矩形外/圖外/透明底子集），"
+                      "z 對繪製結果無效應（第三十七輪 D）"
+                      if _z_v37
                       else "重疊對象繪製子集與重疊區不交"
                       "（裁切/透明 Label 對齊界/Shape 橢圓角），"
                       "z 對繪製結果無效應（第三十六輪 D）"
@@ -13200,6 +13344,210 @@ def _fp_flat_paint_color_at(ctl, inter, ext=False):
     return None
 
 
+
+def _fp_flat_paint_color_at_v37(ctl, inter):
+    """第三十七輪 D：重疊區平塗擴充（字形矩形外/圖外/面色）。
+
+    PictureBox 有圖 crop 證實時圖外區為底色平塗；Label 不透明
+    有字字形矩形（對齊水平界 1.2em/字元×字形帶 1.5em，已存
+    字型證實、WordWrap=False 證實/預設證實）外為底色平塗；
+    Frame caption 字形右側、SSPanel 九宮格對齊字形矩形外
+    （FloodType=0 證實/預設證實）、CheckBox/OptionButton
+    方框+字形外、TextBox 單行文字字形外同理。SSCommand
+    MODEL 無 BackColor 槽、parent=Button（THREED.VBX MODEL
+    靜態解析），面色為系統 button face #c0c0c0（同 GUI 繪製），
+    空 caption 或字形矩形外內縮 60 平塗。任一欄推定回 None。
+    """
+    _old = _fp_flat_paint_color_at(ctl, inter, True)
+    if _old:
+        return _old
+    _cls = ctl.get("class_name") or ""
+    _app = ctl.get("appearance") or {}
+    _conf = _app.get("confidence") or {}
+    if not _app.get("parse_ok"):
+        return None
+    _g = ctl.get("geometry_abs") or ctl.get("geometry")
+    if not _g:
+        return None
+
+    def _inset(m):
+        return (inter[0] >= _g[0] + m and inter[1] >= _g[1] + m
+                and inter[0] + inter[2] <= _g[0] + _g[2] - m
+                and inter[1] + inter[3] <= _g[1] + _g[3] - m)
+
+    _col = _app.get("back_color") or _app.get("back_color_default")
+    _col_ok = bool(_col and _conf.get("back_color")
+                   in ("證實", "預設證實"))
+    _bs = _app.get("border_style")
+    if _bs is None:
+        _bs = _app.get("border_style_default")
+    _bs_ok = _conf.get("border_style") in ("證實", "預設證實")
+    _cap = ctl.get("caption") or ""
+    _font = _app.get("font") or {}
+    _band = int(_font["size"] * 20 * 1.5 + 0.999) \
+        if _font.get("size") and _conf.get("font") == "證實" else None
+    _tw = int(len(_cap.replace("&", "", 1))
+              * _font["size"] * 20 * 1.2 + 0.999) \
+        if _band and _cap else None
+    _align = _app.get("alignment")
+    if _align is None:
+        _align = _app.get("alignment_default")
+    _align_ok = _conf.get("alignment") in ("證實", "預設證實")
+    if _cls == "PictureBox" and _col_ok and _bs in (0, 1) and _bs_ok:
+        _pics = [p for p in ctl.get("pictures") or []
+                 if p.get("payload") and not p.get("sentinel")]
+        _pm = ctl.get("picture_mode") or {}
+        if _pics and _pics[0].get("width") \
+                and _pm.get("mode") == "crop-top-left":
+            _pw = _pics[0]["width"] * 15
+            _ph = _pics[0]["height"] * 15
+            if (inter[0] >= _g[0] + _pw
+                    or inter[1] >= _g[1] + _ph) \
+                    and _inset(30 if _bs == 1 else 0):
+                return _col
+        return None
+    if _cls == "Label" and _cap and "\n" not in _cap and _col_ok \
+            and _band and _app.get("word_wrap") is False \
+            and _conf.get("word_wrap") in ("證實", "預設證實") \
+            and _align_ok:
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        if _back == 1 and _conf.get("back_style") in (
+                "證實", "預設證實") and _bs in (0, 1) and _bs_ok \
+                and _inset(30 if _bs == 1 else 0):
+            if inter[1] >= _g[1] + _band:
+                return _col
+            if _align == 0 and inter[0] >= _g[0] + _tw:
+                return _col
+            if _align == 1 and inter[0] + inter[2] \
+                    <= _g[0] + _g[2] - _tw:
+                return _col
+            if _align == 2:
+                _cx = _g[0] + _g[2] / 2
+                if inter[0] + inter[2] <= _cx - _tw / 2 \
+                        or inter[0] >= _cx + _tw / 2:
+                    return _col
+        return None
+    if _cls == "Frame" and _cap and _col_ok and _band and _inset(120):
+        if inter[0] >= _g[0] + _tw + 240 \
+                or inter[1] >= _g[1] + _band:
+            return _col
+        return None
+    if _cls == "VBX:SSPanel" and _cap and "\n" not in _cap \
+            and _col_ok and _band and _inset(90) and _align_ok \
+            and _align is not None and 0 <= _align <= 8:
+        _flood = _app.get("flood_type")
+        if _flood is None:
+            _flood = _app.get("flood_type_default")
+        if _flood == 0:
+            _horiz = (0, 0, 0, 2, 2, 2, 1, 1, 1)[_align]
+            _vert = (0, 1, 2, 0, 1, 2, 0, 1, 2)[_align]
+            _gx0 = (_g[0] if _horiz == 0
+                    else _g[0] + _g[2] - _tw if _horiz == 2
+                    else _g[0] + _g[2] / 2 - _tw / 2)
+            _gy0 = (_g[1] if _vert == 0
+                    else _g[1] + _g[3] - _band if _vert == 2
+                    else _g[1] + _g[3] / 2 - _band / 2)
+            if inter[0] >= _gx0 + _tw \
+                    or inter[0] + inter[2] <= _gx0 \
+                    or inter[1] >= _gy0 + _band \
+                    or inter[1] + inter[3] <= _gy0:
+                return _col
+        return None
+    if _cls == "VBX:SSCommand" and _inset(60) and not any(
+            p.get("payload") for p in ctl.get("pictures") or []):
+        if not _cap:
+            return "#c0c0c0"
+        if "\n" not in _cap and _band:
+            _cx, _cy = _g[0] + _g[2] / 2, _g[1] + _g[3] / 2
+            if inter[0] >= _cx + _tw / 2 \
+                    or inter[0] + inter[2] <= _cx - _tw / 2 \
+                    or inter[1] >= _cy + _band / 2 \
+                    or inter[1] + inter[3] <= _cy - _band / 2:
+                return "#c0c0c0"
+        return None
+    if _cls in ("CheckBox", "OptionButton") and _cap \
+            and "\n" not in _cap and _col_ok and _band and _align_ok:
+        _cy = _g[1] + _g[3] / 2
+        _hh = max(_band, 210) / 2
+        if inter[1] >= _cy + _hh \
+                or inter[1] + inter[3] <= _cy - _hh:
+            return _col
+        if _align == 0 and inter[0] >= _g[0] + 270 + _tw:
+            return _col
+        if _align == 1 and inter[0] + inter[2] \
+                <= _g[0] + _g[2] - 270 - _tw:
+            return _col
+        return None
+    _txt = ctl.get("text") or ""
+    if _cls == "TextBox" and _txt and _col_ok and _band \
+            and _app.get("multi_line") is False \
+            and _conf.get("multi_line") in ("證實", "預設證實") \
+            and _bs in (0, 1) and _bs_ok \
+            and _inset(45 if _bs == 1 else 0):
+        _ttw = int(len(_txt) * _font["size"] * 20 * 1.2 + 0.999)
+        if inter[1] >= _g[1] + _band:
+            return _col
+        if _align == 0 and inter[0] >= _g[0] + _ttw + 120:
+            return _col
+        if _align == 1 and inter[0] + inter[2] \
+                <= _g[0] + _g[2] - _ttw - 120:
+            return _col
+        if _align == 2:
+            _cx = _g[0] + _g[2] / 2
+            if inter[0] + inter[2] <= _cx - _ttw / 2 \
+                    or inter[0] >= _cx + _ttw / 2:
+                return _col
+        return None
+    return None
+
+
+def _fp_painted_subset_disjoint_v37(ctl, other, inter):
+    """第三十七輪 D：透明底 VBX 繪製子集不交（回 True）。
+
+    SSCheck/SSOption MODEL 無 BackColor 槽（THREED.VBX），
+    繪製子集=方框+caption 字形矩形（已存字型證實、對齊
+    證實/預設證實），重疊區與兩者皆不交者 z 無效應。
+    SSFrame 無 BackColor 槽，繪製子集=邊框線+頂部 caption
+    帶，重疊區嚴格內縮且在 caption 帶下方者不交。"""
+    for _x in (ctl, other):
+        _cls = _x.get("class_name")
+        _app = _x.get("appearance") or {}
+        _conf = _app.get("confidence") or {}
+        _g = _x.get("geometry_abs") or _x.get("geometry")
+        if not _g or not _app.get("parse_ok"):
+            continue
+        _cap = _x.get("caption") or ""
+        _font = _app.get("font") or {}
+        _band = int(_font["size"] * 20 * 1.5 + 0.999) \
+            if _font.get("size") and _conf.get("font") == "證實" \
+            else None
+        if _cls in ("VBX:SSCheck", "VBX:SSOption") and _band \
+                and _cap and "\n" not in _cap:
+            _tw = int(len(_cap.replace("&", "", 1))
+                      * _font["size"] * 20 * 1.2 + 0.999)
+            _align = _app.get("alignment")
+            if _align is None:
+                _align = _app.get("alignment_default")
+            _cy = _g[1] + _g[3] / 2
+            _hh = max(_band, 210) / 2
+            if inter[1] >= _cy + _hh \
+                    or inter[1] + inter[3] <= _cy - _hh:
+                return True
+            if _align == 0 and inter[0] >= _g[0] + 270 + _tw:
+                return True
+            if _align == 1 and inter[0] + inter[2] \
+                    <= _g[0] + _g[2] - 270 - _tw:
+                return True
+        if _cls == "VBX:SSFrame":
+            if inter[0] > _g[0] + 150 and inter[1] > _g[1] + 300 \
+                    and inter[0] + inter[2] < _g[0] + _g[2] - 150 \
+                    and inter[1] + inter[3] < _g[1] + _g[3] - 150:
+                return True
+    return False
+
+
 def _fp_draws_nothing_proven(ctl):
     """第二十九輪 D：控制項證實不繪任何像素（clean 預覽）。
     Line/Shape BorderStyle=0（stored/預設證實）且 Shape
@@ -13353,6 +13701,14 @@ def _fp_render_evidence(controls):
         # OuterFillColor45、MhThreed ShadowColor21/LightColor22/
         # OuterFillColor23 已存值證實（MODEL 名表），GUI 照值
         # 繪斜邊（舊版一律白/灰近似、忽略已存色）。
+        # 第三十七輪 D：vsInForm 自訂表單框 FrameWidth28/
+        # FrameColor29 已存值證實（GSV.VBX MODEL），邊框由
+        # 該框決定、文法走完才計證實子帶。
+        _vsinform_frame = bool(
+            not _nd and _c.get("geometry")
+            and _c.get("class_name") == "VBX:vsInForm"
+            and _app.get("parse_ok")
+            and "28" in _props and "29" in _props)
         _bevel_col = bool(
             not _nd and _c.get("geometry")
             and _app.get("parse_ok")
@@ -13364,13 +13720,16 @@ def _fp_render_evidence(controls):
                              for _k in ("21", "22", "23")))))
         _c["border_evidence"] = {
             "confidence": ("證實" if (_nd or _no_border or _cgbox
-                                      or _bevel_col)
+                                      or _bevel_col
+                                      or _vsinform_frame)
                            else "推定"),
             "basis_band": ("border_not_drawn_irrelevant" if _nd
                            else "border_no_border_property_"
                                 "fixed_proven" if _no_border
                            else "border_cgroupbox_raised_shadow_"
                                 "stored_proven" if _cgbox
+                           else "border_vsinform_frame_stored_"
+                                "proven" if _vsinform_frame
                            else "border_bevel_colors_stored_"
                                 "proven" if _bevel_col
                            else "border_render_as_classified"),
@@ -13383,6 +13742,9 @@ def _fp_render_evidence(controls):
                       "（第三十輪 D）" if _no_border else
                       "CGroupBox Raised/Shadow 已存值證實，"
                       "GUI 照值繪製（第三十輪 D）" if _cgbox else
+                      "vsInForm FrameWidth/FrameColor 已存值"
+                      "證實，邊框由自訂表單框決定"
+                      "（第三十七輪 D）" if _vsinform_frame else
                       "Light/Shadow/OuterFill 已存色證實，GUI "
                       "照值繪斜邊（第三十一輪 D）"
                       if _bevel_col else
@@ -13456,6 +13818,27 @@ def _fp_font_evidence(controls):
         # 第三十二輪 D：ClfFld100 MODEL 無 FontName 槽
         # （field100.dll MODEL 14 props 全表），字型為類別
         # 固定外觀、文法走完（同 color 無顏色槽邏輯）。
+        # 第三十七輪 D：Label 不透明（BackStyle=1 證實/
+        # 預設證實）且 ForeColor 與 BackColor 同色（皆證實/
+        # 預設證實）者字形不可見，字型對繪製結果無效應；
+        # 透明 Label 白字在彩色底可見不入此帶（v36 否證）。
+        _bc = _app.get("back_color") or _app.get(
+            "back_color_default")
+        _fc = _app.get("fore_color") or _app.get(
+            "fore_color_default")
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        _aconf = _app.get("confidence") or {}
+        _same_color = bool(
+            _c.get("class_name") == "Label" and _c.get("geometry")
+            and not _app.get("font")
+            and (_c.get("caption") or "").strip()
+            and _bc and _fc and _bc == _fc
+            and _back == 1
+            and _aconf.get("back_style") in ("證實", "預設證實")
+            and _aconf.get("back_color") in ("證實", "預設證實")
+            and _aconf.get("fore_color") in ("證實", "預設證實"))
         _no_font_prop = bool(
             _c.get("class_name") == "VBX:ClfFld100"
             and _c.get("geometry") and _app.get("parse_ok")
@@ -13464,7 +13847,8 @@ def _fp_font_evidence(controls):
             "confidence": "證實" if (_no_glyphs or _no_text
                                      or _not_drawn
                                      or _no_glyphs_ws
-                                     or _no_font_prop)
+                                     or _no_font_prop
+                                     or _same_color)
             else "推定",
             "basis_band": ("font_no_glyphs_empty_caption_proven"
                            if _no_glyphs
@@ -13474,6 +13858,8 @@ def _fp_font_evidence(controls):
                            if _no_text
                            else "font_no_glyphs_whitespace_proven"
                            if _no_glyphs_ws
+                           else "font_same_color_invisible_proven"
+                           if _same_color
                            else "font_no_font_property_fixed_proven"
                            if _no_font_prop
                            else "font_default_or_parsed_inferred"),
@@ -13491,6 +13877,9 @@ def _fp_font_evidence(controls):
                       "caption/Text 僅空白字元且儲存證實，無墨跡"
                       "字形，字型無效應（Frame 排除，第三十二輪 D）"
                       if _no_glyphs_ws else
+                      "Label 不透明且前後景同色證實，字形"
+                      "不可見，字型無效應（第三十七輪 D）"
+                      if _same_color else
                       "MODEL 無 FontName 槽，字型為類別固定外觀、"
                       "文法走完（第三十二輪 D）"
                       if _no_font_prop else
@@ -15333,6 +15722,16 @@ def _vb36_desc_classify(desc_mn_nexts):
             types.add(("String", False))
         elif mn == "LOAD_DESC_C" and nxt in _VB36_DESC_INT_NEXT:
             types.add(("Integer", True))
+        elif mn == "LOAD_DESC_C" and nxt in (
+                "STORE_DESC_STRING_B", "STORE_DESC_STRING_C",
+                "FILECOPY_STMT"):
+            # 第三十七輪 B: 描述子載入後直接存入字串描述子
+            # (字串賦值來源) / FileCopy 雙字串引數末引數,
+            # 來源描述子為 String (sig34 未完整 Spades27
+            # seg4_Proc7/GradeBook302 seg8_Proc7/seg4_Proc11
+            # 上下文; Integer ByRef 賦值字串會先載值轉換,
+            # 不直達字串描述子 store dispatch)
+            types.add(("String", False))
         elif mn == "LOAD_DESC_SINGLE":
             types.add(("Single", False))
         elif mn == "STORE_VARIANT_DESC":
@@ -15571,7 +15970,17 @@ def _vb34_desc_scan(words, lo, hi, frame, anchors):
 # 10、多候選 1、無候選 44。型別：Variant tag 證實 Variant；
 # 陣列 tag+typed 元素存取證實元素型別（array_dims 明標）；
 # 其餘依存取形分類，未分類不猜。
-_VB35_ARRAY_TAGS = (-15103, -15102, -15101, -15100)
+# 第三十七輪 B: 陣列描述子 tag 0xC5xx 低 byte 為元素型別碼
+# (1 Integer/2 Long/3 Single/7 String; typed 陣列存取對照
+# sig34: tag1 LOAD_ARRAY_ELEM_B/G/Q/TYPED_B/R、tag2
+# LOAD/STORE_ARRAY_ELEM_TYPED、tag3 SINGLE、tag7
+# STORE_ARRAY_STRING 全一致, 見 analyze_gt.log; 呼叫端
+# tag GT 同 v36)。v35 僅收 C501-C504, String 陣列 C507
+# 描述子被當 plain (Measures11/GradeBook302/Grocery
+# 未完整主因)。C505/C506/C508 無 GT 分類不收。
+_VB35_ARRAY_TAGS = (-15103, -15102, -15101, -15100, -15097)
+_VB37_ARRAY_ELEM_TAG = {1: "Integer", 2: "Long", 3: "Single",
+                        7: "String"}
 _VB35_VAR_MN = {"LOAD_LOCAL_VARIANT_C", "LOAD_LOCAL_TYPED",
                 "STORE_LOCAL_VARIANT_B", "LOAD_LOCAL_VARIANT"}
 _VB35_SLOT_MN = {
@@ -17534,6 +17943,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             push("Null", 3)
         elif m == "ISNULL_FN":
             push(f"IsNull({pop('isnull')})")
+        elif m == "ISDATE_FN":
+            # v37A: cx=-1 tag 表（Date 真/字串解析/其餘假），
+            # 彈 Variant 推 Boolean（-1/0）
+            push(f"IsDate({pop('isdate')})")
+            stats["isdate_fn"] += 1
         elif m == "PUSH_DOUBLE":
             raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
@@ -17644,6 +18058,23 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             stats["field_ref"] += 1
         elif m == "LOAD_ARRAY_ELEM_ADDR_B":
             desc = ops[1] if len(ops) > 1 else None
+            if tok in (0x768, 0x76E, 0x771, 0x774, 0x777, 0x77A) \
+                    and len(stmt) >= 2 and stmt[-2] is insn \
+                    and stmt[-1]["token"] in (0x808, 0x813, 0x816) \
+                    and ops and ops[0] in (2, 4, 6, 8):
+                # v37A ReDim 配置形：077A 家族 handler 解析陣列
+                # 描述子 far 位址 push，0813/0816 本體 pop far
+                # 位址+型別分派配置（0808 先設 ss flag=8000
+                # Preserve），堆疊為各維 [lo,hi] 界限對，
+                # operand[0]=界限字數（2*維數）。敘述尾此形
+                # 恆陣列配置（Dim 區域陣列亦同形），非元素存取。
+                _b = [pop("redim_bound") for _ in range(ops[0])]
+                _b.reverse()
+                _dims = ", ".join(f"{_b[i]} To {_b[i + 1]}"
+                                  for i in range(0, len(_b), 2))
+                stats["redim_array"] += 1
+                return (f"ReDim {'Preserve ' if stmt[-1]['token'] == 0x808 else ''}"
+                        f"{desc_expr('ARRAY', desc)}({_dims})")
             if ops and ops[0] >= 0x8000:
                 # operand 首字 0x8000=整陣列參照（Erase/UBound 語境），
                 # 無索引可彈（第二十五輪 A）
@@ -18023,6 +18454,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
             # far ptr 留堆疊（Set 來源形）。
             push(desc_expr(m, ops[0] if ops else None), 2)
             stats["load_desc_object_ref"] += 1
+        elif m == "HEX_VARIANT_FN":
+            # v37A: tag 表分派 dispatch id184 Hex$（Variant
+            # 引數轉 Long 後 Hex$），推字串
+            push(f"Hex$({pop('hex_variant')})", 2)
+            stats["hex_variant_fn"] += 1
         elif m.endswith("_GUESS") or m.startswith(
                 ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
             # Tier B：身分推定明標、explicit reason 不計 restored；
@@ -18086,8 +18522,6 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 _dst = pop("record_copy_dst")
                 _src = pop("record_copy_src")
                 return f"{_dst} = {_src}"
-            elif m == "VARIANT_TABLE_OP_GUESS":
-                push(f"variant_op({pop('variant_table_op')})", 3)
             elif m == "DATE_SET_GUESS":
                 return f"Date = {pop('date_set_guess')}"
             elif m == "OCT_FN_GUESS":
@@ -19479,7 +19913,11 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
         else:
             parts = ["' （無運算式/宣告清理）"]
         # 第十二輪 E：抽查守衛（誠實降級，不改分母）
-        if sum(reasons.values()) == before:
+        # v37A: bare_residual（堆疊殘留>=2）為跨敘述運算式
+        # 續接候選（如下句 ReDim 界限對），守衛不預先降級，
+        # 交 pending_bare 依下句是否消費回溯判定（未消費/
+        # 未呈現仍降 partial，不灌分）。
+        if sum(reasons.values()) == before and not bare_residual:
             _joined = " ".join(parts)
             if re.search(r"\(\?|[\(=,] \? [\),]|\? \*|\* \?", _joined):
                 reasons["placeholder_operand"] += 1
@@ -20768,7 +21206,11 @@ _VB23_DECLARE_TRANSFER = {
     'pvcsvmw|pvcsgetuserinfo|5': ('S4,I2,S4,I2,i2', 0, 'E'),
     'pvcsvmw|pvcsputrevision|12': ('I2,S4,S4,S4,S4,S4,S4,S4,S4,S4,I2,L4', 0, 'E'),
     'qpro200|deletet|3': ('A4,I2,I2', 0, 'E'),
-    'qpro200|parsestring|3': ('l4,S4,S4', 0, 'E'),
+    # 第三十七輪 B: ParseString 公開形 Work$/delimit$ 無
+    # ByVal = ByRef String (s4); 舊 S4 與本樣本呼叫點
+    # LOAD_DESC_REF 描述子參照+無字串 fixup 衝突致
+    # transfer 被守衛擋 (剩 1 支)。修正後 l4,s4,s4。
+    'qpro200|parsestring|3': ('l4,s4,s4', 0, 'E'),
     # GetWindowList 公開原型 (hWndArray As Integer,
     # ByVal nArrayMax%, ByVal nMode%) 寬 [4,2,2]，本樣本
     # 呼叫端寬 [2,4,2] 與之衝突（作者宣告變體：首引數
@@ -21749,6 +22191,7 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
     proc_signature = {}
     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
     _vb28_tpls = _vb28_heap_templates(global_blob)
+    _words37_cache = {}
     # 第三十四輪 B：參數描述子掃描預算（同 w10 群程序序，
     # operand 區間夾住搜尋；GT 735/735，見 _vb34_desc_scan）
     _vb34_scan = {}
@@ -22015,6 +22458,16 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                                     for _m in _arr_by_pos.get(
                                         _pos35[_j], [])
                                     if _m in _VB35_ARRAY_ELEM}
+                            _ets.discard("Variant")
+                            # 第三十七輪 B: tag 低 byte 型別碼
+                            _words37 = (_ctx35[0]
+                                        if _ctx35 else [])
+                            if _pos35[_j] is not None and \
+                                    _pos35[_j] + 2 < len(_words37):
+                                _tl37 = _VB37_ARRAY_ELEM_TAG.get(
+                                    _words37[_pos35[_j] + 2] & 0xFF)
+                                if _tl37:
+                                    _ets.add(_tl37)
                             if len(_ets) == 1:
                                 _cls = (next(iter(_ets)), True)
                         if _cls is None and _ent:
@@ -22098,8 +22551,15 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                                   ("String", None): 4,
                                   ("Single", None): 4,
                                   ("Long", None): 4,
-                                  ("Integer", False): 2}
+                                  ("Integer", False): 2,
+                                  ("Variant", True): 4,
+                                  ("Double", None): 4,
+                                  ("Double", False): 8}
                     _acc_ok35 = {
+                        "Variant": {"LOAD_LOCAL_LONG",
+                                    "LOAD_LOCAL_VARIANT_C"},
+                        "Double": {"LOAD_LOCAL_DOUBLE_B",
+                                   "STORE_LOCAL_DOUBLE_C"},
                         "Integer": {"LOAD_LOCAL_LONG",
                                     "LOAD_LOCAL_FAR_DWORD"},
                         "String": {"LOAD_LOCAL_LONG"},
@@ -22112,7 +22572,12 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                     for _j, _prm in enumerate(_sig["params"]):
                         if _prm.get("proven"):
                             continue
-                        if _tags35[_j] is not None:
+                        # 第三十七輪 B: placeholder (plain 描述子
+                        # frame word 為 0, 掃描 maximal 選 1-word)
+                        # 非 Variant/陣列描述子, 標記嚴格升級
+                        # 允許 (PrintSwitch13/Spades27 未存取槽);
+                        # variant/array placeholder 仍排除
+                        if _tags35[_j] not in (None, "placeholder"):
                             continue
                         _vals = {_m[_j] for _m in _mks35
                                  if len(_m) == _sig["nparam"]}
@@ -22207,6 +22672,170 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                         _sig["source"] += (
                             f"；描述子 DESC 存取上下文分類 "
                             f"{_up36} 槽（證實）")
+            # 第三十七輪 B: 陣列參數描述子 tag 後處理
+            # (tile-only/掃描未分類/無 tile 全陣列參數)。
+            # 描述子 operand 以模板 [frame,dims,0xC5xx]
+            # 唯一對應參數 frame, tag 低 byte 型別碼
+            # (證據見 _VB37_ARRAY_ELEM_TAG), typed 陣列
+            # 存取型別須一致。無 tile 者須 nparam 證實+
+            # 引數框 4*nparam 且全槽皆陣列分類才建 tile。
+            if (ev is None and desc and _sig.get("nparam")
+                    and not _sig.get("types_proven")):
+                _imgs37 = (_vb28_tpls.get(desc["words"][10], [])
+                           if len(desc["words"]) > 10 else [])
+                if _imgs37:
+                    _w10_37 = desc["words"][10]
+                    _w37 = _words37_cache.get(_w10_37)
+                    if _w37 is None:
+                        _img37 = _imgs37[0]
+                        _w37 = [struct.unpack_from(
+                            "<h", _img37, _o)[0]
+                            for _o in range(0, len(_img37) - 1, 2)]
+                        _words37_cache[_w10_37] = _w37
+                    _arr37 = {}
+                    for _ins37 in proc["insns"]:
+                        _m37 = _ins37.get("mnemonic") or ""
+                        _o37 = _ins37.get("operands") or []
+                        if "ARRAY" not in _m37 or len(_o37) < 2 \
+                                or _o37[1] < 4 or _o37[1] >= 0x8000:
+                            continue
+                        _wi37 = (_o37[1] - 4) // 2
+                        if _wi37 + 2 >= len(_w37):
+                            continue
+                        _fr37, _dims37, _tag37 = (
+                            _w37[_wi37], _w37[_wi37 + 1],
+                            _w37[_wi37 + 2] & 0xFFFF)
+                        if not (6 <= _fr37 <= 400
+                                and _fr37 % 2 == 0
+                                and 1 <= _dims37 <= 8
+                                and (_tag37 & 0xFF00) == 0xC500):
+                            continue
+                        _ent37 = _arr37.setdefault(
+                            _fr37, {"ops": set(), "vals": set(),
+                                    "typed": set()})
+                        _ent37["ops"].add(_o37[1])
+                        _ent37["vals"].add((_dims37, _tag37 & 0xFF))
+                        if _m37 in _VB35_ARRAY_ELEM and \
+                                _VB35_ARRAY_ELEM[_m37] != "Variant":
+                            _ent37["typed"].add(
+                                _VB35_ARRAY_ELEM[_m37])
+                    _n37 = _sig["nparam"]
+                    _fb37 = (desc["words"][7] >> 8) * 2
+                    _exp37 = [6 + 4 * (_n37 - 1 - _j)
+                              for _j in range(_n37)]
+                    _cls37 = {}
+                    for _j, _prm in enumerate(_sig["params"]):
+                        if _prm.get("proven"):
+                            continue
+                        _fr37 = _prm.get("frame_offset")
+                        if _fr37 is None and _fb37 == 4 * _n37:
+                            _fr37 = _exp37[_j]
+                        _ent37 = _arr37.get(_fr37)
+                        if not _ent37 or len(_ent37["ops"]) != 1 \
+                                or len(_ent37["vals"]) != 1:
+                            continue
+                        _dims37, _low37 = next(
+                            iter(_ent37["vals"]))
+                        _t37 = _VB37_ARRAY_ELEM_TAG.get(_low37)
+                        if not _t37 or (_ent37["typed"]
+                                        and _ent37["typed"]
+                                        != {_t37}):
+                            continue
+                        _cls37[_j] = (_t37, _dims37, _fr37)
+                    _tile37 = bool(_sig.get("param_desc_tile"))
+                    if _cls37 and (_tile37 or (
+                            _sig.get("nparam_proven")
+                            and _fb37 == 4 * _n37
+                            and len(_cls37) + sum(
+                                1 for _p in _sig["params"]
+                                if _p.get("proven")) == _n37)):
+                        for _j, (_t37, _dims37, _fr37) in \
+                                _cls37.items():
+                            _prm = _sig["params"][_j]
+                            _prm["type"] = _t37
+                            _prm["byref"] = True
+                            _prm["proven"] = True
+                            _prm["frame_offset"] = _fr37
+                            _prm["array_dims"] = _dims37
+                            _prm["array_tag_proven"] = True
+                        if not _tile37:
+                            for _j, _prm in enumerate(
+                                    _sig["params"]):
+                                _prm.setdefault("frame_offset",
+                                                _exp37[_j])
+                                _prm.setdefault("slot", 4)
+                            _sig["param_desc_tile"] = True
+                        _sig["types_proven"] = all(
+                            _p["proven"] for _p in _sig["params"])
+                        _sig["source"] += (
+                            f"；陣列參數描述子 tag 型別碼分類 "
+                            f"{len(_cls37)} 槽（證實）")
+            # 第三十七輪 B: 無 tile 呼叫端標記嚴格升級。
+            # nparam 證實+呼叫 nargs 相符+引數框 4*nparam
+            # (槽寬 4)+標記型別唯一+參數存取形一致
+            # (預期 frame 存取; 無存取不否決)。標記由
+            # 編譯器依宣告型別產生, GT 同 v35 嚴格條件
+            # (681/681 等); 無 tile 全程序 GT 0 支可驗,
+            # 條件不放寬槽寬/存取。
+            if (ev is None and desc
+                    and not _sig.get("param_desc_tile")
+                    and _sig.get("nparam_proven")
+                    and not _sig.get("types_proven")
+                    and _sig.get("nparam")
+                    and _call_nargs == _sig["nparam"]
+                    and (desc["words"][7] >> 8) * 2
+                    == 4 * _sig["nparam"]):
+                _mks37 = caller_markers32_by_desc.get(
+                    desc["desc_off"], [])
+                _by37 = _vb28_param_access(
+                    proc["insns"],
+                    _vb28_tpls.get(desc["words"][10], [])
+                    if len(desc["words"]) > 10 else [],
+                    _shared_all)
+                _acc37 = {
+                    "Integer": {"LOAD_LOCAL_LONG",
+                                "LOAD_LOCAL_FAR_DWORD"},
+                    "String": {"LOAD_LOCAL_LONG"},
+                    "Long": {"LOAD_LOCAL_LONG",
+                             "LOAD_LOCAL_FAR_DWORD"},
+                    "Object": {"LOAD_LOCAL_LONG"},
+                    "Single": {"LOAD_LOCAL_SINGLE_B",
+                               "STORE_LOCAL_SINGLE_C"},
+                    "Variant": {"LOAD_LOCAL_LONG",
+                                "LOAD_LOCAL_VARIANT_C"}}
+                _up37 = 0
+                for _j, _prm in enumerate(_sig["params"]):
+                    if _prm.get("proven"):
+                        continue
+                    _vals37 = {_m[_j] for _m in _mks37
+                               if len(_m) == _sig["nparam"]
+                               and _m[_j][0]}
+                    if len(_vals37) != 1:
+                        continue
+                    _t37, _b37 = next(iter(_vals37))
+                    if (_t37, _b37) not in (
+                            ("Integer", True), ("String", False),
+                            ("Single", False), ("Object", None),
+                            ("Long", False), ("Variant", True)):
+                        continue
+                    _fr37 = 6 + 4 * (_sig["nparam"] - 1 - _j)
+                    _ent37 = _by37.get(_fr37)
+                    if _ent37 and not _ent37["mn"] <= \
+                            _acc37.get(_t37, set()):
+                        continue
+                    _prm["type"] = _t37
+                    _prm["byref"] = _b37
+                    _prm["proven"] = True
+                    _prm["frame_offset"] = _fr37
+                    _prm["slot"] = 4
+                    _prm["caller_strict_proven"] = True
+                    _up37 += 1
+                if _up37:
+                    _sig["types_proven"] = all(
+                        _p["proven"] for _p in _sig["params"])
+                    _sig["source"] += (
+                        f"；無 tile 呼叫端標記嚴格升級 "
+                        f"{_up37} 槽（證實）")
             _sig["nargs_consistent"] = bool(
                 _call_nargs is not None
                 and _sig.get("nparam") == _call_nargs)
@@ -22492,6 +23121,249 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                 _sig["source"] += (
                     "；轉傳傳播型別推定（參數直傳被呼叫端"
                     "證實型別位置，推定明標，不計證實）")
+    # 第三十七輪 B: 參數轉傳證實升級 (雙向)。
+    # 呼叫敘述引數分段 (標記+LOAD_LOCAL_LONG 轉傳
+    # 呼叫端參數描述子) 總數=nargs=被呼叫端 nparam
+    # 證實時, 轉傳位置型別/ByRef 兩端相等 (編譯器
+    # 型別不符會插轉換/temp, 無轉換直傳為證據)。
+    # GT (sig34 直呼叫分段, analyze_gt.log): 呼叫端
+    # 證實型別=被呼叫端證實型別 36/36 處 (Integer
+    # ByRef 31/String 5), 事件參數轉傳 24 處型別
+    # 一致。守衛: 槽寬 4、tag plain/placeholder、
+    # 存取形一致、全部轉傳站候選唯一、標記證據
+    # 不衝突; 迭代至不變 (鏈式轉傳)。
+    _access_cache37 = {}
+
+    def _fwd_frames37(_sig37, _desc37):
+        _n37 = _sig37.get("nparam") or 0
+        _fb37 = ((_desc37["words"][7] >> 8) * 2
+                 if _desc37 and len(_desc37["words"]) > 7
+                 else None)
+        _out37 = []
+        for _j, _prm in enumerate(_sig37.get("params", [])):
+            _fr37 = _prm.get("frame_offset")
+            if _fr37 is None and _fb37 == 4 * _n37 and _n37:
+                _fr37 = 6 + 4 * (_n37 - 1 - _j)
+            _out37.append(_fr37)
+        return _out37
+
+    def _fwd_slot_ok37(_sig37, _desc37, _j, _t37, _proc37,
+                       _shared37):
+        _prm = _sig37["params"][_j]
+        if _prm.get("desc_tag") not in (None, "placeholder"):
+            return False
+        if _prm.get("array_dims"):
+            return False
+        _n37 = _sig37.get("nparam") or 0
+        _fb37 = ((_desc37["words"][7] >> 8) * 2
+                 if _desc37 and len(_desc37["words"]) > 7
+                 else None)
+        _fos37 = _fwd_frames37(_sig37, _desc37)
+        if _fos37[_j] is None:
+            return False
+        if _prm.get("slot") not in (None, 4):
+            return False
+        if _fb37 is not None and _n37 and _fb37 != 4 * _n37 \
+                and _prm.get("slot") != 4:
+            # 槽寬由 frame offset 差定
+            _slot37 = ((_fb37 - (_fos37[0] - 6)) if _j == 0
+                       else _fos37[_j - 1] - _fos37[_j])
+            if _slot37 != 4:
+                return False
+        _acc37 = {
+            "Integer": {"LOAD_LOCAL_LONG",
+                        "LOAD_LOCAL_FAR_DWORD"},
+            "String": {"LOAD_LOCAL_LONG"},
+            "Long": {"LOAD_LOCAL_LONG",
+                     "LOAD_LOCAL_FAR_DWORD"},
+            "Object": {"LOAD_LOCAL_LONG"},
+            "Single": {"LOAD_LOCAL_SINGLE_B",
+                       "STORE_LOCAL_SINGLE_C"},
+            "Variant": {"LOAD_LOCAL_LONG",
+                        "LOAD_LOCAL_VARIANT_C"}}
+        _ck37 = id(_proc37)
+        _by37 = _access_cache37.get(_ck37)
+        if _by37 is None:
+            _imgs37 = (_vb28_tpls.get(_desc37["words"][10], [])
+                       if _desc37 and len(_desc37["words"]) > 10
+                       else [])
+            _by37 = _vb28_param_access(_proc37["insns"],
+                                       _imgs37, _shared37)
+            _access_cache37[_ck37] = _by37
+        _ent37 = _by37.get(_fos37[_j])
+        return not _ent37 or _ent37["mn"] <= _acc37.get(
+            _t37, set())
+
+    _seg_maps37 = {}
+    for _d in seg_data:
+        _seg0 = _d["seg"]["index"]
+        _descs0 = (seg3info["modules"].get(_seg0)
+                   or {}).get("procs") or []
+        _shared0 = collections.Counter()
+        for _pr in _d["procs"]:
+            _shared0.update({
+                _ins["operands"][0] for _ins in _pr["insns"]
+                if _ins.get("mnemonic")
+                and "LOCAL" in _ins["mnemonic"]
+                and _ins.get("operands")
+                and _ins["operands"][0] < 0x8000})
+        _seg_maps37[_seg0] = (
+            {x["code_off"]: x for x in _descs0}, _shared0)
+    for _iter37 in range(6):
+        _cand37 = {}
+        _conf37 = set()
+        for _d in seg_data:
+            _seg = _d["seg"]["index"]
+            _dmap, _shared37 = _seg_maps37[_seg]
+            for _i, _proc in enumerate(_d["procs"]):
+                _csig = proc_signature.get((_seg, _i))
+                _cdesc = _dmap.get(_proc["start"])
+                if not _csig or not _cdesc:
+                    continue
+                _cframes = _fwd_frames37(_csig, _cdesc)
+                _cimgs = (_vb28_tpls.get(_cdesc["words"][10], [])
+                          if len(_cdesc["words"]) > 10 else [])
+                if not _cimgs:
+                    continue
+                _cimg = _cimgs[0]
+                _ins = _proc["insns"]
+                for _k, _insn in enumerate(_ins):
+                    _tgt = _call_target36(_seg, _insn)
+                    if _tgt is None or not _insn["operands"]:
+                        continue
+                    _nargs = _insn["operands"][0]
+                    _owner = _desc_owner.get(_tgt)
+                    if not _owner or not _nargs:
+                        continue
+                    _tsig = proc_signature.get(_owner)
+                    if not _tsig or not _tsig.get(
+                            "nparam_proven") \
+                            or _tsig.get("nparam") != _nargs:
+                        continue
+                    _tdmap, _tshared = _seg_maps37[_owner[0]]
+                    _tproc = None
+                    for _d2 in seg_data:
+                        if _d2["seg"]["index"] == _owner[0]:
+                            _tproc = _d2["procs"][_owner[1]]
+                            break
+                    _tdesc = _tdmap.get(_tproc["start"]) \
+                        if _tproc else None
+                    if not _tdesc:
+                        continue
+                    # 分段: BOS 後標記 + 轉傳 load
+                    _seq37 = []
+                    for _j in range(_k - 1,
+                                    max(-1, _k - 80), -1):
+                        _m37 = _ins[_j].get("mnemonic") or ""
+                        if _m37.startswith("BOS"):
+                            break
+                        _seq37.append(_ins[_j])
+                    _seq37.reverse()
+                    _args37 = []
+                    _ok37 = True
+                    for _x in _seq37:
+                        _m37 = _x.get("mnemonic") or ""
+                        _o37 = _x.get("operands") or []
+                        if _m37 == "LOAD_LOCAL_LONG" and _o37 \
+                                and 4 <= _o37[0] < 0x8000 \
+                                and _o37[0] - 4 + 2 <= len(_cimg):
+                            _fr37 = struct.unpack_from(
+                                "<h", _cimg, _o37[0] - 4)[0]
+                            if _fr37 in _cframes:
+                                _args37.append(
+                                    ("fwd",
+                                     _cframes.index(_fr37)))
+                                continue
+                        if _m37 == "ARG_FRAME_STORE_B":
+                            _args37.append(("mk", (None, None)))
+                        elif _m37 in _VB32_CALLER_MARKERS:
+                            _args37.append(
+                                ("mk",
+                                 _VB32_CALLER_MARKERS[_m37]))
+                        elif _m37.startswith(
+                                ("LOAD_LOCAL_ADDR",
+                                 "LOAD_GLOBAL_ADDR")) or \
+                                _m37 == "LOAD_ARRAY_ELEM_ADDR_B":
+                            _args37.append(("mk", (None, None)))
+                    if len(_args37) != _nargs or not any(
+                            a[0] == "fwd" for a in _args37):
+                        continue
+                    # 標記與被呼叫端證實型別衝突: 分段不可靠
+                    for _pos, _a in enumerate(_args37):
+                        if _a[0] == "mk" and _a[1][0]:
+                            _tp = _tsig["params"][_pos]
+                            if _tp.get("proven") and \
+                                    _tp.get("type") != _a[1][0]:
+                                _ok37 = False
+                    if not _ok37:
+                        continue
+                    for _pos, _a in enumerate(_args37):
+                        if _a[0] != "fwd":
+                            continue
+                        _cpos = _a[1]
+                        _cprm = _csig["params"][_cpos]
+                        _tprm = _tsig["params"][_pos]
+                        # 標記證據衝突檢查 (被呼叫端槽)
+                        _mkvals = {
+                            _m[_pos] for _m in
+                            caller_markers32_by_desc.get(
+                                _tgt, [])
+                            if len(_m) == _nargs
+                            and _m[_pos][0]}
+                        for _src, _dst, _dpos, _ddesc, _dproc, \
+                                _dshared, _dkey in (
+                                (_cprm, _tprm, _pos, _tdesc,
+                                 _tproc, _tshared,
+                                 (_owner, _pos)),
+                                (_tprm, _cprm, _cpos, _cdesc,
+                                 _proc, _shared37,
+                                 ((_seg, _i), _cpos))):
+                            if _dst.get("proven") or \
+                                    not _src.get("proven") or \
+                                    not _src.get("type"):
+                                continue
+                            _val = (_src["type"],
+                                    _src.get("byref"))
+                            if _dkey[0] == _owner and _mkvals \
+                                    and _val not in _mkvals:
+                                _conf37.add(_dkey)
+                                continue
+                            _dsig = (_tsig if _dkey[0] == _owner
+                                     else _csig)
+                            if not _fwd_slot_ok37(
+                                    _dsig, _ddesc, _dpos,
+                                    _val[0], _dproc, _dshared):
+                                continue
+                            if _dkey in _cand37 and \
+                                    _cand37[_dkey] != _val:
+                                _conf37.add(_dkey)
+                            else:
+                                _cand37[_dkey] = _val
+        _up37 = 0
+        for (_owner37, _pos37), _val37 in _cand37.items():
+            if (_owner37, _pos37) in _conf37:
+                continue
+            _sig37 = proc_signature.get(_owner37)
+            if not _sig37:
+                continue
+            _prm = _sig37["params"][_pos37]
+            if _prm.get("proven"):
+                continue
+            _prm["type"], _prm["byref"] = _val37
+            _prm["proven"] = True
+            _prm["forwarding_proven"] = True
+            _up37 += 1
+            if all(_p["proven"] for _p in _sig37["params"]):
+                _sig37["types_proven"] = True
+                _sig37["complete_inferred"] = False
+                _sig37["complete_caller_inferred"] = False
+                _sig37["complete_event_shape_inferred"] = False
+                _sig37["complete_combined_inferred"] = False
+            _sig37["source"] += (
+                "；參數轉傳型別證實（分段=nargs、無轉換"
+                "直傳兩端型別相等）")
+        if not _up37:
+            break
     # 外部描述子呼叫目標名（link 對應者用函式名，其餘身分名）
     for off in ext_recs:
         call_names[off] = declare_name_by_desc.get(
@@ -24788,6 +25660,68 @@ def _exp_ide_risks(form_texts):
                               "未全有 Index（"
                               + ", ".join(c["class"] for c in cs)
                               + "）"})
+        # 第三十七輪 C：IDE 載入風險盤點深化。以下皆原版值保留、
+        # 僅盤點；v36 exports 277 支稽核（audit_fields_v37）：
+        # 名稱識別字不良 0/37,244、名長 max 29、同名 Index 重複
+        # 0/9,054、TabIndex/Index 負值 0、程序重名 0/24,190、
+        # 行長 max 994（<1024）、單表單控制項名 max 154（<254）。
+        # TabIndex 缺號 725/1,918 表單普遍存在（原版常態，
+        # 非風險，不列）。新種類為未來樣本防護，觸發即揭露。
+        seen_idx = {}
+        for c in controls:
+            nm = c["name"]
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nm) \
+                    or len(nm) > 40:
+                risks.append({
+                    "file": fname, "kind": "invalid_name",
+                    "detail": f"{c['class']} 名 {nm}（非合法識別字"
+                              "或長度 >40，IDE 可能拒絕）"})
+            for prop, kind in (("TabIndex", "tabindex_negative"),
+                               ("Index", "index_negative")):
+                v = c["props"].get(prop)
+                if v is not None:
+                    v = v.split("'")[0].strip()
+                    if re.fullmatch(r"-\d+", v):
+                        risks.append({
+                            "file": fname, "kind": kind,
+                            "detail": f"{c['class']} {nm} "
+                                      f"{prop}={v}（負值，"
+                                      "IDE 可能拒絕/重編號）"})
+            iv = c["props"].get("Index")
+            if iv is not None:
+                iv = iv.split("'")[0].strip()
+                key = (nm.lower(), iv)
+                if key in seen_idx:
+                    risks.append({
+                        "file": fname, "kind": "index_dup",
+                        "detail": f"同名 {nm} Index={iv} 重複"
+                                  "（控制項陣列索引衝突，"
+                                  "IDE 可能拒絕）"})
+                seen_idx[key] = 1
+        if len(by_name) > 254:
+            risks.append({
+                "file": fname, "kind": "control_name_count_over",
+                "detail": f"控制項名 {len(by_name)} 個 >254"
+                          "（VB 表單上限，IDE 可能拒絕）"})
+        procs = re.findall(
+            r"(?mi)^\s*(?:Public\s+|Private\s+)?"
+            r"(?:Sub|Function)\s+(\w+)", text)
+        seen_proc = set()
+        for pn in procs:
+            if pn.lower() in seen_proc:
+                risks.append({
+                    "file": fname, "kind": "duplicate_proc",
+                    "detail": f"程序 {pn} 同表單重名"
+                              "（IDE 編譯錯誤）"})
+            seen_proc.add(pn.lower())
+        long_lines = [len(x) for x in text.split("\n")
+                      if len(x.rstrip("\r")) > 1024]
+        if long_lines:
+            risks.append({
+                "file": fname, "kind": "long_line",
+                "detail": f"{len(long_lines)} 行 >1024 字元"
+                          f"（最長 {max(long_lines)}，"
+                          "IDE 行長上限）"})
     return risks
 
 
@@ -29332,7 +30266,7 @@ def winlite_layout(data):
                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
                 "×2 segment）、nibble token、LZRW1 形、Elias "
                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
-                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0，維持僅偵測",
+                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0，維持僅偵測",
                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
                 "推定，解密區間已盤點），handler 混淆、"
                 "靜態轉寫未完成、不模擬執行",

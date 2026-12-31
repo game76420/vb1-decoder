@@ -1,0 +1,1022 @@
+[
+ {
+  "name": "WMEM",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "FONTVIEW",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3c9d",
+    "mnemonic": "CALL_FAMILY",
+    "count": 7,
+    "ctx": [
+     "PUSH_PROP_DESC",
+     "MARK_CHAIN",
+     "RUNTIME_FLAG",
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_STRING",
+     "PRINT_ITEM_STR_SEMI",
+     "BOS0"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "TXTPRIME",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x1722",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 2,
+    "ctx": [
+     "LOAD_LOCAL_SINGLE",
+     "LOAD_LOCAL_SINGLE",
+     "PUSH_DOUBLE_2",
+     "RUNTIME_HELPER_FAMILY",
+     "DESC_ACCESS",
+     "BOS32",
+     "LOAD_LOCAL_ADDR"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "WINLOAN",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x235e",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 85,
+    "ctx": [
+     "EXPR_MARK",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "PUSH_6"
+    ]
+   },
+   {
+    "token": "0x2377",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 49,
+    "ctx": [
+     "VARIANT_TO_INT",
+     "STORE_GLOBAL_INT_DEREF_B",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_DOUBLE_0",
+     "FCMP_GT",
+     "LOAD_GLOBAL_INT_DEREF_C"
+    ]
+   },
+   {
+    "token": "0x2537",
+    "mnemonic": "STORE_FAMILY",
+    "count": 47,
+    "ctx": [
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "EXPR_MARK",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_STRING_LIT"
+    ]
+   },
+   {
+    "token": "0x48f5",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 32,
+    "ctx": [
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "PUSH_6",
+     "PUSH_PROP_DESC",
+     "SET_PROP_QUAL"
+    ]
+   },
+   {
+    "token": "0x3cd7",
+    "mnemonic": "CALL_FAMILY",
+    "count": 23,
+    "ctx": [
+     "MARK_CHAIN",
+     "RUNTIME_FLAG",
+     "PUSH_IMM16",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "PUSH_STRING_LIT",
+     "PRINT_ITEM_STR_SEMI"
+    ]
+   },
+   {
+    "token": "0x3c9d",
+    "mnemonic": "CALL_FAMILY",
+    "count": 23,
+    "ctx": [
+     "RUNTIME_FLAG",
+     "PUSH_IMM16",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "PUSH_STRING_LIT",
+     "PRINT_ITEM_STR_SEMI",
+     "BOS16"
+    ]
+   },
+   {
+    "token": "0x2559",
+    "mnemonic": "STORE_FAMILY",
+    "count": 21,
+    "ctx": [
+     "INT_TO_DOUBLE",
+     "FDIV",
+     "EXPR_MARK",
+     "STORE_FAMILY",
+     "BOS4",
+     "PUSH_PROP_DESC",
+     "GET_PROP_QUAL"
+    ]
+   },
+   {
+    "token": "0x30f3",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 19,
+    "ctx": [
+     "LOAD_FAMILY",
+     "PUSH_IMM16",
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "EXPR_MARK",
+     "STORE_FAMILY",
+     "BOS4"
+    ]
+   },
+   {
+    "token": "0x24c7",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 17,
+    "ctx": [
+     "RUNTIME_HELPER_FAMILY",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_IMM16",
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY"
+    ]
+   },
+   {
+    "token": "0x266d",
+    "mnemonic": "STORE_FAMILY",
+    "count": 14,
+    "ctx": [
+     "GET_PROP_QUAL",
+     "EXPR_MARK",
+     "RUNTIME_HELPER_FAMILY",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_IMM16"
+    ]
+   },
+   {
+    "token": "0x3cef",
+    "mnemonic": "CALL_FAMILY",
+    "count": 13,
+    "ctx": [
+     "PUSH_2",
+     "OPEN_FILE",
+     "BOS4",
+     "CALL_FAMILY",
+     "PUSH_2",
+     "MARK_86",
+     "STRING_OP_65"
+    ]
+   },
+   {
+    "token": "0x155d",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 12,
+    "ctx": [
+     "PUSH_PROP_DESC",
+     "GET_PROP_QUAL",
+     "EXPR_MARK",
+     "RUNTIME_HELPER_FAMILY",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY"
+    ]
+   },
+   {
+    "token": "0x3bc9",
+    "mnemonic": "CALL_FAMILY",
+    "count": 12,
+    "ctx": [
+     "PRINT_ITEM_STR_B",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "LOAD_ARRAY_ELEM",
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "LOAD_ARRAY_ELEM",
+     "CALL_FAMILY"
+    ]
+   },
+   {
+    "token": "0x3baa",
+    "mnemonic": "CALL_FAMILY",
+    "count": 12,
+    "ctx": [
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "LOAD_ARRAY_ELEM",
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "LOAD_ARRAY_ELEM",
+     "INPUT_ITEM_INT"
+    ]
+   },
+   {
+    "token": "0x2b09",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 7,
+    "ctx": [
+     "PRINT_FILE_ITEM_VARIANT",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "DESC_ACCESS",
+     "PUSH_FAMILY",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "DESC_ACCESS",
+     "PRINT_FILE_ITEM_C"
+    ]
+   },
+   {
+    "token": "0x293d",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 6,
+    "ctx": [
+     "BOS16",
+     "PUSH_PROP_DESC",
+     "GET_PROP_QUAL",
+     "CTRL_FAMILY",
+     "DESC_ACCESS",
+     "PUSH_PROP_DESC",
+     "MARK_CHAIN"
+    ]
+   },
+   {
+    "token": "0x3cde",
+    "mnemonic": "CALL_FAMILY",
+    "count": 4,
+    "ctx": [
+     "PUSH_PROP_DESC",
+     "MARK_CHAIN",
+     "RUNTIME_FLAG",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "PUSH_STRING_LIT",
+     "PRINT_ITEM_STR_B"
+    ]
+   },
+   {
+    "token": "0x2575",
+    "mnemonic": "STORE_FAMILY",
+    "count": 3,
+    "ctx": [
+     "EXPR_MARK",
+     "FMUL",
+     "EXPR_MARK",
+     "STORE_FAMILY",
+     "BOS4",
+     "LOAD_FAMILY",
+     "PUSH_STRING_LIT"
+    ]
+   },
+   {
+    "token": "0x2391",
+    "mnemonic": "LOAD_FAMILY",
+    "count": 3,
+    "ctx": [
+     "PUSH_1",
+     "SUB_INT",
+     "LOAD_ARRAY_ELEM",
+     "LOAD_FAMILY",
+     "FSUB",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "LOAD_ARRAY_ELEM"
+    ]
+   },
+   {
+    "token": "0x309a",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 3,
+    "ctx": [
+     "BRANCH",
+     "LOAD_FAMILY",
+     "LOAD_FAMILY",
+     "RUNTIME_FAMILY",
+     "EXPR_MARK",
+     "ELSEIF_INT",
+     "BOS4"
+    ]
+   },
+   {
+    "token": "0x3bb8",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "PUSH_STRING_LIT",
+     "PRINT_ITEM_STR_B",
+     "PUSH_IMM16",
+     "CALL_FAMILY",
+     "PUSH_5",
+     "CALL_FAMILY",
+     "PUSH_IMM16"
+    ]
+   },
+   {
+    "token": "0x3086",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_FAMILY",
+     "PUSH_0",
+     "INT_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "LOAD_FAMILY",
+     "PUSH_DOUBLE_0",
+     "FCMP_EQ"
+    ]
+   },
+   {
+    "token": "0x34df",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "GET_PROP_QUAL",
+     "PUSH_10",
+     "TAG_INT",
+     "RUNTIME_FAMILY",
+     "IF_INT",
+     "BOS4",
+     "PUSH_STRING_LIT"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "PCODE123",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3bb8",
+    "mnemonic": "CALL_FAMILY",
+    "count": 6,
+    "ctx": [
+     "GRAPHICS_STMT_80",
+     "MARK_CHAIN2",
+     "LOAD_GLOBAL_VAR",
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_VAR",
+     "CALL_FAMILY",
+     "LOAD_GLOBAL_STRING"
+    ]
+   },
+   {
+    "token": "0x167b",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 4,
+    "ctx": [
+     "BOS16",
+     "LOAD_LOCAL_DOUBLE_DEREF",
+     "LOAD_GLOBAL_STRING",
+     "RUNTIME_HELPER_FAMILY",
+     "FADD",
+     "STORE_LOCAL_DOUBLE_DEREF",
+     "BOS16"
+    ]
+   },
+   {
+    "token": "0x3cef",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "MARK_86",
+     "OPEN_FILE",
+     "BOS16",
+     "CALL_FAMILY",
+     "PUSH_1",
+     "MARK_86",
+     "STRING_OP_65"
+    ]
+   },
+   {
+    "token": "0x2af7",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "LOAD_LOCAL_INT_B",
+     "LOAD_GLOBAL_INT_DEREF",
+     "DESC_ACCESS",
+     "CTRL_FAMILY",
+     "LOAD_LOCAL_INT_B",
+     "LOAD_GLOBAL_INT_DEREF",
+     "DESC_ACCESS"
+    ]
+   },
+   {
+    "token": "0x3cd7",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "MARK_CHAIN",
+     "RUNTIME_FLAG",
+     "PUSH_IMM16",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "LOAD_LOCAL_INT_B",
+     "PUSH_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x3c9d",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "RUNTIME_FLAG",
+     "PUSH_IMM16",
+     "CALL_FAMILY",
+     "CALL_FAMILY",
+     "LOAD_LOCAL_INT_B",
+     "PUSH_PROP_DESC",
+     "SET_PROP_IDX"
+    ]
+   },
+   {
+    "token": "0x47ca",
+    "mnemonic": "RUNTIME_FN_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_GLOBAL_INT_DEREF",
+     "LOAD_ARRAY_ELEM",
+     "PUSH_STRING_LIT",
+     "RUNTIME_FN_FAMILY",
+     "STORE_STRING_VAR",
+     "BOS4",
+     "LOAD_GLOBAL_INT_DEREF"
+    ]
+   },
+   {
+    "token": "0x2abb",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_GLOBAL_INT_DEREF",
+     "LOAD_ARRAY_ELEM",
+     "LOAD_STRING_ADDR",
+     "CTRL_FAMILY",
+     "BOS4",
+     "LOAD_STRING_ADDR",
+     "PUSH_STRING_LIT"
+    ]
+   },
+   {
+    "token": "0x3943",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_6",
+     "LOAD_LOCAL_INT_B",
+     "PUSH_PROP_DESC",
+     "CTL_PROP_FAMILY",
+     "BOS16",
+     "LOAD_LOCAL_ADDR_B",
+     "FOR_NEXT_INT"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "ICLOCKS",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3cef",
+    "mnemonic": "CALL_FAMILY",
+    "count": 27,
+    "ctx": [
+     "PUSH_1",
+     "OPEN_FILE",
+     "BOS8",
+     "CALL_FAMILY",
+     "PUSH_1",
+     "MARK_86",
+     "STRING_OP_65"
+    ]
+   },
+   {
+    "token": "0x3b9a",
+    "mnemonic": "CALL_FAMILY",
+    "count": 22,
+    "ctx": [
+     "PUSH_PROP_DESC",
+     "GET_PROP_IDX",
+     "GET_PROP_QUAL",
+     "CALL_FAMILY",
+     "PUSH_0",
+     "LOAD_ARRAY_ELEM",
+     "PRINT_ITEM_STR_SEMI"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "CHASTITY",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x3cef",
+    "mnemonic": "CALL_FAMILY",
+    "count": 10,
+    "ctx": [
+     "MARK_86",
+     "OPEN_FILE",
+     "BOS80",
+     "CALL_FAMILY",
+     "PUSH_3",
+     "MARK_86",
+     "STRING_OP_65"
+    ]
+   },
+   {
+    "token": "0x2abb",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 3,
+    "ctx": [
+     "LOAD_LOCAL_INT_DEREF_CHAIN",
+     "INT_TO_LONG",
+     "LOAD_UDT_ADDR",
+     "CTRL_FAMILY",
+     "BOS0",
+     "LOAD_UDT_ADDR",
+     "LOAD_UDT_FIELD_STRING"
+    ]
+   },
+   {
+    "token": "0x3b22",
+    "mnemonic": "CALL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "IF_INT",
+     "BOS0",
+     "PUSH_STRING_LIT",
+     "CALL_FAMILY",
+     "PUSH_STRING_LIT",
+     "RUNTIME_CALL2",
+     "PUSH_PROP_DESC"
+    ]
+   },
+   {
+    "token": "0x2ad7",
+    "mnemonic": "CTRL_FAMILY",
+    "count": 2,
+    "ctx": [
+     "LOAD_LOCAL_INT_DEREF_CHAIN",
+     "INT_TO_LONG",
+     "LOAD_UDT_ADDR",
+     "CTRL_FAMILY",
+     "BOS0",
+     "RETURN",
+     "END_PROC"
+    ]
+   },
+   {
+    "token": "0x3943",
+    "mnemonic": "CTL_PROP_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_6",
+     "LOAD_GLOBAL_INT_DEREF_C",
+     "PUSH_PROP_DESC",
+     "CTL_PROP_FAMILY",
+     "BOS0",
+     "END_MARK",
+     "BOS0"
+    ]
+   },
+   {
+    "token": "0x284a",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_4",
+     "MARK_86",
+     "PRINT_FILE_ITEM",
+     "LOAD_ADDR_FAMILY",
+     "PUSH_FAMILY",
+     "PRINT_FILE_END",
+     "BOS0"
+    ]
+   },
+   {
+    "token": "0x2b15",
+    "mnemonic": "PUSH_FAMILY",
+    "count": 1,
+    "ctx": [
+     "MARK_86",
+     "PRINT_FILE_ITEM",
+     "LOAD_ADDR_FAMILY",
+     "PUSH_FAMILY",
+     "PRINT_FILE_END",
+     "BOS0",
+     "BOS0"
+    ]
+   },
+   {
+    "token": "0x3b46",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "IF_INT",
+     "BOS32",
+     "LOAD_STRING_ADDR",
+     "CALL_FAMILY",
+     "BOS32",
+     "PUSH_STRING_LIT",
+     "STORE_STRING_VAR"
+    ]
+   },
+   {
+    "token": "0x166f",
+    "mnemonic": "RUNTIME_HELPER_FAMILY",
+    "count": 1,
+    "ctx": [
+     "BOS32",
+     "LOAD_STRING_ADDR",
+     "LOAD_STRING_ADDR",
+     "RUNTIME_HELPER_FAMILY",
+     "PUSH_STRING_LIT",
+     "FORMAT_DOUBLE",
+     "RUNTIME_CALL2"
+    ]
+   },
+   {
+    "token": "0x3b4c",
+    "mnemonic": "CALL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "IF_INT",
+     "BOS32",
+     "LOAD_STRING_ADDR",
+     "CALL_FAMILY",
+     "BOS32",
+     "LOAD_STRING_ADDR",
+     "LOAD_GLOBAL_STRING_DEREF"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "JUNQUE",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "ICONMOVE",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "WALLPIX",
+  "vb_version": 2,
+  "unknown_tokens": [
+   {
+    "token": "0x6396",
+    "count": 28,
+    "ctx": [
+     "IF_FALSE",
+     "BOS32",
+     "LOAD_GLOBAL_ADDR_B",
+     null,
+     "LTRIM_FN",
+     "LOAD_GLOBAL_ADDR_B",
+     "CALL/LOCAL_FAMILY"
+    ]
+   },
+   {
+    "token": "0x63af",
+    "count": 20,
+    "ctx": [
+     "BOS32",
+     "PUSH_STRING_LIT",
+     "LOAD_GLOBAL_ADDR_B",
+     null,
+     "BOS32",
+     "PUSH_STRING_LIT",
+     "LOAD_GLOBAL_ADDR_B"
+    ]
+   },
+   {
+    "token": "0x62a0",
+    "count": 16,
+    "ctx": [
+     "PUSH_TYPE_8",
+     "COERCE_VARIANT_STRING_B",
+     "LOAD_GLOBAL_ADDR_B",
+     null,
+     "BOS0",
+     "PUSH_IMM16",
+     "INT_TO_LONG"
+    ]
+   },
+   {
+    "token": "0x626b",
+    "count": 5,
+    "ctx": [
+     "LOAD_GLOBAL_ADDR_B",
+     "CALL/LOCAL_FAMILY",
+     "LOAD_GLOBAL_ADDR_B",
+     null,
+     "MID_ASSIGN_STMT",
+     "BOS32",
+     "LOAD_GLOBAL_ADDR_B"
+    ]
+   }
+  ],
+  "family_tokens": [
+   {
+    "token": "0x5eeb",
+    "mnemonic": "CALL/LOCAL_FAMILY",
+    "count": 20,
+    "ctx": [
+     "BRANCH_C",
+     "BOS16",
+     "LOAD_GLOBAL_ADDR_B",
+     "CALL/LOCAL_FAMILY",
+     "LTRIM_FN",
+     "LOAD_GLOBAL_ADDR_B",
+     null
+    ]
+   },
+   {
+    "token": "0x35ea",
+    "mnemonic": "CONST/TYPE_DESC_FAMILY",
+    "count": 10,
+    "ctx": [
+     "VARIANT_DISPATCH",
+     "OPEN_FILE_LEN",
+     "BOS0",
+     "CONST/TYPE_DESC_FAMILY",
+     "PUSH_0B",
+     "STORE_LOCAL_INT",
+     "BOS0"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "FONTME!",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "C-LINE",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "WN5X5-20",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "T&C40",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x2c49",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 141,
+    "ctx": [
+     "VARIANT_CMP",
+     "IF_FALSE",
+     "BOS16",
+     "LOAD/STORE_FAMILY",
+     "STR_DOUBLE_FN",
+     "LOAD/STORE_FAMILY",
+     "PUSH_TYPE_8005"
+    ]
+   },
+   {
+    "token": "0x2b84",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 41,
+    "ctx": [
+     "LOAD_GLOBAL_STRING",
+     "TYPE_DESC_78",
+     "GFX_FRAME_OPEN",
+     "LOAD/STORE_FAMILY",
+     "PUSH_TYPE_8005",
+     "PUSH_STRING_LIT",
+     "FORMAT_FN"
+    ]
+   },
+   {
+    "token": "0x2eff",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 15,
+    "ctx": [
+     "SET_PROP_DISPATCH",
+     "BOS16",
+     "LOAD_DESC_DOUBLE",
+     "LOAD/STORE_FAMILY",
+     "BOS16",
+     "LOAD_DESC_DOUBLE",
+     "PUSH_TYPE_8005"
+    ]
+   },
+   {
+    "token": "0x3145",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 8,
+    "ctx": [
+     "VARIANT_CMP",
+     "IF_FALSE",
+     "BOS16",
+     "LOAD/STORE_FAMILY",
+     "LOAD/STORE_FAMILY",
+     "PUSH_DOUBLE",
+     "DOUBLE_ARG_FRAME_B"
+    ]
+   },
+   {
+    "token": "0x319a",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 7,
+    "ctx": [
+     "LOAD_LOCAL_STRING",
+     "SET_PROP_DISPATCH",
+     "BOS16",
+     "LOAD/STORE_FAMILY",
+     "ARG_FRAME_CALL_B",
+     "CALL_PROC",
+     "ARG_FRAME_CLEANUP_B"
+    ]
+   },
+   {
+    "token": "0x2c99",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 3,
+    "ctx": [
+     "LOAD/STORE_FAMILY",
+     "FMUL",
+     "DOUBLE_ARG_FRAME_B",
+     "LOAD/STORE_FAMILY",
+     "PUSH_0C",
+     "STORE_LOCAL_ADDR",
+     "PUSH_2"
+    ]
+   },
+   {
+    "token": "0x3100",
+    "mnemonic": "LOAD/STORE_FAMILY",
+    "count": 2,
+    "ctx": [
+     "STORE_DESC_VARIANT_B",
+     "BOS16",
+     "PUSH_DOUBLE",
+     "LOAD/STORE_FAMILY",
+     "BOS16",
+     "PUSH_2",
+     "STORE_LOCAL_INT_B"
+    ]
+   },
+   {
+    "token": "0xe66",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 2,
+    "ctx": [
+     "BOS48",
+     "PUSH_0",
+     "LOAD_GLOBAL_VARIANT_D",
+     "ARRAY_FAMILY",
+     "LOAD_LOCAL_VARIANT_ADDR",
+     "DECLARE_FARCALL",
+     "EXPR_MARK"
+    ]
+   },
+   {
+    "token": "0x1ace",
+    "mnemonic": "BRANCH/FOR_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_SINGLE_1",
+     "FSUB_SINGLE_B",
+     "PUSH_SINGLE_1",
+     "BRANCH/FOR_FAMILY",
+     "LOAD_DESC_DOUBLE_LOCAL",
+     "PUSH_TYPE_8005",
+     "DATE_PART_57"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "MAGICKNO",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "SEEKER",
+  "vb_version": 3,
+  "unknown_tokens": [
+   {
+    "token": "0x361f",
+    "count": 1,
+    "ctx": [
+     "STMT_ENTRY_VAR",
+     "BOS",
+     "PUSH_1",
+     null,
+     "PUSH_IMM16",
+     "INT_TO_LONG",
+     "LONG_MUL"
+    ]
+   }
+  ],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "PHCODE",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "YZ15",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "BMASTER2",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "DUCKS",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "COOK4",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ }
+]

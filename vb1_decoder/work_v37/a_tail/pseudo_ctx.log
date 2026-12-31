@@ -1,0 +1,246 @@
+===== VBTEST2
+-- btnStart_Click
+   Sub btnStart_Click()  ' 事件處理器證實：控制項真名（表單定義）+事件名（尾段 index + 事件表）；原名拼法推定（CommandButton（推定），index 0）
+   ' 簽名：事件描述子（runtime/VBX MODEL）+程序描述子 w6/w7
+       var_seg4_001e = (Chr$(13) + Chr$(10))  ' @0xe
+       var_seg4_0020 = Chr$(9)  ' @0x26
+       var_seg4_0022 = (Chr$(9) + Chr$(9))  ' @0x34
+       var_seg4_0024(0, 11)  ' partial @0x4a；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(0)  ' partial @0x60；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(1)  ' partial @0x74；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(2)  ' partial @0x88；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(3)  ' partial @0x98；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(4)  ' partial @0xac；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(5)  ' partial @0xc0；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(6)  ' partial @0xd0；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(7)  ' partial @0xe4；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(8)  ' partial @0xf8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(9)  ' partial @0x108；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(10)  ' partial @0x11c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       var_seg4_0024(11)  ' partial @0x130；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+       local_002a = 0  ' @0x142
+       local_002e = aiGetVersion()  ' @0x14c；間接呼叫 id2 模板命中 desc=0x2f8
+       local_0032 = Int((local_002e / 100))  ' @0x160
+       local_0036 = (local_002e Mod 100)  ' @0x174
+       var_seg4_003c = ((("aiNetDLL version " & local_0032) & ".") & local_0036)  ' @0x186
+       var_seg4_003c = ((var_seg4_003c + " (C) Copyright by aiNet, 1996") + var_seg4_001e)  ' @0x1c4
+       local_001c = aiRegistration("Your registration name", "Your code")  ' @0x200；間接呼叫 id2 模板命中 desc=0x1e0
+       local_002a = aiCreateModel(4, 3, 2)  ' @0x25e；間接呼叫 id2 模板命中 desc=0xc8
+       If ((var_seg4_002a = 0)) Then  ' @0x276
+           var_seg4_003c = ((var_seg4_003c + var_seg4_001e) + "Error: Something went wrong during model creation!")  ' @0x286
+       Else
+           local_001c = aiSetVariable(var_seg4_002a, 1, 1, 1.0#)  ' @0x2e2；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 1, 2, 1.0#)  ' @0x308；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 1, 3, 0.0#)  ' @0x32e；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 2, 1, 1.0#)  ' @0x354；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 2, 2, 0.0#)  ' @0x37a；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 2, 3, 1.0#)  ' @0x3a0；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 3, 1, 0.0#)  ' @0x3c6；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 3, 2, 1.0#)  ' @0x3ec；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 3, 3, 1.0#)  ' @0x412；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 4, 1, 0.0#)  ' @0x438；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 4, 2, 0.0#)  ' @0x45e；間接呼叫 id2 模板命中 desc=0x288
+           local_001c = aiSetVariable(var_seg4_002a, 4, 3, 0.0#)  ' @0x484；間接呼叫 id2 模板命中 desc=0x288
+           local_0048 = aiGetNumberOfModelVectors(var_seg4_002a)  ' @0x4aa；間接呼叫 id2 模板命中 desc=0x368
+           local_004e = aiGetNumberOfVariables(var_seg4_002a)  ' @0x4c2；間接呼叫 id2 模板命中 desc=0x330
+           var_seg4_0052(current_flag, 3)  ' partial @0x4da；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+           var_seg4_0052(1) = aiGetDiscreteFlag(var_seg4_002a, 1)  ' @0x4ee；間接呼叫 id2 模板命中 desc=0x410
+           var_seg4_0052(2) = aiGetDiscreteFlag(var_seg4_002a, 2)  ' @0x50a；間接呼叫 id2 模板命中 desc=0x410
+           var_seg4_0052(3) = aiGetDiscreteFlag(var_seg4_002a, 3)  ' @0x526；間接呼叫 id2 模板命中 desc=0x410
+           var_seg4_003c = ((var_seg4_003c + var_seg4_001e) + "             Model name: aiNet DLL test 2 (aiCreateModel)")  ' @0x542
+           var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + "Number of model vectors: ") + local_0048)  ' @0x59a
+           var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + "    Number of variables: ") + local_004e)  ' @0x5dc
+           var_seg4_003c = ((var_seg4_003c + var_seg4_001e) + "         Variable names: A,   B,   A xor B")  ' @0x61e
+           var_seg4_003c = ((var_seg4_003c + var_seg4_001e) + "          Discrete flag: ")  ' @0x668
+           var_seg4_003c = (((((var_seg4_003c + Str$(var_seg4_0052(1))) + "    ") + Str$(var_seg4_0052(2))) + "    ") + Str$(var_seg4_0052(3)))  ' @0x6a0；Str$（dispatch id45）；Str$（dispatch id45）；Str$（dispatch id45）
+           var_seg4_005a(current_flag, 3)  ' partial @0x6f8；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+           For local_001a = 1 To aiGetNumberOfModelVectors(var_seg4_002a) Step 1  ' @0x70c；間接呼叫 id2 模板命中 desc=0x368
+               local_001c = aiGetVariableVB(var_seg4_002a, local_001a, 1, local_0060)  ' @0x72c；間接呼叫 id2 模板命中 desc=0x250
+               var_seg4_005a(1)  ' partial @0x74c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               local_001c = aiGetVariableVB(var_seg4_002a, local_001a, 2, local_0060)  ' @0x75a；間接呼叫 id2 模板命中 desc=0x250
+               var_seg4_005a(2)  ' partial @0x77a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               local_001c = aiGetVariableVB(var_seg4_002a, local_001a, 3, local_0060)  ' @0x788；間接呼叫 id2 模板命中 desc=0x250
+               var_seg4_005a(3)  ' partial @0x7a8；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + var_seg4_0020) + Format$(var_seg4_005a(1), "0.0"))  ' @0x7b6
+               var_seg4_003c = ((var_seg4_003c + var_seg4_0022) + Format$(var_seg4_005a(2), "0.0"))  ' @0x7ec
+               var_seg4_003c = ((var_seg4_003c + var_seg4_0022) + Format$(var_seg4_005a(3), "0.0"))  ' @0x81a
+           Next local_001a  ' @0x848
+           local_001c = aiNormalize(var_seg4_002a, var_seg4_0064)  ' @0x854；間接呼叫 id2 模板命中 desc=0x170
+           var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + var_seg4_001e) + "   Penalty coefficient : 1.50")  ' @0x86e
+           var_seg4_003c = ((var_seg4_003c + var_seg4_001e) + "         Penalty method: NEAREST N.")  ' @0x8b2
+           var_seg4_003c = ((((((((var_seg4_003c + var_seg4_001e) + var_seg4_001e) + var_seg4_0020) + "A(inp)") + var_seg4_0022) + "B(inp)") + var_seg4_0022) + "A xor B(out)")  ' @0x8f4
+           var_seg4_0068(current_flag, 3)  ' partial @0x968；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+           For local_001a = 0 To 3 Step 1  ' @0x97c
+               local_001c = aiPrediction(var_seg4_002a, var_seg4_0024((local_001a * 3)), 1.5#, var_seg4_006e)  ' @0x98e；間接呼叫 id2 模板命中 desc=0x218
+               var_seg4_0068(1)  ' partial @0x9c2；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               var_seg4_0068(2)  ' partial @0x9de；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               var_seg4_0068(3)  ' partial @0x9fa；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+               var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + var_seg4_0020) + Format$(var_seg4_0068(1), "0.0000"))  ' @0xa16
+               var_seg4_003c = ((var_seg4_003c + var_seg4_0022) + Format$(var_seg4_0068(2), "0.0000"))  ' @0xa52
+               var_seg4_003c = ((var_seg4_003c + var_seg4_0022) + Format$(var_seg4_0068(3), "0.0000"))  ' @0xa86
+           Next local_001a  ' @0xaba
+           local_001c = aiDenormalize(var_seg4_002a)  ' @0xac6；間接呼叫 id2 模板命中 desc=0x1a8
+           local_001c = aiDeleteModel(var_seg4_002a)  ' @0xadc；間接呼叫 id2 模板命中 desc=0x138
+       End If
+       var_seg4_003c = (((var_seg4_003c + var_seg4_001e) + var_seg4_001e) + "End.")  ' @0xaf2
+   End Sub
+===== FONTPRT2
+-- seg4_Proc6
+       global_006a = ((Left$(global_006a, (local_0072 - 1)) & " on ") & Mid$(global_006a, (local_0076 + 1)))  ' @0x69e
+-- seg4_Proc7
+       If (((Left$(global_007c, 1) = Chr$(34)) Or (Left$(global_007c, 1) = Chr$(0)))) Then  ' @0x8a4
+       global_0092 = Left$(RTrim$(global_0092), (Len(RTrim$(global_0092)) - 1))  ' @0x960
+       global_009a = Left$(global_009a, 1)  ' @0xa94
+       global_000a = Left$(global_000a, 1)  ' @0xb22
+-- seg4_Proc11
+               global_00dc = Left$(local_00de, local_00e0)  ' @0x1212
+-- seg5_Proc2
+       global_000c.prop_06.prop_0d = Left$(var_seg5_000a(global_000c.prop_06).prop_0c, 1)  ' @0x200
+-- FileOpen_Click
+                       global_006a = Left$(global_006a, 1000)  ' @0x2c0
+-- FontPrt_Proc9
+       global_00ca = Left$((global_00aa.prop_06 + 1000), 20)  ' partial @0x518
+-- FileOpen_Click
+       If (((Left$(var_seg8_004c, 1) = "*") And (var_seg8_004c > ""))) Then  ' @0x98a
+-- FontPrt_Proc36
+           var_seg8_01b6 = Left$(local_01b6, 2000)  ' @0x14ee
+                           global_01c6.Print Left$(global_0210, 1)  ' @0x1dcc
+-- buCopy_Click
+       local_003c.prop_0b = (local_003c.prop_0b + Left$(var_seg11_0044(global_0040).prop_00, 1))  ' @0x2
+-- buCopy_Click
+       local_003c.prop_0b = (local_003c.prop_0b + Left$(var_seg12_0044(global_0040).prop_00, 1))  ' @0x2
+-- OKButton_Click
+           If (((Left$(global_004a, 1) = Chr$(34)) Or (Left$(global_004a, 1) = Chr$(0)))) Then  ' @0x38c
+===== TRAP
+-- seg5_Proc1
+       local_0062 = variant_op(local_0062)  ' partial @0x360；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+-- Command1_Click
+       local_0042 = variant_op(local_0042)  ' partial @0x10a；VARIANT_TABLE_OP_GUESS 身分推定（Tier B）
+===== MINICAL
+-- seg4_Proc0
+       ctl_7(1).prop_0b = LTrim$(var_seg4_002c((global_0020 - global_001e)))  ' @0x528
+           ctl_7(local_00a4).prop_0b = LTrim$(var_seg4_002c((((global_0020 + local_00a4) - 1) - global_001e)))  ' @0x5a0
+-- Backtw_Click
+               local_0042.prop_0b = LTrim$(var_seg5_003a((((global_0022 + local_0034) - 1) - global_0030)))  ' @0x220
+               If ((var_seg5_0048(local_0034).prop_0b <> local_0042.prop_0b)) Then  ' @0x250
+               var_seg5_003a((((global_0022 + local_0034) - 1) - global_0030)) = var_seg5_0048(local_0034).prop_0b  ' @0x274
+-- bell_Click
+           global_0076 = var_seg5_0048(global_006a).prop_0b  ' @0x556
+               local_00b0 = var_seg5_0048(global_006a).prop_0b  ' @0x9ba
+               local_00cc = Left$(var_seg5_0048(global_006a).prop_0b, ((local_006c + local_00c0) - 1))  ' @0xd04
+               local_00d0 = Right$(var_seg5_0048(global_006a).prop_0b, ((Len(var_seg5_0048(global_006a).prop_0b) - local_006c) - local_00c4))  ' @0xd34
+               var_seg5_0048(global_006a).prop_0b = (((local_00cc & Format$(local_00c8, "h:mm am/pm")) & "^") & local_00d0)  ' @0xd76
+               global_0076 = var_seg5_0048(global_006a).prop_0b  ' @0xdbe
+           var_seg5_003a((((global_0022 - global_0030) + global_006a) - 1)) = var_seg5_0048(global_006a).prop_0b  ' @0xe9c
+-- DTEXT_GotFocus
+       global_00f2 = var_seg5_0048(local_00f0).prop_0b  ' @0x1340
+-- DTEXT_LostFocus
+       global_00f4 = var_seg5_0048(local_0106).prop_0b  ' @0x1424
+-- Twoweek_Proc14
+               var_seg5_003a((((global_0022 + local_010a) - 1) - global_0030)) = var_seg5_0048(local_010a).prop_0b  ' @0x154e
+-- Form_Load
+       global_0104 = frame_words.TextHeight(var_seg5_0048(3).prop_0b)  ' @0x1db4
+-- Form_QueryUnload
+           local_0042.prop_0b = LTrim$(var_seg5_003a((((global_0022 + local_015a) - 1) - global_0030)))  ' @0x2098
+           If ((var_seg5_0048(local_015a).prop_0b <> local_0042.prop_0b)) Then  ' @0x20c8
+-- Nexttw_Click
+           local_0042.prop_0b = LTrim$(var_seg5_003a((((global_0022 + local_01f0) - 1) - global_0030)))  ' @0x2f40
+           If ((var_seg5_0048(local_01f0).prop_0b <> local_0042.prop_0b)) Then  ' @0x2f70
+           var_seg5_003a((((global_0022 + local_01f0) - 1) - global_0030)) = var_seg5_0048(local_01f0).prop_0b  ' @0x2f94
+-- SaveFile_Click
+           var_seg5_003a((((global_0022 + local_0204) - 1) - global_0030)) = var_seg5_0048(local_0204).prop_0b  ' @0x368a
+               local_0042.prop_0b = var_seg5_003a(local_0204)  ' @0x3702
+               local_020a = LTrim$(RTrim$(local_0042.prop_0b))  ' @0x371a
+           local_0042.prop_0b = var_seg5_003a(local_0204)  ' @0x3a38
+           local_020a = LTrim$(RTrim$(local_0042.prop_0b))  ' @0x3a50
+-- Timer1_Timer
+               var_seg5_003a((((global_0022 + local_021c) - 1) - global_0030)) = var_seg5_0048(local_021c).prop_0b  ' @0x3bc6
+               local_0042.prop_0b = LTrim$(var_seg5_003a((DateSerial(date_part_56(date_now_id61()), date_part_55(date_now_id61()), date_now_id61()) - global_0030)))  ' @0x3e28
+               local_0222 = InStr(1, global_016e.prop_01.prop_0b, Format$(local_00d6.prop_14(0), "h:mm am/pm"))  ' @0x3ed6
+-- Today_Click
+           local_0042.prop_0b = LTrim$(var_seg5_003a((((global_0022 + local_0234) - 1) - global_0030)))  ' @0x42c4
+           If ((var_seg5_0048(local_0234).prop_0b <> local_0042.prop_0b)) Then  ' @0x42f4
+           var_seg5_003a((((global_0022 + local_0234) - 1) - global_0030)) = var_seg5_0048(local_0234).prop_0b  ' @0x4318
+           DTEXT(local_0240).prop_19 = Len(DTEXT(local_0240).prop_0b)  ' @0x4470
+       DTEXT(local_0240).prop_19 = Len(DTEXT(local_0240).prop_0b)  ' @0x44d8
+-- About_Click
+       local_003a.prop_0b = "Program Information and Help."  ' @0x6a
+-- Backtw_Click
+       local_003a.prop_0b = "Move the calendar back two weeks. Keyboard shortcut is Page Up Key."  ' @0xea
+-- bell_Click
+       local_003a.prop_0b = "Set an alarm.  If text is highlighted, an alarm entry box will popup to allow you to set an alarm.  If no text is highlighted, the current alarm list will pop up."  ' @0x158
+-- ChangeView_Click
+       local_003a.prop_0b = "Set view preferences, purge unwanted data to conserve memory, and set early alarm and sound preferences. "  ' @0x2b8
+-- copyb_Click
+       local_003a.prop_0b = "Copy text.  Keyboard Shortcut is Ctrl C."  ' @0x394
+-- CutB_Click
+       local_003a.prop_0b = "Cut text.  Keyboard Shortcut is Ctrl X."  ' @0x420
+-- Find_Click
+       local_003a.prop_0b = "Search for text entered in the Calendar."  ' @0x4aa
+-- NavButton_Click
+       local_003a.prop_0b = "Pops up a small monthly calendar that can be used to quickly move to a new date on the calendar"  ' @0x598
+-- Nexttw_Click
+       local_003a.prop_0b = "Advance the calendar two weeks. Keyboard shortcut is Page Down Key."  ' @0x65a
+-- PasteB_Click
+       local_003a.prop_0b = "Paste from the clipboard.  Keyboard Shortcut is Ctrl V or Shift Insert."  ' @0x700
+-- PrintButton_Click
+       local_003a.prop_0b = "Prints a schedule of events between two given dates."  ' @0x7aa
+-- SaveFile_Click
+       local_003a.prop_0b = "Save changes to the hard disk.  Events and alarms are stored in the Minical.dat file.  The Minical.dat file should always be located in the same directory as the Minical.exe file."  ' @0x842
+-- Today_Click
+       local_003a.prop_0b = "Move to today's date.  Keyboard shortcut is Home Key."  ' @0x958
+-- UndoB_Click
+       local_003a.prop_0b = "Undo the last cut, copy, paste, or delete text.  Keyboard Shortcut is Ctrl Z."  ' @0x9f0
+-- Command3_Click
+       local_002e.prop_0b = 64  ' @0x50
+-- Form_Load
+       local_003a.prop_0b = Format$(global_0036, "m/d/yy")  ' @0xc0
+-- PrintOK_Click
+       If ((local_003a.prop_0b <> -1)) = False Then GoTo Label_01d6  ' 保留標籤：partial_if；partial@0xec
+       MsgBox (("<" & local_003a.prop_0b) & "> is not a valid date for the starting date."), 16, "Mini Calendar"  ' @0x100
+       If ((Len(local_003a.prop_0b) > 0)) Then  ' @0x17e
+           local_003a.prop_1a = Len(local_003a.prop_0b)
+       If ((local_0040.prop_0b <> -1)) = False Then GoTo Label_02be  ' 保留標籤：partial_if；partial@0x1d6
+       MsgBox (("<" & local_0040.prop_0b) & "> is not a valid date for the ending date."), 16, "Mini Calendar"  ' @0x1ea
+       If ((Len(local_0040.prop_0b) > 0)) Then  ' @0x266
+           local_0040.prop_1a = Len(local_0040.prop_0b)
+           If ((Command3(local_0044).prop_0b <> global_0056.prop_28.prop_0b)) Then  ' @0x308
+           var_seg10_004e((((global_0048 + local_0044) - 1) - global_004a)) = Command3(local_0044).prop_0b  ' @0x334
+       local_005a = (local_003a.prop_0b - global_004a)  ' @0x378
+       local_005e = (local_0040.prop_0b - global_004a)  ' @0x392
+       global_0068.Print ((("Schedule For " & Format$(local_003a.prop_0b, "mmmm d, yyyy")) & " to ") & Format$(local_0040.prop_0b, "mmmm d, yyyy"))  ' @0x460
+           local_006c.prop_0b = LTrim$(var_seg10_004e(local_0044))  ' @0x53c
+           If ((local_006c.prop_0b <> "")) Then  ' @0x556
+               local_0070 = local_006c.prop_0b  ' @0x63a
+-- PurgeOK_Click
+       If ((local_00c6.prop_0b = -1)) = False Then GoTo Label_0c2e  ' 保留標籤：partial_if；partial@0x8f6
+       local_00ca = MsgBox((("Are you sure you want to delete all calendar event data on or before " & Format$(local_00c6.prop_0b, "mmmm d, yyyy")) & "?"), 36, "Purge Data")  ' @0x90a
+           var_seg11_00ce = DateSerial(date_part_56(local_00c6.prop_0b), date_part_55(local_00c6.prop_0b), local_00c6.prop_0b)  ' @0x9c2
+           local_00e2 = Int((Format$(local_00c6.prop_0b, "w") - 1))  ' @0xae8
+           MsgBox (("All data on or before " & Format$(local_00c6.prop_0b, "mmmm d, yyyy")) & " has been deleted."), 64, "Mini Calendar"  ' @0xb92
+       local_00c6.prop_1a = Len(local_00c6.prop_0b)  ' @0xc98
+-- R1Clear_Click
+       local_00ea.prop_0b = ""  ' @0xd46
+       local_00f0.prop_0b = "h:mm am/pm"  ' @0xd72
+-- R2Clear_Click
+       local_0100.prop_0b = ""  ' @0xe36
+       local_0106.prop_0b = "h:mm am/pm"  ' @0xe62
+-- RepeatOK_Click
+           local_0114 = date_convert_id52(local_00f0.prop_0b)
+           local_0114 = date_convert_id52(local_0106.prop_0b)
+       global_00bc = local_00f0.prop_0b  ' @0xf94
+       global_00be = local_0106.prop_0b  ' @0xfa4
+       global_00c0 = local_00ea.prop_0b  ' @0xfd2
+       global_00c2 = local_0100.prop_0b  ' @0xfe2
+           MsgBox (("<" & local_00f0.prop_0b) & "> is not a valid time for repeating alarm #1.  (Do not use the ^ for repeating alarms)"), 0, -1
+           MsgBox (("<" & local_0106.prop_0b) & "> is not a valid time for repeating alarm #2.  (Do not use the ^ for repeating alarms)"), 0, -1
+-- Label1_Click
+               If ((Label6(local_0052).prop_0b <> global_0064.prop_28.prop_0b)) Then  ' @0x30a
+               var_seg12_005c((((global_0056 + local_0052) - 1) - global_0058)) = Label6(local_0052).prop_0b  ' @0x336
+                   Label6(local_0078).prop_19 = Len(Label6(local_0078).prop_0b)  ' @0x5ba
+               Label6(local_0078).prop_19 = Len(Label6(local_0078).prop_0b)  ' @0x622
+-- TodayButton_Click
+           If ((Label6(local_0082).prop_0b <> global_0064.prop_28.prop_0b)) Then  ' @0x716
+           var_seg12_005c((((global_0056 + local_0082) - 1) - global_0058)) = Label6(local_0082).prop_0b  ' @0x742
+           Label6(local_008e).prop_19 = Len(Label6(local_008e).prop_0b)  ' @0x88e
+       Label6(local_008e).prop_19 = Len(Label6(local_008e).prop_0b)  ' @0x8f6

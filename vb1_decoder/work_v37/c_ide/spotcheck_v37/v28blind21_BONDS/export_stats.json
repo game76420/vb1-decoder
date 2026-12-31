@@ -1,0 +1,590 @@
+{
+ "parsed_props": 1441,
+ "exported_named": 1379,
+ "exported_comment": 62,
+ "lost_props": 0,
+ "inferred_lines": 3,
+ "inferred_prop_names": 899,
+ "name_known": 1379,
+ "resolved_props": 60,
+ "resolved_by_kind": {
+  "internal_blank_slot": 24,
+  "container_marker": 17,
+  "picture_sentinel": 10,
+  "menu_structural": 9
+ },
+ "tail_comments": 10,
+ "controls": 183,
+ "controls_generated_name": 0,
+ "controls_vbx": 77,
+ "controls_unknown_class": 0,
+ "pictures": 29,
+ "picture_bytes": 56462,
+ "picture_sentinel": 10,
+ "procs": 163,
+ "procs_exported": 163,
+ "declares": 25,
+ "declares_comment": 8,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 15,
+ "modules_bas": 3,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 778,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 3604,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 6430,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 9256,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 12082,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 14908,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 17734,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 20560,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 23386,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 26212,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 29038,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 31864,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 34690,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicDown",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 37516,
+   "bytes": 2806,
+   "record_bytes": 2826,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:PicBtn",
+   "property": "PicUp",
+   "format": "BMP",
+   "form": "List",
+   "frx": "List.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "add",
+   "frx": "add.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "DelWarn",
+   "frx": "DelWarn.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "PrtCash",
+   "frx": "PrtCash.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Form2",
+   "frx": "Form2.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "SetRate",
+   "frx": "SetRate.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Register",
+   "frx": "Register.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Logo",
+   "frx": "Logo.frx"
+  },
+  {
+   "offset": 778,
+   "bytes": 6454,
+   "record_bytes": 6466,
+   "record_kind": "vb6-picture-lt",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "Logo",
+   "frx": "Logo.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Graph",
+   "frx": "Graph.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "EmptyWarn",
+   "frx": "EmptyWarn.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "OpenFile",
+   "frx": "OpenFile.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "PrtForm",
+   "frx": "PrtForm.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "DateForm",
+   "frx": "DateForm.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "UserData",
+   "frx": "UserData.frx"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.957,
+ "prop_name_known_ratio": 0.957,
+ "prop_resolved_ratio": 0.9986,
+ "ide_risks": [
+  {
+   "file": "add.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 add TabIndex=11 重複: VB.Label Label6, VB.Label Label11"
+  },
+  {
+   "file": "add.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 add TabIndex=9 重複: VB.Label Label4, VB.Label Label1"
+  },
+  {
+   "file": "Graph.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 Graph TabIndex=0 重複: SSPanel Xlabel, VB.CommandButton Command3"
+  }
+ ],
+ "ide_risk_count": 3,
+ "ide_risk_forms": 2,
+ "vb_version": 1,
+ "target": "VB6",
+ "project_file": "BONDS.vbp",
+ "form_files": [
+  {
+   "form": "List",
+   "name": "List",
+   "file": "List.frm",
+   "frx": "List.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 42,
+   "module_matched": true
+  },
+  {
+   "form": "add",
+   "name": "add",
+   "file": "add.frm",
+   "frx": "add.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 19,
+   "module_matched": true
+  },
+  {
+   "form": "DelWarn",
+   "name": "DelWarn",
+   "file": "DelWarn.frm",
+   "frx": "DelWarn.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 3,
+   "module_matched": true
+  },
+  {
+   "form": "PrtCash",
+   "name": "PrtCash",
+   "file": "PrtCash.frm",
+   "frx": "PrtCash.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  },
+  {
+   "form": "Form2",
+   "name": "Form2",
+   "file": "Form2.frm",
+   "frx": "Form2.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 0,
+   "module_matched": true
+  },
+  {
+   "form": "SetRate",
+   "name": "SetRate",
+   "file": "SetRate.frm",
+   "frx": "SetRate.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 20,
+   "module_matched": true
+  },
+  {
+   "form": "Register",
+   "name": "Register",
+   "file": "Register.frm",
+   "frx": "Register.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 11,
+   "module_matched": true
+  },
+  {
+   "form": "Logo",
+   "name": "Logo",
+   "file": "Logo.frm",
+   "frx": "Logo.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 9,
+   "module_matched": true
+  },
+  {
+   "form": "Graph",
+   "name": "Graph",
+   "file": "Graph.frm",
+   "frx": "Graph.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 20,
+   "module_matched": true
+  },
+  {
+   "form": "EmptyWarn",
+   "name": "EmptyWarn",
+   "file": "EmptyWarn.frm",
+   "frx": "EmptyWarn.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 2,
+   "module_matched": true
+  },
+  {
+   "form": "OpenFile",
+   "name": "OpenFile",
+   "file": "OpenFile.frm",
+   "frx": "OpenFile.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  },
+  {
+   "form": "PrtForm",
+   "name": "PrtForm",
+   "file": "PrtForm.frm",
+   "frx": "PrtForm.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  },
+  {
+   "form": "CashIn",
+   "name": "CashIn",
+   "file": "CashIn.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 15,
+   "module_matched": true
+  },
+  {
+   "form": "DateForm",
+   "name": "DateForm",
+   "file": "DateForm.frm",
+   "frx": "DateForm.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 6,
+   "module_matched": true
+  },
+  {
+   "form": "UserData",
+   "name": "UserData",
+   "file": "UserData.frm",
+   "frx": "UserData.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 12,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": null,
+   "file": "Module1.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module6.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module7.bas",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "VBPICBTN.VBX",
+  "SS3D2.VBX",
+  "SS3D3.VBX",
+  "SS3D.VBX",
+  "BOND.BAS",
+  "LIST.FRM",
+  "ADD.FRM",
+  "DELWARN.FRM",
+  "PRTCASH.FRM",
+  "3D_DRAW.BAS",
+  "EXPLODIT.BAS",
+  "MESSAGE.FRM",
+  "SETRATE.FRM",
+  "REGISTER.FRM",
+  "LOGO.FRM",
+  "GRAPH.FRM",
+  "EMPTYWAR.FRM",
+  "OPENFILE.FRM",
+  "PRTFORM.FRM",
+  "CASH.FRM",
+  "DATE.FRM",
+  "USERDATA.FRM"
+ ],
+ "vbx_files": [
+  "VBPICBTN.VBX",
+  "SS3D2.VBX",
+  "SS3D3.VBX",
+  "SS3D.VBX"
+ ],
+ "vbx_classes": [
+  "VBX:PicBtn",
+  "VBX:SSCheck",
+  "VBX:SSCombo",
+  "VBX:SSCommand",
+  "VBX:SSDir",
+  "VBX:SSDrive",
+  "VBX:SSFile",
+  "VBX:SSFrame",
+  "VBX:SSList",
+  "VBX:SSMenu",
+  "VBX:SSOption",
+  "VBX:SSPanel"
+ ],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "List",
+ "icon_form": "List",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 163,
+  "pseudo_statements": 3049,
+  "pseudo_restored": 2602,
+  "forms": 15
+ }
+}

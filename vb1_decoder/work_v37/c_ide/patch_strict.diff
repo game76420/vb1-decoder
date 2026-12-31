@@ -1,0 +1,65 @@
+--- ../../work_v36/c_ide/strict_checker_v36.py	2026-12-30 23:45:54.218846917 +0000
++++ strict_checker_v37.py	2026-12-31 03:12:55.315717659 +0000
+@@ -334,6 +334,7 @@
+             else: chk("frm_version_target",vm.group(1) in ("1.00","2.00"),f"{fname} VERSION {vm.group(1)}")
+         # Object 標頭 (VB6) 必須在 VERSION 後、Begin 前
+         depth=0; root=None; names={}; frx_spans={}; design_done=False
++        _seen_index=set()  # v37-C frm_index_unique
+         stack=[]  # [class, set(props), name, Index值] v27-C 節點追蹤
+         nodes=[]  # (name_lower, class, Index值)
+         for ln in flines:
+@@ -470,6 +471,30 @@
+                                 "BorderWidth","Columns","HelpContextID"):
+                         chk("frm_nonnegative_prop",_iv>=0,
+                             f"{fname} {_cls}.{prop}={_v0}")
++                    # v37-C: 逐欄值域擴項 (公開規格+277支稽核
++                    # audit_fields_v37: TabIndex 22,708/Index
++                    # 9,054 全非負、Interval max 65,000、
++                    # MaxLength max 4,096; 新檢查分母增加,
++                    # 非匯出品質提升, 分開揭露)
++                    if prop=="Interval":
++                        chk("frm_interval_max",_iv<=65535,
++                            f"{fname} {_cls}.Interval={_v0}")
++                    if prop=="MaxLength" and _cls.rsplit(".",1)[-1]=="TextBox":
++                        chk("frm_maxlength_max",_iv<=65535,
++                            f"{fname} {_cls}.MaxLength={_v0}")
++                # v37-C: TabIndex/Index 全類別 (含 VBX) 非負/唯一
++                if re.fullmatch(r"-?\d+",_v0) and prop in ("TabIndex","Index"):
++                    _iv2=int(_v0)
++                    if prop=="TabIndex":
++                        chk("frm_tabindex_nonneg",_iv2>=0,
++                            f"{fname} {_cls}.TabIndex={_v0}")
++                    else:
++                        chk("frm_index_nonneg",_iv2>=0,
++                            f"{fname} {_cls}.Index={_v0}")
++                        _ik=(stack[-1][2].lower(),_iv2) if stack else None
++                        chk("frm_index_unique",_ik not in _seen_index,
++                            f"{fname} dup {_cls} Index={_v0}")
++                        if _ik: _seen_index.add(_ik)
+                 if prop in ("Left","Top","ClientLeft","ClientTop",
+                             "ClientWidth","ClientHeight"):
+                     chk("geom_prop_numeric",
+@@ -565,6 +590,13 @@
+                 continue
+             if s and depth>0:
+                 chk("frm_line_known",False,f"{fname} unknown line: {s[:70]}")
++        # v37-C: 行長上限 1024 (稽核 max 994) 與單表單控制項
++        # 名上限 254 (稽核 max 154); 每表單各計 1 項避免灌分母
++        chk("frm_line_length",
++            all(len(x.rstrip("\r"))<=1024 for x in flines),
++            fname+" line>1024")
++        chk("frm_control_name_count",len(names)<=254,
++            f"{fname} control names {len(names)}>254")
+         chk("frm_blocks_closed",depth==0,f"{fname} depth={depth}")
+         chk("frm_root_present",root is not None,fname+" no root")
+         _subs=len(re.findall(r"(?mi)^\s*(?:Public\s+|Private\s+)?(?:Sub|Function)\s+\w+",text))
+@@ -784,6 +816,9 @@
+         if not os.path.isfile(path): continue
+         data=open(path,"rb").read(); text=_text_checks(chk,f,data)
+         chk("bas_crlf",_lines_crlf(data),f+" not CRLF")
++        chk("bas_line_length",  # v37-C 同 frm_line_length
++            all(len(x.rstrip("\r"))<=1024
++                for x in text.split("\n")),f+" line>1024")
+         chk("code_string_literals_closed",
+             _strings_closed(text),f+" unclosed string literal")
+         for _dm in re.finditer(r"(?mi)^\s*Declare\s+(?:Sub|Function)\b.*$",text):

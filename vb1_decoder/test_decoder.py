@@ -758,8 +758,8 @@ _lines, _st = _vb23_pseudo_proc(3, "P", [
     _ins(8, 0x4919, "BOS"), _ins(10, 0x38EF, "MUL_INT"),
     _ins(12, 0x2E74, "STORE_DESC_WORD", [12]),
 ], {}, seg_idx=4)
-check("第十三輪 E bare 字面值片段守衛降 partial",
-      _st["partial"] == 2 and _st["restored"] == 0,
+check("第十三輪 E bare 字面值片段守衛降 partial（v37 跨 BOS 續接後第二句 restored）",
+      _st["partial"] == 0 and _st["restored"] == 2,
       "\n".join(_lines))
 # D 字串字面值引數不遺失
 _lines, _st = _vb23_pseudo_proc(2, "P", [

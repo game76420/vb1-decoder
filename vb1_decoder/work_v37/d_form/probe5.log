@@ -1,0 +1,52 @@
+
+== work_v6/samples/vb3/noisy-video-poker/THREED.VBX models=6
+  SSCheck defname=Check3D parent=None nprops=32
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'ForeColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'Caption'), (12, 'FontName'), (13, 'FontSize'), (14, 'FontBold'), (15, 'FontItalic'), (16, 'FontStrikethru'), (17, 'FontUnderline'), (18, 'common-22'), (19, 'common-23'), (20, 'TabIndex'), (21, 'common-25'), (22, 'common-26'), (23, 'Alignment'), (24, 'Value'), (25, '(About)'), (26, 'Font3D'), (27, 'common-3'), (28, 'common-32'), (29, 'common-41'), (30, 'common-42'), (31, 'common-43')]
+  SSFrame defname=Frame3D parent=None nprops=29
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'ForeColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'Caption'), (12, 'FontName'), (13, 'FontSize'), (14, 'FontBold'), (15, 'FontItalic'), (16, 'FontStrikethru'), (17, 'FontUnderline'), (18, 'common-22'), (19, 'common-23'), (20, 'TabIndex'), (21, 'common-26'), (22, 'Alignment'), (23, '(About)'), (24, 'ShadowColor'), (25, 'Font3D'), (26, 'ShadowStyle'), (27, 'common-3'), (28, 'common-32')]
+  SSCommand defname=Command3D parent=Button nprops=33
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'ForeColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'Caption'), (12, 'FontName'), (13, 'FontSize'), (14, 'FontBold'), (15, 'FontItalic'), (16, 'FontStrikethru'), (17, 'FontUnderline'), (18, 'common-22'), (19, 'common-23'), (20, 'TabIndex'), (21, 'common-25'), (22, 'common-26'), (23, 'Picture'), (24, 'BevelWidth'), (25, 'RoundedCorners'), (26, 'Outline'), (27, 'AutoSize'), (28, '(About)'), (29, 'Font3D'), (30, 'Value'), (31, 'common-3'), (32, 'common-32')]
+  SSPanel defname=Panel3D parent=None nprops=44
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'BackColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'common-22'), (12, 'common-23'), (13, 'TabIndex'), (14, 'common-26'), (15, 'Caption'), (16, 'FontName'), (17, 'FontSize'), (18, 'FontBold'), (19, 'FontItalic'), (20, 'FontStrikethru'), (21, 'FontUnderline'), (22, 'ForeColor'), (23, 'BevelWidth'), (24, 'BorderWidth'), (25, 'BevelOuter'), (26, 'BevelInner'), (27, 'RoundedCorners'), (28, 'Outline'), (29, '(About)'), (30, 'FloodType'), (31, 'FloodColor'), (32, 'FloodPercent'), (33, 'ShadowColor'), (34, 'FloodShowPct'), (35, 'Font3D'), (36, 'Alignment'), (37, 'AutoSize'), (38, 'common-3'), (39, 'common-32'), (40, 'common-39'), (41, 'common-41'), (42, 'common-42'), (43, 'common-43')]
+  SSOption defname=Option3D parent=None nprops=29
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'ForeColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'Caption'), (12, 'FontName'), (13, 'FontSize'), (14, 'FontBold'), (15, 'FontItalic'), (16, 'FontStrikethru'), (17, 'FontUnderline'), (18, 'common-22'), (19, 'common-23'), (20, 'TabIndex'), (21, 'common-25'), (22, 'common-26'), (23, 'Alignment'), (24, 'Value'), (25, '(About)'), (26, 'Font3D'), (27, 'common-3'), (28, 'common-32')]
+  SSRibbon defname=GroupPush3D parent=None nprops=28
+    [(0, 'Name'), (1, 'Index'), (2, 'common-21'), (3, 'BackColor'), (4, 'common-6'), (5, 'common-7'), (6, 'common-8'), (7, 'common-9'), (8, 'Enabled'), (9, 'Visible'), (10, 'common-12'), (11, 'common-22'), (12, 'common-23'), (13, 'common-26'), (14, 'Value'), (15, 'GroupNumber'), (16, 'GroupAllowAllUp'), (17, 'PictureUp'), (18, 'PictureDn'), (19, 'PictureDnChange'), (20, 'AutoSize'), (21, 'RoundedCorners'), (22, '(About)'), (23, 'PictureDisabled'), (24, 'BevelWidth'), (25, 'Outline'), (26, 'common-3'), (27, 'common-32')]
+
+== work_v6/samples/vb3/game-of-the-amazons/CMDIALOG.VBX models=0
+
+== work_v13/blind/samples/BENV232_ZIP/extracted/CMDIALOG.VBX models=0
+
+== VBX:SSPanel back/backconf/backdef/caption_nonempty
+255 ('#c0c0c0', '證實', None, False)
+196 ('#c0c0c0', '證實', None, True)
+45 (None, '未解', None, False)
+34 (None, '未解', None, True)
+30 ('#ffff80', '證實', None, False)
+5 ('#808080', '證實', None, False)
+4 ('#ffffff', '證實', None, False)
+4 ('#ffffff', '證實', None, True)
+2 ('#000080', '證實', None, False)
+2 ('#0000ff', '證實', None, False)
+2 ('#808080', '證實', None, True)
+1 ('#008000', '證實', None, False)
+1 ('#404040', '證實', None, False)
+1 ('#ffffe0', '證實', None, False)
+1 ('#004040', '證實', None, False)
+
+== VBX:SSCommand back/backconf/backdef/caption_nonempty
+222 (None, '未解', None, True)
+108 (None, '未解', None, False)
+
+== VBX:SSFrame back/backconf/backdef/caption_nonempty
+69 (None, '未解', None, True)
+13 (None, '未解', None, False)
+
+== VBX:SSRibbon back/backconf/backdef/caption_nonempty
+55 ('#ffffff', '證實', None, False)
+16 ('#c0c0c0', '證實', None, False)
+
+== VBX:Label3D back/backconf/backdef/caption_nonempty
+56 ('#c0c0c0', '證實', None, False)
+54 ('#c0c0c0', '證實', None, True)
+3 ('#008080', '證實', None, False)

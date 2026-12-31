@@ -1,0 +1,241 @@
+{
+ "parsed_props": 837,
+ "exported_named": 803,
+ "exported_comment": 34,
+ "lost_props": 0,
+ "inferred_lines": 10,
+ "inferred_prop_names": 0,
+ "name_known": 803,
+ "resolved_props": 34,
+ "resolved_by_kind": {
+  "container_marker": 24,
+  "menu_structural": 3,
+  "menu_shortcut_encoded": 4,
+  "picture_sentinel": 3
+ },
+ "tail_comments": 155,
+ "controls": 146,
+ "controls_generated_name": 0,
+ "controls_vbx": 0,
+ "controls_unknown_class": 0,
+ "pictures": 5,
+ "picture_bytes": 3830,
+ "picture_sentinel": 3,
+ "procs": 93,
+ "procs_exported": 93,
+ "declares": 0,
+ "declares_comment": 0,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 9,
+ "modules_bas": 5,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "trio",
+   "frx": "trio.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "RegisterBox",
+   "frx": "Register.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "HelpBox",
+   "frx": "HelpBox.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "AboutBox",
+   "frx": "AboutBox.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "ContactBox",
+   "frx": "ContactB.FRX"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9594,
+ "prop_name_known_ratio": 0.9594,
+ "prop_resolved_ratio": 1.0,
+ "ide_risks": [
+  {
+   "file": "HallOfFa.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 HallOfFame TabIndex=4 重複: Label PlayerName, Label Title4"
+  }
+ ],
+ "ide_risk_count": 1,
+ "ide_risk_forms": 1,
+ "vb_version": 2,
+ "target": "VB2 text (VERSION 2.00)",
+ "project_file": "TRIO.MAK",
+ "form_files": [
+  {
+   "form": "trio",
+   "name": "trio",
+   "file": "trio.FRM",
+   "frx": "trio.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 34,
+   "module_matched": true
+  },
+  {
+   "form": "answers",
+   "name": "answers",
+   "file": "answers.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 11,
+   "module_matched": true
+  },
+  {
+   "form": "RegisterBox",
+   "name": "RegisterBox",
+   "file": "Register.FRM",
+   "frx": "Register.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  },
+  {
+   "form": "HelpBox",
+   "name": "HelpBox",
+   "file": "HelpBox.FRM",
+   "frx": "HelpBox.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 13,
+   "module_matched": true
+  },
+  {
+   "form": "AboutBox",
+   "name": "AboutBox",
+   "file": "AboutBox.FRM",
+   "frx": "AboutBox.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  },
+  {
+   "form": "HallOfFame",
+   "name": "HallOfFame",
+   "file": "HallOfFa.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 53,
+   "module_matched": true
+  },
+  {
+   "form": "SelectGame",
+   "name": "SelectGame",
+   "file": "SelectGa.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "EnterHighScore",
+   "name": "EnterHighScore",
+   "file": "EnterHig.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "ContactBox",
+   "name": "ContactBox",
+   "file": "ContactB.FRM",
+   "frx": "ContactB.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": "seg4",
+   "file": "Module1.BAS",
+   "generated_name": true
+  },
+  {
+   "module": "seg5",
+   "file": "Module2.BAS",
+   "generated_name": true
+  },
+  {
+   "module": "seg6",
+   "file": "Module3.BAS",
+   "generated_name": true
+  },
+  {
+   "module": "seg7",
+   "file": "Module4.BAS",
+   "generated_name": true
+  },
+  {
+   "module": "seg8",
+   "file": "Module5.BAS",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "TRIO.FRM",
+  "ANSWERS.FRM",
+  "REGISTER.FRM",
+  "HELPBOX.FRM",
+  "ABOUTBOX.FRM",
+  "HALL.FRM",
+  "SELECT.FRM",
+  "ENTER.FRM",
+  "CONTACT.FRM"
+ ],
+ "vbx_files": [],
+ "vbx_classes": [],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "trio",
+ "icon_form": "trio",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 93,
+  "pseudo_statements": 658,
+  "pseudo_restored": 654,
+  "forms": 9
+ }
+}

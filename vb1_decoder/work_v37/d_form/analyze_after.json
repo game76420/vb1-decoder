@@ -1,0 +1,6482 @@
+{
+ "label": "after",
+ "subsets": {
+  "all92": {
+   "n": 92,
+   "counter": {
+    "forms": 780,
+    "geom_controls": 11977,
+    "clean_drawn_old": 10646,
+    "clean_drawn_new": 10363,
+    "overlap_parent_child_old": 3112,
+    "overlap_parent_child_new": 2955,
+    "text_shown_old": 5774,
+    "text_shown_new": 5625,
+    "visible_false_hidden": 1100,
+    "overlap_nonparent_old": 3295,
+    "overlap_nonparent_new": 2245,
+    "text_overflow_v17_old": 580,
+    "text_overflow_v17_new": 568,
+    "staging_hidden": 231,
+    "text_overflow_wrap_old": 267,
+    "text_overflow_wrap_new": 260,
+    "vbx_visible_false_hidden": 151,
+    "hidden_ancestor_hidden": 283
+   },
+   "overlap_cat": {
+    "B_container_contains": 447,
+    "E2_decor_overlap": 152,
+    "A_ancestor_descendant": 1209,
+    "C_same_rect_stacked": 48,
+    "E1_decor_contains": 329,
+    "F_interactive_candidate": 60
+   },
+   "census": {
+    "font_cls": {
+     "('Menu', 'none')": 2758,
+     "('Label', 'none')": 2656,
+     "('?', 'none')": 2487,
+     "('Label', 'parsed')": 1244,
+     "('CommandButton', 'none')": 1243,
+     "('PictureBox', 'none')": 1022,
+     "('TextBox', 'none')": 936,
+     "('Image', 'none')": 707,
+     "('Form', 'none')": 703,
+     "('VBX:SSPanel', 'none')": 464,
+     "('OptionButton', 'none')": 371,
+     "('CheckBox', 'none')": 359,
+     "('CommandButton', 'parsed')": 336,
+     "('TextBox', 'parsed')": 246,
+     "('Line', 'none')": 239,
+     "('VBX:SSCommand', 'parsed')": 181,
+     "('Frame', 'none')": 180,
+     "('ComboBox', 'none')": 174,
+     "('ListBox', 'none')": 163,
+     "('VBX:SSCommand', 'none')": 149,
+     "('VBX:MhCardDeck', 'none')": 148,
+     "('Shape', 'none')": 134,
+     "('VBX:SSPanel', 'parsed')": 119,
+     "('Timer', 'none')": 113,
+     "('VBX:Label3D', 'none')": 104,
+     "('Form', 'parsed')": 77,
+     "('VBX:SSRibbon', 'none')": 71,
+     "('VBX:SSCheck', 'none')": 67,
+     "('VBX:SSOption', 'none')": 65,
+     "('VBX:SSFrame', 'none')": 52,
+     "('OptionButton', 'parsed')": 44,
+     "('DirListBox', 'none')": 38,
+     "('PictureBox', 'parsed')": 36,
+     "('VBX:CommonDialog', 'none')": 35,
+     "('VScrollBar', 'none')": 34,
+     "('DriveListBox', 'none')": 34,
+     "('FileListBox', 'none')": 32,
+     "('ListBox', 'parsed')": 32,
+     "('VBX:VideoSoftElastic', 'none')": 32,
+     "('VBX:SSFrame', 'parsed')": 30,
+     "('HScrollBar', 'none')": 29,
+     "('VBX:Grid', 'none')": 25,
+     "('CheckBox', 'parsed')": 18,
+     "('Frame', 'parsed')": 16,
+     "('VBX:Grid', 'parsed')": 12,
+     "('VBX:Mh3dButn', 'none')": 11,
+     "('VBX:MMControl', 'none')": 10,
+     "('VBX:SSOption', 'parsed')": 10,
+     "('VBX:PictureClip', 'none')": 9,
+     "('VBX:Label3D', 'parsed')": 9,
+     "('VBX:CGroupBox', 'none')": 9,
+     "('ComboBox', 'parsed')": 7,
+     "('VBX:vsInForm', 'parsed')": 7,
+     "('VBX:Spin', 'none')": 6,
+     "('VBX:GRAPH', 'none')": 4,
+     "('DriveListBox', 'parsed')": 4,
+     "('VBX:SSCheck', 'parsed')": 3,
+     "('VBX:CSFORM', 'none')": 3,
+     "('DirListBox', 'parsed')": 3,
+     "('VBX:csPicture', 'none')": 3,
+     "('VBX:ClfFld100', 'none')": 2,
+     "('VBX:MhThreed', 'none')": 2,
+     "('VBX:MDIChild', 'none')": 2,
+     "('VBX:MhState', 'none')": 2,
+     "('VBX:StatusBar', 'parsed')": 2,
+     "('VBX:MhTool', 'none')": 2,
+     "('VBX:MhCommand', 'none')": 2,
+     "('VBX:MhFileList', 'parsed')": 2,
+     "('VBX:MsgBlaster', 'none')": 2,
+     "('VBX:TxtWnd', 'none')": 1,
+     "('VBX:MhInvisible', 'none')": 1,
+     "('Data', 'none')": 1,
+     "('VBX:HMeter', 'none')": 1,
+     "('VBX:MhSpread', 'none')": 1,
+     "('VBX:MhInput', 'none')": 1,
+     "('VBX:MHChart', 'none')": 1,
+     "('VBX:vsPrinter', 'none')": 1,
+     "('VBX:VideoSoftAwk', 'none')": 1,
+     "('VBX:VideoSoftIndexTab', 'parsed')": 1,
+     "('VBX:vsPrinter', 'missed_in_props')": 1,
+     "('VBX:Gauge', 'none')": 1,
+     "('VBX:CurTimeCtl', 'none')": 1,
+     "('FileListBox', 'parsed')": 1,
+     "('VBX:SSMenu', 'none')": 1,
+     "('VBX:SSDir', 'none')": 1,
+     "('VBX:SSDrive', 'none')": 1,
+     "('VBX:SSFile', 'none')": 1,
+     "('VBX:VBAScroll', 'none')": 1,
+     "('VBX:Mh3dCalendar', 'none')": 1,
+     "('VBX:MhFileList', 'none')": 1,
+     "('VBX:ImageMan', 'none')": 1,
+     "('VBX:VBMailslots', 'none')": 1,
+     "('VBX:VBMsg', 'none')": 1,
+     "('VBX:Init', 'none')": 1,
+     "('VBX:CSPict', 'none')": 1
+    },
+    "font_missed": {
+     "('VBX:vsPrinter', (4,))": 1
+    },
+    "font_names_top": [
+     [
+      "MS Sans Serif",
+      1435
+     ],
+     [
+      "Helv",
+      354
+     ],
+     [
+      "Arial",
+      260
+     ],
+     [
+      "Times New Roman",
+      82
+     ],
+     [
+      "System",
+      62
+     ],
+     [
+      "Chicago",
+      44
+     ],
+     [
+      "Fixedsys",
+      31
+     ],
+     [
+      "Courier New",
+      28
+     ],
+     [
+      "Courier",
+      22
+     ],
+     [
+      "MS Serif",
+      21
+     ],
+     [
+      "GillSans",
+      17
+     ],
+     [
+      "TimesNewRomanPS",
+      13
+     ],
+     [
+      "Monotype Corsiva",
+      11
+     ],
+     [
+      "Wingdings",
+      10
+     ],
+     [
+      "Terminal",
+      9
+     ],
+     [
+      "Dingbats1",
+      9
+     ],
+     [
+      "Tms Rmn",
+      7
+     ],
+     [
+      "Small Fonts",
+      6
+     ],
+     [
+      "Minstrel",
+      3
+     ],
+     [
+      "Americo Outline",
+      3
+     ],
+     [
+      "Modern",
+      2
+     ],
+     [
+      "Wedgie",
+      2
+     ],
+     [
+      "Kaplan",
+      2
+     ],
+     [
+      "CG Times",
+      2
+     ],
+     [
+      "Roman",
+      1
+     ]
+    ],
+    "border_cls": {
+     "('Label', 'not_stored')": 3196,
+     "('TextBox', 'not_stored')": 950,
+     "('Label', 'parsed')": 704,
+     "('Image', 'not_stored')": 571,
+     "('Form', 'parsed')": 570,
+     "('PictureBox', 'parsed')": 544,
+     "('PictureBox', 'not_stored')": 514,
+     "('TextBox', 'parsed')": 232,
+     "('Line', 'not_stored')": 231,
+     "('Form', 'not_stored')": 210,
+     "('Image', 'parsed')": 136,
+     "('Shape', 'not_stored')": 118,
+     "('VBX:Grid', 'not_stored')": 35,
+     "('Shape', 'parsed')": 16,
+     "('VBX:MMControl', 'not_stored')": 10,
+     "('Line', 'parsed')": 8,
+     "('VBX:GRAPH', 'not_stored')": 4,
+     "('VBX:MDIChild', 'parsed')": 2,
+     "('VBX:Grid', 'parsed')": 2,
+     "('VBX:ImageMan', 'not_stored')": 1
+    },
+    "border_vals": {
+     "('Label', 1)": 704,
+     "('PictureBox', 0)": 544,
+     "('Form', 1)": 279,
+     "('Form', 3)": 270,
+     "('TextBox', 0)": 232,
+     "('Image', 1)": 136,
+     "('Form', 0)": 21,
+     "('Shape', 0)": 15,
+     "('Line', 3)": 8,
+     "('VBX:MDIChild', 1)": 2,
+     "('VBX:Grid', 0)": 2,
+     "('Shape', 3)": 1
+    },
+    "zorder": {
+     "('confidence', '證實')": 8755,
+     "('overlap>0', False)": 10584,
+     "('parent', False)": 13772,
+     "('overlap>0', True)": 6793,
+     "('parent', True)": 3605,
+     "('confidence', '推定')": 8622
+    },
+    "text_shown": 5625,
+    "text_overflow": 260,
+    "ov_cls": [
+     [
+      "CheckBox",
+      154
+     ],
+     [
+      "Label",
+      77
+     ],
+     [
+      "OptionButton",
+      15
+     ],
+     [
+      "VBX:SSCommand",
+      10
+     ],
+     [
+      "VBX:SSPanel",
+      2
+     ],
+     [
+      "CommandButton",
+      2
+     ]
+    ],
+    "ov_sample": [
+     [
+      "BioBase",
+      77
+     ],
+     [
+      "TurboThought",
+      72
+     ],
+     [
+      "WindowsMailManager",
+      25
+     ],
+     [
+      "Subliminal",
+      10
+     ],
+     [
+      "SimpleLauncher",
+      9
+     ],
+     [
+      "HelpColr",
+      8
+     ],
+     [
+      "TTT.EXE",
+      7
+     ],
+     [
+      "CLOCKSOL.EXE",
+      6
+     ],
+     [
+      "LottoWin",
+      6
+     ],
+     [
+      "BBRRW",
+      4
+     ],
+     [
+      "PrintEnvelope",
+      4
+     ],
+     [
+      "WetNWild",
+      4
+     ],
+     [
+      "NEDWORLD.EXE",
+      3
+     ],
+     [
+      "ZANTI05.EXE",
+      3
+     ],
+     [
+      "BOGLE.EXE",
+      3
+     ]
+    ],
+    "ov_fontsrc": {
+     "default8.25": 185,
+     "parsed": 75
+    },
+    "ov_ratio": {
+     "<=1.1": 67,
+     "1.5-2": 7,
+     ">2": 173,
+     "1.1-1.5": 13
+    },
+    "ov_examples": [
+     [
+      "BBRRW",
+      "SelectFi",
+      "Label",
+      "Label3",
+      [
+       288,
+       3936,
+       1932,
+       156
+      ],
+      "File Specification:",
+      null,
+      0.74
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label1",
+      [
+       96,
+       384,
+       804,
+       156
+      ],
+      "BOARD:",
+      null,
+      0.76
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label2",
+      [
+       96,
+       672,
+       612,
+       156
+      ],
+      "TOPIC:",
+      null,
+      1.0
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label3",
+      [
+       96,
+       960,
+       972,
+       156
+      ],
+      "SUBJECT:",
+      null,
+      0.86
+     ],
+     [
+      "GAPS",
+      "ABOUT_s",
+      "Label",
+      "Label1",
+      [
+       1920,
+       960,
+       5670,
+       495
+      ],
+      "This game has been released as a SHAREWA",
+      "Helv",
+      1.96
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Double_Match",
+      "Label",
+      "Label2",
+      [
+       90,
+       5580,
+       3645,
+       225
+      ],
+      "Copyright ©1993 Dan Puraty - All Rights ",
+      "MS Sans Serif",
+      1.06
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Players",
+      "Label",
+      "Label2",
+      [
+       2790,
+       330,
+       1455,
+       615
+      ],
+      "Click below to play the computer. Fill-i",
+      "MS Sans Serif",
+      2.88
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabBrain",
+      [
+       5220,
+       960,
+       855,
+       195
+      ],
+      " Brain State",
+      "MS Sans Serif",
+      1.13
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabForce",
+      [
+       2820,
+       480,
+       735,
+       195
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "NEDWORLD.EXE",
+      "FastWin",
+      "Label",
+      "Label2",
+      [
+       720,
+       1320,
+       735,
+       255
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form3",
+      "Label",
+      "Label2",
+      [
+       540,
+       4140,
+       3705,
+       285
+      ],
+      "  The Military Option Has Prevailed!",
+      "Roman",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label2",
+      [
+       90,
+       2340,
+       5865,
+       1905
+      ],
+      "       In the original Twilight Zone epi",
+      "Monotype Corsiva",
+      6.89
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label1",
+      [
+       90,
+       90,
+       5865,
+       2265
+      ],
+      "       \" Zanti!\" is reminiscent of the T",
+      "Monotype Corsiva",
+      8.45
+     ],
+     [
+      "KINGCORN.EXE",
+      "Form2",
+      "Label",
+      "Label3",
+      [
+       360,
+       2400,
+       4095,
+       255
+      ],
+      "Please send your registration fee of $10",
+      "Arial",
+      1.03
+     ],
+     [
+      "BOGLE.EXE",
+      "Boglefrm",
+      "Label",
+      "Label2",
+      [
+       1200,
+       4800,
+       1695,
+       555
+      ],
+      "Time Left:",
+      "TimesNewRomanPS",
+      1.08
+     ],
+     [
+      "BOGLE.EXE",
+      "Finalfrm",
+      "Label",
+      "Label1",
+      [
+       420,
+       840,
+       3195,
+       375
+      ],
+      "Your Score is as follows:",
+      "TimesNewRomanPS",
+      1.13
+     ],
+     [
+      "BOGLE.EXE",
+      "frmAbout",
+      "Label",
+      "Label1",
+      [
+       780,
+       180,
+       3255,
+       975
+      ],
+      "BOGLE! ",
+      "TimesNewRomanPS",
+      1.16
+     ],
+     [
+      "NOISY.EXE",
+      "vpoker",
+      "Label",
+      "Label8",
+      [
+       1920,
+       4560,
+       2775,
+       495
+      ],
+      "Insert Coins",
+      "Times New Roman",
+      1.11
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[0]",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label26",
+      [
+       3540,
+       2250,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label25",
+      [
+       3540,
+       1980,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[2]",
+      [
+       2610,
+       180,
+       2205,
+       300
+      ],
+      "BENWARE",
+      "Americo Outline",
+      0.85
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label16",
+      [
+       4350,
+       3720,
+       2025,
+       225
+      ],
+      "Trickle Down Economics",
+      "Times New Roman",
+      1.01
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label20",
+      [
+       5400,
+       1230,
+       855,
+       225
+      ],
+      "version 1.0",
+      "Times New Roman",
+      1.03
+     ],
+     [
+      "TTT.EXE",
+      "TTTregist",
+      "Label",
+      "Label18",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ]
+    ],
+    "overlap_sub": {
+     "B_container_contains": 407,
+     "E2_decor_overlap": 109,
+     "A_ancestor_descendant": 1209,
+     "C_same_rect_stacked": 13,
+     "E1_decor_contains": 152,
+     "I_line_shape_bbox": 193,
+     "F_interactive_candidate": 60,
+     "J_transparent_label": 102
+    },
+    "overlap_sum": 2245,
+    "pair_cls_top": [
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSPanel"
+      ],
+      335
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSPanel"
+      ],
+      250
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSPanel"
+      ],
+      148
+     ],
+     [
+      [
+       "ComboBox",
+       "VBX:SSPanel"
+      ],
+      125
+     ],
+     [
+      [
+       "VBX:SSCommand",
+       "VBX:SSPanel"
+      ],
+      108
+     ],
+     [
+      [
+       "CheckBox",
+       "PictureBox"
+      ],
+      79
+     ],
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSRibbon"
+      ],
+      78
+     ],
+     [
+      [
+       "CheckBox",
+       "Shape"
+      ],
+      74
+     ],
+     [
+      [
+       "VBX:SSFrame",
+       "VBX:SSPanel"
+      ],
+      70
+     ],
+     [
+      [
+       "CommandButton",
+       "Label"
+      ],
+      68
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSFrame"
+      ],
+      59
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSPanel"
+      ],
+      57
+     ],
+     [
+      [
+       "VBX:SSCheck",
+       "VBX:SSPanel"
+      ],
+      49
+     ],
+     [
+      [
+       "Label",
+       "PictureBox"
+      ],
+      44
+     ],
+     [
+      [
+       "PictureBox",
+       "PictureBox"
+      ],
+      38
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSFrame"
+      ],
+      38
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSRibbon"
+      ],
+      34
+     ],
+     [
+      [
+       "Image",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "TextBox"
+      ],
+      34
+     ]
+    ],
+    "pair_sample_top": [
+     [
+      "FontMonster",
+      1180
+     ],
+     [
+      "DBLMATCH.EXE",
+      186
+     ],
+     [
+      "TurboThought",
+      161
+     ],
+     [
+      "InvestorsToolkit",
+      133
+     ],
+     [
+      "VirtualElectronicScorebook",
+      68
+     ],
+     [
+      "GroceryManager",
+      66
+     ],
+     [
+      "FoxFire13Solitaire",
+      40
+     ],
+     [
+      "WavSorter",
+      36
+     ],
+     [
+      "Infothek",
+      35
+     ],
+     [
+      "NetChess",
+      33
+     ],
+     [
+      "FS.EXE",
+      31
+     ],
+     [
+      "GOLF.EXE",
+      31
+     ],
+     [
+      "SWATM.EXE",
+      25
+     ],
+     [
+      "MeasurePleasure",
+      25
+     ],
+     [
+      "QDialer",
+      18
+     ]
+    ],
+    "overlap_examples": {
+     "B_container_contains": [
+      [
+       "Filer",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "Rockford",
+       "Form1",
+       "PictureBox",
+       "Picture1",
+       [
+        900,
+        3450,
+        5085,
+        2925
+       ],
+       "PictureBox",
+       "Picture2",
+       [
+        4875,
+        4425,
+        465,
+        465
+       ]
+      ],
+      [
+       "Rockford",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH3",
+       [
+        9045,
+        1065,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH4",
+       [
+        9045,
+        1605,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH5",
+       [
+        9045,
+        2130,
+        510,
+        510
+       ]
+      ]
+     ],
+     "E2_decor_overlap": [
+      [
+       "Rockford",
+       "Form1",
+       "TextBox",
+       "Text1",
+       [
+        900,
+        75,
+        5070,
+        3315
+       ],
+       "PictureBox",
+       "Picture3",
+       [
+        4875,
+        3000,
+        465,
+        465
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        30,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        1155,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        2280,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        3405,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        4530,
+        1500,
+        1095,
+        1470
+       ]
+      ]
+     ],
+     "A_ancestor_descendant": [
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox1",
+       [
+        720,
+        480,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox1",
+       [
+        720,
+        840,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox2",
+       [
+        720,
+        1560,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox2",
+       [
+        720,
+        1920,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Pacific",
+       [
+        1440,
+        2592,
+        780,
+        252
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Mountain",
+       [
+        2304,
+        2592,
+        972,
+        252
+       ]
+      ]
+     ],
+     "C_same_rect_stacked": [
+      [
+       "BBRRW",
+       "ChDest",
+       "TextBox",
+       "TopicName",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ],
+       "ComboBox",
+       "TopicShow",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "CdnMort",
+       "VBX:Grid",
+       "Grid4",
+       [
+        2520,
+        0,
+        6990,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2550,
+        0,
+        6990,
+        6345
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "PlanK",
+       "VBX:Grid",
+       "Grid7",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "EditButton[0]",
+       [
+        3120,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic7",
+       [
+        3120,
+        2820,
+        690,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "DialButton[1]",
+       [
+        3450,
+        3225,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic4",
+       [
+        3480,
+        3240,
+        705,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "CancelButton",
+       [
+        1080,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic3",
+       [
+        1080,
+        2820,
+        705,
+        315
+       ]
+      ]
+     ],
+     "E1_decor_contains": [
+      [
+       "FS.EXE",
+       "frmMain",
+       "PictureBox",
+       "picStats",
+       [
+        8280,
+        3735,
+        420,
+        210
+       ],
+       "Label",
+       "lblScore",
+       [
+        6435,
+        3735,
+        2310,
+        240
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[4]",
+       [
+        2070,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[5]",
+       [
+        2145,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[1]",
+       [
+        630,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[1]",
+       [
+        645,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "BOGLE.EXE",
+       "frmDict",
+       "Label",
+       "Label5",
+       [
+        1140,
+        2700,
+        3195,
+        255
+       ],
+       "Label",
+       "Label4",
+       [
+        720,
+        2400,
+        3915,
+        675
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "Frame",
+       "Frame1",
+       [
+        600,
+        3240,
+        2175,
+        2535
+       ],
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ],
+       "Image",
+       "Image12",
+       [
+        2520,
+        5880,
+        480,
+        480
+       ]
+      ]
+     ],
+     "I_line_shape_bbox": [
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "VBX:SSPanel",
+       "Play_Area",
+       [
+        120,
+        840,
+        4155,
+        3735
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "PictureBox",
+       "Ned_Body",
+       [
+        1860,
+        2340,
+        120,
+        120
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape2",
+       [
+        4410,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape1",
+       [
+        0,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "PictureBox",
+       "Win_Lose_Box",
+       [
+        900,
+        5400,
+        1215,
+        615
+       ],
+       "Shape",
+       "Shape2",
+       [
+        960,
+        5430,
+        1185,
+        615
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "Label",
+       "Label1",
+       [
+        450,
+        2160,
+        2235,
+        255
+       ],
+       "Shape",
+       "Shape1",
+       [
+        480,
+        2160,
+        2235,
+        285
+       ]
+      ]
+     ],
+     "F_interactive_candidate": [
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[35]",
+       [
+        6720,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[28]",
+       [
+        6720,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[34]",
+       [
+        5640,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[27]",
+       [
+        5640,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[33]",
+       [
+        4560,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[26]",
+       [
+        4560,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[32]",
+       [
+        3480,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[25]",
+       [
+        3480,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[31]",
+       [
+        2400,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[24]",
+       [
+        2400,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[30]",
+       [
+        1320,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[23]",
+       [
+        1320,
+        1560,
+        852,
+        1140
+       ]
+      ]
+     ],
+     "J_transparent_label": [
+      [
+       "QDialer",
+       "Unregistered",
+       "Label",
+       "Label1[13]",
+       [
+        30,
+        2205,
+        6120,
+        240
+       ],
+       "Label",
+       "Label1[0]",
+       [
+        15,
+        2190,
+        6120,
+        240
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label3",
+       [
+        4440,
+        3360,
+        1215,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label2",
+       [
+        3000,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label1",
+       [
+        1440,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "RegisterText",
+       [
+        435,
+        1725,
+        3900,
+        270
+       ],
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ],
+       "Image",
+       "Image1",
+       [
+        0,
+        0,
+        4755,
+        2130
+       ]
+      ]
+     ]
+    },
+    "drawn_cls": [
+     [
+      "Label",
+      3576
+     ],
+     [
+      "CommandButton",
+      1475
+     ],
+     [
+      "TextBox",
+      1038
+     ],
+     [
+      "PictureBox",
+      693
+     ],
+     [
+      "Image",
+      523
+     ],
+     [
+      "VBX:SSPanel",
+      494
+     ],
+     [
+      "OptionButton",
+      383
+     ],
+     [
+      "CheckBox",
+      360
+     ],
+     [
+      "VBX:SSCommand",
+      322
+     ],
+     [
+      "Line",
+      184
+     ],
+     [
+      "Frame",
+      171
+     ],
+     [
+      "ComboBox",
+      167
+     ],
+     [
+      "ListBox",
+      132
+     ],
+     [
+      "VBX:Label3D",
+      110
+     ],
+     [
+      "Shape",
+      108
+     ],
+     [
+      "VBX:SSFrame",
+      78
+     ],
+     [
+      "VBX:SSOption",
+      72
+     ],
+     [
+      "VBX:SSRibbon",
+      71
+     ],
+     [
+      "VBX:SSCheck",
+      67
+     ],
+     [
+      "VBX:MhCardDeck",
+      56
+     ],
+     [
+      "DirListBox",
+      41
+     ],
+     [
+      "DriveListBox",
+      38
+     ],
+     [
+      "FileListBox",
+      33
+     ],
+     [
+      "VBX:Grid",
+      32
+     ],
+     [
+      "VBX:VideoSoftElastic",
+      29
+     ],
+     [
+      "VScrollBar",
+      27
+     ],
+     [
+      "HScrollBar",
+      24
+     ],
+     [
+      "VBX:Mh3dButn",
+      11
+     ],
+     [
+      "VBX:CGroupBox",
+      8
+     ],
+     [
+      "VBX:Spin",
+      6
+     ],
+     [
+      "VBX:GRAPH",
+      3
+     ],
+     [
+      "VBX:MhFileList",
+      3
+     ],
+     [
+      "VBX:csPicture",
+      3
+     ],
+     [
+      "VBX:ClfFld100",
+      2
+     ],
+     [
+      "VBX:MhThreed",
+      2
+     ],
+     [
+      "VBX:MhState",
+      2
+     ],
+     [
+      "VBX:StatusBar",
+      2
+     ],
+     [
+      "VBX:MhTool",
+      2
+     ],
+     [
+      "VBX:MhCommand",
+      2
+     ],
+     [
+      "VBX:TxtWnd",
+      1
+     ],
+     [
+      "VBX:HMeter",
+      1
+     ],
+     [
+      "VBX:MhSpread",
+      1
+     ],
+     [
+      "VBX:MhInput",
+      1
+     ],
+     [
+      "VBX:VideoSoftIndexTab",
+      1
+     ],
+     [
+      "VBX:Gauge",
+      1
+     ],
+     [
+      "VBX:CurTimeCtl",
+      1
+     ],
+     [
+      "VBX:SSDir",
+      1
+     ],
+     [
+      "VBX:SSDrive",
+      1
+     ],
+     [
+      "VBX:SSFile",
+      1
+     ],
+     [
+      "VBX:VBAScroll",
+      1
+     ],
+     [
+      "VBX:Mh3dCalendar",
+      1
+     ],
+     [
+      "VBX:ImageMan",
+      1
+     ]
+    ]
+   }
+  },
+  "all126": {
+   "n": 92,
+   "counter": {
+    "forms": 780,
+    "geom_controls": 11977,
+    "clean_drawn_old": 10646,
+    "clean_drawn_new": 10363,
+    "overlap_parent_child_old": 3112,
+    "overlap_parent_child_new": 2955,
+    "text_shown_old": 5774,
+    "text_shown_new": 5625,
+    "visible_false_hidden": 1100,
+    "overlap_nonparent_old": 3295,
+    "overlap_nonparent_new": 2245,
+    "text_overflow_v17_old": 580,
+    "text_overflow_v17_new": 568,
+    "staging_hidden": 231,
+    "text_overflow_wrap_old": 267,
+    "text_overflow_wrap_new": 260,
+    "vbx_visible_false_hidden": 151,
+    "hidden_ancestor_hidden": 283
+   },
+   "overlap_cat": {
+    "B_container_contains": 447,
+    "E2_decor_overlap": 152,
+    "A_ancestor_descendant": 1209,
+    "C_same_rect_stacked": 48,
+    "E1_decor_contains": 329,
+    "F_interactive_candidate": 60
+   },
+   "census": {
+    "font_cls": {
+     "('Menu', 'none')": 2758,
+     "('Label', 'none')": 2656,
+     "('?', 'none')": 2487,
+     "('Label', 'parsed')": 1244,
+     "('CommandButton', 'none')": 1243,
+     "('PictureBox', 'none')": 1022,
+     "('TextBox', 'none')": 936,
+     "('Image', 'none')": 707,
+     "('Form', 'none')": 703,
+     "('VBX:SSPanel', 'none')": 464,
+     "('OptionButton', 'none')": 371,
+     "('CheckBox', 'none')": 359,
+     "('CommandButton', 'parsed')": 336,
+     "('TextBox', 'parsed')": 246,
+     "('Line', 'none')": 239,
+     "('VBX:SSCommand', 'parsed')": 181,
+     "('Frame', 'none')": 180,
+     "('ComboBox', 'none')": 174,
+     "('ListBox', 'none')": 163,
+     "('VBX:SSCommand', 'none')": 149,
+     "('VBX:MhCardDeck', 'none')": 148,
+     "('Shape', 'none')": 134,
+     "('VBX:SSPanel', 'parsed')": 119,
+     "('Timer', 'none')": 113,
+     "('VBX:Label3D', 'none')": 104,
+     "('Form', 'parsed')": 77,
+     "('VBX:SSRibbon', 'none')": 71,
+     "('VBX:SSCheck', 'none')": 67,
+     "('VBX:SSOption', 'none')": 65,
+     "('VBX:SSFrame', 'none')": 52,
+     "('OptionButton', 'parsed')": 44,
+     "('DirListBox', 'none')": 38,
+     "('PictureBox', 'parsed')": 36,
+     "('VBX:CommonDialog', 'none')": 35,
+     "('VScrollBar', 'none')": 34,
+     "('DriveListBox', 'none')": 34,
+     "('FileListBox', 'none')": 32,
+     "('ListBox', 'parsed')": 32,
+     "('VBX:VideoSoftElastic', 'none')": 32,
+     "('VBX:SSFrame', 'parsed')": 30,
+     "('HScrollBar', 'none')": 29,
+     "('VBX:Grid', 'none')": 25,
+     "('CheckBox', 'parsed')": 18,
+     "('Frame', 'parsed')": 16,
+     "('VBX:Grid', 'parsed')": 12,
+     "('VBX:Mh3dButn', 'none')": 11,
+     "('VBX:MMControl', 'none')": 10,
+     "('VBX:SSOption', 'parsed')": 10,
+     "('VBX:PictureClip', 'none')": 9,
+     "('VBX:Label3D', 'parsed')": 9,
+     "('VBX:CGroupBox', 'none')": 9,
+     "('ComboBox', 'parsed')": 7,
+     "('VBX:vsInForm', 'parsed')": 7,
+     "('VBX:Spin', 'none')": 6,
+     "('VBX:GRAPH', 'none')": 4,
+     "('DriveListBox', 'parsed')": 4,
+     "('VBX:SSCheck', 'parsed')": 3,
+     "('VBX:CSFORM', 'none')": 3,
+     "('DirListBox', 'parsed')": 3,
+     "('VBX:csPicture', 'none')": 3,
+     "('VBX:ClfFld100', 'none')": 2,
+     "('VBX:MhThreed', 'none')": 2,
+     "('VBX:MDIChild', 'none')": 2,
+     "('VBX:MhState', 'none')": 2,
+     "('VBX:StatusBar', 'parsed')": 2,
+     "('VBX:MhTool', 'none')": 2,
+     "('VBX:MhCommand', 'none')": 2,
+     "('VBX:MhFileList', 'parsed')": 2,
+     "('VBX:MsgBlaster', 'none')": 2,
+     "('VBX:TxtWnd', 'none')": 1,
+     "('VBX:MhInvisible', 'none')": 1,
+     "('Data', 'none')": 1,
+     "('VBX:HMeter', 'none')": 1,
+     "('VBX:MhSpread', 'none')": 1,
+     "('VBX:MhInput', 'none')": 1,
+     "('VBX:MHChart', 'none')": 1,
+     "('VBX:vsPrinter', 'none')": 1,
+     "('VBX:VideoSoftAwk', 'none')": 1,
+     "('VBX:VideoSoftIndexTab', 'parsed')": 1,
+     "('VBX:vsPrinter', 'missed_in_props')": 1,
+     "('VBX:Gauge', 'none')": 1,
+     "('VBX:CurTimeCtl', 'none')": 1,
+     "('FileListBox', 'parsed')": 1,
+     "('VBX:SSMenu', 'none')": 1,
+     "('VBX:SSDir', 'none')": 1,
+     "('VBX:SSDrive', 'none')": 1,
+     "('VBX:SSFile', 'none')": 1,
+     "('VBX:VBAScroll', 'none')": 1,
+     "('VBX:Mh3dCalendar', 'none')": 1,
+     "('VBX:MhFileList', 'none')": 1,
+     "('VBX:ImageMan', 'none')": 1,
+     "('VBX:VBMailslots', 'none')": 1,
+     "('VBX:VBMsg', 'none')": 1,
+     "('VBX:Init', 'none')": 1,
+     "('VBX:CSPict', 'none')": 1
+    },
+    "font_missed": {
+     "('VBX:vsPrinter', (4,))": 1
+    },
+    "font_names_top": [
+     [
+      "MS Sans Serif",
+      1435
+     ],
+     [
+      "Helv",
+      354
+     ],
+     [
+      "Arial",
+      260
+     ],
+     [
+      "Times New Roman",
+      82
+     ],
+     [
+      "System",
+      62
+     ],
+     [
+      "Chicago",
+      44
+     ],
+     [
+      "Fixedsys",
+      31
+     ],
+     [
+      "Courier New",
+      28
+     ],
+     [
+      "Courier",
+      22
+     ],
+     [
+      "MS Serif",
+      21
+     ],
+     [
+      "GillSans",
+      17
+     ],
+     [
+      "TimesNewRomanPS",
+      13
+     ],
+     [
+      "Monotype Corsiva",
+      11
+     ],
+     [
+      "Wingdings",
+      10
+     ],
+     [
+      "Terminal",
+      9
+     ],
+     [
+      "Dingbats1",
+      9
+     ],
+     [
+      "Tms Rmn",
+      7
+     ],
+     [
+      "Small Fonts",
+      6
+     ],
+     [
+      "Minstrel",
+      3
+     ],
+     [
+      "Americo Outline",
+      3
+     ],
+     [
+      "Modern",
+      2
+     ],
+     [
+      "Wedgie",
+      2
+     ],
+     [
+      "Kaplan",
+      2
+     ],
+     [
+      "CG Times",
+      2
+     ],
+     [
+      "Roman",
+      1
+     ]
+    ],
+    "border_cls": {
+     "('Label', 'not_stored')": 3196,
+     "('TextBox', 'not_stored')": 950,
+     "('Label', 'parsed')": 704,
+     "('Image', 'not_stored')": 571,
+     "('Form', 'parsed')": 570,
+     "('PictureBox', 'parsed')": 544,
+     "('PictureBox', 'not_stored')": 514,
+     "('TextBox', 'parsed')": 232,
+     "('Line', 'not_stored')": 231,
+     "('Form', 'not_stored')": 210,
+     "('Image', 'parsed')": 136,
+     "('Shape', 'not_stored')": 118,
+     "('VBX:Grid', 'not_stored')": 35,
+     "('Shape', 'parsed')": 16,
+     "('VBX:MMControl', 'not_stored')": 10,
+     "('Line', 'parsed')": 8,
+     "('VBX:GRAPH', 'not_stored')": 4,
+     "('VBX:MDIChild', 'parsed')": 2,
+     "('VBX:Grid', 'parsed')": 2,
+     "('VBX:ImageMan', 'not_stored')": 1
+    },
+    "border_vals": {
+     "('Label', 1)": 704,
+     "('PictureBox', 0)": 544,
+     "('Form', 1)": 279,
+     "('Form', 3)": 270,
+     "('TextBox', 0)": 232,
+     "('Image', 1)": 136,
+     "('Form', 0)": 21,
+     "('Shape', 0)": 15,
+     "('Line', 3)": 8,
+     "('VBX:MDIChild', 1)": 2,
+     "('VBX:Grid', 0)": 2,
+     "('Shape', 3)": 1
+    },
+    "zorder": {
+     "('confidence', '證實')": 8755,
+     "('overlap>0', False)": 10584,
+     "('parent', False)": 13772,
+     "('overlap>0', True)": 6793,
+     "('parent', True)": 3605,
+     "('confidence', '推定')": 8622
+    },
+    "text_shown": 5625,
+    "text_overflow": 260,
+    "ov_cls": [
+     [
+      "CheckBox",
+      154
+     ],
+     [
+      "Label",
+      77
+     ],
+     [
+      "OptionButton",
+      15
+     ],
+     [
+      "VBX:SSCommand",
+      10
+     ],
+     [
+      "VBX:SSPanel",
+      2
+     ],
+     [
+      "CommandButton",
+      2
+     ]
+    ],
+    "ov_sample": [
+     [
+      "BioBase",
+      77
+     ],
+     [
+      "TurboThought",
+      72
+     ],
+     [
+      "WindowsMailManager",
+      25
+     ],
+     [
+      "Subliminal",
+      10
+     ],
+     [
+      "SimpleLauncher",
+      9
+     ],
+     [
+      "HelpColr",
+      8
+     ],
+     [
+      "TTT.EXE",
+      7
+     ],
+     [
+      "CLOCKSOL.EXE",
+      6
+     ],
+     [
+      "LottoWin",
+      6
+     ],
+     [
+      "BBRRW",
+      4
+     ],
+     [
+      "PrintEnvelope",
+      4
+     ],
+     [
+      "WetNWild",
+      4
+     ],
+     [
+      "NEDWORLD.EXE",
+      3
+     ],
+     [
+      "ZANTI05.EXE",
+      3
+     ],
+     [
+      "BOGLE.EXE",
+      3
+     ]
+    ],
+    "ov_fontsrc": {
+     "default8.25": 185,
+     "parsed": 75
+    },
+    "ov_ratio": {
+     "<=1.1": 67,
+     "1.5-2": 7,
+     ">2": 173,
+     "1.1-1.5": 13
+    },
+    "ov_examples": [
+     [
+      "BBRRW",
+      "SelectFi",
+      "Label",
+      "Label3",
+      [
+       288,
+       3936,
+       1932,
+       156
+      ],
+      "File Specification:",
+      null,
+      0.74
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label1",
+      [
+       96,
+       384,
+       804,
+       156
+      ],
+      "BOARD:",
+      null,
+      0.76
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label2",
+      [
+       96,
+       672,
+       612,
+       156
+      ],
+      "TOPIC:",
+      null,
+      1.0
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label3",
+      [
+       96,
+       960,
+       972,
+       156
+      ],
+      "SUBJECT:",
+      null,
+      0.86
+     ],
+     [
+      "GAPS",
+      "ABOUT_s",
+      "Label",
+      "Label1",
+      [
+       1920,
+       960,
+       5670,
+       495
+      ],
+      "This game has been released as a SHAREWA",
+      "Helv",
+      1.96
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Double_Match",
+      "Label",
+      "Label2",
+      [
+       90,
+       5580,
+       3645,
+       225
+      ],
+      "Copyright ©1993 Dan Puraty - All Rights ",
+      "MS Sans Serif",
+      1.06
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Players",
+      "Label",
+      "Label2",
+      [
+       2790,
+       330,
+       1455,
+       615
+      ],
+      "Click below to play the computer. Fill-i",
+      "MS Sans Serif",
+      2.88
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabBrain",
+      [
+       5220,
+       960,
+       855,
+       195
+      ],
+      " Brain State",
+      "MS Sans Serif",
+      1.13
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabForce",
+      [
+       2820,
+       480,
+       735,
+       195
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "NEDWORLD.EXE",
+      "FastWin",
+      "Label",
+      "Label2",
+      [
+       720,
+       1320,
+       735,
+       255
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form3",
+      "Label",
+      "Label2",
+      [
+       540,
+       4140,
+       3705,
+       285
+      ],
+      "  The Military Option Has Prevailed!",
+      "Roman",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label2",
+      [
+       90,
+       2340,
+       5865,
+       1905
+      ],
+      "       In the original Twilight Zone epi",
+      "Monotype Corsiva",
+      6.89
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label1",
+      [
+       90,
+       90,
+       5865,
+       2265
+      ],
+      "       \" Zanti!\" is reminiscent of the T",
+      "Monotype Corsiva",
+      8.45
+     ],
+     [
+      "KINGCORN.EXE",
+      "Form2",
+      "Label",
+      "Label3",
+      [
+       360,
+       2400,
+       4095,
+       255
+      ],
+      "Please send your registration fee of $10",
+      "Arial",
+      1.03
+     ],
+     [
+      "BOGLE.EXE",
+      "Boglefrm",
+      "Label",
+      "Label2",
+      [
+       1200,
+       4800,
+       1695,
+       555
+      ],
+      "Time Left:",
+      "TimesNewRomanPS",
+      1.08
+     ],
+     [
+      "BOGLE.EXE",
+      "Finalfrm",
+      "Label",
+      "Label1",
+      [
+       420,
+       840,
+       3195,
+       375
+      ],
+      "Your Score is as follows:",
+      "TimesNewRomanPS",
+      1.13
+     ],
+     [
+      "BOGLE.EXE",
+      "frmAbout",
+      "Label",
+      "Label1",
+      [
+       780,
+       180,
+       3255,
+       975
+      ],
+      "BOGLE! ",
+      "TimesNewRomanPS",
+      1.16
+     ],
+     [
+      "NOISY.EXE",
+      "vpoker",
+      "Label",
+      "Label8",
+      [
+       1920,
+       4560,
+       2775,
+       495
+      ],
+      "Insert Coins",
+      "Times New Roman",
+      1.11
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[0]",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label26",
+      [
+       3540,
+       2250,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label25",
+      [
+       3540,
+       1980,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[2]",
+      [
+       2610,
+       180,
+       2205,
+       300
+      ],
+      "BENWARE",
+      "Americo Outline",
+      0.85
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label16",
+      [
+       4350,
+       3720,
+       2025,
+       225
+      ],
+      "Trickle Down Economics",
+      "Times New Roman",
+      1.01
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label20",
+      [
+       5400,
+       1230,
+       855,
+       225
+      ],
+      "version 1.0",
+      "Times New Roman",
+      1.03
+     ],
+     [
+      "TTT.EXE",
+      "TTTregist",
+      "Label",
+      "Label18",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ]
+    ],
+    "overlap_sub": {
+     "B_container_contains": 407,
+     "E2_decor_overlap": 109,
+     "A_ancestor_descendant": 1209,
+     "C_same_rect_stacked": 13,
+     "E1_decor_contains": 152,
+     "I_line_shape_bbox": 193,
+     "F_interactive_candidate": 60,
+     "J_transparent_label": 102
+    },
+    "overlap_sum": 2245,
+    "pair_cls_top": [
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSPanel"
+      ],
+      335
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSPanel"
+      ],
+      250
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSPanel"
+      ],
+      148
+     ],
+     [
+      [
+       "ComboBox",
+       "VBX:SSPanel"
+      ],
+      125
+     ],
+     [
+      [
+       "VBX:SSCommand",
+       "VBX:SSPanel"
+      ],
+      108
+     ],
+     [
+      [
+       "CheckBox",
+       "PictureBox"
+      ],
+      79
+     ],
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSRibbon"
+      ],
+      78
+     ],
+     [
+      [
+       "CheckBox",
+       "Shape"
+      ],
+      74
+     ],
+     [
+      [
+       "VBX:SSFrame",
+       "VBX:SSPanel"
+      ],
+      70
+     ],
+     [
+      [
+       "CommandButton",
+       "Label"
+      ],
+      68
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSFrame"
+      ],
+      59
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSPanel"
+      ],
+      57
+     ],
+     [
+      [
+       "VBX:SSCheck",
+       "VBX:SSPanel"
+      ],
+      49
+     ],
+     [
+      [
+       "Label",
+       "PictureBox"
+      ],
+      44
+     ],
+     [
+      [
+       "PictureBox",
+       "PictureBox"
+      ],
+      38
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSFrame"
+      ],
+      38
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSRibbon"
+      ],
+      34
+     ],
+     [
+      [
+       "Image",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "TextBox"
+      ],
+      34
+     ]
+    ],
+    "pair_sample_top": [
+     [
+      "FontMonster",
+      1180
+     ],
+     [
+      "DBLMATCH.EXE",
+      186
+     ],
+     [
+      "TurboThought",
+      161
+     ],
+     [
+      "InvestorsToolkit",
+      133
+     ],
+     [
+      "VirtualElectronicScorebook",
+      68
+     ],
+     [
+      "GroceryManager",
+      66
+     ],
+     [
+      "FoxFire13Solitaire",
+      40
+     ],
+     [
+      "WavSorter",
+      36
+     ],
+     [
+      "Infothek",
+      35
+     ],
+     [
+      "NetChess",
+      33
+     ],
+     [
+      "FS.EXE",
+      31
+     ],
+     [
+      "GOLF.EXE",
+      31
+     ],
+     [
+      "SWATM.EXE",
+      25
+     ],
+     [
+      "MeasurePleasure",
+      25
+     ],
+     [
+      "QDialer",
+      18
+     ]
+    ],
+    "overlap_examples": {
+     "B_container_contains": [
+      [
+       "Filer",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "Rockford",
+       "Form1",
+       "PictureBox",
+       "Picture1",
+       [
+        900,
+        3450,
+        5085,
+        2925
+       ],
+       "PictureBox",
+       "Picture2",
+       [
+        4875,
+        4425,
+        465,
+        465
+       ]
+      ],
+      [
+       "Rockford",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH3",
+       [
+        9045,
+        1065,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH4",
+       [
+        9045,
+        1605,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH5",
+       [
+        9045,
+        2130,
+        510,
+        510
+       ]
+      ]
+     ],
+     "E2_decor_overlap": [
+      [
+       "Rockford",
+       "Form1",
+       "TextBox",
+       "Text1",
+       [
+        900,
+        75,
+        5070,
+        3315
+       ],
+       "PictureBox",
+       "Picture3",
+       [
+        4875,
+        3000,
+        465,
+        465
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        30,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        1155,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        2280,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        3405,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        4530,
+        1500,
+        1095,
+        1470
+       ]
+      ]
+     ],
+     "A_ancestor_descendant": [
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox1",
+       [
+        720,
+        480,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox1",
+       [
+        720,
+        840,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox2",
+       [
+        720,
+        1560,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox2",
+       [
+        720,
+        1920,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Pacific",
+       [
+        1440,
+        2592,
+        780,
+        252
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Mountain",
+       [
+        2304,
+        2592,
+        972,
+        252
+       ]
+      ]
+     ],
+     "C_same_rect_stacked": [
+      [
+       "BBRRW",
+       "ChDest",
+       "TextBox",
+       "TopicName",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ],
+       "ComboBox",
+       "TopicShow",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "CdnMort",
+       "VBX:Grid",
+       "Grid4",
+       [
+        2520,
+        0,
+        6990,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2550,
+        0,
+        6990,
+        6345
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "PlanK",
+       "VBX:Grid",
+       "Grid7",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "EditButton[0]",
+       [
+        3120,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic7",
+       [
+        3120,
+        2820,
+        690,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "DialButton[1]",
+       [
+        3450,
+        3225,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic4",
+       [
+        3480,
+        3240,
+        705,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "CancelButton",
+       [
+        1080,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic3",
+       [
+        1080,
+        2820,
+        705,
+        315
+       ]
+      ]
+     ],
+     "E1_decor_contains": [
+      [
+       "FS.EXE",
+       "frmMain",
+       "PictureBox",
+       "picStats",
+       [
+        8280,
+        3735,
+        420,
+        210
+       ],
+       "Label",
+       "lblScore",
+       [
+        6435,
+        3735,
+        2310,
+        240
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[4]",
+       [
+        2070,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[5]",
+       [
+        2145,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[1]",
+       [
+        630,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[1]",
+       [
+        645,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "BOGLE.EXE",
+       "frmDict",
+       "Label",
+       "Label5",
+       [
+        1140,
+        2700,
+        3195,
+        255
+       ],
+       "Label",
+       "Label4",
+       [
+        720,
+        2400,
+        3915,
+        675
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "Frame",
+       "Frame1",
+       [
+        600,
+        3240,
+        2175,
+        2535
+       ],
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ],
+       "Image",
+       "Image12",
+       [
+        2520,
+        5880,
+        480,
+        480
+       ]
+      ]
+     ],
+     "I_line_shape_bbox": [
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "VBX:SSPanel",
+       "Play_Area",
+       [
+        120,
+        840,
+        4155,
+        3735
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "PictureBox",
+       "Ned_Body",
+       [
+        1860,
+        2340,
+        120,
+        120
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape2",
+       [
+        4410,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape1",
+       [
+        0,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "PictureBox",
+       "Win_Lose_Box",
+       [
+        900,
+        5400,
+        1215,
+        615
+       ],
+       "Shape",
+       "Shape2",
+       [
+        960,
+        5430,
+        1185,
+        615
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "Label",
+       "Label1",
+       [
+        450,
+        2160,
+        2235,
+        255
+       ],
+       "Shape",
+       "Shape1",
+       [
+        480,
+        2160,
+        2235,
+        285
+       ]
+      ]
+     ],
+     "F_interactive_candidate": [
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[35]",
+       [
+        6720,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[28]",
+       [
+        6720,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[34]",
+       [
+        5640,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[27]",
+       [
+        5640,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[33]",
+       [
+        4560,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[26]",
+       [
+        4560,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[32]",
+       [
+        3480,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[25]",
+       [
+        3480,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[31]",
+       [
+        2400,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[24]",
+       [
+        2400,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[30]",
+       [
+        1320,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[23]",
+       [
+        1320,
+        1560,
+        852,
+        1140
+       ]
+      ]
+     ],
+     "J_transparent_label": [
+      [
+       "QDialer",
+       "Unregistered",
+       "Label",
+       "Label1[13]",
+       [
+        30,
+        2205,
+        6120,
+        240
+       ],
+       "Label",
+       "Label1[0]",
+       [
+        15,
+        2190,
+        6120,
+        240
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label3",
+       [
+        4440,
+        3360,
+        1215,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label2",
+       [
+        3000,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label1",
+       [
+        1440,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "RegisterText",
+       [
+        435,
+        1725,
+        3900,
+        270
+       ],
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ],
+       "Image",
+       "Image1",
+       [
+        0,
+        0,
+        4755,
+        2130
+       ]
+      ]
+     ]
+    },
+    "drawn_cls": [
+     [
+      "Label",
+      3576
+     ],
+     [
+      "CommandButton",
+      1475
+     ],
+     [
+      "TextBox",
+      1038
+     ],
+     [
+      "PictureBox",
+      693
+     ],
+     [
+      "Image",
+      523
+     ],
+     [
+      "VBX:SSPanel",
+      494
+     ],
+     [
+      "OptionButton",
+      383
+     ],
+     [
+      "CheckBox",
+      360
+     ],
+     [
+      "VBX:SSCommand",
+      322
+     ],
+     [
+      "Line",
+      184
+     ],
+     [
+      "Frame",
+      171
+     ],
+     [
+      "ComboBox",
+      167
+     ],
+     [
+      "ListBox",
+      132
+     ],
+     [
+      "VBX:Label3D",
+      110
+     ],
+     [
+      "Shape",
+      108
+     ],
+     [
+      "VBX:SSFrame",
+      78
+     ],
+     [
+      "VBX:SSOption",
+      72
+     ],
+     [
+      "VBX:SSRibbon",
+      71
+     ],
+     [
+      "VBX:SSCheck",
+      67
+     ],
+     [
+      "VBX:MhCardDeck",
+      56
+     ],
+     [
+      "DirListBox",
+      41
+     ],
+     [
+      "DriveListBox",
+      38
+     ],
+     [
+      "FileListBox",
+      33
+     ],
+     [
+      "VBX:Grid",
+      32
+     ],
+     [
+      "VBX:VideoSoftElastic",
+      29
+     ],
+     [
+      "VScrollBar",
+      27
+     ],
+     [
+      "HScrollBar",
+      24
+     ],
+     [
+      "VBX:Mh3dButn",
+      11
+     ],
+     [
+      "VBX:CGroupBox",
+      8
+     ],
+     [
+      "VBX:Spin",
+      6
+     ],
+     [
+      "VBX:GRAPH",
+      3
+     ],
+     [
+      "VBX:MhFileList",
+      3
+     ],
+     [
+      "VBX:csPicture",
+      3
+     ],
+     [
+      "VBX:ClfFld100",
+      2
+     ],
+     [
+      "VBX:MhThreed",
+      2
+     ],
+     [
+      "VBX:MhState",
+      2
+     ],
+     [
+      "VBX:StatusBar",
+      2
+     ],
+     [
+      "VBX:MhTool",
+      2
+     ],
+     [
+      "VBX:MhCommand",
+      2
+     ],
+     [
+      "VBX:TxtWnd",
+      1
+     ],
+     [
+      "VBX:HMeter",
+      1
+     ],
+     [
+      "VBX:MhSpread",
+      1
+     ],
+     [
+      "VBX:MhInput",
+      1
+     ],
+     [
+      "VBX:VideoSoftIndexTab",
+      1
+     ],
+     [
+      "VBX:Gauge",
+      1
+     ],
+     [
+      "VBX:CurTimeCtl",
+      1
+     ],
+     [
+      "VBX:SSDir",
+      1
+     ],
+     [
+      "VBX:SSDrive",
+      1
+     ],
+     [
+      "VBX:SSFile",
+      1
+     ],
+     [
+      "VBX:VBAScroll",
+      1
+     ],
+     [
+      "VBX:Mh3dCalendar",
+      1
+     ],
+     [
+      "VBX:ImageMan",
+      1
+     ]
+    ]
+   }
+  },
+  "all166": {
+   "n": 92,
+   "counter": {
+    "forms": 780,
+    "geom_controls": 11977,
+    "clean_drawn_old": 10646,
+    "clean_drawn_new": 10363,
+    "overlap_parent_child_old": 3112,
+    "overlap_parent_child_new": 2955,
+    "text_shown_old": 5774,
+    "text_shown_new": 5625,
+    "visible_false_hidden": 1100,
+    "overlap_nonparent_old": 3295,
+    "overlap_nonparent_new": 2245,
+    "text_overflow_v17_old": 580,
+    "text_overflow_v17_new": 568,
+    "staging_hidden": 231,
+    "text_overflow_wrap_old": 267,
+    "text_overflow_wrap_new": 260,
+    "vbx_visible_false_hidden": 151,
+    "hidden_ancestor_hidden": 283
+   },
+   "overlap_cat": {
+    "B_container_contains": 447,
+    "E2_decor_overlap": 152,
+    "A_ancestor_descendant": 1209,
+    "C_same_rect_stacked": 48,
+    "E1_decor_contains": 329,
+    "F_interactive_candidate": 60
+   },
+   "census": {
+    "font_cls": {
+     "('Menu', 'none')": 2758,
+     "('Label', 'none')": 2656,
+     "('?', 'none')": 2487,
+     "('Label', 'parsed')": 1244,
+     "('CommandButton', 'none')": 1243,
+     "('PictureBox', 'none')": 1022,
+     "('TextBox', 'none')": 936,
+     "('Image', 'none')": 707,
+     "('Form', 'none')": 703,
+     "('VBX:SSPanel', 'none')": 464,
+     "('OptionButton', 'none')": 371,
+     "('CheckBox', 'none')": 359,
+     "('CommandButton', 'parsed')": 336,
+     "('TextBox', 'parsed')": 246,
+     "('Line', 'none')": 239,
+     "('VBX:SSCommand', 'parsed')": 181,
+     "('Frame', 'none')": 180,
+     "('ComboBox', 'none')": 174,
+     "('ListBox', 'none')": 163,
+     "('VBX:SSCommand', 'none')": 149,
+     "('VBX:MhCardDeck', 'none')": 148,
+     "('Shape', 'none')": 134,
+     "('VBX:SSPanel', 'parsed')": 119,
+     "('Timer', 'none')": 113,
+     "('VBX:Label3D', 'none')": 104,
+     "('Form', 'parsed')": 77,
+     "('VBX:SSRibbon', 'none')": 71,
+     "('VBX:SSCheck', 'none')": 67,
+     "('VBX:SSOption', 'none')": 65,
+     "('VBX:SSFrame', 'none')": 52,
+     "('OptionButton', 'parsed')": 44,
+     "('DirListBox', 'none')": 38,
+     "('PictureBox', 'parsed')": 36,
+     "('VBX:CommonDialog', 'none')": 35,
+     "('VScrollBar', 'none')": 34,
+     "('DriveListBox', 'none')": 34,
+     "('FileListBox', 'none')": 32,
+     "('ListBox', 'parsed')": 32,
+     "('VBX:VideoSoftElastic', 'none')": 32,
+     "('VBX:SSFrame', 'parsed')": 30,
+     "('HScrollBar', 'none')": 29,
+     "('VBX:Grid', 'none')": 25,
+     "('CheckBox', 'parsed')": 18,
+     "('Frame', 'parsed')": 16,
+     "('VBX:Grid', 'parsed')": 12,
+     "('VBX:Mh3dButn', 'none')": 11,
+     "('VBX:MMControl', 'none')": 10,
+     "('VBX:SSOption', 'parsed')": 10,
+     "('VBX:PictureClip', 'none')": 9,
+     "('VBX:Label3D', 'parsed')": 9,
+     "('VBX:CGroupBox', 'none')": 9,
+     "('ComboBox', 'parsed')": 7,
+     "('VBX:vsInForm', 'parsed')": 7,
+     "('VBX:Spin', 'none')": 6,
+     "('VBX:GRAPH', 'none')": 4,
+     "('DriveListBox', 'parsed')": 4,
+     "('VBX:SSCheck', 'parsed')": 3,
+     "('VBX:CSFORM', 'none')": 3,
+     "('DirListBox', 'parsed')": 3,
+     "('VBX:csPicture', 'none')": 3,
+     "('VBX:ClfFld100', 'none')": 2,
+     "('VBX:MhThreed', 'none')": 2,
+     "('VBX:MDIChild', 'none')": 2,
+     "('VBX:MhState', 'none')": 2,
+     "('VBX:StatusBar', 'parsed')": 2,
+     "('VBX:MhTool', 'none')": 2,
+     "('VBX:MhCommand', 'none')": 2,
+     "('VBX:MhFileList', 'parsed')": 2,
+     "('VBX:MsgBlaster', 'none')": 2,
+     "('VBX:TxtWnd', 'none')": 1,
+     "('VBX:MhInvisible', 'none')": 1,
+     "('Data', 'none')": 1,
+     "('VBX:HMeter', 'none')": 1,
+     "('VBX:MhSpread', 'none')": 1,
+     "('VBX:MhInput', 'none')": 1,
+     "('VBX:MHChart', 'none')": 1,
+     "('VBX:vsPrinter', 'none')": 1,
+     "('VBX:VideoSoftAwk', 'none')": 1,
+     "('VBX:VideoSoftIndexTab', 'parsed')": 1,
+     "('VBX:vsPrinter', 'missed_in_props')": 1,
+     "('VBX:Gauge', 'none')": 1,
+     "('VBX:CurTimeCtl', 'none')": 1,
+     "('FileListBox', 'parsed')": 1,
+     "('VBX:SSMenu', 'none')": 1,
+     "('VBX:SSDir', 'none')": 1,
+     "('VBX:SSDrive', 'none')": 1,
+     "('VBX:SSFile', 'none')": 1,
+     "('VBX:VBAScroll', 'none')": 1,
+     "('VBX:Mh3dCalendar', 'none')": 1,
+     "('VBX:MhFileList', 'none')": 1,
+     "('VBX:ImageMan', 'none')": 1,
+     "('VBX:VBMailslots', 'none')": 1,
+     "('VBX:VBMsg', 'none')": 1,
+     "('VBX:Init', 'none')": 1,
+     "('VBX:CSPict', 'none')": 1
+    },
+    "font_missed": {
+     "('VBX:vsPrinter', (4,))": 1
+    },
+    "font_names_top": [
+     [
+      "MS Sans Serif",
+      1435
+     ],
+     [
+      "Helv",
+      354
+     ],
+     [
+      "Arial",
+      260
+     ],
+     [
+      "Times New Roman",
+      82
+     ],
+     [
+      "System",
+      62
+     ],
+     [
+      "Chicago",
+      44
+     ],
+     [
+      "Fixedsys",
+      31
+     ],
+     [
+      "Courier New",
+      28
+     ],
+     [
+      "Courier",
+      22
+     ],
+     [
+      "MS Serif",
+      21
+     ],
+     [
+      "GillSans",
+      17
+     ],
+     [
+      "TimesNewRomanPS",
+      13
+     ],
+     [
+      "Monotype Corsiva",
+      11
+     ],
+     [
+      "Wingdings",
+      10
+     ],
+     [
+      "Terminal",
+      9
+     ],
+     [
+      "Dingbats1",
+      9
+     ],
+     [
+      "Tms Rmn",
+      7
+     ],
+     [
+      "Small Fonts",
+      6
+     ],
+     [
+      "Minstrel",
+      3
+     ],
+     [
+      "Americo Outline",
+      3
+     ],
+     [
+      "Modern",
+      2
+     ],
+     [
+      "Wedgie",
+      2
+     ],
+     [
+      "Kaplan",
+      2
+     ],
+     [
+      "CG Times",
+      2
+     ],
+     [
+      "Roman",
+      1
+     ]
+    ],
+    "border_cls": {
+     "('Label', 'not_stored')": 3196,
+     "('TextBox', 'not_stored')": 950,
+     "('Label', 'parsed')": 704,
+     "('Image', 'not_stored')": 571,
+     "('Form', 'parsed')": 570,
+     "('PictureBox', 'parsed')": 544,
+     "('PictureBox', 'not_stored')": 514,
+     "('TextBox', 'parsed')": 232,
+     "('Line', 'not_stored')": 231,
+     "('Form', 'not_stored')": 210,
+     "('Image', 'parsed')": 136,
+     "('Shape', 'not_stored')": 118,
+     "('VBX:Grid', 'not_stored')": 35,
+     "('Shape', 'parsed')": 16,
+     "('VBX:MMControl', 'not_stored')": 10,
+     "('Line', 'parsed')": 8,
+     "('VBX:GRAPH', 'not_stored')": 4,
+     "('VBX:MDIChild', 'parsed')": 2,
+     "('VBX:Grid', 'parsed')": 2,
+     "('VBX:ImageMan', 'not_stored')": 1
+    },
+    "border_vals": {
+     "('Label', 1)": 704,
+     "('PictureBox', 0)": 544,
+     "('Form', 1)": 279,
+     "('Form', 3)": 270,
+     "('TextBox', 0)": 232,
+     "('Image', 1)": 136,
+     "('Form', 0)": 21,
+     "('Shape', 0)": 15,
+     "('Line', 3)": 8,
+     "('VBX:MDIChild', 1)": 2,
+     "('VBX:Grid', 0)": 2,
+     "('Shape', 3)": 1
+    },
+    "zorder": {
+     "('confidence', '證實')": 8755,
+     "('overlap>0', False)": 10584,
+     "('parent', False)": 13772,
+     "('overlap>0', True)": 6793,
+     "('parent', True)": 3605,
+     "('confidence', '推定')": 8622
+    },
+    "text_shown": 5625,
+    "text_overflow": 260,
+    "ov_cls": [
+     [
+      "CheckBox",
+      154
+     ],
+     [
+      "Label",
+      77
+     ],
+     [
+      "OptionButton",
+      15
+     ],
+     [
+      "VBX:SSCommand",
+      10
+     ],
+     [
+      "VBX:SSPanel",
+      2
+     ],
+     [
+      "CommandButton",
+      2
+     ]
+    ],
+    "ov_sample": [
+     [
+      "BioBase",
+      77
+     ],
+     [
+      "TurboThought",
+      72
+     ],
+     [
+      "WindowsMailManager",
+      25
+     ],
+     [
+      "Subliminal",
+      10
+     ],
+     [
+      "SimpleLauncher",
+      9
+     ],
+     [
+      "HelpColr",
+      8
+     ],
+     [
+      "TTT.EXE",
+      7
+     ],
+     [
+      "CLOCKSOL.EXE",
+      6
+     ],
+     [
+      "LottoWin",
+      6
+     ],
+     [
+      "BBRRW",
+      4
+     ],
+     [
+      "PrintEnvelope",
+      4
+     ],
+     [
+      "WetNWild",
+      4
+     ],
+     [
+      "NEDWORLD.EXE",
+      3
+     ],
+     [
+      "ZANTI05.EXE",
+      3
+     ],
+     [
+      "BOGLE.EXE",
+      3
+     ]
+    ],
+    "ov_fontsrc": {
+     "default8.25": 185,
+     "parsed": 75
+    },
+    "ov_ratio": {
+     "<=1.1": 67,
+     "1.5-2": 7,
+     ">2": 173,
+     "1.1-1.5": 13
+    },
+    "ov_examples": [
+     [
+      "BBRRW",
+      "SelectFi",
+      "Label",
+      "Label3",
+      [
+       288,
+       3936,
+       1932,
+       156
+      ],
+      "File Specification:",
+      null,
+      0.74
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label1",
+      [
+       96,
+       384,
+       804,
+       156
+      ],
+      "BOARD:",
+      null,
+      0.76
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label2",
+      [
+       96,
+       672,
+       612,
+       156
+      ],
+      "TOPIC:",
+      null,
+      1.0
+     ],
+     [
+      "BBRRW",
+      "ReadNote",
+      "Label",
+      "Label3",
+      [
+       96,
+       960,
+       972,
+       156
+      ],
+      "SUBJECT:",
+      null,
+      0.86
+     ],
+     [
+      "GAPS",
+      "ABOUT_s",
+      "Label",
+      "Label1",
+      [
+       1920,
+       960,
+       5670,
+       495
+      ],
+      "This game has been released as a SHAREWA",
+      "Helv",
+      1.96
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Double_Match",
+      "Label",
+      "Label2",
+      [
+       90,
+       5580,
+       3645,
+       225
+      ],
+      "Copyright ©1993 Dan Puraty - All Rights ",
+      "MS Sans Serif",
+      1.06
+     ],
+     [
+      "DBLMATCH.EXE",
+      "Players",
+      "Label",
+      "Label2",
+      [
+       2790,
+       330,
+       1455,
+       615
+      ],
+      "Click below to play the computer. Fill-i",
+      "MS Sans Serif",
+      2.88
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabBrain",
+      [
+       5220,
+       960,
+       855,
+       195
+      ],
+      " Brain State",
+      "MS Sans Serif",
+      1.13
+     ],
+     [
+      "NEDWORLD.EXE",
+      "NEDMAIN",
+      "Label",
+      "LabForce",
+      [
+       2820,
+       480,
+       735,
+       195
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "NEDWORLD.EXE",
+      "FastWin",
+      "Label",
+      "Label2",
+      [
+       720,
+       1320,
+       735,
+       255
+      ],
+      "Life Force",
+      "MS Sans Serif",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form3",
+      "Label",
+      "Label2",
+      [
+       540,
+       4140,
+       3705,
+       285
+      ],
+      "  The Military Option Has Prevailed!",
+      "Roman",
+      1.14
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label2",
+      [
+       90,
+       2340,
+       5865,
+       1905
+      ],
+      "       In the original Twilight Zone epi",
+      "Monotype Corsiva",
+      6.89
+     ],
+     [
+      "ZANTI05.EXE",
+      "Form7",
+      "Label",
+      "Label1",
+      [
+       90,
+       90,
+       5865,
+       2265
+      ],
+      "       \" Zanti!\" is reminiscent of the T",
+      "Monotype Corsiva",
+      8.45
+     ],
+     [
+      "KINGCORN.EXE",
+      "Form2",
+      "Label",
+      "Label3",
+      [
+       360,
+       2400,
+       4095,
+       255
+      ],
+      "Please send your registration fee of $10",
+      "Arial",
+      1.03
+     ],
+     [
+      "BOGLE.EXE",
+      "Boglefrm",
+      "Label",
+      "Label2",
+      [
+       1200,
+       4800,
+       1695,
+       555
+      ],
+      "Time Left:",
+      "TimesNewRomanPS",
+      1.08
+     ],
+     [
+      "BOGLE.EXE",
+      "Finalfrm",
+      "Label",
+      "Label1",
+      [
+       420,
+       840,
+       3195,
+       375
+      ],
+      "Your Score is as follows:",
+      "TimesNewRomanPS",
+      1.13
+     ],
+     [
+      "BOGLE.EXE",
+      "frmAbout",
+      "Label",
+      "Label1",
+      [
+       780,
+       180,
+       3255,
+       975
+      ],
+      "BOGLE! ",
+      "TimesNewRomanPS",
+      1.16
+     ],
+     [
+      "NOISY.EXE",
+      "vpoker",
+      "Label",
+      "Label8",
+      [
+       1920,
+       4560,
+       2775,
+       495
+      ],
+      "Insert Coins",
+      "Times New Roman",
+      1.11
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[0]",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label26",
+      [
+       3540,
+       2250,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label25",
+      [
+       3540,
+       1980,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label18[2]",
+      [
+       2610,
+       180,
+       2205,
+       300
+      ],
+      "BENWARE",
+      "Americo Outline",
+      0.85
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label16",
+      [
+       4350,
+       3720,
+       2025,
+       225
+      ],
+      "Trickle Down Economics",
+      "Times New Roman",
+      1.01
+     ],
+     [
+      "CLOCKSOL.EXE",
+      "CSREGIS",
+      "Label",
+      "Label20",
+      [
+       5400,
+       1230,
+       855,
+       225
+      ],
+      "version 1.0",
+      "Times New Roman",
+      1.03
+     ],
+     [
+      "TTT.EXE",
+      "TTTregist",
+      "Label",
+      "Label18",
+      [
+       3540,
+       2520,
+       315,
+       255
+      ],
+      "4",
+      "Dingbats1",
+      0.5
+     ]
+    ],
+    "overlap_sub": {
+     "B_container_contains": 407,
+     "E2_decor_overlap": 109,
+     "A_ancestor_descendant": 1209,
+     "C_same_rect_stacked": 13,
+     "E1_decor_contains": 152,
+     "I_line_shape_bbox": 193,
+     "F_interactive_candidate": 60,
+     "J_transparent_label": 102
+    },
+    "overlap_sum": 2245,
+    "pair_cls_top": [
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSPanel"
+      ],
+      335
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSPanel"
+      ],
+      250
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSPanel"
+      ],
+      148
+     ],
+     [
+      [
+       "ComboBox",
+       "VBX:SSPanel"
+      ],
+      125
+     ],
+     [
+      [
+       "VBX:SSCommand",
+       "VBX:SSPanel"
+      ],
+      108
+     ],
+     [
+      [
+       "CheckBox",
+       "PictureBox"
+      ],
+      79
+     ],
+     [
+      [
+       "VBX:SSPanel",
+       "VBX:SSRibbon"
+      ],
+      78
+     ],
+     [
+      [
+       "CheckBox",
+       "Shape"
+      ],
+      74
+     ],
+     [
+      [
+       "VBX:SSFrame",
+       "VBX:SSPanel"
+      ],
+      70
+     ],
+     [
+      [
+       "CommandButton",
+       "Label"
+      ],
+      68
+     ],
+     [
+      [
+       "Label",
+       "VBX:SSFrame"
+      ],
+      59
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSPanel"
+      ],
+      57
+     ],
+     [
+      [
+       "VBX:SSCheck",
+       "VBX:SSPanel"
+      ],
+      49
+     ],
+     [
+      [
+       "Label",
+       "PictureBox"
+      ],
+      44
+     ],
+     [
+      [
+       "PictureBox",
+       "PictureBox"
+      ],
+      38
+     ],
+     [
+      [
+       "TextBox",
+       "VBX:SSFrame"
+      ],
+      38
+     ],
+     [
+      [
+       "Image",
+       "VBX:SSRibbon"
+      ],
+      34
+     ],
+     [
+      [
+       "Image",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "Shape"
+      ],
+      34
+     ],
+     [
+      [
+       "Label",
+       "TextBox"
+      ],
+      34
+     ]
+    ],
+    "pair_sample_top": [
+     [
+      "FontMonster",
+      1180
+     ],
+     [
+      "DBLMATCH.EXE",
+      186
+     ],
+     [
+      "TurboThought",
+      161
+     ],
+     [
+      "InvestorsToolkit",
+      133
+     ],
+     [
+      "VirtualElectronicScorebook",
+      68
+     ],
+     [
+      "GroceryManager",
+      66
+     ],
+     [
+      "FoxFire13Solitaire",
+      40
+     ],
+     [
+      "WavSorter",
+      36
+     ],
+     [
+      "Infothek",
+      35
+     ],
+     [
+      "NetChess",
+      33
+     ],
+     [
+      "FS.EXE",
+      31
+     ],
+     [
+      "GOLF.EXE",
+      31
+     ],
+     [
+      "SWATM.EXE",
+      25
+     ],
+     [
+      "MeasurePleasure",
+      25
+     ],
+     [
+      "QDialer",
+      18
+     ]
+    ],
+    "overlap_examples": {
+     "B_container_contains": [
+      [
+       "Filer",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "Rockford",
+       "Form1",
+       "PictureBox",
+       "Picture1",
+       [
+        900,
+        3450,
+        5085,
+        2925
+       ],
+       "PictureBox",
+       "Picture2",
+       [
+        4875,
+        4425,
+        465,
+        465
+       ]
+      ],
+      [
+       "Rockford",
+       "opening",
+       "PictureBox",
+       "Picture1",
+       [
+        0,
+        0,
+        3480,
+        4170
+       ],
+       "PictureBox",
+       "Picture6",
+       [
+        1110,
+        1560,
+        630,
+        735
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH3",
+       [
+        9045,
+        1065,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH4",
+       [
+        9045,
+        1605,
+        510,
+        510
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "PUSH5",
+       [
+        9045,
+        2130,
+        510,
+        510
+       ]
+      ]
+     ],
+     "E2_decor_overlap": [
+      [
+       "Rockford",
+       "Form1",
+       "TextBox",
+       "Text1",
+       [
+        900,
+        75,
+        5070,
+        3315
+       ],
+       "PictureBox",
+       "Picture3",
+       [
+        4875,
+        3000,
+        465,
+        465
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        30,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        1155,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        2280,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        3405,
+        1500,
+        1095,
+        1470
+       ]
+      ],
+      [
+       "GAPS",
+       "CARD_8",
+       "PictureBox",
+       "BIGONE_PIC",
+       [
+        -855,
+        915,
+        29820,
+        1950
+       ],
+       "PictureBox",
+       "CARD",
+       [
+        4530,
+        1500,
+        1095,
+        1470
+       ]
+      ]
+     ],
+     "A_ancestor_descendant": [
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox1",
+       [
+        720,
+        480,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox1",
+       [
+        720,
+        840,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigTBox2",
+       [
+        720,
+        1560,
+        735,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "CheckBox",
+       "SigDBox2",
+       [
+        720,
+        1920,
+        3615,
+        255
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Pacific",
+       [
+        1440,
+        2592,
+        780,
+        252
+       ]
+      ],
+      [
+       "BBRRW",
+       "PrefList",
+       "Frame",
+       "Frame1",
+       [
+        360,
+        0,
+        5055,
+        3015
+       ],
+       "OptionButton",
+       "Mountain",
+       [
+        2304,
+        2592,
+        972,
+        252
+       ]
+      ]
+     ],
+     "C_same_rect_stacked": [
+      [
+       "BBRRW",
+       "ChDest",
+       "TextBox",
+       "TopicName",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ],
+       "ComboBox",
+       "TopicShow",
+       [
+        1344,
+        576,
+        2892,
+        288
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "CdnMort",
+       "VBX:Grid",
+       "Grid4",
+       [
+        2520,
+        0,
+        6990,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2550,
+        0,
+        6990,
+        6345
+       ]
+      ],
+      [
+       "InvestorsToolkit",
+       "PlanK",
+       "VBX:Grid",
+       "Grid7",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ],
+       "TextBox",
+       "TxtBox",
+       [
+        2745,
+        0,
+        6765,
+        6360
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "EditButton[0]",
+       [
+        3120,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic7",
+       [
+        3120,
+        2820,
+        690,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "DialButton[1]",
+       [
+        3450,
+        3225,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic4",
+       [
+        3480,
+        3240,
+        705,
+        315
+       ]
+      ],
+      [
+       "QDialer",
+       "QDialer",
+       "CommandButton",
+       "CancelButton",
+       [
+        1080,
+        2820,
+        735,
+        345
+       ],
+       "VBX:VideoSoftElastic",
+       "VSElastic3",
+       [
+        1080,
+        2820,
+        705,
+        315
+       ]
+      ]
+     ],
+     "E1_decor_contains": [
+      [
+       "FS.EXE",
+       "frmMain",
+       "PictureBox",
+       "picStats",
+       [
+        8280,
+        3735,
+        420,
+        210
+       ],
+       "Label",
+       "lblScore",
+       [
+        6435,
+        3735,
+        2310,
+        240
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[4]",
+       [
+        2070,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[5]",
+       [
+        2145,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "DBLMATCH.EXE",
+       "Double_Match",
+       "VBX:SSRibbon",
+       "gp_Square[1]",
+       [
+        630,
+        540,
+        480,
+        480
+       ],
+       "Image",
+       "im_Phrase[1]",
+       [
+        645,
+        585,
+        390,
+        435
+       ]
+      ],
+      [
+       "BOGLE.EXE",
+       "frmDict",
+       "Label",
+       "Label5",
+       [
+        1140,
+        2700,
+        3195,
+        255
+       ],
+       "Label",
+       "Label4",
+       [
+        720,
+        2400,
+        3915,
+        675
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "Frame",
+       "Frame1",
+       [
+        600,
+        3240,
+        2175,
+        2535
+       ],
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ]
+      ],
+      [
+       "AMAZONS.EXE",
+       "Form1",
+       "TextBox",
+       "Text2",
+       [
+        120,
+        60,
+        3375,
+        6375
+       ],
+       "Image",
+       "Image12",
+       [
+        2520,
+        5880,
+        480,
+        480
+       ]
+      ]
+     ],
+     "I_line_shape_bbox": [
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "VBX:SSPanel",
+       "Play_Area",
+       [
+        120,
+        840,
+        4155,
+        3735
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "NEDWORLD.EXE",
+       "NEDMAIN",
+       "PictureBox",
+       "Ned_Body",
+       [
+        1860,
+        2340,
+        120,
+        120
+       ],
+       "Shape",
+       "RedBase",
+       [
+        60,
+        840,
+        4935,
+        3735
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape2",
+       [
+        4410,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "ZANTI05.EXE",
+       "Form2",
+       "Shape",
+       "Shape1",
+       [
+        0,
+        0,
+        555,
+        375
+       ],
+       "Image",
+       "Image1",
+       [
+        90,
+        90,
+        4800,
+        3000
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "PictureBox",
+       "Win_Lose_Box",
+       [
+        900,
+        5400,
+        1215,
+        615
+       ],
+       "Shape",
+       "Shape2",
+       [
+        960,
+        5430,
+        1185,
+        615
+       ]
+      ],
+      [
+       "KINGCORN.EXE",
+       "Form1",
+       "Label",
+       "Label1",
+       [
+        450,
+        2160,
+        2235,
+        255
+       ],
+       "Shape",
+       "Shape1",
+       [
+        480,
+        2160,
+        2235,
+        285
+       ]
+      ]
+     ],
+     "F_interactive_candidate": [
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[35]",
+       [
+        6720,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[28]",
+       [
+        6720,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[34]",
+       [
+        5640,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[27]",
+       [
+        5640,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[33]",
+       [
+        4560,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[26]",
+       [
+        4560,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[32]",
+       [
+        3480,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[25]",
+       [
+        3480,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[31]",
+       [
+        2400,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[24]",
+       [
+        2400,
+        1560,
+        852,
+        1140
+       ]
+      ],
+      [
+       "GOLF.EXE",
+       "Golf",
+       "VBX:MhCardDeck",
+       "MhTableau[30]",
+       [
+        1320,
+        2040,
+        852,
+        1140
+       ],
+       "VBX:MhCardDeck",
+       "MhTableau[23]",
+       [
+        1320,
+        1560,
+        852,
+        1140
+       ]
+      ]
+     ],
+     "J_transparent_label": [
+      [
+       "QDialer",
+       "Unregistered",
+       "Label",
+       "Label1[13]",
+       [
+        30,
+        2205,
+        6120,
+        240
+       ],
+       "Label",
+       "Label1[0]",
+       [
+        15,
+        2190,
+        6120,
+        240
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label3",
+       [
+        4440,
+        3360,
+        1215,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label2",
+       [
+        3000,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "MeasurePleasure",
+       "Ves_Form1",
+       "PictureBox",
+       "Picture7",
+       [
+        0,
+        120,
+        6525,
+        4665
+       ],
+       "Label",
+       "Label1",
+       [
+        1440,
+        3360,
+        1335,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "RegisterText",
+       [
+        435,
+        1725,
+        3900,
+        270
+       ],
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ]
+      ],
+      [
+       "BioBase",
+       "Opening",
+       "Label",
+       "VerText",
+       [
+        2160,
+        1680,
+        1935,
+        255
+       ],
+       "Image",
+       "Image1",
+       [
+        0,
+        0,
+        4755,
+        2130
+       ]
+      ]
+     ]
+    },
+    "drawn_cls": [
+     [
+      "Label",
+      3576
+     ],
+     [
+      "CommandButton",
+      1475
+     ],
+     [
+      "TextBox",
+      1038
+     ],
+     [
+      "PictureBox",
+      693
+     ],
+     [
+      "Image",
+      523
+     ],
+     [
+      "VBX:SSPanel",
+      494
+     ],
+     [
+      "OptionButton",
+      383
+     ],
+     [
+      "CheckBox",
+      360
+     ],
+     [
+      "VBX:SSCommand",
+      322
+     ],
+     [
+      "Line",
+      184
+     ],
+     [
+      "Frame",
+      171
+     ],
+     [
+      "ComboBox",
+      167
+     ],
+     [
+      "ListBox",
+      132
+     ],
+     [
+      "VBX:Label3D",
+      110
+     ],
+     [
+      "Shape",
+      108
+     ],
+     [
+      "VBX:SSFrame",
+      78
+     ],
+     [
+      "VBX:SSOption",
+      72
+     ],
+     [
+      "VBX:SSRibbon",
+      71
+     ],
+     [
+      "VBX:SSCheck",
+      67
+     ],
+     [
+      "VBX:MhCardDeck",
+      56
+     ],
+     [
+      "DirListBox",
+      41
+     ],
+     [
+      "DriveListBox",
+      38
+     ],
+     [
+      "FileListBox",
+      33
+     ],
+     [
+      "VBX:Grid",
+      32
+     ],
+     [
+      "VBX:VideoSoftElastic",
+      29
+     ],
+     [
+      "VScrollBar",
+      27
+     ],
+     [
+      "HScrollBar",
+      24
+     ],
+     [
+      "VBX:Mh3dButn",
+      11
+     ],
+     [
+      "VBX:CGroupBox",
+      8
+     ],
+     [
+      "VBX:Spin",
+      6
+     ],
+     [
+      "VBX:GRAPH",
+      3
+     ],
+     [
+      "VBX:MhFileList",
+      3
+     ],
+     [
+      "VBX:csPicture",
+      3
+     ],
+     [
+      "VBX:ClfFld100",
+      2
+     ],
+     [
+      "VBX:MhThreed",
+      2
+     ],
+     [
+      "VBX:MhState",
+      2
+     ],
+     [
+      "VBX:StatusBar",
+      2
+     ],
+     [
+      "VBX:MhTool",
+      2
+     ],
+     [
+      "VBX:MhCommand",
+      2
+     ],
+     [
+      "VBX:TxtWnd",
+      1
+     ],
+     [
+      "VBX:HMeter",
+      1
+     ],
+     [
+      "VBX:MhSpread",
+      1
+     ],
+     [
+      "VBX:MhInput",
+      1
+     ],
+     [
+      "VBX:VideoSoftIndexTab",
+      1
+     ],
+     [
+      "VBX:Gauge",
+      1
+     ],
+     [
+      "VBX:CurTimeCtl",
+      1
+     ],
+     [
+      "VBX:SSDir",
+      1
+     ],
+     [
+      "VBX:SSDrive",
+      1
+     ],
+     [
+      "VBX:SSFile",
+      1
+     ],
+     [
+      "VBX:VBAScroll",
+      1
+     ],
+     [
+      "VBX:Mh3dCalendar",
+      1
+     ],
+     [
+      "VBX:ImageMan",
+      1
+     ]
+    ]
+   }
+  }
+ }
+}

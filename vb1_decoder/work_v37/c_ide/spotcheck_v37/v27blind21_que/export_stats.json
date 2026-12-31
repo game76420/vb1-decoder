@@ -1,0 +1,171 @@
+{
+ "parsed_props": 207,
+ "exported_named": 197,
+ "exported_comment": 10,
+ "lost_props": 0,
+ "inferred_lines": 0,
+ "inferred_prop_names": 0,
+ "name_known": 200,
+ "resolved_props": 10,
+ "resolved_by_kind": {
+  "container_marker": 7,
+  "picture_sentinel": 3
+ },
+ "tail_comments": 0,
+ "controls": 41,
+ "controls_generated_name": 0,
+ "controls_vbx": 0,
+ "controls_unknown_class": 0,
+ "pictures": 4,
+ "picture_bytes": 3064,
+ "picture_sentinel": 3,
+ "procs": 37,
+ "procs_exported": 37,
+ "declares": 3,
+ "declares_comment": 1,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 4,
+ "modules_bas": 3,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Files_Box",
+   "frx": "Files_Box.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "About_Box",
+   "frx": "About_Box.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "Setup",
+   "frx": "Setup.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "Opening",
+   "frx": "Opening.frx"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9517,
+ "prop_name_known_ratio": 0.9662,
+ "prop_resolved_ratio": 1.0,
+ "ide_risks": [
+  {
+   "file": "Files_Box.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 Files_Box TabIndex=14 重複: VB.Label Label5, VB.ListBox List1"
+  }
+ ],
+ "ide_risk_count": 1,
+ "ide_risk_forms": 1,
+ "vb_version": 1,
+ "target": "VB6",
+ "project_file": "que.vbp",
+ "form_files": [
+  {
+   "form": "Files_Box",
+   "name": "Files_Box",
+   "file": "Files_Box.frm",
+   "frx": "Files_Box.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 15,
+   "module_matched": true
+  },
+  {
+   "form": "About_Box",
+   "name": "About_Box",
+   "file": "About_Box.frm",
+   "frx": "About_Box.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  },
+  {
+   "form": "Setup",
+   "name": "Setup",
+   "file": "Setup.frm",
+   "frx": "Setup.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 13,
+   "module_matched": true
+  },
+  {
+   "form": "Opening",
+   "name": "Opening",
+   "file": "Opening.frm",
+   "frx": "Opening.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 6,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": null,
+   "file": "Module2.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module4.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module5.bas",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "QUEGLOBE.BAS",
+  "DRIVES.FRM",
+  "ABOUT.FRM",
+  "QUE.BAS",
+  "MAIN.BAS",
+  "SETUP.FRM",
+  "OPENING.FRM"
+ ],
+ "vbx_files": [],
+ "vbx_classes": [],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "Files_Box",
+ "icon_form": "Files_Box",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 37,
+  "pseudo_statements": 365,
+  "pseudo_restored": 272,
+  "forms": 4
+ }
+}

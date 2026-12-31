@@ -1,0 +1,68 @@
+===== Ultima21 v36 5776 / 5789
+  seg5_Proc21 ctl_8(2)  ' @0x2e68；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  seg5_Proc21 ctl_8(3)  ' @0x2e8e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  seg5_Proc21 ctl_8(4)  ' @0x2eb4；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  seg5_Proc21 ctl_8(5)  ' partial @0x2eda；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+  seg5_Proc21 ctl_8(5)  ' partial @0x2ef6；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+  seg5_Proc21 ctl_8((0))  ' @0x2f34；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  seg5_Proc21 ctl_8(1)  ' partial @0x2f5a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+  seg5_Proc21 ctl_8((0))  ' partial @0x2f76；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+  Form_Load If (global_002a) = False Then GoTo @0xc4  ' 保留標籤：partial_if；partial@0x98；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x13e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x1ac；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x21e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x28e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x2fe；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load ctl_2((0))  ' @0x168；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  Form_Load ctl_2((0))  ' @0x228；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+===== Ultima21 v37a 5767 / 5789
+  seg5_Proc21 ctl_8(5)  ' partial @0x2eda；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg5_Proc21 ctl_8(5)  ' partial @0x2ef6；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg5_Proc21 ctl_8(1)  ' partial @0x2f5a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg5_Proc21 ctl_8((0))  ' partial @0x2f76；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load If (global_002a) = False Then GoTo @0xc4  ' 保留標籤：partial_if；partial@0x98；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x13e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x1ac；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x21e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x28e；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load GoTo Label_03d6  ' 保留標籤：branch_semantics_unverified；partial@0x2fe；Select dispatch 雙目標分支；expr_operand_lost，降 partial（第二十輪 C）
+  Form_Load ctl_2((0))  ' partial @0x168；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load ctl_2((0))  ' partial @0x228；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load ctl_2(1)  ' partial @0x2ac；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load ctl_2((0))  ' partial @0x364；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load ctl_2(1)  ' partial @0x3e6；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load ctl_2((0))  ' partial @0x4a0；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+===== WMCSAVE v36 560 / 577
+  seg7_Proc0 ' （無運算式/宣告清理）  ' partial @0x24c；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+  seg7_Proc1 ctl_3(local_002a)  ' @0x710；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）
+  seg7_Proc1 ' （無運算式/宣告清理）  ' partial @0x870；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+  seg7_Proc1 ' （無運算式/宣告清理）  ' partial @0x95c；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+  seg7_Proc2 local_variant_2 = seg7_Proc0(global_006e, (global_005a & global_0064))  ' partial @0x1056；間接呼叫 id2 模板命中 desc=0x578；GRAPHICS_FRAME_GUESS 身分推定（Tier B）
+  seg7_Proc2 If ((seg7_Proc0(global_006e, (global_005a & global_0064)) > 0)) = False Then GoTo Label_10a4  ' 保留標籤：partial_if
+  seg7_Proc2 ctl_3(global_0072)  ' partial @0x11fa；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未出現在下句渲染，降 partial（第十二輪 E）
+  seg9_Proc0 ' 簽名：程序描述子 w6/w7+heap 模板參數描述子 frame offset tiling（參數數/順序證實；部分型別未分類，Variant 推定明標）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+  Form_Load Image1(local_0028)  ' partial @0x534；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x60e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x62a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x650；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Check1_Click Check1(4)  ' partial @0x1e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留至程序尾未消費，降 partial（第十一輪 D）
+  Form_Load Check1(0)  ' partial @0x10c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Check1(2)  ' partial @0x120；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Check1(4)  ' partial @0x212；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+===== WMCSAVE v37a 559 / 577
+  seg7_Proc0 ' （無運算式/宣告清理）  ' partial @0x24c；錯誤處理鏈 pop（編譯器生成清理）；comment_only，降 partial（第十三輪 E）
+  seg7_Proc1 ctl_3(local_002a)  ' partial @0x710；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg7_Proc1 ctl_3(local_002a)  ' partial @0x870；錯誤處理鏈 pop（編譯器生成清理）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg7_Proc1 ctl_3(local_002a)  ' partial @0x95c；錯誤處理鏈 pop（編譯器生成清理）；bare_array_fragment，降 partial（第十三輪 E）；bare 殘留至程序尾未消費，降 partial（第十一輪 D）
+  seg7_Proc2 local_variant_2 = seg7_Proc0(global_006e, (global_005a & global_0064))  ' partial @0x1056；間接呼叫 id2 模板命中 desc=0x578；GRAPHICS_FRAME_GUESS 身分推定（Tier B）
+  seg7_Proc2 If ((seg7_Proc0(global_006e, (global_005a & global_0064)) > 0)) = False Then GoTo Label_10a4  ' 保留標籤：partial_if
+  seg7_Proc2 ctl_3(global_0072)  ' partial @0x11fa；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  seg9_Proc0 ' 簽名：程序描述子 w6/w7+heap 模板參數描述子 frame offset tiling（參數數/順序證實；部分型別未分類，Variant 推定明標）；合併證據型別推定（tile/partial slot/呼叫端標記/事件形狀逐位置合併，衝突不採，推定明標，不計證實）
+  Form_Load Image1(local_0028)  ' partial @0x534；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x60e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x62a；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Text1(local_0028)  ' partial @0x650；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Check1_Click Check1(4)  ' partial @0x1e；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留至程序尾未消費，降 partial（第十一輪 D）
+  Form_Load Check1(0)  ' partial @0x10c；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Check1(2)  ' partial @0x120；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）
+  Form_Load Check1(4)  ' partial @0x212；堆疊殘留 1 個運算式（跨敘述延續或遺失未區分）；bare 殘留未被下一敘述消費，降 partial（第十一輪 D 誠實降級）

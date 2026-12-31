@@ -1,0 +1,264 @@
+{
+ "parsed_props": 1352,
+ "exported_named": 1323,
+ "exported_comment": 29,
+ "lost_props": 0,
+ "inferred_lines": 3,
+ "inferred_prop_names": 451,
+ "name_known": 1331,
+ "resolved_props": 21,
+ "resolved_by_kind": {
+  "container_marker": 13,
+  "picture_sentinel": 8
+ },
+ "tail_comments": 0,
+ "controls": 228,
+ "controls_generated_name": 0,
+ "controls_vbx": 60,
+ "controls_unknown_class": 0,
+ "pictures": 4,
+ "picture_bytes": 60448,
+ "picture_sentinel": 8,
+ "procs": 147,
+ "procs_exported": 147,
+ "declares": 12,
+ "declares_comment": 1,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 11,
+ "modules_bas": 5,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "MainMenu",
+   "frx": "MainMenu.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 786,
+   "record_kind": "vb6-stdpicture",
+   "class": "VBX:SSCommand",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "About",
+   "frx": "About.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "LaunchPad",
+   "frx": "LaunchPad.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 58150,
+   "record_bytes": 58162,
+   "record_kind": "vb6-picture-lt",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "Introduction",
+   "frx": "Introduction.frx"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9786,
+ "prop_name_known_ratio": 0.9845,
+ "prop_resolved_ratio": 0.9941,
+ "ide_risks": [
+  {
+   "file": "LaunchPad.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 LaunchPad/Frame3D1 TabIndex=8 重複: SSOption Option1, SSOption Option1"
+  }
+ ],
+ "ide_risk_count": 1,
+ "ide_risk_forms": 1,
+ "vb_version": 1,
+ "target": "VB6",
+ "project_file": "ARCHIVER.vbp",
+ "form_files": [
+  {
+   "form": "MainMenu",
+   "name": "MainMenu",
+   "file": "MainMenu.frm",
+   "frx": "MainMenu.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 43,
+   "module_matched": true
+  },
+  {
+   "form": "FileName",
+   "name": "FileName",
+   "file": "FileName.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 6,
+   "module_matched": true
+  },
+  {
+   "form": "ConvertFormatForm",
+   "name": "ConvertFormatForm",
+   "file": "ConvertFormatForm.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 6,
+   "module_matched": true
+  },
+  {
+   "form": "ArchiveSelect",
+   "name": "ArchiveSelect",
+   "file": "ArchiveSelect.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 5,
+   "module_matched": true
+  },
+  {
+   "form": "Configure",
+   "name": "Configure",
+   "file": "Configure.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 33,
+   "module_matched": true
+  },
+  {
+   "form": "Switches",
+   "name": "Switches",
+   "file": "Switches.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 29,
+   "module_matched": true
+  },
+  {
+   "form": "About",
+   "name": "About",
+   "file": "About.frm",
+   "frx": "About.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 11,
+   "module_matched": true
+  },
+  {
+   "form": "Colors",
+   "name": "Colors",
+   "file": "Colors.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 19,
+   "module_matched": true
+  },
+  {
+   "form": "Register",
+   "name": "Register",
+   "file": "Register.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 37,
+   "module_matched": true
+  },
+  {
+   "form": "LaunchPad",
+   "name": "LaunchPad",
+   "file": "LaunchPad.frm",
+   "frx": "LaunchPad.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 29,
+   "module_matched": true
+  },
+  {
+   "form": "Introduction",
+   "name": "Introduction",
+   "file": "Introduction.frm",
+   "frx": "Introduction.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": null,
+   "file": "Module2.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module12.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module13.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module14.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module15.bas",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "THREED.VBX",
+  "INSTSCRL.VBX",
+  "GLOBAL.BAS",
+  "MAINSCRN.FRM",
+  "FILENAME.FRM",
+  "CONVERTF.FRM",
+  "ARCHIVES.FRM",
+  "CONFIGUR.FRM",
+  "SWITCHES.FRM",
+  "ABOUT.FRM",
+  "COLORS.FRM",
+  "REGISTER.FRM",
+  "LAUNCH1.FRM",
+  "HEADER.BAS",
+  "CONFIG.BAS",
+  "SPECIAL.BAS",
+  "SYSINFO.BAS",
+  "INTRO.FRM"
+ ],
+ "vbx_files": [
+  "THREED.VBX",
+  "INSTSCRL.VBX"
+ ],
+ "vbx_classes": [
+  "VBX:InstHScroll",
+  "VBX:SSCheck",
+  "VBX:SSCommand",
+  "VBX:SSFrame",
+  "VBX:SSOption"
+ ],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "MainMenu",
+ "icon_form": "MainMenu",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 147,
+  "pseudo_statements": 3328,
+  "pseudo_restored": 2824,
+  "forms": 11
+ }
+}

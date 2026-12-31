@@ -1,0 +1,76 @@
+
+===== FONTPRT2 =====
+FontPrt_Proc9 reasons ['unknown'] parts ['global_00ca = Left$((global_00aa.prop_06 + 1000), 20)'] prev_depth 0 stack_after ['0', 'global_00c6', '"Change sample text"', 'global_00c8', '(global_00aa.prop_05 + 1000)']
+   0x5ab1:PUSH_0 0x3218:LOAD_GLOBAL_ADDR[198] 0x3714:PUSH_STRING_LIT[1316, 18] 0x2a81:LOAD_GLOBAL_VARIANT_D[200] 0x48fb:LOAD_GLOBAL_STRING[170] 0x4a5d:GET_PROP_DISPATCH[49157] 0x36ae:PUSH_IMM16[1000] 0xeb0:TAG_INT 0x3f56:VARIANT_ADD 0x1062:VARIANT_DISPATCH 0x48fb:LOAD_GLOBAL_STRING[170] 0x4a5d:GET_PROP_DISPATCH[49158] 0x36ae:PUSH_IMM16[1000] 0xeb0:TAG_INT 0x3f56:VARIANT_ADD 0x1062:VARIANT_DISPATCH 0x4ffc:None 0x36ae:PUSH_IMM16[20] 0xe7b:INT_TO_LONG 0x6820:LEFT_FN 0x2f7e:STORE_GLOBAL_VARIANT[202]
+
+===== MINICAL =====
+Form_Load reasons ['bare_array_fragment'] parts ['var_seg5_0140(current_flag, 10)'] prev_depth 0 stack_after ['var_seg5_0140(current_flag, 10)']
+   0x79d:LOAD_OBJ_FLAG 0x36a2:PUSH_10 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 320] 0x816:MARK_ARRAY_DEREF
+Twoweek_Proc21 reasons ['bare_array_fragment'] parts ['var_seg5_0078(current_flag, 10)'] prev_depth 0 stack_after ['var_seg5_0078(current_flag, 10)']
+   0x79d:LOAD_OBJ_FLAG 0x36a2:PUSH_10 0x47fc:MARK_DIM_ARRAY[3, 21] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 120] 0x816:MARK_ARRAY_DEREF
+Twoweek_Proc22 reasons ['bare_array_fragment'] parts ['var_seg5_003a(global_0032, global_0110)'] prev_depth 1 stack_after ['1', 'var_seg5_003a(global_0032, global_0110)']
+   0x2a6a:LOAD_GLOBAL_INT_DEREF[50] 0x2a6a:LOAD_GLOBAL_INT_DEREF[272] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 58] 0x813:MARK_ARRAY_DEREF
+Nexttw_Click reasons ['bare_array_fragment'] parts ['var_seg5_003a(global_0032, global_0110)'] prev_depth 0 stack_after ['var_seg5_003a(global_0032, global_0110)']
+   0x2a6a:LOAD_GLOBAL_INT_DEREF[50] 0x2a6a:LOAD_GLOBAL_INT_DEREF[272] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 58] 0x813:MARK_ARRAY_DEREF
+PrintOK_Click reasons ['family'] parts ['If ((local_003a.prop_0b <> -1)) = False Then GoTo @0x1d4'] prev_depth 0 stack_after []
+   0x48c0:LOAD_LOCAL_STRING[58] 0x4a5d:GET_PROP_DISPATCH[49163] 0x1478:BRANCH/FOR_FAMILY 0x36b7:PUSH_-1 0x37fa:CMP_NE_INT 0x337a:IF_FALSE[468]
+PrintOK_Click reasons ['family'] parts ['If ((local_0040.prop_0b <> -1)) = False Then GoTo @0x2bc'] prev_depth 0 stack_after []
+   0x48c0:LOAD_LOCAL_STRING[64] 0x4a5d:GET_PROP_DISPATCH[49163] 0x1478:BRANCH/FOR_FAMILY 0x36b7:PUSH_-1 0x37fa:CMP_NE_INT 0x337a:IF_FALSE[700]
+PurgeOK_Click reasons ['family'] parts ['If ((local_00c6.prop_0b = -1)) = False Then GoTo @0xc2c'] prev_depth 0 stack_after []
+   0x48c0:LOAD_LOCAL_STRING[198] 0x4a5d:GET_PROP_DISPATCH[49163] 0x1478:BRANCH/FOR_FAMILY 0x36b7:PUSH_-1 0x37e7:CMP_EQ_INT 0x337a:IF_FALSE[3116]
+PurgeOK_Click reasons ['bare_array_fragment'] parts ['var_seg11_00dc(global_00d2, global_00d4)'] prev_depth 1 stack_after ['0', 'var_seg11_00dc(global_00d2, global_00d4)']
+   0x2a6a:LOAD_GLOBAL_INT_DEREF[210] 0x2a6a:LOAD_GLOBAL_INT_DEREF[212] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 220] 0x813:MARK_ARRAY_DEREF
+Label1_Click reasons ['bare_array_fragment'] parts ['var_seg12_005c(global_0074, global_0076)'] prev_depth 0 stack_after ['var_seg12_005c(global_0074, global_0076)']
+   0x2a6a:LOAD_GLOBAL_INT_DEREF[116] 0x2a6a:LOAD_GLOBAL_INT_DEREF[118] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 92] 0x813:MARK_ARRAY_DEREF
+
+===== VBTEST2 =====
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(0, 11)'] prev_depth 0 stack_after ['var_seg4_0024(0, 11)']
+   0x37e5:PUSH_0 0x3834:PUSH_IMM16[11] 0x49a6:EXPR_MARK_OP[3, 26] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 36] 0x816:MARK_ARRAY_DEREF
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(0)'] prev_depth 0 stack_after ['0.9#', 'var_seg4_0024(0)']
+   0x387a:PUSH_DOUBLE[52429, 52428, 52428, 16364] 0x37e5:PUSH_0 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(1)'] prev_depth 0 stack_after ['0.1#', 'var_seg4_0024(1)']
+   0x387a:PUSH_DOUBLE[39322, 39321, 39321, 16313] 0x37ed:PUSH_1 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(2)'] prev_depth 0 stack_after ['999', 'var_seg4_0024(2)']
+   0x3834:PUSH_IMM16[999] 0xe8b:INT_TO_SINGLE 0x37f8:PUSH_2 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(3)'] prev_depth 0 stack_after ['0.1#', 'var_seg4_0024(3)']
+   0x387a:PUSH_DOUBLE[39322, 39321, 39321, 16313] 0x37fe:PUSH_3 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(4)'] prev_depth 0 stack_after ['0.9#', 'var_seg4_0024(4)']
+   0x387a:PUSH_DOUBLE[52429, 52428, 52428, 16364] 0x3804:PUSH_4 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(5)'] prev_depth 0 stack_after ['999', 'var_seg4_0024(5)']
+   0x3834:PUSH_IMM16[999] 0xe8b:INT_TO_SINGLE 0x380a:PUSH_5 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(6)'] prev_depth 0 stack_after ['0.2#', 'var_seg4_0024(6)']
+   0x387a:PUSH_DOUBLE[39322, 39321, 39321, 16329] 0x3810:PUSH_6 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(7)'] prev_depth 0 stack_after ['0.2#', 'var_seg4_0024(7)']
+   0x387a:PUSH_DOUBLE[39322, 39321, 39321, 16329] 0x3816:PUSH_7 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(8)'] prev_depth 0 stack_after ['999', 'var_seg4_0024(8)']
+   0x3834:PUSH_IMM16[999] 0xe8b:INT_TO_SINGLE 0x381c:PUSH_8 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(9)'] prev_depth 0 stack_after ['0.7#', 'var_seg4_0024(9)']
+   0x387a:PUSH_DOUBLE[26214, 26214, 26214, 16358] 0x3822:PUSH_9 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(10)'] prev_depth 0 stack_after ['0.7#', 'var_seg4_0024(10)']
+   0x387a:PUSH_DOUBLE[26214, 26214, 26214, 16358] 0x3828:PUSH_10 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0024(11)'] prev_depth 0 stack_after ['999', 'var_seg4_0024(11)']
+   0x3834:PUSH_IMM16[999] 0xe8b:INT_TO_SINGLE 0x3834:PUSH_IMM16[11] 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 36]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0052(current_flag, 3)'] prev_depth 0 stack_after ['var_seg4_0052(current_flag, 3)']
+   0x79d:LOAD_OBJ_FLAG 0x37fe:PUSH_3 0x49a6:EXPR_MARK_OP[1, 17] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 82] 0x816:MARK_ARRAY_DEREF
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_005a(current_flag, 3)'] prev_depth 0 stack_after ['var_seg4_005a(current_flag, 3)']
+   0x79d:LOAD_OBJ_FLAG 0x37fe:PUSH_3 0x49a6:EXPR_MARK_OP[3, 16] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 90] 0x816:MARK_ARRAY_DEREF
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_005a(1)'] prev_depth 0 stack_after ['var_seg4_0060', 'var_seg4_005a(1)']
+   0x2cf0:LOAD_DESC_SINGLE[96] 0x37ed:PUSH_1 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 90]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_005a(2)'] prev_depth 0 stack_after ['var_seg4_0060', 'var_seg4_005a(2)']
+   0x2cf0:LOAD_DESC_SINGLE[96] 0x37f8:PUSH_2 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 90]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_005a(3)'] prev_depth 0 stack_after ['var_seg4_0060', 'var_seg4_005a(3)']
+   0x2cf0:LOAD_DESC_SINGLE[96] 0x37fe:PUSH_3 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 90]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0068(current_flag, 3)'] prev_depth 0 stack_after ['var_seg4_0068(current_flag, 3)']
+   0x79d:LOAD_OBJ_FLAG 0x37fe:PUSH_3 0x49a6:EXPR_MARK_OP[3, 16] 0x77a:LOAD_ARRAY_ELEM_ADDR_B[2, 104] 0x816:MARK_ARRAY_DEREF
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0068(1)'] prev_depth 0 stack_after ['var_seg4_0024(((local_001a * 3) + 0))', 'var_seg4_0068(1)']
+   0x2ca5:LOAD_LOCAL_INT[26] 0x37fe:PUSH_3 0x38ef:MUL_INT 0x37e5:PUSH_0 0x38d3:ADD_INT 0x175:LOAD_ARRAY_ELEM_ADDR_B[1, 36] 0x37ed:PUSH_1 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 104]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0068(2)'] prev_depth 0 stack_after ['var_seg4_0024(((local_001a * 3) + 1))', 'var_seg4_0068(2)']
+   0x2ca5:LOAD_LOCAL_INT[26] 0x37fe:PUSH_3 0x38ef:MUL_INT 0x37ed:PUSH_1 0x38d3:ADD_INT 0x175:LOAD_ARRAY_ELEM_ADDR_B[1, 36] 0x37f8:PUSH_2 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 104]
+btnStart_Click reasons ['bare_array_fragment'] parts ['var_seg4_0068(3)'] prev_depth 0 stack_after ['var_seg4_0024(((local_001a * 3) + 2))', 'var_seg4_0068(3)']
+   0x2ca5:LOAD_LOCAL_INT[26] 0x37fe:PUSH_3 0x38ef:MUL_INT 0x37f8:PUSH_2 0x38d3:ADD_INT 0x175:LOAD_ARRAY_ELEM_ADDR_B[1, 36] 0x37fe:PUSH_3 0x235:LOAD_ARRAY_ELEM_ADDR_B[1, 104]
+
+===== TRAP =====
+seg5_Proc1 reasons ['explicit:VARIANT_TABLE_OP_GUESS'] parts ['local_0062 = variant_op(local_0062)'] prev_depth 0 stack_after []
+   0x2d21:LOAD_LOCAL_TYPED[98] 0x74e1:VARIANT_TABLE_OP_GUESS 0x11bb:TAG_STRING_B 0x2fd4:STORE_LOCAL_VARIANT_B[98]
+Command1_Click reasons ['explicit:VARIANT_TABLE_OP_GUESS'] parts ['local_0042 = variant_op(local_0042)'] prev_depth 0 stack_after []
+   0x2d21:LOAD_LOCAL_TYPED[66] 0x74e1:VARIANT_TABLE_OP_GUESS 0x11bb:TAG_STRING_B 0x2fd4:STORE_LOCAL_VARIANT_B[66]

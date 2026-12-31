@@ -1,0 +1,16 @@
+MINICAL VB2 stmts 1489 restored 1480 partial 9 desync 0 census rows 9
+FONTPRT2 VB2 stmts 1188 restored 1185 partial 3 desync 0 census rows 1
+VBTEST2 VB3 stmts 80 restored 58 partial 22 desync 0 census rows 22
+TRAP VB3 stmts 336 restored 334 partial 2 desync 0 census rows 2
+ELIM1 VB3 stmts 2415 restored 2401 partial 14 desync 0 census rows 14
+WINLABEL VB3 stmts 3195 restored 3161 partial 34 desync 0 census rows 34
+MP1 VB2 stmts 1048 restored 1014 partial 34 desync 0 census rows 34
+ADDER30 VB3 stmts 1529 restored 1517 partial 12 desync 0 census rows 12
+reasons [(('WINLABEL', 'bare_array_fragment'), 34), (('VBTEST2', 'bare_array_fragment'), 22), (('MP1', 'underflow:array_idx'), 11), (('MP1', 'spurious_literal'), 10), (('ADDER30', 'bare_array_fragment'), 10), (('ELIM1', 'underflow:binop'), 8), (('MP1', 'bare_array_fragment'), 8), (('MINICAL', 'bare_array_fragment'), 6), (('ELIM1', 'bare_array_fragment'), 6), (('MINICAL', 'family'), 3), (('TRAP', 'explicit:VARIANT_TABLE_OP_GUESS'), 2), (('MP1', 'explicit:GRAPHICS_COORD_GUESS'), 2), (('ADDER30', 'explicit:DISPATCH_29_GUESS'), 2), (('FONTPRT2', 'unknown'), 1), (('MP1', 'bare_var_ident'), 1), (('MP1', 'explicit:DISPATCH_69_GUESS'), 1), (('MP1', 'exit_ambiguous'), 1)]
+unknown/family/guess tokens:
+  ('MINICAL', 2, '0x1478', 'BRANCH/FOR_FAMILY') 3
+  ('TRAP', 3, '0x74e1', 'VARIANT_TABLE_OP_GUESS') 2
+  ('MP1', 2, '0x22e4', 'GRAPHICS_COORD_GUESS') 2
+  ('ADDER30', 3, '0x7753', 'DISPATCH_29_GUESS') 2
+  ('FONTPRT2', 2, '0x4ffc', None) 1
+  ('MP1', 2, '0xf25', 'DISPATCH_69_GUESS') 1

@@ -1,0 +1,114 @@
+{
+ "parsed_props": 242,
+ "exported_named": 227,
+ "exported_comment": 15,
+ "lost_props": 0,
+ "inferred_lines": 1,
+ "inferred_prop_names": 181,
+ "name_known": 228,
+ "resolved_props": 2,
+ "resolved_by_kind": {
+  "container_marker": 1,
+  "picture_sentinel": 1
+ },
+ "tail_comments": 42,
+ "controls": 42,
+ "controls_generated_name": 0,
+ "controls_vbx": 31,
+ "controls_unknown_class": 0,
+ "pictures": 2,
+ "picture_bytes": 1608,
+ "picture_sentinel": 1,
+ "procs": 26,
+ "procs_exported": 26,
+ "declares": 1,
+ "declares_comment": 0,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 1,
+ "modules_bas": 0,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Form1",
+   "frx": "Form1.FRX"
+  },
+  {
+   "offset": 770,
+   "bytes": 842,
+   "record_bytes": 846,
+   "record_kind": "vb23-picture",
+   "class": "VBX:SSCommand",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "Form1",
+   "frx": "Form1.FRX"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.938,
+ "prop_name_known_ratio": 0.9421,
+ "prop_resolved_ratio": 0.9463,
+ "ide_risks": [
+  {
+   "file": "Form1.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 Form1 TabIndex=10 重複: CommandButton Command17, CommandButton Command8"
+  }
+ ],
+ "ide_risk_count": 1,
+ "ide_risk_forms": 1,
+ "vb_version": 2,
+ "target": "VB2 text (VERSION 2.00)",
+ "project_file": "VB_GS2.MAK",
+ "form_files": [
+  {
+   "form": "Form1",
+   "name": "Form1",
+   "file": "Form1.FRM",
+   "frx": "Form1.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 42,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [],
+ "original_project_files": [
+  "_THREED.VBX",
+  "VB_GS2.FRM"
+ ],
+ "vbx_files": [
+  "_THREED.VBX",
+  "SS3D.VBX"
+ ],
+ "vbx_classes": [
+  "VBX:SSCheck",
+  "VBX:SSCommand",
+  "VBX:SSOption",
+  "VBX:SSPanel"
+ ],
+ "vbx_inferred": [
+  {
+   "class": "VBX:SSCheck",
+   "file": "SS3D.VBX"
+  }
+ ],
+ "ocx_objects": [],
+ "startup_form": "Form1",
+ "icon_form": "Form1",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 26,
+  "pseudo_statements": 336,
+  "pseudo_restored": 335,
+  "forms": 1
+ }
+}

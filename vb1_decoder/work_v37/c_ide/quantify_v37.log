@@ -1,0 +1,14 @@
+old277 strict v37 (v36 exports重查) 2098643/2098664 kinds=171 fails {'frm_tabindex_unique': {'ok': 1897, 'total': 1918}}
+new21 strict v37 146205/146206 kinds=165 fails {'frm_tabindex_unique': {'ok': 120, 'total': 121}}
+all298 strict 2244848/2244870
+new21 roundtrip 18181/18182 kinds=91 fails {'frm_tabindex_unique': {'ok': 120, 'total': 121}}
+all298 roundtrip (舊277沿用v36 277851/277872) 296032/296054
+frm_tabindex_nonneg old {'ok': 27047, 'total': 27047} new {'ok': 1732, 'total': 1732}
+frm_index_nonneg old {'ok': 10897, 'total': 10897} new {'ok': 860, 'total': 860}
+frm_index_unique old {'ok': 10897, 'total': 10897} new {'ok': 860, 'total': 860}
+frm_interval_max old {'ok': 340, 'total': 340} new {'ok': 40, 'total': 40}
+frm_maxlength_max old {'ok': 248, 'total': 248} new {'ok': 24, 'total': 24}
+frm_line_length old {'ok': 1918, 'total': 1918} new {'ok': 121, 'total': 121}
+bas_line_length old {'ok': 418, 'total': 418} new {'ok': 23, 'total': 23}
+frm_control_name_count old {'ok': 1918, 'total': 1918} new {'ok': 121, 'total': 121}
+ide risks all298 38 {'form_control_same_name': 1, 'tabindex_dup': 28, 'contextual_name': 9}

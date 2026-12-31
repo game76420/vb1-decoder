@@ -1,0 +1,24 @@
+meta {'decoder': '/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v37/a_tail/vb1_decoder.py', 'sha256': '927548d3463ab872800a116aaa8769f36df4b04d6b702dbc03fda8f8bc446d32', 'n': 437, 'errors': []}
+all437 655699 / 695093 94.33 -> 657482 / 695093 94.59 desync 0
+all416 641400 / 679673 94.37 -> 643142 / 679673 94.63 desync 0
+blind36 14299 / 15420 92.73 -> 14340 / 15420 93.0 desync 0
+all437_VB1 161364 / 198083 81.46 -> 161364 / 198083 81.46 desync 0
+all437_VB2 229957 / 231288 99.42 -> 230838 / 231288 99.81 desync 0
+all437_VB3 264378 / 265722 99.49 -> 265280 / 265722 99.83 desync 0
+main31 42389 / 46496 91.17 -> 42398 / 46496 91.19 desync 0
+
+reasons v36->v37a:
+ bare_residual_unconsumed: 163 -> 235
+ bare_array_fragment: 72 -> 21
+ underflow:array_idx: 64 -> 0
+ spurious_literal: 54 -> 26
+ expr_operand_lost: 53 -> 76
+ explicit:VARIANT_TABLE_OP_GUESS: 29 -> 0
+ family: 3 -> 0
+ unknown: 1 -> 0
+unknown 0 family 0
+
+improved 112 samples +1793; regressed 2 -10; denom changed 0 []
+top improved: [(188, 'GradeBook302', 3, 15546, 15734, 15770), (152, 'WIN$EASY', 2, 17083, 17235, 17259), (121, 'WEBMANIA', 3, 8462, 8583, 8609), (115, 'GradeBook', 2, 12531, 12646, 12672), (81, 'TurboThought', 2, 3621, 3702, 3711), (79, 'BIGNUM', 3, 1362, 1441, 1441), (70, 'Spades27', 3, 7053, 7123, 7151), (64, 'PGTW', 2, 4933, 4997, 5012), (61, 'ESUNITS', 3, 4797, 4858, 4875), (57, 'InvestorsToolkit', 3, 4104, 4161, 4166), (50, 'WindowsMailManager', 2, 6829, 6879, 6888), (48, 'VAMPIRE', 2, 2213, 2261, 2274), (44, 'WEREWOLF', 2, 1782, 1826, 1827), (34, 'WINLABEL', 3, 3161, 3195, 3195), (33, 'FontMonster', 3, 8713, 8746, 8758)]
+regressed: [(-9, 'Ultima21', 3, 5776, 5767, 5789, {'expr_operand_lost': 8, 'bare_residual_unconsumed': 1}, {'bare_residual_unconsumed': 14, 'expr_operand_lost': 8}), (-1, 'WMCSAVE', 2, 560, 559, 577, {'comment_only': 3, 'explicit:GRAPHICS_FRAME_GUESS': 1, 'bare_residual_unconsumed': 12}, {'comment_only': 1, 'bare_residual_unconsumed': 14, 'bare_array_fragment': 2, 'explicit:GRAPHICS_FRAME_GUESS': 1})]
+partial total 2827 -> 1044

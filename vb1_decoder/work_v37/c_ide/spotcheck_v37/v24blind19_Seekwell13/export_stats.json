@@ -1,0 +1,486 @@
+{
+ "parsed_props": 1157,
+ "exported_named": 1084,
+ "exported_comment": 73,
+ "lost_props": 0,
+ "inferred_lines": 7,
+ "inferred_prop_names": 45,
+ "name_known": 1080,
+ "resolved_props": 70,
+ "resolved_by_kind": {
+  "container_marker": 16,
+  "menu_structural": 27,
+  "menu_shortcut_encoded": 19,
+  "picture_sentinel": 8
+ },
+ "tail_comments": 320,
+ "controls": 308,
+ "controls_generated_name": 0,
+ "controls_vbx": 8,
+ "controls_unknown_class": 0,
+ "pictures": 25,
+ "picture_bytes": 12286,
+ "picture_sentinel": 8,
+ "procs": 233,
+ "procs_exported": 233,
+ "declares": 1,
+ "declares_comment": 0,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 13,
+ "modules_bas": 1,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 770,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 1156,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 1542,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 1928,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 2314,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 2700,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "MDIForm1",
+   "frx": "MDIForm1.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Labelform",
+   "frx": "Labelfor.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Databaseform",
+   "frx": "Database.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Graphform",
+   "frx": "Graphfor.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 770,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 1156,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 1542,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 1928,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 2314,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 2700,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 3086,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 3472,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 3858,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 4244,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 4630,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 5016,
+   "bytes": 382,
+   "record_bytes": 386,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 5402,
+   "bytes": 1334,
+   "record_bytes": 1338,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  },
+  {
+   "offset": 6740,
+   "bytes": 246,
+   "record_bytes": 250,
+   "record_kind": "vb23-picture",
+   "class": "Image",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "SQLForm",
+   "frx": "SQLForm.FRX"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9369,
+ "prop_name_known_ratio": 0.9334,
+ "prop_resolved_ratio": 0.9974,
+ "ide_risks": [],
+ "ide_risk_count": 0,
+ "ide_risk_forms": 0,
+ "vb_version": 3,
+ "target": "VB3 text (VERSION 2.00)",
+ "project_file": "SEEKWELL.MAK",
+ "form_files": [
+  {
+   "form": "MDIForm1",
+   "name": "MDIForm1",
+   "file": "MDIForm1.FRM",
+   "frx": "MDIForm1.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 25,
+   "module_matched": true
+  },
+  {
+   "form": "Labelform",
+   "name": "Labelform",
+   "file": "Labelfor.FRM",
+   "frx": "Labelfor.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 69,
+   "module_matched": true
+  },
+  {
+   "form": "Databaseform",
+   "name": "Databaseform",
+   "file": "Database.FRM",
+   "frx": "Database.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 35,
+   "module_matched": true
+  },
+  {
+   "form": "Copyrightform",
+   "name": "Copyrightform",
+   "file": "Copyrigh.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "Filterform",
+   "name": "Filterform",
+   "file": "Filterfo.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  },
+  {
+   "form": "Graphform",
+   "name": "Graphform",
+   "file": "Graphfor.FRM",
+   "frx": "Graphfor.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 39,
+   "module_matched": true
+  },
+  {
+   "form": "Support",
+   "name": "Support",
+   "file": "Support.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 1,
+   "module_matched": true
+  },
+  {
+   "form": "Crosstabform",
+   "name": "Crosstabform",
+   "file": "Crosstab.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 18,
+   "module_matched": true
+  },
+  {
+   "form": "Sequenceform",
+   "name": "Sequenceform",
+   "file": "Sequence.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 2,
+   "module_matched": true
+  },
+  {
+   "form": "RegForm",
+   "name": "RegForm",
+   "file": "RegForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 6,
+   "module_matched": true
+  },
+  {
+   "form": "Displayform",
+   "name": "Displayform",
+   "file": "Displayf.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 1,
+   "module_matched": true
+  },
+  {
+   "form": "SQLForm",
+   "name": "SQLForm",
+   "file": "SQLForm.FRM",
+   "frx": "SQLForm.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 78,
+   "module_matched": true
+  },
+  {
+   "form": "Linkform",
+   "name": "Linkform",
+   "file": "Linkform.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 20,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": "seg4",
+   "file": "Module1.BAS",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "CMDIALOG.VBX",
+  "GRID.VBX",
+  "GRAPH.VBX",
+  "MDIFRM.FRM",
+  "LABELFOR.FRM",
+  "DATABASE.FRM",
+  "COPYRIGH.FRM",
+  "FILTERFO.FRM",
+  "GRAPHFOR.FRM",
+  "SUPPORT.FRM",
+  "CROSSTAB.FRM",
+  "SEQUENCE.FRM",
+  "REGFORM.FRM",
+  "(H!DISPLAYF.FRM",
+  "!SQLFORM.FRM",
+  "(x5LINKFORM.FRM"
+ ],
+ "vbx_files": [
+  "CMDIALOG.VBX",
+  "GRID.VBX",
+  "GRAPH.VBX"
+ ],
+ "vbx_classes": [
+  "VBX:CommonDialog",
+  "VBX:GRAPH",
+  "VBX:Grid"
+ ],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "MDIForm1",
+ "icon_form": "MDIForm1",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 233,
+  "pseudo_statements": 3903,
+  "pseudo_restored": 3883,
+  "forms": 13
+ }
+}

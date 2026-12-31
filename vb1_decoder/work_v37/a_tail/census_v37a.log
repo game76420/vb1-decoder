@@ -1,0 +1,17 @@
+MINICAL VB2 stmts 1489 restored 1489 partial 0 desync 0 census rows 0
+FONTPRT2 VB2 stmts 1188 restored 1186 partial 2 desync 0 census rows 0
+VBTEST2 VB3 stmts 80 restored 80 partial 0 desync 0 census rows 0
+TRAP VB3 stmts 336 restored 334 partial 2 desync 0 census rows 2
+ELIM1 VB3 stmts 2415 restored 2407 partial 8 desync 0 census rows 8
+WINLABEL VB3 stmts 3195 restored 3195 partial 0 desync 0 census rows 0
+MP1 VB2 stmts 1048 restored 1044 partial 4 desync 0 census rows 4
+ADDER30 VB3 stmts 1529 restored 1527 partial 2 desync 0 census rows 2
+reasons [(('ELIM1', 'underflow:binop'), 8), (('TRAP', 'explicit:HEX_VARIANT_FN'), 2), (('MP1', 'explicit:GRAPHICS_COORD_GUESS'), 2), (('ADDER30', 'explicit:DISPATCH_29_GUESS'), 2), (('MP1', 'explicit:DISPATCH_69_GUESS'), 1), (('MP1', 'exit_ambiguous'), 1)]
+unknown/family/guess tokens:
+  ('MP1', 2, '0x22e4', 'GRAPHICS_COORD_GUESS') 2
+  ('ADDER30', 3, '0x7753', 'DISPATCH_29_GUESS') 2
+  ('MP1', 2, '0xf25', 'DISPATCH_69_GUESS') 1
+FONTPRT2 VB2 stmts 1188 restored 1186 partial 2 desync 0 census rows 0
+TRAP VB3 stmts 336 restored 336 partial 0 desync 0 census rows 0
+reasons []
+unknown/family/guess tokens:

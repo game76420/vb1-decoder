@@ -1,0 +1,345 @@
+{
+ "parsed_props": 1454,
+ "exported_named": 1388,
+ "exported_comment": 66,
+ "lost_props": 0,
+ "inferred_lines": 1,
+ "inferred_prop_names": 0,
+ "name_known": 1396,
+ "resolved_props": 66,
+ "resolved_by_kind": {
+  "picture_sentinel": 11,
+  "container_marker": 27,
+  "menu_structural": 14,
+  "menu_shortcut_encoded": 14
+ },
+ "tail_comments": 412,
+ "controls": 392,
+ "controls_generated_name": 0,
+ "controls_vbx": 0,
+ "controls_unknown_class": 0,
+ "pictures": 4,
+ "picture_bytes": 157096,
+ "picture_sentinel": 11,
+ "procs": 263,
+ "procs_exported": 263,
+ "declares": 1,
+ "declares_comment": 0,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 20,
+ "modules_bas": 2,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 153718,
+   "record_bytes": 153722,
+   "record_kind": "vb23-picture",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "BMP",
+   "form": "Blinc",
+   "frx": "Blinc.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "EditRecords",
+   "frx": "EditReco.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 1846,
+   "record_bytes": 1850,
+   "record_kind": "vb23-picture",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "CardFile",
+   "frx": "CardFile.FRX"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 770,
+   "record_kind": "vb23-picture",
+   "class": "PictureBox",
+   "property": "Picture",
+   "format": "ICO",
+   "form": "AboutBox",
+   "frx": "AboutBox.FRX"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9546,
+ "prop_name_known_ratio": 0.9601,
+ "prop_resolved_ratio": 1.0,
+ "ide_risks": [
+  {
+   "file": "EditReco.FRM",
+   "kind": "contextual_name",
+   "detail": "Menu 名 Index（情境關鍵字/屬性名，原版證據有例，IDE 容忍度未測）"
+  },
+  {
+   "file": "AddForm.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 AddForm TabIndex=1 重複: TextBox TXT_NewHeader, Label LAB_Add"
+  },
+  {
+   "file": "FindForm.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 FindForm TabIndex=1 重複: TextBox TXT_SearchString, Label LAB_Find"
+  },
+  {
+   "file": "PageForm.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 PageForm TabIndex=2 重複: Label LAB_Footer, Label LAB_Header"
+  },
+  {
+   "file": "GotoForm.FRM",
+   "kind": "tabindex_dup",
+   "detail": "容器 GotoForm TabIndex=1 重複: TextBox TXT_SearchString, Label LAB_GoTo"
+  }
+ ],
+ "ide_risk_count": 5,
+ "ide_risk_forms": 5,
+ "vb_version": 2,
+ "target": "VB2 text (VERSION 2.00)",
+ "project_file": "BLINC.MAK",
+ "form_files": [
+  {
+   "form": "Blinc",
+   "name": "Blinc",
+   "file": "Blinc.FRM",
+   "frx": "Blinc.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 8,
+   "module_matched": true
+  },
+  {
+   "form": "EditRecords",
+   "name": "EditRecords",
+   "file": "EditReco.FRM",
+   "frx": "EditReco.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 128,
+   "module_matched": true
+  },
+  {
+   "form": "FileInfo",
+   "name": "FileInfo",
+   "file": "FileInfo.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  },
+  {
+   "form": "ViewRecords",
+   "name": "ViewRecords",
+   "file": "ViewReco.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 0,
+   "module_matched": true
+  },
+  {
+   "form": "SelectRecords",
+   "name": "SelectRecords",
+   "file": "SelectRe.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": false
+  },
+  {
+   "form": "ImportRecords",
+   "name": "ImportRecords",
+   "file": "ImportRe.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 5,
+   "module_matched": true
+  },
+  {
+   "form": "BlinkForm",
+   "name": "BlinkForm",
+   "file": "BlinkFor.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 13,
+   "module_matched": true
+  },
+  {
+   "form": "ZipFindr",
+   "name": "ZipFindr",
+   "file": "ZipFindr.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 12,
+   "module_matched": true
+  },
+  {
+   "form": "CardFile",
+   "name": "CardFile",
+   "file": "CardFile.FRM",
+   "frx": "CardFile.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 49,
+   "module_matched": true
+  },
+  {
+   "form": "AddForm",
+   "name": "AddForm",
+   "file": "AddForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "FindForm",
+   "name": "FindForm",
+   "file": "FindForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "IndexForm",
+   "name": "IndexForm",
+   "file": "IndexFor.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "FileForm",
+   "name": "FileForm",
+   "file": "FileForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 10,
+   "module_matched": true
+  },
+  {
+   "form": "PageForm",
+   "name": "PageForm",
+   "file": "PageForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 15,
+   "module_matched": true
+  },
+  {
+   "form": "AboutBox",
+   "name": "AboutBox",
+   "file": "AboutBox.FRM",
+   "frx": "AboutBox.FRX",
+   "source": "exe 表單資源重解析",
+   "controls": 5,
+   "module_matched": true
+  },
+  {
+   "form": "GotoForm",
+   "name": "GotoForm",
+   "file": "GotoForm.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "Sort",
+   "name": "Sort",
+   "file": "Sort.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 13,
+   "module_matched": true
+  },
+  {
+   "form": "Ind",
+   "name": "Ind",
+   "file": "Ind.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 3,
+   "module_matched": true
+  },
+  {
+   "form": "Register",
+   "name": "Register",
+   "file": "Register.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 93,
+   "module_matched": true
+  },
+  {
+   "form": "Change_Field_Name",
+   "name": "Change_Field_Name",
+   "file": "Change_F.FRM",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 5,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": "seg4",
+   "file": "Module1.BAS",
+   "generated_name": true
+  },
+  {
+   "module": "seg5",
+   "file": "Module2.BAS",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "BLINC.FRM",
+  "TMLWIN.FRM",
+  "FILEINFO.FRM",
+  "FORM3.FRM",
+  "SELECTRE.FRM",
+  "IMPORTRE.FRM",
+  "BLINKFOR.FRM",
+  "ZIPFINDR.FRM",
+  "CARDFILE.FRM",
+  "H/ADDFORM.FRM",
+  "h0FINDFORM.FRM",
+  "1INDXFORM.FRM",
+  "2FILEFORM.FRM",
+  "06PAGEFORM.FRM",
+  "h8ABOUTBOX.FRM",
+  "9GOTOFORM.FRM",
+  "8:SORT.FRM",
+  " ;IND.FRM",
+  "<REGISTER.FRM",
+  "x>CHANGE_F.FRM"
+ ],
+ "vbx_files": [],
+ "vbx_classes": [],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "Blinc",
+ "icon_form": "Blinc",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 263,
+  "pseudo_statements": 2748,
+  "pseudo_restored": 2739,
+  "forms": 20
+ }
+}

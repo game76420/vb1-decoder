@@ -1,0 +1,48 @@
+PASS decoder MhInput geom15/PassChar23=str
+PASS decoder Mh3dCalendar 37=u16 35=pic
+PASS decoder IndexTab 47=u16 52=bool 46=color
+PASS decoder vsPrinter 18=bool 67=str 89=vsblob11 71=u16
+PASS decoder vsInForm 45/46=u8 54=bool
+PASS decoder variant TextBox42/Timer5
+PASS decoder zero-tail parse_ok
+PASS decoder nonzero-tail not ok
+PASS decoder flat37 label right-of-glyph
+PASS decoder flat37 label in-glyph None
+PASS decoder flat37 label inferred-align excluded
+PASS decoder flat37 picturebox outside-pic
+PASS decoder flat37 picturebox inside-pic None
+PASS decoder flat37 sscommand face
+PASS decoder flat37 sscommand edge None
+PASS decoder subset37 sscheck below-glyph
+PASS decoder subset37 sscheck in-glyph False
+PASS decoder subset37 ssframe interior
+PASS decoder subset37 ssframe edge False
+PASS decoder font same-color opaque proven
+PASS decoder font same-color transparent excluded
+PASS decoder border vsinform frame proven
+PASS decoder border vsinform parse-fail excluded
+PASS gui MhInput geom15/PassChar23=str
+PASS gui Mh3dCalendar 37=u16 35=pic
+PASS gui IndexTab 47=u16 52=bool 46=color
+PASS gui vsPrinter 18=bool 67=str 89=vsblob11 71=u16
+PASS gui vsInForm 45/46=u8 54=bool
+PASS gui variant TextBox42/Timer5
+PASS gui zero-tail parse_ok
+PASS gui nonzero-tail not ok
+PASS gui flat37 label right-of-glyph
+PASS gui flat37 label in-glyph None
+PASS gui flat37 label inferred-align excluded
+PASS gui flat37 picturebox outside-pic
+PASS gui flat37 picturebox inside-pic None
+PASS gui flat37 sscommand face
+PASS gui flat37 sscommand edge None
+PASS gui subset37 sscheck below-glyph
+PASS gui subset37 sscheck in-glyph False
+PASS gui subset37 ssframe interior
+PASS gui subset37 ssframe edge False
+PASS gui font same-color opaque proven
+PASS gui font same-color transparent excluded
+PASS gui border vsinform frame proven
+PASS gui border vsinform parse-fail excluded
+
+ALL PASS

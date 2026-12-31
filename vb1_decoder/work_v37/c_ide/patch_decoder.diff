@@ -1,0 +1,80 @@
+--- ../backup_v36_decoder.py	2026-12-31 02:40:21.306962300 +0000
++++ vb1_decoder.py	2026-12-31 03:12:55.544754470 +0000
+@@ -24788,6 +24788,68 @@
+                               "未全有 Index（"
+                               + ", ".join(c["class"] for c in cs)
+                               + "）"})
++        # 第三十七輪 C：IDE 載入風險盤點深化。以下皆原版值保留、
++        # 僅盤點；v36 exports 277 支稽核（audit_fields_v37）：
++        # 名稱識別字不良 0/37,244、名長 max 29、同名 Index 重複
++        # 0/9,054、TabIndex/Index 負值 0、程序重名 0/24,190、
++        # 行長 max 994（<1024）、單表單控制項名 max 154（<254）。
++        # TabIndex 缺號 725/1,918 表單普遍存在（原版常態，
++        # 非風險，不列）。新種類為未來樣本防護，觸發即揭露。
++        seen_idx = {}
++        for c in controls:
++            nm = c["name"]
++            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nm) \
++                    or len(nm) > 40:
++                risks.append({
++                    "file": fname, "kind": "invalid_name",
++                    "detail": f"{c['class']} 名 {nm}（非合法識別字"
++                              "或長度 >40，IDE 可能拒絕）"})
++            for prop, kind in (("TabIndex", "tabindex_negative"),
++                               ("Index", "index_negative")):
++                v = c["props"].get(prop)
++                if v is not None:
++                    v = v.split("'")[0].strip()
++                    if re.fullmatch(r"-\d+", v):
++                        risks.append({
++                            "file": fname, "kind": kind,
++                            "detail": f"{c['class']} {nm} "
++                                      f"{prop}={v}（負值，"
++                                      "IDE 可能拒絕/重編號）"})
++            iv = c["props"].get("Index")
++            if iv is not None:
++                iv = iv.split("'")[0].strip()
++                key = (nm.lower(), iv)
++                if key in seen_idx:
++                    risks.append({
++                        "file": fname, "kind": "index_dup",
++                        "detail": f"同名 {nm} Index={iv} 重複"
++                                  "（控制項陣列索引衝突，"
++                                  "IDE 可能拒絕）"})
++                seen_idx[key] = 1
++        if len(by_name) > 254:
++            risks.append({
++                "file": fname, "kind": "control_name_count_over",
++                "detail": f"控制項名 {len(by_name)} 個 >254"
++                          "（VB 表單上限，IDE 可能拒絕）"})
++        procs = re.findall(
++            r"(?mi)^\s*(?:Public\s+|Private\s+)?"
++            r"(?:Sub|Function)\s+(\w+)", text)
++        seen_proc = set()
++        for pn in procs:
++            if pn.lower() in seen_proc:
++                risks.append({
++                    "file": fname, "kind": "duplicate_proc",
++                    "detail": f"程序 {pn} 同表單重名"
++                              "（IDE 編譯錯誤）"})
++            seen_proc.add(pn.lower())
++        long_lines = [len(x) for x in text.split("\n")
++                      if len(x.rstrip("\r")) > 1024]
++        if long_lines:
++            risks.append({
++                "file": fname, "kind": "long_line",
++                "detail": f"{len(long_lines)} 行 >1024 字元"
++                          f"（最長 {max(long_lines)}，"
++                          "IDE 行長上限）"})
+     return risks
+ 
+ 
+@@ -29332,7 +29394,7 @@
+                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
+                 "×2 segment）、nibble token、LZRW1 形、Elias "
+                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
+-                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0，維持僅偵測",
++                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0，維持僅偵測",
+                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
+                 "推定，解密區間已盤點），handler 混淆、"
+                 "靜態轉寫未完成、不模擬執行",

@@ -1,0 +1,127 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -7692,6 +7692,54 @@
+     0x0F25: 'DISPATCH_69_GUESS',
+ })
+ 
++# --- 第三十七輪 A：敘述長尾 unknown1/family3/partial（work_v37/a_tail）---
++# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
++# + 語料上下文（MINICAL/FONTPRT2 VB2、TRAP/VBTEST2 VB3）。
++# VB2 1478/VB3 1480 IsDate：cx=-1 預置、pop Variant tag、
++# byte 表（144F/同構）索引 handler 表；tag7 Date 回 cx=-1、
++# tag8 String 走日期解析（VB2 call 4050）、其餘 tag not cx
++# 回 0，結果 push cx（14F1）。MINICAL Text 欄位後 <>-1
++# 跳過「not a valid date」MsgBox 語境吻合。VB2 1482 cx=7
++# 同表轉 Date 型別入口（同 VB3 148A）；VB2 148A di=146C
++# 通用型別轉換表入口（cx 由前置 kind 設定），identity。
++# VB2 4FFC InputBox xpos/ypos 形：xor ax、jmp 5007 本體
++# （call 7094、lcall seg:0244 同 5002 INPUTBOX_FN、call
++# 5AD2 清理、push dx:ax），同 VB3 52C7 INPUTBOX_FN_XY；
++# FONTPRT2 堆疊 [回傳槽,default,prompt,title,x,y] 吻合。
++VB2_LABELS.update({
++    0x1478: 'ISDATE_FN',
++    0x1482: 'COERCE_DISPATCH_TYPE7',
++    0x148A: 'COERCE_DISPATCH',
++    0x4FFC: 'INPUTBOX_FN_XY',
++})
++# VB3 1480 IsDate（同 VB2 1478，表 di=1460；舊標
++# COERCE_DISPATCH_TYPE_M1 更正）；74E1 Hex$ Variant 形：
++# pop tag、jmp cs:[74CD+2tag]；tag2 Integer 入 74EE
++# （pop 值、push 0/值、ax=B8 dispatch id184 Hex$）、
++# tag3 Long/0 Empty 直入 74F6 dispatch 本體、tag4/5/7
++# FPU 值 12F3 fistpl 轉 Long 後入本體、tag6 Currency
++# 12E4 fildll/fdiv 轉 Long、tag8 String 1365 dispatch
++# 轉 Long（push 3）後入本體、tag1 Null 10E2 錯誤；
++# 結果字串（後置 TAG_STRING_B 存 Variant）。TRAP 註冊碼
++# Asc 累加*69 後 Hex$ 與儲存字串比對語境吻合。舊標
++# VARIANT_TABLE_OP_GUESS（Tier B）升級 Tier A。
++# VB3 陣列 kind 入口更正（舊全標 LOAD_ARRAY_ELEM_ADDR_B）：
++# 003F call 0B57 解析後 push [bx] Integer 元素 load；
++# 00A1 pop [bx] Integer 元素 store；015E/0175 flds
++# Single 元素 load；0235 fstps Single 元素 store
++# （VBTEST2 陣列指派主因）；0751 dim 相符 je 732
++# call 0B57 後 push dx/bx Variant 元素 far 參照。
++VB3_SEMANTICS.update({
++    0x1480: ('EXPR', 'ISDATE_FN（cx=-1 tag 表，Date 真/字串解析/其餘假）'),
++    0x74E1: ('EXPR', 'HEX_VARIANT_FN（tag 表分派 dispatch id184 Hex$）'),
++    0x003F: ('LOAD', 'LOAD_ARRAY_ELEM_INT（push [bx] Integer 元素）'),
++    0x00A1: ('STORE', 'STORE_ARRAY_ELEM_INT（pop [bx] Integer 元素）'),
++    0x015E: ('LOAD', 'LOAD_ARRAY_ELEM_SINGLE（flds [bx] Single 元素）'),
++    0x0175: ('LOAD', 'LOAD_ARRAY_ELEM_SINGLE（flds [bx] Single 元素）'),
++    0x0235: ('STORE', 'STORE_ARRAY_ELEM_SINGLE（fstps [bx] Single 元素）'),
++    0x0751: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（Variant 元素 far 參照）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -17534,6 +17582,11 @@
+             push("Null", 3)
+         elif m == "ISNULL_FN":
+             push(f"IsNull({pop('isnull')})")
++        elif m == "ISDATE_FN":
++            # v37A: cx=-1 tag 表（Date 真/字串解析/其餘假），
++            # 彈 Variant 推 Boolean（-1/0）
++            push(f"IsDate({pop('isdate')})")
++            stats["isdate_fn"] += 1
+         elif m == "PUSH_DOUBLE":
+             raw = struct.pack("<4H", *(ops + [0, 0, 0, 0])[:4])
+             push(repr(struct.unpack("<d", raw)[0]) + "#", 2)
+@@ -17644,6 +17697,23 @@
+             stats["field_ref"] += 1
+         elif m == "LOAD_ARRAY_ELEM_ADDR_B":
+             desc = ops[1] if len(ops) > 1 else None
++            if tok in (0x768, 0x76E, 0x771, 0x774, 0x777, 0x77A) \
++                    and len(stmt) >= 2 and stmt[-2] is insn \
++                    and stmt[-1]["token"] in (0x808, 0x813, 0x816) \
++                    and ops and ops[0] in (2, 4, 6, 8):
++                # v37A ReDim 配置形：077A 家族 handler 解析陣列
++                # 描述子 far 位址 push，0813/0816 本體 pop far
++                # 位址+型別分派配置（0808 先設 ss flag=8000
++                # Preserve），堆疊為各維 [lo,hi] 界限對，
++                # operand[0]=界限字數（2*維數）。敘述尾此形
++                # 恆陣列配置（Dim 區域陣列亦同形），非元素存取。
++                _b = [pop("redim_bound") for _ in range(ops[0])]
++                _b.reverse()
++                _dims = ", ".join(f"{_b[i]} To {_b[i + 1]}"
++                                  for i in range(0, len(_b), 2))
++                stats["redim_array"] += 1
++                return (f"ReDim {'Preserve ' if stmt[-1]['token'] == 0x808 else ''}"
++                        f"{desc_expr('ARRAY', desc)}({_dims})")
+             if ops and ops[0] >= 0x8000:
+                 # operand 首字 0x8000=整陣列參照（Erase/UBound 語境），
+                 # 無索引可彈（第二十五輪 A）
+@@ -18023,6 +18093,11 @@
+             # far ptr 留堆疊（Set 來源形）。
+             push(desc_expr(m, ops[0] if ops else None), 2)
+             stats["load_desc_object_ref"] += 1
++        elif m == "HEX_VARIANT_FN":
++            # v37A: tag 表分派 dispatch id184 Hex$（Variant
++            # 引數轉 Long 後 Hex$），推字串
++            push(f"Hex$({pop('hex_variant')})", 2)
++            stats["hex_variant_fn"] += 1
+         elif m.endswith("_GUESS") or m.startswith(
+                 ("RUNTIME_STMT_AL", "GRAPHICS_FRAME", "DISPATCH_")):
+             # Tier B：身分推定明標、explicit reason 不計 restored；
+@@ -18086,8 +18161,6 @@
+                 _dst = pop("record_copy_dst")
+                 _src = pop("record_copy_src")
+                 return f"{_dst} = {_src}"
+-            elif m == "VARIANT_TABLE_OP_GUESS":
+-                push(f"variant_op({pop('variant_table_op')})", 3)
+             elif m == "DATE_SET_GUESS":
+                 return f"Date = {pop('date_set_guess')}"
+             elif m == "OCT_FN_GUESS":
+@@ -19479,7 +19552,11 @@
+         else:
+             parts = ["' （無運算式/宣告清理）"]
+         # 第十二輪 E：抽查守衛（誠實降級，不改分母）
+-        if sum(reasons.values()) == before:
++        # v37A: bare_residual（堆疊殘留>=2）為跨敘述運算式
++        # 續接候選（如下句 ReDim 界限對），守衛不預先降級，
++        # 交 pending_bare 依下句是否消費回溯判定（未消費/
++        # 未呈現仍降 partial，不灌分）。
++        if sum(reasons.values()) == before and not bare_residual:
+             _joined = " ".join(parts)
+             if re.search(r"\(\?|[\(=,] \? [\),]|\? \*|\* \?", _joined):
+                 reasons["placeholder_operand"] += 1

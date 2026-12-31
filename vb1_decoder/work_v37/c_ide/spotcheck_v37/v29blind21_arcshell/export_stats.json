@@ -1,0 +1,175 @@
+{
+ "parsed_props": 297,
+ "exported_named": 268,
+ "exported_comment": 29,
+ "lost_props": 0,
+ "inferred_lines": 0,
+ "inferred_prop_names": 0,
+ "name_known": 273,
+ "resolved_props": 29,
+ "resolved_by_kind": {
+  "internal_blank_slot": 13,
+  "container_marker": 7,
+  "menu_structural": 4,
+  "picture_sentinel": 5
+ },
+ "tail_comments": 0,
+ "controls": 63,
+ "controls_generated_name": 0,
+ "controls_vbx": 0,
+ "controls_unknown_class": 0,
+ "pictures": 2,
+ "picture_bytes": 1532,
+ "picture_sentinel": 5,
+ "procs": 87,
+ "procs_exported": 87,
+ "declares": 7,
+ "declares_comment": 7,
+ "vbx_invalid_dropped": 0,
+ "vbx_prefix_stripped": 0,
+ "forms": 7,
+ "modules_bas": 2,
+ "frx_entries": [
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Form1",
+   "frx": "Form1.frx"
+  },
+  {
+   "offset": 0,
+   "bytes": 766,
+   "record_bytes": 778,
+   "record_kind": "vb6-picture-lt",
+   "class": "Form",
+   "property": "Icon",
+   "format": "ICO",
+   "form": "Form3",
+   "frx": "Form3.frx"
+  }
+ ],
+ "string_frx": 0,
+ "list_frx": 0,
+ "prop_export_ratio": 1.0,
+ "prop_named_ratio": 0.9024,
+ "prop_name_known_ratio": 0.9192,
+ "prop_resolved_ratio": 1.0,
+ "ide_risks": [
+  {
+   "file": "Form1.frm",
+   "kind": "tabindex_dup",
+   "detail": "容器 Form1 TabIndex=13 重複: VB.Label Label3, VB.Label Label4"
+  }
+ ],
+ "ide_risk_count": 1,
+ "ide_risk_forms": 1,
+ "vb_version": 1,
+ "target": "VB6",
+ "project_file": "arcshell.vbp",
+ "form_files": [
+  {
+   "form": "Form1",
+   "name": "Form1",
+   "file": "Form1.frm",
+   "frx": "Form1.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 22,
+   "module_matched": true
+  },
+  {
+   "form": "Form2",
+   "name": "Form2",
+   "file": "Form2.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 4,
+   "module_matched": true
+  },
+  {
+   "form": "Form3",
+   "name": "Form3",
+   "file": "Form3.frm",
+   "frx": "Form3.frx",
+   "source": "exe 表單資源重解析",
+   "controls": 8,
+   "module_matched": true
+  },
+  {
+   "form": "Form4",
+   "name": "Form4",
+   "file": "Form4.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 1,
+   "module_matched": true
+  },
+  {
+   "form": "Form5",
+   "name": "Form5",
+   "file": "Form5.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 12,
+   "module_matched": true
+  },
+  {
+   "form": "Form6",
+   "name": "Form6",
+   "file": "Form6.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 9,
+   "module_matched": true
+  },
+  {
+   "form": "Form7",
+   "name": "Form7",
+   "file": "Form7.frm",
+   "frx": null,
+   "source": "exe 表單資源重解析",
+   "controls": 7,
+   "module_matched": true
+  }
+ ],
+ "bas_files": [
+  {
+   "module": null,
+   "file": "Module4.bas",
+   "generated_name": true
+  },
+  {
+   "module": null,
+   "file": "Module6.bas",
+   "generated_name": true
+  }
+ ],
+ "original_project_files": [
+  "ARCSHELL.BAS",
+  "ARCSHELL.FRM",
+  "ARCTITLE.FRM",
+  "ARCHELP.FRM",
+  "ARCHELP2.FRM",
+  "ARCMOD1.BAS",
+  "ARCCONF.FRM",
+  "ARCDLG.FRM",
+  "ARCCONF2.FRM"
+ ],
+ "vbx_files": [],
+ "vbx_classes": [],
+ "vbx_inferred": [],
+ "ocx_objects": [],
+ "startup_form": "Form1",
+ "icon_form": "Form1",
+ "runtime_warning": null,
+ "totals": {
+  "procs": 87,
+  "pseudo_statements": 533,
+  "pseudo_restored": 332,
+  "forms": 7
+ }
+}

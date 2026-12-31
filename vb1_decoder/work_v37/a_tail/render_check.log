@@ -1,0 +1,18 @@
+===== VBTEST2 80 / 80
+  ReDim var_seg4_0024(0 To 11)  ' @0x4a
+  var_seg4_0024(0) = 0.9#  ' @0x60
+  ReDim var_seg4_0052(current_flag To 3)  ' @0x4da
+  ReDim var_seg4_005a(current_flag To 3)  ' @0x6f8
+  ReDim var_seg4_0068(current_flag To 3)  ' @0x968
+===== MINICAL 1489 / 1489
+  ReDim var_seg5_0140(current_flag To 10)  ' @0x1b2e
+  ReDim var_seg5_0078(current_flag To 10)  ' @0x25e0
+  ReDim var_seg5_003a(global_0032 To global_0110)  ' @0x2ca4
+  ReDim var_seg5_003a((-93) To 56)
+  ReDim var_seg5_003a(global_0032 To global_0110)  ' @0x2f14
+  If ((IsDate(local_003a.prop_0b) <> -1)) Then  ' @0xec
+===== FONTPRT2 1186 / 1188
+  global_00ca = Left$(InputBox("Change sample text", global_00c8, global_00c6, (global_00aa.prop_05 + 1000), (global_00aa.prop_06 + 1000)), 20)  ' @0x518
+===== TRAP 336 / 336
+  local_0062 = Hex$(local_0062)  ' @0x360
+  local_0042 = Hex$(local_0042)  ' @0x10a
