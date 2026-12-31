@@ -1,0 +1,59 @@
+GT marker-relax Counter({'relax_candidate': 26, 'typed_disagree': 1})
+  ('Integer', True) {('Integer', True): 24}
+  ('Variant', True) {('Variant', True): 2}
+INC marker-relax Counter({'relax_candidate': 11})
+  ('Integer', True) [('GradeBook302', 'seg4_Proc30', 0), ('GradeBook302', 'seg4_Proc29', 0), ('GroceryManager202', 'seg4_Proc10', 1), ('GroceryManager202', 'frmViewing_Proc21', 3), ('Spades27', 'seg7_Proc9', 4), ('Spades27', 'seg7_Proc15', 3), ('Spades27', 'seg7_Proc15', 4)]
+  ('String', False) [('GradeBook302', 'seg7_Proc17', 0), ('GroceryManager202', 'seg4_Proc11', 1), ('GroceryManager202', 'frmViewing_Proc28', 0), ('GroceryManager202', 'frmViewing_Proc42', 0)]
+GT addr-resolve pure sites
+  40 ('LOAD_GLOBAL_ADDR_C', ()) {('String', False): 20, ('Integer', True): 10, ('Single', False): 10}
+     ('FootBall10', 'seg4_Proc15', 0, ['String'], None, 'loadsb_Click', 'LOAD_GLOBAL_ADDR_C', [116])
+     ('FootBall10', 'seg4_Proc6', 0, ['String'], None, 'loadphonebook_Click', 'LOAD_GLOBAL_ADDR_C', [98])
+  36 ('LOAD_LOCAL_ADDR_C', ('Integer',)) {('Integer', True): 34, ('Variant', True): 2}
+     ('Measures11', 'seg5_Proc26', 0, ['Integer'], None, 'seg5_Proc25', 'LOAD_LOCAL_ADDR_C', [364])
+     ('Measures11', 'seg5_Proc26', 0, ['Integer'], None, 'seg5_Proc25', 'LOAD_LOCAL_ADDR_C', [364])
+  32 ('LOAD_ARRAY_ELEM_ADDR_B', ()) {('Integer', True): 15, ('Single', False): 6, ('Single', True): 2, ('Variant', True): 9}
+     ('GradeBook302', 'seg4_Proc22', 0, ['Integer'], None, 'seg4_Proc5', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 330])
+     ('GradeBook302', 'seg5_Proc3', 0, ['Integer'], None, 'seg4_Proc5', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 330])
+  16 ('LOAD_LOCAL_ADDR', ()) {('Integer', True): 16}
+     ('GroceryManager202', 'seg4_Proc25', 0, ['Integer'], None, 'seg4_Proc37', 'LOAD_LOCAL_ADDR', [938])
+     ('GroceryManager202', 'seg4_Proc23', 0, ['Integer'], None, 'seg4_Proc37', 'LOAD_LOCAL_ADDR', [938])
+  14 ('LOAD_LOCAL_ADDR', ('Integer',)) {('Integer', True): 14}
+     ('GroceryManager202', 'frmViewing_Proc18', 0, ['Integer'], None, 'frmViewing_Proc2', 'LOAD_LOCAL_ADDR', [244])
+     ('GroceryManager202', 'frmViewing_Proc18', 0, ['Integer'], None, 'frmViewing_Proc33', 'LOAD_LOCAL_ADDR', [622])
+  3 ('LOAD_ARRAY_ELEM_ADDR_B', ('Integer',)) {('Integer', True): 3}
+     ('GradeBook302', 'seg4_Proc13', 1, ['Integer', 'Integer'], None, 'seg4_Proc1', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 74])
+     ('GradeBook302', 'seg4_Proc13', 1, ['Integer', 'Integer'], None, 'seg5_Proc4', 'LOAD_ARRAY_ELEM_ADDR_B', [1, 1316])
+  1 ('LOAD_LOCAL_ADDR_C', ()) {('Single', False): 1}
+     ('3DXWD.EXE', 'XView_Proc15', 0, ['Single', 'Integer', 'Integer'], None, 'XView_Proc11', 'LOAD_LOCAL_ADDR_C', [1110])
+INC addr-resolve pure sites
+  79 ('LOAD_ARRAY_ELEM_ADDR_B', ()) {'?': 79}
+     ('GradeBook302', 'seg7_Proc19', 0, ['Variant'], ['Integer'], 'seg4_Proc3', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 152])
+     ('GradeBook302', 'seg7_Proc19', 0, ['Variant'], ['Integer'], 'seg4_Proc3', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 152])
+  54 ('LOAD_ARRAY_ELEM_ADDR', ()) {'?': 54}
+     ('GradeBook302', 'seg7_Proc2', 0, ['Variant'], None, 'seg5_Proc0', 'LOAD_ARRAY_ELEM_ADDR', [1, 352])
+     ('GradeBook302', 'seg7_Proc16', 0, ['Variant'], None, 'seg5_Proc24', 'LOAD_ARRAY_ELEM_ADDR', [2, 318])
+  45 ('LOAD_DESC_ADDR', ()) {'?': 45}
+     ('GroceryManager202', 'seg4_Proc45', 0, ['Variant', 'Variant'], None, 'seg4_Proc19', 'LOAD_DESC_ADDR', [226])
+     ('GroceryManager202', 'seg4_Proc45', 0, ['Variant', 'Variant'], None, 'seg4_Proc19', 'LOAD_DESC_ADDR', [226])
+  43 ('LOAD_LOCAL_ADDR', ()) {'?': 43}
+     ('GroceryManager202', 'seg4_Proc45', 1, ['Variant', 'Variant'], None, 'seg4_Proc19', 'LOAD_LOCAL_ADDR', [720])
+     ('GroceryManager202', 'seg4_Proc45', 1, ['Variant', 'Variant'], None, 'seg4_Proc19', 'LOAD_LOCAL_ADDR', [720])
+  15 ('LOAD_DESC_REF', ()) {'?': 15}
+     ('GradeBook302', 'seg6_Proc14', 0, ['Variant'], ['Integer'], 'seg4_Proc35', 'LOAD_DESC_REF', [1120])
+     ('GradeBook302', 'seg7_Proc2', 0, ['Variant'], None, 'seg4_Proc37', 'LOAD_DESC_REF', [1142])
+  15 ('LOAD_LOCAL_ADDR_C', ('Integer',)) {'?': 15}
+     ('Spades27', 'seg7_Proc15', 3, ['Integer', 'Integer', 'Integer', 'Variant', 'Variant'], None, 'seg5_Proc16', 'LOAD_LOCAL_ADDR_C', [632])
+     ('Spades27', 'seg7_Proc15', 3, ['Integer', 'Integer', 'Integer', 'Variant', 'Variant'], None, 'seg7_Proc13', 'LOAD_LOCAL_ADDR_C', [282])
+  14 ('LOAD_LOCAL_ADDR_C', ()) {'?': 14}
+     ('Spades27', 'seg7_Proc9', 5, ['Integer', 'Integer', 'Integer', 'Integer', 'Variant', 'Variant'], None, 'seg5_Proc9', 'LOAD_LOCAL_ADDR_C', [432])
+     ('Spades27', 'seg7_Proc9', 5, ['Integer', 'Integer', 'Integer', 'Integer', 'Variant', 'Variant'], None, 'seg5_Proc9', 'LOAD_LOCAL_ADDR_C', [432])
+  8 ('LOAD_ARRAY_ELEM_ADDR_B', ('String',)) {'?': 8}
+     ('GradeBook302', 'seg7_Proc1', 0, ['Variant', 'Variant'], ['Integer', 'Integer'], 'seg4_Proc1', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 68])
+     ('GradeBook302', 'seg7_Proc1', 0, ['Variant', 'Variant'], ['Integer', 'Integer'], 'seg4_Proc33', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 1064])
+  7 ('LOAD_ARRAY_ELEM_ADDR_B', ('Integer',)) {'?': 7}
+     ('GradeBook302', 'seg7_Proc1', 1, ['Variant', 'Variant'], ['Integer', 'Integer'], 'seg4_Proc1', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 74])
+     ('GradeBook302', 'seg7_Proc1', 1, ['Variant', 'Variant'], ['Integer', 'Integer'], 'seg4_Proc33', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 1056])
+  2 ('LOAD_ARRAY_ELEM_ADDR_B', ('Single',)) {'?': 2}
+     ('GradeBook302', 'seg7_Proc21', 0, ['Variant', 'Variant'], ['Integer', 'Integer'], 'seg4_Proc5', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 418])
+     ('GradeBook302', 'seg7_Proc19', 0, ['Variant'], ['Integer'], 'seg4_Proc42', 'LOAD_ARRAY_ELEM_ADDR_B', [0, 1200])
+array desc tag word+2 -> elem type {-16381: {'Single': 68}, -16376: {'String': 29}, -16125: {'Single': 3}, -16122: {'Variant': 18}, -16121: {'String': 9}, -15869: {'Single': 3}, -15865: {'String': 10}, -15103: {'Variant': 3}, -15097: {'Variant': 4, 'String': 5}, -14847: {'Integer': 11}, -14841: {'String': 24}, 17921: {'Integer': 29}, 17927: {'String': 15}}

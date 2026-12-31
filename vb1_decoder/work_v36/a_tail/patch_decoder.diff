@@ -1,0 +1,99 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -7630,6 +7630,68 @@
+ })
+ VB2_OVERRIDE.update({0x343B: 2, 0x3356: 2})
+ 
++# --- 第三十六輪 A：敘述長尾 unknown148/family5（work_v36/a_tail）---
++# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
++# + 語料上下文（ADDER30/WINLABEL VB3、PROJCTIL/MP1 VB2）；
++# Tier B 猜測明標 *_GUESS，不計 restored。
++# VB3：2C65 kind0B 入口落入 2C68 本體（lods desc、fldl
++# [[desc]] Double load）；629E CALL_PROC kind040E 入口
++# （同 6298/629B/62A1/62A4 入口鏈收斂 62A7 inc si x2+lods，
++# operand=[nargs,desc]，原 oplen 少計 2 致 desc 誤讀
++# unknown 001A/001C/001E/0020）；31B6 kind080B 入口落入
++# 31C2 全域位址 load 本體；3161 kind080B 入口落入 316D
++# desc far 參照本體；724F 陣列元素 6B load（call 7130
++# 解析 [dim,desc] 後 push [bx+4]/[bx+2]/[bx]，原 oplen
++# 少計致 operand 誤讀 unknown 0001/011A）；72EB 陣列
++# 元素 dword store（call 7135 後 pop [bx]/[bx+2]，同
++# STORE_ARRAY_ELEM_DWORD_C 堆疊形）；2F2C 記錄複製至
++# desc（lods desc、bx=[desc-2]、push ds、jmp 6DBC
++# rep movsw，來源堆疊 far 位址，同 RECORD_COPY_DESC）；
++# 6FB3 field 字串 load（mov ax,11、lods desc、pop base
++# add [desc+6]、push [bx+2]/[bx] 字串 far，同
++# LOAD_FIELD_STRING 堆疊形）；0304/0318 陣列 Double
++# 元素 load（kind0E、lods dim/desc、call 0B57 解析、
++# fldl [bx]；0304 desc 形、0318 區域形）；03C1/03D5
++# 陣列 Double 元素 store（kind0F 同形 fstpl [bx]）；
++# 3119 desc Double store（mov ax,0C、lods desc、
++# fstpl [[desc]]，同 STORE_DESC_DOUBLE）；0E85 Integer
++# 轉 Single（mov ax,0CAB/006A、filds [sp]、pop ax，
++# 同 0E88 INT_TO_SINGLE 入口形）；3AD7 Long Xor
++# （pop ax/dx xor 堆疊 dword，同 VB2 3951 LONG_XOR）；
++# 3C3A Single > kind 入口（mov ax,DF 落入 3C3D
++# FCMP_GT 本體）；50D9 屬性 dword 取值（pop far obj、
++# 4B 結果槽、ax=34 vtable 分派 call 4B76，屬性身分
++# 由前置 RESOLVE_PROP_DESC 堆疊運算式承載，identity）。
++VB3_SEMANTICS.update({
++    0x2C65: ('LOAD', 'LOAD_LOCAL_DOUBLE_B（kind0B 入口 Double desc load）'),
++    0x629E: ('CALL', 'CALL_PROC_C（kind040E 入口 operand=[nargs,desc]）'),
++    0x31B6: ('LOAD', 'LOAD_GLOBAL_ADDR_C（kind080B 入口全域位址）'),
++    0x3161: ('LOAD', 'LOAD_DESC_FARREF（kind080B 入口 desc far 參照）'),
++    0x724F: ('LOAD', 'LOAD_ARRAY_ELEM_6B_C（陣列元素 6B load call 7130）'),
++    0x72EB: ('STORE', 'STORE_ARRAY_ELEM_DWORD_C（陣列元素 dword store call 7135）'),
++    0x2F2C: ('STORE', 'RECORD_COPY_DESC（記錄複製至 desc jmp 6DBC）'),
++    0x6FB3: ('LOAD', 'LOAD_FIELD_STRING（field 字串 load kind11）'),
++    0x0304: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE（陣列 Double 元素 load）'),
++    0x0318: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE_LOCAL（區域陣列 Double 元素 load）'),
++    0x03C1: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（陣列 Double 元素 store）'),
++    0x03D5: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE_LOCAL（區域陣列 Double 元素 store）'),
++    0x3119: ('STORE', 'STORE_DESC_DOUBLE（desc Double store fstpl）'),
++    0x0E85: ('COERCE', 'INT_TO_SINGLE（filds [sp] pop ax）'),
++    0x3AD7: ('ARITH', 'LONG_XOR（Long Xor xor 堆疊 dword）'),
++    0x3C3A: ('ARITH', 'FCMP_GT（Single > kind 入口）'),
++    0x50D9: ('EXPR', 'GET_PROP_VALUE_DWORD（屬性 dword 取值 vtable ax=34）'),
++})
++VB3_OVERRIDE.update({0x629E: 4, 0x724F: 4, 0x72EB: 4})
++# VB2：0F8A FPU 轉 Long（sub sp,4、fistpl [sp]，Single
++# 運算後轉 Long 語境，identity 轉換）；0F25 dispatch
++# id69 + Single 精度捨入（mov ax,6A call 6BEE id byte
++# 45、push 0、fstsw/fldcw/fadds/fsubs），dispatch 身分
++# 未證，Tier B 明標不計 restored。
++VB2_LABELS.update({
++    0x0F8A: 'SINGLE_TO_LONG',
++    0x0F25: 'DISPATCH_69_GUESS',
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -7907,7 +7969,7 @@
+ # VB3 0x6298、DISKERS 101 全為變體）。全入口一併投票/計數。
+ VB23_INDIRECT_CALL_TOKENS = {
+     2: {0x55C0, 0x55B1, 0x55B4, 0x55BA},
+-    3: {0x62A7, 0x6298, 0x629B, 0x62A1}}
++    3: {0x62A7, 0x6298, 0x629B, 0x629E, 0x62A1}}  # v36A 補 629E 入口
+ 
+ 
+ def _vb23_scan_seg3_records(seg3, version):
+@@ -17155,6 +17217,10 @@
+                 reasons["underflow:dup_select"] += 1
+                 push("select_expr", 3)
+             stats["dup_select"] += 1
++        elif m == "GET_PROP_VALUE_DWORD":
++            # v36A VB3 50D9：屬性參照（RESOLVE_PROP_DESC 推入
++            # 運算式）經 vtable ax=34 取 dword 值，身分不變。
++            stats["get_prop_value_dword"] += 1
+         elif m == "GET_PROP_INT":
+             # v29A: operand=prop id（&0x1FF），彈 far obj，push 1 字結果
+             _obj = pop("prop_get_int")
+@@ -18224,6 +18290,7 @@
+                 return (f"{_base}({', '.join(reversed(_idx))})"
+                         f" = {_val}")
+         elif m in ("LOAD_ARRAY_ELEM_ADDR_C", "LOAD_ARRAY_ELEM_DWORD_C",
++                   "LOAD_ARRAY_ELEM_6B_C",
+                    "STORE_ARRAY_ELEM_VARIANT_C", "STORE_ARRAY_ELEM_WORD_C",
+                    "STORE_ARRAY_ELEM_DWORD_C",
+                    "STORE_ARRAY_ELEM_STRING_C",

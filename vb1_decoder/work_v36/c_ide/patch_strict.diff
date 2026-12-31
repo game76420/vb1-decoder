@@ -1,0 +1,88 @@
+--- ../../work_v35/c_ide/strict_checker_v35.py	2026-12-30 19:10:44.064705290 +0000
++++ strict_checker_v36.py	2026-12-30 23:45:54.218846917 +0000
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ # -*- coding: utf-8 -*-
+-"""匯出專案嚴格結構檢查器（v35-C 版，159 種：v35 擴項設計屬性 designer 對齊（真 designer FRM 62 檔 7,609 設計行 prop 補齊 16 欄+"=   "，逐行計）、內建類別列舉值域（VBX 自訂類別不查）、布林屬性擴列 KeyPreview/AutoRedraw/FontTransparent/MDIChild。IDE 實開未測。
++"""匯出專案嚴格結構檢查器（v36-C 版，163 種：v36 擴項 BorderStyle 內建 0-1（Label/TextBox/PictureBox/Image 等公開值域；匯出稽核 3,705 例全 0/1）、LinkMode 0-3、CheckBox/OptionButton Value -1..2（VBX SSCheck/SSOption 255 不查）、Interval/MaxLength/DrawWidth/BorderWidth/Columns/HelpContextID 非負；修正保留字表過嚴（Text/Option 原版 VB2 控制項名+事件程序證據：WMORTPRO TextBox 陣列 Text(0-4)+Text_Change、KICKSTAR Menu Option，移除保留字判定，其餘屬性名保留待證據）與 dup_name_has_index 誤計根表單名（DISKERS Form Progress+Label Progress 原版值；根名只排除一筆，frm_dup_name_index_valid 同步修正全排除同名控制項之 bug）。TabIndex 容器語意假設（VBX 面板透明）試算否證：256 支舊口徑 21 檔/27 組、新口徑 23 檔/29 組，維持直接父層口徑。IDE 實開未測。
++（v35-C 版，159 種：v35 擴項設計屬性 designer 對齊（真 designer FRM 62 檔 7,609 設計行 prop 補齊 16 欄+"=   "，逐行計）、內建類別列舉值域（VBX 自訂類別不查）、布林屬性擴列 KeyPreview/AutoRedraw/FontTransparent/MDIChild。IDE 實開未測。
+ （v34-C 版，157 種：v34 擴項設計屬性字母序（真 designer FRM 13 檔 220 區塊全字母序）、Font 七欄序、FRX offset 單調、程式碼字串字面值閉合、MAK meta 引號、VBP 設計器欄值格式、設計段 Index 整數；splitlines 改 split(\n) 修 0x85 假行界。IDE 實開未測。
+ （v33-C 版，150 種：v33 擴項設計段無獨立註解行（搬移至程式碼段）、FRX offset 至少4 位 hex、顏色 &H8位&、VBP Type 首行、MAK meta 尾段連續五欄、Attribute 值格式、Object GUID 大寫；依據 193 支稽核（顏色 12,146/12,146、FRX offset 3,081/3,081、VBP Type 首行 64/64、MAK 尾段 129/129、Attribute 1,800/1,800）+ fileformats.org 公開規格。IDE 實開未測。
+ （v32-C 版，143 種：v32 擴項縮排
+@@ -56,11 +57,15 @@
+ IDE 實開未測：本檢查器僅格式層級，不宣稱 IDE 可開。"""
+ import os, re, struct
+ IDENT=re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+-_RESERVED=set("Type Name Caption Text Value Count Left Top "  # Index 除外: BLINC 原版 Menu 名 Index 證據
++# Index/Text/Option 除外: 原版控制項名證據 (BLINC Menu Index、
++# WMORTPRO TextBox 陣列 Text+Text_Change、KICKSTAR Menu Option;
++# v36-C 256 支匯出普查保留字名命中僅此三詞)。其餘屬性名
++# (Name/Caption/Value/...) 無原版證據, 保守保留待證據。
++_RESERVED=set("Type Name Caption Value Count Left Top "
+     "Width Height Enabled Visible Tag Parent Object Sub Function End "
+     "If Then Else For Next While Do Loop Select Case Dim As String "
+     "Integer Long Boolean Variant Const Public Private Static "
+-    "Declare Option Explicit Attribute Begin".split())
++    "Declare Explicit Attribute Begin".split())
+ _MENU_PROPS={"Caption","Index","HelpContextID","Checked","Enabled",
+     "Visible","Shortcut","NegotiatePosition","WindowList"}
+ _ENUM_PROPS={"BorderStyle","Alignment","ScaleMode","Appearance",
+@@ -443,6 +448,28 @@
+                     chk("frm_enum_value_range",
+                         _rng[0]<=int(_v0)<=_rng[1],
+                         f"{fname} {_cls}.{prop}={_v0}")
++                # v36-C: 逐欄值域對照公開規格 (內建類別限定,
++                # VBX 自訂類別不查: SSCheck/SSOption Value 255、
++                # SSPanel BorderWidth 0 等原版值不誤抓)
++                if _builtin and re.fullmatch(r"-?\d+",_v0):
++                    _iv=int(_v0)
++                    if prop=="BorderStyle" and _cls.rsplit(".",1)[-1] in (
++                            "Label","TextBox","PictureBox","Image",
++                            "Frame","ListBox","ComboBox","DirListBox",
++                            "DriveListBox","FileListBox","Data","OLE"):
++                        chk("frm_borderstyle_range",_iv in (0,1),
++                            f"{fname} {_cls}.BorderStyle={_v0}")
++                    if prop=="LinkMode":
++                        chk("frm_linkmode_range",0<=_iv<=3,
++                            f"{fname} {_cls}.LinkMode={_v0}")
++                    if prop=="Value" and _cls.rsplit(".",1)[-1] in (
++                            "CheckBox","OptionButton"):
++                        chk("frm_value_range",-1<=_iv<=2,
++                            f"{fname} {_cls}.Value={_v0}")
++                    if prop in ("Interval","MaxLength","DrawWidth",
++                                "BorderWidth","Columns","HelpContextID"):
++                        chk("frm_nonnegative_prop",_iv>=0,
++                            f"{fname} {_cls}.{prop}={_v0}")
+                 if prop in ("Left","Top","ClientLeft","ClientTop",
+                             "ClientWidth","ClientHeight"):
+                     chk("geom_prop_numeric",
+@@ -713,8 +740,13 @@
+                 (("VB.Form","VB.MDIForm") if is_vbp else ("Form","MDIForm")),
+                 f"{fname} root class {root[0]}")
+         _by={}
++        _root_skipped=False
+         for _nm,_cl,_ix in nodes:
+-            if root and _nm==root[1].lower(): continue
++            # v36-C: 只排除根表單本身一筆; 與表單同名之控制項
++            # (DISKERS Label Progress) 仍入同名統計, 不全排除
++            if root and not _root_skipped and _nm==root[1].lower() \
++                    and _cl==root[0]:
++                _root_skipped=True; continue
+             _by.setdefault(_nm,[]).append((_cl,_ix))
+         for _nm,_ns in _by.items():
+             if len(_ns)>1:
+@@ -728,9 +760,12 @@
+         if root: roots.append(root[1])
+         # 同名控制項必須有 Index (此處只查: 同名>1 時 FRM 內須出現 Index 行數>=同名數-? 保守: 記錄)
+         for nm,clss in names.items():
+-            if len(clss)>1:
++            # v36-C: 根表單名不計入控制項同名 (DISKERS Form/Label
++            # 同名 Progress 為原版值, 非控制項陣列缺 Index)
++            _cnt=len(clss)-(1 if root and nm==root[1].lower() else 0)
++            if _cnt>1:
+                 idx_lines=len(re.findall(r"(?m)^\s*Index\s*=",text))
+-                chk("dup_name_has_index",idx_lines>=1,f"{fname} dup {nm} x{len(clss)} no Index")
++                chk("dup_name_has_index",idx_lines>=1,f"{fname} dup {nm} x{_cnt} no Index")
+         # FRX 覆蓋: 記錄不重疊、無空洞、恰覆蓋全檔
+         for frx_name,ivs in frx_spans.items():
+             ivs.sort()

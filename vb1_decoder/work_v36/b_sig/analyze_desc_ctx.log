@@ -1,0 +1,133 @@
+==== LOAD_DESC_C
+GT slots 64
+  CALL_PROC {'Integer': 39}
+  >CALL_PROC {'Integer': 39}
+  >LOAD_LOCAL_FAR {'String': 13, 'Integer': 22}
+  CALL_PROC_C {'Integer': 25}
+  >CALL_PROC_C {'Integer': 25}
+  LOAD_LOCAL_FAR {'Integer': 22}
+  PUSH_TYPE_8008 {'String': 15}
+  PUSH_IMM16 {'Integer': 11}
+  >PUSH_IMM16 {'Integer': 11}
+  LOAD_DESC_C {'Integer': 10}
+  >LOAD_DESC_C {'Integer': 10}
+  LOAD_LOCAL_ADDR_C {'Integer': 9}
+  >LOAD_LOCAL_ADDR_C {'Integer': 9}
+  LEN_FN {'String': 7}
+  >LEN_FN {'String': 7}
+  LOAD_LOCAL_INT {'Integer': 3}
+  >LOAD_LOCAL_INT {'Integer': 3}
+  PUSH_LOCAL_ADDR {'Integer': 2}
+  >PUSH_LOCAL_ADDR {'Integer': 2}
+  >PUSH_STRING_INLINE {'String': 2}
+  LTRIM_FN {'String': 2}
+  >LTRIM_FN {'String': 2}
+  PUSH_NULL_OBJECT {'Object': 1}
+  >PUSH_NULL_OBJECT {'Object': 1}
+  PUSH_0 {'String': 1}
+  >PUSH_0 {'String': 1}
+  PUSH_1 {'String': 1}
+  >PUSH_1 {'String': 1}
+INC slots 76
+  RUNTIME_CALL_FRAME {'?': 32}
+  >RUNTIME_CALL_FRAME {'?': 32}
+  PUSH_TYPE_8008 {'?': 19}
+  LEN_FN {'?': 19}
+  >LEN_FN {'?': 19}
+  >PUSH_STRING_INLINE {'?': 15}
+  LOAD_LOCAL_INT {'?': 14}
+  >LOAD_LOCAL_INT {'?': 14}
+  LOAD_DESC_C {'?': 13}
+  >LOAD_DESC_C {'?': 13}
+  CALL_PROC_C {'?': 9}
+  >CALL_PROC_C {'?': 9}
+  STR_CONCAT {'?': 8}
+  >STR_CONCAT {'?': 8}
+  LTRIM_FN {'?': 8}
+  >LTRIM_FN {'?': 8}
+  STORE_DESC_STRING_B {'?': 5}
+  >STORE_DESC_STRING_B {'?': 5}
+  >PUSH_0 {'?': 4}
+  TEXT_WIDTH_FN {'?': 4}
+  >TEXT_WIDTH_FN {'?': 4}
+  PRINT_ITEM_STRING_SEMI {'?': 4}
+  >PRINT_ITEM_STRING_SEMI {'?': 4}
+  LOAD_DESC_FARREF_C {'?': 4}
+  >LOAD_DESC_FARREF_C {'?': 4}
+  UCASE_FN {'?': 3}
+  >UCASE_FN {'?': 3}
+  STR_EQ {'?': 3}
+  >STR_EQ {'?': 3}
+  PUSH_STRING_INLINE {'?': 2}
+  PUSH_2 {'?': 2}
+  >PUSH_2 {'?': 2}
+  STORE_DESC_VAR {'?': 2}
+  >STORE_DESC_VAR {'?': 2}
+  >VARIANT_CONCAT {'?': 1}
+    ('CardsMore25', 'seg4_Proc0', 0) ('Variant', ('LEN_FN', 'LOAD_LOCAL_TYPED', 'PUSH_TYPE_8008', 'STORE_DESC_STRING_B'), ['Integer'])
+    ('CardsMore25', 'Bizcard_Proc124', 0) ('Variant', ('PUSH_STRING_INLINE',), ['Variant'])
+    ('GradeBook302', 'seg4_Proc3', 0) ('Variant', ('CALL_PROC_C',), ['Integer'])
+    ('GradeBook302', 'seg4_Proc11', 0) ('Variant', ('LOAD_DESC_C',), None)
+    ('GradeBook302', 'seg4_Proc11', 1) ('Variant', ('FILECOPY_STMT',), None)
+    ('GradeBook302', 'seg4_Proc26', 0) ('Variant', ('PUSH_2',), None)
+    ('GradeBook302', 'seg4_Proc28', 0) ('Variant', ('PUSH_2',), ['Integer'])
+    ('GradeBook302', 'seg4_Proc29', 0) ('Variant', ('CALL_PROC_C',), ['Integer'])
+    ('GradeBook302', 'seg4_Proc30', 0) ('Variant', ('CALL_PROC_C',), ['Integer'])
+    ('GradeBook302', 'seg5_Proc19', 0) ('Variant', ('LOAD_LOCAL_INT',), ['Integer'])
+    ('GradeBook302', 'seg5_Proc28', 0) ('Variant', ('LEN_FN', 'PUSH_STRING_INLINE', 'STORE_DESC_VAR'), ['Integer'])
+    ('GradeBook302', 'seg6_Proc14', 0) ('Variant', ('LEN_FN', 'LOAD_DESC_C', 'PUSH_1'), ['Integer'])
+    ('GradeBook302', 'seg7_Proc2', 0) ('Variant', ('LOAD_DESC_C', 'PUSH_TYPE_8008'), None)
+    ('GradeBook302', 'seg7_Proc5', 0) ('Variant', ('STORE_DESC_VAR',), None)
+    ('GradeBook302', 'seg7_Proc5', 1) ('Variant', ('STORE_DESC_STRING_C',), None)
+==== STORE_DESC_STRING_C
+GT slots 0
+INC slots 12
+  BOS {'?': 14}
+  >BOS {'?': 14}
+    ('CardsMore25', 'seg4_Proc0', 0) ('Variant', ('BOS',), ['Integer'])
+    ('GradeBook302', 'seg6_Proc14', 0) ('Variant', ('BOS',), ['Integer'])
+    ('GradeBook302', 'seg7_Proc2', 0) ('Variant', ('BOS',), None)
+    ('GradeBook302', 'seg7_Proc5', 0) ('Variant', ('BOS',), None)
+    ('GradeBook302', 'seg7_Proc5', 1) ('Variant', ('BOS',), None)
+    ('GradeBook302', 'seg7_Proc7', 0) ('Variant', ('BOS',), ['Integer'])
+    ('Measures11', 'seg5_Proc14', 4) ('Variant', ('BOS',), None)
+    ('Measures11', 'seg5_Proc21', 0) ('Variant', ('BOS',), ['Integer'])
+    ('Measures11', 'seg5_Proc22', 1) ('Variant', ('BOS',), None)
+    ('Spades27', 'seg13_Proc1', 0) ('Variant', ('BOS',), ['Object', 'Single', 'Single', 'Integer'])
+    ('Spades27', 'seg13_Proc1', 1) ('Variant', ('BOS',), ['Object', 'Single', 'Single', 'Integer'])
+    ('Spades27', 'seg13_Proc1', 2) ('Variant', ('BOS',), ['Object', 'Single', 'Single', 'Integer'])
+==== LOAD_DESC_CURRENCY_B
+GT slots 1
+  CALL_FRAME_PUSH {'Long': 1}
+  >CALL_FRAME_PUSH {'Long': 1}
+INC slots 5
+  LINE_CLOSER {'?': 4}
+  >LINE_CLOSER {'?': 4}
+  PUSH_LONG_CONST {'?': 2}
+  >PUSH_LONG_CONST {'?': 2}
+  CALL_FRAME_PUSH {'?': 1}
+  >CALL_FRAME_PUSH {'?': 1}
+  LOAD_LOCAL_ADDR_C {'?': 1}
+  >LOAD_LOCAL_ADDR_C {'?': 1}
+    ('Spades27', 'seg7_Proc9', 5) ('Variant', ('CALL_FRAME_PUSH',), None)
+    ('Spades27', 'seg13_Proc0', 1) ('Variant', ('LOAD_LOCAL_ADDR_C',), None)
+    ('Spades27', 'frmAbout_Proc6', 0) ('Variant', ('PUSH_LONG_CONST',), None)
+    ('Spades27', 'frmAbout_Proc7', 0) ('Variant', ('PUSH_LONG_CONST',), None)
+    ('Spades27', 'frmTabDlg_Proc0', 2) ('Variant', ('LINE_CLOSER',), ['Integer', 'Integer', 'Integer'])
+==== STORE_DESC_STRING
+GT slots 5
+  BOS16 {'String': 4}
+  >BOS16 {'String': 4}
+  BOS32 {'String': 4}
+  >BOS32 {'String': 4}
+  BOS48 {'String': 2}
+  >BOS48 {'String': 2}
+  BOS0 {'String': 1}
+  >BOS0 {'String': 1}
+INC slots 2
+  BOS0 {'?': 1}
+  >BOS0 {'?': 1}
+  BOS16 {'?': 1}
+  >BOS16 {'?': 1}
+    ('GroceryManager202', 'seg4_Proc3', 2) ('Variant', ('BOS0',), None)
+    ('PrintSwitch13', 'seg5_Proc2', 2) ('Variant', ('BOS16',), None)

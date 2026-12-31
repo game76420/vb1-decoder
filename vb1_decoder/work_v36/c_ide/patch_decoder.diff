@@ -1,0 +1,155 @@
+--- backup_v35_decoder.py	2026-12-30 23:28:53.008180717 +0000
++++ vb1_decoder.py	2026-12-30 23:50:14.416435309 +0000
+@@ -24130,6 +24130,92 @@
+     return fname
+ 
+ 
++# 第三十六輪 C：IDE 載入風險盤點。原版二進位值一律保留不改值
++# （TabIndex 重編號/改名會破壞原版語意與程式碼引用），改為逐項
++# 盤點寫入復原報告，讓使用者在 IDE 開啟前知道哪些表單可能被
++# IDE 提示/重編號/拒絕。證據：256 支匯出 strict 失敗 28 項中
++# TabIndex 同容器重複 21 檔/27 組為原版值（序列多為 0..n-1 僅
++# 一組重複+一號缺漏）；Text/Option/Index 為原版控制項名
++# （WMORTPRO TextBox 陣列 Text+Text_Change 事件、KICKSTAR
++# Menu Option、BLINC Menu Index），情境關鍵字非保留字；
++# DISKERS Form/Label 同名 Progress 為原版值。真 designer 文字
++# FRM 66 檔（v36 擴大盤點）TabIndex 重複/保留字名皆 0。
++# IDE 載入容忍度無公開證據、本機無 IDE，實開未測不宣稱可開。
++_EXP_CONTEXTUAL_NAMES = {"Text", "Option", "Index"}
++_EXP_RESERVED_NAMES = {
++    "Type", "Name", "Caption", "Value", "Count", "Left", "Top",
++    "Width", "Height", "Enabled", "Visible", "Tag", "Parent",
++    "Object", "Sub", "Function", "End", "If", "Then", "Else",
++    "For", "Next", "While", "Do", "Loop", "Select", "Case",
++    "Dim", "As", "String", "Integer", "Long", "Boolean",
++    "Variant", "Const", "Public", "Private", "Static",
++    "Declare", "Explicit", "Attribute", "Begin"}
++
++
++def _exp_ide_risks(form_texts):
++    """form_texts: [(檔名, FRM 文字)]。回風險清單 dict
++    {file, kind, detail}，原版值保留、僅盤點。"""
++    risks = []
++    for fname, text in form_texts:
++        parsed = parse_text_frm(text)
++        root = parsed.get("root")
++        if not root:
++            continue
++        controls = []
++
++        def walk(node, path):
++            kids = [c for c in node["children"]
++                    if c["class"] != "BeginProperty"]
++            by_tab = {}
++            for c in kids:
++                controls.append(c)
++                tab = c["props"].get("TabIndex")
++                if tab is not None:
++                    tab = tab.split("'")[0].strip()
++                    by_tab.setdefault(tab, []).append(
++                        f"{c['class']} {c['name']}")
++            for tab, names in sorted(by_tab.items()):
++                if len(names) > 1:
++                    risks.append({
++                        "file": fname, "kind": "tabindex_dup",
++                        "detail": f"容器 {path} TabIndex={tab} 重複: "
++                                  + ", ".join(names)})
++            for c in kids:
++                walk(c, path + "/" + c["name"])
++
++        walk(root, root["name"])
++        by_name = {}
++        for c in controls:
++            by_name.setdefault(c["name"].lower(), []).append(c)
++            if c["name"] in _EXP_CONTEXTUAL_NAMES:
++                risks.append({
++                    "file": fname, "kind": "contextual_name",
++                    "detail": f"{c['class']} 名 {c['name']}（情境"
++                              "關鍵字/屬性名，原版證據有例，"
++                              "IDE 容忍度未測）"})
++            elif c["name"] in _EXP_RESERVED_NAMES:
++                risks.append({
++                    "file": fname, "kind": "reserved_name",
++                    "detail": f"{c['class']} 名 {c['name']}（保留字/"
++                              "屬性名，無原版證據先例，"
++                              "IDE 可能拒絕）"})
++            if c["name"].lower() == root["name"].lower():
++                risks.append({
++                    "file": fname, "kind": "form_control_same_name",
++                    "detail": f"{c['class']} {c['name']} 與表單同名"
++                              "（原版值，IDE 容忍度未測）"})
++        for nm, cs in sorted(by_name.items()):
++            if len(cs) > 1 and not all("Index" in c["props"]
++                                       for c in cs):
++                risks.append({
++                    "file": fname, "kind": "dup_name_no_index",
++                    "detail": f"同名 {cs[0]['name']} x{len(cs)} "
++                              "未全有 Index（"
++                              + ", ".join(c["class"] for c in cs)
++                              + "）"})
++    return risks
++
++
+ def export_project(exe_path, report, out_dir):
+     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
+     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
+@@ -24145,6 +24231,7 @@
+     # 表單 <-> 模組配對：VB23 rcdata_id 相同；VB1 名稱相同
+     used_modules = set()
+     form_files = []
++    form_texts = []  # v36-C IDE 風險盤點用
+     used_names = set()
+     for form in forms:
+         module = None
+@@ -24169,6 +24256,7 @@
+         used_names.add(fname.lower())
+         text, frx_data = _exp_render_form(version, form, module, stats,
+                                           target_vb6, fname)
++        form_texts.append((fname, text))
+         with open(os.path.join(out_dir, fname), "wb") as fh:
+             fh.write(_exp_encode_text(
+                 text.replace("\n", "\r\n"))[0])
+@@ -24377,6 +24465,10 @@
+         with open(os.path.join(out_dir, proj_file), "wb") as fh:
+             fh.write(("\r\n".join(mak) + "\r\n").encode("latin1"))
+     result = stats.as_dict()
++    _ide_risks = _exp_ide_risks(form_texts)
++    result["ide_risks"] = _ide_risks
++    result["ide_risk_count"] = len(_ide_risks)
++    result["ide_risk_forms"] = len({r["file"] for r in _ide_risks})
+     result.update({"vb_version": version, "target": "VB6" if target_vb6
+                    else f"VB{version} text (VERSION 2.00)",
+                    "project_file": proj_file, "form_files": form_files,
+@@ -24462,6 +24554,23 @@
+     for b in st["bas_files"]:
+         lines.append(f"- `{b['file']}`（模組 {b['module']}"
+                      + ("，生成名" if b["generated_name"] else "") + "）")
++    lines += ["", "## IDE 載入風險盤點（原版值保留，IDE 實開未測）",
++              ""]
++    _risks = st.get("ide_risks") or []
++    if _risks:
++        lines.append(
++            f"- 共 {len(_risks)} 項 / {st.get('ide_risk_forms', 0)} "
++            "檔。以下皆原版二進位值，未改值/未改名（改值會破壞"
++            "原版語意與程式碼引用）；IDE 載入時可能提示、自動"
++            "重編號或拒絕，容忍度無公開證據、本機無 IDE 實測，"
++            "不宣稱可直接開啟。")
++        for r in _risks:
++            lines.append(f"- `{r['file']}` [{r['kind']}] {r['detail']}")
++    else:
++        lines.append("- 無（TabIndex 同容器無重複、無情境關鍵字/"
++                     "保留字控制項名、無表單/控制項同名、"
++                     "無同名缺 Index）。格式層級盤點，"
++                     "IDE 實開未測，不宣稱可直接開啟。")
+     lines += [
+         "",
+         "## 明標與未解", "",
+@@ -28648,7 +28757,7 @@
+                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
+                 "×2 segment）、nibble token、LZRW1 形、Elias "
+                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
+-                "皆 exact=0，維持僅偵測",
++                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0，維持僅偵測",
+                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
+                 "推定，解密區間已盤點），handler 混淆、"
+                 "靜態轉寫未完成、不模擬執行",

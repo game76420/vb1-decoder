@@ -1,0 +1,65 @@
+== work_v3/orig/vbrun100.dll data seg107 face_off=0x22e8 tmpl_off=0x22d6
+  raw u16 hits in code: 3
+   seg74 +0x861 ff ff 00 00 eb 0e 90 be d6 22 1e 07 8b 7e 04 b9 19 00
+   seg74 +0xb7f 9a 1c 00 28 0a f7 d8 a3 d6 22 8a 46 f8 24 01 3c 01 1b
+   seg74 +0xbb4 08 c0 e8 03 a2 e2 22 68 d6 22 0e e8 f4 f8 8b f0 ff 76
+  tmpl+0x12 raw hits 9
+  tmpl+0x8 raw hits 1
+  tmpl+0x12 raw hits 9
+== work_v6/runtime/VBRUN200.DLL data seg96 face_off=0xb58 tmpl_off=0xb46
+  raw u16 hits in code: 7
+   seg26 +0x7e9 ff ff 00 00 eb 0e 90 be 46 0b 1e 07 8b 7e 04 b9 19 00
+   seg26 +0xba3 9a aa 0c 19 0a f7 d8 a3 46 0b 8a 46 f8 24 01 3c 01 1b
+   seg26 +0xbd8 08 c0 e8 03 a2 52 0b 68 46 0b 90 0e e8 37 f8 8b f0 ff
+   seg48 +0x5c65 47 05 74 03 e9 a0 01 f6 46 0b 03 75 04 80 4e 0a 40 a0
+   seg48 +0x5e39 07 ff 46 e0 ff 46 ea f6 46 0b 03 75 04 80 4e 0a 40 c4
+   seg48 +0x5f55 e0 9e 74 03 e9 40 07 f6 46 0b 01 75 36 83 7e d6 00 7f
+   seg48 +0x5f91 26 89 47 02 e9 04 07 f6 46 0b 02 74 03 e9 f0 06 c4 5e
+  tmpl+0x12 raw hits 16
+  tmpl+0x8 raw hits 7
+  tmpl+0x12 raw hits 16
+== work_v6/runtime/VBRUN300.DLL data seg101 face_off=0xc02 tmpl_off=0xbf0
+  raw u16 hits in code: 300
+   seg3 +0xcf 76 fc 9a ff ff 00 00 8b f0 0b f0 75 1c 6a 04 9a ff ff
+   seg3 +0x191 76 fc 9a ff ff 00 00 8b f0 0b f0 75 20 6a 04 9a d7 00
+   seg5 +0x113 6a 00 9a 3c 06 4f 01 8b f0 0b f0 74 08 8b c6 5e 5f c9
+   seg5 +0x135 ff 37 9a 82 04 ff ff 8b f0 0b f0 75 de 83 7e fc 01 75
+   seg5 +0x152 6a 05 9a c0 07 7b 01 8b f0 0b f0 75 c1 8e 46 0a 26 8b
+   seg5 +0x1a2 6a 04 9a c0 07 ff ff 8b f0 0b f0 74 03 e9 6e ff 8e 46
+   seg5 +0x1f2 6a 00 9a 3c 06 13 02 8b f0 0b f0 75 1e 57 ff 76 08 ff
+   seg5 +0x24c 16 50 9a 68 02 b4 02 8b f0 0b f0 74 03 e9 f3 03 8b 5e
+   seg5 +0x273 50 ff 76 08 e8 8e fd 8b f0 0b f0 74 1e 81 fe 02 80 75
+   seg5 +0x2e0 46 f2 16 50 e8 15 fe 8b f0 0b f0 74 03 e9 05 03 8a 46
+   seg5 +0x302 16 50 9a 80 03 ff ff 8b f0 0b f0 74 03 e9 e3 02 83 3e
+   seg5 +0x31e 00 ff 76 08 e8 9f fd 8b f0 0b f0 74 03 e9 c7 02 c7 06
+   seg5 +0x351 50 ff 76 08 e8 5e 06 8b f0 0b f0 74 03 e9 94 02 8b 5e
+   seg5 +0x6aa 76 06 9a bc 00 03 07 8b f0 0b f0 74 03 e9 86 00 8b 76
+   seg5 +0x75a 8d 46 e6 50 e8 f7 fe 8b f0 0b f0 74 09 8b c6 5e 5f c9
+   seg5 +0x861 76 ee 9a 70 2f 5c 09 8b f0 0b f0 74 03 e9 f6 fe ff 76
+   seg5 +0xb49 08 ff 76 06 e8 f8 fb 8b f0 0b f0 75 7a 57 8d 46 ff 16
+   seg5 +0xb5c 6a 01 9a c0 07 90 0b 8b f0 0b f0 75 67 80 7e ff 01 75
+   seg5 +0xb7a 8d 46 ff 50 e8 ad ff 8b f0 0b f0 75 49 80 7e ff 03 74
+   seg5 +0xb93 6a 01 9a c0 07 d5 0a 8b f0 0b f0 75 30 8b 5e 04 8a 46
+   seg5 +0xbf8 0a ff 76 08 e8 49 fb 8b f0 0b f0 74 03 e9 3f 01 8b 76
+   seg5 +0xf03 2c 56 9a 2c 04 32 01 8b f0 0b f0 75 e8 8b 76 f8 eb 04
+   seg9 +0x6b7 9d 00 9a 3e 1b 6c 07 8b f0 0b f0 75 03 e9 cf f9 8b c6
+   seg9 +0xd4c 6a 10 9a c0 07 ff ff 8b f0 0b f0 74 03 e9 6b f9 c7 06
+   seg9 +0x1ac5 0c 56 9a 76 18 00 00 8b f0 0b f0 75 ea 0b f6 75 08 33
+   seg9 +0x2709 1b 27 3b 46 06 74 22 8b f0 0b f0 74 16 ff 76 fc ff 76
+   seg9 +0x2766 26 89 41 06 8b c3 8b 5e f0 0b df 8b f0 8b 46 0c 8b 56
+   seg9 +0x2c04 76 08 9a 5c 10 01 27 8b f0 0b f6 74 06 56 9a 3e 02 1e
+   seg10 +0xf99 ff 76 06 0e e8 5e ff 8b f0 0b f0 75 0c ff 76 08 ff 76
+   seg10 +0x235a 97 d9 00 89 46 ee 89 56 f0 0b d0 74 08 8b 56 f0 8b f0
+   seg10 +0x24e0 6a 03 9a ee 03 ff 24 8b f0 0b f0 74 03 e9 c5 01 8b 46
+   seg10 +0x2502 6a 03 9a ee 03 ff ff 8b f0 0b f0 74 03 e9 a3 01 ff 76
+   seg10 +0x2570 76 f6 6a 01 e8 9b f1 8b f0 0b f0 74 03 e9 2f 01 ff 76
+   seg11 +0x2b0 6a 02 9a ff ff 00 00 8b f0 0b f0 75 a1 83 7e f6 00 74
+   seg11 +0x463 6a 02 9a 4c 02 00 00 8b f0 0b f0 75 ab 83 7e f4 00 75
+   seg12 +0x3a5 6a 03 9a ff ff 00 00 8b f0 0b f0 75 03 e9 9f fd 56 9a
+   seg12 +0x5f1 6a 00 9a f8 01 db 04 8b f0 0b f0 75 0d ff 76 0c ff 76
+   seg13 +0x248 0a ff 76 08 e8 33 00 8b f0 0b f0 75 06 0e e8 6f 00 8b
+   seg13 +0x268 0a ff 76 08 e8 13 00 8b f0 0b f0 75 06 0e e8 ad 00 8b
+   seg13 +0x299 6a 03 9a ee 03 ff ff 8b f0 0b f0 75 1c a1 80 1f 8b 16
+  tmpl+0x12 raw hits 7
+  tmpl+0x8 raw hits 123
+  tmpl+0x12 raw hits 7

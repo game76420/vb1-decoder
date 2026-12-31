@@ -1,0 +1,105 @@
+procs 4228 full 4074 inc 154
+inc sample Counter({'Measures11': 30, 'Spades27': 28, 'GradeBook302': 25, 'GroceryManager202': 22, 'CardsMore25': 16, 'FootBall10': 16, 'ViaPrint': 4, 'WinBond31a': 4, 'PrintSwitch13': 2, 'FS.EXE': 1, 'HANGEM.EXE': 1, 'ICICLE.EXE': 1, 'NEDWORLD.EXE': 1, 'ACCORD.EXE': 1, '3DXWD.EXE': 1, 'AMAZONS.EXE': 1})
+inc np/tile/scan/event Counter({(True, True, True, False): 93, (False, False, False, False): 30, (True, True, False, False): 22, (True, False, False, False): 9})
+inc call_nargs empty 99
+123 ('unprov_slot', 4, None)
+    ('CardsMore25', 'seg4_Proc0', 0, 1, 4, [], ['Variant'], ['Integer'])
+    ('CardsMore25', 'Bizcard_Proc124', 0, 1, 4, [], ['Variant'], ['Variant'])
+    ('GradeBook302', 'seg4_Proc3', 0, 1, 4, [], ['Variant'], ['Integer'])
+29 ('unprov_slot', 4, ('LOAD_LOCAL_LONG',))
+    ('GroceryManager202', 'seg4_Proc2', 0, 2, 8, [2], ['Variant', 'Integer'], None)
+    ('GroceryManager202', 'seg4_Proc4', 0, 1, 4, [1], ['Variant'], ['Variant'])
+    ('GroceryManager202', 'seg4_Proc11', 1, 2, 8, [2], ['Integer', 'Variant'], ['Integer', 'String'])
+16 ('no_frame_offsets', False, 4, 16, ())
+11 ('no_frame_offsets', False, 1, 4, ())
+7 ('no_frame_offsets', True, 1, 4, (1,))
+3 ('unprov_slot', 4, ('LOAD_LOCAL_LONG', 'STORE_LOCAL_WORD_C'))
+    ('ICICLE.EXE', 'Icicle_Proc3', 3, 7, 28, [7], ['Variant', 'Variant', 'Integer', 'Variant', 'Variant', 'Integer', 'Variant'], None)
+    ('ICICLE.EXE', 'Icicle_Proc3', 4, 7, 28, [7], ['Variant', 'Variant', 'Integer', 'Variant', 'Variant', 'Integer', 'Variant'], None)
+    ('ICICLE.EXE', 'Icicle_Proc3', 6, 7, 28, [7], ['Variant', 'Variant', 'Integer', 'Variant', 'Variant', 'Integer', 'Variant'], None)
+2 ('no_frame_offsets', False, 2, 8, ())
+2 ('no_frame_offsets', True, 2, 8, (2,))
+2 ('unprov_slot', 4, ('LOAD_LOCAL_FAR_DWORD',))
+    ('GroceryManager202', 'frmViewing_Proc21', 3, 4, 16, [4], ['Object', 'Integer', 'Integer', 'Variant'], None)
+    ('NEDWORLD.EXE', 'seg4_Proc22', 0, 1, 4, [], ['Variant'], ['Long'])
+1 ('no_frame_offsets', False, 5, 20, ())
+noframe examples
+    ('CardsMore25', 'Bizcard_Proc0', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc1', 1, 4, [1], ['Variant'], [False], [], ['Integer'])
+    ('CardsMore25', 'Bizcard_Proc2', 1, 4, [1], ['Variant'], [False], [], ['Integer'])
+    ('CardsMore25', 'Bizcard_Proc24', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc25', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc26', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc27', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc61', 4, 16, [], ['Variant', 'Variant', 'Variant', 'Variant'], [False, False, False, False], [], None)
+    ('CardsMore25', 'Bizcard_Proc89', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc96', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc100', 1, 4, [], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc116', 1, 4, [1], ['Variant'], [False], [], None)
+    ('CardsMore25', 'Bizcard_Proc138', 4, 16, [], ['Variant', 'Variant', 'Variant', 'Variant'], [False, False, False, False], [], None)
+    ('CardsMore25', 'Editorform_Proc0', 5, 20, [], ['Variant', 'Variant', 'Variant', 'Variant', 'Variant'], [False, False, False, False, False], [22], None)
+    ('FootBall10', 'MainWindow_Proc15', 4, 16, [], ['Variant', 'Variant', 'Variant', 'Variant'], [False, False, False, False], [], None)
+GT proven slotwidth->type {2: {('Integer', False): 38}, 4: {('String', False): 87, ('Variant', True): 43, ('Object', None): 55, ('Integer', True): 411, ('Long', False): 2, ('Single', False): 59, ('Single', True): 1, ('Double', True): 16}, 16: {('Variant', False): 22}}
+event full nparam>0 830 frame==4n 830 []
+call sites [(('CALL_PROC', 1), 1350), (('CALL_PROC', 2), 784), (('CALL_PROC_C', 1), 646), (('CALL_PROC', 3), 340), (('CALL_PROC_C', 4), 326), (('CALL_PROC', 4), 313), (('CALL_PROC_C', 2), 308), (('CALL_PROC_C', 7), 170), (('CALL_PROC_C', 6), 137), (('CALL_PROC_C', 3), 106)]
+GT caller stats Counter({('mks', True, 1): 387, ('mks', False, 0): 320, ('mks', True, 2): 26, ('mks', True, 3): 1})
+  GT ('Integer', True, 4, ('LOAD_LOCAL_FAR',)) {('Integer', True): 115}
+  GT ('String', False, 4, ('LOAD_LOCAL_LONG',)) {('String', False): 33}
+  GT (None, None, 4, ('LOAD_LOCAL_FAR',)) {('Integer', True): 30}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_STRING_DEREF',)) {('Integer', True): 28}
+  GT ('Object', None, 4, ('LOAD_LOCAL_DESC_FAR',)) {('Object', None): 24}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_LONG',)) {('Integer', True): 20}
+  GT ('String', False, 4, None) {('String', False): 19}
+  GT ('Single', False, 4, None) {('Single', False): 19}
+  GT ('Integer', True, 4, None) {('Integer', True): 16}
+  GT ('Object', None, 4, ('LOAD_LOCAL_STRING_B',)) {('Object', None): 14}
+  GT ('Double', None, 4, ('LOAD_LOCAL_DOUBLE_B',)) {('Double', True): 13}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_FAR', 'STORE_LOCAL_WORD_C')) {('Integer', True): 11}
+  GT (None, None, 4, ('STORE_LOCAL_SINGLE_C',)) {('Single', False): 10}
+  GT ('Variant', True, 4, ('LOAD_LOCAL_VARIANT_C',)) {('Variant', True): 8}
+  GT ('Single', False, 4, ('LOAD_LOCAL_SINGLE_B',)) {('Single', False): 4}
+  GT (None, None, 4, ('LOAD_LOCAL_STRING_DEREF',)) {('Integer', True): 3}
+  GT (None, None, 4, ('LOAD_LOCAL_FAR', 'STORE_LOCAL_WORD_C')) {('Integer', True): 3}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_SINGLE_B', 'STORE_LOCAL_SINGLE_C')) {('Single', False): 3}
+  GT (None, None, 4, None) {('Single', True): 1, ('Variant', True): 1}
+  GT (None, None, 4, ('LOAD_LOCAL_SINGLE_B', 'STORE_LOCAL_SINGLE_C')) {('Single', False): 2}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_VARIANT_C',)) {('Variant', True): 2}
+  GT ('Long', False, 4, None) {('Long', False): 1}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_LONG', 'LOAD_LOCAL_STRING_DEREF')) {('Integer', True): 1}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_STRING_DEREF', 'STORE_LOCAL_WORD_C')) {('Integer', True): 1}
+  GT ('Long', False, 4, ('LOAD_LOCAL_FAR_DWORD',)) {('Long', False): 1}
+  GT ('Integer', False, 2, ('LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_INT')) {('Integer', False): 1}
+  GT (None, None, 4, ('LOAD_LOCAL_LONG',)) {('String', False): 1}
+  GT ('Integer', True, 4, ('LOAD_LOCAL_FAR_DWORD',)) {('Integer', True): 1}
+  GT (None, None, 4, ('LOAD_LOCAL_SINGLE_B',)) {('Single', False): 1}
+INC caller stats Counter({('mks', False, 0): 122, ('mks', True, 1): 24, ('mks', True, 2): 11})
+  INC (None, None, 4, None) {'?': 19}
+  INC (None, None, 4, ('LOAD_LOCAL_LONG',)) {'?': 3}
+  INC ('Variant', True, 4, ('LOAD_LOCAL_LONG',)) {'?': 1}
+  INC ('Integer', True, 4, None) {'?': 1}
+INC call but no markers32 [('GradeBook302', 'seg4_Proc11', [2], 2, True), ('GradeBook302', 'seg5_Proc28', [1], 1, True), ('GradeBook302', 'seg6_Proc14', [1], 1, True), ('GradeBook302', 'seg7_Proc2', [1], 1, True), ('GroceryManager202', 'seg4_Proc3', [3], 3, True), ('GroceryManager202', 'seg4_Proc22', [3], 3, True), ('GroceryManager202', 'seg4_Proc32', [2], 2, True), ('GroceryManager202', 'seg4_Proc40', [3], 3, True), ('GroceryManager202', 'seg4_Proc45', [2], 2, True), ('GroceryManager202', 'seg4_Proc53', [3], 3, True), ('Spades27', 'seg6_Proc1', [2], 2, True), ('ViaPrint', 'seg5_Proc3', [1], 1, False), ('ViaPrint', 'seg5_Proc12', [1], 1, False), ('ViaPrint', 'PrintInform_Proc5', [1], 1, False), ('ViaPrint', 'PrintInform_Proc6', [1], 1, False), ('WinBond31a', 'ee1_Proc36', [2], 2, True), ('WinBond31a', 'ee2_Proc10', [2], 2, True), ('FS.EXE', 'seg4_Proc15', [2], 2, True), ('ICICLE.EXE', 'Icicle_Proc3', [7], 7, True), ('3DXWD.EXE', 'Message_Proc4', [2], 2, True)]
+INC no call but markers32 0
+GT fwd Counter({'no_target': 13, 'hit': 11, 'pos_ambig': 5})
+  GT callee ('Integer', True) {('Integer', True): 9} n= 9
+  GT callee ('String', False) {('String', False): 2} n= 2
+INC fwd Counter({'hit': 9, 'pos_ambig': 6, 'callee_unprov': 4})
+  INC callee ('Variant', True) [('GroceryManager202', 'seg4_Proc4', 0)] n= 1
+  INC callee ('Integer', True) [('GroceryManager202', 'frmGroceryManager_Proc21', 0), ('GroceryManager202', 'frmGroceryManager_Proc28', 0), ('GroceryManager202', 'frmGroceryManager_Proc29', 0), ('GroceryManager202', 'frmGroceryManager_Proc30', 0), ('GroceryManager202', 'frmGroceryManager_Proc32', 0), ('WinBond31a', 'ee2_Proc20', 0), ('WinBond31a', 'ee2_Proc24', 0)] n= 7
+  INC callee ('String', False) [('PrintSwitch13', 'seg5_Proc2', 0)] n= 1
+EVENT GT mnset->type
+  None {('Integer', False): 684, ('Single', False): 436, ('Object', True): 4, ('Integer', True): 106}
+  ('LOAD_LOCAL_LONG',) {('Integer', True): 42, ('Integer', False): 45, ('Single', False): 2}
+  ('LOAD_LOCAL_STRING_DEREF',) {('Integer', False): 66, ('Integer', True): 22}
+  ('LOAD_LOCAL_FAR',) {('Integer', False): 76, ('Integer', True): 9}
+  ('LOAD_LOCAL_SINGLE_B',) {('Single', False): 81}
+  ('STORE_LOCAL_WORD_C',) {('Integer', True): 53}
+  ('LOAD_LOCAL_STRING_DEREF', 'STORE_LOCAL_WORD_C') {('Integer', True): 49}
+  ('LOAD_LOCAL_FAR', 'STORE_LOCAL_WORD_C') {('Integer', True): 29}
+  ('LOAD_LOCAL_STRING_B',) {('Object', True): 18}
+  ('LOAD_LOCAL_DESC_FAR',) {('Object', True): 17}
+  ('LOAD_FAR_OBJECT_LOCAL',) {('Object', True): 9}
+  ('LOAD_LOCAL_LONG', 'LOAD_LOCAL_STRING_DEREF') {('Integer', True): 3, ('Integer', False): 2}
+  ('LOAD_LOCAL_SINGLE_B', 'STORE_LOCAL_SINGLE_C') {('Single', False): 3}
+  ('STORE_LOCAL_SINGLE_C',) {('Single', False): 2}
+  ('LOAD_LOCAL_LONG', 'LOAD_LOCAL_SINGLE_B') {('Single', False): 2}
+  ('LOAD_LOCAL_LONG', 'LOAD_LOCAL_STRING_DEREF', 'STORE_LOCAL_WORD_C') {('Integer', True): 1}

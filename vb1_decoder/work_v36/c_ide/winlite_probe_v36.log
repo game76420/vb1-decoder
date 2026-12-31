@@ -1,0 +1,22 @@
+seg2 stream=14837 declared=24128 ratio=1.626
+seg3 stream=6104 declared=52668 ratio=8.628
+A optloader seg2 exact=0 [(0, 'ValueError'), (1, 'ValueError'), (2, 'ValueError'), (3, 'ValueError')]
+A optloader seg3 exact=0 [(0, 'ValueError'), (1, 'ValueError'), (2, 'ValueError'), (3, 'ValueError')]
+B pklite_ne seg2 exact=0 ok_notes=[]
+B pklite_ne seg3 exact=0 ok_notes=[]
+C packwin seg2 exact=0 ok_notes=[]
+C packwin seg3 exact=0 ok_notes=[]
+D lzo1x selftest b'ABCD' 8
+D lzo1x seg2 exact=0 ok_notes=[]
+D lzo1x seg3 exact=0 ok_notes=[]
+E wordtoken seg2 combos=256 exact=0 best_full=None
+E wordtoken seg3 combos=256 exact=0 best_full=None
+F lz78 seg2 combos=8 exact=0
+F lz78 seg3 combos=8 exact=0
+G bpe seg2 combos=3 exact=0
+G bpe seg3 combos=3 exact=0
+H presetdict seg2 combos=144 exact=0 best_full=None
+H presetdict seg3 combos=144 exact=0 best_full=(33157, 19511, 'zero')
+I deflate+zdict seg2 exact=0 notes=[]
+I deflate+zdict seg3 exact=0 notes=[]
+done: 維持僅偵測 (若 exact 全 0)

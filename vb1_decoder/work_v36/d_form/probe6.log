@@ -1,0 +1,890 @@
+
+== work_v3/orig/vbrun100.dll seg74 len=0xbf7 tmpl=0x22d6
+  mov si tmpl hits ['0x860']
+  push tmpl hits ['0xbb3']
+  mov [tmpl],ax tmpl hits ['0xb7e']
+  mov di tmpl hits []
+  mov bx tmpl hits []
+  mov ax tmpl hits []
+ 7f0:	56                   	push   %si
+ 7f1:	0e                   	push   %cs
+ 7f2:	39 06 2e 37          	cmp    %ax,0x372e
+ 7f6:	75 20                	jne    0x818
+ 7f8:	39 16 30 37          	cmp    %dx,0x3730
+ 7fc:	75 1a                	jne    0x818
+ 7fe:	8b 46 e0             	mov    -0x20(%bp),%ax
+ 801:	2b 46 e6             	sub    -0x1a(%bp),%ax
+ 804:	89 46 be             	mov    %ax,-0x42(%bp)
+ 807:	9b df 46 be          	filds  -0x42(%bp)
+ 80b:	9b de 36 aa 2d       	fidivs 0x2daa
+ 810:	9b dc 0e 44 2b       	fmull  0x2b44
+ 815:	eb 18                	jmp    0x82f
+ 817:	90                   	nop
+ 818:	8b 46 e0             	mov    -0x20(%bp),%ax
+ 81b:	2b 46 e6             	sub    -0x1a(%bp),%ax
+ 81e:	89 46 bc             	mov    %ax,-0x44(%bp)
+ 821:	9b df 46 bc          	filds  -0x44(%bp)
+ 825:	9b de 0e 54 37       	fimuls 0x3754
+ 82a:	9b dc 0e 4c 2b       	fmull  0x2b4c
+ 82f:	c4 5e 04             	les    0x4(%bp),%bx
+ 832:	9b 26 d9 1f          	fstps  %es:(%bx)
+ 836:	90                   	nop
+ 837:	9b                   	fwait
+ 838:	a1 da 2e             	mov    0x2eda,%ax
+ 83b:	5e                   	pop    %si
+ 83c:	8b e5                	mov    %bp,%sp
+ 83e:	5d                   	pop    %bp
+ 83f:	c2 0c 00             	ret    $0xc
+ 842:	55                   	push   %bp
+ 843:	8b ec                	mov    %sp,%bp
+ 845:	83 ec 20             	sub    $0x20,%sp
+ 848:	57                   	push   %di
+ 849:	56                   	push   %si
+ 84a:	8b 4e 06             	mov    0x6(%bp),%cx
+ 84d:	0b c9                	or     %cx,%cx
+ 84f:	74 0f                	je     0x860
+ 851:	51                   	push   %cx
+ 852:	6a 32                	push   $0x32
+ 854:	1e                   	push   %ds
+ 855:	ff 76 04             	push   0x4(%bp)
+ 858:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ 85d:	eb 0e                	jmp    0x86d
+ 85f:	90                   	nop
+ 860:	be d6 22             	mov    $0x22d6,%si
+ 863:	1e                   	push   %ds
+ 864:	07                   	pop    %es
+ 865:	8b 7e 04             	mov    0x4(%bp),%di
+ 868:	b9 19 00             	mov    $0x19,%cx
+ 86b:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+ 86d:	ff 76 08             	push   0x8(%bp)
+ 870:	8d 46 e0             	lea    -0x20(%bp),%ax
+ 873:	16                   	push   %ss
+ 874:	50                   	push   %ax
+ 875:	9a 73 07 00 00       	lcall  $0x0,$0x773
+ 87a:	8b 46 e6             	mov    -0x1a(%bp),%ax
+ 87d:	2b 46 e0             	sub    -0x20(%bp),%ax
+ 880:	8b 5e 04             	mov    0x4(%bp),%bx
+ 883:	89 07                	mov    %ax,(%bx)
+ 885:	8b 46 ee             	mov    -0x12(%bp),%ax
+ 888:	89 47 08             	mov    %ax,0x8(%bx)
+ 88b:	8a 46 f0             	mov    -0x10(%bp),%al
+ 88e:	88 47 0a             	mov    %al,0xa(%bx)
+ 891:	8a 46 f1             	mov    -0xf(%bp),%al
+ 894:	88 47 0b             	mov    %al,0xb(%bx)
+ 897:	8a 46 f2             	mov    -0xe(%bp),%al
+ 89a:	88 47 0c             	mov    %al,0xc(%bx)
+ 89d:	8a 46 f8             	mov    -0x8(%bp),%al
+ 8a0:	88 47 0d             	mov    %al,0xd(%bx)
+ 8a3:	ff 76 08             	push   0x8(%bp)
+ 8a6:	6a 20                	push   $0x20
+ 8a8:	8d 47 12             	lea    0x12(%bx),%ax
+ 8ab:	1e                   	push   %ds
+ 8ac:	50                   	push   %ax
+ 8ad:	9a a3 07 00 00       	lcall  $0x0,$0x7a3
+ 8b2:	5e                   	pop    %si
+ 8b3:	5f                   	pop    %di
+ 8b4:	8b e5                	mov    %bp,%sp
+ 8b6:	5d                   	pop    %bp
+ 8b7:	c2 06 00             	ret    $0x6
+ 8ba:	8c d0                	mov    %ss,%ax
+ 8bc:	90                   	nop
+ 8bd:	45                   	inc    %bp
+ 8be:	55                   	push   %bp
+ 8bf:	8b ec                	mov    %sp,%bp
+ 8c1:	1e                   	push   %ds
+ 8c2:	8e d8                	mov    %ax,%ds
+ 8c4:	83 ec 3e             	sub    $0x3e,%sp
+ 8c7:	57                   	push   %di
+ 8c8:	56                   	push   %si
+ 8c9:	8b 7e 0c             	mov    0xc(%bp),%di
+ 8cc:	c7 06 da 2e 00 00    	movw   $0x0,0x2eda
+ 8d2:	ff 76 0e             	push   0xe(%bp)
+ 8d5:	57                   	push   %di
+ 8d6:	e8 27 f7             	call   0x0
+ 8d9:	89 46 fc             	mov    %ax,-0x4(%bp)
+ 8dc:	50                   	push   %ax
+ 8dd:	ff 76 0e             	push   0xe(%bp)
+ 8e0:	57                   	push   %di
+ 8e1:	6a 31                	push   $0x31
+ 8e3:	6a 00                	push   $0x0
+ 8e5:	6a 00                	push   $0x0
+ 8e7:	6a 00                	push   $0x0
+ 8e9:	9a c2 00 de 06       	lcall  $0x6de,$0xc2
+ 8ee:	89 46 f4             	mov    %ax,-0xc(%bp)
+ 8f1:	50                   	push   %ax
+ 8f2:	8d 46 c2             	lea    -0x3e(%bp),%ax
+ 8f5:	50                   	push   %ax
+ 8f6:	e8 49 ff             	call   0x842
+ 8f9:	8b 46 0a             	mov    0xa(%bp),%ax
+ 8fc:	2d 0d 00             	sub    $0xd,%ax
+ 8ff:	3d 05 00             	cmp    $0x5,%ax
+ 902:	76 03                	jbe    0x907
+ 904:	e9 4f 01             	jmp    0xa56
+ 907:	d1 e0                	shl    $1,%ax
+ 909:	93                   	xchg   %ax,%bx
+ 90a:	2e ff a7 10 09       	jmp    *%cs:0x910(%bx)
+ 90f:	90                   	nop
+ 910:	1c 09                	sbb    $0x9,%al
+ 912:	76 09                	jbe    0x91d
+ 914:	90                   	nop
+ 915:	09 ae 09 cc          	or     %bp,-0x33f7(%bp)
+ 919:	09 ec                	or     %bp,%sp
+ 91b:	09 ff                	or     %di,%di
+ 91d:	76 08                	jbe    0x927
+ 91f:	ff 76 06             	push   0x6(%bp)
+ 922:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ 927:	3d 20 00             	cmp    $0x20,%ax
+ 92a:	72 03                	jb     0x92f
+ 92c:	e9 17 01             	jmp    0xa46
+ 92f:	ff 76 fc             	push   -0x4(%bp)
+ 932:	ff 76 08             	push   0x8(%bp)
+ 935:	ff 76 06             	push   0x6(%bp)
+ 938:	e8 c3 f8             	call   0x1fe
+ 93b:	8b f0                	mov    %ax,%si
+ 93d:	83 fe ff             	cmp    $0xffff,%si
+ 940:	75 18                	jne    0x95a
+ 942:	83 3e 8e 2e 00       	cmpw   $0x0,0x2e8e
+ 947:	75 03                	jne    0x94c
+ 949:	e9 fa 00             	jmp    0xa46
+ 94c:	ff 76 0e             	push   0xe(%bp)
+ 94f:	57                   	push   %di
+ 950:	ff 76 fc             	push   -0x4(%bp)
+ 953:	e8 64 f7             	call   0xba
+ 956:	e9 72 01             	jmp    0xacb
+ 959:	90                   	nop
+ 95a:	88 46 cf             	mov    %al,-0x31(%bp)
+ 95d:	c6 46 d3 00          	movb   $0x0,-0x2d(%bp)
+ 961:	8d 46 d4             	lea    -0x2c(%bp),%ax
+ 964:	16                   	push   %ss
+ 965:	50                   	push   %ax
+ 966:	ff 76 08             	push   0x8(%bp)
+ 969:	ff 76 06             	push   0x6(%bp)
+ 96c:	6a 20                	push   $0x20
+ 96e:	9a f8 00 7c 06       	lcall  $0x67c,$0xf8
+ 973:	e9 e0 00             	jmp    0xa56
+ 976:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 97a:	1b db                	sbb    %bx,%bx
+ 97c:	81 e3 d4 fe          	and    $0xfed4,%bx
+ 980:	81 c3 bc 02          	add    $0x2bc,%bx
+ 984:	3b 5e ca             	cmp    -0x36(%bp),%bx
+ 987:	74 c3                	je     0x94c
+ 989:	89 5e ca             	mov    %bx,-0x36(%bp)
+ 98c:	e9 c7 00             	jmp    0xa56
+ 98f:	90                   	nop
+ 990:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 994:	1b c0                	sbb    %ax,%ax
+ 996:	f7 d8                	neg    %ax
+ 998:	80 7e cc 01          	cmpb   $0x1,-0x34(%bp)
+ 99c:	1b c9                	sbb    %cx,%cx
+ 99e:	f7 d9                	neg    %cx
+ 9a0:	3b c1                	cmp    %cx,%ax
+ 9a2:	74 a8                	je     0x94c
+ 9a4:	8a 46 06             	mov    0x6(%bp),%al
+ 9a7:	88 46 cc             	mov    %al,-0x34(%bp)
+ 9aa:	e9 a9 00             	jmp    0xa56
+ 9ad:	90                   	nop
+ 9ae:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 9b2:	1b c0                	sbb    %ax,%ax
+ 9b4:	f7 d8                	neg    %ax
+ 9b6:	80 7e ce 01          	cmpb   $0x1,-0x32(%bp)
+ 9ba:	1b c9                	sbb    %cx,%cx
+ 9bc:	f7 d9                	neg    %cx
+ 9be:	3b c1                	cmp    %cx,%ax
+ 9c0:	74 8a                	je     0x94c
+ 9c2:	8a 46 06             	mov    0x6(%bp),%al
+ 9c5:	88 46 ce             	mov    %al,-0x32(%bp)
+ 9c8:	e9 8b 00             	jmp    0xa56
+ 9cb:	90                   	nop
+ 9cc:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 9d0:	1b c0                	sbb    %ax,%ax
+ 9d2:	f7 d8                	neg    %ax
+ 9d4:	80 7e cd 01          	cmpb   $0x1,-0x33(%bp)
+ 9d8:	1b c9                	sbb    %cx,%cx
+ 9da:	f7 d9                	neg    %cx
+ 9dc:	3b c1                	cmp    %cx,%ax
+ 9de:	75 03                	jne    0x9e3
+ 9e0:	e9 69 ff             	jmp    0x94c
+ 9e3:	8a 46 06             	mov    0x6(%bp),%al
+ 9e6:	88 46 cd             	mov    %al,-0x33(%bp)
+ 9e9:	eb 6b                	jmp    0xa56
+ 9eb:	90                   	nop
+ 9ec:	8b 46 0e             	mov    0xe(%bp),%ax
+ 9ef:	3b 3e 2e 37          	cmp    0x372e,%di
+ 9f3:	75 17                	jne    0xa0c
+ 9f5:	3b 06 30 37          	cmp    0x3730,%ax
+ 9f9:	75 11                	jne    0xa0c
+ 9fb:	9b d9 46 06          	flds   0x6(%bp)
+ 9ff:	9b de 0e aa 2d       	fimuls 0x2daa
+ a04:	9b dc 0e 54 2b       	fmull  0x2b54
+ a09:	eb 0f                	jmp    0xa1a
+ a0b:	90                   	nop
+ a0c:	9b d9 46 06          	flds   0x6(%bp)
+ a10:	9b de 36 54 37       	fidivs 0x3754
+ a15:	9b dc 0e 5c 2b       	fmull  0x2b5c
+ a1a:	83 ec 04             	sub    $0x4,%sp
+ a1d:	8b dc                	mov    %sp,%bx
+ a1f:	9b 36 d9 1f          	fstps  %ss:(%bx)
+ a23:	90                   	nop
+ a24:	9b                   	fwait
+ a25:	9a 1c 00 ff ff       	lcall  $0xffff,$0x1c
+ a2a:	8b f0                	mov    %ax,%si
+ a2c:	83 3e da 2e 00       	cmpw   $0x0,0x2eda
+ a31:	74 03                	je     0xa36
+ a33:	e9 16 ff             	jmp    0x94c
+ a36:	0b f6                	or     %si,%si
+ a38:	7e 0c                	jle    0xa46
+ a3a:	f7 de                	neg    %si
+ a3c:	89 76 c2             	mov    %si,-0x3e(%bp)
+ a3f:	c7 46 c4 00 00       	movw   $0x0,-0x3c(%bp)
+ a44:	eb 10                	jmp    0xa56
+ a46:	ff 76 0e             	push   0xe(%bp)
+ a49:	57                   	push   %di
+ a4a:	ff 76 fc             	push   -0x4(%bp)
+ a4d:	e8 6a f6             	call   0xba
+ a50:	b8 7c 01             	mov    $0x17c,%ax
+ a53:	eb 79                	jmp    0xace
+ a55:	90                   	nop
+ a56:	8d 46 c2             	lea    -0x3e(%bp),%ax
+ a59:	50                   	push   %ax
+ a5a:	0e                   	push   %cs
+ a5b:	e8 50 fa             	call   0x4ae
+ a5e:	89 46 f6             	mov    %ax,-0xa(%bp)
+ a61:	8b 46 0e             	mov    0xe(%bp),%ax
+ a64:	50                   	push   %ax
+ a65:	57                   	push   %di
+ a66:	ff 76 fc             	push   -0x4(%bp)
+ a69:	8b f0                	mov    %ax,%si
+ a6b:	e8 4c f6             	call   0xba
+ a6e:	56                   	push   %si
+ a6f:	57                   	push   %di
+ a70:	6a 30                	push   $0x30
+ a72:	ff 76 f6             	push   -0xa(%bp)
+ a75:	6a 00                	push   $0x0
+ a77:	6a 00                	push   $0x0
+ a79:	9a c2 00 ec 08       	lcall  $0x8ec,$0xc2
+ a7e:	8b c7                	mov    %di,%ax
+ a80:	8b d6                	mov    %si,%dx
+ a82:	8e c6                	mov    %si,%es
+ a84:	8b df                	mov    %di,%bx
+ a86:	26 8b 3f             	mov    %es:(%bx),%di
+ a89:	8b f7                	mov    %di,%si
+ a8b:	8c 46 fa             	mov    %es,-0x6(%bp)
+ a8e:	26 83 7d 10 00       	cmpw   $0x0,%es:0x10(%di)
+ a93:	74 2d                	je     0xac2
+ a95:	26 ff 74 06          	push   %es:0x6(%si)
+ a99:	26 ff 74 04          	push   %es:0x4(%si)
+ a9d:	9a 36 00 71 09       	lcall  $0x971,$0x36
+ aa2:	8e c2                	mov    %dx,%es
+ aa4:	8b d8                	mov    %ax,%bx
+ aa6:	26 c4 1f             	les    %es:(%bx),%bx
+ aa9:	26 f6 47 05 80       	testb  $0x80,%es:0x5(%bx)
+ aae:	75 12                	jne    0xac2
+ ab0:	8e 46 fa             	mov    -0x6(%bp),%es
+ ab3:	26 ff 74 10          	push   %es:0x10(%si)
+ ab7:	6a 00                	push   $0x0
+ ab9:	6a 00                	push   $0x0
+ abb:	6a 01                	push   $0x1
+ abd:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ ac2:	ff 76 f4             	push   -0xc(%bp)
+ ac5:	6a 01                	push   $0x1
+ ac7:	0e                   	push   %cs
+ ac8:	e8 ab fa             	call   0x576
+ acb:	a1 da 2e             	mov    0x2eda,%ax
+ ace:	5e                   	pop    %si
+ acf:	5f                   	pop    %di
+ ad0:	4d                   	dec    %bp
+ ad1:	4d                   	dec    %bp
+ ad2:	8b e5                	mov    %bp,%sp
+ ad4:	1f                   	pop    %ds
+ ad5:	5d                   	pop    %bp
+ ad6:	4d                   	dec    %bp
+ ad7:	ca 0a 00             	lret   $0xa
+ ada:	8c d0                	mov    %ss,%ax
+ adc:	90                   	nop
+ add:	45                   	inc    %bp
+ ade:	55                   	push   %bp
+ adf:	8b ec                	mov    %sp,%bp
+ ae1:	1e                   	push   %ds
+ ae2:	8e d8                	mov    %ax,%ds
+ ae4:	83 ec 0c             	sub    $0xc,%sp
+ ae7:	57                   	push   %di
+ ae8:	56                   	push   %si
+ ae9:	ff 76 06             	push   0x6(%bp)
+ aec:	8d 46 fa             	lea    -0x6(%bp),%ax
+ aef:	50                   	push   %ax
+ af0:	9a d2 00 ff ff       	lcall  $0xffff,$0xd2
+ af5:	8b f0                	mov    %ax,%si
+ af7:	0b f6                	or     %si,%si
+ af9:	74 03                	je     0xafe
+ afb:	e9 ee 00             	jmp    0xbec
+ afe:	ff 76 0a             	push   0xa(%bp)
+ b01:	ff 76 08             	push   0x8(%bp)
+ b04:	e8 f9 f4             	call   0x0
+ b07:	8b f0                	mov    %ax,%si
+ b09:	56                   	push   %si
+ b0a:	1e                   	push   %ds
+ b0b:	ff 76 fa             	push   -0x6(%bp)
+ b0e:	e8 ed f6             	call   0x1fe
+ b11:	8b f8                	mov    %ax,%di
+ b13:	83 ff ff             	cmp    $0xffff,%di
+ b16:	75 02                	jne    0xb1a
+ b18:	2b ff                	sub    %di,%di
+ b1a:	8b c7                	mov    %di,%ax
+ b1c:	a2 e3 22             	mov    %al,0x22e3
+ b1f:	c6 06 e7 22 00       	movb   $0x0,0x22e7
+ b24:	ff 76 0a             	push   0xa(%bp)
+ b27:	ff 76 08             	push   0x8(%bp)
+ b2a:	56                   	push   %si
+ b2b:	e8 8c f5             	call   0xba
+ b2e:	1e                   	push   %ds
+ b2f:	68 e8 22             	push   $0x22e8
+ b32:	1e                   	push   %ds
+ b33:	ff 76 fa             	push   -0x6(%bp)
+ b36:	6a 20                	push   $0x20
+ b38:	9a f8 00 a0 0a       	lcall  $0xaa0,$0xf8
+ b3d:	ff 76 fa             	push   -0x6(%bp)
+ b40:	9a cf 05 00 00       	lcall  $0x0,$0x5cf
+ b45:	ff 76 06             	push   0x6(%bp)
+ b48:	8d 46 f4             	lea    -0xc(%bp),%ax
+ b4b:	16                   	push   %ss
+ b4c:	50                   	push   %ax
+ b4d:	6a 05                	push   $0x5
+ b4f:	9a b2 03 ff ff       	lcall  $0xffff,$0x3b2
+ b54:	89 46 fc             	mov    %ax,-0x4(%bp)
+ b57:	0b c0                	or     %ax,%ax
+ b59:	74 03                	je     0xb5e
+ b5b:	e9 8e 00             	jmp    0xbec
+ b5e:	9b d9 46 f4          	flds   -0xc(%bp)
+ b62:	9b de 36 54 37       	fidivs 0x3754
+ b67:	9b dc 0e 5c 2b       	fmull  0x2b5c
+ b6c:	83 ec 04             	sub    $0x4,%sp
+ b6f:	8b dc                	mov    %sp,%bx
+ b71:	9b 36 d9 1f          	fstps  %ss:(%bx)
+ b75:	90                   	nop
+ b76:	9b                   	fwait
+ b77:	9a 1c 00 28 0a       	lcall  $0xa28,$0x1c
+ b7c:	f7 d8                	neg    %ax
+ b7e:	a3 d6 22             	mov    %ax,0x22d6
+ b81:	8a 46 f8             	mov    -0x8(%bp),%al
+ b84:	24 01                	and    $0x1,%al
+ b86:	3c 01                	cmp    $0x1,%al
+ b88:	1b c0                	sbb    %ax,%ax
+ b8a:	25 d4 fe             	and    $0xfed4,%ax
+ b8d:	05 bc 02             	add    $0x2bc,%ax
+ b90:	a3 de 22             	mov    %ax,0x22de
+ b93:	8a 46 f8             	mov    -0x8(%bp),%al
+ b96:	24 02                	and    $0x2,%al
+ b98:	d0 e8                	shr    $1,%al
+ b9a:	a2 e0 22             	mov    %al,0x22e0
+ b9d:	8a 46 f8             	mov    -0x8(%bp),%al
+ ba0:	24 04                	and    $0x4,%al
+ ba2:	c0 e8 02             	shr    $0x2,%al
+ ba5:	a2 e1 22             	mov    %al,0x22e1
+ ba8:	8a 46 f8             	mov    -0x8(%bp),%al
+ bab:	24 08                	and    $0x8,%al
+ bad:	c0 e8 03             	shr    $0x3,%al
+ bb0:	a2 e2 22             	mov    %al,0x22e2
+ bb3:	68 d6 22             	push   $0x22d6
+ bb6:	0e                   	push   %cs
+ bb7:	e8 f4 f8             	call   0x4ae
+ bba:	8b f0                	mov    %ax,%si
+ bbc:	ff 76 0a             	push   0xa(%bp)
+ bbf:	ff 76 08             	push   0x8(%bp)
+ bc2:	6a 31                	push   $0x31
+ bc4:	6a 00                	push   $0x0
+ bc6:	6a 00                	push   $0x0
+ bc8:	6a 00                	push   $0x0
+ bca:	9a c2 00 e1 0b       	lcall  $0xbe1,$0xc2
+ bcf:	8b f8                	mov    %ax,%di
+ bd1:	ff 76 0a             	push   0xa(%bp)
+ bd4:	ff 76 08             	push   0x8(%bp)
+ bd7:	6a 30                	push   $0x30
+ bd9:	56                   	push   %si
+ bda:	6a 00                	push   $0x0
+ bdc:	6a 00                	push   $0x0
+ bde:	9a c2 00 7c 0a       	lcall  $0xa7c,$0xc2
+ be3:	57                   	push   %di
+ be4:	6a 01                	push   $0x1
+ be6:	0e                   	push   %cs
+ be7:	e8 8c f9             	call   0x576
+ bea:	2b c0                	sub    %ax,%ax
+ bec:	5e                   	pop    %si
+ bed:	5f                   	pop    %di
+ bee:	4d                   	dec    %bp
+ bef:	4d                   	dec    %bp
+ bf0:	8b e5                	mov    %bp,%sp
+ bf2:	1f                   	pop    %ds
+ bf3:	5d                   	pop    %bp
+ bf4:	4d                   	dec    %bp
+ bf5:	ca                   	.byte 0xca
+ bf6:	06                   	push   %es
+
+== work_v6/runtime/VBRUN200.DLL seg26 len=0xc16 tmpl=0xb46
+  mov si tmpl hits ['0x7e8']
+  push tmpl hits ['0xbd7']
+  mov [tmpl],ax tmpl hits ['0xba2']
+  mov di tmpl hits []
+  mov bx tmpl hits []
+  mov ax tmpl hits []
+ 780:	1f                   	pop    %ds
+ 781:	39 46 0c             	cmp    %ax,0xc(%bp)
+ 784:	75 1e                	jne    0x7a4
+ 786:	39 56 0e             	cmp    %dx,0xe(%bp)
+ 789:	75 19                	jne    0x7a4
+ 78b:	8b 46 e0             	mov    -0x20(%bp),%ax
+ 78e:	2b 46 e6             	sub    -0x1a(%bp),%ax
+ 791:	89 46 be             	mov    %ax,-0x42(%bp)
+ 794:	9b df 46 be          	filds  -0x42(%bp)
+ 798:	9b de 36 76 1c       	fidivs 0x1c76
+ 79d:	9b d8 0e a6 14       	fmuls  0x14a6
+ 7a2:	eb 17                	jmp    0x7bb
+ 7a4:	8b 46 e0             	mov    -0x20(%bp),%ax
+ 7a7:	2b 46 e6             	sub    -0x1a(%bp),%ax
+ 7aa:	89 46 bc             	mov    %ax,-0x44(%bp)
+ 7ad:	9b df 46 bc          	filds  -0x44(%bp)
+ 7b1:	9b de 0e 1a 20       	fimuls 0x201a
+ 7b6:	9b d8 0e aa 14       	fmuls  0x14aa
+ 7bb:	c4 5e 04             	les    0x4(%bp),%bx
+ 7be:	9b 26 d9 1f          	fstps  %es:(%bx)
+ 7c2:	90                   	nop
+ 7c3:	9b                   	fwait
+ 7c4:	a1 38 1f             	mov    0x1f38,%ax
+ 7c7:	5e                   	pop    %si
+ 7c8:	c9                   	leave
+ 7c9:	c2 0c 00             	ret    $0xc
+ 7cc:	c8 20 00 00          	enter  $0x20,$0x0
+ 7d0:	57                   	push   %di
+ 7d1:	56                   	push   %si
+ 7d2:	8b 4e 06             	mov    0x6(%bp),%cx
+ 7d5:	0b c9                	or     %cx,%cx
+ 7d7:	74 0f                	je     0x7e8
+ 7d9:	51                   	push   %cx
+ 7da:	6a 32                	push   $0x32
+ 7dc:	1e                   	push   %ds
+ 7dd:	ff 76 04             	push   0x4(%bp)
+ 7e0:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ 7e5:	eb 0e                	jmp    0x7f5
+ 7e7:	90                   	nop
+ 7e8:	be 46 0b             	mov    $0xb46,%si
+ 7eb:	1e                   	push   %ds
+ 7ec:	07                   	pop    %es
+ 7ed:	8b 7e 04             	mov    0x4(%bp),%di
+ 7f0:	b9 19 00             	mov    $0x19,%cx
+ 7f3:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+ 7f5:	ff 76 08             	push   0x8(%bp)
+ 7f8:	8d 46 e0             	lea    -0x20(%bp),%ax
+ 7fb:	16                   	push   %ss
+ 7fc:	50                   	push   %ax
+ 7fd:	9a d2 06 00 00       	lcall  $0x0,$0x6d2
+ 802:	8b 46 e6             	mov    -0x1a(%bp),%ax
+ 805:	2b 46 e0             	sub    -0x20(%bp),%ax
+ 808:	8b 5e 04             	mov    0x4(%bp),%bx
+ 80b:	89 07                	mov    %ax,(%bx)
+ 80d:	8b 46 ee             	mov    -0x12(%bp),%ax
+ 810:	89 47 08             	mov    %ax,0x8(%bx)
+ 813:	8a 46 f0             	mov    -0x10(%bp),%al
+ 816:	88 47 0a             	mov    %al,0xa(%bx)
+ 819:	8a 46 f1             	mov    -0xf(%bp),%al
+ 81c:	88 47 0b             	mov    %al,0xb(%bx)
+ 81f:	8a 46 f2             	mov    -0xe(%bp),%al
+ 822:	88 47 0c             	mov    %al,0xc(%bx)
+ 825:	8a 46 f8             	mov    -0x8(%bp),%al
+ 828:	88 47 0d             	mov    %al,0xd(%bx)
+ 82b:	ff 76 08             	push   0x8(%bp)
+ 82e:	6a 20                	push   $0x20
+ 830:	8d 47 12             	lea    0x12(%bx),%ax
+ 833:	1e                   	push   %ds
+ 834:	50                   	push   %ax
+ 835:	9a 03 07 00 00       	lcall  $0x0,$0x703
+ 83a:	5e                   	pop    %si
+ 83b:	5f                   	pop    %di
+ 83c:	c9                   	leave
+ 83d:	c2 06 00             	ret    $0x6
+ 840:	c8 48 00 00          	enter  $0x48,$0x0
+ 844:	57                   	push   %di
+ 845:	56                   	push   %si
+ 846:	8b 7e 0c             	mov    0xc(%bp),%di
+ 849:	c7 06 38 1f 00 00    	movw   $0x0,0x1f38
+ 84f:	ff 76 0e             	push   0xe(%bp)
+ 852:	57                   	push   %di
+ 853:	e8 aa f7             	call   0x0
+ 856:	89 46 fa             	mov    %ax,-0x6(%bp)
+ 859:	50                   	push   %ax
+ 85a:	ff 76 0e             	push   0xe(%bp)
+ 85d:	57                   	push   %di
+ 85e:	6a 31                	push   $0x31
+ 860:	6a 00                	push   $0x0
+ 862:	6a 00                	push   $0x0
+ 864:	6a 00                	push   $0x0
+ 866:	9a e8 03 55 06       	lcall  $0x655,$0x3e8
+ 86b:	89 46 f6             	mov    %ax,-0xa(%bp)
+ 86e:	50                   	push   %ax
+ 86f:	8d 46 c4             	lea    -0x3c(%bp),%ax
+ 872:	50                   	push   %ax
+ 873:	e8 56 ff             	call   0x7cc
+ 876:	8b 46 0a             	mov    0xa(%bp),%ax
+ 879:	2d 0d 00             	sub    $0xd,%ax
+ 87c:	3d 05 00             	cmp    $0x5,%ax
+ 87f:	76 03                	jbe    0x884
+ 881:	e9 d0 01             	jmp    0xa54
+ 884:	d1 e0                	shl    $1,%ax
+ 886:	93                   	xchg   %ax,%bx
+ 887:	2e ff a7 8c 08       	jmp    *%cs:0x88c(%bx)
+ 88c:	98                   	cbtw
+ 88d:	08 30                	or     %dh,(%bx,%si)
+ 88f:	09 4a 09             	or     %cx,0x9(%bp,%si)
+ 892:	68 09 86             	push   $0x8609
+ 895:	09 a6 09 8b          	or     %sp,-0x74f7(%bp)
+ 899:	46                   	inc    %si
+ 89a:	06                   	push   %es
+ 89b:	8b 56 08             	mov    0x8(%bp),%dx
+ 89e:	8b f0                	mov    %ax,%si
+ 8a0:	89 56 fe             	mov    %dx,-0x2(%bp)
+ 8a3:	52                   	push   %dx
+ 8a4:	50                   	push   %ax
+ 8a5:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ 8aa:	3d 20 00             	cmp    $0x20,%ax
+ 8ad:	72 03                	jb     0x8b2
+ 8af:	e9 8f 01             	jmp    0xa41
+ 8b2:	ff 76 fe             	push   -0x2(%bp)
+ 8b5:	56                   	push   %si
+ 8b6:	1e                   	push   %ds
+ 8b7:	ff 36 68 1c          	push   0x1c68
+ 8bb:	9a d4 08 00 00       	lcall  $0x0,$0x8d4
+ 8c0:	0b c0                	or     %ax,%ax
+ 8c2:	75 06                	jne    0x8ca
+ 8c4:	a1 dc 22             	mov    0x22dc,%ax
+ 8c7:	eb 16                	jmp    0x8df
+ 8c9:	90                   	nop
+ 8ca:	ff 76 fe             	push   -0x2(%bp)
+ 8cd:	56                   	push   %si
+ 8ce:	1e                   	push   %ds
+ 8cf:	ff 36 88 1c          	push   0x1c88
+ 8d3:	9a 12 07 00 00       	lcall  $0x0,$0x712
+ 8d8:	0b c0                	or     %ax,%ax
+ 8da:	75 08                	jne    0x8e4
+ 8dc:	a1 b4 22             	mov    0x22b4,%ax
+ 8df:	8b f0                	mov    %ax,%si
+ 8e1:	8c 5e fe             	mov    %ds,-0x2(%bp)
+ 8e4:	ff 76 fa             	push   -0x6(%bp)
+ 8e7:	ff 76 fe             	push   -0x2(%bp)
+ 8ea:	56                   	push   %si
+ 8eb:	e8 5c f8             	call   0x14a
+ 8ee:	89 46 f8             	mov    %ax,-0x8(%bp)
+ 8f1:	3d ff ff             	cmp    $0xffff,%ax
+ 8f4:	75 18                	jne    0x90e
+ 8f6:	83 3e 5e 0a 00       	cmpw   $0x0,0xa5e
+ 8fb:	75 03                	jne    0x900
+ 8fd:	e9 41 01             	jmp    0xa41
+ 900:	ff 76 0e             	push   0xe(%bp)
+ 903:	57                   	push   %di
+ 904:	ff 76 fa             	push   -0x6(%bp)
+ 907:	e8 7e f7             	call   0x88
+ 90a:	e9 cc 01             	jmp    0xad9
+ 90d:	90                   	nop
+ 90e:	89 76 fc             	mov    %si,-0x4(%bp)
+ 911:	8a 46 f8             	mov    -0x8(%bp),%al
+ 914:	88 46 d1             	mov    %al,-0x2f(%bp)
+ 917:	c6 46 d5 00          	movb   $0x0,-0x2b(%bp)
+ 91b:	8d 46 d6             	lea    -0x2a(%bp),%ax
+ 91e:	16                   	push   %ss
+ 91f:	50                   	push   %ax
+ 920:	ff 76 fe             	push   -0x2(%bp)
+ 923:	ff 76 fc             	push   -0x4(%bp)
+ 926:	6a 20                	push   $0x20
+ 928:	9a 0c 01 78 03       	lcall  $0x378,$0x10c
+ 92d:	e9 24 01             	jmp    0xa54
+ 930:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 934:	1b d2                	sbb    %dx,%dx
+ 936:	81 e2 d4 fe          	and    $0xfed4,%dx
+ 93a:	81 c2 bc 02          	add    $0x2bc,%dx
+ 93e:	3b 56 cc             	cmp    -0x34(%bp),%dx
+ 941:	74 bd                	je     0x900
+ 943:	89 56 cc             	mov    %dx,-0x34(%bp)
+ 946:	e9 0b 01             	jmp    0xa54
+ 949:	90                   	nop
+ 94a:	80 7e ce 01          	cmpb   $0x1,-0x32(%bp)
+ 94e:	1b c0                	sbb    %ax,%ax
+ 950:	f7 d8                	neg    %ax
+ 952:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 956:	1b c9                	sbb    %cx,%cx
+ 958:	f7 d9                	neg    %cx
+ 95a:	3b c1                	cmp    %cx,%ax
+ 95c:	74 a2                	je     0x900
+ 95e:	8a 46 06             	mov    0x6(%bp),%al
+ 961:	88 46 ce             	mov    %al,-0x32(%bp)
+ 964:	e9 ed 00             	jmp    0xa54
+ 967:	90                   	nop
+ 968:	80 7e d0 01          	cmpb   $0x1,-0x30(%bp)
+ 96c:	1b c0                	sbb    %ax,%ax
+ 96e:	f7 d8                	neg    %ax
+ 970:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 974:	1b c9                	sbb    %cx,%cx
+ 976:	f7 d9                	neg    %cx
+ 978:	3b c1                	cmp    %cx,%ax
+ 97a:	74 84                	je     0x900
+ 97c:	8a 46 06             	mov    0x6(%bp),%al
+ 97f:	88 46 d0             	mov    %al,-0x30(%bp)
+ 982:	e9 cf 00             	jmp    0xa54
+ 985:	90                   	nop
+ 986:	80 7e cf 01          	cmpb   $0x1,-0x31(%bp)
+ 98a:	1b c0                	sbb    %ax,%ax
+ 98c:	f7 d8                	neg    %ax
+ 98e:	83 7e 06 01          	cmpw   $0x1,0x6(%bp)
+ 992:	1b c9                	sbb    %cx,%cx
+ 994:	f7 d9                	neg    %cx
+ 996:	3b c1                	cmp    %cx,%ax
+ 998:	75 03                	jne    0x99d
+ 99a:	e9 63 ff             	jmp    0x900
+ 99d:	8a 46 06             	mov    0x6(%bp),%al
+ 9a0:	88 46 cf             	mov    %al,-0x31(%bp)
+ 9a3:	e9 ae 00             	jmp    0xa54
+ 9a6:	9b d9 ee             	fldz
+ 9a9:	8b 46 0e             	mov    0xe(%bp),%ax
+ 9ac:	3b 3e bc 1f          	cmp    0x1fbc,%di
+ 9b0:	75 16                	jne    0x9c8
+ 9b2:	3b 06 be 1f          	cmp    0x1fbe,%ax
+ 9b6:	75 10                	jne    0x9c8
+ 9b8:	9b df 06 76 1c       	filds  0x1c76
+ 9bd:	9b d8 4e 06          	fmuls  0x6(%bp)
+ 9c1:	9b d8 0e ae 14       	fmuls  0x14ae
+ 9c6:	eb 0e                	jmp    0x9d6
+ 9c8:	9b d9 06 b2 14       	flds   0x14b2
+ 9cd:	9b d8 4e 06          	fmuls  0x6(%bp)
+ 9d1:	9b de 36 1a 20       	fidivs 0x201a
+ 9d6:	9b dd d1             	fst    %st(1)
+ 9d9:	9b dd 56 bc          	fstl   -0x44(%bp)
+ 9dd:	9b dc 16 b6 14       	fcoml  0x14b6
+ 9e2:	9b dd d8             	fstp   %st(0)
+ 9e5:	9b df e0             	fstsw  %ax
+ 9e8:	9e                   	sahf
+ 9e9:	76 17                	jbe    0xa02
+ 9eb:	9b dd d8             	fstp   %st(0)
+ 9ee:	ff 76 0e             	push   0xe(%bp)
+ 9f1:	57                   	push   %di
+ 9f2:	ff 76 fa             	push   -0x6(%bp)
+ 9f5:	e8 90 f6             	call   0x88
+ 9f8:	b8 06 00             	mov    $0x6,%ax
+ 9fb:	5e                   	pop    %si
+ 9fc:	5f                   	pop    %di
+ 9fd:	c9                   	leave
+ 9fe:	ca 0a 00             	lret   $0xa
+ a01:	90                   	nop
+ a02:	9b d9 ee             	fldz
+ a05:	9b dc 56 bc          	fcoml  -0x44(%bp)
+ a09:	9b dd d8             	fstp   %st(0)
+ a0c:	9b df e0             	fstsw  %ax
+ a0f:	9e                   	sahf
+ a10:	73 2c                	jae    0xa3e
+ a12:	9b dd 46 bc          	fldl   -0x44(%bp)
+ a16:	9a aa 0c ff ff       	lcall  $0xffff,$0xcaa
+ a1b:	8b f0                	mov    %ax,%si
+ a1d:	9b dd d8             	fstp   %st(0)
+ a20:	0b f6                	or     %si,%si
+ a22:	7f 03                	jg     0xa27
+ a24:	be 01 00             	mov    $0x1,%si
+ a27:	83 3e 38 1f 00       	cmpw   $0x0,0x1f38
+ a2c:	74 03                	je     0xa31
+ a2e:	e9 cf fe             	jmp    0x900
+ a31:	f7 de                	neg    %si
+ a33:	89 76 c4             	mov    %si,-0x3c(%bp)
+ a36:	c7 46 c6 00 00       	movw   $0x0,-0x3a(%bp)
+ a3b:	eb 17                	jmp    0xa54
+ a3d:	90                   	nop
+ a3e:	9b dd d8             	fstp   %st(0)
+ a41:	ff 76 0e             	push   0xe(%bp)
+ a44:	57                   	push   %di
+ a45:	ff 76 fa             	push   -0x6(%bp)
+ a48:	e8 3d f6             	call   0x88
+ a4b:	b8 7c 01             	mov    $0x17c,%ax
+ a4e:	5e                   	pop    %si
+ a4f:	5f                   	pop    %di
+ a50:	c9                   	leave
+ a51:	ca 0a 00             	lret   $0xa
+ a54:	8d 46 c4             	lea    -0x3c(%bp),%ax
+ a57:	50                   	push   %ax
+ a58:	90                   	nop
+ a59:	0e                   	push   %cs
+ a5a:	e8 b9 f9             	call   0x416
+ a5d:	8b f0                	mov    %ax,%si
+ a5f:	8b 46 0e             	mov    0xe(%bp),%ax
+ a62:	50                   	push   %ax
+ a63:	57                   	push   %di
+ a64:	ff 76 fa             	push   -0x6(%bp)
+ a67:	89 7e b8             	mov    %di,-0x48(%bp)
+ a6a:	89 46 ba             	mov    %ax,-0x46(%bp)
+ a6d:	e8 18 f6             	call   0x88
+ a70:	ff 76 ba             	push   -0x46(%bp)
+ a73:	57                   	push   %di
+ a74:	6a 30                	push   $0x30
+ a76:	56                   	push   %si
+ a77:	6a 00                	push   $0x0
+ a79:	6a 00                	push   $0x0
+ a7b:	9a e8 03 69 08       	lcall  $0x869,$0x3e8
+ a80:	c4 5e b8             	les    -0x48(%bp),%bx
+ a83:	26 8b 07             	mov    %es:(%bx),%ax
+ a86:	0b 06 8a 0d          	or     0xd8a,%ax
+ a8a:	8c c1                	mov    %es,%cx
+ a8c:	8b d0                	mov    %ax,%dx
+ a8e:	8c c3                	mov    %es,%bx
+ a90:	89 56 fc             	mov    %dx,-0x4(%bp)
+ a93:	89 5e fe             	mov    %bx,-0x2(%bp)
+ a96:	8b d8                	mov    %ax,%bx
+ a98:	26 83 7f 0d 00       	cmpw   $0x0,%es:0xd(%bx)
+ a9d:	74 30                	je     0xacf
+ a9f:	8e 46 fe             	mov    -0x2(%bp),%es
+ aa2:	26 c4 5f 05          	les    %es:0x5(%bx),%bx
+ aa6:	26 8b 07             	mov    %es:(%bx),%ax
+ aa9:	0b 06 8a 0d          	or     0xd8a,%ax
+ aad:	8c c1                	mov    %es,%cx
+ aaf:	8b d8                	mov    %ax,%bx
+ ab1:	8c c2                	mov    %es,%dx
+ ab3:	26 c4 1f             	les    %es:(%bx),%bx
+ ab6:	26 f6 47 05 80       	testb  $0x80,%es:0x5(%bx)
+ abb:	75 12                	jne    0xacf
+ abd:	c4 5e fc             	les    -0x4(%bp),%bx
+ ac0:	26 ff 77 0d          	push   %es:0xd(%bx)
+ ac4:	6a 00                	push   $0x0
+ ac6:	6a 00                	push   $0x0
+ ac8:	6a 01                	push   $0x1
+ aca:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+ acf:	ff 76 f6             	push   -0xa(%bp)
+ ad2:	6a 01                	push   $0x1
+ ad4:	90                   	nop
+ ad5:	0e                   	push   %cs
+ ad6:	e8 e9 f9             	call   0x4c2
+ ad9:	a1 38 1f             	mov    0x1f38,%ax
+ adc:	5e                   	pop    %si
+ add:	5f                   	pop    %di
+ ade:	c9                   	leave
+ adf:	ca 0a 00             	lret   $0xa
+ ae2:	c8 0c 00 00          	enter  $0xc,$0x0
+ ae6:	57                   	push   %di
+ ae7:	56                   	push   %si
+ ae8:	ff 76 06             	push   0x6(%bp)
+ aeb:	8d 46 fa             	lea    -0x6(%bp),%ax
+ aee:	50                   	push   %ax
+ aef:	9a a0 00 ff ff       	lcall  $0xffff,$0xa0
+ af4:	8b f0                	mov    %ax,%si
+ af6:	0b f6                	or     %si,%si
+ af8:	74 03                	je     0xafd
+ afa:	e9 12 01             	jmp    0xc0f
+ afd:	8b 76 fa             	mov    -0x6(%bp),%si
+ b00:	1e                   	push   %ds
+ b01:	56                   	push   %si
+ b02:	1e                   	push   %ds
+ b03:	ff 36 68 1c          	push   0x1c68
+ b07:	9a 1e 0b 00 00       	lcall  $0x0,$0xb1e
+ b0c:	0b c0                	or     %ax,%ax
+ b0e:	75 06                	jne    0xb16
+ b10:	8b 36 dc 22          	mov    0x22dc,%si
+ b14:	eb 14                	jmp    0xb2a
+ b16:	1e                   	push   %ds
+ b17:	56                   	push   %si
+ b18:	1e                   	push   %ds
+ b19:	ff 36 88 1c          	push   0x1c88
+ b1d:	9a bc 08 00 00       	lcall  $0x0,$0x8bc
+ b22:	0b c0                	or     %ax,%ax
+ b24:	75 04                	jne    0xb2a
+ b26:	8b 36 b4 22          	mov    0x22b4,%si
+ b2a:	ff 76 0a             	push   0xa(%bp)
+ b2d:	ff 76 08             	push   0x8(%bp)
+ b30:	e8 cd f4             	call   0x0
+ b33:	89 46 fc             	mov    %ax,-0x4(%bp)
+ b36:	50                   	push   %ax
+ b37:	1e                   	push   %ds
+ b38:	56                   	push   %si
+ b39:	e8 0e f6             	call   0x14a
+ b3c:	89 46 fe             	mov    %ax,-0x2(%bp)
+ b3f:	3d ff ff             	cmp    $0xffff,%ax
+ b42:	75 05                	jne    0xb49
+ b44:	c7 46 fe 00 00       	movw   $0x0,-0x2(%bp)
+ b49:	8a 46 fe             	mov    -0x2(%bp),%al
+ b4c:	a2 53 0b             	mov    %al,0xb53
+ b4f:	c6 06 57 0b 00       	movb   $0x0,0xb57
+ b54:	ff 76 0a             	push   0xa(%bp)
+ b57:	ff 76 08             	push   0x8(%bp)
+ b5a:	ff 76 fc             	push   -0x4(%bp)
+ b5d:	e8 28 f5             	call   0x88
+ b60:	1e                   	push   %ds
+ b61:	68 58 0b             	push   $0xb58
+ b64:	1e                   	push   %ds
+ b65:	56                   	push   %si
+ b66:	6a 20                	push   $0x20
+ b68:	9a 0c 01 2b 09       	lcall  $0x92b,$0x10c
+ b6d:	ff 76 fa             	push   -0x6(%bp)
+ b70:	9a 82 05 00 00       	lcall  $0x0,$0x582
+ b75:	ff 76 06             	push   0x6(%bp)
+ b78:	8d 46 f4             	lea    -0xc(%bp),%ax
+ b7b:	16                   	push   %ss
+ b7c:	50                   	push   %ax
+ b7d:	6a 05                	push   $0x5
+ b7f:	9a 1e 06 ff ff       	lcall  $0xffff,$0x61e
+ b84:	8b f8                	mov    %ax,%di
+ b86:	0b ff                	or     %di,%di
+ b88:	74 03                	je     0xb8d
+ b8a:	e9 82 00             	jmp    0xc0f
+ b8d:	9b d9 06 b2 14       	flds   0x14b2
+ b92:	9b de 36 1a 20       	fidivs 0x201a
+ b97:	9b d8 4e f4          	fmuls  -0xc(%bp)
+ b9b:	9a aa 0c 19 0a       	lcall  $0xa19,$0xcaa
+ ba0:	f7 d8                	neg    %ax
+ ba2:	a3 46 0b             	mov    %ax,0xb46
+ ba5:	8a 46 f8             	mov    -0x8(%bp),%al
+ ba8:	24 01                	and    $0x1,%al
+ baa:	3c 01                	cmp    $0x1,%al
+ bac:	1b c0                	sbb    %ax,%ax
+ bae:	25 d4 fe             	and    $0xfed4,%ax
+ bb1:	05 bc 02             	add    $0x2bc,%ax
+ bb4:	a3 4e 0b             	mov    %ax,0xb4e
+ bb7:	8a 46 f8             	mov    -0x8(%bp),%al
+ bba:	24 02                	and    $0x2,%al
+ bbc:	d0 e8                	shr    $1,%al
+ bbe:	a2 50 0b             	mov    %al,0xb50
+ bc1:	8a 46 f8             	mov    -0x8(%bp),%al
+ bc4:	24 04                	and    $0x4,%al
+ bc6:	c0 e8 02             	shr    $0x2,%al
+ bc9:	a2 51 0b             	mov    %al,0xb51
+ bcc:	8a 46 f8             	mov    -0x8(%bp),%al
+ bcf:	24 08                	and    $0x8,%al
+ bd1:	c0 e8 03             	shr    $0x3,%al
+ bd4:	a2 52 0b             	mov    %al,0xb52
+ bd7:	68 46 0b             	push   $0xb46
+ bda:	90                   	nop
+ bdb:	0e                   	push   %cs
+ bdc:	e8 37 f8             	call   0x416
+ bdf:	8b f0                	mov    %ax,%si
+ be1:	ff 76 0a             	push   0xa(%bp)
+ be4:	ff 76 08             	push   0x8(%bp)
+ be7:	6a 31                	push   $0x31
+ be9:	57                   	push   %di
+ bea:	57                   	push   %di
+ beb:	57                   	push   %di
+ bec:	9a e8 03 03 0c       	lcall  $0xc03,$0x3e8
+ bf1:	8b f8                	mov    %ax,%di
+ bf3:	ff 76 0a             	push   0xa(%bp)
+ bf6:	ff 76 08             	push   0x8(%bp)
+ bf9:	6a 30                	push   $0x30
+ bfb:	56                   	push   %si
+ bfc:	6a 00                	push   $0x0
+ bfe:	6a 00                	push   $0x0
+ c00:	9a e8 03 7e 0a       	lcall  $0xa7e,$0x3e8
+ c05:	57                   	push   %di
+ c06:	6a 01                	push   $0x1
+ c08:	90                   	nop
+ c09:	0e                   	push   %cs
+ c0a:	e8 b5 f8             	call   0x4c2
+ c0d:	33 c0                	xor    %ax,%ax
+ c0f:	5e                   	pop    %si
+ c10:	5f                   	pop    %di
+ c11:	c9                   	leave
+ c12:	ca 06 00             	lret   $0x6
+ c15:	90                   	nop
+
+== work_v6/runtime/VBRUN300.DLL seg28 len=0xcbc tmpl=0xbf0
+  mov si tmpl hits ['0x85c']
+  push tmpl hits ['0xc7d']
+  mov [tmpl],ax tmpl hits ['0xc48']
+  mov di tmpl hits []
+  mov bx tmpl hits []
+  mov ax tmpl hits []

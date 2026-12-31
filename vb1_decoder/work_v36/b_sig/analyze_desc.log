@@ -1,0 +1,116 @@
+GT slots with desc access Counter({True: 732, False: 2})
+  589 () {('Integer', False): 34, ('String', False): 61, ('Variant', False): 22, ('Object', None): 48, ('Integer', True): 335, ('Variant', True): 33, ('Single', False): 38, ('Single', True): 1, ('Double', True): 16, ('Long', False): 1}
+     ('BlackBox10', 'seg4_Proc0', 0, 'Integer', ['Integer'], None)
+  55 ('LOAD_DESC_C',) {('Object', None): 1, ('Integer', True): 36, ('String', False): 18}
+     ('CardsMore25', 'Bizcard_Proc126', 0, 'Object', ['Object'], None)
+  17 ('LOAD_DESC_SINGLE',) {('Single', False): 17}
+     ('3DXWD.EXE', 'seg5_Proc0', 0, 'Single', ['Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single'], None)
+  13 ('ARRAY/FRAME_OP',) {('Integer', True): 13}
+     ('Spades27', 'seg11_Proc2', 0, 'Integer', ['Integer'], None)
+  12 ('PUSH_IMM16',) {('Integer', True): 8, ('Variant', True): 1, ('Single', False): 1, ('String', False): 1, ('Object', None): 1}
+     ('FoxFire13', 'seg4_Proc5', 0, 'Integer', ['Integer'], None)
+  7 ('STORE_VARIANT_DESC',) {('Variant', True): 7}
+     ('CardsMore25', 'seg4_Proc6', 0, 'Variant', ['Variant', 'Object', 'Integer'], None)
+  7 ('LOAD_DESC_C', 'PUSH_IMM16') {('String', False): 1, ('Integer', True): 6}
+     ('GradeBook302', 'seg7_Proc15', 2, 'String', ['Integer', 'String', 'String'], None)
+  5 ('STORE_DESC_STRING',) {('String', False): 5}
+     ('GroceryManager202', 'seg4_Proc6', 0, 'String', ['String'], None)
+  4 ('CALL_METHOD',) {('Integer', True): 2, ('Object', None): 2}
+     ('FootBall10', 'OrderForm_Proc13', 0, 'Integer', ['Integer'], None)
+  3 ('LOAD_GLOBAL_INT',) {('Integer', False): 3}
+     ('BlackBox10', 'Form1_Proc2', 0, 'Integer', ['Integer', 'Integer', 'Integer'], None)
+  2 ('LOAD_VARIANT_DESC_B',) {('Object', None): 1, ('Variant', True): 1}
+     ('ViaPrint', 'seg4_Proc0', 0, 'Object', ['Object', 'Object'], None)
+  2 ('CALL_DESC',) {('Integer', True): 2}
+     ('ViaPrint', 'seg5_Proc2', 9, 'Integer', ['Integer', 'String', 'Single', 'Single', 'Single', 'Integer', 'Integer', 'Integer', 'String', 'Integer'], None)
+  1 ('LOAD_DESC_WORD',) {('Integer', True): 1}
+     ('GradeBook302', 'seg4_Proc5', 0, 'Integer', ['Integer'], None)
+  1 ('LOAD_DESC_CURRENCY_B',) {('Long', False): 1}
+     ('GradeBook302', 'seg4_Proc8', 0, 'Long', ['Long'], None)
+  1 ('IF_FALSE_BRANCH', 'LOAD_DESC_C') {('Integer', True): 1}
+     ('GradeBook302', 'seg5_Proc0', 0, 'Integer', ['Integer'], None)
+  1 ('LOAD_DESC_C', 'LOAD_DESC_WORD') {('Integer', True): 1}
+     ('GradeBook302', 'Gradebk1_Proc38', 0, 'Integer', ['Integer'], None)
+  1 ('LOAD_FIELD_DWORD', 'STORE_FIELD_DWORD') {('String', False): 1}
+     ('GroceryManager202', 'seg4_Proc9', 2, 'String', ['String', 'Integer', 'String', 'String'], None)
+  1 ('LOAD_FIELD_DWORD', 'STORE_FIELD_STRING') {('Object', None): 1}
+     ('GroceryManager202', 'seg4_Proc17', 0, 'Object', ['Object'], None)
+  1 ('LOAD_FIELD_DWORD', 'PUSH_IMM16') {('Integer', True): 1}
+     ('GroceryManager202', 'seg4_Proc41', 0, 'Integer', ['Integer'], None)
+  1 ('STORE_DESC_VARIANT_SWAP',) {('Variant', True): 1}
+     ('GroceryManager202', 'frmViewing_Proc19', 0, 'Variant', ['Variant'], None)
+  1 ('IF_BRANCH2_C', 'IF_FALSE_BRANCH') {('Integer', True): 1}
+     ('Spades27', 'seg5_Proc2', 0, 'Integer', ['Integer'], None)
+  1 ('CALL_METHOD', 'PUSH_IMM16') {('Integer', True): 1}
+     ('WinBond31a', 'EE4_Proc19', 0, 'Integer', ['Integer'], None)
+  1 ('IF_FALSE_VARIANT',) {('Integer', True): 1}
+     ('FS.EXE', 'seg4_Proc0', 0, 'Integer', ['Integer'], None)
+  1 ('LOAD_FIELD', 'STORE_FIELD') {('Integer', True): 1}
+     ('FS.EXE', 'seg4_Proc2', 0, 'Integer', ['Integer'], None)
+  1 ('STORE_FIELD',) {('Object', None): 1}
+     ('ICICLE.EXE', 'seg4_Proc1', 0, 'Object', ['Object'], None)
+  1 ('IF_FALSE_BRANCH',) {('Single', False): 1}
+     ('3DXWD.EXE', 'seg5_Proc0', 11, 'Single', ['Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single'], None)
+  1 ('CALL_PROC', 'LOAD_DESC_SINGLE') {('Single', False): 1}
+     ('3DXWD.EXE', 'seg6_Proc8', 1, 'Single', ['Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single'], None)
+  1 ('LOAD_DESC_SINGLE', 'LOAD_DESC_SINGLE_B') {('Single', False): 1}
+     ('3DXWD.EXE', 'seg6_Proc8', 2, 'Single', ['Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single', 'Single'], None)
+  1 ('LOAD',) {('Integer', False): 1}
+     ('3DXWD.EXE', 'XView_Proc2', 0, 'Integer', ['Integer', 'Variant', 'Variant', 'Variant'], None)
+  1 ('DUP_SELECT',) {('Integer', True): 1}
+     ('GOLF.EXE', 'seg4_Proc0', 0, 'Integer', ['Integer'], None)
+INC slots with desc access Counter({True: 119, False: 38})
+  69 () {'?': 69}
+     ('GradeBook302', 'seg7_Proc18', 0, 'Variant', ['Variant'], ['Integer'])
+  63 ('LOAD_DESC_C',) {'?': 63}
+     ('CardsMore25', 'Bizcard_Proc124', 0, 'Variant', ['Variant'], ['Variant'])
+  11 ('LOAD_DESC_C', 'STORE_DESC_STRING_C') {'?': 11}
+     ('CardsMore25', 'seg4_Proc0', 0, 'Variant', ['Variant'], ['Integer'])
+  5 ('LOAD_DESC_CURRENCY_B',) {'?': 5}
+     ('Spades27', 'seg7_Proc9', 5, 'Variant', ['Integer', 'Integer', 'Integer', 'Integer', 'Variant', 'Variant'], None)
+  1 ('IF_FALSE_INT',) {'?': 1}
+     ('GradeBook302', 'seg7_Proc0', 0, 'Variant', ['Variant'], ['Integer'])
+  1 ('LOAD_DESC_C', 'PUSH_IMM16') {'?': 1}
+     ('GradeBook302', 'seg7_Proc8', 0, 'Variant', ['Variant'], ['Integer'])
+  1 ('PUSH_IMM16', 'STORE_DESC_STRING') {'?': 1}
+     ('GroceryManager202', 'seg4_Proc3', 2, 'Variant', ['Variant', 'Integer', 'Variant'], None)
+  1 ('STORE_DESC_DWORD',) {'?': 1}
+     ('GroceryManager202', 'seg4_Proc10', 1, 'Variant', ['Integer', 'Variant'], ['Integer', 'Integer'])
+  1 ('LOAD_FIELD_DWORD',) {'?': 1}
+     ('GroceryManager202', 'seg4_Proc32', 0, 'Variant', ['Variant', 'Integer'], None)
+  1 ('STORE_FIELD_SINGLE',) {'?': 1}
+     ('GroceryManager202', 'seg4_Proc46', 0, 'Variant', ['Variant', 'Single', 'Integer', 'Integer'], None)
+  1 ('IF_FALSE_BRANCH', 'LOAD_DESC_C', 'PUSH_STRING_INLINE') {'?': 1}
+     ('Measures11', 'seg5_Proc1', 0, 'Variant', ['Variant'], ['Integer'])
+  1 ('STORE_DESC_STRING_C',) {'?': 1}
+     ('Measures11', 'seg5_Proc14', 4, 'Variant', ['Variant', 'Variant', 'Integer', 'Variant', 'Variant', 'Integer', 'Variant'], None)
+  1 ('STORE_DESC_STRING',) {'?': 1}
+     ('PrintSwitch13', 'seg5_Proc2', 2, 'Variant', ['Variant', 'Variant', 'Variant'], None)
+
+per-mn GT (non-LOCAL desc mn -> type)
+LOAD_DESC_C {('Object', None): 1, ('Integer', True): 44, ('String', False): 19} INCslots 76
+PUSH_IMM16 {('Integer', True): 16, ('String', False): 2, ('Variant', True): 1, ('Single', False): 1, ('Object', None): 1} INCslots 2
+LOAD_DESC_SINGLE {('Single', False): 19} INCslots 0
+ARRAY/FRAME_OP {('Integer', True): 13} INCslots 0
+STORE_VARIANT_DESC {('Variant', True): 7} INCslots 0
+CALL_METHOD {('Integer', True): 3, ('Object', None): 2} INCslots 0
+STORE_DESC_STRING {('String', False): 5} INCslots 2
+LOAD_GLOBAL_INT {('Integer', False): 3} INCslots 0
+IF_FALSE_BRANCH {('Integer', True): 2, ('Single', False): 1} INCslots 1
+LOAD_FIELD_DWORD {('String', False): 1, ('Object', None): 1, ('Integer', True): 1} INCslots 1
+LOAD_DESC_WORD {('Integer', True): 2} INCslots 0
+LOAD_VARIANT_DESC_B {('Object', None): 1, ('Variant', True): 1} INCslots 0
+CALL_DESC {('Integer', True): 2} INCslots 0
+STORE_FIELD {('Integer', True): 1, ('Object', None): 1} INCslots 0
+LOAD_DESC_CURRENCY_B {('Long', False): 1} INCslots 5
+STORE_FIELD_DWORD {('String', False): 1} INCslots 0
+STORE_FIELD_STRING {('Object', None): 1} INCslots 0
+STORE_DESC_VARIANT_SWAP {('Variant', True): 1} INCslots 0
+IF_BRANCH2_C {('Integer', True): 1} INCslots 0
+IF_FALSE_VARIANT {('Integer', True): 1} INCslots 0
+LOAD_FIELD {('Integer', True): 1} INCslots 0
+CALL_PROC {('Single', False): 1} INCslots 0
+LOAD_DESC_SINGLE_B {('Single', False): 1} INCslots 0
+LOAD {('Integer', False): 1} INCslots 0
+DUP_SELECT {('Integer', True): 1} INCslots 0
+INC-only mn {'STORE_DESC_STRING_C': 12, 'IF_FALSE_INT': 1, 'STORE_DESC_DWORD': 1, 'STORE_FIELD_SINGLE': 1, 'PUSH_STRING_INLINE': 1}

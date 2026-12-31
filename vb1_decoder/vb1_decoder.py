@@ -7630,6 +7630,68 @@ VB2_LABELS.update({
 })
 VB2_OVERRIDE.update({0x343B: 2, 0x3356: 2})
 
+# --- 第三十六輪 A：敘述長尾 unknown148/family5（work_v36/a_tail）---
+# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
+# + 語料上下文（ADDER30/WINLABEL VB3、PROJCTIL/MP1 VB2）；
+# Tier B 猜測明標 *_GUESS，不計 restored。
+# VB3：2C65 kind0B 入口落入 2C68 本體（lods desc、fldl
+# [[desc]] Double load）；629E CALL_PROC kind040E 入口
+# （同 6298/629B/62A1/62A4 入口鏈收斂 62A7 inc si x2+lods，
+# operand=[nargs,desc]，原 oplen 少計 2 致 desc 誤讀
+# unknown 001A/001C/001E/0020）；31B6 kind080B 入口落入
+# 31C2 全域位址 load 本體；3161 kind080B 入口落入 316D
+# desc far 參照本體；724F 陣列元素 6B load（call 7130
+# 解析 [dim,desc] 後 push [bx+4]/[bx+2]/[bx]，原 oplen
+# 少計致 operand 誤讀 unknown 0001/011A）；72EB 陣列
+# 元素 dword store（call 7135 後 pop [bx]/[bx+2]，同
+# STORE_ARRAY_ELEM_DWORD_C 堆疊形）；2F2C 記錄複製至
+# desc（lods desc、bx=[desc-2]、push ds、jmp 6DBC
+# rep movsw，來源堆疊 far 位址，同 RECORD_COPY_DESC）；
+# 6FB3 field 字串 load（mov ax,11、lods desc、pop base
+# add [desc+6]、push [bx+2]/[bx] 字串 far，同
+# LOAD_FIELD_STRING 堆疊形）；0304/0318 陣列 Double
+# 元素 load（kind0E、lods dim/desc、call 0B57 解析、
+# fldl [bx]；0304 desc 形、0318 區域形）；03C1/03D5
+# 陣列 Double 元素 store（kind0F 同形 fstpl [bx]）；
+# 3119 desc Double store（mov ax,0C、lods desc、
+# fstpl [[desc]]，同 STORE_DESC_DOUBLE）；0E85 Integer
+# 轉 Single（mov ax,0CAB/006A、filds [sp]、pop ax，
+# 同 0E88 INT_TO_SINGLE 入口形）；3AD7 Long Xor
+# （pop ax/dx xor 堆疊 dword，同 VB2 3951 LONG_XOR）；
+# 3C3A Single > kind 入口（mov ax,DF 落入 3C3D
+# FCMP_GT 本體）；50D9 屬性 dword 取值（pop far obj、
+# 4B 結果槽、ax=34 vtable 分派 call 4B76，屬性身分
+# 由前置 RESOLVE_PROP_DESC 堆疊運算式承載，identity）。
+VB3_SEMANTICS.update({
+    0x2C65: ('LOAD', 'LOAD_LOCAL_DOUBLE_B（kind0B 入口 Double desc load）'),
+    0x629E: ('CALL', 'CALL_PROC_C（kind040E 入口 operand=[nargs,desc]）'),
+    0x31B6: ('LOAD', 'LOAD_GLOBAL_ADDR_C（kind080B 入口全域位址）'),
+    0x3161: ('LOAD', 'LOAD_DESC_FARREF（kind080B 入口 desc far 參照）'),
+    0x724F: ('LOAD', 'LOAD_ARRAY_ELEM_6B_C（陣列元素 6B load call 7130）'),
+    0x72EB: ('STORE', 'STORE_ARRAY_ELEM_DWORD_C（陣列元素 dword store call 7135）'),
+    0x2F2C: ('STORE', 'RECORD_COPY_DESC（記錄複製至 desc jmp 6DBC）'),
+    0x6FB3: ('LOAD', 'LOAD_FIELD_STRING（field 字串 load kind11）'),
+    0x0304: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE（陣列 Double 元素 load）'),
+    0x0318: ('LOAD', 'LOAD_ARRAY_ELEM_DOUBLE_LOCAL（區域陣列 Double 元素 load）'),
+    0x03C1: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE（陣列 Double 元素 store）'),
+    0x03D5: ('STORE', 'STORE_ARRAY_ELEM_DOUBLE_LOCAL（區域陣列 Double 元素 store）'),
+    0x3119: ('STORE', 'STORE_DESC_DOUBLE（desc Double store fstpl）'),
+    0x0E85: ('COERCE', 'INT_TO_SINGLE（filds [sp] pop ax）'),
+    0x3AD7: ('ARITH', 'LONG_XOR（Long Xor xor 堆疊 dword）'),
+    0x3C3A: ('ARITH', 'FCMP_GT（Single > kind 入口）'),
+    0x50D9: ('EXPR', 'GET_PROP_VALUE_DWORD（屬性 dword 取值 vtable ax=34）'),
+})
+VB3_OVERRIDE.update({0x629E: 4, 0x724F: 4, 0x72EB: 4})
+# VB2：0F8A FPU 轉 Long（sub sp,4、fistpl [sp]，Single
+# 運算後轉 Long 語境，identity 轉換）；0F25 dispatch
+# id69 + Single 精度捨入（mov ax,6A call 6BEE id byte
+# 45、push 0、fstsw/fldcw/fadds/fsubs），dispatch 身分
+# 未證，Tier B 明標不計 restored。
+VB2_LABELS.update({
+    0x0F8A: 'SINGLE_TO_LONG',
+    0x0F25: 'DISPATCH_69_GUESS',
+})
+
 def vb23_token_semantics(version, tok):
     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
     if version == 2:
@@ -7907,7 +7969,7 @@ VB23_INDIRECT_CALL_TOKEN = {2: 0x55C0, 3: 0x62A7}
 # VB3 0x6298、DISKERS 101 全為變體）。全入口一併投票/計數。
 VB23_INDIRECT_CALL_TOKENS = {
     2: {0x55C0, 0x55B1, 0x55B4, 0x55BA},
-    3: {0x62A7, 0x6298, 0x629B, 0x62A1}}
+    3: {0x62A7, 0x6298, 0x629B, 0x629E, 0x62A1}}  # v36A 補 629E 入口
 
 
 def _vb23_scan_seg3_records(seg3, version):
@@ -10863,6 +10925,103 @@ _fp_pt(["FileListBox"], [16], "bool")
 _fp_pt(["VBX:GRAPH"], [51], "u8")
 _fp_pt(["VBX:GRAPH"], list(range(107, 118)), "u16")
 _fp_pt(["VBX:GRAPH"], [81], "u16arr")
+# 第三十六輪 D：長尾 VBX 幾何/文法補齊（隨包 VBX MODEL pprops
+# 靜態解析，work_v36/d_form/probe10.log；樣本/VBX 只靜態不執行）。
+# MhTool geom3=common-6（LABSTAT1/MHAD200 MODEL，Typefacial 2 例
+# 舊 unknown prop3 幾何純掃描推定）、Rows15/Cols16、BorderColor22、
+# ToolboxStyle23、ToolWidth28/ToolHeight29、BackColor40=common-4、
+# FillColor41、MDI42/Min43/Max44/ControlBox45、WindowState46、
+# BorderStyle47、Caption48、Icon49。
+_fp_pt(["VBX:MhTool"], [3], "geom8")
+_fp_pt(["VBX:MhTool"], [12, 15, 16, 28, 29], "u16")
+_fp_pt(["VBX:MhTool"], [22, 40, 41], "color")
+_fp_pt(["VBX:MhTool"], [19, 23, 46, 47], "u8")
+_fp_pt(["VBX:MhTool"], [13, 31, 42, 43, 44, 45], "bool")
+_fp_pt(["VBX:MhTool"], [48], "str")
+_fp_pt(["VBX:MhTool"], [32, 33, 34, 49], "pic")
+# VBMsg geom2=common-6（VBMSG.VBX MODEL，PrintSwitch 1 例）。
+_fp_pt(["VBX:VBMsg"], [2], "geom8")
+_fp_pt(["VBX:VBMsg"], [9], "u8")  # (About)
+_fp_pt(["VBX:VBMsg"], [11], "str")  # MessageTypes
+_fp_pt(["VBX:VBMsg"], [12], "u16arr")  # MessageList
+_fp_pt(["VBX:VBMsg"], [21, 22, 23], "i32")  # wParam/lParam
+# VideoSoftIndexTab geom2=common-6、Caption12（GS.VBX MODEL，
+# QDialer 1 例；Back/ForeColor25/26、Font13 既有）。
+_fp_pt(["VBX:VideoSoftIndexTab"], [2], "geom8")
+_fp_pt(["VBX:VideoSoftIndexTab"], [11, 12], "str")  # Tag/Caption
+_fp_pt(["VBX:VideoSoftIndexTab"], [27, 28], "color")  # Front/BackTabColor
+_fp_pt(["VBX:VideoSoftIndexTab"], [29, 30, 31], "u16")  # Num/Curr/FirstTab
+_fp_pt(["VBX:VideoSoftIndexTab"], [32, 33, 34, 35], "u8")  # Style/Position/AutoSwitch/AutoScroll
+_fp_pt(["VBX:VideoSoftIndexTab"], [44], "u16")  # TabsPerPage
+_fp_pt(["VBX:VideoSoftIndexTab"], [47, 52], "color")  # TabOutline/TabColor
+# vsPrinter geom5=common-6（GSV.VBX MODEL，QDialer 1 例；
+# BorderStyle2/BackColor3 既有，FontName14 型別未定案不補）。
+_fp_pt(["VBX:vsPrinter"], [5], "geom8")
+_fp_pt(["VBX:vsPrinter"], [14, 19], "font")  # FontName/HdrFontName
+_fp_pt(["VBX:vsPrinter"], [27, 28, 30, 33], "str")  # AbortCaption/FileName/Text/TableSep
+_fp_pt(["VBX:vsPrinter"], [39], "u8")  # Columns
+_fp_pt(["VBX:vsPrinter"], [40, 41], "u8")  # Page/TableBorder
+_fp_pt(["VBX:vsPrinter"], [89], "u8")  # BrushStyle
+_fp_pt(["VBX:vsPrinter"], [67], "u16")  # DPI
+# Mh3dCalendar geom15=common-6、BackColor2=common-4、Caption3、
+# FontName9、ForeColor13=common-5、BorderColor27/BorderStyle28/
+# FillColor29/LightColor30/ShadowColor31/TextColor32
+# （MHGCAL.VBX MODEL，VES 1 例舊 unknown prop15 無幾何）。
+_fp_pt(["VBX:Mh3dCalendar"], [15], "geom8")
+_fp_pt(["VBX:Mh3dCalendar"], [2, 13, 27, 29, 31, 32, 33], "color")
+_fp_pt(["VBX:Mh3dCalendar"], [3], "str")
+_fp_pt(["VBX:Mh3dCalendar"], [9], "font")
+_fp_pt(["VBX:Mh3dCalendar"], [28], "u8")
+_fp_pt(["VBX:Mh3dCalendar"], [18], "u16")  # TabIndex
+_fp_pt(["VBX:Mh3dCalendar"], [19, 24], "bool")  # TabStop/AutoSize
+_fp_pt(["VBX:Mh3dCalendar"], [25], "u16")  # BevelSize
+_fp_pt(["VBX:Mh3dCalendar"], [26, 30, 37], "u8")  # BevelStyle/FontStyle/BevelStyleDate
+# MhInvisible 幾何 pid 定案：MHIV200.VBX MODEL pprops
+# [Name,Index,Enabled,common-26,common-21(Parent),common-6(Left),
+# common-7,common-8,common-9,...]，幾何槽唯一 pid5；舊表 pid4
+# 誤列 geom8 形成雙 pid 歧義（ICICLE 1 例錨定同意仍計推定）。
+_FP_PROP_TYPES[("VBX:MhInvisible", 4)] = "u16"
+# vsInForm OnTop16、FrameWidth28=u16、FrameColor29/
+# FrameColorInactive30=color（GSV.VBX MODEL；舊 28/29/30 i32
+# 誤型使 QDialer 6 例串流在 0xc0 色位元組錯位 unknown prop192，
+# 28 值 0x0c00+29 marker+0xc0c0c0 色整鏈吻合）。
+_fp_pt(["VBX:vsInForm"], [16], "u8")
+_fp_pt(["VBX:vsInForm"], [28], "u16")
+_fp_pt(["VBX:vsInForm"], [29, 30], "color")
+_fp_pt(["VBX:vsInForm"], [31, 32, 33, 34], "i32")  # Min/Max W/H
+_fp_pt(["VBX:vsInForm"], [40], "bool")  # CapMultiLine
+_fp_pt(["VBX:vsInForm"], [41, 42], "u8")  # CapStyle/CapAlign
+_fp_pt(["VBX:vsInForm"], [43, 44], "color")  # CapColor/Inactive
+_fp_pt(["VBX:vsInForm"], [45, 46], "str")  # ButtonsLeft/Right
+_fp_pt(["VBX:vsInForm"], [47, 48, 49, 50, 51, 52], "pic")
+# CSFORM/CSPict Left/Top 槽 common-37/38 i32（CSFORM.VBX/
+# CSPICT.VBX MODEL；CSFORM 另 Width common-39、LockIcon6/
+# AcceptFiles7/ScrollBars8、HLargeChange9..FormHeight19 i32、
+# DropFile20 str、BitmapHeight21/BitmapWidth22、CustomCursor24/
+# ControlCursor25/FormCursor26 pic、MainForm27/SystemModal29
+# bool；CSPict AcceptFiles6/ScrollBars7、HLargeChange8..
+# VirtualHeight15 i32、DropFile19 str、BitmapHeight20/
+# BitmapWidth21、BorderEffect29）。
+_fp_pt(["VBX:CSFORM"], [1, 2, 3], "i32")
+_fp_pt(["VBX:CSFORM"], [6, 7, 8], "u8")
+_fp_pt(["VBX:CSFORM"], list(range(9, 17)), "i32")  # Single 位元組以 i32 走鏈
+_fp_pt(["VBX:CSFORM"], [17, 18, 19, 21, 22], "i32")
+_fp_pt(["VBX:CSFORM"], [20], "str")
+_fp_pt(["VBX:CSFORM"], [24, 25, 26], "pic")
+_fp_pt(["VBX:CSFORM"], [27, 29], "bool")
+_fp_pt(["VBX:CSPict"], [1, 2], "i32")
+_fp_pt(["VBX:CSPict"], [6, 7, 29], "u8")
+_fp_pt(["VBX:CSPict"], list(range(8, 17)), "i32")  # Single 位元組以 i32 走鏈
+_fp_pt(["VBX:CSPict"], [20, 21], "i32")
+_fp_pt(["VBX:CSPict"], [19], "str")
+_fp_pt(["VBX:CSPict"], [23, 24, 25], "pic")
+# Form32 AutoRedraw=bool（runtime Form propmap 序號，
+# LottoWin Form1 舊 unknown prop32 表單外觀未走完）。
+_fp_pt(["Form"], [32], "bool")
+# GRAPH Background36=color（GRAPH.VBX MODEL 名表；51 Foreground
+# 與 v34 定案 (Help)=u8 衝突，實測改 color 使 Graphcontrol
+# 整鏈中斷，維持 u8 不改；缺存預設未定案不入預設表）。
+_fp_pt(["VBX:GRAPH"], [36], "color")
 
 # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
 # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
@@ -11273,7 +11432,10 @@ _FP_COLOR_MAP = {
                     "VBX:SSDrive": 32,
                     "VBX:ClfFld100": 2,
                     # 第三十五輪 D：Data BackColor28 (propmap)
-                    "Data": 28}, "證實"),
+                    "Data": 28,
+                    # 第三十六輪 D：MODEL BackColor/Background 槽
+                    "VBX:MhTool": 40, "VBX:Mh3dCalendar": 2,
+                    "VBX:GRAPH": 36}, "證實"),
     "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
                     "OptionButton": 4, "Form": 4, "TextBox": 3,
                     "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
@@ -11296,7 +11458,9 @@ _FP_COLOR_MAP = {
                     "VBX:SSDrive": 4,
                     "VBX:SSMenu": 10,
                     # 第三十五輪 D：Data ForeColor29 (propmap)
-                    "Data": 29}, "證實"),
+                    "Data": 29,
+                    # 第三十六輪 D：MODEL ForeColor 槽
+                    "VBX:Mh3dCalendar": 13}, "證實"),
     "border_color": ({"Shape": 3, "Line": 2}, "證實"),
     "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
                    "證實"),
@@ -11396,7 +11560,7 @@ _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
                  "VBX:PicBtn": 12, "VBX:StatusBar": 11,
                  # 第三十二輪 D：MODEL FontName 槽
                  "VBX:MhFileList": 14, "VBX:csPicture": 11,
-                 "VBX:SSMenu": 4,
+                 "VBX:SSMenu": 4, "VBX:Mh3dCalendar": 9, "VBX:vsPrinter": 14,
                  "VBX:Threed": 11, "VBX:Input": 8}  # PicBtn v24-E/StatusBar v25-E/Threed+Input v26-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
@@ -11424,6 +11588,9 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
     # probe_model3/4.log）
     "VBX:SSDir": (4, "證實"), "VBX:SSFile": (4, "證實"),
     "VBX:MhFileList": (40, "證實"), "VBX:csPicture": (21, "證實"),
+    # 第三十六輪 D：MODEL BorderStyle 槽（PROPINFO 預設未定案，
+    # 不入 _FP_BORDER_DEFAULT，缺存維持未解不灌分）
+    "VBX:MhTool": (47, "證實"), "VBX:Mh3dCalendar": (28, "證實"),
 }
 # 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
 # 資料段描述子 default 欄＋類別屬性陣列引用反查，
@@ -12293,7 +12460,7 @@ def _fp_menu_evidence(controls):
     return controls
 
 
-def _fp_zorder_evidence(controls):
+def _fp_zorder_evidence(controls, form_geom=None):
     """逐控制項 z-order 證據（原地寫 ctl["zorder_evidence"]）。
 
     第十九輪 A 查證：runtime 類別 propmap 與 58 支 VBX MODEL
@@ -12420,19 +12587,30 @@ def _fp_zorder_evidence(controls):
                     or pos in _anc[_pos_of[id(_o)]]
                     or _fp_draws_nothing_proven(_o)
                     or _fp_painted_subset_disjoint(
-                        ctl, _o, _inter)
+                        ctl, _o, _inter, form_geom, controls)
                     for _o, _inter in zip(_ovl_others,
                                           _ovl_inters)))
         _z_subset_v31 = bool(
             _z_subset and any(
-                _fp_painted_subset_disjoint(ctl, _o, _inter) == 2
+                _fp_painted_subset_disjoint(
+                    ctl, _o, _inter, form_geom, controls) == 2
                 for _o, _inter in zip(_ovl_others, _ovl_inters)
                 if not (_pos_of[id(_o)] in _anc[pos]
                         or pos in _anc[_pos_of[id(_o)]]
                         or _fp_draws_nothing_proven(_o))))
         _z_subset_v32 = bool(
             _z_subset and any(
-                _fp_painted_subset_disjoint(ctl, _o, _inter) == 3
+                _fp_painted_subset_disjoint(
+                    ctl, _o, _inter, form_geom, controls) == 3
+                for _o, _inter in zip(_ovl_others, _ovl_inters)
+                if not (_pos_of[id(_o)] in _anc[pos]
+                        or pos in _anc[_pos_of[id(_o)]]
+                        or _fp_draws_nothing_proven(_o))))
+        # 第三十六輪 D：裁切/對齊/橢圓角子集（回 4）
+        _z_subset_v36 = bool(
+            _z_subset and any(
+                _fp_painted_subset_disjoint(
+                    ctl, _o, _inter, form_geom, controls) == 4
                 for _o, _inter in zip(_ovl_others, _ovl_inters)
                 if not (_pos_of[id(_o)] in _anc[pos]
                         or pos in _anc[_pos_of[id(_o)]]
@@ -12465,6 +12643,21 @@ def _fp_zorder_evidence(controls):
                         == _fp_flat_paint_color_at(_o, _inter))
                     for _o, _inter in zip(_ovl_others,
                                           _ovl_inters)))
+        # 第三十六輪 D：有字避字形帶/橢圓實心平塗（ext）
+        _z_flat_v36 = bool(
+            geom and _clean(ctl) and _overlap_clean > 0
+            and not _z_ancestor and not _z_nothing
+            and not _z_subset and not _z_self_nothing
+            and not _z_flat_at
+            and all(_pos_of[id(_o)] in _anc[pos]
+                    or pos in _anc[_pos_of[id(_o)]]
+                    or _fp_draws_nothing_proven(_o)
+                    or (_fp_flat_paint_color_at(ctl, _inter, True)
+                        and _fp_flat_paint_color_at(
+                            ctl, _inter, True)
+                        == _fp_flat_paint_color_at(_o, _inter, True))
+                    for _o, _inter in zip(_ovl_others,
+                                          _ovl_inters)))
         _z_flat = bool(
             geom and _clean(ctl) and _overlap_clean > 0
             and not _z_ancestor and not _z_nothing
@@ -12477,7 +12670,8 @@ def _fp_zorder_evidence(controls):
                     for _o in _ovl_others))
         _z_proven = (_z_no_overlap or _z_ancestor or _z_notdrawn
                      or _z_nothing or _z_subset
-                     or _z_self_nothing or _z_flat or _z_flat_at)
+                     or _z_self_nothing or _z_flat or _z_flat_at
+                     or _z_flat_v36)
         ctl["zorder_evidence"] = {
             "record_order": ctl.get("z_index", pos),
             "tab_index": app.get("tab_index"),
@@ -12509,6 +12703,12 @@ def _fp_zorder_evidence(controls):
                            else "overlap_flat_interior_"
                                 "same_color_z_irrelevant"
                            if _z_flat_at
+                           else "overlap_flat_interior_v36_"
+                                "same_color_z_irrelevant"
+                           if _z_flat_v36
+                           else "overlap_painted_subset_"
+                                "disjoint_v36_z_irrelevant"
+                           if _z_subset_v36
                            else "overlap_painted_subset_"
                                 "disjoint_v32_z_irrelevant"
                            if _z_subset_v32
@@ -12544,6 +12744,14 @@ def _fp_zorder_evidence(controls):
                       "平塗且同色（邊框/字形/斜邊內縮外），"
                       "z 對繪製結果無效應（第三十五輪 D）"
                       if _z_flat_at
+                      else "本體與重疊對象在重疊區皆證實單色"
+                      "平塗且同色（有字避字形帶/橢圓實心），"
+                      "z 對繪製結果無效應（第三十六輪 D）"
+                      if _z_flat_v36
+                      else "重疊對象繪製子集與重疊區不交"
+                      "（裁切/透明 Label 對齊界/Shape 橢圓角），"
+                      "z 對繪製結果無效應（第三十六輪 D）"
+                      if _z_subset_v36
                       else "重疊對象繪製子集與重疊區不交"
                       "（Shape 透明框內/Line 線段不交），"
                       "z 對繪製結果無效應（第三十輪 D）"
@@ -12584,7 +12792,8 @@ def _fp_seg_rect_dist(p, q, rect):
                for k in range(4))
 
 
-def _fp_painted_subset_disjoint(ctl, other, inter):
+def _fp_painted_subset_disjoint(ctl, other, inter,
+                                form_geom=None, controls=None):
     """第三十輪 D：other 繪製子集與重疊區 inter 不交（證實）。
 
     Shape：BackStyle 透明證實且 FillStyle 非實心（同
@@ -12706,6 +12915,92 @@ def _fp_painted_subset_disjoint(ctl, other, inter):
                 "border_width") or 1, 1) * 15
             if _fp_seg_rect_dist(_p, _q, _rg) > _bw:
                 return True
+    # 第三十六輪 D：裁切不交（回 4 標 v36 新子集，保守口徑
+    # 排除）。重疊區全在表單 client 外（form_geom 寬高）或
+    # 全在任一控制項父容器矩形外者，該區像素被裁切不繪，
+    # z 無效應。父矩形以 geometry_abs 為準；任一資料缺席
+    # 不入帶。
+    if form_geom and len(form_geom) >= 4 and (
+            inter[0] >= form_geom[2] or inter[1] >= form_geom[3]
+            or inter[0] + inter[2] <= 0
+            or inter[1] + inter[3] <= 0):
+        return 4
+    if controls:
+        for _x in (ctl, other):
+            _p = _x.get("parent_pos")
+            if _p is not None and 0 <= _p < len(controls):
+                _pg = controls[_p].get("geometry_abs") or \
+                    controls[_p].get("geometry")
+                if _pg and (inter[0] >= _pg[0] + _pg[2]
+                            or inter[1] >= _pg[1] + _pg[3]
+                            or inter[0] + inter[2] <= _pg[0]
+                            or inter[1] + inter[3] <= _pg[1]):
+                    return 4
+    # 第三十六輪 D：透明 Label 對齊水平界（回 4）。已存字型
+    # 證實、單行、WordWrap=False 證實/預設證實、Alignment
+    # 證實/預設證實時，字形水平範圍以 1.2em/字元保守上界
+    # （& 加速鍵不計）；重疊區全在對齊反側界外者不交。
+    for _lab in (ctl, other):
+        if _lab.get("class_name") != "Label":
+            continue
+        _lapp = _lab.get("appearance") or {}
+        _lconf = _lapp.get("confidence") or {}
+        _lg = _lab.get("geometry_abs") or _lab.get("geometry")
+        _cap = _lab.get("caption") or ""
+        _font = _lapp.get("font") or {}
+        _bs = _lapp.get("border_style")
+        if _bs is None:
+            _bs = _lapp.get("border_style_default")
+        _align = _lapp.get("alignment")
+        if _align is None:
+            _align = _lapp.get("alignment_default")
+        if not (_lg and _cap and "\n" not in _cap
+                and _lapp.get("back_style") == 0
+                and _lconf.get("back_style") == "證實"
+                and _bs == 0
+                and _lconf.get("border_style") in ("證實", "預設證實")
+                and _font.get("size")
+                and _lconf.get("font") == "證實"
+                and _lapp.get("word_wrap") is False
+                and _lconf.get("word_wrap") in ("證實", "預設證實")
+                and _lconf.get("alignment") in ("證實", "預設證實")):
+            continue
+        _tw = int(len(_cap.replace("&", "", 1))
+                  * _font["size"] * 20 * 1.2 + 0.999)
+        if _align == 0 and inter[0] >= _lg[0] + _tw:
+            return 4
+        if _align == 1 and inter[0] + inter[2] <= _lg[0] + _lg[2] - _tw:
+            return 4
+        if _align == 2:
+            _cx = _lg[0] + _lg[2] / 2
+            if inter[0] + inter[2] <= _cx - _tw / 2 \
+                    or inter[0] >= _cx + _tw / 2:
+                return 4
+    # 第三十六輪 D：Shape 橢圓/圓透明填色角落不交（回 4）。
+    # BackStyle 透明證實、FillStyle 非實心時僅繪橢圓框線；
+    # 重疊區離中心最近點橢圓方程 >1.05（邊框寬餘裕）者
+    # 全在橢圓外，不交。
+    for _shp in (ctl, other):
+        if _shp.get("class_name") != "Shape":
+            continue
+        _sapp = _shp.get("appearance") or {}
+        _sconf = _sapp.get("confidence") or {}
+        _sg = _shp.get("geometry_abs") or _shp.get("geometry")
+        _back = _sapp.get("back_style")
+        if _back is None:
+            _back = _sapp.get("back_style_default")
+        if not (_sg and _sapp.get("shape") in (2, 3) and _back == 0
+                and _sconf.get("back_style") in ("證實", "預設證實")
+                and _sapp.get("fill_style") != 0):
+            continue
+        _cx, _cy = _sg[0] + _sg[2] / 2, _sg[1] + _sg[3] / 2
+        _rx, _ry = _sg[2] / 2, _sg[3] / 2
+        if _rx <= 0 or _ry <= 0:
+            continue
+        _nx = min(max(_cx, inter[0]), inter[0] + inter[2])
+        _ny = min(max(_cy, inter[1]), inter[1] + inter[3])
+        if ((_nx - _cx) / _rx) ** 2 + ((_ny - _cy) / _ry) ** 2 > 1.05:
+            return 4
     return False
 
 
@@ -12751,7 +13046,7 @@ def _fp_flat_paint_color(ctl):
     return None
 
 
-def _fp_flat_paint_color_at(ctl, inter):
+def _fp_flat_paint_color_at(ctl, inter, ext=False):
     """第三十五輪 D：控制項在重疊區 inter 證實單色平塗回顏色。
 
     擴充 _fp_flat_paint_color（全矩形平塗）至內部平塗：
@@ -12839,6 +13134,69 @@ def _fp_flat_paint_color_at(ctl, inter):
             and not any(p.get("payload")
                         for p in ctl.get("pictures") or []):
         return _app["back_color"]
+    if not ext:
+        return None
+    # 第三十六輪 D：有字控制項重疊區避開字形帶的平塗
+    # （ext=True 才計，z 子帶分開標 v36，保守口徑排除）。
+    # 已存字型證實、單行，字形帶高以 1.5em 保守上界
+    # （同 v32 透明 Label 判準）；任一欄推定回 None。
+    _cap = ctl.get("caption") or ""
+    _font = _app.get("font") or {}
+    _band = int(_font["size"] * 20 * 1.5 + 0.999) \
+        if _font.get("size") and _conf.get("font") == "證實" else None
+    if _cls == "Label" and _cap and "\n" not in _cap and _col_ok \
+            and _band and _app.get("word_wrap") is False \
+            and _conf.get("word_wrap") in ("證實", "預設證實"):
+        _back = _app.get("back_style")
+        if _back is None:
+            _back = _app.get("back_style_default")
+        if _back == 1 and _conf.get("back_style") in (
+                "證實", "預設證實") and _bs in (0, 1) and _bs_ok \
+                and inter[1] >= _g[1] + _band \
+                and _inset(30 if _bs == 1 else 0):
+            return _col
+        return None
+    if _cls in ("Frame", "VBX:SSPanel") and _cap and _col_ok \
+            and _band and inter[1] >= _g[1] + _band \
+            and _inset(120 if _cls == "Frame" else 90):
+        return _col
+    if _cls in ("CheckBox", "OptionButton") and _cap \
+            and "\n" not in _cap and _col_ok and _band \
+            and inter[0] >= _g[0] + 270 \
+            and inter[1] >= _g[1] + _band:
+        return _col
+    if _cls == "TextBox" and ctl.get("text") and _col_ok \
+            and _band and _app.get("multi_line") is False \
+            and _conf.get("multi_line") in ("證實", "預設證實") \
+            and _bs in (0, 1) and _bs_ok \
+            and inter[1] >= _g[1] + _band \
+            and _inset(45 if _bs == 1 else 0):
+        return _col
+    if _cls == "CommandButton" and _cap and "\n" not in _cap \
+            and _band and _app.get("back_color") \
+            and _conf.get("back_color") == "證實" and _inset(60) \
+            and not any(p.get("payload")
+                        for p in ctl.get("pictures") or []):
+        _cy = _g[1] + _g[3] / 2
+        if inter[1] + inter[3] <= _cy - _band / 2 \
+                or inter[1] >= _cy + _band / 2:
+            return _app["back_color"]
+        return None
+    if _cls == "Shape" and _app.get("shape") in (2, 3) \
+            and _app.get("fill_style") == 0:
+        _fcol = _app.get("fill_color") or _app.get(
+            "fill_color_default")
+        if _fcol and _conf.get("fill_color") in ("證實", "預設證實"):
+            _m = max(_app.get("border_width") or 1, 1) * 15 + 15
+            _cx, _cy = _g[0] + _g[2] / 2, _g[1] + _g[3] / 2
+            _rx, _ry = _g[2] / 2 - _m, _g[3] / 2 - _m
+            if _rx > 0 and _ry > 0 and all(
+                    ((x - _cx) / _rx) ** 2
+                    + ((y - _cy) / _ry) ** 2 <= 1
+                    for x in (inter[0], inter[0] + inter[2])
+                    for y in (inter[1], inter[1] + inter[3])):
+                return _fcol
+        return None
     return None
 
 
@@ -13538,7 +13896,10 @@ def _fp_parse_control_stream(stream, form_geom=None):
                 "VBX:BL3DPush": 12, "VBX:Mh3dLabel": 3,
                 "VBX:FXLabel": 20,
                 # 第三十五輪 D：Data Caption25 (propmap)
-                "Data": 25}.get(out["class_name"])
+                "Data": 25,
+                # 第三十六輪 D：MODEL Caption 槽
+                "VBX:MhTool": 48, "VBX:Mh3dCalendar": 3,
+                "VBX:VideoSoftIndexTab": 12}.get(out["class_name"])
     _app = out.get("appearance") or {}
     _props = _app.get("props") or {}
     _seq_done = False
@@ -14172,7 +14533,7 @@ def _fp_parse_vb1_form(blob):
     for _zi, _ctl in enumerate(controls):
         _ctl["z_index"] = _zi  # 記錄序=z-order（推定，見 zorder 證據）
     _fp_menu_evidence(controls)  # 第二十六輪 C
-    _fp_zorder_evidence(controls)
+    _fp_zorder_evidence(controls, geometry)  # 第三十六輪 D 裁切
     _fp_font_evidence(controls)  # 第二十八輪 D
     _fp_render_evidence(controls)  # 第二十九輪 D
     head_pics = [_fp_picture_meta(p, with_payload=True)
@@ -14919,6 +15280,12 @@ def _vb28_classify_param(mn, slot, nexts, nexts4=None):
         return ("Integer", True)
     if mn <= {"LOAD_LOCAL_FAR", "STORE_LOCAL_WORD_C"}:
         return ("Integer", True)
+    # 第三十六輪 B: LOAD_LOCAL_LONG+STORE_LOCAL_WORD_C
+    # (far 指標載入+word 解參照存入, 與 FAR+STORE 同形;
+    #  sig34 GT 同形 STORE 類全 Integer ByRef, 見 report)
+    if mn <= {"LOAD_LOCAL_LONG", "STORE_LOCAL_WORD_C"} \
+            and "STORE_LOCAL_WORD_C" in mn:
+        return ("Integer", True)
     if mn == {"LOAD_LOCAL_LONG"} and nexts & _VB28_STRING_CTX:
         return ("String", False)
     # 第三十四輪 B: LONG 後 4 指令內 MsgBox/Open 字串引數框
@@ -14932,6 +15299,45 @@ def _vb28_classify_param(mn, slot, nexts, nexts4=None):
             and nexts & _VB31_LONG_CTX:
         return ("Long", False)
     return None
+
+
+# --- 第三十六輪 B: 參數描述子 DESC 存取上下文分類 ---
+# 參數描述子 operand (掃描 pos*2+4) 亦以 DESC mnemonic 存取
+# (LOAD_DESC_C 等, 非 LOCAL 形, v35 以前未納入)。sig34 GT
+# (full 程序逐槽, work_v36/b_sig/analyze_desc_ctx.py):
+# LOAD_DESC_C 後繼 LEN/LTRIM/PUSH_TYPE_8008 全 String、
+# 後繼 CALL_PROC(_C)/LOAD_LOCAL_FAR/PUSH_IMM16/
+# LOAD_LOCAL_ADDR_C 全 Integer ByRef; STORE_DESC_STRING
+# 全 String。STORE_DESC_STRING_C 為字串描述子 store
+# dispatch (handler 證據同 STORE_DESC_STRING 類)。
+_VB36_DESC_STRING_NEXT = {"LEN_FN", "LTRIM_FN", "UCASE_FN",
+                          "LCASE_FN", "RTRIM_FN", "STR_CONCAT",
+                          "STR_EQ", "STR_NE", "TEXT_WIDTH_FN",
+                          "TEXT_HEIGHT_FN", "VAL_FN", "ASC_FN",
+                          "PRINT_ITEM_STRING_SEMI",
+                          "PUSH_TYPE_8008", "INSTR_FN",
+                          "DIR_FN", "SHELL_FN"}
+_VB36_DESC_INT_NEXT = {"CALL_PROC", "CALL_PROC_C", "CALL_DESC",
+                       "LOAD_LOCAL_FAR", "PUSH_IMM16",
+                       "LOAD_LOCAL_ADDR_C", "PUSH_LOCAL_ADDR"}
+
+
+def _vb36_desc_classify(desc_mn_nexts):
+    """{(mn,next)} -> (type,byref) 或 None (證實分類)。"""
+    types = set()
+    for mn, nxt in desc_mn_nexts:
+        if mn in ("STORE_DESC_STRING", "STORE_DESC_STRING_C",
+                  "STORE_DESC_STRING_B"):
+            types.add(("String", False))
+        elif mn == "LOAD_DESC_C" and nxt in _VB36_DESC_STRING_NEXT:
+            types.add(("String", False))
+        elif mn == "LOAD_DESC_C" and nxt in _VB36_DESC_INT_NEXT:
+            types.add(("Integer", True))
+        elif mn == "LOAD_DESC_SINGLE":
+            types.add(("Single", False))
+        elif mn == "STORE_VARIANT_DESC":
+            types.add(("Variant", True))
+    return next(iter(types)) if len(types) == 1 else None
 
 
 def _vb28_param_access(insns, imgs, shared_ops):
@@ -15707,7 +16113,7 @@ def _vb23_parse_form_details(ne, version, forms, desc_owner):
         form["control_records"] = controls
         for _zi, _ctl in enumerate(controls):
             _ctl.setdefault("z_index", _zi)
-        _fp_zorder_evidence(controls)  # 第十五輪 E
+        _fp_zorder_evidence(controls, form_geom)  # 第三十六輪 D 裁切
         _fp_font_evidence(controls)  # 第二十八輪 D
         _fp_render_evidence(controls)  # 第二十九輪 D
         form["geometry_evidence"] = _fp_form_geometry_evidence(
@@ -17155,6 +17561,10 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 reasons["underflow:dup_select"] += 1
                 push("select_expr", 3)
             stats["dup_select"] += 1
+        elif m == "GET_PROP_VALUE_DWORD":
+            # v36A VB3 50D9：屬性參照（RESOLVE_PROP_DESC 推入
+            # 運算式）經 vtable ax=34 取 dword 值，身分不變。
+            stats["get_prop_value_dword"] += 1
         elif m == "GET_PROP_INT":
             # v29A: operand=prop id（&0x1FF），彈 far obj，push 1 字結果
             _obj = pop("prop_get_int")
@@ -18224,6 +18634,7 @@ def _vb23_pseudo_proc(version, proc_name, insns, call_names,
                 return (f"{_base}({', '.join(reversed(_idx))})"
                         f" = {_val}")
         elif m in ("LOAD_ARRAY_ELEM_ADDR_C", "LOAD_ARRAY_ELEM_DWORD_C",
+                   "LOAD_ARRAY_ELEM_6B_C",
                    "STORE_ARRAY_ELEM_VARIANT_C", "STORE_ARRAY_ELEM_WORD_C",
                    "STORE_ARRAY_ELEM_DWORD_C",
                    "STORE_ARRAY_ELEM_STRING_C",
@@ -21249,31 +21660,91 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
             events_by_proc.setdefault((e["seg"], e["proc_index"]),
                                       []).append(e)
     # 呼叫點 nargs（operand0）供簽名參數數交叉驗證
+    # 第三十六輪 B: 間接呼叫 (CALL_PROC_C 等, indirect_map
+    # 已解析目標描述子, w7 nargs 驗證見 _vb23_id2_indirect_map)
+    # 一併納入 nargs/呼叫端標記; v35 以前僅直呼叫, 致間接
+    # 呼叫者全漏 (sig34 未完整 99 支無直呼叫 nargs)。
+    def _call_target36(_seg_idx, _insn):
+        if len(_insn["operands"]) < 2:
+            return None
+        if _insn["token"] in VB23_DIRECT_CALL_TOKENS[version]:
+            return _insn["operands"][1]
+        if _insn["token"] in VB23_INDIRECT_CALL_TOKENS[version]:
+            return indirect_map.get(
+                (_seg_idx, _insn["operands"][1]))
+        return None
     call_nargs_by_desc = {}
     for d in seg_data:
         for insn in d["insns"]:
-            if insn["token"] in VB23_DIRECT_CALL_TOKENS[version] \
-                    and len(insn["operands"]) >= 2:
+            _tgt36 = _call_target36(d["seg"]["index"], insn)
+            if _tgt36 is not None:
                 call_nargs_by_desc.setdefault(
-                    insn["operands"][1], set()).add(insn["operands"][0])
+                    _tgt36, set()).add(insn["operands"][0])
     # 第二十九輪 B：呼叫端標記序列（desc -> [標記 tuple]）
     caller_markers_by_desc = {}
     # 第三十二輪 B：擴充標記序列（合併推定層專用，不改 v29 口徑）
     caller_markers32_by_desc = {}
+    # 第三十六輪 B: 陣列元素位址標記 (desc -> [型別 tuple]);
+    # LOAD_ARRAY_ELEM_ADDR_B operand[1] 陣列描述子 tag 低
+    # byte 為元素型別碼 (1 Integer/2 Long/3 Single/7 String;
+    # sig34 GT tag1 Integer 12/12、tag3 Single 8/8, typed
+    # 元素存取對照 tag1/3/7 全一致見 report);
+    # LOAD_ARRAY_ELEM_ADDR 恆 String 元素 (tag7 全例)。
+    caller_addr_by_desc = {}
+    _tpls36 = _vb28_heap_templates(global_blob)
     for d in seg_data:
         _ins = d["insns"]
+        _seg36 = d["seg"]["index"]
+        _descs36 = (seg3info["modules"].get(_seg36) or {}).get(
+            "procs") or []
+        _w10_36 = (_descs36[0]["words"][10]
+                   if _descs36 and len(_descs36[0]["words"]) > 10
+                   else None)
+        _imgs36 = _tpls36.get(_w10_36, [])
+        _words36 = ([struct.unpack_from("<h", _imgs36[0], _o)[0]
+                     for _o in range(0, len(_imgs36[0]) - 1, 2)]
+                    if _imgs36 else [])
         for _i, _insn in enumerate(_ins):
-            if _insn["token"] in VB23_DIRECT_CALL_TOKENS[version] \
-                    and len(_insn["operands"]) >= 2 \
-                    and _insn["operands"][0] > 0:
+            _tgt36 = _call_target36(_seg36, _insn)
+            if _tgt36 is not None and _insn["operands"][0] > 0:
                 _mk = _vb29_caller_markers(_ins, _i)
                 if len(_mk) == _insn["operands"][0]:
                     caller_markers_by_desc.setdefault(
-                        _insn["operands"][1], []).append(tuple(_mk))
+                        _tgt36, []).append(tuple(_mk))
                 _mk32 = _vb32_caller_markers(_ins, _i)
                 if len(_mk32) == _insn["operands"][0]:
                     caller_markers32_by_desc.setdefault(
-                        _insn["operands"][1], []).append(tuple(_mk32))
+                        _tgt36, []).append(tuple(_mk32))
+                # 陣列元素位址引數 (同敘述 BOS 後, 數=nargs)
+                _addr36 = []
+                for _j in range(_i - 1, max(-1, _i - 80), -1):
+                    _m36 = _ins[_j].get("mnemonic") or ""
+                    if _m36.startswith("BOS"):
+                        break
+                    if _m36 in ("LOAD_ARRAY_ELEM_ADDR_B",
+                                "LOAD_ARRAY_ELEM_ADDR"):
+                        _addr36.append((_m36, _ins[_j].get(
+                            "operands") or []))
+                _addr36.reverse()
+                if len(_addr36) == _insn["operands"][0] and _words36:
+                    _types36 = []
+                    for _m36, _o36 in _addr36:
+                        _t36 = None
+                        if len(_o36) >= 2 and _o36[1] >= 4:
+                            _wi36 = (_o36[1] - 4) // 2
+                            if 0 <= _wi36 + 2 < len(_words36) and \
+                                    _words36[_wi36 + 1] in (1, 2, 3):
+                                _tl36 = _words36[_wi36 + 2] & 0xFF
+                                _t36 = {1: "Integer", 2: "Long",
+                                        3: "Single",
+                                        7: "String"}.get(_tl36)
+                                if _m36 == "LOAD_ARRAY_ELEM_ADDR" \
+                                        and _tl36 != 7:
+                                    _t36 = None
+                        _types36.append(_t36)
+                    if any(_types36):
+                        caller_addr_by_desc.setdefault(
+                            _tgt36, []).append(tuple(_types36))
     proc_label, proc_name_source, call_names = {}, {}, {}
     proc_signature = {}
     # 第二十八輪 A：heap 模板（w10 鍵）供參數描述子 tiling
@@ -21506,6 +21977,22 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                         if len(desc["words"]) > 10 else [],
                         _shared_all)
                     _arr_by_pos = {}
+                    # 第三十六輪 B: 描述子 operand DESC 存取
+                    _desc_acc36 = {}
+                    for _k36, _ins36 in enumerate(proc["insns"]):
+                        _m36 = _ins36.get("mnemonic") or ""
+                        _o36 = _ins36.get("operands") or []
+                        if _o36 and _o36[0] >= 4 and \
+                                _o36[0] < 0x8000 and \
+                                ("DESC" in _m36 or
+                                 _m36 == "LOAD_DESC_C"):
+                            _nxt36 = (proc["insns"][_k36 + 1].get(
+                                "mnemonic") or ""
+                                if _k36 + 1 < len(proc["insns"])
+                                else "")
+                            _desc_acc36.setdefault(
+                                (_o36[0] - 4) // 2, set()).add(
+                                (_m36, _nxt36))
                     for _ins35 in proc["insns"]:
                         _m35 = _ins35.get("mnemonic") or ""
                         _o35 = _ins35.get("operands") or []
@@ -21534,6 +22021,9 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                             _cls = _vb28_classify_param(
                                 _ent["mn"], _slot, _ent["nexts"],
                                 _ent.get("nexts4"))
+                        if _cls is None and _pos35[_j] is not None:
+                            _cls = _vb36_desc_classify(
+                                _desc_acc36.get(_pos35[_j], set()))
                         _prm = {
                             "name": f"arg{_j + 1}",
                             "type": _cls[0] if _cls else "Variant",
@@ -21579,7 +22069,22 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                             _p.get("frame_offset")
                             for _p in _sig["params"]]:
                     _tags35, _slots35 = _scan35[2], _scan35[1]
-                if _mks35 and _tags35 is not None:
+                elif all(_p.get("frame_offset") is not None
+                         for _p in _sig["params"]):
+                    # 第三十六輪 B: tile-only (掃描未命中) 槽寬
+                    # 由 frame offset 差定, tag plain (Variant/
+                    # 陣列存取形已分類證實, 未分類槽存取形
+                    # 為 LONG/FAR_DWORD 類 plain 描述子)
+                    _fos36 = [_p["frame_offset"]
+                              for _p in _sig["params"]]
+                    _fb36 = (desc["words"][7] >> 8) * 2
+                    _slots35 = [_fb36 - (_fos36[0] - 6)] + [
+                        _fos36[_k - 1] - _fos36[_k]
+                        for _k in range(1, len(_fos36))]
+                    _tags35 = [None] * len(_fos36)
+                _addr36 = caller_addr_by_desc.get(
+                    desc["desc_off"], [])
+                if (_mks35 or _addr36) and _tags35 is not None:
                     _by_frame35 = _vb28_param_access(
                         proc["insns"],
                         _vb28_tpls.get(desc["words"][10], [])
@@ -21590,6 +22095,9 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                                   ("Single", False): 4,
                                   ("Object", None): 4,
                                   ("Long", False): 4,
+                                  ("String", None): 4,
+                                  ("Single", None): 4,
+                                  ("Long", None): 4,
                                   ("Integer", False): 2}
                     _acc_ok35 = {
                         "Integer": {"LOAD_LOCAL_LONG",
@@ -21608,9 +22116,22 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                             continue
                         _vals = {_m[_j] for _m in _mks35
                                  if len(_m) == _sig["nparam"]}
-                        if len(_vals) != 1:
-                            continue
-                        _t35, _b35 = next(iter(_vals))
+                        # 第三十六輪 B: 歧義標記 (None,None) 不
+                        # 否決已分類標記一致者 (GT 26/26, 見
+                        # report); 已分類標記須唯一且至少一處
+                        _typed36 = {_v for _v in _vals if _v[0]}
+                        if len(_typed36) == 1:
+                            _t35, _b35 = next(iter(_typed36))
+                        else:
+                            # 陣列元素位址 tag 型別 (全站一致)
+                            _avals36 = {_a[_j] for _a in _addr36
+                                        if len(_a) == _sig["nparam"]
+                                        and _a[_j]}
+                            if len(_avals36) != 1:
+                                continue
+                            _t35 = next(iter(_avals36))
+                            _b35 = True if _t35 == "Integer" \
+                                else None
                         if not _t35 or _slot_ok35.get(
                                 (_t35, _b35)) != _slots35[_j]:
                             continue
@@ -21632,6 +22153,60 @@ def analyze_vb23(exe_path, data, ne, version, vb_runtime, handler,
                             f"（{len(_mks35)} 處可分段呼叫點標記"
                             "唯一+plain 描述子+槽寬/存取一致，"
                             "證實）")
+            # 第三十六輪 B: DESC 存取通用後處理 (tile/v34
+            # fallback 無掃描 pos 者; 描述子 operand 以模板
+            # frame word 唯一對應參數 frame offset 才採,
+            # GT 85/85 見 analyze_desc2.py)
+            if (ev is None and desc and _sig.get("param_desc_tile")
+                    and not _sig.get("types_proven")
+                    and _sig.get("nparam")):
+                _imgs36 = (_vb28_tpls.get(desc["words"][10], [])
+                           if len(desc["words"]) > 10 else [])
+                if _imgs36:
+                    _img36 = _imgs36[0]
+                    _byop36 = {}
+                    for _k36, _ins36 in enumerate(proc["insns"]):
+                        _m36 = _ins36.get("mnemonic") or ""
+                        _o36 = _ins36.get("operands") or []
+                        if not _o36 or _o36[0] < 4 or \
+                                _o36[0] >= 0x8000 or \
+                                "DESC" not in _m36:
+                            continue
+                        _nxt36 = (proc["insns"][_k36 + 1].get(
+                            "mnemonic") or ""
+                            if _k36 + 1 < len(proc["insns"])
+                            else "")
+                        _byop36.setdefault(_o36[0], set()).add(
+                            (_m36, _nxt36))
+                    _opfr36 = {}
+                    for _o36 in _byop36:
+                        if _o36 - 4 + 2 <= len(_img36):
+                            _opfr36[_o36] = struct.unpack_from(
+                                "<h", _img36, _o36 - 4)[0]
+                    _up36 = 0
+                    for _prm in _sig["params"]:
+                        if _prm.get("proven"):
+                            continue
+                        _cand36 = [_o for _o, _f in
+                                   _opfr36.items()
+                                   if _f == _prm.get(
+                                       "frame_offset")]
+                        if len(_cand36) != 1:
+                            continue
+                        _cls36 = _vb36_desc_classify(
+                            _byop36[_cand36[0]])
+                        if not _cls36:
+                            continue
+                        _prm["type"], _prm["byref"] = _cls36
+                        _prm["proven"] = True
+                        _prm["desc_ctx_proven"] = True
+                        _up36 += 1
+                    if _up36:
+                        _sig["types_proven"] = all(
+                            _p["proven"] for _p in _sig["params"])
+                        _sig["source"] += (
+                            f"；描述子 DESC 存取上下文分類 "
+                            f"{_up36} 槽（證實）")
             _sig["nargs_consistent"] = bool(
                 _call_nargs is not None
                 and _sig.get("nparam") == _call_nargs)
@@ -24130,6 +24705,92 @@ def _exp_filename(base, ext, used_names, target_vb6):
     return fname
 
 
+# 第三十六輪 C：IDE 載入風險盤點。原版二進位值一律保留不改值
+# （TabIndex 重編號/改名會破壞原版語意與程式碼引用），改為逐項
+# 盤點寫入復原報告，讓使用者在 IDE 開啟前知道哪些表單可能被
+# IDE 提示/重編號/拒絕。證據：256 支匯出 strict 失敗 28 項中
+# TabIndex 同容器重複 21 檔/27 組為原版值（序列多為 0..n-1 僅
+# 一組重複+一號缺漏）；Text/Option/Index 為原版控制項名
+# （WMORTPRO TextBox 陣列 Text+Text_Change 事件、KICKSTAR
+# Menu Option、BLINC Menu Index），情境關鍵字非保留字；
+# DISKERS Form/Label 同名 Progress 為原版值。真 designer 文字
+# FRM 66 檔（v36 擴大盤點）TabIndex 重複/保留字名皆 0。
+# IDE 載入容忍度無公開證據、本機無 IDE，實開未測不宣稱可開。
+_EXP_CONTEXTUAL_NAMES = {"Text", "Option", "Index"}
+_EXP_RESERVED_NAMES = {
+    "Type", "Name", "Caption", "Value", "Count", "Left", "Top",
+    "Width", "Height", "Enabled", "Visible", "Tag", "Parent",
+    "Object", "Sub", "Function", "End", "If", "Then", "Else",
+    "For", "Next", "While", "Do", "Loop", "Select", "Case",
+    "Dim", "As", "String", "Integer", "Long", "Boolean",
+    "Variant", "Const", "Public", "Private", "Static",
+    "Declare", "Explicit", "Attribute", "Begin"}
+
+
+def _exp_ide_risks(form_texts):
+    """form_texts: [(檔名, FRM 文字)]。回風險清單 dict
+    {file, kind, detail}，原版值保留、僅盤點。"""
+    risks = []
+    for fname, text in form_texts:
+        parsed = parse_text_frm(text)
+        root = parsed.get("root")
+        if not root:
+            continue
+        controls = []
+
+        def walk(node, path):
+            kids = [c for c in node["children"]
+                    if c["class"] != "BeginProperty"]
+            by_tab = {}
+            for c in kids:
+                controls.append(c)
+                tab = c["props"].get("TabIndex")
+                if tab is not None:
+                    tab = tab.split("'")[0].strip()
+                    by_tab.setdefault(tab, []).append(
+                        f"{c['class']} {c['name']}")
+            for tab, names in sorted(by_tab.items()):
+                if len(names) > 1:
+                    risks.append({
+                        "file": fname, "kind": "tabindex_dup",
+                        "detail": f"容器 {path} TabIndex={tab} 重複: "
+                                  + ", ".join(names)})
+            for c in kids:
+                walk(c, path + "/" + c["name"])
+
+        walk(root, root["name"])
+        by_name = {}
+        for c in controls:
+            by_name.setdefault(c["name"].lower(), []).append(c)
+            if c["name"] in _EXP_CONTEXTUAL_NAMES:
+                risks.append({
+                    "file": fname, "kind": "contextual_name",
+                    "detail": f"{c['class']} 名 {c['name']}（情境"
+                              "關鍵字/屬性名，原版證據有例，"
+                              "IDE 容忍度未測）"})
+            elif c["name"] in _EXP_RESERVED_NAMES:
+                risks.append({
+                    "file": fname, "kind": "reserved_name",
+                    "detail": f"{c['class']} 名 {c['name']}（保留字/"
+                              "屬性名，無原版證據先例，"
+                              "IDE 可能拒絕）"})
+            if c["name"].lower() == root["name"].lower():
+                risks.append({
+                    "file": fname, "kind": "form_control_same_name",
+                    "detail": f"{c['class']} {c['name']} 與表單同名"
+                              "（原版值，IDE 容忍度未測）"})
+        for nm, cs in sorted(by_name.items()):
+            if len(cs) > 1 and not all("Index" in c["props"]
+                                       for c in cs):
+                risks.append({
+                    "file": fname, "kind": "dup_name_no_index",
+                    "detail": f"同名 {cs[0]['name']} x{len(cs)} "
+                              "未全有 Index（"
+                              + ", ".join(c["class"] for c in cs)
+                              + "）"})
+    return risks
+
+
 def export_project(exe_path, report, out_dir):
     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
@@ -24145,6 +24806,7 @@ def export_project(exe_path, report, out_dir):
     # 表單 <-> 模組配對：VB23 rcdata_id 相同；VB1 名稱相同
     used_modules = set()
     form_files = []
+    form_texts = []  # v36-C IDE 風險盤點用
     used_names = set()
     for form in forms:
         module = None
@@ -24169,6 +24831,7 @@ def export_project(exe_path, report, out_dir):
         used_names.add(fname.lower())
         text, frx_data = _exp_render_form(version, form, module, stats,
                                           target_vb6, fname)
+        form_texts.append((fname, text))
         with open(os.path.join(out_dir, fname), "wb") as fh:
             fh.write(_exp_encode_text(
                 text.replace("\n", "\r\n"))[0])
@@ -24377,6 +25040,10 @@ def export_project(exe_path, report, out_dir):
         with open(os.path.join(out_dir, proj_file), "wb") as fh:
             fh.write(("\r\n".join(mak) + "\r\n").encode("latin1"))
     result = stats.as_dict()
+    _ide_risks = _exp_ide_risks(form_texts)
+    result["ide_risks"] = _ide_risks
+    result["ide_risk_count"] = len(_ide_risks)
+    result["ide_risk_forms"] = len({r["file"] for r in _ide_risks})
     result.update({"vb_version": version, "target": "VB6" if target_vb6
                    else f"VB{version} text (VERSION 2.00)",
                    "project_file": proj_file, "form_files": form_files,
@@ -24462,6 +25129,23 @@ def _exp_recovery_report(exe_path, report, st):
     for b in st["bas_files"]:
         lines.append(f"- `{b['file']}`（模組 {b['module']}"
                      + ("，生成名" if b["generated_name"] else "") + "）")
+    lines += ["", "## IDE 載入風險盤點（原版值保留，IDE 實開未測）",
+              ""]
+    _risks = st.get("ide_risks") or []
+    if _risks:
+        lines.append(
+            f"- 共 {len(_risks)} 項 / {st.get('ide_risk_forms', 0)} "
+            "檔。以下皆原版二進位值，未改值/未改名（改值會破壞"
+            "原版語意與程式碼引用）；IDE 載入時可能提示、自動"
+            "重編號或拒絕，容忍度無公開證據、本機無 IDE 實測，"
+            "不宣稱可直接開啟。")
+        for r in _risks:
+            lines.append(f"- `{r['file']}` [{r['kind']}] {r['detail']}")
+    else:
+        lines.append("- 無（TabIndex 同容器無重複、無情境關鍵字/"
+                     "保留字控制項名、無表單/控制項同名、"
+                     "無同名缺 Index）。格式層級盤點，"
+                     "IDE 實開未測，不宣稱可直接開啟。")
     lines += [
         "",
         "## 明標與未解", "",
@@ -28648,7 +29332,7 @@ def winlite_layout(data):
                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
                 "×2 segment）、nibble token、LZRW1 形、Elias "
                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
-                "皆 exact=0，維持僅偵測",
+                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0，維持僅偵測",
                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
                 "推定，解密區間已盤點），handler 混淆、"
                 "靜態轉寫未完成、不模擬執行",

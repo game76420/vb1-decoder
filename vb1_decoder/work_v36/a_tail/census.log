@@ -1,0 +1,12 @@
+ADDER30 VB3 stmts 1529 restored 1451 desync 0 unknown/family stmts 66
+WINLABEL VB3 stmts 3195 restored 3138 desync 0 unknown/family stmts 23
+PROJCTIL VB2 stmts 246 restored 242 desync 0 unknown/family stmts 4
+MP1 VB2 stmts 1048 restored 1014 desync 0 unknown/family stmts 1
+Traceback (most recent call last):
+  File "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v36/a_tail/census.py", line 56, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v36/a_tail/census.py", line 51, in main
+    if i[2] in ("UNKNOWN",) or "FAMILY" in i[2] or i[4]:
+                               ^^^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable

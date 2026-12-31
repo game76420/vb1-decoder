@@ -1,0 +1,38 @@
+PASS decoder MhTool geom3
+PASS decoder VBMsg geom2
+PASS decoder IndexTab geom2
+PASS decoder vsPrinter geom5
+PASS decoder Mh3dCalendar geom15
+PASS decoder MhInvisible pid4=u16 pid5=geom8
+PASS decoder vsInForm 28=u16 29/30=color
+PASS decoder CSFORM 1/2=i32 Form32=bool
+PASS decoder GRAPH 36=color 51=u8(v34定案)
+PASS decoder subset form-clip=4
+PASS decoder subset inside-form not 4
+PASS decoder subset align-bound=4
+PASS decoder subset align inferred-font excluded
+PASS decoder subset ellipse-corner=4
+PASS decoder subset ellipse-center not 4
+PASS decoder flat ext below-band
+PASS decoder flat ext in-band None
+PASS decoder flat no-ext captioned None
+PASS gui MhTool geom3
+PASS gui VBMsg geom2
+PASS gui IndexTab geom2
+PASS gui vsPrinter geom5
+PASS gui Mh3dCalendar geom15
+PASS gui MhInvisible pid4=u16 pid5=geom8
+PASS gui vsInForm 28=u16 29/30=color
+PASS gui CSFORM 1/2=i32 Form32=bool
+PASS gui GRAPH 36=color 51=u8(v34定案)
+PASS gui subset form-clip=4
+PASS gui subset inside-form not 4
+PASS gui subset align-bound=4
+PASS gui subset align inferred-font excluded
+PASS gui subset ellipse-corner=4
+PASS gui subset ellipse-center not 4
+PASS gui flat ext below-band
+PASS gui flat ext in-band None
+PASS gui flat no-ext captioned None
+
+ALL PASS
