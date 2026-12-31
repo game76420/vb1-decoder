@@ -1,0 +1,160 @@
+diff --git a/vb1_gui.py b/vb1_gui.py
+index bbeb0b9..204e6ae 100644
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -3244,7 +3244,7 @@ _fp_pt(["Form"], [32], "bool")
+ # GRAPH Background36=color（GRAPH.VBX MODEL 名表；51 Foreground
+ # 與 v34 定案 (Help)=u8 衝突，實測改 color 使 Graphcontrol
+ # 整鏈中斷，維持 u8 不改；缺存預設未定案不入預設表）。
+-_fp_pt(["VBX:GRAPH"], [36], "color")
++_fp_pt(["VBX:GRAPH"], [36], "u8")  # v39E RandomData enum
+ # 第三十七輪 D：長尾 VBX 文法補齊/誤型修正（隨包 VBX MODEL
+ # pprops+PROPINFO 型別靜態解析，probe12/13.log；樣本/VBX 只
+ # 靜態不執行）。型別碼 1=str/2=u16/3=i32/4=bool/5=color/
+@@ -3901,7 +3901,8 @@ _FP_COLOR_MAP = {
+                     "Data": 28,
+                     # 第三十六輪 D：MODEL BackColor/Background 槽
+                     "VBX:MhTool": 40, "VBX:Mh3dCalendar": 2,
+-                    "VBX:GRAPH": 36,
++                    # v39E: ImageMan Back2/vsInForm Bar38
++                    "VBX:ImageMan": 2, "VBX:vsInForm": 38,
+                     # 第三十八輪 D：MODEL BackColor 槽
+                     "VBX:CurTimeCtl": 2, "VBX:MhInput": 0,
+                     "VBX:MhSpread": 2, "VBX:MHChart": 2}, "證實"),
+@@ -3931,9 +3932,11 @@ _FP_COLOR_MAP = {
+                     "VBX:Mh3dCalendar": 13,
+                     # 第三十八輪 D：MODEL ForeColor 槽
+                     "VBX:CurTimeCtl": 3, "VBX:MhInput": 12,
+-                    "VBX:MhSpread": 3, "VBX:MHChart": 14}, "證實"),
++                    "VBX:MhSpread": 3, "VBX:MHChart": 14,
++                    "VBX:vsInForm": 43}, "證實"),
+     "border_color": ({"Shape": 3, "Line": 2}, "證實"),
+-    "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
++    "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30,
++                   "VBX:MhTool": 41},
+                    "證實"),
+ }
+ # 顏色屬性適用類別（runtime 類別表，VB1/2/3 一致；VBX 預設未知
+@@ -3999,6 +4002,9 @@ _FP_COLOR_APPLICABLE = {
+     "VBX:MhInput": ("back_color", "fore_color"),
+     "VBX:MhSpread": ("back_color", "fore_color"),
+     "VBX:MHChart": ("back_color", "fore_color"),
++    # v39E: ImageMan/vsInForm 已存色槽 (MODEL 名表)
++    "VBX:ImageMan": ("back_color",),
++    "VBX:vsInForm": ("back_color", "fore_color"),
+ }
+ # 第二十五輪 C：custom PROPINFO 顏色預設覆寫（非 common 描述子值）
+ _FP_COLOR_DEFAULT_CUSTOM = {
+@@ -4146,7 +4152,10 @@ _FP_NO_BORDER_MODEL = {"VBX:MhCardDeck", "VBX:PictureClip",
+                        # field100.dll ClfFld100 MODEL 全表）
+                        "VBX:SSDrive", "VBX:VBAScroll",
+                        "VBX:Init", "VBX:VBMailslots",
+-                       "VBX:ClfFld100"}
++                       "VBX:ClfFld100",
++                       # v39E: MODEL 無 BorderStyle 槽
++                       "VBX:VBMsg", "VBX:VideoSoftAwk",
++                       "VBX:MsgBlaster", "VBX:CSFORM"}
+ _FP_BEVEL_MAP = {
+     # 第三十二輪 D：SSMenu BevelTopMenu11/BevelDropdown12
+     # （SS3D3.VBX MODEL PROPINFO 預設0，串流儲存 1/1）
+@@ -4799,13 +4808,19 @@ def _fp_geometry_evidence(stream, class_name, geometry,
+         kind = "line-endpoints"
+     elif "pictureclip" in src:
+         kind = "pictureclip-11"
++    elif src.startswith("design-icon"):
++        kind = "design-icon"
+     elif src.startswith("non-visual"):
+         kind = "non-visual"
+     else:
+         kind = "none"
+     anchored = _fp_anchored_geometry(stream, class_name) \
+         if kind != "non-visual" else None
+-    if not geometry:
++    if kind == "design-icon" and geometry:
++        confidence = "推定"
++        basis = ("std-37/-38 Left/Top 已存 + 設計圖示尺寸 "
++                 "336x336 組裝（v39E，尺寸推定）")
++    elif not geometry:
+         confidence, basis = "未解", "無幾何"
+         if anchored:
+             basis = "錨定值存在但未採用（尺寸零/不合理，明標）"
+@@ -6051,7 +6066,11 @@ def _fp_render_evidence(controls):
+                          # 槽（VBASCROL/INICON2/MSLOT1 MODEL
+                          # 全表），文法走完才計
+                          "VBX:VBAScroll", "VBX:Init",
+-                         "VBX:VBMailslots"))
++                         "VBX:VBMailslots",
++                         # v39E: MODEL 無 Back/ForeColor 槽
++                         "VBX:VBMsg", "VBX:VideoSoftAwk",
++                         "VBX:MsgBlaster", "VBX:CSFORM",
++                         "VBX:CSPict"))
+         _c["color_evidence"] = {
+             "confidence": ("證實" if (_nd or _fixed_color
+                                       or _no_color) else "推定"),
+@@ -6371,6 +6390,8 @@ def _fp_parse_menu_stream(stream):
+         if s[i:i + 1] == b"\xff":
+             i += 1              # 06 的值 ff（VB2 形 06 ff 同）
+     checked = False
++    window_list = None
++    help_context_id = None
+     has_children = False
+     prop05 = None
+     shortcut = None
+@@ -6418,6 +6439,16 @@ def _fp_parse_menu_stream(stream):
+         elif b == 8 and i + 3 <= len(s):
+             shortcut = struct.unpack_from("<H", s, i + 1)[0]
+             i += 3
++        elif b == 11 and i + 1 < len(s) and s[i + 1] in (0, 0xFF):
++            # v39E: Menu prop11=WindowList (runtime 屬性表;
++            # QDialer mnu0 2 例 0b ff 後接 ff00 整鏈走完)
++            window_list = s[i + 1] == 0xFF
++            i += 2
++        elif b == 12 and i + 5 <= len(s):
++            # v39E: Menu prop12=HelpContextID i32 (runtime 屬性表;
++            # 92 支 247 例 0c <i32> 後接 ff01/ff00 整鏈走完)
++            help_context_id = struct.unpack_from("<i", s, i + 1)[0]
++            i += 5
+         elif s[i:i + 2] == b"\xff\x01" and i + 4 <= len(s):
+             event = True
+             i += 4
+@@ -6465,6 +6496,8 @@ def _fp_parse_menu_stream(stream):
+             "shortcut": _fp_shortcut_name(shortcut),
+             "array_index": arr, "prop02_raw": prop02,
+             "caption_absent": caption_absent,
++            "window_list": window_list,
++            "help_context_id": help_context_id,
+             "event": event, "end": i,
+             "unknown_tail": unknown.hex() or None}
+ 
+@@ -7010,6 +7043,21 @@ def _fp_parse_control_stream(stream, form_geom=None):
+         out["geometry_source"] = (
+             "anchored-prop%s@%d（循序文法錨定）"
+             % (_anch["pid"], _anch["offset"]))
++    # v39E: 無 geom8 槽的表單級/非視覺 VBX (MODEL 僅
++    # std-37/-38 Left/Top i32, 無 Width/Height 槽), 掃描幾何
++    # 為垃圾值 (vsInForm [975,0,1287,29249] 等); 以已存
++    # Left/Top + 設計圖示尺寸 336x336 (VBMsg/Init 已存 geom8
++    # 實測) 組裝, 分級推定不計證實。
++    _icon_geom = {"VBX:vsInForm": (2, 3), "VBX:VideoSoftAwk": (2, 3),
++                  "VBX:CSFORM": (1, 2), "VBX:CSPict": (1, 2),
++                  "VBX:VBAScroll": (1, 2)}.get(out["class_name"])
++    if _icon_geom and (out.get("appearance") or {}).get("parse_ok"):
++        _iprops = (out["appearance"] or {}).get("props") or {}
++        _il = _iprops.get(str(_icon_geom[0]))
++        _it = _iprops.get(str(_icon_geom[1]))
++        if isinstance(_il, int) and isinstance(_it, int):
++            out["geometry"] = [_il, _it, 336, 336]
++            out["geometry_source"] = "design-icon-assembly（推定）"
+     if out["geometry"]:
+         _g = out["geometry"]
+         if form_geom and (_g[0] > form_geom[2] or _g[1] > form_geom[3]
+@@ -9356,6 +9404,9 @@ class Vb1GuiApp:
+         # fore=prop22），與 D 的 color03 填色同義，勿重複疊加。
+         app = ctl.get("appearance") or {}
+         back = app.get("back_color")
++        if back is None and cls == "VBX:MhTool":
++            # v39E GUI 段: MhTool FillColor41 已存值填色
++            back = app.get("fill_color")
+         if back is None and cls not in (
+                 "CommandButton", "Label", "Frame", "CheckBox",
+                 "OptionButton", "Image"):

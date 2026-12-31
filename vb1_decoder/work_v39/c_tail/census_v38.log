@@ -1,0 +1,20 @@
+WFORMAT VB1 stmts 542 restored 425 partial 1 desync 1 census rows 0
+ DESYNC FFormat FormatButton_Click {'token_count': 417, 'desync_off': 6155}
+WINTRAIL VB2 stmts 628 restored 617 partial 11 desync 0 census rows 11
+WCUTIL VB2 stmts 1360 restored 1334 partial 26 desync 0 census rows 26
+WCANVAS VB2 stmts 2383 restored 2371 partial 12 desync 0 census rows 12
+GD11 VB2 stmts 5517 restored 5511 partial 6 desync 0 census rows 6
+reasons [(('WCUTIL', 'unknown'), 20), (('WCANVAS', 'family'), 11), (('WINTRAIL', 'family'), 9), (('GD11', 'exit_ambiguous'), 4), (('WINTRAIL', 'comment_only'), 2), (('WCUTIL', 'exit_ambiguous'), 2), (('GD11', 'family'), 2), (('WCUTIL', 'underflow:method_obj'), 1), (('WCUTIL', 'explicit:GRAPHICS_FRAME_GUESS'), 1), (('WCUTIL', 'comment_only'), 1), (('WCUTIL', 'bare_var_ident'), 1), (('WCANVAS', 'exit_ambiguous'), 1)]
+unknown/family/guess tokens:
+  ('WCUTIL', 2, '0x4ed3', None) 20
+  ('WCANVAS', 2, '0x126', 'ARRAY_FAMILY') 6
+  ('WINTRAIL', 2, '0x2ef', 'ARRAY_FAMILY') 5
+  ('WCANVAS', 2, '0x706', 'ARRAY_FAMILY') 5
+  ('WINTRAIL', 2, '0x3ac', 'ARRAY_FAMILY') 4
+  ('WCANVAS', 2, '0x1e6', 'ARRAY_FAMILY') 3
+  ('WINTRAIL', 2, '0x76e', 'ARRAY_FAMILY') 2
+  ('WCUTIL', 2, '0x5c42', 'GRAPHICS_FRAME_GUESS') 1
+  ('WCANVAS', 2, '0x5fda', 'CALL/LOCAL_FAMILY') 1
+  ('WCANVAS', 2, '0x30e0', 'LOAD/STORE_FAMILY') 1
+  ('GD11', 2, '0x37f7', 'ARITH/CMP_FAMILY') 1
+  ('GD11', 2, '0x4247', 'VARIANT/STRING_RUNTIME_FAMILY') 1

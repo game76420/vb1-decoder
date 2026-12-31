@@ -1,0 +1,19 @@
+seg2 stream=14837 declared=24128 ratio=1.626 head=19ebaa74b933eab89c80d17fb4a9a8a9211c89e59506940164fe65ffff894673 tail=147314accadfb2130d03021e162e756ede90d1ff088aaa9ba7695e9390ea9100
+seg3 stream=6104 declared=52668 ratio=8.628 head=a1d131060504fa06a8983b9a939c900e0a4d114f543d4f210a1d11061597be93 tail=01adabaaad01070601070601070601070601070601070601070668f997010000
+A seg2 KWAJ-LZHuffman exact_len=0/17 best=[(24128, 0, 0), (24128, 1, 0), (24128, 2, 0)] (消耗量 _ms_lzhuff 不回報, exact 僅長度判準明標)
+A seg3 KWAJ-LZHuffman exact_len=0/17 best=[(52668, 0, 0), (52668, 1, 0), (52668, 2, 0)] (消耗量 _ms_lzhuff 不回報, exact 僅長度判準明標)
+B seg2 LZH/ARJ param grid exact=0/204 nonerror=0
+B seg3 LZH/ARJ param grid exact=0/204 nonerror=0
+C seg2 LZW family exact=0/221 nonerror=0 best=[]
+C seg3 LZW family exact=0/221 nonerror=0 best=[]
+D seg2 lag-eq top=[(0.0233, 2), (0.0066, 12), (0.0065, 24), (0.0057, 8), (0.0057, 4), (0.0056, 11)] lag1-4=[(0.0046, 1), (0.0233, 2), (0.0047, 3), (0.0057, 4)]
+D seg2 mod2 (entropy,mean)=[(7.952, 123.7), (7.949, 123.4)]
+D seg2 mod3 (entropy,mean)=[(7.942, 125.2), (7.941, 122.8), (7.935, 122.5)]
+D seg2 mod4 (entropy,mean)=[(7.933, 124.6), (7.928, 124.0), (7.921, 122.7), (7.921, 122.8)]
+D seg2 top bytes=[(0, 195), (3, 105), (5, 103), (7, 96), (247, 88), (2, 88), (1, 84), (255, 82)] zero=195
+D seg3 lag-eq top=[(0.1063, 26), (0.0834, 23), (0.0833, 3), (0.0813, 29), (0.0718, 32), (0.0712, 6)] lag1-4=[(0.0257, 1), (0.0187, 2), (0.0833, 3), (0.0254, 4)]
+D seg3 mod2 (entropy,mean)=[(7.582, 101.4), (7.564, 102.9)]
+D seg3 mod3 (entropy,mean)=[(7.543, 101.8), (7.558, 103.4), (7.551, 101.4)]
+D seg3 mod4 (entropy,mean)=[(7.528, 102.5), (7.498, 101.8), (7.492, 100.3), (7.52, 104.1)]
+D seg3 top bytes=[(6, 270), (1, 216), (7, 192), (2, 174), (0, 116), (14, 72), (173, 53), (4, 46)] zero=116
+未測明標: PKZIP Reduce / lh1 adaptive / DIET (無驗證樣本)

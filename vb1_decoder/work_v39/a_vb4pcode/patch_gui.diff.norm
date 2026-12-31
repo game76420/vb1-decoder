@@ -1,0 +1,41 @@
+diff --git a/vb1_gui.py b/vb1_gui.py
+index bbeb0b9..8232173 100644
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -215,7 +215,7 @@ def overview_text(report):
+                      "（VB2/VB3 token 層須 runtime 模擬，未解碼）")
+     elif ver == 4:
+         lines.append("Runtime：未找到 vb40016.dll"
+-                     "（容器/表單仍可解析，p-code 敘述未解）")
++                     "（p-code 以 embedded oplen 表解碼）")
+     else:
+         lines.append("Runtime：未找到 vbrun100.dll（以內建表解碼，覆蓋率可能降低）")
+     lines.append("")
+@@ -249,6 +249,16 @@ def overview_text(report):
+                          f"失步 {t.get('desyncs', 0)}")
+         lines.append(f"偽 Basic 敘述還原 {t.get('pseudo_restored', 0)}/"
+                      f"{t.get('pseudo_statements', 0)}")
++        if ver == 4:
++            lines.append(
++                f"VB4 p-code：thunk {t.get('thunks', 0)}、resolved 程序 "
++                f"{t.get('procs', 0)}、unresolved thunk "
++                f"{t.get('unresolved_thunks', 0)}、desync "
++                f"{t.get('desyncs', 0)}；proven-oplen "
++                f"{t.get('proven_oplen', 0):,}/{t.get('tokens', 0):,}、"
++                f"語意證實 {t.get('semantic_proven', 0):,}／推定 "
++                f"{t.get('semantic_inferred', 0):,}／未知 "
++                f"{t.get('semantic_unknown', 0):,}（resolved 程序內口徑）")
+         if ver == 1 and t.get("pseudo_statements"):
+             _n = t["pseudo_statements"]
+             lines.append(
+@@ -8565,8 +8575,8 @@ class Vb1GuiApp:
+                 self.tree.insert(parent, "end", text=name,
+                                  values=(mi, name))
+             if not procs:
+-                # VB4 16-bit partial：無程序切分，偽 Basic 骨架以
+-                # pseudo_basic 鍵建節點供點選（p-code 程序體未解明標）
++                # 無程序切分的模組（如 VB4 表單模組）：以
++                # pseudo_basic 鍵建節點供點選
+                 for name in (mod.get("pseudo_basic") or {}):
+                     self.tree.insert(parent, "end", text=name,
+                                      values=(mi, name))

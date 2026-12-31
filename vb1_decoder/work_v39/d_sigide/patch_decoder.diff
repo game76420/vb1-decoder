@@ -1,0 +1,215 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -16646,15 +16646,19 @@
+ })
+ 
+ 
++_VB39_OPERAND_MN_CACHE = {}
++
++
+ def _vb32_caller_markers(insns, idx):
+     """呼叫指令 idx 前引數框標記序列（v32 擴充版，歧義佔位）。"""
+-    seq = []
++    seq_idx = []
+     for j in range(idx - 1, max(-1, idx - 80), -1):
+         m = insns[j].get("mnemonic") or ""
+         if m.startswith("BOS"):
+             break
+-        seq.append(m)
+-    seq.reverse()
++        seq_idx.append(j)
++    seq_idx.reverse()
++    seq = [insns[j].get("mnemonic") or "" for j in seq_idx]
+     out = []
+     for i, m in enumerate(seq):
+         if m == "ARG_FRAME_STORE_B":
+@@ -16677,6 +16681,41 @@
+                 out.append((None, None))
+         elif m in _VB32_CALLER_MARKERS:
+             out.append(_VB32_CALLER_MARKERS[m])
++        elif m == "LOAD_LOCAL_ADDR_C":
++            # 第三十九輪 D: caller Single 區域變數位址直傳
++            # => Single ByVal (sig34 GT 分段呼叫點 proc 內/
++            # segment 內兩口徑皆 22/22; Single ByVal 以 far
++            # 指標傳值, Integer/Variant 本地變數同形歧義
++            # 187/12 不分類, 僅 Single 存取形判別: operand
++            # 全段存取含 Single typed 且無衝突型別存取)。
++            _ops39 = insns[seq_idx[i]].get("operands") or []
++            _single39 = False
++            if _ops39:
++                _cache39 = _VB39_OPERAND_MN_CACHE.get(id(insns))
++                if _cache39 is None or _cache39[0] is not insns:
++                    if len(_VB39_OPERAND_MN_CACHE) > 8:
++                        _VB39_OPERAND_MN_CACHE.clear()
++                    _map39 = {}
++                    for x in insns:
++                        _o39 = x.get("operands") or []
++                        if _o39:
++                            _map39.setdefault(_o39[0], set()).add(
++                                x.get("mnemonic") or "")
++                    _cache39 = (insns, _map39)
++                    _VB39_OPERAND_MN_CACHE[id(insns)] = _cache39
++                _mns39 = _cache39[1].get(_ops39[0], set())
++                _single39 = bool(_mns39 & {
++                    "LOAD_LOCAL_SINGLE", "LOAD_LOCAL_SINGLE_B",
++                    "STORE_LOCAL_SINGLE_C", "STORE_LOCAL_SINGLE"}) \
++                    and not any(
++                        any(c in mm for c in (
++                            "VARIANT", "DOUBLE", "CURRENCY", "STRING",
++                            "LOCAL_INT", "LOCAL_LONG", "LOCAL_WORD",
++                            "DESC_DWORD", "DWORD_DESC"))
++                        for mm in _mns39
++                        if mm != "LOAD_LOCAL_ADDR_C")
++            out.append(("Single", False) if _single39
++                       else (None, None))
+         elif m.startswith("LOAD_LOCAL_ADDR") or \
+                 m.startswith("LOAD_GLOBAL_ADDR") or \
+                 m == "LOAD_ARRAY_ELEM_ADDR_B":
+@@ -23863,6 +23902,18 @@
+                         _vb28_tpls.get(desc["words"][10], [])
+                         if len(desc["words"]) > 10 else [],
+                         _shared_all))
++                if _shape is None and _call_nargs is None \
++                        and finfo is not None \
++                        and _sig.get("kind") == "Sub" \
++                        and _sig["nparam"] == 1 \
++                        and (desc["words"][7] >> 8) * 2 == 4:
++                    # 第三十九輪 D: 表單段孤兒 (無事件綁定/無
++                    # 呼叫點) frame4 形狀推定 Integer。GT:
++                    # 綁定事件 frame4 型別 Integer 468/468;
++                    # 表單段 tile 證實一般程序無呼叫 frame4
++                    # Integer 15/Single 1 (假陽性風險明標)。
++                    # 僅推定層, nparam/型別不升級證實。
++                    _shape = ("Integer",)
+                 if _shape and all(
+                         not _prm.get("proven")
+                         or _prm.get("type") == _t
+@@ -26748,6 +26799,52 @@
+     return risks
+ 
+ 
++def _exp_merge_modules(mods):
++    """第三十九輪 D: 同一邏輯模組跨多 code segment 合併。
++    證據: 表單程式模組同名+is_form+同 rcdata_id 多段
++    (3DXWord124 XView seg7/8/9 rcdata4、RUMMY500 Main
++    seg7/8 rcdata6、davedude Main seg6/7/8 rcdata3、
++    TAROPRO Taropro seg5/6 rcdata4、WEBMANIA mdiMain
++    seg5/6 rcdata4 + frmForm seg7/8 rcdata6); VB 專案
++    內模組名唯一, 同名多段必為同一模組被編譯器拆段,
++    舊匯出只配第一段、其餘另開同名 BAS 致表單/模組
++    同名 IDE 碰撞 (strict 5/298 專案失敗)。合併 pseudo:
++    生成名 (ProcN) 跨段碰撞以 _segN 後綴改名並 remap
++    該段內引用 (跨段引用同名歧義原即存在, 明標);
++    (init) 段串接; Declare 以簽名去重。"""
++    if len(mods) == 1:
++        return mods[0]
++    merged = dict(mods[0])
++    pseudo = {}
++    declares = []
++    seen_decl = set()
++    for m in mods:
++        for d in m.get("declares") or []:
++            key = (d.get("name"), d.get("dll"), d.get("signature"))
++            if key not in seen_decl:
++                seen_decl.add(key)
++                declares.append(d)
++        seg = m.get("segment")
++        rename = {}
++        for key in (m.get("pseudo_basic") or {}):
++            if key != "(init)" and key in pseudo:
++                rename[key] = f"{key}_seg{seg}"
++        for key, lines in (m.get("pseudo_basic") or {}).items():
++            new_lines = list(lines)
++            if rename:
++                for old, new in rename.items():
++                    pat = re.compile(r"\b" + re.escape(old) + r"\b")
++                    new_lines = [pat.sub(new, ln) for ln in new_lines]
++            if key == "(init)":
++                pseudo.setdefault("(init)", []).extend(new_lines)
++            else:
++                pseudo[rename.get(key, key)] = new_lines
++    merged["pseudo_basic"] = pseudo
++    merged["declares"] = declares
++    merged["merged_segments"] = [m.get("segment") for m in mods]
++    return merged
++
++
+ def export_project(exe_path, report, out_dir):
+     """專案匯出：VB2/VB3 -> .MAK+文字.FRM+.FRX+.BAS；
+     VB1 -> VB6 .vbp/.frm/.frx/.bas。附復原報告.md 與
+@@ -26768,20 +26865,22 @@
+     form_texts = []  # v36-C IDE 風險盤點用
+     used_names = set()
+     for form in forms:
+-        module = None
++        # 第三十九輪 D: 同 rcdata_id/同名表單模組全段合併
++        # (跨 segment 拆段, 見 _exp_merge_modules), 不再
++        # 只配第一段、其餘另開同名 BAS。
++        _matched39 = []
+         for i, m in enumerate(modules):
+             if i in used_modules:
+                 continue
+             if version in (2, 3) and m.get("rcdata_id") is not None \
+                     and m.get("rcdata_id") == form.get("rcdata_id"):
+-                module = m
++                _matched39.append(m)
+                 used_modules.add(i)
+-                break
+-            if version == 1 and m.get("is_form") \
++            elif version == 1 and m.get("is_form") \
+                     and m.get("name") and m.get("name") == form.get("name"):
+-                module = m
++                _matched39.append(m)
+                 used_modules.add(i)
+-                break
++        module = _exp_merge_modules(_matched39) if _matched39 else None
+         base = _exp_sanitize(form.get("name")
+                              or f"Form{form.get('rcdata_id') or 1}",
+                              "Form")
+@@ -26804,7 +26903,9 @@
+                            "file": fname,
+                            "frx": frx_file, "source": form.get("source"),
+                            "controls": len(form.get("controls") or []),
+-                           "module_matched": module is not None})
++                           "module_matched": module is not None,
++                           "merged_segments": (module or {}).get(
++                               "merged_segments")})
+     # 其餘模組 -> BAS
+     _all_declare_keys = {(d.get("name"), d.get("dll"),
+                           d.get("signature"))
+@@ -26817,9 +26918,26 @@
+         if version in (2, 3) else []
+     bas_files = []
+     _bas_module_names = []  # v38-C 專案層 IDE 風險盤點
++    # 第三十九輪 D: 未配對模組同恢復名者為同一標準模組
++    # 跨 segment 拆段, 合併單一 BAS (專案內模組名唯一)。
++    _bas_groups39 = []
++    _bas_by_name39 = {}
+     for i, m in enumerate(modules):
+         if i in used_modules:
+             continue
++        _rn39 = m.get("name")
++        if _rn39 and not re.fullmatch(r"seg\d+", str(_rn39)):
++            _key39 = str(_rn39).lower()
++            if _key39 in _bas_by_name39:
++                _bas_by_name39[_key39][1].append(m)
++                continue
++            _grp39 = (i, [m])
++            _bas_by_name39[_key39] = _grp39
++            _bas_groups39.append(_grp39)
++        else:
++            _bas_groups39.append((i, [m]))
++    for i, _grp_mods39 in _bas_groups39:
++        m = _exp_merge_modules(_grp_mods39)
+         raw_name = m.get("name")
+         generated = not raw_name or re.fullmatch(r"seg\d+", str(raw_name))
+         base = _exp_sanitize(raw_name if not generated
+@@ -31295,7 +31413,7 @@
+                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
+                 "×2 segment）、nibble token、LZRW1 形、Elias "
+                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
+-                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0；v38-C LZEXE/EXEPACK 文法重用、LArc lz5/lzs（204 組×2）、LZH lh5/lh4 自寫解碼器（無真樣本驗證、否證強度受限）、串流變換+flag-LZSS（680 組×2）皆 exact=0，維持僅偵測；統計新證據 seg2 lag2 相等率 2.33%（基線約 0.46%）、seg3 lag3 週期（3-byte token 圖樣），文法仍未解",
++                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0；v38-C LZEXE/EXEPACK 文法重用、LArc lz5/lzs（204 組×2）、LZH lh5/lh4 自寫解碼器（無真樣本驗證、否證強度受限）、串流變換+flag-LZSS（680 組×2）皆 exact=0，維持僅偵測；統計新證據 seg2 lag2 相等率 2.33%（基線約 0.46%）、seg3 lag3 週期（3-byte token 圖樣），文法仍未解；v39-D KWAJ method3 LZ+Huffman 文法重用（17 offset×2）、LZH/ARJ static Huffman 參數網格 NC510/512×NP14-17（204 組×2）、LZW 家族 compress .Z/GIF/ARC crunch 形（221 組×2）皆 exact=0；mod2/3/4 類別熵無差異、seg2 熵 7.95，Reduce/lh1/DIET 無驗證樣本未測明標，維持僅偵測",
+                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
+                 "推定，解密區間已盤點），handler 混淆、"
+                 "靜態轉寫未完成、不模擬執行",

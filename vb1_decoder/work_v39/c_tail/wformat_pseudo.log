@@ -1,0 +1,717 @@
+' 偽 Basic 還原（VB1 萬用解碼器）
+' 還原不了的敘述逐行標 partial/token，不猜。offset 為模組/segment 內偏移。
+
+' ===== 模組 aboutWiz (RCDATA id2) =====
+' === 模組初始化（aboutWiz） ===
+    Dim CenterFlag As Integer  ' @05b1
+    ' ENDPROC  ' @05c9
+
+Sub OK_Click()  ' desc=166
+    ' PROCENTRY 參數描述子  ' @05dc
+    MousePointer = 11  ' @05e8
+    AboutWiz.Show/SetFocus ' 方法 kind24（推測）  ' @05f4
+    FFormat.Show()  ' @05fc
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @060e
+End Sub
+
+Sub Form_Resize()  ' desc=212
+    ' PROCENTRY 參數描述子  ' @0623
+    Print Me ' Print（推測）  ' @062f
+    Me.Print "        Wiz Format  Version 1.0"; ' Print（推測）  ' @0637
+    Print Me ' Print（推測）  ' @0669
+    Me.Print "  ", Chr$(169), " Copyright ", " WizSoft" ' Print（推測）  ' @0671
+    FontName = "Symbol"  ' @06b7
+    Me.Print Chr$(212) ' Print（推測）  ' @06cd
+    FontName = "Helv"  ' @06dd
+    Me.Print " 1992"; ' Print（推測）  ' @06f1
+    Me.Print "         All Rights Reserved"; ' Print（推測）  ' @0707
+    Print Me ' Print（推測）  ' @0735
+    Me.Print "              WizSoft" ' Print（推測）  ' @073d
+    FontName = "Symbol"  ' @0767
+    Me.Print Chr$(212); ' Print（推測）  ' @077d
+    FontName = "Helv"  ' @078b
+    Me.Print "              # M201"; ' Print（推測）  ' @07a1
+    Me.Print "       15520 Mill Creek Blvd"; ' Print（推測）  ' @07c7
+    Me.Print "       Mill Creek, WA 98012"; ' Print（推測）  ' @07f5
+    Me.Print "          (206)-338-3331"; ' Print（推測）  ' @0823
+    Print Me ' Print（推測）  ' @084d
+    Me.Print "    Unlicensed evaluation copy"; ' Print（推測）  ' @0855
+    Me.Print "      1 copy authorized for"; ' Print（推測）  ' @0885
+    Me.Print "     evaluation purposes only"; ' Print（推測）  ' @08b3
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @08e3
+End Sub
+
+Sub Form_Load()  ' desc=258
+    ' PROCENTRY 參數描述子  ' @08f8
+    CenterFlag = True  ' @0904
+    ExplodeForm(AboutWiz, CenterFlag)  ' @090e
+    MousePointer = 0  ' @091e
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @0928
+End Sub
+
+' ===== 模組 GLB (RCDATA id3) =====
+Declare Function GetModuleHandle Lib "Kernel" (ByVal lpModuleName As String) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GetHeapSpaces Lib "Kernel" (ByVal hmodule As Integer) As Long  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GetFreeSpace Lib "Kernel" (ByVal wFlags As Integer) As Long  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GlobalCompact Lib "Kernel" (ByVal dwMinFree As Long) As Long  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhMuscleFormatVB Lib "muscle.vbx" (ByRef MuVar As UDT_302（型別名未解）) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhAtEquip Lib "muscle.vbx" (ByRef X As UDT_958（型別名未解）) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhAddSystemVB Lib "muscle.vbx" (ByRef MuVar As UDT_302（型別名未解）) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhPartIntHigh Lib "muscle.vbx" (ByVal IntVal As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhPartIntLow Lib "muscle.vbx" (ByVal IntVal As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhECode Lib "muscle.vbx" () As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhBreakFormat Lib "muscle.vbx" () As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhHexStrInt Lib "muscle.vbx" (ByVal Fmt As Integer, ByRef IntVal As Integer) As String  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhAtEquip Lib "muscle.vbx" (ByRef X As UDT_958（型別名未解）) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhProcessorSpeed Lib "muscle.vbx" () As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhProcessorType Lib "muscle.vbx" () As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhROMDate Lib "muscle.vbx" () As String  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub MhMuDisplayVB Lib "muscle.vbx" (ByRef MuVar As UDT_302（型別名未解）)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhBinaryStr Lib "muscle.vbx" (ByVal word As Integer) As String  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhBinaryVal Lib "muscle.vbx" (ByRef binar As String) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhBitState Lib "muscle.vbx" (ByVal BitNumber As Integer, ByRef Value As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhWinDir Lib "muscle.vbx" () As String  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhWinVersion Lib "muscle.vbx" (ByRef Major As Integer, ByRef Minor As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhDOSVersion Lib "muscle.vbx" () As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhGetValidDrives Lib "muscle.vbx" (ByRef VD As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhDiskInfo Lib "muscle.vbx" (ByVal Drive As Integer, ByRef DiVar As UDT_1176（型別名未解）) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhStringUsingM Lib "muscle.vbx" (ByVal FillChar As Integer, ByRef Nu As String, ByRef SF As String) As String  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function MhCtrlHwnd Lib "muscle.vbx" (ByRef A) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub MhLBoxClear Lib "muscle.vbx" (ByVal hwnd As Integer)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GetWinFlags Lib "Kernel" () As Long  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GetPrivateProfileString Lib "Kernel" (ByVal Appname As String, ByVal KeyName As String, ByVal DEFAULT As String, ByVal ReturnedString As String, ByVal MaxSize As Integer, ByVal FileName As String) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function WritePrivateProfileString Lib "Kernel" (ByVal Appname As String, ByVal KeyName As String, ByVal NewString As String, ByVal FileName As String) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub GetWindowRect Lib "User" (ByVal hwnd As Integer, ByRef lpRect As UDT_1390（型別名未解）)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function GetDC Lib "User" (ByVal hwnd As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function ReleaseDC Lib "User" (ByVal hwnd As Integer, ByVal hDC As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub SetBkColor Lib "GDI" (ByVal hDC As Integer, ByVal crColor As Long)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub Rectangle Lib "GDI" (ByVal hDC As Integer, ByVal X1 As Integer, ByVal Y1 As Integer, ByVal X2 As Integer, ByVal Y2 As Integer)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function CreateSolidBrush Lib "GDI" (ByVal crColor As Long) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function SelectObject Lib "GDI" (ByVal hDC As Integer, ByVal hObject As Integer) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Sub DeleteObject Lib "GDI" (ByVal hObject As Integer)  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+Declare Function WinHelp Lib "User" (ByVal hwnd As Integer, ByVal HelpFile As String, ByVal wCommand As Integer, ByVal dwData As Long) As Integer  ' 名稱/參數名符號表、型別碼/回傳碼記錄內；ByVal=arg flag bit4（推定強證據）；回傳型別=flags 低 nibble（推定強證據）；無 Alias 欄（推定無別名）
+
+' === 模組初始化（GLB） ===
+    ' PROCINIT 模組初始化標記  ' @22d2
+    ' 陣列描述子引用 [[1006, 254]]（Dim 陣列宣告段）  ' @22e0
+    Dim slot_010e(28)  ' @22ea
+    Dim slot_0117(28)  ' @22f6
+    Dim slot_011f(28)  ' @2302
+    Dim slot_0128(28)  ' @230e
+    Dim slot_012e(28)  ' @231a
+    Dim BString(28)  ' @2326
+    Dim DEFAULT_CHOICE1(28)  ' @2332
+    Dim slot_015b(28)  ' @233e
+    Dim slot_0170(28)  ' @234a
+    Dim slot_0183(28)  ' @2356
+    Dim slot_0198(28)  ' @2362
+    Dim slot_01ab(28)  ' @236e
+    Dim slot_01b9(28)  ' @237a
+    Dim slot_01c8(28)  ' @2386
+    Dim slot_01d7(28)  ' @2392
+    Dim slot_01e9(28)  ' @239e
+    Dim slot_01f6(28)  ' @23aa
+    Dim slot_0208(28)  ' @23b6
+    Dim slot_0212(28)  ' @23c2
+    Dim slot_021e(28)  ' @23ce
+    Dim slot_022b(28)  ' @23da
+    Dim slot_023a(28)  ' @23e6
+    Dim slot_0244(28)  ' @23f2
+    Dim slot_0252(28)  ' @23fe
+    Dim slot_025f(28)  ' @240a
+    Dim slot_026e(28)  ' @2416
+    Dim slot_0279(28)  ' @2422
+    Dim slot_0285(28)  ' @242e
+    Dim slot_0294(28)  ' @243a
+    Dim slot_02a6(28)  ' @2446
+    Dim slot_02b3(28)  ' @2452
+    Dim slot_02c3(28)  ' @245e
+    Dim slot_02d5(28)  ' @246a
+    Dim slot_02e4(28)  ' @2476
+    Dim slot_02f2(28)  ' @2482
+    Dim slot_0303(28)  ' @248e
+    Dim slot_0312(28)  ' @249a
+    Dim slot_031d(28)  ' @24a6
+    Dim slot_032e(28)  ' @24b2
+    Dim slot_033f(28)  ' @24be
+    Dim slot_0357(28)  ' @24ca
+    Dim slot_0363(28)  ' @24d6
+    Dim slot_0376(28)  ' @24e2
+    Dim slot_038b(28)  ' @24ee
+    Dim slot_039d(28)  ' @24fa
+    Dim slot_03b1(28)  ' @2506
+    Dim slot_03bf(28)  ' @2512
+    Dim slot_03d2(28)  ' @251e
+    Dim slot_03db(28)  ' @252a
+    Dim slot_03e4(28)  ' @2536
+    Dim slot_03eb(28)  ' @2542
+    Dim slot_03f3(28)  ' @254e
+    Dim slot_0400(28)  ' @255a
+    Dim slot_040f(28)  ' @2566
+    Dim slot_041c(28)  ' @2572
+    Dim slot_0426(28)  ' @257e
+    Dim slot_0433(28)  ' @258a
+    Dim slot_043f(28)  ' @2596
+    Dim slot_0450(28)  ' @25a2
+    Dim slot_045c(28)  ' @25ae
+    Dim slot_0464(28)  ' @25ba
+    Dim slot_046c(28)  ' @25c6
+    Dim slot_0474(28)  ' @25d2
+    Dim slot_047c(28)  ' @25de
+    Dim slot_048d(28)  ' @25ea
+    Dim slot_049b(28)  ' @25f6
+    Dim slot_04a8(28)  ' @2602
+    Dim slot_04b1(28)  ' @260e
+    Dim slot_04c3(28)  ' @261a
+    Dim slot_04d6(28)  ' @2626
+    Dim slot_04e9(28)  ' @2632
+    Dim slot_04f8(28)  ' @263e
+    Dim slot_050e(28)  ' @264a
+    Dim slot_051e(28)  ' @2656
+    Dim slot_052f(28)  ' @2662
+    Dim slot_0545(28)  ' @266e
+    Dim slot_0555(28)  ' @267a
+    Dim slot_0561(28)  ' @2686
+    Dim slot_056d(28)  ' @2692
+    Dim slot_0576(28)  ' @269e
+    Dim slot_0584(28)  ' @26aa
+    ' 陣列描述子引用 [[1014]]（Dim 陣列宣告段）  ' @26b8
+    ' 陣列描述子引用 [[1218, 1425]]（Dim 陣列宣告段）  ' @26c0
+    Dim slot_05a6(17)  ' @26ca
+    Dim slot_05b3(17)  ' @26d6
+    Dim slot_05c0(17)  ' @26e2
+    Dim slot_05cb(17)  ' @26ee
+    Dim slot_05d8(17)  ' @26fa
+    Dim slot_05e5(17)  ' @2706
+    Dim slot_05f2(17)  ' @2712
+    Dim slot_05ff(17)  ' @271e
+    Dim slot_060a(17)  ' @272a
+    Dim slot_0618(17)  ' @2736
+    Dim slot_0625(17)  ' @2742
+    Dim slot_0633(17)  ' @274e
+    Dim slot_0641(17)  ' @275a
+    Dim slot_0648(17)  ' @2766
+    Dim slot_0653(17)  ' @2772
+    Dim slot_065e(17)  ' @277e
+    ' 陣列描述子引用 [[1226]]（Dim 陣列宣告段）  ' @278c
+    ' 陣列描述子引用 [[1348, 1641]]（Dim 陣列宣告段）  ' @2794
+    Dim slot_0676(20)  ' @279e
+    Dim slot_0683(20)  ' @27aa
+    Dim slot_0690(20)  ' @27b6
+    Dim slot_069d(20)  ' @27c2
+    ' 陣列描述子引用 [[1706], [7, 12, 20]]（Dim 陣列宣告段）  ' @27ce
+    Dim slot_06b7(20)  ' @27dc
+    Dim slot_06c5(20)  ' @27e8
+    Dim slot_06d3(20)  ' @27f4
+    Dim slot_06e1(20)  ' @2800
+    ' 陣列描述子引用 [[1356]]（Dim 陣列宣告段）  ' @280e
+    ' 陣列描述子引用 [[1528, 1775]]（Dim 陣列宣告段）  ' @2816
+    ' 陣列描述子引用 [[1793], [7, 1, 28]]（Dim 陣列宣告段）  ' @2820
+    ' 陣列描述子引用 [[1810], [7, 1, 28]]（Dim 陣列宣告段）  ' @282e
+    Dim slot_071f(28)  ' @283c
+    Dim slot_072f(28)  ' @2848
+    Dim slot_0740(28)  ' @2854
+    Dim slot_0757(28)  ' @2860
+    Dim slot_0768(28)  ' @286c
+    Dim slot_0778(28)  ' @2878
+    Dim slot_0788(28)  ' @2884
+    Dim slot_0797(28)  ' @2890
+    Dim slot_07a8(28)  ' @289c
+    Dim slot_07b9(28)  ' @28a8
+    Dim slot_07c5(28)  ' @28b4
+    ' 陣列描述子引用 [[1536]]（Dim 陣列宣告段）  ' @28c2
+    ' 陣列描述子引用 [[1648, 2001]]（Dim 陣列宣告段）  ' @28ca
+    Dim slot_07dd(20)  ' @28d8
+    Dim slot_07e9(20)  ' @28e4
+    Dim slot_07f7(20)  ' @28f0
+    Dim slot_0804(20)  ' @28fc
+    Dim slot_0810(20)  ' @2908
+    Dim slot_0819(20)  ' @2914
+    Dim slot_0823(20)  ' @2920
+    Dim slot_0832(20)  ' @292c
+    ' 陣列描述子引用 [[1656]]（Dim 陣列宣告段）  ' @293a
+    ' 陣列描述子引用 [[1690, 2114]]（Dim 陣列宣告段）  ' @2942
+    ' 陣列描述子引用 [[2128], [7, 20, 16]]（Dim 陣列宣告段）  ' @294a
+    Dim slot_085f(12)  ' @2958
+    ' 陣列描述子引用 [[1698]]（Dim 陣列宣告段）  ' @2964
+    ' 陣列描述子引用 [[1754, 2154]]（Dim 陣列宣告段）  ' @296c
+    Dim slot_0872(9)  ' @2974
+    Dim slot_087a(8)  ' @2980
+    Dim slot_0881(10)  ' @298c
+    Dim slot_088a(11)  ' @2998
+    ' 陣列描述子引用 [[65535]]（Dim 陣列宣告段）  ' @29a4
+    ' Declare 記錄（見 Declare 清單）  ' @29ac
+    ' Declare 記錄（見 Declare 清單）  ' @29c8
+    ' Declare 記錄（見 Declare 清單）  ' @29e4
+    ' Declare 記錄（見 Declare 清單）  ' @2a00
+    ' Declare 記錄（見 Declare 清單）  ' @2a1c
+    ' Declare 記錄（見 Declare 清單）  ' @2a3c
+    ' Declare 記錄（見 Declare 清單）  ' @2a5c
+    ' Declare 記錄（見 Declare 清單）  ' @2a7c
+    ' Declare 記錄（見 Declare 清單）  ' @2a9c
+    ' Declare 記錄（見 Declare 清單）  ' @2abc
+    ' Declare 記錄（見 Declare 清單）  ' @2ad4
+    ' Declare 記錄（見 Declare 清單）  ' @2aec
+    ' Declare 記錄（見 Declare 清單）  ' @2b14
+    ' Declare 記錄（見 Declare 清單）  ' @2b34
+    ' Declare 記錄（見 Declare 清單）  ' @2b4c
+    ' Declare 記錄（見 Declare 清單）  ' @2b64
+    ' Declare 記錄（見 Declare 清單）  ' @2b7c
+    ' Declare 記錄（見 Declare 清單）  ' @2b9c
+    ' Declare 記錄（見 Declare 清單）  ' @2bbc
+    ' Declare 記錄（見 Declare 清單）  ' @2bdc
+    ' Declare 記錄（見 Declare 清單）  ' @2c04
+    ' Declare 記錄（見 Declare 清單）  ' @2c1c
+    ' Declare 記錄（見 Declare 清單）  ' @2c44
+    ' Declare 記錄（見 Declare 清單）  ' @2c5c
+    ' Declare 記錄（見 Declare 清單）  ' @2c7c
+    ' Declare 記錄（見 Declare 清單）  ' @2ca4
+    ' Declare 記錄（見 Declare 清單）  ' @2cd4
+    ' Declare 記錄（見 Declare 清單）  ' @2cf4
+    ' Declare 記錄（見 Declare 清單）  ' @2d14
+    ' Declare 記錄（見 Declare 清單）  ' @2d28
+    ' Declare 記錄（見 Declare 清單）  ' @2d6c
+    ' Declare 記錄（見 Declare 清單）  ' @2da0
+    ' Declare 記錄（見 Declare 清單）  ' @2dc2
+    ' Declare 記錄（見 Declare 清單）  ' @2ddc
+    ' Declare 記錄（見 Declare 清單）  ' @2dfe
+    ' Declare 記錄（見 Declare 清單）  ' @2e1e
+    ' Declare 記錄（見 Declare 清單）  ' @2e56
+    ' Declare 記錄（見 Declare 清單）  ' @2e6e
+    ' Declare 記錄（見 Declare 清單）  ' @2e8e
+    ' Declare 記錄（見 Declare 清單）  ' @2ea6
+    Const WF_PMODE = 1  ' @2ee0
+    Const WF_CPU286 = 2  ' @2eec
+    Const WF_CPU386 = 4  ' @2ef8
+    Const WF_CPU486 = 8  ' @2f04
+    Const WF_STANDARD = 16  ' @2f10
+    Const WF_WIN286 = 16  ' @2f1c
+    Const WF_ENHANCED = 32  ' @2f28
+    Const WF_WIN386 = 32  ' @2f34
+    Const WF_CPU086 = 64  ' @2f40
+    Const WF_CPU186 = 128  ' @2f4c
+    Const WF_LARGEFRAME = 256  ' @2f58
+    Const WF_SMALLFRAME = 512  ' @2f64
+    Const WF_80x87 = 1024  ' @2f70
+    Const MAIN_INDEX = 3  ' @2f7c
+    Const HELP_HELPONHELP = 4  ' @2f86
+    Dim ModuleName As String  ' @2f94
+    Dim Info As Long  ' @2fa4
+    Dim Total As Long  ' @2fb4
+    Dim Free As Long  ' @2fc4
+    Dim Temp As Long  ' @2fd4
+    Dim HiWord As Long  ' @2fe4
+    Dim LoWord As Long  ' @2ff4
+    Dim RString As String  ' @3004
+    Dim BString As String  ' @3014
+    Const DEFAULT_CHOICE = "Button Page 1"  ' @3024
+    Const DEFAULT_CHOICE1 = "0"  ' @3042
+    Const False = 0  ' @3054
+    Const True = -1  ' @305e
+    Const Factor = 65536  ' @306c
+    ' ENDPROC  ' @307e
+
+' ===== 模組 FFormat (RCDATA id4) =====
+' === 模組初始化（FFormat） ===
+    ' PROCINIT 模組初始化標記  ' @13ad
+    Const False = -1  ' @13b7
+    Dim MuVar As Static/Currency  ' @13cb
+    Dim EList As Static/Currency  ' @13db
+    Dim DriveToFormat As Static/Currency  ' @13eb
+    Dim CenterFlag As Integer  ' @13f5
+    ' ENDPROC  ' @140d
+
+Sub FormatButton_Click()  ' desc=2198
+    ' PROCENTRY 參數描述子  ' @1420
+    If (Combo1.ListIndex < 0) Then  ' @142c
+        MsgBox("You must select a drive first!", 48, "Oops!")  ' @1440
+        Exit Sub  ' @1486
+        ' End If/Else 標記（kind35）  ' @148c
+    DisableButtons()  ' @1490
+    ResetLabels()  ' @1498
+    Message.Caption = ""  ' @14a0
+    D = Combo1.List(Combo1.ListIndex)  ' @14b4
+    DriveToFormat = (Asc(D) - 64)  ' @14d0
+    If Capacity(0).Value Then  ' @14e2
+        c = Capacity(0).Caption  ' @14f4
+        GoTo @152e  ' @150c
+    Else
+    c = Capacity(1).Caption  ' @1512
+    ' End If/Else 標記（kind35）  ' @152a
+    Select Case c  ' @152e
+        Case 360  ' @1538
+            FormatType = 1  ' @154c
+        Case 1.2  ' @1554
+            FormatType = 2  ' @156e
+        Case 720  ' @1576
+            FormatType = 3  ' @158a
+        Case 1.44  ' @1592
+            FormatType = 4  ' @15ac
+        Else: ' 未還原: DESC_ACCESS  ' @15b4
+    End Select  ' @15bc
+    ForceFormat = False  ' @15ca
+    GoTo @15e8  ' @15d4
+    Else
+    ForceFormat = True  ' @15da
+    ' End If/Else 標記（kind35）  ' @15e4
+    MuVar.field_346 = DriveToFormat  ' @15e8
+    MuVar.field_30e = FormatType  ' @15f6
+    MuVar.field_316 = ForceFormat  ' @1604
+    MuVar.field_326 = hWnd  ' @1612
+    MuVar.field_1be = Verify.Value  ' @1622
+    CancelButton.Enabled = True  ' @1636
+    K = DoEvents()  ' @1646
+    If MhMuscleFormatVB(MuVar) Then  ' @1656
+        ReportError()  ' @166c
+        GoTo @17d4  ' @1674
+    Else
+    Select Case AddSystem.Value  ' @167a
+        Case False  ' @1688
+            Message.Caption = "Formatted successfully"  ' @169c
+            TrackNumber.Value = 0  ' @16c6
+            PercentComplete.Value = 0  ' @16d4
+        Case True  ' @16e2
+            MuVar.field_346 = DriveToFormat  ' @16f6
+            MuVar.field_326 = 0  ' @1704
+            MuVar.field_1be = Verify.Value  ' @1710
+            MuVar.field_31e = 0  ' @1724
+            MuVar.field_30e = hWnd  ' @1730
+            K = DoEvents()  ' @1740
+            If MhAddSystemVB(MuVar) Then  ' @1750
+                ReportError()  ' @1766
+                GoTo @17c8  ' @176e
+        Else
+            Message.Caption = "System Files added successfully"  ' @1774
+            TrackNumber.Value = 0  ' @17a8
+            PercentComplete.Value = 0  ' @17b6
+            ' End If/Else 標記（kind35）  ' @17c4
+            ' Select dispatch 清理/Case 入口（Branch @17d0，非 End Select 本體）  ' @17c8
+            ' End If/Else 標記（kind35）  ' @17d0
+    End Select  ' @17d4
+    EnableButtons()  ' @17e4
+    FormatButton.Method_38() ' 方法碼推測  ' @17ec
+    ResetLabels()  ' @17fc
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @1804
+End Sub
+
+Sub Form_KeyDown(KeyCode, Shift)  ' desc=2244
+    ' PROCENTRY 參數描述子  ' @1819
+    T = ""  ' @183b
+    State = MhPartIntHigh(KeyCode)  ' @1849
+    Track = (KeyCode And 255)  ' @185f
+    Select Case State  ' @186f
+        Case 100  ' @1879
+            Head = (Track And 1)  ' @188b
+            Cylinder = (Track \ 2)  ' @1899
+            Cyl = Cylinder  ' @18a7
+            TrackNumber.Caption = Cyl  ' @18b3
+            TrackNumber.Value = Cyl  ' @18c3
+            HeadNumber.Caption = Head  ' @18d5
+            PercentComplete.Caption = (State & "%")  ' @18e7
+            PercentComplete.Value = State  ' @1905
+        Case 128  ' @1915
+            T = "Preparing ..."  ' @1927
+        Case 129  ' @1943
+            T = "Beginning Format..."  ' @1955
+        Case 132  ' @1977
+            T = "Reading boot sector"  ' @1989
+        Case 133  ' @19ab
+            T = "Reading FAT"  ' @19bd
+        Case 136  ' @19d7
+            T = "Writing boot sector"  ' @19e9
+        Case 137  ' @1a0b
+            T = "Writing FATs"  ' @1a1d
+        Case 138  ' @1a37
+            T = "Creating Root Directory"  ' @1a49
+        Case 139  ' @1a6f
+            T = "Locating System files"  ' @1a81
+        Case 140  ' @1aa5
+            T = "Copying System files"  ' @1ab7
+        Case 141  ' @1ad9
+            T = "Copying COMMAND.COM"  ' @1aeb
+        Case 143  ' @1b0d
+            T = "Adding System..."  ' @1b1f
+    End Select  ' @1b3d
+    Message.Caption = T  ' @1b45
+    Me.Refresh()  ' @1b55
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @1b61
+End Sub
+
+Sub Form_Load()  ' desc=2290
+    ' PROCENTRY 參數描述子  ' @1b76
+    CenterFlag = True  ' @1b82
+    ExplodeForm(FFormat, CenterFlag)  ' @1b8c
+    MousePointer = 0  ' @1b9c
+    Result = MhAtEquip(EList)  ' @1ba6
+    If Result Then  ' @1bbc
+        MsgBox((("Error" & MhECode()) & " calling MhAtEquip"), 64, "Error!")  ' @1bc6
+        End ' 1337 清理跳轉（推測）  ' @1c20
+        ' End If/Else 標記（kind35）  ' @1c24
+    DType = EList.field_3de  ' @1c28
+    T = "A:"  ' @1c36
+    GoSub @1cfe  ' @1c46
+    T = "B:"  ' @1c4c
+    DType = EList.field_3e6  ' @1c5c
+    GoSub @1cfe  ' @1c6a
+    If (Combo1.ListCount = 0) Then  ' @1c70
+        MsgBox("There are no diskette drives available for formatting", 64, "Error!")  ' @1c84
+        End ' 1337 清理跳轉（推測）  ' @1ce2
+        ' End If/Else 標記（kind35）  ' @1ce6
+    Combo1.ListIndex = 0  ' @1cea
+    Label_1cf8:
+    Exit Sub  ' @1cf8
+    Select Case DType  ' @1d04
+        Case 1  ' @1d0e
+            Combo1.Method_4((T & " 360K")) ' 方法碼推測  ' @1d1e
+        Case 2  ' @1d44
+            Combo1.Method_4((T & " 1.2M")) ' 方法碼推測  ' @1d54
+        Case 3  ' @1d7a
+            Combo1.Method_4((T & " 720K")) ' 方法碼推測  ' @1d8a
+        Case 4  ' @1db0
+            Combo1.Method_4((T & " 1.4M")) ' 方法碼推測  ' @1dc0
+            ' Select dispatch 清理/Case 入口（Branch @1dee，非 End Select 本體）  ' @1de6
+            Return  ' @1dee
+    End Select  ' @1df2
+End Sub
+
+Sub Combo1_Click()  ' desc=2336
+    ' PROCENTRY 參數描述子  ' @1e07
+    T = Combo1.List(Combo1.ListIndex)  ' @1e13
+    D = Left$?(T, 4)  ' @1e2f
+    Select Case D  ' @1e43
+        Case 360  ' @1e4d
+            Capacity(0).Caption = "360K"  ' @1e61
+            Capacity(0).Value = True  ' @1e7d
+            Capacity(1).Visible = False  ' @1e91
+        Case 1.2  ' @1ea5
+            Capacity(0).Caption = "360K"  ' @1ebf
+            Capacity(1).Caption = "1.2MB"  ' @1edb
+            Capacity(1).Visible = True  ' @1ef9
+        Case 720  ' @1f0d
+            Capacity(0).Caption = "720K"  ' @1f21
+            Capacity(0).Value = True  ' @1f3d
+            Capacity(1).Visible = False  ' @1f51
+        Case 1.4  ' @1f65
+            Capacity(0).Caption = "720K"  ' @1f7f
+            Capacity(1).Caption = "1.44MB"  ' @1f9b
+            Capacity(1).Visible = True  ' @1fb9
+        Else: ' 未還原: DESC_ACCESS  ' @1fcd
+    End Select  ' @1fd5
+End Sub
+
+Sub DisableButtons()  ' desc=2382
+    ' PROCENTRY 參數描述子  ' @1fea
+    FormatButton.Enabled = False  ' @1ff6
+    OKButton.Enabled = False  ' @2006
+    For I = 0 To 2  ' @2016
+        Frame(I).Enabled = False  ' @2026
+    Next ' 本體跳回 @2026  ' @203c
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @2048
+End Sub
+
+Sub EnableButtons()  ' desc=2428
+    ' PROCENTRY 參數描述子  ' @205d
+    FormatButton.Enabled = True  ' @2069
+    OKButton.Enabled = True  ' @2079
+    For I = 0 To 2  ' @2089
+        Frame(I).Enabled = True  ' @2099
+    Next ' 本體跳回 @2099  ' @20af
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @20bb
+End Sub
+
+Sub ResetLabels()  ' desc=2474
+    ' PROCENTRY 參數描述子  ' @20d0
+    TrackNumber.Caption = ""  ' @20dc
+    HeadNumber.Caption = ""  ' @20f0
+    PercentComplete.Caption = ""  ' @2104
+    TrackNumber.Value = 0  ' @2118
+    PercentComplete.Value = 0  ' @2126
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @2134
+End Sub
+
+Sub Form_Resize()  ' desc=2520
+    ' PROCENTRY 參數描述子  ' @2149
+    If (WindowState <> 1) Then  ' @2155
+        Caption = "Wiz Format"  ' @2165
+        ' End If/Else 標記（kind35）  ' @217f
+    Me.Refresh()  ' @2183
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @218f
+End Sub
+
+Sub OKButton_Click()  ' desc=2566
+    ' PROCENTRY 參數描述子  ' @21a4
+    MousePointer = 11  ' @21b0
+    FFormat.Show/SetFocus ' 方法 kind24（推測）  ' @21bc
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @21c4
+End Sub
+
+Sub CancelButton_Click()  ' desc=2612
+    ' PROCENTRY 參數描述子  ' @21d9
+    If MhBreakFormat() Then  ' @21e5
+        ReportError()  ' @21f7
+        GoTo @223d  ' @21ff
+    Else
+    ResetLabels()  ' @2205
+    Message.Caption = ""  ' @220d
+    EnableButtons()  ' @2221
+    CancelButton.Enabled = False  ' @2229
+    ' End If/Else 標記（kind35）  ' @2239
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @223d
+End Sub
+
+Sub ReportError()  ' desc=2658
+    ' PROCENTRY 參數描述子  ' @2252
+    jcon = 16  ' @225e
+    ErrorNum = MhECode()  ' @2268
+    Select Case ErrorNum  ' @227a
+        Case (-257)  ' @2284
+            Beep()  ' @2298
+        Case (-256)  ' @22a6
+            e = "Nothing to Cancel"  ' @22ba
+            jcon = 64  ' @22da
+        Case (-255)  ' @22e4
+            e = "Operation Cancelled"  ' @22f8
+            jcon = 64  ' @231a
+        Case (-254)  ' @2324
+            e = "Disk not empty: can't Add System"  ' @2338
+        Case (-253)  ' @2366
+            e = "Can't use Target for System files"  ' @237a
+        Case (-252)  ' @23aa
+            e = "Couldn't locate System files"  ' @23be
+        Case (-31)  ' @23e8
+            e = "Internal error DPMI!"  ' @23fc
+        Case (-7)  ' @241e
+            e = "Wrong type of disk for drive"  ' @2430
+        Case (-6)  ' @245a
+            e = "Disk invalid or not present"  ' @246c
+        Case (-5)  ' @2496
+            e = "Can't format a Fixed disk"  ' @24a8
+        Case (-4)  ' @24d0
+            e = "Track 0 bad or wrong density"  ' @24e2
+        Case (-3), (-2)  ' @250c
+            e = "Disk bad in System area"  ' @252a
+        Case (-1)  ' @2550
+            e = "Too many bad areas on disk"  ' @2562
+        Case 8  ' @258a
+            e = "Insufficient memory"  ' @259a
+        Case 200 To 299, ?  ' @25bc
+            e = "Error reading boot track"  ' @25d2
+        Case 300 To 399, ?  ' @25f8
+            e = "Error writing boot track"  ' @260e
+        Case 1003  ' @2634
+            e = "Disk Write-Protected or removed"  ' @2646
+        Case 1006  ' @2674
+            e = "Disk changed or not found"  ' @2686
+        Case 1128  ' @26ae
+            e = "Drive not ready"  ' @26c0
+        Case Else  ' @26de
+            e = ("Error # " & MhHexStrInt(3, ErrorNum))  ' @26e6
+    End Select  ' @2710
+    MsgBox(e, jcon, "Format")  ' @2718
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @273c
+End Sub
+
+Sub about_Click()  ' desc=2704
+    ' PROCENTRY 參數描述子  ' @2751
+    FFormat.Show/SetFocus ' 方法 kind24（推測）  ' @275d
+    AboutWiz.Show()  ' @2765
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @2777
+End Sub
+
+Sub MenuHelp_Click(INDEX)  ' desc=2750
+    ' PROCENTRY 參數描述子  ' @278c
+    Dim HelpTopic As Long  ' @27a8
+    Dim Worked As Integer  ' @27b8
+    If (INDEX = 1) Then  ' @27ca
+        Worked = WinHelp(FFormat.hWnd, "WFORMAT.HLP", MAIN_INDEX, 0)  ' @27d8
+    ElseIf (INDEX = 2) Then  ' @281e
+        Worked = WinHelp(FFormat.hWnd, "", HELP_HELPONHELP, 0)  ' @2830
+        ' End If/Else 標記（kind35）  ' @286a
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @2870
+End Sub
+
+' ===== 模組 GLB (RCDATA id5) =====
+' === 模組初始化（GLB） ===
+    ' PROCINIT 模組初始化標記  ' @0292
+    ' ENDPROC  ' @029c
+
+Sub ExplodeForm(F, CenterFlag)  ' desc=304
+    ' PROCENTRY 參數描述子  ' @02af
+    Const STEPS = 25  ' @02cb
+    Const TRUE = -1  ' @02d7
+    Dim FRect As Static/Currency  ' @02e3
+    Dim FullWidth As Integer: Dim FullHeight As Integer  ' @02f3
+    Dim I As Integer  ' @030d
+    Dim X As Integer: Dim Y As Integer: Dim Cx As Integer: Dim Cy As Integer  ' @031d
+    Dim hDCScreen As Integer: Dim hBrush As Integer: Dim hOldBrush As Integer  ' @034b
+    GetWindowRect(F.Hwnd, FRect)  ' @0377
+    FullWidth = (FRect.field_586 - FRect.field_576)  ' @0391
+    FullHeight = (FRect.field_58e - FRect.field_57e)  ' @03ab
+    hDCScreen = GetDC(0)  ' @03cd
+    hBrush = CreateSolidBrush(F.BackColor)  ' @03e1
+    hOldBrush = SelectObject(hDCScreen, hBrush)  ' @03fd
+    For I = 1 To STEPS  ' @041d
+        Cx = (FullWidth * (I / STEPS))  ' @042f
+        Cy = (FullHeight * (I / STEPS))  ' @044f
+        If CenterFlag Then  ' @046f
+            X = (FRect.field_576 + ((FullWidth - Cx) / 2#))  ' @0479
+            Y = (FRect.field_57e + ((FullHeight - Cy) / 2#))  ' @049f
+            GoTo @04eb  ' @04c5
+    Else
+        X = FRect.field_576  ' @04cb
+        Y = FRect.field_57e  ' @04d9
+        ' End If/Else 標記（kind35）  ' @04e7
+        Rectangle(hDCScreen, X, Y, (X + Cx), (Y + Cy))  ' @04ed
+    Next ' 本體跳回 @042f  ' @051b
+    If (ReleaseDC(0, hDCScreen) = 0) Then  ' @052d
+        MsgBox("Unable to Release Device Context", 16)  ' @0549
+        ' End If/Else 標記（kind35）  ' @0583
+    DeleteObject(hBrush)  ' @0587
+    F.Visible = TRUE  ' @0599
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @05ab
+End Sub
+
+' ===== 模組 Wopen (RCDATA id6) =====
+' === 模組初始化（Wopen） ===
+    ' ENDPROC  ' @06bf
+
+Sub SSCommand1_Click(Index)  ' desc=2904
+    ' PROCENTRY 參數描述子  ' @06d2
+    Wopen.Show/SetFocus ' 方法 kind24（推測）  ' @06e6
+    Fformat.Show()  ' @06ee
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @0700
+End Sub
+
+Sub proc_2950()  ' desc=2950
+    ' PROCENTRY 參數描述子  ' @0715
+    End ' 1337 清理跳轉（推測）  ' @0721
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @0725
+End Sub
+
+Sub Form_Resize()  ' desc=2996
+    ' PROCENTRY 參數描述子  ' @073a
+    Print Me ' Print（推測）  ' @0746
+    Me.Print "       WIZ FORMAT Version 1.0"; ' Print（推測）  ' @074e
+    Print Me ' Print（推測）  ' @077e
+    Me.Print "This is an unlicensed copy of Wiz Format"; ' Print（推測）  ' @0786
+    Me.Print "to be used for evaluation only. Thank you"; ' Print（推測）  ' @07c0
+    Me.Print "for trying Wiz Format."; ' Print（推測）  ' @07fc
+    Print Me ' Print（推測）  ' @0824
+    Me.Print "    Price: $15.95, Includes manual, 3.5 or 5.25 disk and shipping. "; ' Print（推測）  ' @082c
+    Print Me ' Print（推測）  ' @0880
+    Me.Print "We accept Checks or Money Orders."; ' Print（推測）  ' @0888
+    Me.Print "        Payable to: WizSoft"; ' Print（推測）  ' @08bc
+    Print Me ' Print（推測）  ' @08ea
+    Me.Print "                  WizSoft" ' Print（推測）  ' @08f2
+    FontName = "Symbol"  ' @0920
+    Me.Print Chr$(212); ' Print（推測）  ' @0936
+    FontName = "Helv"  ' @0944
+    Me.Print "                  # M201"; ' Print（推測）  ' @095a
+    Me.Print "         15520 Mill Creek Blvd"; ' Print（推測）  ' @0984
+    Me.Print "         Mill Creek, WA 98012"; ' Print（推測）  ' @09b4
+    Me.Print "            (206)-338-3331"; ' Print（推測）  ' @09e4
+    Print Me ' Print（推測）  ' @0a10
+    ' 程序尾清理（epilogue，非 Return/Exit）  ' @0a1a
+End Sub
+
+

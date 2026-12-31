@@ -1,0 +1,13 @@
+samples 99
+errors []
+pool 1494
+typed 692 untyped 802
+untyped no calls 727
+untyped with calls 75
+untyped cats {'calls_but_any_position': 71, 'no_call_sites': 727, 'calls_no_arg_types': 4}
+typed with calls 692 typed zeroarg 77
+alias_stored values Counter({'False': 1494})
+alias_inferred 43
+transfer sources Counter({'D': 487, 'A': 125, 'C': 81, 'B': 67, 'E': 29, 'F': 13})
+position type/grade [(('Integer', '強推定'), 1122), (('String', '推定'), 567), (('Any', '推定'), 161), (('Long', '證實'), 92), (('Long', '推定'), 26)]
+written declare_census.json

@@ -1,0 +1,157 @@
+A LOAD_DESC_CURRENCY_B proven: {('Long', False, ('CALL_FRAME_PUSH',)): 1}
+A unproven: [('Spades27', 'seg7_Proc9', 6, [('LOAD_DESC_CURRENCY_B', 'CALL_FRAME_PUSH', 'CALL_PROC_C')]), ('Spades27', 'seg13_Proc0', 2, [('LOAD_DESC_CURRENCY_B', 'LOAD_LOCAL_ADDR_C', 'STORE_FIELD_DWORD')]), ('Spades27', 'frmAbout_Proc6', 1, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_DIV')]), ('Spades27', 'frmAbout_Proc7', 1, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_MOD')]), ('Spades27', 'frmTabDlg_Proc0', 3, [('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS')])]
+E unproven slots (census v37): 41
+   ('3DXWD.EXE', 'Message_Proc4', 2, None, [('LOAD_DESC_C', 'ASSIGN_REF_MODE7', 'BOS')])
+   ('GroceryManager202', 'seg4_Proc2', 1, None, [('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR')])
+   ('GroceryManager202', 'seg4_Proc13', 1, None, [('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR'), ('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR')])
+   ('GroceryManager202', 'seg4_Proc22', 2, None, [('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR'), ('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR')])
+   ('GroceryManager202', 'seg4_Proc32', 1, None, [('LOAD_FIELD_DWORD', 'PUSH_TYPE_8003', 'FOR_VARIANT'), ('LOAD_LOCAL_LONG', 'PUSH_0B', 'STORE_LOCAL_ADDR')])
+   ('GroceryManager202', 'seg4_Proc40', 2, None, [('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR'), ('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR')])
+   ('GroceryManager202', 'seg4_Proc45', 1, None, [('LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR', 'LOAD_GLOBAL_INT_DEREF')])
+   ('GroceryManager202', 'seg4_Proc45', 2, None, [('LOAD_LOCAL_LONG', 'LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR')])
+   ('GroceryManager202', 'seg4_Proc46', 1, None, [('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR'), ('STORE_FIELD_SINGLE', 'BOS48', 'LOAD_LOCAL_SINGLE_B')])
+   ('Spades27', 'seg5_Proc16', 4, None, [('LOAD_DESC_C', 'LOAD_DESC_C', 'LOAD_DESC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'LOAD_DESC_C'), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C')])
+   ('Spades27', 'seg5_Proc19', 2, 'placeholder', [])
+   ('Spades27', 'seg7_Proc9', 6, None, [('LOAD_DESC_CURRENCY_B', 'CALL_FRAME_PUSH', 'CALL_PROC_C')])
+   ('Spades27', 'seg8_Proc2', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST')])
+   ('Spades27', 'seg13_Proc0', 2, None, [('LOAD_DESC_CURRENCY_B', 'LOAD_LOCAL_ADDR_C', 'STORE_FIELD_DWORD')])
+   ('Spades27', 'frmAbout_Proc6', 1, None, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_DIV')])
+   ('Spades27', 'frmAbout_Proc7', 1, None, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_MOD')])
+   ('Spades27', 'frmTabDlg_Proc0', 3, None, [('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS'), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS')])
+   ('GradeBook302', 'seg4_Proc11', 1, None, [('LOAD_DESC_C', 'LOAD_DESC_C', 'FILECOPY_STMT')])
+   ('GradeBook302', 'seg5_Proc19', 1, None, [('LOAD_DESC_C', 'LOAD_LOCAL_INT', 'LOAD_DESC_FARREF')])
+   ('Measures11', 'seg5_Proc2', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_STRING_INLINE')])
+   ('Measures11', 'seg5_Proc3', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST')])
+   ('Measures11', 'seg5_Proc10', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc11', 1, None, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP')])
+   ('Measures11', 'seg5_Proc14', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C'), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc14', 2, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR'), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc14', 4, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_VARIANT_REF')])
+   ('Measures11', 'seg5_Proc14', 7, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH'), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH')])
+   ('Measures11', 'seg5_Proc16', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc16', 2, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH')])
+   ('Measures11', 'seg5_Proc16', 3, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc16', 4, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc18', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C')])
+   ('Measures11', 'seg5_Proc19', 1, None, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP')])
+   ('Measures11', 'seg5_Proc22', 1, None, [('LOAD_DESC_C', 'LTRIM_FN', 'STORE_DESC_STRING_B'), ('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C')])
+   ('Measures11', 'seg5_Proc25', 1, None, [('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C'), ('LOAD_DESC_C', 'UCASE_FN', 'TAG_STRING_B'), ('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C')])
+   ('Measures11', 'seg5_Proc27', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_STRING_INLINE')])
+   ('Measures11', 'seg5_Proc28', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST')])
+   ('Measures11', 'seg5_Proc30', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR')])
+   ('Measures11', 'seg5_Proc36', 1, None, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP')])
+   ('Measures11', 'seg5_Proc41', 1, None, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR')])
+   ('Measures11', 'seg5_Proc43', 1, None, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP')])
+E ctx: [(('LOAD_DESC_C', 'RUNTIME_CALL_FRAME'), 20), (('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR'), 8), (('LOAD_DESC_C', 'LOAD_DESC_C'), 8), (('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER'), 4), (('LOAD_DESC_C', 'LOAD_DESC_FARREF_C'), 4), (('LOAD_DESC_C', 'CALL_PROC_C'), 3), (('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST'), 2), (('LOAD_DESC_C', 'ASSIGN_REF_MODE7'), 1), (('LOAD_FIELD_DWORD', 'PUSH_TYPE_8003'), 1), (('LOAD_LOCAL_LONG', 'PUSH_0B'), 1), (('LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR'), 1), (('LOAD_LOCAL_LONG', 'LOAD_LOCAL_LONG'), 1), (('STORE_FIELD_SINGLE', 'BOS48'), 1), (('NO_ACCESS',), 1), (('LOAD_DESC_CURRENCY_B', 'CALL_FRAME_PUSH'), 1), (('LOAD_DESC_CURRENCY_B', 'LOAD_LOCAL_ADDR_C'), 1), (('LOAD_DESC_C', 'LOAD_LOCAL_INT'), 1), (('LOAD_DESC_C', 'LTRIM_FN'), 1), (('LOAD_DESC_C', 'UCASE_FN'), 1)]
+
+B caller addr markers:
+  ('LOAD_LOCAL_ADDR_C', 'Integer', True, ('Integer',)) 187 [('ACCORD.EXE', 'OptionsCompressed_Click', 'seg4_Proc3', 1, [120], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_INT']), ('Spades27', 'seg5_Proc3', 'seg5_Proc8', 1, [344], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_INT'])]
+  ('LOAD_LOCAL_ADDR_C', 'Single', False, ('Single',)) 123 [('3DXWD.EXE', 'seg6_Proc8', 'seg5_Proc0', 10, [406], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_SINGLE']), ('3DXWD.EXE', 'seg6_Proc8', 'seg5_Proc0', 11, [408], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_SINGLE'])]
+  ('LOAD_LOCAL_ADDR_B', 'Integer', True, ('Integer',)) 31 [('FS.EXE', 'seg4_Proc0', 'seg4_Proc21', 1, [222], ['LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_INT']), ('FS.EXE', 'seg4_Proc0', 'seg4_Proc21', 1, [222], ['LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_INT'])]
+  ('LOAD_LOCAL_ADDR_C', 'UNPROVEN', None, None) 19 [('Spades27', 'seg5_Proc9', 'seg7_Proc9', 6, [432], ['LOAD_LOCAL_ADDR_C', 'STORE_LOCAL_DWORD_DESC']), ('Spades27', 'seg5_Proc9', 'seg7_Proc9', 6, [432], ['LOAD_LOCAL_ADDR_C', 'STORE_LOCAL_DWORD_DESC'])]
+  ('LOAD_GLOBAL_ADDR_C', 'Integer', True, ()) 14 [('Spades27', 'cmdApply_Click', 'seg11_Proc3', 1, [36], []), ('GradeBook302', 'AddButton_Click', 'seg7_Proc10', 1, [28], ['LOAD_DESC_WORD', 'STORE_DESC_WORD'])]
+  ('LOAD_LOCAL_ADDR_C', 'Variant', True, ('Integer',)) 12 [('AMAZONS.EXE', 'Form1_Proc7', 'Form1_Proc4', 1, [346], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_INT', 'STORE_LOCAL_INT_C']), ('AMAZONS.EXE', 'Form1_Proc7', 'Form1_Proc4', 2, [352], ['LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_INT', 'STORE_LOCAL_INT_C'])]
+  ('LOAD_GLOBAL_ADDR_C', 'String', False, ('String',)) 10 [('DBLMATCH.EXE', 'Double_Match_Proc16', 'Double_Match_Proc2', 2, [330], ['STORE_DESC_STRING']), ('DBLMATCH.EXE', 'Double_Match_Proc16', 'Double_Match_Proc2', 2, [330], ['STORE_DESC_STRING'])]
+  ('LOAD_GLOBAL_ADDR_C', 'Single', False, ('Single',)) 8 [('GradeBook302', 'Combo1_Click', 'seg4_Proc42', 2, [28], ['LOAD_DESC_SINGLE_B2']), ('GradeBook302', 'Combo1_Click', 'seg4_Proc42', 3, [32], ['LOAD_DESC_SINGLE_B2'])]
+  ('LOAD_LOCAL_ADDR_B', 'Integer', True, ()) 7 [('GroceryManager202', 'seg4_Proc1', 'seg4_Proc10', 2, [520], ['LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_LONG_B']), ('GroceryManager202', 'seg4_Proc1', 'seg4_Proc10', 2, [536], ['LOAD_LOCAL_ADDR_B', 'LOAD_LOCAL_LONG_B'])]
+  ('LOAD_GLOBAL_ADDR_B', 'String', False, ()) 6 [('GroceryManager202', 'cmbName_Click', 'seg4_Proc11', 2, [260], []), ('GroceryManager202', 'cmbName_Click', 'seg4_Proc11', 2, [260], [])]
+  ('LOAD_GLOBAL_ADDR_B', 'UNPROVEN', None, None) 4 [('GroceryManager202', 'seg4_Proc1', 'seg4_Proc13', 1, [86], []), ('GroceryManager202', 'seg4_Proc1', 'seg4_Proc13', 1, [86], [])]
+  ('LOAD_GLOBAL_ADDR_C', 'Single', False, ()) 4 [('GradeBook302', 'Combo1_Click', 'seg4_Proc42', 4, [36], []), ('GradeBook302', 'Combo1_Click', 'seg4_Proc42', 5, [40], [])]
+  ('LOAD_LOCAL_ADDR_C', 'Integer', True, ()) 3 [('Spades27', 'seg5_Proc17', 'seg5_Proc12', 2, [646], ['LOAD_LOCAL_ADDR_C']), ('Spades27', 'seg5_Proc42', 'seg5_Proc12', 2, [1140], ['LOAD_LOCAL_ADDR_C'])]
+  ('LOAD_GLOBAL_ADDR_B', 'Single', False, ()) 2 [('GroceryManager202', 'seg4_Proc1', 'seg4_Proc46', 2, [102], []), ('GroceryManager202', 'seg4_Proc1', 'seg4_Proc46', 2, [102], [])]
+
+C bound event frame/shapes:
+  (0, 0, ()) 2162
+  (4, 1, ('Integer',)) 468
+  (8, 2, ('Integer', 'Integer')) 94
+  (12, 3, ('Integer', 'Integer', 'Integer')) 5
+  (12, 3, ('Object', 'Single', 'Single')) 14
+  (16, 4, ('Integer', 'Integer', 'Single', 'Single')) 169
+  (16, 4, ('Integer', 'Object', 'Single', 'Single')) 23
+  (16, 4, ('Object', 'Single', 'Single', 'Integer')) 5
+  (20, 5, ('Integer', 'Integer', 'Integer', 'Single', 'Single')) 46
+  (20, 5, ('Integer', 'Object', 'Single', 'Single', 'Integer')) 6
+C orphans (no event, no calls, frame>0): 80
+   ('HANGEM.EXE', 'Hangem1_Proc22', 4, 0, 0, 1, 4)
+   ('FS.EXE', 'seg4_Proc14', 8, 0, 0, 1, 16)
+   ('NEDWORLD.EXE', 'seg4_Proc1', 4, 0, 0, 1, 103)
+   ('KINGCORN.EXE', 'seg4_Proc3', 8, 0, 0, 258, 13)
+   ('3DXWD.EXE', 'seg4_Proc2', 8, 0, 0, 1, 86)
+   ('3DXWD.EXE', 'seg4_Proc3', 4, 0, 0, 1026, 81)
+   ('3DXWD.EXE', 'seg4_Proc6', 8, 0, 0, 1, 84)
+   ('AMAZONS.EXE', 'Form1_Proc14', 4, 0, 0, 1, 25)
+   ('CLOCKSOL.EXE', 'CSOPEN_Proc25', 4, 0, 0, 1, 20)
+   ('FootBall10', 'seg4_Proc1', 4, 0, 0, 514, 22)
+   ('FootBall10', 'seg4_Proc8', 8, 0, 3, 1538, 60)
+   ('FootBall10', 'seg4_Proc10', 8, 0, 3, 1538, 56)
+   ('FootBall10', 'MainWindow_Proc15', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc16', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc18', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc19', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc21', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc22', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc24', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc25', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc27', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc28', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc30', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc31', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc33', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc34', 16, 0, 0, 2049, 4)
+   ('FootBall10', 'MainWindow_Proc38', 8, 8, 0, 2049, 33)
+   ('FootBall10', 'MainWindow_Proc46', 8, 8, 0, 2049, 33)
+   ('FootBall10', 'OrderForm_Proc12', 4, 0, 0, 1, 19)
+   ('FootBall10', 'OrderForm_Proc13', 4, 8, 0, 1, 34)
+   ('GroceryManager202', 'seg4_Proc48', 4, 0, 1, 1, 71)
+   ('GroceryManager202', 'frmGroceryManager_Proc18', 4, 0, 2, 1, 239)
+   ('GroceryManager202', 'frmGroceryManager_Proc19', 4, 0, 0, 1, 50)
+   ('GroceryManager202', 'frmGroceryManager_Proc21', 4, 0, 0, 1, 7)
+   ('GroceryManager202', 'frmGroceryManager_Proc22', 4, 8, 4, 1, 756)
+   ('GroceryManager202', 'frmGroceryManager_Proc25', 4, 8, 5, 1, 234)
+   ('GroceryManager202', 'frmGroceryManager_Proc26', 4, 8, 0, 1, 111)
+   ('GroceryManager202', 'frmGroceryManager_Proc27', 4, 0, 2, 1, 180)
+   ('GroceryManager202', 'frmGroceryManager_Proc28', 4, 0, 0, 1, 7)
+   ('GroceryManager202', 'frmGroceryManager_Proc29', 4, 0, 0, 1, 7)
+   ('GroceryManager202', 'frmGroceryManager_Proc30', 4, 0, 0, 1, 7)
+   ('GroceryManager202', 'frmGroceryManager_Proc31', 4, 0, 0, 1, 21)
+   ('GroceryManager202', 'frmGroceryManager_Proc32', 4, 0, 0, 1, 7)
+   ('GroceryManager202', 'frmGroceryManager_Proc33', 4, 8, 0, 1, 52)
+   ('WinBond31a', 'ee2_Proc20', 8, 0, 0, 1, 8)
+   ('WinBond31a', 'ee2_Proc24', 8, 0, 0, 1, 8)
+   ('ViaPrint', 'seg5_Proc16', 2, 0, 3, 1, 105)
+   ('PrintSwitch13', 'seg5_Proc2', 12, 0, 0, 2049, 12)
+   ('CardsMore25', 'Bizcard_Proc0', 4, 8, 0, 1, 13)
+   ('CardsMore25', 'Bizcard_Proc24', 4, 8, 0, 1, 27)
+   ('CardsMore25', 'Bizcard_Proc25', 4, 8, 0, 1, 32)
+   ('CardsMore25', 'Bizcard_Proc26', 4, 8, 0, 1, 123)
+   ('CardsMore25', 'Bizcard_Proc27', 4, 8, 0, 1, 17)
+   ('CardsMore25', 'Bizcard_Proc61', 16, 0, 0, 1, 9)
+   ('CardsMore25', 'Bizcard_Proc89', 4, 0, 0, 1, 6)
+   ('CardsMore25', 'Bizcard_Proc92', 4, 0, 2, 1, 162)
+   ('CardsMore25', 'Bizcard_Proc96', 4, 0, 0, 1, 29)
+   ('CardsMore25', 'Bizcard_Proc100', 4, 0, 0, 1, 41)
+   ('CardsMore25', 'Bizcard_Proc138', 16, 0, 0, 1, 9)
+   ('CardsMore25', 'Editorform_Proc0', 20, 0, 0, 1, 27)
+   ('Measures11', 'seg5_Proc1', 4, 0, 2, 1794, 96)
+   ('Measures11', 'seg5_Proc2', 4, 0, 0, 1, 33)
+   ('Measures11', 'seg5_Proc3', 4, 0, 0, 1, 29)
+   ('Measures11', 'seg5_Proc7', 4, 0, 1, 258, 107)
+   ('Measures11', 'seg5_Proc9', 4, 0, 1, 258, 67)
+   ('Measures11', 'seg5_Proc11', 8, 0, 3, 1538, 91)
+   ('Measures11', 'seg5_Proc14', 28, 0, 0, 1, 63)
+   ('Measures11', 'seg5_Proc16', 16, 0, 0, 1, 21)
+   ('Measures11', 'seg5_Proc19', 8, 0, 2, 1538, 26)
+   ('Measures11', 'seg5_Proc22', 12, 0, 3, 258, 191)
+   ('Measures11', 'seg5_Proc25', 8, 0, 3, 258, 247)
+   ('Measures11', 'seg5_Proc27', 4, 0, 0, 1, 32)
+   ('Measures11', 'seg5_Proc28', 4, 0, 0, 1, 28)
+   ('Measures11', 'seg5_Proc30', 8, 0, 0, 258, 26)
+   ('Measures11', 'seg5_Proc32', 4, 0, 1, 258, 104)
+   ('Measures11', 'seg5_Proc34', 4, 0, 1, 258, 67)
+   ('Measures11', 'seg5_Proc36', 8, 0, 3, 1538, 91)
+   ('Measures11', 'seg5_Proc40', 4, 0, 0, 1, 11)
+   ('Measures11', 'seg5_Proc41', 8, 0, 0, 258, 34)
+   ('Measures11', 'seg5_Proc43', 8, 0, 1, 258, 27)
+
+D param LOAD_LOCAL_LONG -> Declare position:
+written gt_census_v39.json

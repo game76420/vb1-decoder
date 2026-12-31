@@ -1,0 +1,1418 @@
+diff --git a/vb1_decoder.py b/vb1_decoder.py
+index 120e4ff..2061687 100644
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -254,9 +254,9 @@ def _load_runtime(runtime_path, vb_version):
+     if vb_version == 1:
+         handlers = HandlerTable(dll_data)
+     elif vb_version == 4:
+-        # 第三十八輪 F：VB40016 無 VB3 式 NEXT dispatch，
+-        # handler 模擬未實作，僅配對驗證（operand 長度未解）
+-        handlers = _Vb4RuntimeInfo()
++        # 第三十九輪 A：VB40016 seg4 direct-threaded handler，
++        # token=handler offset，live 符號模擬 operand 長度
++        handlers = _Vb4RuntimeInfo(dll_data)
+     else:
+         handlers = Vb23Handler(dll_data, vb_version)
+     info = {
+@@ -2865,7 +2865,9 @@ def render_pseudo(report):
+              "offset 為模組/segment 內偏移。"]
+     if ver == 4:
+         lines.append("' VB4 16-bit：表單/控制項/公開成員名證實；"
+-                     "p-code 程序體敘述未解，僅骨架註解，不猜。")
++                     "p-code 程序體已實解（token 對齊/語意分級見"
++                     "報告），程序名/簽名/member 名未解以身分名標示，"
++                     "推定/未知逐行 partial，不猜。")
+     if ver in (2, 3):
+         lines.append("' 程序名：事件處理器為控制項真名_事件推定名，其餘"
+                      "模組+序號推定（原名不在 exe 內，直接還原 0%）；"
+@@ -22091,11 +22093,1105 @@ def _vb23_declare_transfer_apply(hit, nargs, frame, arg_types,
+ #   本輪未解，明標 partial，不以 VB3 表冒充。
+ # ===========================================================================
+ 
++# --- 第三十九輪 A：VB4 16-bit p-code 核心 ---
++# 證據（VB40016.DLL seg4 靜態反組譯，只靜態分析未執行）：
++# - ProcCallEngine(ord186 seg4:0xe4d)/MethCallEngine(ord199 seg4:0xe40)：
++#   ax=descriptor offset、dx=segment selector（載入 patch）、
++#   si=ax-WORD[ax+4]、cx=WORD[ax+2] frame 檢查，add si,2; jmp [si-2]。
++#   故 p-code stream=[ax-WORD[ax+4], ax)，token=seg4 handler near offset，
++#   direct-threaded NEXT=add si,N; jmp WORD PTR [si-2]（ff 64 fe，seg4 共 433 處）。
++# - proc thunk stride 0x16：b9 cx 3d33c9 b8 ax ba dx ea ptr 00*5；
++#   descriptor 驗證：WORD[ax-2]=0x1069(ExitProc)、WORD[ax] in 4..28 step4、
++#   WORD[ax+6] in 22..50 step4、0<WORD[ax+4]<=ax，且跨 movable segment
++#   候選唯一才 resolved；不唯一/無候選明標 unresolved，不猜 segment。
++# - operand 長度由 handler 符號模擬 SI 推進 (const,coeff) 推導
++#   （advance=const+coeff*operand_word0，oplen=advance-2）；
++#   有 runtime 時 live simulation，否則用下方由 VB40016.DLL 靜態模擬
++#   產生的 embedded 表（313 個已觀察 proven token）。branch token
++#   0x1474/0x147c/0x148b/0x3d79 operand 為 signed branch offset，
++#   線性 oplen=2。DP tiling 由 proc end 往回最大化 proven token。
++# - 語意表逐項分證實/推定；推定與未知不計入 restored。
++_VB4_BRANCH_TOKENS = {0x1474, 0x147C, 0x148B, 0x3D79}
++_VB4_OPLEN_EMBEDDED = {
++0xf92:((2,0),),
++0x1077:((2,0),),
++0x1095:((2,0),),
++0x10a9:((2,0),),
++0x10b9:((2,0),),
++0x10ec:((2,0),),
++0x1165:((0,0),),
++0x11c5:((0,0),),
++0x11e2:((0,0),),
++0x1207:((0,0),),
++0x1234:((0,0),),
++0x125f:((0,0),),
++0x127c:((0,0),),
++0x12a1:((0,0),),
++0x13b4:((0,0),),
++0x13c3:((10,0),),
++0x13c8:((10,0),),
++0x1428:((4,0),),
++0x1474:((2,0),),
++0x147c:((2,0),),
++0x148b:((2,0),),
++0x14be:((2,0),),
++0x14c1:((2,0),),
++0x158b:((4,0),),
++0x15a3:((4,0),),
++0x15a8:((4,0),),
++0x161e:((8,0),),
++0x1670:((4,0),),
++0x1675:((8,0),),
++0x1739:((0,0),),
++0x1742:((0,0),),
++0x174f:((0,0),),
++0x17f4:((0,0),),
++0x1811:((0,0),),
++0x1826:((0,0),),
++0x1830:((0,0),),
++0x1849:((0,0),),
++0x185e:((0,0),),
++0x1869:((0,0),),
++0x1876:((0,0),),
++0x188f:((0,0),),
++0x1899:((0,0),),
++0x194a:((0,0),),
++0x1965:((0,0),),
++0x1980:((0,0),),
++0x1995:((0,0),),
++0x19a6:((0,0),),
++0x19e7:((0,0),),
++0x1a26:((0,0),),
++0x1a55:((2,0),),
++0x1aaa:((2,0),),
++0x1ac3:((2,0),),
++0x1ac8:((2,0),),
++0x1acd:((2,0),),
++0x1adc:((2,0),),
++0x1aee:((2,0),),
++0x1b02:((2,0),),
++0x1b26:((0,0),),
++0x1b49:((0,0),),
++0x1b5d:((0,0),),
++0x1c12:((0,0),),
++0x1c25:((0,0),),
++0x1c53:((0,0),),
++0x1ca3:((2,0),),
++0x1cbd:((4,0),),
++0x1db6:((2,0),),
++0x1dca:((0,0),),
++0x1ddb:((0,0),),
++0x1de6:((0,0),),
++0x1e19:((0,0),),
++0x1e71:((0,0),),
++0x1f57:((0,0),),
++0x2047:((2,0),),
++0x2051:((2,0),),
++0x205e:((2,0),),
++0x2065:((2,0),),
++0x2072:((2,0),),
++0x2085:((2,0),),
++0x2090:((2,0),),
++0x209b:((2,0),),
++0x20a7:((0,0),),
++0x20c4:((2,0),),
++0x20ce:((2,0),),
++0x20db:((2,0),),
++0x20ee:((2,0),),
++0x20fc:((2,0),),
++0x212b:((0,0),),
++0x21ee:((2,0),),
++0x21f7:((2,1),),
++0x220b:((2,1),),
++0x2214:((2,0),),
++0x2265:((2,1),),
++0x226e:((2,0),),
++0x2315:((4,0),),
++0x2330:((4,0),),
++0x234c:((4,0),),
++0x235e:((4,0),),
++0x25a7:((0,0),(2,0),(4,0)),
++0x28ac:((2,0),),
++0x28c0:((2,0),),
++0x28f0:((2,0),),
++0x28fe:((2,0),),
++0x2905:((2,0),),
++0x290c:((2,0),),
++0x2911:((2,0),),
++0x2916:((2,0),),
++0x2925:((2,0),),
++0x2960:((2,0),),
++0x2965:((2,0),),
++0x296a:((2,0),),
++0x296f:((2,0),),
++0x297e:((2,0),),
++0x2983:((2,0),),
++0x29bc:((2,0),),
++0x29c9:((2,0),),
++0x29f3:((2,0),),
++0x2a1d:((2,0),),
++0x2a2a:((2,0),),
++0x2a76:((0,0),),
++0x2ba0:((4,0),),
++0x2bb4:((4,0),),
++0x2bec:((4,0),),
++0x2c01:((4,0),),
++0x2c2b:((4,0),),
++0x2c3f:((4,0),),
++0x2c57:((4,0),),
++0x2c77:((4,0),),
++0x2c79:((4,0),),
++0x2ca7:((4,0),),
++0x2d58:((6,0),),
++0x2df2:((4,0),),
++0x2e65:((0,0),),
++0x2f9d:((6,0),),
++0x2fc4:((6,0),),
++0x2fe4:((8,0),),
++0x3009:((6,0),),
++0x3029:((4,0),),
++0x3213:((2,0),),
++0x321b:((0,0),),
++0x3223:((0,0),),
++0x322b:((0,0),),
++0x3233:((0,0),),
++0x323b:((0,0),),
++0x3243:((0,0),),
++0x324b:((0,0),),
++0x3253:((0,0),),
++0x325b:((0,0),),
++0x3263:((0,0),),
++0x326b:((0,0),),
++0x3283:((4,0),),
++0x328f:((0,0),),
++0x32bf:((8,0),),
++0x32c8:((2,1),),
++0x32e5:((2,0),),
++0x32e9:((2,0),),
++0x32f4:((2,0),),
++0x32f6:((2,0),),
++0x3308:((2,1),),
++0x332c:((4,0),),
++0x3344:((6,0),),
++0x3360:((10,0),),
++0x3398:((0,0),),
++0x33a3:((0,0),),
++0x33b2:((0,0),),
++0x33bd:((0,0),),
++0x33cd:((0,0),),
++0x33d8:((0,0),),
++0x3485:((0,0),),
++0x3530:((0,0),),
++0x3547:((0,0),),
++0x3555:((0,0),),
++0x3585:((0,0),),
++0x359c:((0,0),),
++0x35aa:((0,0),),
++0x35dd:((0,0),),
++0x35f3:((0,0),),
++0x3631:((0,0),),
++0x364b:((0,0),),
++0x366e:((0,0),),
++0x3684:((0,0),),
++0x36b9:((0,0),),
++0x371a:((2,0),),
++0x3728:((2,0),),
++0x3772:((2,0),),
++0x3790:((2,0),),
++0x379e:((2,0),),
++0x3807:((4,0),),
++0x381d:((4,0),),
++0x388d:((4,0),),
++0x38ba:((4,0),),
++0x38d0:((4,0),),
++0x394b:((2,0),),
++0x3956:((0,0),),
++0x3989:((2,0),),
++0x3997:((2,0),),
++0x3a55:((2,0),),
++0x3aa9:((4,0),),
++0x3ae5:((4,0),),
++0x3af5:((4,0),),
++0x3b09:((4,0),),
++0x3b25:((0,0),),
++0x3b31:((8,0),),
++0x3b4c:((4,0),),
++0x3b71:((8,0),),
++0x3b8c:((4,0),),
++0x3ccc:((4,0),),
++0x3d49:((2,0),),
++0x3d79:((2,0),),
++0x3deb:((0,0),),
++0x3e0e:((4,0),),
++0x3e32:((0,0),),
++0x3e57:((4,0),),
++0x3eff:((2,0),),
++0x3f0f:((2,0),),
++0x3f37:((4,0),),
++0x3f48:((4,0),),
++0x3f56:((0,0),),
++0x3f6f:((4,0),),
++0x3f96:((2,0),),
++0x3fa2:((2,0),),
++0x3fe6:((2,0),),
++0x3ff3:((4,0),),
++0x4006:((4,0),),
++0x4016:((0,0),),
++0x4025:((2,0),),
++0x402e:((2,0),),
++0x4062:((2,0),),
++0x408d:((4,0),),
++0x409d:((4,0),),
++0x40ec:((4,0),),
++0x40f0:((4,0),),
++0x4107:((2,0),),
++0x4110:((2,0),),
++0x4118:((2,0),),
++0x4121:((2,0),),
++0x413d:((4,0),),
++0x436c:((2,0),),
++0x439c:((2,0),),
++0x43d2:((2,0),),
++0x4438:((4,0),),
++0x444e:((0,0),),
++0x44ec:((4,0),),
++0x44ff:((0,0),),
++0x4574:((2,0),),
++0x4578:((2,0),),
++0x45c9:((0,0),),
++0x4618:((0,0),),
++0x4623:((0,0),),
++0x462e:((0,0),),
++0x464f:((2,0),),
++0x4667:((0,0),),
++0x466a:((0,0),),
++0x4687:((0,0),),
++0x468c:((0,0),),
++0x469d:((0,0),),
++0x46a0:((0,0),),
++0x46ae:((0,0),),
++0x46bd:((0,0),),
++0x46c2:((0,0),),
++0x46e4:((0,0),),
++0x46f3:((0,0),),
++0x470c:((0,0),),
++0x472b:((0,0),),
++0x473b:((0,0),),
++0x4750:((0,0),),
++0x477a:((0,0),),
++0x478a:((0,0),),
++0x479d:((0,0),),
++0x47c5:((0,0),),
++0x47d5:((0,0),),
++0x47ea:((0,0),),
++0x4856:((0,0),),
++0x491c:((0,0),),
++0x492c:((2,0),),
++0x4958:((2,0),),
++0x4998:((0,0),),
++0x4a34:((0,0),)
++}
++_VB4_RET_TOKENS = {0x0,0x6,0x2e,0x4b,0x52,0x84,0x114,0x336,0x338,0x38a,0x390,0x648,0xbd0,0x1069,0x25a7,0x5920,0x6120,0x6148,0x6320,0x6361,0x6420,0x646e,0x6472,0x6568,0x6569,0x666f,0x6c20,0x6c73,0x7227,0x7265,0x7365,0x736d,0x7461,0x756c,0x756f,0x7720,0x776f}
++
++# token -> (kind, label, confidence)；label 為 handler 行為，證實=handler
++# 反組譯直接支持，推定=精確 Basic 語意/身分未定案（不計 restored）。
++_VB4_SEMANTICS = {
++    0x0F92: ("bos", "BOS/line marker", "證實"),
++    0x1069: ("exit", "ExitProc", "證實"),
++    0x1474: ("goto", "GoTo", "證實"),
++    0x147C: ("if_true", "If True Then GoTo", "證實"),
++    0x148B: ("if_false", "If False Then GoTo", "證實"),
++    0x3D79: ("branch_error", "On Error/Resume branch", "推定"),
++    0x3D49: ("on_error", "On Error 設定", "推定"),
++    0x1675: ("call_vtable", "vtable/method call", "證實"),
++    0x1670: ("call", "call", "證實"),
++    0x161E: ("call_this", "this vtable call", "證實"),
++    0x158B: ("call_far", "runtime far call", "推定"),
++    0x15A3: ("call_far", "runtime far call (push ax)", "推定"),
++    0x15A8: ("call_far", "runtime far call (push dx:ax)", "推定"),
++    0x209B: ("push_local_addr", "push local address", "證實"),
++    0x394B: ("push_local_addr", "push local address", "證實"),
++    0x3EFF: ("load_obj_local", "load object from local", "證實"),
++    0x20A7: ("load_this", "load this", "證實"),
++    0x3F48: ("load_obj_global", "load global object", "證實"),
++    0x4006: ("load_obj_global", "load global object", "推定"),
++    0x3F37: ("load_obj_local_off", "load object local+offset", "證實"),
++    0x3F0F: ("load_obj_local", "load object from local", "證實"),
++    0x408D: ("load_obj_member", "load global object member", "推定"),
++    0x409D: ("load_obj_member", "load local object member", "推定"),
++    0x44EC: ("load_obj_member", "load member object", "推定"),
++    0x3772: ("push_member_addr", "push member address", "證實"),
++    0x388D: ("push_member_addr", "push member address", "證實"),
++    0x3AF5: ("load_member_obj", "load member object", "證實"),
++    0x3AE5: ("load_member_obj_push", "load member object (push)", "證實"),
++    0x32C8: ("lit_str", "string literal", "證實"),
++    0x3213: ("lit_imm16", "Integer literal", "證實"),
++    0x3283: ("lit_imm32", "Long literal", "證實"),
++    0x3273: ("lit_imm64", "8-byte literal", "推定"),
++    0x3308: ("lit_var_str", "Variant String literal", "證實"),
++    0x332C: ("lit_var_int", "Variant Integer literal", "證實"),
++    0x331C: ("lit_var_byte", "Variant Byte literal", "推定"),
++    0x32F6: ("lit_var_error", "Variant Error literal", "推定"),
++    0x3360: ("lit_var_typed", "Variant literal type5", "推定"),
++    0x3365: ("lit_var_typed", "Variant literal type7", "推定"),
++    0x336A: ("lit_var_typed", "Variant literal type6", "推定"),
++    0x226E: ("release_obj", "release object local", "證實"),
++    0x2265: ("release_obj_multi", "release object locals", "證實"),
++    0x21EE: ("release_variant", "release Variant local", "證實"),
++    0x21F7: ("release_variant_multi", "release Variant locals", "證實"),
++    0x2214: ("release_string", "release String local", "證實"),
++    0x220B: ("release_string_multi", "release String locals", "證實"),
++    0x2047: ("load_local", "push word local", "證實"),
++    0x2051: ("load_local", "push dword local", "證實"),
++    0x205E: ("load_local_move", "push dword local and clear", "證實"),
++    0x2072: ("load_local", "push 8-byte local", "推定"),
++    0x2085: ("load_local_float", "fld Single local", "證實"),
++    0x2090: ("load_local_float", "fld Double local", "證實"),
++    0x2BA0: ("load_global", "push global word", "證實"),
++    0x2BB4: ("load_global", "push global dword", "證實"),
++    0x2BEC: ("load_global_float", "fld Single global", "推定"),
++    0x2C01: ("load_global_float", "fld Double global", "推定"),
++    0x2C2B: ("store_global", "store global word", "證實"),
++    0x2C3F: ("store_global", "store global dword", "推定"),
++    0x2CA7: ("push_global_addr", "push global address", "證實"),
++    0x20C4: ("store_local", "store word local", "證實"),
++    0x20CE: ("store_local", "store dword local", "推定"),
++    0x20DB: ("store_local", "store 8-byte local", "推定"),
++    0x3807: ("load_member", "push member word", "證實"),
++    0x381D: ("load_member", "push member dword", "證實"),
++    0x371A: ("load_this_member", "push this-member word", "證實"),
++    0x3728: ("load_this_member", "push this-member dword", "證實"),
++    0x373A: ("load_this_member", "push this-member 8-byte", "推定"),
++    0x38BA: ("store_member", "store member word", "證實"),
++    0x3790: ("store_this_member", "store this-member word", "證實"),
++    0x379E: ("store_this_member", "store this-member dword", "推定"),
++    0x4025: ("store_obj_local", "store object local (release old)", "證實"),
++    0x402E: ("store_obj_local", "exchange object local (release old)", "推定"),
++    0x3956: ("store_local_float", "fstp Single local", "推定"),
++    0x3968: ("store_local_float", "fstp Double local", "推定"),
++    0x29BC: ("load_via_ptr", "push word via local far ptr", "證實"),
++    0x29C9: ("load_via_ptr", "push dword via local far ptr", "證實"),
++    0x29DA: ("load_via_ptr", "push 8-byte via local far ptr", "推定"),
++    0x29F3: ("load_via_ptr_float", "fld Single via local far ptr", "推定"),
++    0x2A01: ("load_via_ptr_float", "fld Double via local far ptr", "推定"),
++    0x2A1D: ("store_via_ptr", "store word via local far ptr", "證實"),
++    0x2A2A: ("store_via_ptr", "store dword via local far ptr", "推定"),
++    0x36B9: ("binop", "/", "證實"),
++    0x3585: ("binop", "+", "證實"),
++    0x35DD: ("binop", "-", "證實"),
++    0x359C: ("binop", "-", "證實"),
++    0x35AA: ("binop", "-", "證實"),
++    0x3547: ("binop", "+", "證實"),
++    0x3555: ("binop", "+", "推定"),
++    0x35F3: ("binop", "*", "推定"),
++    0x35E6: ("binop", "*", "推定"),
++    0x468C: ("binop", "=", "證實"),
++    0x46C2: ("binop", "=", "推定"),
++    0x47C5: ("binop", ">", "推定"),
++    0x3485: ("unop", "-", "證實"),
++    0x3492: ("unop", "-", "推定"),
++    0x3398: ("unop", "Not ", "證實"),
++    0x33A3: ("unop", "Not ", "推定"),
++    0x33B2: ("binop", "And", "證實"),
++    0x33BD: ("binop", "And", "推定"),
++    0x33CD: ("binop", "Or", "推定"),
++    0x33D8: ("binop", "Or", "推定"),
++    0x1830: ("convert", "CLng", "證實"),
++    0x1811: ("convert", "CInt", "推定"),
++    0x1869: ("convert", "CSng", "推定"),
++    0x1876: ("convert", "CDbl", "推定"),
++    0x1739: ("convert", "CBool", "推定"),
++    0x173F: ("convert", "CBool", "推定"),
++    0x1826: ("convert", "convert (helper)", "推定"),
++    0x185E: ("convert", "convert (helper)", "推定"),
++    0x1ADC: ("variant_store", "Boolean to Variant", "推定"),
++    0x1AEE: ("variant_store_float", "Single to Variant", "推定"),
++    0x1AFD: ("variant_store_float", "Double/Date to Variant", "推定"),
++    0x1B02: ("variant_store_float", "Double/Date to Variant", "推定"),
++    0x1CBD: ("variant_store_typed", "typed value to Variant", "證實"),
++    0x1A26: ("convert", "CStr", "推定"),
++    0x1B26: ("variant_byref", "Variant byref mark", "推定"),
++    0x3997: ("pop_store_addr", "pop dword to local, push address", "證實"),
++    0x3989: ("pop_store_addr", "pop word to local, push address", "證實"),
++    0x39A8: ("pop_store_addr", "pop 8-byte to local, push address", "推定"),
++    0x2315: ("for_next", "For/Next Integer", "推定"),
++    0x2330: ("for_next", "For/Next Integer", "推定"),
++    0x234C: ("for_next", "For/Next variant", "推定"),
++    0x14C1: ("branch_variant", "Variant conditional branch", "推定"),
++    0x14C9: ("branch_variant", "Variant conditional branch", "推定"),
++    0x3FA2: ("store_obj_local_pop", "store popped object to local (release old)", "推定"),
++    0x32E5: ("lit_var_bool", "Variant Boolean True literal", "證實"),
++    0x32E9: ("lit_var_bool", "Variant Boolean False literal", "證實"),
++    0x46BD: ("binop", "=", "推定"),
++    0x3631: ("binop_float", "*", "證實"),
++    0x44FF: ("load_obj_member", "load member object", "推定"),
++    0x1E19: ("generic_op", "Variant temp convert/store", "推定"),
++    0x2F9D: ("generic_op", "this+operand helper dispatch", "推定"),
++    0x2A76: ("discard", "discard dword stack value", "證實"),
++    0x17F4: ("generic_op", "bounds/range check", "推定"),
++    0x470C: ("binop", "<", "證實"),
++    0x47D5: ("binop", "<=", "推定"),
++    0x3A55: ("generic_op", "copy stack far ptr data to popped far ptr", "推定"),
++    0x125F: ("generic_op", "array element store", "推定"),
++    0x2DF2: ("generic_op", "this+operand helper dispatch", "推定"),
++    0x4016: ("load_obj_member", "load object via helper", "推定"),
++    0x444E: ("generic_op", "Variant member access", "推定"),
++    0x11E2: ("generic_op", "array element load dword", "推定"),
++    0x1077: ("generic_op", "runtime call to Variant local", "推定"),
++    0x1DCA: ("generic_op", "release string stack value if nonzero", "推定"),
++}
++# 推定家族（handler 形狀證實、精確 Basic 語意/身分未定案，不計 restored）
++for _t in (0x4110, 0x4118, 0x4107):
++    _VB4_SEMANTICS[_t] = ("param_prep", "Variant/object parameter prep", "推定")
++for _t in (0x1AC8, 0x1ACD, 0x1AAA, 0x1ABE, 0x1AC3):
++    _VB4_SEMANTICS[_t] = ("variant_store", "value to Variant local", "推定")
++for _t in (0x466A, 0x4678, 0x467D, 0x4682, 0x4687):
++    _VB4_SEMANTICS[_t] = ("binop", "float-compare", "推定")
++for _t in (0x464F, 0x3F56, 0x1165, 0x1095, 0x10A9, 0x1234, 0x1245, 0x3AA9):
++    _VB4_SEMANTICS[_t] = ("obj_obtain", "obtain object (helper)", "推定")
++for _t in (0x492C, 0x4942, 0x4998, 0x4618, 0x4623, 0x462E, 0x4639,
++           0x4644, 0x4A34, 0x491C, 0x1B35):
++    _VB4_SEMANTICS[_t] = ("runtime_call", "runtime helper call", "推定")
++for _t in (0x2960, 0x2965, 0x296A, 0x296F, 0x2974, 0x2979, 0x297E,
++           0x2983, 0x2988, 0x298D, 0x2992):
++    _VB4_SEMANTICS[_t] = ("type_convert", "type conversion (helper)", "推定")
++for _t in (0x290C, 0x2911, 0x2916, 0x291B, 0x2920, 0x2925):
++    _VB4_SEMANTICS[_t] = ("variant_dispatch", "Variant dispatch", "推定")
++for _t in (0x2D58, 0x2D69, 0x3029, 0x13C8, 0x13C3, 0x13B4, 0x3DEB,
++           0x436C, 0x49A5, 0x1995):
++    _VB4_SEMANTICS[_t] = ("generic_op", "handler operation (semantics unresolved)", "推定")
++del _t
++
++
++def _vb4_semantic(token):
++    """回 (kind,label,confidence) 或 None；small-int 家族 0x321b 起步距 8。"""
++    if token >= 0x321B and (token - 0x321B) % 8 == 0 and \
++            (token - 0x321B) // 8 <= 16:
++        return ("lit_small_int", str((token - 0x321B) // 8), "證實")
++    return _VB4_SEMANTICS.get(token)
++
++
++def _vb4_insn(code, pc):
++    """handler 模擬用 x86 長度（VB4 內部 fallback，不改共用 insn_len）。"""
++    r = insn_len(code, pc)
++    if r is not None:
++        return r
++    i = pc
++    while i < len(code) and code[i] in (0x26, 0x2E, 0x36, 0x3E,
++                                        0xF0, 0xF2, 0xF3):
++        i += 1
++    if i >= len(code):
++        return None
++    op = code[i]
++    if op in (0xC4, 0xC5, 0x82):
++        n = _modrm_len(code, i + 1)
++        if n is None:
++            return None
++        return (i - pc + 1 + n + (1 if op == 0x82 else 0),
++                "modrm_op", (op, code[i + 1]))
++    if op == 0x9A:
++        return (i - pc + 5, "call_far", None)
++    if op == 0xEA:
++        return (i - pc + 5, "jmp_far", None)
++    if op == 0x0F and i + 1 < len(code) and 0x80 <= code[i + 1] <= 0x8F:
++        return (i - pc + 4, "jcc16",
++                struct.unpack_from("<h", code, i + 2)[0])
++    if op in (0x06, 0x07, 0x0E, 0x16, 0x17, 0x1E, 0x1F, 0x27, 0x2F,
++              0x37, 0x3F, 0x60, 0x61, 0x98, 0x99, 0x9B, 0x9C, 0x9D,
++              0x9E, 0x9F, 0xC9, 0xCC, 0xCF, 0xF4, 0xF5, 0xF8, 0xF9,
++              0xFA, 0xFB, 0xFC, 0xFD):
++        return (i - pc + 1, "one_byte", op)
++    return None
++
++
++def _vb4_simulate_handler(token, code, max_states=600):
++    """符號模擬 handler 的 SI 推進；回 terminals 清單（靜態分析）。"""
++    if token < 0 or token >= len(code):
++        return [("oob", None)]
++    stack = [(token, (0, 0), None, None, None, (), (), None)]
++    seen, terminals = set(), []
++    while stack and len(seen) < max_states:
++        pc, si, di, ax, cx, stk, ret, saved = stack.pop()
++        key = (pc, si, di, ax, cx, stk, ret, saved)
++        if key in seen:
++            continue
++        seen.add(key)
++        if pc < 0 or pc >= len(code):
++            terminals.append(("oob", si))
++            continue
++        if code[pc:pc + 3] == b"\xff\x64\xfe":
++            terminals.append(("next", si))
++            continue
++        r = _vb4_insn(code, pc)
++        if r is None:
++            terminals.append(("unknown_insn", si, pc))
++            continue
++        ln, cls, det = r
++        nxt = pc + ln
++        i = pc
++        while code[i] in (0x26, 0x2E, 0x36, 0x3E, 0xF0, 0xF2, 0xF3):
++            i += 1
++        op = code[i]
++
++        def push(pc2, si2=si, di2=di, ax2=ax, cx2=cx, stk2=stk,
++                 ret2=ret, saved2=saved):
++            stack.append((pc2, si2, di2, ax2, cx2, stk2, ret2, saved2))
++
++        if cls == "add_si":
++            push(nxt, (si[0] + det, si[1]) if si else None)
++            continue
++        if cls == "sub_si":
++            push(nxt, (si[0] - det, si[1]) if si else None)
++            continue
++        if cls == "inc_r" and det == 6:
++            push(nxt, (si[0] + 1, si[1]) if si else None)
++            continue
++        if cls == "dec_r" and det == 6:
++            push(nxt, (si[0] - 1, si[1]) if si else None)
++            continue
++        if cls == "mov_r16_imm":
++            reg = op - 0xB8
++            push(nxt, di2=det if reg == 7 else di,
++                 ax2=("imm", det) if reg == 0 else ax,
++                 cx2=("imm", det) if reg == 1 else cx)
++            continue
++        if op in (0xEB, 0xE9):
++            tgt = nxt + det
++            if tgt == 0x3DC5:
++                terminals.append(("error", si))
++            else:
++                push(tgt)
++            continue
++        if 0x70 <= op <= 0x7F:
++            disp = struct.unpack_from("<b", code, i + 1)[0]
++            push(nxt)
++            push(nxt + disp)
++            continue
++        if cls == "jcc16":
++            push(nxt)
++            push(nxt + det)
++            continue
++        if op == 0xE2:  # loop：cx=op0>>1、body 每輪推進 2 bytes 型
++            disp = struct.unpack_from("<b", code, i + 1)[0]
++            if cx and cx[0] == "imm":
++                if cx[1] > 1:
++                    push(nxt + disp, cx2=("imm", cx[1] - 1))
++                push(nxt, cx2=("imm", 0))
++            elif cx and cx[0] == "op0" and si and cx[1] == 1:
++                push(nxt, si2=(si[0] - 2, si[1] + 1), cx2=("imm", 0))
++            else:
++                push(nxt, si2=None, cx2=("imm", 0))
++            continue
++        if op in (0xE0, 0xE1, 0xE3):
++            push(nxt, si2=None)
++            continue
++        if op == 0xE8:
++            tgt = nxt + det
++            if 0xE40 <= tgt < 0x4B00 and len(ret) < 2:
++                push(tgt, ret2=ret + (nxt,))
++            else:
++                push(nxt)
++            continue
++        if op == 0x9A:
++            push(nxt)
++            continue
++        if op == 0xEA:
++            terminals.append(("far_jmp", si))
++            continue
++        if op in (0xC3, 0xC2) and ret:
++            push(ret[-1], ret2=ret[:-1])
++            continue
++        if op in (0xC3, 0xCB, 0xC2, 0xCA):
++            terminals.append(("ret", si))
++            continue
++        if cls in ("jmp_rm", "call_rm"):
++            modrm = det
++            mod, reg, rm = modrm >> 6, (modrm >> 3) & 7, modrm & 7
++            if cls == "jmp_rm" and mod == 3 and rm == 7 and di is not None:
++                push(di)
++                continue
++            if cls == "call_rm":
++                push(nxt)
++                continue
++            if cls == "jmp_rm" and pc < i and code[pc] == 0x2E and mod == 2:
++                disp = struct.unpack_from("<h", code, i + 2)[0]
++                tbl = (nxt + disp) & 0xFFFF
++                pushed = 0
++                for k in range(18):  # Variant type 0..17 dispatch 表
++                    if tbl + k * 2 + 2 > len(code):
++                        break
++                    ent = struct.unpack_from("<H", code, tbl + k * 2)[0]
++                    if 0xE40 <= ent < 0x4B00:
++                        push(ent)
++                        pushed += 1
++                if pushed:
++                    continue
++            terminals.append(("jmp_rm", si, pc))
++            continue
++        ax2, cx2, si2 = ax, cx, si
++        if i + 1 < len(code) and op in (0x89, 0x8B, 0x01, 0x03, 0x29,
++                                        0x2B, 0x31, 0x33, 0x87, 0x8F,
++                                        0xD1, 0xD3, 0xC1):
++            m = code[i + 1]
++            mod, reg, rm = m >> 6, (m >> 3) & 7, m & 7
++            if op == 0x8B and mod == 0 and rm == 4 and si == (0, 0):
++                if reg == 0:
++                    ax2 = ("op0", 0)
++                elif reg == 1:
++                    cx2 = ("op0", 0)
++            elif op == 0x03 and mod == 3 and reg == 6 and rm == 0 \
++                    and ax == ("op0", 0) and si:
++                si2 = (si[0], si[1] + 1)
++            elif op == 0x03 and mod == 0 and reg == 6 and rm == 4 \
++                    and si == (0, 0):
++                si2 = (0, 1)
++            elif op in (0xD1, 0xC1) and mod == 3 and rm == 1 and reg == 5:
++                if cx and cx[0] == "op0":
++                    cx2 = ("op0", cx[1] + 1)
++                elif cx and cx[0] == "imm":
++                    cx2 = ("imm", cx[1] >> 1)
++            else:
++                dest = None
++                if op in (0x89, 0x01, 0x29, 0x31, 0x8F):
++                    dest = rm if mod == 3 else None
++                elif op in (0x8B, 0x03, 0x2B, 0x33):
++                    dest = reg
++                elif op == 0x87:
++                    dest = rm if mod == 3 else reg
++                if dest == 6:
++                    si2 = None
++                if dest == 0:
++                    ax2 = None
++                if dest == 1:
++                    cx2 = None
++        stk2 = stk
++        if op == 0x51:
++            stk2 = stk + (cx,)
++        if op == 0x5E:
++            si2 = None
++        if op == 0x58:
++            ax2 = None
++        if op == 0x59:
++            cx2 = stk[-1] if stk else None
++            stk2 = stk[:-1]
++        if op in (0xA4, 0xA5, 0xAC, 0xAD):
++            si2 = None
++        saved2 = saved
++        if code[i:i + 2] in (b"\x8b\xde", b"\x8b\xd6"):
++            saved2 = si
++        if code[i:i + 2] in (b"\x8b\xf3", b"\x8b\xf2"):
++            si2 = saved
++        push(nxt, si2=si2, ax2=ax2, cx2=cx2, stk2=stk2, saved2=saved2)
++    return terminals
++
++
+ class _Vb4RuntimeInfo:
+-    """VB40016 runtime 配對資訊（無 handler 模擬，operand 長度未解）。"""
+-    seg = None
+-    code = b""
+-    next_count = 0
++    """VB40016 runtime：seg4 handler code + token oplen 查詢。
++    無 runtime 資料時用 embedded oplen 表（來源 VB40016.DLL 靜態模擬）。"""
++
++    def __init__(self, dll_data=None):
++        self.seg = None
++        self.code = b""
++        self.next_count = 0
++        self._cache = {}
++        if dll_data:
++            try:
++                ne = NEFile(dll_data)
++                if len(ne.segments) > 3:
++                    self.seg = ne.segments[3]
++                    self.code = ne.segment_bytes(self.seg)
++                    self.next_count = self.code.count(b"\xff\x64\xfe")
++            except Exception:
++                self.seg, self.code, self.next_count = None, b"", 0
++
++    def token_info(self, token):
++        """回 {oplens:[(const,coeff)], ret, source}。"""
++        if token in self._cache:
++            return self._cache[token]
++        info = None
++        if self.code:
++            terms = _vb4_simulate_handler(token, self.code)
++            nxt = sorted({si for k, si, *_ in terms
++                          if k == "next" and si is not None})
++            if token in _VB4_BRANCH_TOKENS:
++                nxt = [(4, 0)]
++            oplens = [(c - 2, k) for c, k in nxt if c >= 2]
++            ret = any(k == "ret" for k, *_ in terms)
++            if oplens or ret:
++                info = {"oplens": oplens, "ret": ret,
++                        "source": "runtime-live"}
++        if info is None:
++            if token in _VB4_BRANCH_TOKENS:
++                info = {"oplens": [(2, 0)], "ret": False,
++                        "source": "embedded"}
++            elif token in _VB4_OPLEN_EMBEDDED or \
++                    token in _VB4_RET_TOKENS:
++                info = {"oplens": list(_VB4_OPLEN_EMBEDDED.get(token, ())),
++                        "ret": token in _VB4_RET_TOKENS,
++                        "source": "embedded"}
++            else:
++                info = {"oplens": [], "ret": False, "source": "unknown"}
++        self._cache[token] = info
++        return info
++
++
++_VB4_THUNK_RE = re.compile(
++    rb"\xb9(..)\x3d\x33\xc9\xb8(..)\xba(..)\xea(....)(....)", re.S)
++
++
++def _vb4_find_procs(ne):
++    """thunk 掃描 + descriptor 唯一性驗證。回 (procs, unresolved)。"""
++    segs = {s["index"]: ne.segment_bytes(s) for s in ne.segments
++            if s["flags"] & 0x10}
++    procs, unresolved = [], []
++    for s in ne.segments:
++        blob = ne.segment_bytes(s)
++        for m in _VB4_THUNK_RE.finditer(blob):
++            cx, ax, dx = (struct.unpack("<H", m.group(i))[0]
++                          for i in (1, 2, 3))
++            cands = []
++            for idx, bb in segs.items():
++                if ax + 0x24 <= len(bb) and ax >= 2:
++                    def w(o, bb=bb):
++                        return struct.unpack_from("<H", bb, o)[0]
++                    if w(ax - 2) == 0x1069 and \
++                            w(ax + 6) in (22, 26, 30, 34, 38, 42, 46, 50) \
++                            and w(ax) in (4, 8, 12, 16, 20, 24, 28) \
++                            and 0 < w(ax + 4) <= ax:
++                        cands.append((idx, w(ax + 4)))
++            if len(cands) == 1:
++                idx, plen = cands[0]
++                procs.append({
++                    "segment": idx, "start": ax - plen, "end": ax,
++                    "desc": ax, "thunk_segment": s["index"],
++                    "thunk_offset": m.start(), "thunk_cx": cx,
++                    "descriptor_words": [
++                        struct.unpack_from("<H", segs[idx], ax + 2 * i)[0]
++                        for i in range(12)
++                        if ax + 2 * i + 2 <= len(segs[idx])]})
++            else:
++                unresolved.append({
++                    "thunk_segment": s["index"],
++                    "thunk_offset": m.start(), "ax": ax, "cx": cx,
++                    "candidates": len(cands)})
++    procs.sort(key=lambda p: (p["segment"], p["start"],
++                              p["thunk_segment"], p["thunk_offset"]))
++    return procs, unresolved, segs
++
++
++def _vb4_decode_proc(blob, start, end, runtime):
++    """DP tiling 解碼一程序；回 token dict 清單或 None（desync）。"""
++    best = {end: (0, 0, None, None, None, None)}
++    for pos in range(end - 2, start - 1, -2):
++        token = struct.unpack_from("<H", blob, pos)[0]
++        info = runtime.token_info(token)
++        op0 = struct.unpack_from("<H", blob, pos + 2)[0] \
++            if pos + 4 <= end else 0
++        proven_oplens = [c + k * op0 for c, k in info["oplens"]]
++        if info["ret"] and not proven_oplens:
++            cands = [(0, True)]
++        elif proven_oplens:
++            cands = [(o, True) for o in proven_oplens]
++        else:
++            cands = [(o, False) for o in range(0, 18, 2)]
++        bb = None
++        for oplen, proven in cands:
++            np = pos + 2 + oplen
++            if oplen < 0 or np not in best:
++                continue
++            cand = (best[np][0] + (1 if proven else 0),
++                    best[np][1] + 1, np, oplen, proven, token)
++            if bb is None or (cand[0], -cand[1]) > (bb[0], -bb[1]):
++                bb = cand
++        if bb:
++            best[pos] = bb
++    if start not in best:
++        return None
++    toks, pos = [], start
++    while pos < end:
++        _, _, np, oplen, proven, token = best[pos]
++        op_bytes = blob[pos + 2:pos + 2 + oplen]
++        toks.append({
++            "pos": pos, "token": token, "oplen": oplen,
++            "proven": proven,
++            "operands": [struct.unpack_from("<H", op_bytes, i)[0]
++                         for i in range(0, len(op_bytes) - 1, 2)],
++            "operand_bytes": op_bytes})
++        pos = np
++    return toks
++
++
++def _vb4_signed(v):
++    return v - 0x10000 if v >= 0x8000 else v
++
++
++def _vb4_local_name(off):
++    return f"local_{off & 0xFFFF:04x}"
++
++
++def _vb4_render_proc(name, proc, toks):
++    """stack 表達式渲染；回 (lines, statements, restored, sem_counts)。
++    statement 口徑：以 BOS 0x0f92 切分（首段 prologue 亦計），
++    段內非 BOS token 全 proven-oplen 且語意證實、且渲染無
++    stack underflow/未知 flush，才計 restored。推定不灌分。"""
++    labels = {}
++    for t in toks:
++        if t["token"] in _VB4_BRANCH_TOKENS and t["operands"]:
++            tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
++            if proc["start"] <= tgt < proc["end"]:
++                labels[tgt] = f"Label_{tgt:04x}"
++    lines = [f"' VB4 proc seg{proc['segment']} "
++             f"stream {proc['start']:#x}..{proc['end']:#x} "
++             f"desc {proc['desc']:#x}（程序名/簽名未解，"
++             "local/global/member 為身分名非原名）",
++             f"Sub {name}()  ' 簽名未解"]
++    stack, current_obj = [], "this"
++    statements = restored = 0
++    sem_proven = sem_inferred = sem_unknown = 0
++    seg_tokens, seg_bad = [], False
++
++    def flush_segment():
++        nonlocal statements, restored, seg_tokens, seg_bad
++        real = [t for t in seg_tokens if t["token"] != 0x0F92]
++        if real:
++            statements += 1
++            if not seg_bad and all(
++                    t["proven"] and _vb4_semantic(t["token"])
++                    and _vb4_semantic(t["token"])[2] == "證實"
++                    for t in real):
++                restored += 1
++        seg_tokens, seg_bad = [], False
++
++    def pop():
++        nonlocal seg_bad
++        if stack:
++            return stack.pop()
++        seg_bad = True
++        return "?stack"
++
++    def args_of(arg_bytes):
++        # 參數個數由 arg_bytes 與 stack 項大小共同決定、未完全定案；
++        # 取 stack 全部現有項為參數並清空（身分/分組推定，行內明標）。
++        nonlocal stack
++        args = list(reversed(stack))
++        stack = []
++        return ", ".join(args)
++
++    for t in toks:
++        token, ops = t["token"], t["operands"]
++        sem = _vb4_semantic(token)
++        if sem is None:
++            sem_unknown += 1
++        elif sem[2] == "證實":
++            sem_proven += 1
++        else:
++            sem_inferred += 1
++        if token == 0x0F92:
++            flush_segment()
++            seg_tokens = [t]
++            if stack:
++                lines.append(f"   ' stack 殘留: {', '.join(stack)}")
++                stack = []
++            continue
++        seg_tokens.append(t)
++        if t["pos"] in labels:
++            lines.append(f"{labels[t['pos']]}:")
++        op0 = ops[0] if ops else 0
++        if sem is None or not t["proven"]:
++            seg_bad = True
++            lines.append(
++                f"   ' partial token 0x{token:04x} @{t['pos']:#x} "
++                f"operands={[hex(o) for o in ops]}"
++                + ("" if t["proven"] else "（oplen 推定）")
++                + "（語意未解）")
++            if stack:
++                lines.append(f"   ' stack flush: {', '.join(stack)}")
++                stack = []
++            continue
++        kind, label, _conf = sem
++        if kind == "exit":
++            if stack:
++                lines.append(f"   ' stack flush: {', '.join(stack)}")
++                stack = []
++            lines.append("   Exit Sub  ' ExitProc")
++        elif kind == "goto":
++            tgt = t["pos"] + 4 + _vb4_signed(op0)
++            lines.append(f"   GoTo {labels.get(tgt, f'Label_{tgt:04x}')}")
++        elif kind in ("if_true", "if_false"):
++            cond = pop()
++            tgt = t["pos"] + 4 + _vb4_signed(op0)
++            neg = "Not " if kind == "if_false" else ""
++            lines.append(f"   If {neg}({cond}) Then GoTo "
++                         f"{labels.get(tgt, f'Label_{tgt:04x}')}")
++        elif kind in ("branch_error", "branch_variant", "for_next"):
++            seg_bad = True
++            tgt = t["pos"] + 4 + _vb4_signed(op0) if ops else t["pos"]
++            lines.append(f"   ' {label} -> "
++                         f"{labels.get(tgt, f'Label_{tgt:04x}')}（推定）")
++            stack = []
++        elif kind == "on_error":
++            seg_bad = True
++            lines.append(f"   ' {label} operands="
++                         f"{[hex(o) for o in ops]}（推定）")
++        elif kind == "call_vtable":
++            argb = op0
++            vt = ops[1] if len(ops) > 1 else 0
++            lines.append(f"   Call {current_obj}.vtable_{vt:04x}"
++                         f"({args_of(argb)})  ' arg_bytes={argb} "
++                         "方法名未解")
++            stack.append(f"{current_obj}.vtable_{vt:04x}_result")
++        elif kind == "call":
++            argb = op0
++            tgt = ops[1] if len(ops) > 1 else 0
++            lines.append(f"   Call proc_{tgt:04x}({args_of(argb)})"
++                         f"  ' arg_bytes={argb} 目標身分未解")
++            stack.append(f"proc_{tgt:04x}_result")
++        elif kind == "call_this":
++            vt = ops[1] if len(ops) > 1 else 0
++            lines.append(f"   Call this.vtable_{vt:04x}"
++                         f"({args_of(op0)})  ' 方法名未解")
++            stack.append(f"this.vtable_{vt:04x}_result")
++        elif kind in ("call_far", "runtime_call"):
++            seg_bad = True
++            lines.append(f"   ' {label} operands="
++                         f"{[hex(o) for o in ops]} args=({args_of(0)})"
++                         "（函式身分未解，推定）")
++            stack.append("runtime_result")
++        elif kind == "push_local_addr":
++            stack.append(f"ByRef {_vb4_local_name(op0)}")
++        elif kind == "load_obj_local":
++            current_obj = _vb4_local_name(op0)
++        elif kind == "load_this":
++            current_obj = "this"
++        elif kind == "load_obj_global":
++            current_obj = f"global_obj_{op0:04x}"
++        elif kind == "load_obj_local_off":
++            off = ops[1] if len(ops) > 1 else 0
++            current_obj = f"{_vb4_local_name(op0)}.member_{off:04x}"
++        elif kind in ("load_obj_member", "obj_obtain"):
++            seg_bad = True
++            current_obj = f"obj_{token:04x}_{op0:04x}"
++            lines.append(f"   ' {label} -> {current_obj}（推定）")
++        elif kind == "push_member_addr":
++            stack.append(f"ByRef {current_obj}.member_{op0:04x}")
++        elif kind == "load_member_obj":
++            off = ops[1] if len(ops) > 1 else 0
++            current_obj = f"{current_obj}.member_obj_{off:04x}"
++        elif kind == "load_member_obj_push":
++            off = ops[1] if len(ops) > 1 else 0
++            stack.append(f"{current_obj}.member_obj_{off:04x}")
++        elif kind == "lit_str":
++            raw = t["operand_bytes"]
++            ln = ops[1] if len(ops) > 1 else 0
++            txt = raw[6:6 + ln].decode("latin1", "replace") \
++                if 0 <= ln <= len(raw) else ""
++            stack.append('"' + txt.replace('"', '""') + '"')
++        elif kind == "lit_var_str":
++            raw = t["operand_bytes"]
++            ln = ops[2] if len(ops) > 2 else 0
++            txt = raw[8:8 + ln].decode("latin1", "replace") \
++                if 0 <= ln <= len(raw) else ""
++            stack.append('CVar("' + txt.replace('"', '""') + '")')
++        elif kind == "lit_imm16":
++            stack.append(str(_vb4_signed(op0)))
++        elif kind == "lit_imm32":
++            val = op0 | ((ops[1] if len(ops) > 1 else 0) << 16)
++            if val >= 0x80000000:
++                val -= 0x100000000
++            stack.append(str(val))
++        elif kind == "lit_small_int":
++            stack.append(label)
++        elif kind == "lit_var_bool":
++            stack.append("CVar(True)" if token == 0x32E5
++                         else "CVar(False)")
++        elif kind in ("lit_var_int", "lit_var_byte", "lit_var_error",
++                      "lit_var_typed", "lit_imm64"):
++            seg_bad = True
++            stack.append(f"CVar({[hex(o) for o in ops]})")
++        elif kind in ("release_obj", "release_variant", "release_string"):
++            lines.append(f"   ' {label} {_vb4_local_name(op0)}")
++        elif kind in ("release_obj_multi", "release_variant_multi",
++                      "release_string_multi"):
++            names = ", ".join(_vb4_local_name(o) for o in ops[1:])
++            lines.append(f"   ' {label} {names}")
++        elif kind in ("load_local", "load_local_float"):
++            stack.append(_vb4_local_name(op0))
++        elif kind == "load_local_move":
++            stack.append(_vb4_local_name(op0))
++            lines.append(f"   {_vb4_local_name(op0)} = 0  ' move 清零")
++        elif kind in ("load_global", "load_global_float"):
++            stack.append(f"global_{op0:04x}")
++        elif kind == "push_global_addr":
++            stack.append(f"ByRef global_{op0:04x}")
++        elif kind == "store_global":
++            lines.append(f"   global_{op0:04x} = {pop()}")
++        elif kind in ("store_local", "store_local_float"):
++            lines.append(f"   {_vb4_local_name(op0)} = {pop()}")
++        elif kind in ("load_member", "load_this_member"):
++            base = current_obj if kind == "load_member" else "this"
++            stack.append(f"{base}.member_{op0:04x}")
++        elif kind in ("store_member", "store_this_member"):
++            base = current_obj if kind == "store_member" else "this"
++            lines.append(f"   {base}.member_{op0:04x} = {pop()}")
++        elif kind == "store_obj_local":
++            lines.append(f"   Set {_vb4_local_name(op0)} = {pop()}"
++                         "  ' 舊值 Release")
++        elif kind in ("load_via_ptr", "load_via_ptr_float"):
++            stack.append(f"*{_vb4_local_name(op0)}")
++        elif kind == "store_via_ptr":
++            lines.append(f"   *{_vb4_local_name(op0)} = {pop()}")
++        elif kind == "discard":
++            pop()
++        elif kind == "store_obj_local_pop":
++            seg_bad = True
++            lines.append(f"   Set {_vb4_local_name(op0)} = {pop()}"
++                         "  ' 舊值 Release（推定）")
++        elif kind in ("binop", "binop_float"):
++            b, a = pop(), pop()
++            if label == "float-compare":
++                seg_bad = True
++                stack.append(f"({a} ?cmp? {b})")
++            elif label in ("And", "Or"):
++                stack.append(f"({a} {label} {b})")
++            else:
++                stack.append(f"({a} {label} {b})")
++        elif kind == "unop":
++            stack.append(f"({label}{pop()})" if label.strip() == "Not"
++                         else f"(-{pop()})")
++        elif kind == "convert":
++            stack.append(f"{label}({pop()})")
++        elif kind in ("variant_store", "variant_store_float",
++                      "variant_store_typed"):
++            seg_bad = True
++            stack.append(f"CVar({pop()})")
++        elif kind == "variant_byref":
++            seg_bad = True
++            stack.append(f"ByRef CVar({pop()})")
++        elif kind == "pop_store_addr":
++            val = pop()
++            lines.append(f"   {_vb4_local_name(op0)} = {val}")
++            stack.append(f"ByRef {_vb4_local_name(op0)}")
++        elif kind in ("param_prep", "type_convert", "variant_dispatch",
++                      "generic_op"):
++            seg_bad = True
++            lines.append(f"   ' {label} token 0x{token:04x} "
++                         f"operands={[hex(o) for o in ops]}（推定）")
++            if stack:
++                lines.append(f"   ' stack flush: {', '.join(stack)}")
++                stack = []
++            stack.append(f"result_{token:04x}")
++        else:
++            seg_bad = True
++            lines.append(f"   ' {label} token 0x{token:04x}（推定）")
++            stack = []
++    flush_segment()
++    if stack:
++        lines.append(f"   ' stack 殘留: {', '.join(stack)}")
++    lines.append("End Sub")
++    return lines, statements, restored, {
++        "semantic_proven": sem_proven,
++        "semantic_inferred": sem_inferred,
++        "semantic_unknown": sem_unknown}
+ 
+ 
+ def _vb4_named_resources(ne):
+@@ -22354,7 +23450,7 @@ def _vb4_typelib_names(ne, named_res):
+ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+                 runtime_info, runtime_warning,
+                 module_filter=None, proc_filter=None):
+-    """VB4 16-bit 容器/表單/控制項解析（p-code 敘述未解明標）。"""
++    """VB4 16-bit 容器/表單/控制項 + p-code 程序解碼。"""
+     named_res = _vb4_named_resources(ne)
+     iid_forms = [r["type_name"][5:] for r in named_res
+                  if r["type_name"].upper().startswith("_IID_")]
+@@ -22411,13 +23507,87 @@ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+             "declare_candidates": len(seg_declares)})
+         string_literals.extend(lits)
+         declares.extend(seg_declares)
+-    # 模組骨架：表單模組 + 公開成員（程序體未解明標）
++    # p-code 程序切分/解碼/渲染（第三十九輪 A）
++    runtime = handlers if isinstance(handlers, _Vb4RuntimeInfo) \
++        else _Vb4RuntimeInfo()
++    oplen_source = "runtime-live" if runtime.code else "embedded"
++    found_procs, unresolved_thunks, seg_blobs = _vb4_find_procs(ne)
++    if module_filter is not None:
++        found_procs = [p for p in found_procs
++                       if p["segment"] == module_filter]
++    proc_modules = {}
++    used_names = set()
++    agg = {"tokens": 0, "proven_oplen": 0, "inferred_oplen": 0,
++           "desyncs": 0, "statements": 0, "restored": 0,
++           "semantic_proven": 0, "semantic_inferred": 0,
++           "semantic_unknown": 0}
++    distinct_tokens, inferred_distinct = set(), set()
++    for proc in found_procs:
++        name = f"proc_seg{proc['segment']}_{proc['desc']:04x}"
++        suffix = 2
++        base_name = name
++        while name in used_names:
++            name = f"{base_name}_{suffix}"
++            suffix += 1
++        used_names.add(name)
++        if proc_filter is not None and name != proc_filter:
++            continue
++        blob = seg_blobs[proc["segment"]]
++        toks = _vb4_decode_proc(blob, proc["start"], proc["end"], runtime)
++        if toks is None:
++            agg["desyncs"] += 1
++            lines = [f"' VB4 proc seg{proc['segment']} "
++                     f"stream {proc['start']:#x}..{proc['end']:#x} "
++                     "desync（DP tiling 無解，明標未解）",
++                     f"Sub {name}()  ' 簽名未解",
++                     "   ' partial: desync",
++                     "End Sub"]
++            stats = {"tokens": 0, "proven_oplen": 0,
++                     "inferred_oplen": 0, "statements": 0,
++                     "restored": 0, "desync": True}
++        else:
++            lines, stmts, restored, sem = _vb4_render_proc(
++                name, proc, toks)
++            proven = sum(1 for t in toks if t["proven"])
++            stats = {"tokens": len(toks), "proven_oplen": proven,
++                     "inferred_oplen": len(toks) - proven,
++                     "statements": stmts, "restored": restored,
++                     "desync": False, **sem}
++            agg["tokens"] += len(toks)
++            agg["proven_oplen"] += proven
++            agg["inferred_oplen"] += len(toks) - proven
++            agg["statements"] += stmts
++            agg["restored"] += restored
++            for k in ("semantic_proven", "semantic_inferred",
++                      "semantic_unknown"):
++                agg[k] += sem[k]
++            for t in toks:
++                distinct_tokens.add(t["token"])
++                if not t["proven"]:
++                    inferred_distinct.add(t["token"])
++        proc_rec = {
++            "name": name, "segment": proc["segment"],
++            "start": proc["start"], "end": proc["end"],
++            "desc": proc["desc"],
++            "thunk_segment": proc["thunk_segment"],
++            "thunk_offset": proc["thunk_offset"],
++            "thunk_cx": proc["thunk_cx"],
++            "descriptor_words": proc["descriptor_words"],
++            "is_init": False, **stats}
++        mod = proc_modules.setdefault(proc["segment"], {
++            "name": f"VB4_pcode_seg{proc['segment']}",
++            "segment": proc["segment"], "rcdata_id": None,
++            "is_form": False, "declares": [], "procs": [],
++            "pseudo_basic": {}})
++        mod["procs"].append(proc_rec)
++        mod["pseudo_basic"][name] = lines
++    # 模組：表單模組 + p-code 模組 + 公開成員
+     modules = []
+     for form in forms:
+         lines = [f"' VB4 表單模組 {form['name']}（seg"
+                  f"{form['segment']}@{form['segment_offset']:#x}，"
+-                 "控制項/幾何/caption 證實；事件程序體 p-code "
+-                 "敘述未解，不猜）"]
++                 "控制項/幾何/caption 證實；程序體見 VB4_pcode_* "
++                 "模組，事件綁定未解）"]
+         for c in form["control_records"]:
+             lines.append(
+                 f"'   {c['class_guess']} {c['name']}"
+@@ -22428,11 +23598,13 @@ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+             "name": form["name"], "segment": form["segment"],
+             "rcdata_id": None, "is_form": True, "declares": [],
+             "procs": [], "pseudo_basic": {form["name"]: lines}})
++    for seg_idx in sorted(proc_modules):
++        modules.append(proc_modules[seg_idx])
+     if public_members or declares:
+         lines = ["' VB4 標準模組/公開成員（TYPELIB 名稱證實存在，"
+-                 "歸屬模組推定；程序體未解）"]
++                 "歸屬模組/程序對應推定）"]
+         for n in public_members:
+-            lines.append(f"' Public 成員 {n}（程序體未解）")
++            lines.append(f"' Public 成員 {n}（程序對應未解）")
+         modules.append({
+             "name": project_name or "Module1", "segment": None,
+             "rcdata_id": None, "is_form": False,
+@@ -22444,6 +23616,7 @@ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+                          for d in declares[:100]],
+             "procs": [], "pseudo_basic": {"public": lines}})
+     ctl_total = sum(len(f["control_records"]) for f in forms)
++    thunks_total = len(found_procs) + len(unresolved_thunks)
+     totals = {
+         "forms": len(forms), "iid_forms": len(iid_forms),
+         "controls_total": ctl_total,
+@@ -22469,19 +23642,46 @@ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+         "string_literals": len(string_literals),
+         "public_members": len(public_members),
+         "declare_candidates": len(declares),
+-        "procs": 0, "pseudo_statements": 0, "pseudo_restored": 0,
++        "thunks": thunks_total,
++        "procs": len(found_procs),
++        "procs_ok": len(found_procs) - agg["desyncs"],
++        "unresolved_thunks": len(unresolved_thunks),
++        "tokens": agg["tokens"],
++        "proven_oplen": agg["proven_oplen"],
++        "inferred_oplen": agg["inferred_oplen"],
++        "desyncs": agg["desyncs"],
++        "distinct_tokens": len(distinct_tokens),
++        "inferred_distinct_tokens": len(inferred_distinct),
++        "semantic_proven": agg["semantic_proven"],
++        "semantic_inferred": agg["semantic_inferred"],
++        "semantic_unknown": agg["semantic_unknown"],
++        "pseudo_statements": agg["statements"],
++        "pseudo_restored": agg["restored"],
+         "events_total": 0,
+     }
+-    # 完成度：容器/表單高、p-code 敘述 0，明標不可與 VB1-3
+-    # 敘述嚴格口徑直接比較。
++    # 完成度組件（口徑明標）：程序切分=resolved/thunks；
++    # token 對齊=proven-oplen/tokens（resolved 程序內）；
++    # 語意命名=證實語意 token/tokens；型別/BOS=BOS 已分類但
++    # 型別系統未全解取 0.5；描述子/符號=descriptor 已定位但
++    # 名稱/事件綁定未解取 0.5；呼叫/Declare=call 已解但目標
++    # 身分未解取 0.4；偽 Basic=restored/statements（BOS 切分口徑）。
++    def _ratio(a, b):
++        return (a / b) if b else 0.0
+     components = {
+-        "程序切分": {"weight": 0.15, "value": 0.3},
+-        "token 對齊解碼": {"weight": 0.20, "value": 0.0},
+-        "token 語意命名": {"weight": 0.15, "value": 0.0},
+-        "型別/BOS 分類": {"weight": 0.10, "value": 0.0},
++        "程序切分": {"weight": 0.15,
++                     "value": _ratio(len(found_procs), thunks_total)},
++        "token 對齊解碼": {"weight": 0.20,
++                           "value": _ratio(agg["proven_oplen"],
++                                           agg["tokens"])},
++        "token 語意命名": {"weight": 0.15,
++                           "value": _ratio(agg["semantic_proven"],
++                                           agg["tokens"])},
++        "型別/BOS 分類": {"weight": 0.10, "value": 0.5},
+         "描述子/符號對應": {"weight": 0.15, "value": 0.5},
+-        "呼叫/Declare": {"weight": 0.10, "value": 0.2},
+-        "偽 Basic 還原": {"weight": 0.15, "value": 0.1},
++        "呼叫/Declare": {"weight": 0.10, "value": 0.4},
++        "偽 Basic 還原": {"weight": 0.15,
++                          "value": _ratio(agg["restored"],
++                                          agg["statements"])},
+     }
+     percent = round(100 * sum(c["weight"] * c["value"]
+                               for c in components.values()), 1)
+@@ -22501,11 +23701,20 @@ def analyze_vb4(exe_path, data, ne, vb_runtime, handlers,
+         "string_literals": string_literals[:2000],
+         "declares": declares,
+         "named_resources": named_res,
++        "vb4_pcode": {
++            "oplen_source": oplen_source,
++            "thunks": thunks_total,
++            "resolved_procs": len(found_procs),
++            "unresolved_thunks": unresolved_thunks,
++            "desync_procs": agg["desyncs"],
++            "statement_basis": "BOS 0x0f92 切分；restored 需段內 "
++                               "token 全 proven-oplen 且語意證實",
++        },
+         "completion": {"percent": percent,
+                        "components": components,
+-                       "note": "VB4 容器/表單完成度估計；p-code "
+-                               "敘述解碼 0%，不可與 VB1-VB3 "
+-                               "敘述嚴格口徑比較"},
++                       "note": "VB4 完成度估計（組件口徑見 totals/"
++                               "vb4_pcode）；token 對齊% 非敘述還原%，"
++                               "不可與 VB1-VB3 敘述嚴格口徑直接比較"},
+     }
+ 
+ 
+@@ -22558,7 +23767,7 @@ def _export_vb4_project(exe_path, report, out_dir):
+         lines.append(f'Attribute VB_Name = "{form["name"]}"')
+         lines.append("' [exported by vb1_decoder v38-F: VB4 16-bit "
+                      "form design recovered; p-code procedure "
+-                     "bodies not yet decoded]")
++                     "bodies in VB4_pcode.bas as comments]")
+         text = "\r\n".join(lines) + "\r\n"
+         form_texts.append((fname, text))
+         with open(os.path.join(out_dir, fname), "wb") as fh:
+@@ -22572,7 +23781,7 @@ def _export_vb4_project(exe_path, report, out_dir):
+     if report.get("public_members") or report.get("declares"):
+         lines = ['Attribute VB_Name = "Module1"',
+                  "' [exported by vb1_decoder v38-F: VB4 public "
+-                 "members from TYPELIB; bodies not decoded]"]
++                 "members from TYPELIB; proc correspondence unresolved]"]
+         for n in report.get("public_members") or []:
+             lines.append(f"' Public member {n}")
+         for d in (report.get("declares") or [])[:100]:
+@@ -22584,13 +23793,32 @@ def _export_vb4_project(exe_path, report, out_dir):
+                 "\r\n".join(lines) + "\r\n")[0])
+         bas_files.append({"module": "Module1", "file": "Module1.bas",
+                           "generated_name": True})
++    pcode_mods = [m for m in report.get("modules") or []
++                  if m.get("procs")]
++    if pcode_mods:
++        lines = ['Attribute VB_Name = "VB4_pcode"',
++                 "' [exported by vb1_decoder v39-A: VB4 p-code "
++                 "pseudo Basic as comments; names/signatures "
++                 "unresolved, not compilable as-is]"]
++        for m in pcode_mods:
++            lines.append(f"' ===== {m['name']} =====")
++            for _k, proc_lines in (m.get("pseudo_basic")
++                                   or {}).items():
++                lines.extend("' " + ln for ln in proc_lines)
++                lines.append("'")
++        with open(os.path.join(out_dir, "VB4_pcode.bas"), "wb") as fh:
++            fh.write(_exp_encode_text(
++                "\r\n".join(lines) + "\r\n")[0])
++        bas_files.append({"module": "VB4_pcode",
++                          "file": "VB4_pcode.bas",
++                          "generated_name": True})
+     proj = _exp_sanitize(
+         (report.get("project") or {}).get("name")
+         or os.path.splitext(os.path.basename(exe_path or "Project"))[0],
+         "Project")
+     vbp = ["Type=Exe"]
+     vbp += [f'Form={f["file"]}' for f in form_files]
+-    vbp += [f'Module=Module1; {b["file"]}' for b in bas_files]
++    vbp += [f"Module={b['module']}; {b['file']}" for b in bas_files]
+     if form_files:
+         vbp.append(f'Startup="{form_files[0]["form"]}"')
+     vbp += [f'Name="{proj}"', "HelpContextID=\"0\"",
+@@ -22612,8 +23840,9 @@ def _export_vb4_project(exe_path, report, out_dir):
+         "totals": {k: (report.get("totals") or {}).get(k)
+                    for k in ("procs", "pseudo_statements",
+                              "pseudo_restored", "forms")},
+-        "note": "VB4 表單設計匯出；p-code 程序體未解，"
+-                "IDE 實開未測，不宣稱可編譯完整專案",
++        "note": "VB4 表單設計匯出；p-code 程序體實解偽 Basic "
++                "以註解附 VB4_pcode.bas，IDE 實開未測，"
++                "不宣稱可編譯完整專案",
+     }
+     with open(os.path.join(out_dir, "export_stats.json"), "w",
+               encoding="utf-8") as fh:
+@@ -22625,8 +23854,9 @@ def _export_vb4_project(exe_path, report, out_dir):
+                  "（VB4 16-bit，只靜態分析，未執行）\n"
+                  f"- 表單 {len(form_files)} 張（設計/控制項/"
+                  "幾何/caption 證實值）\n"
+-                 "- p-code 程序體未解（敘述解碼 0%），"
+-                 "匯出為設計 + 骨架，IDE 實開未測\n")
++                 "- p-code 程序體實解偽 Basic 以註解附 "
++                 "VB4_pcode.bas（程序名/簽名/member 名未解），"
++                 "IDE 實開未測\n")
+     return result
+ 
+ 

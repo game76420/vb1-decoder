@@ -1,0 +1,323 @@
+[
+ {
+  "name": "TIDALWAV",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x284a",
+    "mnemonic": "LOAD_ADDR_FAMILY",
+    "count": 2,
+    "ctx": [
+     "PROC_ENTRY_SUB",
+     "BOS16",
+     "CALL_RUNTIME",
+     "LOAD_ADDR_FAMILY",
+     "PUSH_TEMP_VARIANT",
+     "DECL_CALL_BEGIN",
+     "PUSH_1"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "HCALC",
+  "vb_version": 1,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x30bf",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 2,
+    "ctx": [
+     "LOAD_LOCAL_CURRENCY",
+     "PUSH_DOUBLE_LIT",
+     "DOUBLE_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "IF_INT",
+     "BOS64",
+     "PUSH_3"
+    ]
+   },
+   {
+    "token": "0x2670",
+    "mnemonic": "STORE_FAMILY",
+    "count": 1,
+    "ctx": [
+     "INT_TO_DOUBLE",
+     "FDIV",
+     "DOUBLE_TO_CURRENCY",
+     "STORE_FAMILY",
+     "BOS32",
+     "LOAD_LOCAL_CURRENCY",
+     "PUSH_DOUBLE_LIT"
+    ]
+   },
+   {
+    "token": "0x30d2",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_LOCAL_CURRENCY",
+     "PUSH_DOUBLE_LIT",
+     "DOUBLE_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "IF_INT",
+     "BOS48",
+     "PUSH_0"
+    ]
+   },
+   {
+    "token": "0x30e3",
+    "mnemonic": "RUNTIME_FAMILY",
+    "count": 1,
+    "ctx": [
+     "LOAD_LOCAL_CURRENCY",
+     "PUSH_DOUBLE_LIT",
+     "DOUBLE_TO_CURRENCY",
+     "RUNTIME_FAMILY",
+     "IF_INT",
+     "BOS80",
+     "PUSH_2"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "THUNKVB",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x720",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 12,
+    "ctx": [
+     "BOS32",
+     "PUSH_0",
+     "PUSH_0B",
+     "ARRAY_FAMILY",
+     "CALL_DESC",
+     "CALL_PROC_C",
+     "STORE_LOCAL_DWORD_DESC"
+    ]
+   },
+   {
+    "token": "0xed6",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 2,
+    "ctx": [
+     "CALL_PROC",
+     "BOS0",
+     "LOAD_LOCAL_LONG_B",
+     "ARRAY_FAMILY",
+     "STORE_LOCAL_CURRENCY",
+     "BOS0",
+     "LOAD_DESC_DOUBLE_LOCAL"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "RNDSETUP",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "SEEDEE",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "TREKDEMO",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "ONETOUCH",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [
+   {
+    "token": "0x1182",
+    "mnemonic": "BRANCH/FOR_FAMILY",
+    "count": 18,
+    "ctx": [
+     "IF_FALSE",
+     "BOS16",
+     "LOAD_LOCAL_LONG",
+     "BRANCH/FOR_FAMILY",
+     "FPU_SAVE",
+     "LOAD_LOCAL_LONG",
+     "LOAD_LOCAL_VARIANT_ADDR"
+    ]
+   },
+   {
+    "token": "0x5b34",
+    "mnemonic": "CALL/LOCAL_FAMILY",
+    "count": 7,
+    "ctx": [
+     "LOAD_GLOBAL_VARIANT_C",
+     "LOAD_LOCAL_VARIANT_ADDR",
+     "PUSH_DOUBLE",
+     "CALL/LOCAL_FAMILY",
+     "CALL_PROC_C",
+     "STORE_LOCAL_VARIANT",
+     "PUSH_0B"
+    ]
+   },
+   {
+    "token": "0xe85",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 2,
+    "ctx": [
+     "BOS16",
+     "PUSH_0",
+     "LOAD_LOCAL_INT",
+     "ARRAY_FAMILY",
+     "PUSH_TYPE_8005",
+     "ARG_FRAME_STORE_C",
+     "LOAD_LOCAL_FAR_DWORD"
+    ]
+   },
+   {
+    "token": "0xed6",
+    "mnemonic": "ARRAY_FAMILY",
+    "count": 1,
+    "ctx": [
+     "PUSH_TYPE_8005",
+     "ARG_FRAME_STORE_C",
+     "LOAD_LOCAL_FAR_DWORD",
+     "ARRAY_FAMILY",
+     "PUSH_TYPE_8005",
+     "ARG_FRAME_STORE_C",
+     "LOAD_GLOBAL_INT"
+    ]
+   },
+   {
+    "token": "0x509f",
+    "mnemonic": "CALL/LOCAL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DATE_NOW_ID61",
+     "LOAD_LOCAL_VARIANT",
+     "VARIANT_ADD",
+     "CALL/LOCAL_FAMILY",
+     "BOS36",
+     "DATE_NOW_ID61",
+     "LOAD_LOCAL_VARIANT"
+    ]
+   },
+   {
+    "token": "0x50a6",
+    "mnemonic": "CALL/LOCAL_FAMILY",
+    "count": 1,
+    "ctx": [
+     "DATE_NOW_ID61",
+     "LOAD_LOCAL_VARIANT",
+     "VARIANT_ADD",
+     "CALL/LOCAL_FAMILY",
+     "BOS48",
+     "PUSH_STRING_LIT",
+     "TAG_STRING"
+    ]
+   }
+  ],
+  "desyncs": []
+ },
+ {
+  "name": "NAVSIM",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "GLVIDEO",
+  "vb_version": 2,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "MailQuot",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "AIRPORT",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "ARF32",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "1STALERT",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "NUMGAME",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "PLAYDEMO",
+  "vb_version": 3,
+  "unknown_tokens": [],
+  "family_tokens": [],
+  "desyncs": []
+ },
+ {
+  "name": "CALC1_1",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ },
+ {
+  "name": "RUNONTOP",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ },
+ {
+  "name": "HIDDEN",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ },
+ {
+  "name": "iqan",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ },
+ {
+  "name": "selabd",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ },
+ {
+  "name": "prayers",
+  "vb_version": 4,
+  "note": "p-code token/desync/unknown/family 未解不適用;表單層見 probe_vb4_forms.json"
+ }
+]

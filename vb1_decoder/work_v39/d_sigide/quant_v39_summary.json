@@ -1,0 +1,108 @@
+{
+ "lane": "v39-D sig/declare/ide/winlite",
+ "sig34": {
+  "complete_proven": [
+   4188,
+   4228
+  ],
+  "complete_either4": [
+   4199,
+   4228
+  ],
+  "incomplete_proven": 40,
+  "inferred_added": 11,
+  "statements": 77228,
+  "restored": 77098,
+  "desync": 0,
+  "single_caller_marker_gt": [
+   22,
+   22
+  ],
+  "orphan_frame4_event_gt": [
+   468,
+   468
+  ]
+ },
+ "declare99": {
+  "pool": 1494,
+  "typed_proven": [
+   692,
+   1494
+  ],
+  "with_transfer_inferred": [
+   1494,
+   1494
+  ],
+  "untyped_no_callsite": 727,
+  "untyped_any_position": 71,
+  "untyped_no_arg_types": 4,
+  "alias_stored": [
+   0,
+   1494
+  ],
+  "alias_inferred_vb_name": 43
+ },
+ "export298": {
+  "strict": [
+   2289023,
+   2289045
+  ],
+  "strict_kinds": 181,
+  "strict_fails": {
+   "frm_tabindex_unique": [
+    2017,
+    2039
+   ]
+  },
+  "roundtrip": [
+   296129,
+   296151
+  ],
+  "roundtrip_kinds": 94,
+  "v38_strict": [
+   2288826,
+   2288853
+  ],
+  "changed_projects": 6,
+  "ide_risks": 49,
+  "ide_risks_v38": 55,
+  "tabindex_multiset_equal": [
+   15,
+   22
+  ],
+  "tabindex_dup_proven_original": [
+   18,
+   22
+  ],
+  "ide_real_open_tested": false
+ },
+ "winlite": {
+  "status": "detect_only",
+  "kwaj_method3_exact_len": [
+   0,
+   17
+  ],
+  "lzh_arj_grid_exact": [
+   0,
+   204
+  ],
+  "lzw_family_exact": [
+   0,
+   221
+  ],
+  "per_segment": true,
+  "untested": [
+   "PKZIP Reduce",
+   "LZH lh1 adaptive",
+   "DIET"
+  ]
+ },
+ "tests": {
+  "test_ide_v39": [
+   12,
+   12
+  ],
+  "test_decoder_v39_pass": 254,
+  "patch_applies_byte_identical": true
+ }
+}

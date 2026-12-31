@@ -1,0 +1,177 @@
+
+== fishoot project {'name': 'Project1', 'files': [], 'iid_forms': ['FORM1']} public [] declares []
+ form Form1 cap='Form1' seg2@0xb58 len=0x3126 count_byte=9
+   idx=1 arr=None PictureBox(0x0) Picture1 cap=None geom=[420, 360, 11055, 6315] depth=0 parent=None
+   idx=2 arr=5 PictureBox(0x0) Picture3 cap=None geom=[4860, 3540, 540, 540] depth=0 parent=None
+   idx=3 arr=5 PictureBox(0x0) Picture2 cap=None geom=[4920, 3000, 480, 480] depth=0 parent=None
+   idx=2 arr=4 PictureBox(0x0) Picture3 cap=None geom=[6780, 5700, 540, 540] depth=0 parent=None
+   idx=3 arr=4 PictureBox(0x0) Picture2 cap=None geom=[6180, 5760, 480, 480] depth=0 parent=None
+   idx=3 arr=3 PictureBox(0x0) Picture2 cap=None geom=[6180, 5160, 480, 480] depth=0 parent=None
+   idx=2 arr=3 PictureBox(0x0) Picture3 cap=None geom=[6780, 5100, 540, 540] depth=0 parent=None
+   idx=2 arr=2 PictureBox(0x0) Picture3 cap=None geom=[6780, 4500, 540, 540] depth=0 parent=None
+   idx=3 arr=2 PictureBox(0x0) Picture2 cap=None geom=[6180, 4560, 480, 480] depth=0 parent=None
+   idx=2 arr=1 PictureBox(0x0) Picture3 cap=None geom=[6780, 3900, 540, 540] depth=0 parent=None
+   idx=3 arr=1 PictureBox(0x0) Picture2 cap=None geom=[6180, 3900, 480, 480] depth=0 parent=None
+   idx=4 arr=None PictureBox(0x0) Picture4 cap=None geom=[8580, 2340, 540, 540] depth=0 parent=None
+   idx=5 arr=None TextBox(0x2) Text2 cap=None geom=[3240, 6780, 615, 315] depth=0 parent=None
+   idx=2 arr=0 PictureBox(0x0) Picture3 cap=None geom=[6780, 3300, 540, 540] depth=0 parent=None
+   idx=3 arr=0 PictureBox(0x0) Picture2 cap=None geom=[6180, 3300, 480, 480] depth=0 parent=None
+   idx=6 arr=None Timer(0xb) Timer1 cap=None geom=None depth=0 parent=None
+   idx=7 arr=None TextBox(0x2) Text1 cap=None geom=[1560, 6780, 615, 315] depth=0 parent=None
+   idx=8 arr=None Label(0x1) Label2 cap='Misses' geom=[2520, 6840, 615, 195] depth=0 parent=None
+   idx=9 arr=None Label(0x1) Label1 cap='Hits' geom=[960, 6840, 495, 255] depth=0 parent=None
+
+== T1VB416 project {'name': 'T1VB432', 'files': [], 'iid_forms': ['frmMain']} public [] declares []
+ form frmMain cap=None seg3@0x0 len=0xd5a8 count_byte=4
+   idx=1 arr=None PictureBox(0x0) Picture1 cap=None geom=[120, 120, 7248, 1308] depth=0 parent=None
+   idx=2 arr=None TextBox(0x2) tOut cap=None geom=[120, 1560, 7332, 4572] depth=0 parent=None
+   idx=3 arr=None CommandButton(0x4) btnExit cap='E&xit' geom=[7680, 2400, 1215, 375] depth=0 parent=None
+   idx=4 arr=None CommandButton(0x4) btnStart cap='&Start' geom=[7680, 1920, 1215, 375] depth=0 parent=None
+
+== QUOTEDAY project {'name': 'Project1', 'files': [], 'iid_forms': ['FRMREGISTER', 'FRMREG', 'FRMABOUT', 'FRMMAIN']} public ['ChangeWord'] declares []
+ form frmMain cap='Quote-A-Day (unregistered)' seg2@0x2eb8 len=0x722 count_byte=20
+   idx=1 arr=None Timer(0xb) Timer1 cap=None geom=None depth=0 parent=None
+   idx=2 arr=None Frame(0x3) fraWord cap=None geom=[120, 120, 5535, 2175] depth=0 parent=None
+   idx=3 arr=None Label(0x1) lblWord cap='Quote-A-Day' geom=[120, 240, 5295, 1455] depth=1 parent=1
+   idx=4 arr=None Label(0x1) lblDef cap='Author' geom=[120, 1680, 5295, 375] depth=1 parent=1
+   idx=5 arr=None Frame(0x3) fraTime cap=None geom=[120, 2400, 4335, 735] depth=0 parent=None
+   idx=6 arr=None Label(0x1) lblTime cap=None geom=[2280, 240, 1935, 375] depth=1 parent=4
+   idx=7 arr=None Label(0x1) lblDate cap=None geom=[120, 240, 2055, 375] depth=1 parent=4
+   idx=8 arr=None CommandButton(0x4) cmdExit cap='E&xit' geom=[4560, 2640, 1095, 375] depth=0 parent=None
+   idx=9 arr=None Label(0x1) lblTimeSm cap=None geom=[2400, 960, 1935, 375] depth=0 parent=None
+   idx=10 arr=None Label(0x1) lblWordSm cap=None geom=[4440, 1440, 615, 255] depth=0 parent=None
+   idx=11 arr=None Menu(0x13) mnuFile cap='&File' geom=None depth=0 parent=None
+   idx=12 arr=None Menu(0x13) SubMnuNewWord cap='&New Quote' geom=None depth=0 parent=None
+   idx=13 arr=None Menu(0x13) SubMnuExit cap='E&xit' geom=None depth=0 parent=None
+   idx=14 arr=None Menu(0x13) mnuHelp cap='&Help' geom=None depth=0 parent=None
+   idx=15 arr=None Menu(0x13) SubMnuAuto cap='&How do I auto-start Quote-A-Day?' geom=None depth=0 parent=None
+   idx=16 arr=None Menu(0x13) SubMnuBenifits cap='What are the &Benefits of registration?' geom=None depth=0 parent=None
+   idx=17 arr=None Menu(0x13) SubMnuWill cap='Will you make me a custom Quote-A-Day?' geom=None depth=0 parent=None
+   idx=18 arr=None Menu(0x13) SubMnuLine1 cap='-' geom=None depth=0 parent=None
+   idx=19 arr=None Menu(0x13) SubMnuRegistration cap='&Registration' geom=None depth=0 parent=None
+   idx=20 arr=None Menu(0x13) SubMnuAbout cap='&About' geom=None depth=0 parent=None
+ form frmRegister cap='Registration Form' seg4@0x0 len=0x6e9 count_byte=28
+   idx=1 arr=None Label(0x1) Label5 cap='Version' geom=[4800, 2400, 855, 255] depth=0 parent=None
+   idx=2 arr=None Line(0x17) Line20 cap=None geom=[3840, 3960, 840, 0] depth=0 parent=None
+   idx=3 arr=None Label(0x1) Label16 cap='Total  X  $19.95 ea. =' geom=[2040, 3720, 1695, 255] depth=0 parent=None
+   idx=4 arr=None Line(0x17) Line19 cap=None geom=[1440, 3960, 480, 0] depth=0 parent=None
+   idx=5 arr=None Line(0x17) Line15 cap=None geom=[5520, 3360, 600, 0] depth=0 parent=None
+   idx=6 arr=None Label(0x1) Label15 cap='Win95 or Win NT' geom=[5160, 2760, 1695, 255] depth=0 parent=None
+   idx=7 arr=None Label(0x1) Label14 cap='Windows 3.1' geom=[3840, 2760, 1215, 255] depth=0 parent=None
+   idx=8 arr=None Line(0x17) Line12 cap=None geom=[4080, 3360, 600, 0] depth=0 parent=None
+   idx=9 arr=None Line(0x17) Line8 cap=None geom=[120, 6840, 9240, 0] depth=0 parent=None
+   idx=10 arr=None Line(0x17) Line7 cap=None geom=[9360, 6480, -6480, 0] depth=0 parent=None
+   idx=11 arr=None Label(0x1) Label11 cap='Comments or suggestions welcome!' geom=[120, 6240, 2655, 255] depth=0 parent=None
+   idx=12 arr=None Line(0x17) Line6 cap=None geom=[3120, 6120, 6240, 0] depth=0 parent=None
+   idx=13 arr=None Label(0x1) Label10 cap='Where did you hear about this program?' geom=[120, 5880, 3015, 255] depth=0 parent=None
+   idx=14 arr=None Label(0x1) Label9 cap='Rome, Ga. 30165, USA' geom=[3360, 5040, 2895, 255] depth=0 parent=None
+   idx=15 arr=None Label(0x1) Label8 cap='3203 Garden Lakes Blvd.' geom=[3360, 4800, 2415, 255] depth=0 parent=None
+   idx=16 arr=None Label(0x1) Label7 cap='Pegasus Software' geom=[3360, 4560, 1935, 255] depth=0 parent=None
+   idx=17 arr=None Label(0x1) Label6 cap='Mail to:' geom=[3840, 4320, 975, 255] depth=0 parent=None
+   idx=18 arr=None Label(0x1) Label4 cap='Quantity' geom=[1440, 2640, 975, 255] depth=0 parent=None
+   idx=19 arr=None Line(0x17) Line4 cap=None geom=[1920, 3480, -480, 0] depth=0 parent=None
+   idx=20 arr=None Label(0x1) Label3 cap='Quote-A-Day ' geom=[2040, 3240, 975, 255] depth=0 parent=None
+   idx=21 arr=None Line(0x17) Line3 cap=None geom=[1320, 2040, 8040, 0] depth=0 parent=None
+   idx=22 arr=None Label(0x1) Label2 cap='Email Address' geom=[120, 1800, 1095, 255] depth=0 parent=None
+   idx=23 arr=None Line(0x17) Line2 cap=None geom=[840, 1680, 8520, 0] depth=0 parent=None
+   idx=24 arr=None Label(0x1) Label1 cap='Address' geom=[120, 1440, 615, 255] depth=0 parent=None
+   idx=25 arr=None Line(0x17) Line1 cap=None geom=[720, 1320, 8640, 0] depth=0 parent=None
+   idx=26 arr=None Label(0x1) lblName cap='Name' geom=[120, 1080, 495, 255] depth=0 parent=None
+   idx=27 arr=None Label(0x1) lblWordADay cap='Quote-A-Day Registration' geom=[3480, 600, 3495, 375] depth=0 parent=None
+   idx=28 arr=None Label(0x1) lblPegasus cap='Pegasus Software of Georgia' geom=[2760, 120, 5175, 495] depth=0 parent=None
+ form frmReg cap='Registration' seg4@0x6ec len=0x16be count_byte=11
+   idx=1 arr=None CommandButton(0x4) cmdPrint cap='&Print Registration Form' geom=[720, 6120, 1935, 375] depth=0 parent=None
+   idx=2 arr=None Frame(0x3) frmContact cap=None geom=[240, 1800, 6135, 1095] depth=0 parent=None
+   idx=3 arr=None Label(0x1) lblMail cap='US Mail -- 3203 Garden Lakes Blvd.  Rome, GA. 30165  (USA)' geom=[720, 240, 4575, 255] depth=1 parent=1
+   idx=4 arr=None Label(0x1) lblWeb cap='World Wide Web --  http:\\\\members.aol.com\\pegasusga\\pegasus.htm' geom=[480, 720, 5055, 255] depth=1 parent=1
+   idx=5 arr=None Label(0x1) lblEmail cap='Email -- JeffMcD@ix.netcom.com' geom=[1680, 480, 2535, 255] depth=1 parent=1
+   idx=6 arr=None CommandButton(0x4) Command1 cap='&OK' geom=[4680, 6120, 1335, 375] depth=0 parent=None
+   idx=7 arr=None TextBox(0x2) txtReg cap=None geom=[240, 3000, 6135, 2895] depth=0 parent=None
+   idx=8 arr=None PictureBox(0x0) picPeg cap=None geom=[240, 240, 855, 855] depth=0 parent=None
+   idx=9 arr=None Label(0x1) Label1 cap='16 bit version for Windows 3.1 or  32 bit version for Windows 95/Windows NT' geom=[480, 1440, 5655, 255] depth=0 parent=None
+   idx=10 arr=None Label(0x1) lblFee cap='Registration Fee $19.95' geom=[2040, 960, 2655, 255] depth=0 parent=None
+   idx=11 arr=None Label(0x1) lblPegasus cap='Pegasus Software of Georgia' geom=[1200, 360, 5175, 495] depth=0 parent=None
+ form frmAbout cap='Word-A-Day (unregistered) Version 1.0' seg5@0x0 len=0x6501 count_byte=6
+   idx=1 arr=None Frame(0x3) fraJeffLois cap=None geom=[480, 2640, 4935, 615] depth=0 parent=None
+   idx=2 arr=None Label(0x1) lblJeffLois cap='This Program was created by Jeff && Lois McDermott' geom=[120, 240, 4695, 255] depth=1 parent=0
+   idx=3 arr=None CommandButton(0x4) cmdOK cap='&OK' geom=[4560, 3480, 1215, 375] depth=0 parent=None
+   idx=4 arr=None PictureBox(0x0) picPegasus cap=None geom=[120, 240, 2310, 2250] depth=0 parent=None
+   idx=5 arr=None Label(0x1) lblCopyright cap='(c) Copyright Pegasus Software of Georgia, 1996' geom=[120, 3600, 4335, 255] depth=0 parent=None
+   idx=6 arr=None Label(0x1) lblPegasus cap='Pegasus Software' geom=[2520, 720, 3135, 1695] depth=0 parent=None
+
+== APHVB423 project {'name': 'aphVB423', 'files': [], 'iid_forms': ['FRMSPLASH', 'DLGREG', 'DLGABOUT', 'DLGWORK', 'FRMMAIN']} public ['gbasStartProcess', 'mbasGauge', 'plngVal', 'pvarMax'] declares [{'dll': 'Kernel\x00', 'name': 'Kernel\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetPrivateProfileString\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'WritePrivateProfileString\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetTempFileName\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'SetWindowPos\x00', 'confidence': '推定（字串池）'}]
+ form dlgAbout cap='About Box' seg4@0x0 len=0x12b count_byte=4
+   idx=1 arr=None CommandButton(0x4) cmdOk cap='Ok' geom=[3744, 1728, 864, 360] depth=0 parent=None
+   idx=2 arr=None Image(0x18) imgIcon cap=None geom=[72, 43, 480, 480] depth=0 parent=None
+   idx=3 arr=None Label(0x1) lblVersion cap=None geom=[720, 324, 3240, 216] depth=0 parent=None
+   idx=4 arr=None Label(0x1) lblTitle cap=None geom=[720, 36, 3240, 324] depth=0 parent=None
+ form dlgWork cap='dlgWork' seg4@0x12c len=0x15b count_byte=4
+   idx=1 arr=None CommandButton(0x4) cmdCancel cap='Cancel' geom=[3744, 1728, 864, 360] depth=0 parent=None
+   idx=2 arr=None PictureBox(0x0) picGauge cap=None geom=[720, 1008, 3240, 216] depth=0 parent=None
+   idx=3 arr=None Shape(0x16) shpGauge cap=None geom=[0, 0, 32, 216] depth=1 parent=1
+   idx=4 arr=None Label(0x1) lblGauge cap='Please wait ...' geom=[720, 432, 3240, 432] depth=0 parent=None
+ form dlgReg cap='Registration Info' seg4@0x288 len=0x2e4 count_byte=4
+   idx=1 arr=None CommandButton(0x4) cmdOk cap='Ok' geom=[3744, 1728, 864, 360] depth=0 parent=None
+   idx=2 arr=None Image(0x18) imgIcon cap=None geom=[75, 45, 465, 285] depth=0 parent=None
+   idx=3 arr=None Label(0x1) lblVersion cap=None geom=[720, 324, 3240, 216] depth=0 parent=None
+   idx=4 arr=None Label(0x1) lblTitle cap=None geom=[720, 36, 3240, 324] depth=0 parent=None
+ form frmMain cap='frmMain' seg4@0x56c len=0xa85 count_byte=24
+   idx=1 arr=None PictureBox(0x0) picFooter cap=None geom=[0, 3825, 7200, 500] depth=0 parent=None
+   idx=2 arr=None CommandButton(0x4) cmdReg cap='Register' geom=[1800, 75, 700, 350] depth=1 parent=0
+   idx=3 arr=None CommandButton(0x4) cmdHelp cap='Help' geom=[300, 75, 700, 350] depth=1 parent=0
+   idx=4 arr=None CommandButton(0x4) cmdAbout cap='About' geom=[1000, 75, 700, 350] depth=1 parent=0
+   idx=5 arr=None CommandButton(0x4) cmdExit cap='E&xit' geom=[4000, 75, 700, 350] depth=1 parent=0
+   idx=6 arr=None CommandButton(0x4) cmdBack cap='<< &Back' geom=[4800, 75, 700, 350] depth=1 parent=0
+   idx=7 arr=None CommandButton(0x4) cmdNext cap='&Next >>' geom=[5500, 75, 700, 350] depth=1 parent=0
+   idx=8 arr=None CommandButton(0x4) cmdConvert cap='&Convert' geom=[6300, 75, 700, 350] depth=1 parent=0
+   idx=9 arr=1 Frame(0x3) fra cap=None geom=[1000, 75, 6000, 3600] depth=0 parent=None
+   idx=10 arr=None TextBox(0x2) txtBackup cap=None geom=[2000, 3200, 3825, 285] depth=1 parent=8
+   idx=11 arr=None DirListBox(0x11) dirList cap=None geom=[200, 1600, 2700, 1380] depth=1 parent=8
+   idx=12 arr=None DriveListBox(0x10) drvList cap=None geom=[200, 1000, 2700, 315] depth=1 parent=8
+   idx=13 arr=None FileListBox(0x12) filList cap=None geom=[3100, 1200, 2700, 1785] depth=1 parent=8
+   idx=14 arr=1 Label(0x1) lblNote cap='Select the Visual Basic 4.0 files to convert from the list below.' geom=[200, 200, 5600, 450] depth=1 parent=8
+   idx=15 arr=None Label(0x1) lblDirectory cap='c:\\temp' geom=[3100, 950, 2700, 200] depth=1 parent=8
+   idx=16 arr=None Label(0x1) lblFil cap='VB &Files in' geom=[3100, 750, 2700, 200] depth=1 parent=8
+   idx=17 arr=None Label(0x1) lblDrv cap='Dri&ve' geom=[200, 750, 2700, 200] depth=1 parent=8
+   idx=18 arr=None Label(0x1) lblDir cap='&Directory' geom=[200, 1350, 2700, 200] depth=1 parent=8
+   idx=19 arr=None Label(0x1) lblBackup cap='Create &backup files in' geom=[200, 3250, 1750, 250] depth=1 parent=8
+   idx=9 arr=2 Frame(0x3) fra cap=None geom=[1000, 75, 6000, 3600] depth=0 parent=None
+   idx=20 arr=None ListBox(0x8) lstFiles cap=None geom=[400, 500, 5205, 2175] depth=1 parent=19
+   idx=21 arr=None Label(0x1) lblBackupDir cap=None geom=[400, 3100, 5200, 250] depth=1 parent=19
+   idx=22 arr=None Label(0x1) Label1 cap='Backup files were created in:' geom=[200, 2800, 4200, 200] depth=1 parent=19
+   idx=23 arr=None Label(0x1) Label3 cap='The following files were converted.' geom=[200, 200, 4200, 200] depth=1 parent=19
+   idx=24 arr=None Image(0x18) imgLogo cap=None geom=[255, 3345, 510, 330] depth=0 parent=None
+ form frmSplash cap=None seg4@0xff4 len=0x129e count_byte=4
+   idx=1 arr=None PictureBox(0x0) picLogo cap=None geom=[72, 72, 1800, 1080] depth=0 parent=None
+   idx=2 arr=None CommandButton(0x4) cmdTitle cap=None geom=[3072, 1944, 3960, 792] depth=0 parent=None
+   idx=3 arr=None Label(0x1) lblVersion cap=None geom=[3072, 2808, 3960, 288] depth=0 parent=None
+   idx=4 arr=None Label(0x1) lblAbort cap=None geom=[7056, 0, 144, 144] depth=0 parent=None
+
+== ctltk16 project {'name': 'ControlToolkit', 'files': [], 'iid_forms': ['FTAB', 'FSPLASH', 'FCONTROLS', 'CCONTROLS']} public ['Setup', 'VBDriverInstance', 'ToggleTab', 'HandleTabs', '_CControls', 'CControls', 'ConnectAddIn', 'DisconnectAddIn', 'Mode'] declares [{'dll': 'Kernel\x00', 'name': 'Kernel\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'Properties\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'Value\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetWindowsDirectory\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetWindowTextLength\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetWindowText\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetWindow\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetPrivateProfileString\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'WritePrivateProfileString\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'GetPrivateProfilestring\x00', 'confidence': '推定（字串池）'}, {'dll': 'Kernel\x00', 'name': 'WritePrivateProfileString\x00', 'confidence': '推定（字串池）'}]
+ form FTab cap='Change Control Tabs' seg4@0x0 len=0x19c6 count_byte=4
+   idx=1 arr=None CommandButton(0x4) cmdOK cap='OK' geom=[4395, 2130, 780, 450] depth=0 parent=None
+   idx=2 arr=None CommandButton(0x4) cmdCancel cap='Cancel' geom=[4395, 1570, 780, 450] depth=0 parent=None
+   idx=3 arr=None ListBox(0x8) lstControls cap=None geom=[105, 120, 4155, 2460] depth=0 parent=None
+   idx=4 arr=1 Image(0x18) imgArrow cap=None geom=[4395, 840, 750, 585] depth=0 parent=None
+   idx=4 arr=0 Image(0x18) imgArrow cap=None geom=[4395, 120, 750, 585] depth=0 parent=None
+ form FControls cap='Control Toolkit' seg4@0x19c8 len=0x19ed count_byte=8
+   idx=1 arr=None PictureBox(0x0) pctAbout cap=None geom=None depth=0 parent=None
+   idx=2 arr=None Label(0x1) lblAbout cap=None geom=[60, 15, 3420, 405] depth=1 parent=0
+   idx=3 arr=None TextBox(0x2) txtSpace cap=None geom=[3270, 45, 570, 330] depth=0 parent=None
+   idx=4 arr=1 Image(0x18) imgSize cap=None geom=[4590, 45, 330, 330] depth=0 parent=None
+   idx=4 arr=0 Image(0x18) imgSize cap=None geom=[4230, 45, 330, 330] depth=0 parent=None
+   idx=5 arr=None Image(0x18) imgTool cap=None geom=[4950, 45, 330, 330] depth=0 parent=None
+   idx=6 arr=None Image(0x18) imgTab cap=None geom=[3870, 45, 330, 330] depth=0 parent=None
+   idx=7 arr=None Image(0x18) imgAbout cap=None geom=[30, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=7 Image(0x18) imgAlign cap=None geom=[2190, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=6 Image(0x18) imgAlign cap=None geom=[1830, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=5 Image(0x18) imgAlign cap=None geom=[2910, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=4 Image(0x18) imgAlign cap=None geom=[2550, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=3 Image(0x18) imgAlign cap=None geom=[1470, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=2 Image(0x18) imgAlign cap=None geom=[1110, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=1 Image(0x18) imgAlign cap=None geom=[750, 45, 330, 330] depth=0 parent=None
+   idx=8 arr=0 Image(0x18) imgAlign cap=None geom=[390, 45, 330, 330] depth=0 parent=None
+ form FSplash cap=None seg5@0x0 len=0xbfe1 count_byte=3
+   idx=1 arr=None Timer(0xb) Timer1 cap=None geom=None depth=0 parent=None
+   idx=2 arr=None Label(0x1) Label1 cap='Label1' geom=[165, 2460, 3990, 435] depth=0 parent=None
+   idx=3 arr=None Image(0x18) Image1 cap=None geom=[30, 15, 4290, 2490] depth=0 parent=None

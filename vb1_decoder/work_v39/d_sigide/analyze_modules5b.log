@@ -1,0 +1,114 @@
+== davedude
+  mod 0 seg 4 name seg4 is_form False rcdata None procs 14 events 0 []
+  mod 1 seg 5 name seg5 is_form False rcdata None procs 5 events 0 []
+  mod 2 seg 6 name Main is_form True rcdata 3 procs 179 events 159 ['Background_MouseMove', 'BarBackground_Click', 'BarBackground_MouseMove', 'BarTyp_Click']
+  mod 3 seg 7 name Main is_form True rcdata 3 procs 124 events 100 ['HafenCoolWater_Click', 'HafenCoolWater_MouseMove', 'HafenFischersFritze_Click', 'HafenFischersFritze_MouseMove']
+  mod 4 seg 8 name Main is_form True rcdata 3 procs 3 events 3 ['ZiSchub2_MouseMove', 'ZiSegendo_Click', 'ZiSegendo_MouseMove']
+  mod 5 seg 9 name Titel is_form True rcdata 5 procs 1 events 1 ['Form_Load']
+  mod 6 seg 10 name AboutBox is_form True rcdata 7 procs 3 events 3 ['cmdOK_Click', 'DaveDudeIcon_DblClick', 'Form_Load']
+  mod 7 seg 11 name APGLogo is_form True rcdata 9 procs 5 events 4 ['Form_Activate', 'Form_Load', 'Form_Unload', 'Zeit2_Timer']
+  mod 8 seg 12 name Registrierung is_form True rcdata 11 procs 11 events 10 ['cmd800_Click', 'cmdAu_Click', 'cmdCIS_Click', 'cmdEU_Click']
+  mod 9 seg 13 name SelectForm is_form True rcdata 13 procs 8 events 5 ['Form_Load', 'OKButton_Click', 'Option1_Click', 'Option2_Click']
+  mod 10 seg 14 name SaveLoadForm is_form True rcdata 17 procs 29 events 13 ['cmdOKLoad1_Click', 'cmdOKLoad2_Click', 'cmdOKLoad3_Click', 'cmdOKSave1_Click']
+  mod 11 seg 15 name Options is_form True rcdata 19 procs 4 events 3 ['cmdInfo_Click', 'cmdOK_Click', 'Form_Load']
+  mod 12 seg 16 name BarDrinkOrder is_form True rcdata 21 procs 5 events 4 ['cmdOK_Click', 'Form_Load', 'optBarkeeper_Click', 'optDave_Click']
+  mod 13 seg 17 name frmGameOver is_form True rcdata 23 procs 8 events 5 ['cmdExit_Click', 'cmdRestart_Click', 'Form_Load', 'Form_Unload']
+  mod 14 seg 18 name ID is_form True rcdata 29 procs 6 events 5 ['cmdOK_Click', 'cmdRegister_Click', 'Form_Load', 'txtName_KeyPress']
+  mod 15 seg 19 name TheEnd is_form True rcdata 31 procs 6 events 4 ['AbspannTimer_Timer', 'Form_Activate', 'Form_Load', 'Form_Unload']
+  form {'name': 'Main', 'rcdata_id': 3, 'source': 'exe 表單資源重解析', 'controls': 128}
+  form {'name': 'Titel', 'rcdata_id': 5, 'source': 'exe 表單資源重解析', 'controls': 0}
+  form {'name': 'AboutBox', 'rcdata_id': 7, 'source': 'exe 表單資源重解析', 'controls': 15}
+  form {'name': 'APGLogo', 'rcdata_id': 9, 'source': 'exe 表單資源重解析', 'controls': 7}
+  form {'name': 'Registrierung', 'rcdata_id': 11, 'source': 'exe 表單資源重解析', 'controls': 11}
+  form {'name': 'SelectForm', 'rcdata_id': 13, 'source': 'exe 表單資源重解析', 'controls': 5}
+  form {'name': 'Pictures', 'rcdata_id': 15, 'source': 'exe 表單資源重解析', 'controls': 55}
+  form {'name': 'SaveLoadForm', 'rcdata_id': 17, 'source': 'exe 表單資源重解析', 'controls': 19}
+  form {'name': 'Options', 'rcdata_id': 19, 'source': 'exe 表單資源重解析', 'controls': 3}
+  form {'name': 'BarDrinkOrder', 'rcdata_id': 21, 'source': 'exe 表單資源重解析', 'controls': 13}
+  form {'name': 'frmGameOver', 'rcdata_id': 23, 'source': 'exe 表單資源重解析', 'controls': 13}
+  form {'name': 'SwapForm', 'rcdata_id': 25, 'source': 'exe 表單資源重解析', 'controls': 62}
+  form {'name': 'Pictures2', 'rcdata_id': 27, 'source': 'exe 表單資源重解析', 'controls': 12}
+  form {'name': 'ID', 'rcdata_id': 29, 'source': 'exe 表單資源重解析', 'controls': 14}
+  form {'name': 'TheEnd', 'rcdata_id': 31, 'source': 'exe 表單資源重解析', 'controls': 5}
+  project_files ['MAIN.FRM', '`XJTITEL.FRM', 'JABOUTBOX.FRM', '``LAPGLOGO.FRM', 'MREGIST.FRM', '``PSELECT.FRM', '``RPICTURES.FRM', 'RSAVELOAD.FRM', '`8YOPTIONS.FRM', '`XZBARDRINK.FRM', '[GAMEOVER.FRM', ']SWAPFORM.FRM', ']PIC2.FRM', '`0^APGSWAP.FRM', '_THEEND.FRM']
+== TAROPRO
+  mod 0 seg 4 name seg4 is_form False rcdata None procs 8 events 0 []
+  mod 1 seg 5 name Taropro is_form True rcdata 4 procs 146 events 68 ['Taropro_Proc19', 'Taropro_Proc20', 'Taropro_Proc21', 'Taropro_Proc22']
+  mod 2 seg 6 name Taropro is_form True rcdata 4 procs 82 events 63 ['Taropro_Proc0', 'Taropro_Proc1', 'Taropro_Proc2', 'Taropro_Proc3']
+  mod 3 seg 7 name FormMains is_form True rcdata 8 procs 10 events 9 ['Form_Load', 'Form_Unload', 'PanelMainsOk_Click', 'PanelMainsOk_MouseDown']
+  mod 4 seg 8 name seg8 is_form True rcdata 12 procs 10 events 9 ['seg8_Proc0', 'Form_Load', 'Form_Unload', 'seg8_Proc4']
+  mod 5 seg 9 name seg9 is_form True rcdata 12 procs 6 events 5 ['Form_Load', 'Form_Unload', 'seg9_Proc3', 'seg9_Proc4']
+  mod 6 seg 10 name FormTousPlis is_form True rcdata 14 procs 7 events 6 ['Form_Load', 'Form_Unload', 'PanelPlisOk_Click', 'PanelPlisOk_MouseDown']
+  form {'name': 'Taropro', 'rcdata_id': 4, 'source': 'exe 表單資源重解析', 'controls': 140}
+  form {'name': 'FormCarteSav', 'rcdata_id': 6, 'source': 'exe 表單資源重解析', 'controls': 5}
+  form {'name': 'FormMains', 'rcdata_id': 8, 'source': 'exe 表單資源重解析', 'controls': 8}
+  form {'name': None, 'rcdata_id': 10, 'source': 'exe 表單資源重解析', 'controls': 23}
+  form {'name': None, 'rcdata_id': 12, 'source': 'exe 表單資源重解析', 'controls': 35}
+  form {'name': 'FormTousPlis', 'rcdata_id': 14, 'source': 'exe 表單資源重解析', 'controls': 4}
+  project_files ['THREED.VBX', 'TAROPRO.FRM', '5CARTESAV.FRM', '6MAINS.FRM', 'px8FORMPOIG.FRM', ':FORMSCOR.FRM', 'px<FORMPLIS.FRM']
+== WEBMANIA
+  mod 0 seg 4 name seg4 is_form False rcdata None procs 1 events 0 []
+  mod 1 seg 5 name mdiMain is_form True rcdata 4 procs 18 events 14 ['cmdCustom_Click', 'cmdCustom_MouseDown', 'cmdCustom_MouseMove', 'cmdFonts_Click']
+  mod 2 seg 6 name mdiMain is_form True rcdata 4 procs 27 events 27 ['mnuFFCopy_Click', 'mnuFFDelete_Click', 'mnuFFNew_Click', 'mnuFFOpen_Click']
+  mod 3 seg 7 name frmForm is_form True rcdata 6 procs 36 events 35 ['cmdAdd_Click', 'cmdAddChkBox_Click', 'cmdAddChkGroup_Click', 'cmdAddListBox_Click']
+  mod 4 seg 8 name frmForm is_form True rcdata 6 procs 35 events 34 ['Form_Load', 'Form_MouseMove', 'Form_Unload', 'grdComments_event_idx16']
+  mod 5 seg 9 name frmList is_form True rcdata 8 procs 6 events 6 ['cmdCancel_Click', 'cmdOK_Click', 'Form_Load', 'Form_MouseMove']
+  mod 6 seg 10 name frmExport is_form True rcdata 10 procs 12 events 12 ['chkPurge_Click', 'cmbForms_event_idx0', 'cmdCancel_Click', 'cmdHelp_Click']
+  mod 7 seg 11 name frmImportPro is_form True rcdata 12 procs 13 events 13 ['cmdAdd_Click', 'cmdCancel_Click', 'cmdDelete_Click', 'cmdHelp_Click']
+  mod 8 seg 12 name frmResponses is_form True rcdata 14 procs 19 events 19 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'cmdPrint_Click']
+  mod 9 seg 13 name frmSelect is_form True rcdata 16 procs 10 events 7 ['cmdAdd_Click', 'cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click']
+  mod 10 seg 14 name frmPages is_form True rcdata 18 procs 25 events 24 ['cmdTools_Click', 'cmdTools_MouseMove', 'Form_Load', 'Form_Unload']
+  mod 11 seg 15 name frmButtons is_form True rcdata 20 procs 7 events 6 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Data1_Validate']
+  mod 12 seg 16 name frmAbout is_form True rcdata 22 procs 4 events 4 ['Form_KeyUp', 'Form_Load', 'Form_Unload', 'OKButt_Click']
+  mod 13 seg 17 name frmAgree is_form True rcdata 24 procs 5 events 5 ['cmdCancel_Click', 'cmdOK_Click', 'Form_Load', 'Form_Unload']
+  mod 14 seg 18 name ShareScr is_form True rcdata 26 procs 5 events 5 ['Form_KeyUp', 'Form_Load', 'Form_Unload', 'OKButt_Click']
+  mod 15 seg 19 name frmTitle is_form True rcdata 28 procs 5 events 5 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Form_Load']
+  mod 16 seg 20 name frmBody is_form True rcdata 30 procs 11 events 11 ['cmdActiveColor_Click', 'cmdBackColor_Click', 'cmdBackGraph_Click', 'cmdCancel_Click']
+  mod 17 seg 21 name frmHorzRule is_form True rcdata 32 procs 5 events 5 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Form_Load']
+  mod 18 seg 22 name frmImage is_form True rcdata 34 procs 7 events 7 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdImageFile_Click', 'cmdLowSrc_Click']
+  mod 19 seg 23 name frmLink is_form True rcdata 36 procs 7 events 7 ['cmbPrefix_Click', 'cmbTarget_Click', 'cmdCancel_Click', 'cmdHelp_Click']
+  mod 20 seg 24 name frmListHTML is_form True rcdata 38 procs 9 events 9 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Form_Load']
+  mod 21 seg 25 name frmFind is_form True rcdata 40 procs 8 events 8 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'cmdYes_Click']
+  mod 22 seg 26 name frmLogo is_form True rcdata 42 procs 4 events 4 ['Form_Click', 'Form_KeyUp', 'Form_Load', 'Timer1_Timer']
+  mod 23 seg 27 name frmTable is_form True rcdata 44 procs 7 events 7 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Form_Load']
+  mod 24 seg 28 name frmDirect is_form True rcdata 46 procs 11 events 9 ['cmdExit_Click', 'cmdHelp_Click', 'cmdImport_Click', 'Form_Load']
+  mod 25 seg 29 name frmSetup is_form True rcdata 48 procs 9 events 9 ['cmdBackColor_Click', 'cmdCancel_Click', 'cmdFont_Click', 'cmdHelp_Click']
+  mod 26 seg 30 name frmHideTags is_form True rcdata 50 procs 5 events 5 ['cmdClose_Click', 'cmdHelp_Click', 'Form_Load', 'Form_Unload']
+  mod 27 seg 31 name frmHeader is_form True rcdata 52 procs 6 events 6 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Form_Load']
+  mod 28 seg 32 name frmNew is_form True rcdata 54 procs 12 events 12 ['cmdActiveColor_Click', 'cmdBackColor_Click', 'cmdBackGraph_Click', 'cmdCancel_Click']
+  mod 29 seg 33 name frmDesign is_form True rcdata 56 procs 13 events 13 ['cmdBack_Click', 'cmdCancel_Click', 'cmdHelp_Click', 'cmdNext_Click']
+  mod 30 seg 34 name frmMacros is_form True rcdata 58 procs 5 events 5 ['cmdCancel_Click', 'cmdHelp_Click', 'cmdOK_Click', 'Data1_Validate']
+  mod 31 seg 35 name frmFont is_form True rcdata 60 procs 9 events 9 ['cmdCancel_Click', 'cmdColor_Click', 'cmdHelp_Click', 'cmdOK_Click']
+  mod 32 seg 36 name frmMap is_form True rcdata 62 procs 13 events 13 ['cmdCancel_Click', 'cmdDisplay_Click', 'cmdHelp_Click', 'cmdOK_Click']
+  form {'name': 'mdiMain', 'rcdata_id': 4, 'source': 'exe 表單資源重解析', 'controls': 151}
+  form {'name': 'frmForm', 'rcdata_id': 6, 'source': 'exe 表單資源重解析', 'controls': 176}
+  form {'name': 'frmList', 'rcdata_id': 8, 'source': 'exe 表單資源重解析', 'controls': 5}
+  form {'name': 'frmExport', 'rcdata_id': 10, 'source': 'exe 表單資源重解析', 'controls': 17}
+  form {'name': 'frmImportPro', 'rcdata_id': 12, 'source': 'exe 表單資源重解析', 'controls': 13}
+  form {'name': 'frmResponses', 'rcdata_id': 14, 'source': 'exe 表單資源重解析', 'controls': 16}
+  form {'name': 'frmSelect', 'rcdata_id': 16, 'source': 'exe 表單資源重解析', 'controls': 9}
+  form {'name': 'frmPages', 'rcdata_id': 18, 'source': 'exe 表單資源重解析', 'controls': 43}
+  form {'name': 'frmButtons', 'rcdata_id': 20, 'source': 'exe 表單資源重解析', 'controls': 13}
+  form {'name': 'frmAbout', 'rcdata_id': 22, 'source': 'exe 表單資源重解析', 'controls': 10}
+  form {'name': 'frmAgree', 'rcdata_id': 24, 'source': 'exe 表單資源重解析', 'controls': 8}
+  form {'name': 'ShareScr', 'rcdata_id': 26, 'source': 'exe 表單資源重解析', 'controls': 15}
+  form {'name': 'frmTitle', 'rcdata_id': 28, 'source': 'exe 表單資源重解析', 'controls': 6}
+  form {'name': 'frmBody', 'rcdata_id': 30, 'source': 'exe 表單資源重解析', 'controls': 24}
+  form {'name': 'frmHorzRule', 'rcdata_id': 32, 'source': 'exe 表單資源重解析', 'controls': 12}
+  form {'name': 'frmImage', 'rcdata_id': 34, 'source': 'exe 表單資源重解析', 'controls': 25}
+  form {'name': 'frmLink', 'rcdata_id': 36, 'source': 'exe 表單資源重解析', 'controls': 11}
+  form {'name': 'frmListHTML', 'rcdata_id': 38, 'source': 'exe 表單資源重解析', 'controls': 8}
+  form {'name': 'frmFind', 'rcdata_id': 40, 'source': 'exe 表單資源重解析', 'controls': 16}
+  form {'name': 'frmLogo', 'rcdata_id': 42, 'source': 'exe 表單資源重解析', 'controls': 1}
+  form {'name': 'frmTable', 'rcdata_id': 44, 'source': 'exe 表單資源重解析', 'controls': 10}
+  form {'name': 'frmDirect', 'rcdata_id': 46, 'source': 'exe 表單資源重解析', 'controls': 14}
+  form {'name': 'frmSetup', 'rcdata_id': 48, 'source': 'exe 表單資源重解析', 'controls': 26}
+  form {'name': 'frmHideTags', 'rcdata_id': 50, 'source': 'exe 表單資源重解析', 'controls': 7}
+  form {'name': 'frmHeader', 'rcdata_id': 52, 'source': 'exe 表單資源重解析', 'controls': 8}
+  form {'name': 'frmNew', 'rcdata_id': 54, 'source': 'exe 表單資源重解析', 'controls': 27}
+  form {'name': 'frmDesign', 'rcdata_id': 56, 'source': 'exe 表單資源重解析', 'controls': 41}
+  form {'name': 'frmMacros', 'rcdata_id': 58, 'source': 'exe 表單資源重解析', 'controls': 11}
+  form {'name': 'frmFont', 'rcdata_id': 60, 'source': 'exe 表單資源重解析', 'controls': 11}
+  form {'name': 'frmMap', 'rcdata_id': 62, 'source': 'exe 表單資源重解析', 'controls': 26}
+  project_files ['THREED.VBX', 'CMDIALOG.VBX', 'VSVBX.VBX', 'SSDATA2.VBX', 'CSCOMBO.VBX', 'IPPORT.VBX', 'SPIN.VBX', 'GVBOX.VBX', 'MDIMAIN.FRM', 'FRMFORM.FRM', 'FRMLIST.FRM', 'FRMEXPOR.FRM', ' FRMIMPOR.FRM', '#FRMRESPO.FRM', ' (FRMSELEC.FRM', '*FRMPAGES.FRM', 'H0FRMBUTTO.FRM', '2ABOUTSCR.FRM', '03FRMAGREE.FRM', '4SHARESCR.FRM', '5FRMTITLE.FRM', '87FRMBODY.FRM', '9FRMHORZR.FRM', '8;FRMIMAGE.FRM', '=FRMLINK.FRM', '>FRMLISTH.FRM', 'AFRMFIND.FRM', 'CFRMLOGO.FRM', ' DFRMTABLE.FRM', 'EFRMDIREC.FRM', 'HFRMSETUP.FRM', 'JFRMHIDET.FRM', ' LFRMHEADE.FRM', 'MFRMNEW.FRM', 'PFRMDESIG.FRM', 'SFRMMACRO.FRM', 'UFRMFONT.FRM', '8WFRMMAP.FRM']
+written modules5.json

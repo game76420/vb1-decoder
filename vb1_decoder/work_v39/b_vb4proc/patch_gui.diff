@@ -1,0 +1,54 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -297,6 +297,27 @@
+                 f"link=w23 對應 池記錄 "
+                 f"{t.get('declare_link_records_matched', 0)}"
+                 f"/{t.get('declare_link_records_nonzero', 0)}")
++    if ver == 4:
++        lines.append(
++            f"VB4 表單 {t.get('forms', 0)}（caption "
++            f"{t.get('form_caption', 0)}/{t.get('forms', 0)}、未存 "
++            f"{t.get('form_caption_not_stored', 0)}）　控制項 "
++            f"{t.get('controls_named', 0)}/{t.get('controls_total', 0)}"
++            f"　描述子匹配 證實 {t.get('descriptors_matched_proven', 0)}"
++            f"＋推定 {t.get('descriptors_matched_inferred', 0)}"
++            f"／歧義 {t.get('descriptors_ambiguous', 0)}"
++            f"/{t.get('descriptors', 0)}")
++        lines.append(
++            f"事件綁定 {t.get('events_bound_form', 0)}"
++            f"/{t.get('events_total', 0)}（命名證實 "
++            f"{t.get('events_named_proven', 0)}、推定 "
++            f"{t.get('events_named_inferred', 0)}）　proc stub "
++            f"{t.get('proc_stubs', 0)}　Declare 完整 "
++            f"{t.get('declares_complete', 0)}＋殘筆推定 "
++            f"{t.get('declares_tail_inferred', 0)}　圖片 "
++            f"{t.get('pictures', 0)}　屬性串流 "
++            f"{t.get('prop_streams_parse_ok', 0)}"
++            f"/{t.get('prop_streams_total', 0)}")
+     lines.append("")
+     lines.append("模組清單：")
+     for i, mod in enumerate(report.get("modules") or []):
+@@ -390,10 +411,19 @@
+         if events:
+             lines.append("事件參照（參照證實，事件名推定）：")
+             for e in events:
+-                lines.append(
+-                    f"  seg{e.get('seg')} Proc{e.get('proc_index')} <- "
+-                    f"{e.get('control') or '（選單/未對名）'}_{e.get('event')}"
+-                    f"（{e.get('class_guess')}，caption={e.get('caption')!r}）")
++                if ver == 4:
++                    lines.append(
++                        f"  {e.get('control')}_"
++                        f"{e.get('event') or 'Slot' + str(e.get('slot'))}"
++                        f"（{e.get('class_guess')}，stub seg"
++                        f"{e.get('seg')}@{e.get('stub_off'):#x}，"
++                        f"{e.get('event_grade') or '事件名未解'}，"
++                        f"匹配{e.get('match_grade')}）")
++                else:
++                    lines.append(
++                        f"  seg{e.get('seg')} Proc{e.get('proc_index')} <- "
++                        f"{e.get('control') or '（選單/未對名）'}_{e.get('event')}"
++                        f"（{e.get('class_guess')}，caption={e.get('caption')!r}）")
+         lines.append("")
+     declares = report.get("declares") or []
+     lines.append(f"=== Declare 清單（{len(declares)} 函式） ===")
