@@ -1,0 +1,740 @@
+1 3DXWD.EXE XView Label1 fore #000000 formback #c0c0c0 證實 cap 'Label1' geom [6600, 1920, 1812, 252]
+2 3DXWD.EXE XView Label2 fore #000000 formback #c0c0c0 證實 cap 'Label2' geom [6600, 2280, 1812, 252]
+3 3DXWD.EXE XView Label3 fore #000000 formback #c0c0c0 證實 cap 'Label3' geom [6600, 2640, 1812, 252]
+4 3DXWD.EXE XView Label4 fore #000000 formback #c0c0c0 證實 cap 'Label4' geom [6600, 3000, 1812, 252]
+5 3DXWD.EXE XView Label5 fore #000000 formback #c0c0c0 證實 cap 'Label5' geom [6600, 3360, 1812, 252]
+6 3DXWD.EXE Message Label1 fore #000000 formback #c0c0c0 證實 cap 'Send to:' geom [240, 240, 1812, 192]
+7 3DXWD.EXE Message Label2 fore #000000 formback #c0c0c0 證實 cap 'Enter message:' geom [2160, 240, 2652, 192]
+8 NOISY.EXE About Label11 fore #000000 formback #ffffff 證實 cap ' Windows Version:' geom [240, 1520, 1890, 225]
+9 NOISY.EXE About Label9 fore #000000 formback #ffffff 證實 cap 'Shareware Version' geom [720, 480, 2775, 255]
+   ov ('Label', 'Label7', [720, 720, 3255, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label6', [720, 240, 3495, 255], '#ffffff', True, '預設證實')
+10 NOISY.EXE About Label7 fore #000000 formback #ffffff 證實 cap '©1994-1995 by Ultimate Software' geom [720, 720, 3255, 255]
+   ov ('Label', 'Label9', [720, 480, 2775, 255], '#ffffff', True, '預設證實')
+11 NOISY.EXE About Label6 fore #000000 formback #ffffff 證實 cap 'Noisy Video Poker and BlackJack v3.1' geom [720, 240, 3495, 255]
+   ov ('Label', 'Label9', [720, 480, 2775, 255], '#ffffff', True, '預設證實')
+12 CalendarMaster frmStartUp Label1 fore #ff0000 formback #c0c0c0 證實 cap 'Practical Programs' geom [360, 2160, 1692, 252]
+   ov ('Label', 'Label2', [840, 1920, 615, 330], '#ffffff', True, '預設證實')
+13 CalendarMaster frmStartUp Label2 fore #0000ff formback #c0c0c0 證實 cap 'By' geom [840, 1920, 615, 330]
+   ov ('Label', 'Label1', [360, 2160, 1692, 252], '#ffffff', True, '預設證實')
+14 CalendarMaster frmPrintStatus Label1 fore #000000 formback #c0c0c0 證實 cap 'Calendar is now printing.  ' geom [480, 240, 2175, 375]
+15 CalendarMaster frmMain Label2 fore #000000 formback #c0c0c0 證實 cap 'Years' geom [1140, 2145, 540, 255]
+   ov ('Frame', 'Frame1', [75, 720, 2625, 3030], '#c0c0c0', True, '預設證實')
+16 CalendarMaster frmMain Label1 fore #000000 formback #c0c0c0 證實 cap 'Months' geom [1095, 1440, 615, 255]
+   ov ('Frame', 'Frame1', [75, 720, 2625, 3030], '#c0c0c0', True, '預設證實')
+17 CalendarMaster frmMain lblDays[6] fore #000000 formback #c0c0c0 證實 cap 'Sat' geom [8370, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[6]', [8250, 1410, 855, 735], '#ffff80', True, '預設證實')
+18 CalendarMaster frmMain lblDays[5] fore #000000 formback #c0c0c0 證實 cap 'Fri' geom [7530, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[5]', [7410, 1410, 855, 735], '#ffff80', True, '預設證實')
+19 CalendarMaster frmMain lblDays[4] fore #000000 formback #c0c0c0 證實 cap 'Thu' geom [6690, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[4]', [6570, 1410, 855, 735], '#ffff80', True, '預設證實')
+20 CalendarMaster frmMain lblDays[3] fore #000000 formback #c0c0c0 證實 cap 'Wed' geom [5850, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[3]', [5730, 1410, 855, 735], '#ffff80', True, '預設證實')
+21 CalendarMaster frmMain lblDays[2] fore #000000 formback #c0c0c0 證實 cap 'Tue' geom [5010, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[2]', [4890, 1410, 855, 735], '#ffff80', True, '預設證實')
+22 CalendarMaster frmMain lblDays[1] fore #000000 formback #c0c0c0 證實 cap 'Mon' geom [4170, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[1]', [4050, 1410, 855, 735], '#ffff80', True, '預設證實')
+23 CalendarMaster frmMain lblDays[0] fore #000000 formback #c0c0c0 證實 cap 'Sun' geom [3330, 1170, 615, 255]
+   ov ('PictureBox', 'picMonth', [3090, 210, 6195, 5055], '#00ffff', True, '預設證實')
+   ov ('PictureBox', 'picDateCell[0]', [3210, 1410, 855, 735], '#ffff80', True, '預設證實')
+24 CalendarMaster frmDayEdit Label2 fore #000000 formback #c0c0c0 證實 cap '&Event:' geom [600, 3555, 975, 255]
+   ov ('Frame', 'frmEventEdit', [360, 2595, 5415, 1935], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'txtEvent', [600, 3795, 4905, 285], '#ffff00', True, '預設證實')
+25 CalendarMaster frmDayEdit Label1 fore #000000 formback #c0c0c0 證實 cap '&Time:' geom [600, 3075, 495, 255]
+   ov ('Frame', 'frmEventEdit', [360, 2595, 5415, 1935], '#c0c0c0', True, '預設證實')
+26 CalendarMaster frmRecur lbl3 fore #000000 formback #c0c0c0 證實 cap 'Starting on:' geom [3840, 1320, 1095, 255]
+   ov ('Frame', 'Frame2', [3720, 960, 3180, 1815], '#c0c0c0', True, '預設證實')
+27 CalendarMaster frmRecur lblOnThe1 fore #000000 formback #c0c0c0 證實 cap 'On:' geom [345, 1965, 930, 330]
+   ov ('Frame', 'Frame1', [225, 960, 3150, 1800], '#c0c0c0', True, '預設證實')
+28 CalendarMaster frmRecur Label1 fore #000000 formback #c0c0c0 證實 cap 'Every' geom [360, 1410, 600, 270]
+   ov ('Frame', 'Frame1', [225, 960, 3150, 1800], '#c0c0c0', True, '預設證實')
+29 CalendarMaster frmDelete Label1 fore #000000 formback #c0c0c0 證實 cap '&Date:' geom [480, 1200, 495, 255]
+   ov ('Frame', 'Frame1', [120, 240, 2655, 1695], '#c0c0c0', True, '預設證實')
+30 CalendarMaster frmAbout Label3 fore #ff0000 formback #c0c0c0 證實 cap 'Tom Hudgins  Practical Programs 14722 F geom [360, 2655, 1935, 825]
+31 CalendarMaster frmAbout Label2 fore #0000ff formback #c0c0c0 證實 cap 'By' geom [1080, 2400, 495, 255]
+   ov ('Label', 'Label1', [600, 1935, 1455, 495], '#ffffff', True, '預設證實')
+32 CalendarMaster frmAbout Label1 fore #0000ff formback #c0c0c0 證實 cap 'Calendar Master Version 1.0' geom [600, 1935, 1455, 495]
+   ov ('Label', 'Label2', [1080, 2400, 495, 255], '#ffffff', True, '預設證實')
+33 Infothek Labelform Label1[7] fore #000000 formback #ffffff 證實 cap 'Number of rows' geom [360, 5700, 1455, 255]
+34 Infothek Labelform Label1[6] fore #000000 formback #ffffff 證實 cap 'Number of columns' geom [120, 5340, 1695, 255]
+35 Infothek Labelform Label1[5] fore #000000 formback #ffffff 證實 cap 'Label height' geom [360, 4980, 1455, 255]
+36 Infothek Labelform Label1[4] fore #000000 formback #ffffff 證實 cap 'Label width' geom [360, 4620, 1455, 255]
+37 Infothek Labelform Label1[3] fore #000000 formback #ffffff 證實 cap 'Label top margin' geom [180, 4260, 1635, 255]
+38 Infothek Labelform Label1[2] fore #000000 formback #ffffff 證實 cap 'Label left margin' geom [240, 3900, 1575, 255]
+39 Infothek Labelform Label1[1] fore #000000 formback #ffffff 證實 cap 'Sheet top margin' geom [300, 3540, 1515, 255]
+40 Infothek Labelform Label1[0] fore #000000 formback #ffffff 證實 cap 'Sheet left margin' geom [240, 3180, 1575, 255]
+41 Infothek Graphform Lefttitlelabel fore #000000 formback #c0c0c0 證實 cap 'Left Title' geom [120, 5580, 915, 255]
+   ov ('TextBox', 'Lefttitle', [120, 5820, 1932, 288], '#c0c0c0', True, '預設證實')
+42 Infothek Graphform Label4 fore #000000 formback #c0c0c0 證實 cap 'Bottom Title' geom [120, 4980, 1335, 255]
+   ov ('TextBox', 'Bottomtitle', [120, 5220, 1872, 288], '#c0c0c0', True, '預設證實')
+43 Infothek Graphform Label3 fore #000000 formback #c0c0c0 證實 cap 'Top Title' geom [120, 4380, 915, 255]
+   ov ('TextBox', 'Toptitle', [120, 4620, 1872, 288], '#c0c0c0', True, '預設證實')
+44 EssentialHomeInventory collmain templatelabel fore #000000 formback #c0c0c0 證實 cap 'Template:' geom [240, 1800, 2655, 255]
+   ov ('VBX:SSFrame', 'Frame3D1', [120, 1320, 2895, 1695], None, True, '預設證實')
+45 EssentialHomeInventory collmain clabel[9] fore #000000 formback #c0c0c0 證實 cap 'Default' geom [3240, 2520, 2535, 255]
+   ov ('VBX:SSFrame', 'Frame3D2', [3120, 0, 6375, 4695], None, True, '預設證實')
+   ov ('Label', 'clabel[10]', [3240, 2760, 2535, 255], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'clabel[8]', [3240, 2280, 2535, 255], '#c0c0c0', True, '預設證實')
+46 EssentialHomeInventory AboutColl Label9 fore #000000 formback #c0c0c0 證實 cap 'Tel  889-564601   FAX  889-563219' geom [120, 4320, 3615, 255]
+   ov ('VBX:SSFrame', 'Frame3D2', [0, 2640, 4455, 2055], None, True, '預設證實')
+47 EssentialHomeInventory AboutColl Label8 fore #000000 formback #c0c0c0 證實 cap 'Uttoxeter, Staffordshire ST145DE' geom [120, 3840, 2895, 255]
+   ov ('VBX:SSFrame', 'Frame3D2', [0, 2640, 4455, 2055], None, True, '預設證實')
+   ov ('Label', 'Label7', [120, 3600, 2175, 255], '#ffffff', True, '預設證實')
+48 EssentialHomeInventory AboutColl Label7 fore #000000 formback #c0c0c0 證實 cap 'Churchcroft, Bramshall' geom [120, 3600, 2175, 255]
+   ov ('VBX:SSFrame', 'Frame3D2', [0, 2640, 4455, 2055], None, True, '預設證實')
+   ov ('Label', 'Label8', [120, 3840, 2895, 255], '#ffffff', True, '預設證實')
+49 EssentialHomeInventory AboutColl Label5 fore #000000 formback #c0c0c0 證實 cap '1 (800) 959 - 6298 Orders Only' geom [120, 2040, 3255, 255]
+   ov ('VBX:SSFrame', 'Frame3D1', [0, 600, 4455, 2055], None, True, '預設證實')
+50 EssentialHomeInventory statform lblfilevalue fore #000000 formback #c0c0c0 證實 cap 'Label15' geom [4680, 2520, 1215, 255]
+   ov ('VBX:SSFrame', 'Frame3D5', [3000, 1800, 3015, 1095], None, True, '預設證實')
+51 EssentialHomeInventory statform lblfileprice fore #000000 formback #c0c0c0 證實 cap 'Label14' geom [4680, 2160, 1215, 255]
+   ov ('VBX:SSFrame', 'Frame3D5', [3000, 1800, 3015, 1095], None, True, '預設證實')
+52 EssentialHomeInventory statform lblavgchange fore #000000 formback #c0c0c0 證實 cap 'Label13' geom [4440, 1320, 1095, 255]
+   ov ('VBX:SSFrame', 'Frame3D3', [3000, 240, 3015, 1455], None, True, '預設證實')
+53 EssentialHomeInventory statform lblavgvalue fore #000000 formback #c0c0c0 證實 cap 'Label12' geom [4440, 960, 1095, 255]
+   ov ('VBX:SSFrame', 'Frame3D3', [3000, 240, 3015, 1455], None, True, '預設證實')
+54 EssentialHomeInventory statform lblavgprice fore #000000 formback #c0c0c0 證實 cap 'Label11' geom [4440, 600, 1095, 255]
+   ov ('VBX:SSFrame', 'Frame3D3', [3000, 240, 3015, 1455], None, True, '預設證實')
+   ov ('Label', 'Label4', [3120, 600, 1335, 255], '#c0c0c0', True, '預設證實')
+55 EssentialHomeInventory setmask Label1 fore #ff0000 formback #c0c0c0 證實 cap 'Addenda' geom [2160, 3960, 1335, 255]
+   ov ('VBX:SSFrame', 'Frame3D1', [120, 120, 3975, 4335], None, True, '預設證實')
+56 EssentialHomeInventory IntClip clabel[9] fore #000000 formback #c0c0c0 證實 cap 'No Data' geom [120, 2280, 3135, 255]
+   ov ('Label', 'clabel[8]', [120, 2040, 3135, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'LabelP', [120, 2520, 3135, 255], '#c0c0c0', True, '預設證實')
+57 EssentialHomeInventory IntClip clabel[8] fore #000000 formback #c0c0c0 證實 cap 'No Data' geom [120, 2040, 3135, 255]
+   ov ('Label', 'clabel[9]', [120, 2280, 3135, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'clabel[7]', [120, 1800, 3135, 255], '#c0c0c0', True, '預設證實')
+58 EssentialHomeInventory edittemp Label1 fore #000000 formback #c0c0c0 證實 cap 'Name of This List:' geom [4920, 2520, 1695, 255]
+   ov ('VBX:SSFrame', 'Frame3D9', [4800, 0, 2535, 3255], None, True, '預設證實')
+   ov ('TextBox', 'F9text', [4920, 2760, 1695, 285], '#ffffff', True, '預設證實')
+59 EssentialHomeInventory Register Label7 fore #000000 formback #c0c0c0 證實 cap 'a printed manual, and other benefits.' geom [480, 1680, 3735, 255]
+   ov ('Label', 'Label6', [480, 1440, 3735, 255], '#ffffff', True, '預設證實')
+60 EssentialHomeInventory Register Label6 fore #000000 formback #c0c0c0 證實 cap 'Registration will bring you added featu geom [480, 1440, 3735, 255]
+   ov ('Label', 'Label7', [480, 1680, 3735, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label5', [480, 1200, 3735, 255], '#ffffff', True, '預設證實')
+61 EssentialHomeInventory Register Label5 fore #000000 formback #c0c0c0 證實 cap 'a copy of the order form, or call us to geom [480, 1200, 3735, 255]
+   ov ('Label', 'Label6', [480, 1440, 3735, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label4', [480, 960, 3735, 255], '#ffffff', True, '預設證實')
+62 EssentialHomeInventory Register Label4 fore #000000 formback #c0c0c0 證實 cap 'Choose HELP | ORDER INFO to print ' geom [480, 960, 3735, 255]
+   ov ('Label', 'Label5', [480, 1200, 3735, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label3', [480, 720, 1215, 255], '#ffffff', True, '預設證實')
+63 EssentialHomeInventory Register Label3 fore #0000ff formback #c0c0c0 證實 cap 'To Register:' geom [480, 720, 1215, 255]
+   ov ('Label', 'Label4', [480, 960, 3735, 255], '#ffffff', True, '預設證實')
+64 EssentialHomeInventory Register Label2 fore #000000 formback #c0c0c0 證實 cap 'You can license this copy by registerin geom [480, 360, 3735, 255]
+   ov ('Label', 'Label1', [480, 120, 4455, 255], '#ffffff', True, '預設證實')
+65 EssentialHomeInventory Register Label1 fore #0000ff formback #c0c0c0 證實 cap 'This is an unlicensed copy of this prog geom [480, 120, 4455, 255]
+   ov ('Label', 'Label2', [480, 360, 3735, 255], '#ffffff', True, '預設證實')
+66 EssentialHomeInventory filedlg Label2 fore #000000 formback #c0c0c0 證實 cap 'Do NOT add a DOS extension.' geom [120, 360, 3975, 255]
+   ov ('Label', 'Label1', [120, 120, 3975, 255], '#ffffff', True, '預設證實')
+67 EssentialHomeInventory filedlg Label1 fore #000000 formback #c0c0c0 證實 cap 'Enter up to eight (8) characters for a  geom [120, 120, 3975, 255]
+   ov ('Label', 'Label2', [120, 360, 3975, 255], '#ffffff', True, '預設證實')
+68 QDialer Unregistered Label1[14] fore #000000 formback #c0c0c0 證實 cap 'I understand that I may use Quik Dialer geom [225, 2580, 5670, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('VBX:VideoSoftElastic', 'VSElastic1', [60, 2430, 6030, 1335], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Label1[15]', [240, 2790, 5670, 240], '#ffffff', True, '預設證實')
+   ov ('Shape', 'Shape1', [180, 2535, 5775, 525], '#c0c0c0', True, '預設證實')
+69 QDialer Unregistered Label1[15] fore #000000 formback #c0c0c0 證實 cap 'that any other use requires purchase of geom [240, 2790, 5670, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('VBX:VideoSoftElastic', 'VSElastic1', [60, 2430, 6030, 1335], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Label1[14]', [225, 2580, 5670, 240], '#ffffff', True, '預設證實')
+   ov ('Shape', 'Shape1', [180, 2535, 5775, 525], '#c0c0c0', True, '預設證實')
+70 QDialer Unregistered Label1[2] fore #000000 formback #c0c0c0 證實 cap 'You may evaluate it for 30 days after w geom [45, 825, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[9]', [45, 1035, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[7]', [30, 615, 6120, 240], '#ffffff', True, '預設證實')
+71 QDialer Unregistered Label1[13] fore #0000ff formback #c0c0c0 證實 cap 'THANK YOU FOR TRYING QUIK DIALER!' geom [30, 2205, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('VBX:VideoSoftElastic', 'VSElastic1', [60, 2430, 6030, 1335], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Label1[0]', [15, 2190, 6120, 240], '#ffffff', True, '預設證實')
+72 QDialer Unregistered Label1[12] fore #000000 formback #c0c0c0 證實 cap 'Pressing F1 will take you directly to t geom [45, 1875, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[11]', [45, 1665, 6120, 240], '#ffffff', True, '預設證實')
+73 QDialer Unregistered Label1[11] fore #000000 formback #c0c0c0 證實 cap 'The registered version does not display geom [45, 1665, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[12]', [45, 1875, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[10]', [30, 1455, 6120, 240], '#ffffff', True, '預設證實')
+74 QDialer Unregistered Label1[10] fore #000000 formback #c0c0c0 證實 cap "For registration information click on t geom [30, 1455, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[11]', [45, 1665, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[8]', [30, 1245, 6120, 240], '#ffffff', True, '預設證實')
+75 QDialer Unregistered Label1[9] fore #000000 formback #c0c0c0 證實 cap 'You can register Quik Dialer by credit  geom [45, 1035, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[2]', [45, 825, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[8]', [30, 1245, 6120, 240], '#ffffff', True, '預設證實')
+76 QDialer Unregistered Label1[8] fore #000000 formback #c0c0c0 證實 cap 'phone or on CompuServe.' geom [30, 1245, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[10]', [30, 1455, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[9]', [45, 1035, 6120, 240], '#ffffff', True, '預設證實')
+77 QDialer Unregistered Label1[7] fore #000000 formback #c0c0c0 證實 cap 'This version is not crippled in any way geom [30, 615, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[2]', [45, 825, 6120, 240], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label1[6]', [15, 405, 6120, 240], '#ffffff', True, '預設證實')
+78 QDialer Unregistered Label1[6] fore #000000 formback #c0c0c0 證實 cap 'P.O Box 762, Soquel, CA 95073-0762' geom [15, 405, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[7]', [30, 615, 6120, 240], '#ffffff', True, '預設證實')
+79 QDialer Unregistered Label1[5] fore #000000 formback #c0c0c0 證實 cap 'Copyright © 1993-1995 GS Solutions All  geom [15, 165, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+80 QDialer Unregistered Label1[0] fore #ffffff formback #c0c0c0 證實 cap 'THANK YOU FOR TRYING QUIK DIALER!' geom [15, 2190, 6120, 240]
+   ov ('VBX:vsInForm', 'VSInForm1', [435, 0, 1287, 29249], None, False, '推定')
+   ov ('Label', 'Label1[13]', [30, 2205, 6120, 240], '#ffffff', True, '預設證實')
+81 QDialer About Label1[9] fore #000000 formback #c0c0c0 證實 cap 'Free Resources:' geom [780, 2640, 1485, 195]
+82 QDialer About Label1[8] fore #000000 formback #c0c0c0 證實 cap 'Free Memory:' geom [780, 2370, 1185, 195]
+83 QDialer About RegNam fore #000000 formback #c0c0c0 證實 cap 'Unregistered' geom [780, 1170, 4335, 195]
+84 QDialer About RegNum fore #000000 formback #c0c0c0 證實 cap 'License # NONE' geom [780, 1410, 4005, 195]
+85 QDialer About Label1[3] fore #000000 formback #c0c0c0 證實 cap 'Registered To:' geom [780, 930, 1815, 195]
+86 QDialer About Label1[2] fore #000000 formback #c0c0c0 證實 cap 'Copyright     1993-1995 GS Solutions' geom [780, 600, 3255, 195]
+87 QDialer About Label1[1] fore #000000 formback #c0c0c0 證實 cap 'Version 2.07' geom [780, 360, 1200, 195]
+88 QDialer About Label1[0] fore #000000 formback #c0c0c0 證實 cap 'Quik Dialer' geom [780, 120, 1005, 195]
+89 QDialer Nag Label2 fore #0000ff formback #c0c0c0 證實 cap 'Registering is required after 30 days o geom [240, 1245, 4575, 420]
+   ov ('VBX:vsInForm', 'VSInForm1', [-135, -1, 1287, 29249], None, False, '推定')
+90 FoxFire13Solitaire frmHigh Label3 fore #000000 formback #c0c0c0 證實 cap '"Easy" Moves:' geom [315, 1080, 1995, 240]
+   ov ('VBX:SSFrame', 'Frame3D1', [135, 135, 5235, 1320], None, True, '預設證實')
+91 FoxFire13Solitaire frmHigh Label2 fore #000000 formback #c0c0c0 證實 cap "Undo's Used:" geom [315, 765, 1995, 240]
+   ov ('VBX:SSFrame', 'Frame3D1', [135, 135, 5235, 1320], None, True, '預設證實')
+92 FoxFire13Solitaire frmHigh Label1 fore #000000 formback #c0c0c0 證實 cap 'Cards Removed:' geom [315, 450, 1995, 240]
+   ov ('VBX:SSFrame', 'Frame3D1', [135, 135, 5235, 1320], None, True, '預設證實')
+93 WindowsMailManager MsgIndex Label4 fore #000000 formback #c0c0c0 證實 cap 'F&ind:' geom [2160, 120, 435, 195]
+94 WindowsMailManager MsgIndex total fore #000000 formback #c0c0c0 證實 cap '0' geom [6600, 2040, 120, 195]
+95 WindowsMailManager MsgIndex Label2 fore #000000 formback #c0c0c0 證實 cap 'Total messages' geom [4920, 2040, 1335, 195]
+96 WindowsMailManager opt2 Label5 fore #000000 formback #ffffff 預設證實 cap 'Variables:                              geom [240, 3120, 3135, 585]
+   ov ('Frame', 'Frame2', [120, 120, 6615, 4095], '#ffffff', True, '預設證實')
+97 WindowsMailManager opt4 Label8 fore #000000 formback #ffffff 預設證實 cap 'Variables:                              geom [120, 4560, 7215, 975]
+98 WindowsMailManager ren Label1 fore #000000 formback #ffffff 預設證實 cap 'Current name:' geom [240, 240, 1200, 195]
+99 VirtualElectronicScorebook Score_Book lblRBI fore #ff0000 formback #400000 證實 cap 'RBI' geom [8160, 5880, 495, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+100 VirtualElectronicScorebook Score_Book lblDefPos[9] fore #0000ff formback #400000 證實 cap '10' geom [8280, 4200, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+101 VirtualElectronicScorebook Score_Book lblDefPos[8] fore #0000ff formback #400000 證實 cap '9' geom [7680, 3960, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+102 VirtualElectronicScorebook Score_Book lblDefPos[7] fore #0000ff formback #400000 證實 cap '8' geom [6960, 3960, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+103 VirtualElectronicScorebook Score_Book lblDefPos[6] fore #0000ff formback #400000 證實 cap '7' geom [6360, 4200, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+104 VirtualElectronicScorebook Score_Book lblDefPos[5] fore #0000ff formback #400000 證實 cap '6' geom [6720, 4440, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[2]', [6720, 4320, 720, 720], None, True, '預設證實')
+105 VirtualElectronicScorebook Score_Book lblDefPos[4] fore #0000ff formback #400000 證實 cap '5' geom [6360, 4920, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+106 VirtualElectronicScorebook Score_Book lblDefPos[3] fore #0000ff formback #400000 證實 cap '4' geom [7920, 4440, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[1]', [7440, 4320, 720, 720], None, True, '預設證實')
+107 VirtualElectronicScorebook Score_Book lblDefPos[2] fore #0000ff formback #400000 證實 cap '3' geom [8280, 4920, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+108 VirtualElectronicScorebook Score_Book lblDefPos[1] fore #0000ff formback #400000 證實 cap '2' geom [7320, 5880, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+109 VirtualElectronicScorebook Score_Book lblDefPos[0] fore #0000ff formback #400000 證實 cap '1' geom [7320, 4920, 255, 255]
+   ov ('PictureBox', 'picScoringArea', [5040, 3000, 4335, 3605], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'fraBatterCell', [5160, 3000, 4095, 3495], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[2]', [6720, 4320, 720, 720], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[3]', [6720, 5040, 720, 720], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[1]', [7440, 4320, 720, 720], None, True, '預設證實')
+   ov ('Line', 'lnBasepath[0]', [7440, 5040, 720, 720], None, True, '預設證實')
+110 VirtualElectronicScorebook Score_Board lblHome[15] fore #ffffff formback #008000 證實 cap '00' geom [8880, 1440, 375, 255]
+   ov ('Label', 'lblHome[14]', [8520, 1440, 375, 255], '#ffffff', True, '預設證實')
+111 VirtualElectronicScorebook Score_Board lblHome[14] fore #ffffff formback #008000 證實 cap '00' geom [8520, 1440, 375, 255]
+   ov ('Label', 'lblHome[15]', [8880, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[13]', [8160, 1440, 375, 255], '#ffffff', True, '預設證實')
+112 VirtualElectronicScorebook Score_Board lblHome[13] fore #ffffff formback #008000 證實 cap '00' geom [8160, 1440, 375, 255]
+   ov ('Label', 'lblHome[14]', [8520, 1440, 375, 255], '#ffffff', True, '預設證實')
+113 VirtualElectronicScorebook Score_Board lblHome[12] fore #ffffff formback #008000 證實 cap '00' geom [7680, 1440, 375, 255]
+   ov ('Label', 'lblHome[11]', [7320, 1440, 375, 255], '#ffffff', True, '預設證實')
+114 VirtualElectronicScorebook Score_Board lblHome[11] fore #ffffff formback #008000 證實 cap '00' geom [7320, 1440, 375, 255]
+   ov ('Label', 'lblHome[12]', [7680, 1440, 375, 255], '#ffffff', True, '預設證實')
+115 VirtualElectronicScorebook Score_Board lblHome[10] fore #ffffff formback #008000 證實 cap '00' geom [6720, 1440, 375, 255]
+   ov ('Label', 'lblHome[9]', [6360, 1440, 375, 255], '#ffffff', True, '預設證實')
+116 VirtualElectronicScorebook Score_Board lblHome[9] fore #ffffff formback #008000 證實 cap '00' geom [6360, 1440, 375, 255]
+   ov ('Label', 'lblHome[10]', [6720, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[8]', [6000, 1440, 375, 255], '#ffffff', True, '預設證實')
+117 VirtualElectronicScorebook Score_Board lblHome[8] fore #ffffff formback #008000 證實 cap '00' geom [6000, 1440, 375, 255]
+   ov ('Label', 'lblHome[9]', [6360, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[7]', [5640, 1440, 375, 255], '#ffffff', True, '預設證實')
+118 VirtualElectronicScorebook Score_Board lblHome[7] fore #ffffff formback #008000 證實 cap '00' geom [5640, 1440, 375, 255]
+   ov ('Label', 'lblHome[8]', [6000, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[6]', [5280, 1440, 375, 255], '#ffffff', True, '預設證實')
+119 VirtualElectronicScorebook Score_Board lblHome[6] fore #ffffff formback #008000 證實 cap '00' geom [5280, 1440, 375, 255]
+   ov ('Label', 'lblHome[7]', [5640, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[5]', [4920, 1440, 375, 255], '#ffffff', True, '預設證實')
+120 VirtualElectronicScorebook Score_Board lblHome[5] fore #ffffff formback #008000 證實 cap '00' geom [4920, 1440, 375, 255]
+   ov ('Label', 'lblHome[6]', [5280, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[4]', [4560, 1440, 375, 255], '#ffffff', True, '預設證實')
+121 VirtualElectronicScorebook Score_Board lblHome[4] fore #ffffff formback #008000 證實 cap '00' geom [4560, 1440, 375, 255]
+   ov ('Label', 'lblHome[5]', [4920, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[3]', [4200, 1440, 375, 255], '#ffffff', True, '預設證實')
+122 VirtualElectronicScorebook Score_Board lblHome[3] fore #ffffff formback #008000 證實 cap '00' geom [4200, 1440, 375, 255]
+   ov ('Label', 'lblHome[4]', [4560, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[2]', [3840, 1440, 375, 255], '#ffffff', True, '預設證實')
+123 VirtualElectronicScorebook Score_Board lblHome[2] fore #ffffff formback #008000 證實 cap '00' geom [3840, 1440, 375, 255]
+   ov ('Label', 'lblHome[3]', [4200, 1440, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblHome[1]', [3480, 1440, 375, 255], '#ffffff', True, '預設證實')
+124 VirtualElectronicScorebook Score_Board lblHome[1] fore #ffffff formback #008000 證實 cap '00' geom [3480, 1440, 375, 255]
+   ov ('Label', 'lblHome[2]', [3840, 1440, 375, 255], '#ffffff', True, '預設證實')
+125 VirtualElectronicScorebook Score_Board lblVisitors[15] fore #ffffff formback #008000 證實 cap '00' geom [8880, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[14]', [8520, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[14]', [8880, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[13]', [8520, 720, 375, 375], '#ffffff', True, '預設證實')
+126 VirtualElectronicScorebook Score_Board lblVisitors[14] fore #ffffff formback #008000 證實 cap '00' geom [8520, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[15]', [8880, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[13]', [8160, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[14]', [8880, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[13]', [8520, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[12]', [8160, 720, 375, 375], '#ffffff', True, '預設證實')
+127 VirtualElectronicScorebook Score_Board lblVisitors[13] fore #ffffff formback #008000 證實 cap '00' geom [8160, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[14]', [8520, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[13]', [8520, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[12]', [8160, 720, 375, 375], '#ffffff', True, '預設證實')
+128 VirtualElectronicScorebook Score_Board lblVisitors[12] fore #ffffff formback #008000 證實 cap '00' geom [7680, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[11]', [7320, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[11]', [7680, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[10]', [7320, 720, 375, 375], '#ffffff', True, '預設證實')
+129 VirtualElectronicScorebook Score_Board lblVisitors[11] fore #ffffff formback #008000 證實 cap '00' geom [7320, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[12]', [7680, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[11]', [7680, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[10]', [7320, 720, 375, 375], '#ffffff', True, '預設證實')
+130 VirtualElectronicScorebook Score_Board lblVisitors[10] fore #ffffff formback #008000 證實 cap '00' geom [6720, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[9]', [6360, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[9]', [6720, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[8]', [6360, 720, 375, 375], '#ffffff', True, '預設證實')
+131 VirtualElectronicScorebook Score_Board lblVisitors[9] fore #ffffff formback #008000 證實 cap '00' geom [6360, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[10]', [6720, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[8]', [6000, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[9]', [6720, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[8]', [6360, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[7]', [6000, 720, 375, 375], '#ffffff', True, '預設證實')
+132 VirtualElectronicScorebook Score_Board lblVisitors[8] fore #ffffff formback #008000 證實 cap '00' geom [6000, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[9]', [6360, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[7]', [5640, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[8]', [6360, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[7]', [6000, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[6]', [5640, 720, 375, 375], '#ffffff', True, '預設證實')
+133 VirtualElectronicScorebook Score_Board lblVisitors[7] fore #ffffff formback #008000 證實 cap '00' geom [5640, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[8]', [6000, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[6]', [5280, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[7]', [6000, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[6]', [5640, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[5]', [5280, 720, 375, 375], '#ffffff', True, '預設證實')
+134 VirtualElectronicScorebook Score_Board lblVisitors[6] fore #ffffff formback #008000 證實 cap '00' geom [5280, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[7]', [5640, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[5]', [4920, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[6]', [5640, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[5]', [5280, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[4]', [4920, 720, 375, 375], '#ffffff', True, '預設證實')
+135 VirtualElectronicScorebook Score_Board lblVisitors[5] fore #ffffff formback #008000 證實 cap '00' geom [4920, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[6]', [5280, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[4]', [4560, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[5]', [5280, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[4]', [4920, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[3]', [4560, 720, 375, 375], '#ffffff', True, '預設證實')
+136 VirtualElectronicScorebook Score_Board lblVisitors[4] fore #ffffff formback #008000 證實 cap '00' geom [4560, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[5]', [4920, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[3]', [4200, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[4]', [4920, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[3]', [4560, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[2]', [4200, 720, 375, 375], '#ffffff', True, '預設證實')
+137 VirtualElectronicScorebook Score_Board lblVisitors[3] fore #ffffff formback #008000 證實 cap '00' geom [4200, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[4]', [4560, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[2]', [3840, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[3]', [4560, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[2]', [4200, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[1]', [3840, 720, 375, 375], '#ffffff', True, '預設證實')
+138 VirtualElectronicScorebook Score_Board lblVisitors[2] fore #ffffff formback #008000 證實 cap '00' geom [3840, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[3]', [4200, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblVisitors[1]', [3480, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[2]', [4200, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[1]', [3840, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[0]', [3480, 720, 375, 375], '#ffffff', True, '預設證實')
+139 VirtualElectronicScorebook Score_Board lblVisitors[1] fore #ffffff formback #008000 證實 cap '00' geom [3480, 1080, 375, 255]
+   ov ('Label', 'lblVisitors[2]', [3840, 1080, 375, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[1]', [3840, 720, 375, 375], '#ffffff', True, '預設證實')
+   ov ('Label', 'lblInnings[0]', [3480, 720, 375, 375], '#ffffff', True, '預設證實')
+140 MeasurePleasure Ves_Form1 Label3 fore #000000 formback #ffffff 預設證實 cap 'Label3' geom [4440, 3360, 1215, 255]
+   ov ('PictureBox', 'Picture7', [0, 120, 6525, 4665], '#ffffff', True, '預設證實')
+   ov ('PictureBox', 'Picture6', [4560, 2640, 975, 735], '#ffffff', True, '預設證實')
+141 MeasurePleasure Ves_Form1 Label2 fore #000000 formback #ffffff 預設證實 cap 'Label 2' geom [3000, 3360, 1335, 255]
+   ov ('PictureBox', 'Picture7', [0, 120, 6525, 4665], '#ffffff', True, '預設證實')
+   ov ('PictureBox', 'Picture4', [3120, 2400, 1095, 975], '#ffffff', True, '預設證實')
+142 MeasurePleasure Ves_Form1 Label1 fore #000000 formback #ffffff 預設證實 cap 'Label1' geom [1440, 3360, 1335, 255]
+   ov ('PictureBox', 'Picture7', [0, 120, 6525, 4665], '#ffffff', True, '預設證實')
+   ov ('PictureBox', 'Picture2', [1560, 1920, 1095, 1455], '#ffffff', True, '預設證實')
+143 MeasurePleasure MKOLMIO Label3 fore #000000 formback #ffffff 預設證實 cap 'volume' geom [1944, 3432, 852, 300]
+   ov ('PictureBox', 'Picture1', [360, 1560, 2544, 2292], '#ffffff', True, '預設證實')
+144 MeasurePleasure MKOLMIO Label2 fore #000000 formback #ffffff 預設證實 cap 'density *' geom [660, 3480, 936, 300]
+   ov ('PictureBox', 'Picture1', [360, 1560, 2544, 2292], '#ffffff', True, '預設證實')
+145 MeasurePleasure MKOLMIO Label1 fore #008080 formback #ffffff 預設證實 cap 'mass' geom [1200, 2880, 900, 300]
+   ov ('PictureBox', 'Picture1', [360, 1560, 2544, 2292], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label4', [804, 3120, 1572, 300], '#ffffff', True, '預設證實')
+146 Typefacial AboutBox Label2 fore #000000 formback #c0c0c0 證實 cap '©1993 DAK' geom [2640, 720, 1020, 195]
+147 Associator AboutBox Label2 fore #000000 formback #c0c0c0 證實 cap '©1993 DAK' geom [2640, 720, 1020, 195]
+148 JackpotSlots Catalog Label1[10] fore #0000ff formback #ffffff 證實 cap 'Slots of Trivia' geom [8280, 5520, 1095, 495]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+149 JackpotSlots Catalog Label1[8] fore #0000ff formback #ffffff 證實 cap 'Ultimate Solitaire Collection' geom [8280, 4200, 1215, 615]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+150 JackpotSlots Catalog Label1[7] fore #0000ff formback #ffffff 證實 cap 'Lucky Stars Video Slots' geom [6960, 6360, 975, 615]
+   ov ('Image', 'Image1[7]', [7200, 6000, 450, 420], None, True, '預設證實')
+151 JackpotSlots Catalog Label1[6] fore #0000ff formback #ffffff 證實 cap 'Double Dynamite Video Slots' geom [5520, 6360, 1215, 735]
+   ov ('Label', 'Label1[5]', [4080, 6360, 1455, 615], '#00c0c0', True, '預設證實')
+152 JackpotSlots Catalog Label1[5] fore #0000ff formback #ffffff 證實 cap 'Cherry Delight Video Slots' geom [4080, 6360, 1455, 615]
+   ov ('Label', 'Label1[6]', [5520, 6360, 1215, 735], '#00c0c0', True, '預設證實')
+   ov ('Label', 'Label1[2]', [2880, 6360, 1215, 615], '#00c0c0', True, '預設證實')
+153 JackpotSlots Catalog Label1[9] fore #0000ff formback #ffffff 證實 cap 'Ultimate Language Tutor' geom [8280, 3000, 1215, 735]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+   ov ('Image', 'Image1[8]', [8640, 3720, 480, 480], None, True, '預設證實')
+154 JackpotSlots Catalog Label1[4] fore #0000ff formback #ffffff 證實 cap 'Zip Code Book' geom [8280, 1800, 1215, 495]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+155 JackpotSlots Catalog Label1[2] fore #0000ff formback #ffffff 證實 cap 'Noisy Poker and Blackjack' geom [2880, 6360, 1215, 615]
+   ov ('Label', 'Label1[5]', [4080, 6360, 1455, 615], '#00c0c0', True, '預設證實')
+156 JackpotSlots Catalog Label1[1] fore #0000ff formback #ffffff 證實 cap 'REAL Video Blackjack' geom [1560, 6360, 1215, 615]
+157 JackpotSlots Catalog Label1[0] fore #0000ff formback #ffffff 證實 cap 'REAL Video Poker' geom [240, 6360, 1215, 615]
+158 HoundsJackals sqSplsh Label1 fore #ffff00 formback #000000 證實 cap 'copyright   1995  P. S. Neeley' geom [1800, 4260, 2580, 195]
+159 SlotsOfTriviaSports Catalog Label1[8] fore #0000ff formback #ffffff 證實 cap 'Ultimate Solitaire Collection' geom [8280, 5040, 1215, 615]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+160 SlotsOfTriviaSports Catalog Label1[7] fore #0000ff formback #ffffff 證實 cap 'Lucky Stars Video Slots' geom [6960, 6360, 975, 615]
+   ov ('Image', 'Image1[7]', [7200, 6000, 450, 420], None, True, '預設證實')
+161 SlotsOfTriviaSports Catalog Label1[6] fore #0000ff formback #ffffff 證實 cap 'Double Dynamite Video Slots' geom [5520, 6360, 1215, 735]
+   ov ('Label', 'Label1[5]', [4080, 6360, 1455, 615], '#00c0c0', True, '預設證實')
+162 SlotsOfTriviaSports Catalog Label1[5] fore #0000ff formback #ffffff 證實 cap 'Cherry Delight Video Slots' geom [4080, 6360, 1455, 615]
+   ov ('Label', 'Label1[6]', [5520, 6360, 1215, 735], '#00c0c0', True, '預設證實')
+   ov ('Label', 'Label1[2]', [2880, 6360, 1215, 615], '#00c0c0', True, '預設證實')
+163 SlotsOfTriviaSports Catalog Label1[9] fore #0000ff formback #ffffff 證實 cap 'Ultimate Language Tutor' geom [8280, 3480, 1215, 735]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+164 SlotsOfTriviaSports Catalog Label1[4] fore #0000ff formback #ffffff 證實 cap 'Zip Code Book' geom [8280, 2040, 1215, 495]
+   ov ('Shape', 'Shape1', [120, 120, 8175, 5655], '#ffffff', True, '預設證實')
+165 SlotsOfTriviaSports Catalog Label1[2] fore #0000ff formback #ffffff 證實 cap 'Noisy Poker and Blackjack' geom [2880, 6360, 1215, 615]
+   ov ('Label', 'Label1[5]', [4080, 6360, 1455, 615], '#00c0c0', True, '預設證實')
+166 SlotsOfTriviaSports Catalog Label1[1] fore #0000ff formback #ffffff 證實 cap 'REAL Video Blackjack' geom [1560, 6360, 1215, 615]
+167 SlotsOfTriviaSports Catalog Label1[0] fore #0000ff formback #ffffff 證實 cap 'REAL Video Poker' geom [240, 6360, 1215, 615]
+168 SlotsOfTriviaSports About Label6 fore #000000 formback #ffffff 證實 cap 'Slots of Trivia Video Slots v1.1' geom [720, 360, 3495, 255]
+   ov ('Label', 'Label9', [720, 600, 2775, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label8', [720, 120, 3495, 255], '#ffffff', True, '預設證實')
+169 SlotsOfTriviaSports About Label11 fore #000000 formback #ffffff 證實 cap ' Windows Version:' geom [240, 1520, 1890, 225]
+170 SlotsOfTriviaSports About Label9 fore #000000 formback #ffffff 證實 cap 'Registered Version' geom [720, 600, 2775, 255]
+   ov ('Label', 'Label6', [720, 360, 3495, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label7[1]', [720, 840, 3495, 255], '#ffffff', True, '預設證實')
+171 SlotsOfTriviaSports About Label7[1] fore #000000 formback #ffffff 證實 cap 'Copyright ©1996 Ultimate Software' geom [720, 840, 3495, 255]
+   ov ('Label', 'Label9', [720, 600, 2775, 255], '#ffffff', True, '預設證實')
+172 SlotsOfTriviaSports About Label8 fore #000000 formback #ffffff 證實 cap 'Slots of Trivia Video Slots v1.1' geom [720, 120, 3495, 255]
+   ov ('Label', 'Label6', [720, 360, 3495, 255], '#ffffff', True, '預設證實')
+173 MathWiz Trigform Thelabel[16] fore #000000 formback #ffff80 證實 cap 'A2 - Angle 2' geom [3600, 3780, 1200, 255]
+174 MathWiz Trigform Thelabel[8] fore #000000 formback #ffff80 證實 cap 'A1 - Angle 1' geom [3540, 3420, 1260, 255]
+175 MathWiz Trigform Thelabel[4] fore #000000 formback #ffff80 證實 cap 'H  - Hypotenuse' geom [120, 4140, 1440, 255]
+176 MathWiz Trigform Thelabel[2] fore #000000 formback #ffff80 證實 cap 'S2 - Side 2' geom [120, 3780, 1440, 255]
+177 MathWiz Trigform Thelabel[1] fore #000000 formback #ffff80 證實 cap 'S1 - Side 1' geom [120, 3420, 1440, 255]
+178 MathWiz Amortization Label1 fore #000000 formback #c0c0c0 證實 cap 'Header' geom [120, 1320, 1515, 255]
+   ov ('TextBox', 'Header', [120, 1560, 8595, 1035], '#c0c0c0', True, '預設證實')
+179 StockQuest Conversionform Conversionlabel[0] fore #000000 formback #ffffff 預設證實 cap 'Conversionlabel' geom [480, 240, 1752, 252]
+   ov ('TextBox', 'Conversionbox[0]', [480, 480, 1575, 315], '#ffffff', True, '預設證實')
+180 StockQuest Conversionform Conversionlabel[1] fore #000000 formback #ffffff 預設證實 cap 'Stock Price' geom [480, 1020, 1035, 255]
+   ov ('TextBox', 'Conversionbox[1]', [480, 1260, 1575, 315], '#ffffff', True, '預設證實')
+181 Fotolog Infoform Label1 fore #000000 formback #c0c0c0 證實 cap 'Label1' geom [360, 240, 6315, 2145]
+182 cBase xBase Label12 fore #000000 formback #c0c0c0 證實 cap 'Comments:' geom [6240, 4500, 972, 192]
+183 cBase xBase Label11 fore #000000 formback #c0c0c0 證實 cap 'Upgrade Information:' geom [2340, 4500, 1812, 192]
+184 cBase xBase Label18 fore #000000 formback #c0c0c0 證實 cap 'Date:' geom [9120, 3840, 612, 192]
+185 cBase xBase Label17 fore #000000 formback #c0c0c0 證實 cap 'Owner:' geom [7620, 3840, 732, 192]
+186 cBase xBase Label16 fore #000000 formback #c0c0c0 證實 cap 'Price:' geom [6720, 3840, 612, 192]
+187 cBase xBase Label14 fore #000000 formback #c0c0c0 證實 cap 'Version:' geom [5700, 3840, 732, 192]
+188 cBase xBase Label15 fore #000000 formback #c0c0c0 證實 cap 'Serial Number:' geom [3960, 3840, 1332, 192]
+189 cBase xBase Label19 fore #000000 formback #c0c0c0 證實 cap 'Part Number:' geom [2340, 3840, 1332, 192]
+190 cBase xBase Label9 fore #000000 formback #c0c0c0 證實 cap 'Cust. Service:' geom [5700, 3000, 1212, 192]
+191 cBase xBase Label8 fore #000000 formback #c0c0c0 證實 cap 'Sales:' geom [3840, 3000, 612, 192]
+192 cBase xBase Label7 fore #000000 formback #c0c0c0 證實 cap 'Tech Support:' geom [2220, 3000, 1452, 192]
+193 cBase xBase Label21 fore #000000 formback #c0c0c0 證實 cap 'Key Contact:' geom [4620, 2340, 1212, 192]
+194 cBase xBase Label20 fore #000000 formback #c0c0c0 證實 cap 'Country:' geom [2220, 2340, 852, 192]
+195 cBase xBase Label13 fore #000000 formback #c0c0c0 證實 cap 'Zip code:' geom [6000, 1620, 852, 192]
+196 cBase xBase Label6 fore #000000 formback #c0c0c0 證實 cap 'State:' geom [4620, 1620, 1212, 192]
+197 cBase xBase Label5 fore #000000 formback #c0c0c0 證實 cap 'City:' geom [2220, 1620, 492, 192]
+198 cBase xBase Label4 fore #000000 formback #c0c0c0 證實 cap 'P.O. Box:' geom [6300, 960, 972, 192]
+199 cBase xBase Label3 fore #000000 formback #c0c0c0 證實 cap 'Street:' geom [2220, 960, 612, 192]
+200 cBase xBase Label2 fore #000000 formback #c0c0c0 證實 cap 'Company Name:' geom [2220, 300, 1572, 192]
+201 cBase SearchForm Label1 fore #000000 formback #c0c0c0 證實 cap 'Product Search String:' geom [240, 240, 2052, 252]
+202 MultiLabel Form1 Label7 fore #000000 formback #ffffff 證實 cap 'Scale' geom [7785, 2700, 555, 210]
+203 MultiLabel Form1 Label14 fore #000000 formback #ffffff 證實 cap 'Width:' geom [6795, 3960, 615, 255]
+204 MultiLabel Form1 Label13 fore #000000 formback #ffffff 證實 cap 'Object:' geom [6795, 3645, 615, 255]
+205 FontMonster ViewForm Label1 fore #000080 formback #c0c0c0 證實 cap 'Delete font' geom [6090, 1335, 780, 420]
+   ov ('VBX:SSPanel', 'Border', [0, 0, 7740, 3885], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'FunkyPanel', [120, 120, 6960, 2010], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D12', [5490, 1275, 1510, 525], '#c0c0c0', True, '預設證實')
+   ov ('PictureBox', 'Picture1', [75, 75, 7545, 3705], '#c0c0c0', False, '證實')
+206 FontMonster ConfigForm Label9 fore #000080 formback #c0c0c0 證實 cap 'Save settings on exit' geom [3660, 1905, 2055, 255]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D11', [3060, 1740, 2880, 525], '#c0c0c0', True, '預設證實')
+207 FontMonster ConfigForm Label8 fore #000080 formback #c0c0c0 證實 cap 'Use font group icon' geom [720, 1905, 1890, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D13', [120, 1740, 2880, 525], '#c0c0c0', True, '預設證實')
+208 FontMonster ConfigForm Label7 fore #000080 formback #c0c0c0 證實 cap 'Play sounds if available' geom [3660, 1365, 2130, 225]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D12', [3060, 1200, 2880, 525], '#c0c0c0', True, '預設證實')
+209 FontMonster ConfigForm Label5 fore #000080 formback #c0c0c0 證實 cap 'Install Type1 fonts as autodownload for geom [705, 720, 2175, 405]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D10', [120, 660, 2880, 525], '#c0c0c0', True, '預設證實')
+210 FontMonster ConfigForm Label4 fore #000080 formback #c0c0c0 證實 cap 'Compute TrueType checksums' geom [3660, 720, 1935, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D5', [3060, 660, 2880, 525], '#c0c0c0', True, '預設證實')
+211 FontMonster ConfigForm Label6 fore #000080 formback #c0c0c0 證實 cap 'Associate ".TTF" and ".PFM" files' geom [720, 1260, 1710, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D4', [120, 1200, 2880, 525], '#c0c0c0', True, '預設證實')
+212 FontMonster ConfigForm Label2 fore #000080 formback #c0c0c0 證實 cap 'Install TrueType fonts to SYSTEM direct geom [3660, 180, 1935, 405]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D3', [3060, 120, 2880, 525], '#c0c0c0', True, '預設證實')
+213 FontMonster ConfigForm Label1 fore #000080 formback #c0c0c0 證實 cap '"SmartLink" enabled' geom [720, 290, 2055, 255]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 6060, 5520], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2', [120, 120, 2880, 525], '#c0c0c0', True, '預設證實')
+214 FontMonster GroupForm Label4 fore #000080 formback #c0c0c0 證實 cap 'Current group name' geom [210, 900, 1680, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6375], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D6', [120, 585, 2985, 5370], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GroupNamePanel', [195, 660, 2840, 870], '#c0c0c0', True, '預設證實')
+215 FontMonster GroupForm Label2 fore #000080 formback #c0c0c0 證實 cap 'Delete group' geom [5220, 645, 630, 390]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6375], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D13', [4620, 585, 1380, 525], '#c0c0c0', True, '預設證實')
+216 FontMonster GroupForm Label3 fore #000080 formback #c0c0c0 證實 cap 'Add font group icon to Program Manager  geom [6670, 645, 1830, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6375], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D4', [6070, 585, 2400, 525], '#c0c0c0', True, '預設證實')
+217 FontMonster GroupForm Label1 fore #000080 formback #c0c0c0 證實 cap 'Activate group' geom [3760, 645, 765, 390]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6375], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D11', [3160, 585, 1380, 525], '#c0c0c0', True, '預設證實')
+218 FontMonster GroupForm AvailableLabel fore #000080 formback #c0c0c0 證實 cap 'Fonts available' geom [3250, 1485, 1305, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6375], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D7', [3160, 1170, 5310, 3550], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'fontlist_panel', [3235, 1245, 2535, 3410], '#c0c0c0', True, '預設證實')
+219 FontMonster RestartForm ReturnLabel fore #000080 formback #c0c0c0 證實 cap 'Return to         Font Monster' geom [3525, 1210, 1590, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 5385, 2490], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2', [2925, 1150, 2190, 525], '#c0c0c0', True, '預設證實')
+220 FontMonster RestartForm Label3 fore #000080 formback #c0c0c0 證實 cap 'Restart Windows' geom [825, 1315, 1515, 270]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 5385, 2490], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D11', [225, 1155, 2190, 525], '#c0c0c0', True, '預設證實')
+221 FontMonster PrintFrm Label1 fore #000080 formback #c0c0c0 證實 cap 'Page pause' geom [5495, 975, 1020, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D3', [2900, 585, 5565, 1470], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D7', [5020, 660, 3375, 1305], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D25', [5095, 900, 1550, 360], '#c0c0c0', True, '預設證實')
+222 FontMonster PrintFrm Label2 fore #000080 formback #c0c0c0 證實 cap 'Font catalog' geom [3450, 975, 1080, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D3', [2900, 585, 5565, 1470], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D8', [2975, 660, 2025, 1305], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D9', [3050, 900, 1875, 990], '#c0c0c0', True, '預設證實')
+223 FontMonster PrintFrm Label3 fore #000080 formback #c0c0c0 證實 cap 'Character chart' geom [3450, 1300, 1335, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D3', [2900, 585, 5565, 1470], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D8', [2975, 660, 2025, 1305], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D9', [3050, 900, 1875, 990], '#c0c0c0', True, '預設證實')
+224 FontMonster PrintFrm Label5 fore #000080 formback #c0c0c0 證實 cap 'Sample page' geom [3455, 1620, 1110, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D3', [2900, 585, 5565, 1470], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D8', [2975, 660, 2025, 1305], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D9', [3050, 900, 1875, 990], '#c0c0c0', True, '預設證實')
+225 FontMonster PrintFrm Label4 fore #000080 formback #c0c0c0 證實 cap 'Current group name:' geom [210, 900, 2280, 255]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D13', [120, 585, 2700, 5385], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GroupNamePanel', [195, 660, 2550, 870], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[9]', [315, 1135, 2325, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'Combo_GroupName', [330, 1150, 2295, 300], '#c0c0c0', True, '預設證實')
+226 FontMonster PrintFrm Label6 fore #000080 formback #c0c0c0 證實 cap 'Selected fonts only' geom [720, 5530, 1650, 195]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D13', [120, 585, 2700, 5385], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'selected_panel', [195, 1535, 2550, 4380], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D6', [315, 5455, 2325, 360], '#c0c0c0', True, '預設證實')
+227 FontMonster PrintFrm Label234d1 fore #000080 formback #c0c0c0 證實 cap ' Size' geom [3125, 4270, 1035, 630]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D5', [3095, 4030, 5160, 1100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[6]', [3215, 4480, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'AlphabetPoints', [3230, 4495, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D32421', [3095, 3610, 2250, 705], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'e', [3095, 4380, 1270, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'TopMargin', [3215, 4620, 1000, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D15', [3095, 3825, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'InventText', [3215, 4065, 4965, 300], '#c0c0c0', True, '預設證實')
+228 FontMonster PrintFrm Label5g1 fore #000080 formback #c0c0c0 證實 cap ' Size' geom [5720, 3300, 1035, 690]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D21', [5690, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[2]', [5810, 3555, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'ParaPoints', [5825, 3570, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D24', [3095, 3060, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontCatalogLabel', [3215, 3300, 4965, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'LabelPanel', [3095, 3165, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Ctl_DefaultLabFont', [3215, 3465, 4005, 285], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D15', [3095, 3825, 5160, 555], '#c0c0c0', True, '預設證實')
+229 FontMonster PrintFrm Label123d2 fore #000080 formback #c0c0c0 證實 cap ' Size' geom [4415, 3300, 1035, 690]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D20', [3095, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[5]', [4525, 3570, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'TextPoints', [4540, 3585, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D32421', [3095, 3610, 2250, 705], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[7]', [4370, 3850, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'InventPointSize', [4385, 3865, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Labelcss1', [4250, 3625, 1050, 630], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D24', [3095, 3060, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontCatalogLabel', [3215, 3300, 4965, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'LabelPanel', [3095, 3165, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Ctl_DefaultLabFont', [3215, 3465, 4005, 285], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D15', [3095, 3825, 5160, 555], '#c0c0c0', True, '預設證實')
+230 FontMonster PrintFrm Label2311 fore #000080 formback #c0c0c0 證實 cap ' Line Number' geom [3125, 3300, 1215, 690]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D20', [3095, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[4]', [3215, 3555, 700, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'TextNo', [3230, 3570, 675, 300], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Label7', [4085, 3540, 255, 270], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D32421', [3095, 3610, 2250, 705], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[3]', [3305, 3850, 700, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'ColumnsText', [3320, 3865, 675, 300], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Labelcss1', [4250, 3625, 1050, 630], '#ffffff', True, '預設證實')
+   ov ('Label', 'Labelcc1', [3170, 3640, 975, 630], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D24', [3095, 3060, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontCatalogLabel', [3215, 3300, 4965, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'LabelPanel', [3095, 3165, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Ctl_DefaultLabFont', [3215, 3465, 4005, 285], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D15', [3095, 3825, 5160, 555], '#c0c0c0', True, '預設證實')
+231 FontMonster PrintFrm Labelcss1 fore #000080 formback #c0c0c0 證實 cap ' Size' geom [4250, 3625, 1050, 630]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D5', [3095, 4030, 5160, 1100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D20', [3095, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[5]', [4525, 3570, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'TextPoints', [4540, 3585, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Label7', [4085, 3540, 255, 270], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label123d2', [4415, 3300, 1035, 690], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label2311', [3125, 3300, 1215, 690], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D32421', [3095, 3610, 2250, 705], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[7]', [4370, 3850, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'InventPointSize', [4385, 3865, 825, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'LabelPanel', [3095, 3165, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Ctl_DefaultLabFont', [3215, 3465, 4005, 285], '#ffffff', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D15', [3095, 3825, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'InventText', [3215, 4065, 4965, 300], '#c0c0c0', True, '預設證實')
+232 FontMonster PrintFrm Label3ddds1 fore #000080 formback #c0c0c0 證實 cap ' Points' geom [7265, 3180, 960, 615]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D21', [5690, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D22', [7120, 3555, 795, 360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSCommand', 'Command3D2', [7140, 3575, 765, 330], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D24', [3095, 3060, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontCatalogLabel', [3215, 3300, 4965, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'LabelPanel', [3095, 3165, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[1]', [7325, 3435, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'PointSizeLab', [7340, 3450, 825, 300], '#c0c0c0', True, '預設證實')
+233 FontMonster PrintFrm Label34ds1 fore #000080 formback #c0c0c0 證實 cap ' Points' geom [7265, 2520, 960, 630]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'OptionsFrame', [2900, 2070, 5550, 3890], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'SampleOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D21', [5690, 3060, 2560, 980], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D4', [3095, 2505, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontSampleTitle', [3215, 2745, 4965, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'InventOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D23', [3095, 2505, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontCatalogTitle', [3215, 2745, 4935, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D24', [3095, 3060, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'ChartOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D11', [3095, 2505, 5160, 555], '#c0c0c0', True, '預設證實')
+   ov ('TextBox', 'XFontChartTitle', [3215, 2745, 4950, 300], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'GeneralOptions', [3020, 2430, 5310, 3100], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'TitlePanel', [3095, 2505, 5160, 660], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D2[0]', [7325, 2775, 850, 330], '#c0c0c0', True, '預設證實')
+   ov ('ComboBox', 'PointSizeTit', [7340, 2790, 825, 300], '#c0c0c0', True, '預設證實')
+234 FontMonster MainForm Label1 fore #000080 formback #c0c0c0 證實 cap 'Delete font' geom [7000, 5340, 735, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 6360], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'FrameFontInfo[0]', [120, 480, 8355, 5490], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D12', [6400, 5280, 1950, 525], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'FrameFontInfo[1]', [120, 480, 8350, 5490], None, False, '證實')
+   ov ('VBX:SSPanel', 'Panel4D4', [3300, 1630, 5060, 3720], '#c0c0c0', True, '預設證實')
+235 FontMonster ATMForm Label1 fore #000080 formback #c0c0c0 證實 cap 'Delete font' geom [7000, 4660, 735, 420]
+   ov ('VBX:SSPanel', 'Panel3D1', [0, 0, 8610, 5660], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'FrameFontInfo[0]', [120, 480, 8355, 4770], None, True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3D5', [6400, 4600, 1950, 525], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSFrame', 'FrameFontInfo[1]', [120, 480, 8355, 4770], None, False, '證實')
+   ov ('VBX:SSPanel', 'Panel4D6', [3070, 840, 5280, 4215], '#c0c0c0', True, '預設證實')
+   ov ('VBX:SSPanel', 'Panel3a', [6590, 4470, 1680, 510], '#c0c0c0', True, '預設證實')
+   ov ('Label', 'Percent', [6710, 4710, 1365, 240], '#ffffff', True, '預設證實')
+236 WingDir MainForm L_Wing fore #0000ff formback #c0c0c0 推定 cap '© Silverwing Systems' geom [119, 110, 1880, 210]
+237 WallpaperManager About Labels[8] fore #000000 formback #ffffff 預設證實 cap 'This product is licensed to:' geom [855, 1215, 2325, 195]
+238 WallpaperManager About FreeRes fore #000000 formback #ffffff 預設證實 cap 'FreeRes' geom [2685, 3705, 1215, 255]
+239 WallpaperManager About Label5 fore #000000 formback #ffffff 預設證實 cap 'System Resources:' geom [855, 3705, 1815, 255]
+240 WallpaperManager About FreeSpace fore #000000 formback #ffffff 預設證實 cap 'FreeSpace' geom [2685, 3435, 1215, 255]
+241 WallpaperManager About Label8 fore #000000 formback #ffffff 預設證實 cap 'Memory:' geom [855, 3435, 1815, 255]
+242 WallpaperManager About ModeInfo fore #000000 formback #ffffff 預設證實 cap 'ModeInfo' geom [855, 3165, 3015, 255]
+243 WallpaperManager About Labels[7] fore #000000 formback #ffffff 預設證實 cap 'Software Technical Support at (504) 394 geom [855, 2625, 4680, 255]
+244 WallpaperManager About Labels[6] fore #000000 formback #ffffff 預設證實 cap "For problems with this product, please  geom [855, 2355, 4680, 255]
+245 WallpaperManager About Labels[5] fore #000000 formback #ffffff 預設證實 cap '#########################' geom [855, 1980, 4725, 195]
+246 WallpaperManager About Labels[4] fore #000000 formback #ffffff 預設證實 cap '$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$' geom [855, 1725, 4725, 195]
+247 WallpaperManager About Labels[3] fore #000000 formback #ffffff 預設證實 cap 'UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU' geom [855, 1470, 4725, 195]
+248 WallpaperManager About Labels[2] fore #000000 formback #ffffff 預設證實 cap "Copyright © 1993 Martinsen's Software" geom [855, 675, 3375, 255]
+249 WallpaperManager About Labels[1] fore #000000 formback #ffffff 預設證實 cap 'About.Labels(1) - Version' geom [855, 405, 3555, 255]
+250 WallpaperManager About Labels[0] fore #000000 formback #ffffff 預設證實 cap 'About.Labels(0).Caption' geom [855, 135, 3555, 255]
+251 PrintLabel PrtLab Label5 fore #ffff00 formback #008080 證實 cap 'Starting Counter:' geom [120, 3120, 1575, 255]
+252 PrintLabel PrtLab Label4 fore #ffff00 formback #008080 證實 cap '&Number of Labels:' geom [120, 2760, 1575, 255]
+253 PrintLabel PrtLab Label3 fore #ffff00 formback #008080 證實 cap 'Lines &Between:' geom [2520, 3600, 1455, 255]
+   ov ('TextBox', 'Lines_Between', [3960, 3600, 375, 285], '#ffffff', True, '預設證實')
+254 PrintLabel PrtLab Label2 fore #ffff00 formback #008080 證實 cap '&Output Device:' geom [120, 3960, 1575, 255]
+255 PrintLabel PrtLab Label1 fore #ffff00 formback #008080 證實 cap '&Lines per Label:' geom [120, 3600, 1575, 255]
+256 PrintLabel About Label15 fore #000000 formback #ffffff 證實 cap 'Registered?' geom [120, 2520, 1335, 255]
+   ov ('Label', 'Registered_Flag', [1440, 2520, 2775, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Serial_number', [1440, 2280, 2775, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label14', [120, 2280, 1335, 255], '#ffffff', True, '預設證實')
+257 PrintLabel About Label14 fore #000000 formback #ffffff 證實 cap 'Serial Number:' geom [120, 2280, 1335, 255]
+   ov ('Label', 'Registered_Flag', [1440, 2520, 2775, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label15', [120, 2520, 1335, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Serial_number', [1440, 2280, 2775, 255], '#ffffff', True, '預設證實')
+258 PrintLabel About Label4 fore #ff00ff formback #ffffff 證實 cap 'Lincense Fee: $' geom [2760, 4440, 1455, 255]
+   ov ('Label', 'License_Fee', [4200, 4440, 1335, 255], '#008080', True, '預設證實')
+   ov ('Label', 'Label11', [120, 4440, 2775, 255], '#ffffff', True, '預設證實')
+259 PrintLabel About Label13 fore #000080 formback #ffffff 證實 cap 'Charles Cranford' geom [3480, 3960, 1575, 255]
+   ov ('Label', 'Label12', [2760, 3720, 2895, 255], '#ffffff', True, '預設證實')
+260 PrintLabel About Label12 fore #ff00ff formback #ffffff 證實 cap 'Please make checks payable to:' geom [2760, 3720, 2895, 255]
+   ov ('Label', 'Label13', [3480, 3960, 1575, 255], '#ffff80', True, '預設證實')
+261 PrintLabel About Label11 fore #000000 formback #ffffff 證實 cap 'Greensboro, NC 27455' geom [120, 4440, 2775, 255]
+   ov ('Label', 'Label4', [2760, 4440, 1455, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label10', [120, 4200, 1215, 255], '#ffffff', True, '預設證實')
+262 PrintLabel About Label10 fore #000000 formback #ffffff 證實 cap '6 Sedley Ct.' geom [120, 4200, 1215, 255]
+   ov ('Label', 'Label11', [120, 4440, 2775, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label9', [120, 3960, 1335, 255], '#ffffff', True, '預設證實')
+263 PrintLabel About Label9 fore #000000 formback #ffffff 證實 cap 'Department 45' geom [120, 3960, 1335, 255]
+   ov ('Label', 'Label10', [120, 4200, 1215, 255], '#ffffff', True, '預設證實')
+   ov ('Label', 'Label8', [120, 3720, 2295, 255], '#ffffff', True, '預設證實')
+264 PrintLabel About Label8 fore #000000 formback #ffffff 證實 cap 'TARDIS DP Consultants' geom [120, 3720, 2295, 255]
+   ov ('Label', 'Label9', [120, 3960, 1335, 255], '#ffffff', True, '預設證實')
+265 PrintLabel About Details fore #000000 formback #ffffff 證實 cap 'If you like this program or continue to geom [120, 3000, 5415, 615]
+266 PrintLabel About Label6 fore #000000 formback #ffffff 證實 cap 'All Rights Reserved' geom [2160, 1680, 2010, 240]
+267 PrintLabel About Label5 fore #000000 formback #ffffff 證實 cap 'CIS ID 73337,2472' geom [2160, 1920, 1995, 255]
+   ov ('CommandButton', 'OK', [4080, 1920, 1500, 372], '#ffffff', True, '預設證實')
+268 PrintLabel About Label3 fore #000000 formback #ffffff 證實 cap 'Copyright 1993 TARDIS DP Consultants' geom [2160, 1440, 4050, 225]
+total 268

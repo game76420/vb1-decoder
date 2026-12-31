@@ -1,0 +1,29 @@
+WALLPIX VB2 stmts 995 restored 911 partial 84 desync 0 census rows 81
+T&C40 VB2 stmts 5787 restored 5616 partial 171 desync 0 census rows 171
+SEEKER VB3 stmts 723 restored 719 partial 4 desync 0 census rows 4
+COOK4 VB3 stmts 2161 restored 2145 partial 16 desync 0 census rows 0
+C-LINE VB2 stmts 3208 restored 3191 partial 17 desync 0 census rows 17
+PHCODE VB3 stmts 640 restored 635 partial 5 desync 0 census rows 3
+reasons [(('T&C40', 'family'), 158), (('T&C40', 'underflow:binop'), 72), (('WALLPIX', 'unknown'), 60), (('WALLPIX', 'family'), 27), (('T&C40', 'underflow:date_part'), 19), (('T&C40', 'underflow:call_arg'), 14), (('T&C40', 'underflow:dateserial'), 12), (('T&C40', 'exit_ambiguous'), 10), (('C-LINE', 'explicit:FAR_STUB_GUESS'), 10), (('C-LINE', 'explicit:GRAPHICS_FRAME_GUESS'), 7), (('T&C40', 'underflow:str_fn'), 6), (('WALLPIX', 'expr_operand_lost'), 4), (('T&C40', 'underflow:store'), 3), (('T&C40', 'underflow:fbinop'), 3), (('T&C40', 'explicit:GRAPHICS_ARC_FRAME_GUESS'), 3), (('PHCODE', 'explicit:DISPATCH_52_GUESS'), 3), (('T&C40', 'underflow:format'), 2), (('T&C40', 'underflow:prop_set_val'), 2), (('SEEKER', 'explicit:FAR_STUB_GUESS'), 2), (('T&C40', 'underflow:variant_op'), 1), (('SEEKER', 'unknown'), 1), (('SEEKER', 'comment_only'), 1)]
+unknown/family/guess tokens:
+  ('T&C40', 2, '0x2c49', 'LOAD/STORE_FAMILY') 141
+  ('T&C40', 2, '0x2b84', 'LOAD/STORE_FAMILY') 41
+  ('WALLPIX', 2, '0x6396', None) 28
+  ('WALLPIX', 2, '0x5eeb', 'CALL/LOCAL_FAMILY') 20
+  ('WALLPIX', 2, '0x63af', None) 20
+  ('WALLPIX', 2, '0x62a0', None) 16
+  ('T&C40', 2, '0x2eff', 'LOAD/STORE_FAMILY') 15
+  ('C-LINE', 2, '0x5c42', 'GRAPHICS_FRAME_GUESS') 14
+  ('WALLPIX', 2, '0x35ea', 'CONST/TYPE_DESC_FAMILY') 10
+  ('C-LINE', 2, '0x4feb', 'FAR_STUB_GUESS') 10
+  ('T&C40', 2, '0x3145', 'LOAD/STORE_FAMILY') 8
+  ('T&C40', 2, '0x319a', 'LOAD/STORE_FAMILY') 7
+  ('WALLPIX', 2, '0x626b', None) 5
+  ('PHCODE', 3, '0x1a1e', 'DISPATCH_52_GUESS') 4
+  ('T&C40', 2, '0x2875', 'GRAPHICS_ARC_FRAME_GUESS') 3
+  ('T&C40', 2, '0x2c99', 'LOAD/STORE_FAMILY') 3
+  ('T&C40', 2, '0x3100', 'LOAD/STORE_FAMILY') 2
+  ('T&C40', 2, '0xe66', 'ARRAY_FAMILY') 2
+  ('SEEKER', 3, '0x52b5', 'FAR_STUB_GUESS') 2
+  ('T&C40', 2, '0x1ace', 'BRANCH/FOR_FAMILY') 1
+  ('SEEKER', 3, '0x361f', None) 1

@@ -1,0 +1,37 @@
+strict v38 2288826/2288853 kinds 181
+ fails {'frm_tabindex_unique': {'ok': 2017, 'total': 2039}, 'proj_form_module_name_unique': {'ok': 293, 'total': 298}}
+roundtrip 296082/296104 kinds 94
+ fails {'frm_tabindex_unique': {'ok': 2017, 'total': 2039}}
+ new frm_charset_range None
+ new font_charset_range {'ok': 1417, 'total': 1417}
+ new frm_scrollbar_change_range {'ok': 110, 'total': 110}
+ new frm_scrollbar_minmax_int16 {'ok': 330, 'total': 330}
+ new frm_scrollbar_value_in_range {'ok': 171, 'total': 171}
+ new frm_drawwidth_range {'ok': 13, 'total': 13}
+ new frm_borderwidth_range {'ok': 387, 'total': 387}
+ new frm_tabindex_max {'ok': 28783, 'total': 28783}
+ new frm_index_max {'ok': 11757, 'total': 11757}
+ new proj_form_module_name_unique {'ok': 293, 'total': 298}
+ new proj_control_module_name_unique {'ok': 298, 'total': 298}
+rows 298 errors []
+ide risks 55 {'passwordchar_unquoted': 10, 'form_module_same_name': 6, 'tabindex_dup': 28, 'form_control_same_name': 1, 'proc_control_same_name': 1, 'contextual_name': 9}
+  v24blind19 Seekwell13 {'file': 'Database.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox Passwordbox PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v23blind19 Quick10 {'file': 'passform.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox PwdText PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v23blind19 WinPass11 {'file': 'FormMain.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox password PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v25blind21 3DXWord124 {'file': 'XView.FRM', 'kind': 'form_module_same_name', 'detail': '表單 XView 與標準模組 XView 同名（IDE 可能拒絕）'}
+  v26blind21 SECURE {'file': 'About_Fm.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox Text1 PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v26blind21 SECURE {'file': 'Pwd_Frm.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox Text1 PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v26blind21 DISKERS {'file': 'Progres2.FRM', 'kind': 'form_control_same_name', 'detail': 'Label Progress 與表單同名（原版值，IDE 容忍度未測）'}
+  v27blind21 RUMMY500 {'file': 'Main.FRM', 'kind': 'form_module_same_name', 'detail': '表單 Main 與標準模組 Main 同名（IDE 可能拒絕）'}
+  v28blind21 EDM10 {'file': 'OnlyForm.frm', 'kind': 'proc_control_same_name', 'detail': '程序 FlashLabels 與控制項同名（原版值，IDE 編譯容忍度未測）'}
+  v28blind21 davedude {'file': 'Main.FRM', 'kind': 'form_module_same_name', 'detail': '表單 Main 與標準模組 Main 同名（IDE 可能拒絕）'}
+  v28blind21 davedude {'file': 'ID.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox txtRegNr PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v30blind21 TAROPRO {'file': 'Taropro.FRM', 'kind': 'form_module_same_name', 'detail': '表單 Taropro 與標準模組 Taropro 同名（IDE 可能拒絕）'}
+  v32blind21 WMCSAVE {'file': 'JREGETP.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox Text1 PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v32blind21 WMCSAVE {'file': 'JREADDP.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox Text1 PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v34blind21 WEBMANIA {'file': 'mdiMain.FRM', 'kind': 'form_module_same_name', 'detail': '表單 mdiMain 與標準模組 mdiMain 同名（IDE 可能拒絕）'}
+  v34blind21 WEBMANIA {'file': 'frmForm.FRM', 'kind': 'form_module_same_name', 'detail': '表單 frmForm 與標準模組 frmForm 同名（IDE 可能拒絕）'}
+  v34blind21 WEBMANIA {'file': 'frmDirec.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox txtPassword PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+  v34blind21 WEBMANIA {'file': 'frmSetup.FRM', 'kind': 'passwordchar_unquoted', 'detail': 'TextBox txtPassword PasswordChar=1 （未加引號數值，原版值；designer 字串形式容忍度未測）'}
+parsed 201980 named 190919 comment 11062 lost 0 pictures 4357
+v37 對照: strict 2,244,848/2,244,870 (171種), roundtrip 296,032/296,054, ide risks 38

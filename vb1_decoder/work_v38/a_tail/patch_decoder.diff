@@ -1,0 +1,82 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -7740,6 +7740,65 @@
+     0x0751: ('LOAD', 'LOAD_ARRAY_ELEM_VARIANT（Variant 元素 far 參照）'),
+ })
+ 
++
++# --- 第三十八輪 A：敘述長尾 unknown70/family250（work_v38/a_tail）---
++# 證據皆 handler 靜態反組譯（VBRUN200/300.DLL，只讀不執行）
++# + v37 新盲測上下文（WALLPIX/T&C40 VB2、SEEKER VB3）。
++# 主因：kind 入口（mov ax,kind 後落入既有標籤本體）與 kind 鏈
++# 首入口（連續 mov ax,kind 逐級落入）未標，致 unknown/family，
++# 且 Double load 未建模連帶 binop/dateserial/date_part 下溢。
++# WALLPIX UDT 定長字串欄位：6396 ax=11 入 6399 LOAD_FIELD_STRING
++# （dispatch id18 複製）、63AF ax=12 入 63B2 STORE_FIELD_STRING
++# （id20 補空白存入）、626B ax=11 入 626E LOAD_FIELD_DWORD
++# （pop base far、cx=[bx] 非零 push [bx+2]/cx，Mid$ 指派目標形）、
++# 62A0 ax=12 入 62A3 STORE_FIELD_STRING（id31）、5EEB ax=0811/0011
++# 鏈入 5EF1 LOAD_FIELD_DWORD（push [bx+2]/[bx]，LTrim$/Len 語境）。
++# 35EA 純 NEXT（lods/jmp [ax]，ax 由前置 kind 設定）identity，
++# 語境恆敘述首 PUSH_0B 前，EXPR_MARK。
++# T&C40 Double 形：2C49 ax=0B 入 2C4C LOAD_LOCAL_DOUBLE_B
++# （di=[desc]、fldl far [bp+di]）、2B84 ax=0B 入 2B87
++# LOAD_DESC_DOUBLE（fldl [desc]，Format$/date_part 語境）、
++# 2EFF ax=0C 入 2F02 STORE_DESC_DOUBLE（fstpl [desc]）、
++# 3100 fstpl far [bp+di] 經 local desc STORE_LOCAL_DOUBLE_DESC
++# （2C49 load 對偶）。3145 kind 鏈（080B/0C0B/040B/000B）入
++# 3151 LOAD_DESC_FARREF（push 全域 seg/[desc]，呼叫引數形）、
++# 319A kind 鏈入 31A6 LOAD_DESC_ADDR（push ds/desc）、2C99 kind
++# 鏈入 2CA8 LOAD_LOCAL_FAR_DWORD（push [bp+di+2]/[bp+di]）。
++# 0E66 kind 鏈 ax=18AB/14AB/08AB/04AB 落入 0E72 NEXT，
++# identity EXPR_MARK（Declare 引數前標記形）。
++# 1ACE FOR_DOUBLE_STEP_SETUP：lods frame、fstpl limit/start
++# （[bp+di]/[bp+di+8]）、mov si,es:[si] 跳出目標、pop var far、
++# jmp 1D9A fstl/fldl/fcompp 比較（同 1AC8 fld1 step=1 形，
++# 本入口 step 在 FPU 頂）；operand=[frame,目標] oplen 4
++# （舊模擬誤吃下一 BOS 字為第三 operand）。
++VB2_LABELS.update({
++    0x6396: 'LOAD_FIELD_STRING',
++    0x63AF: 'STORE_FIELD_STRING',
++    0x626B: 'LOAD_FIELD_DWORD',
++    0x62A0: 'STORE_FIELD_STRING',
++    0x5EEB: 'LOAD_FIELD_DWORD',
++    0x35EA: 'EXPR_MARK',
++    0x2C49: 'LOAD_LOCAL_DOUBLE_B',
++    0x2B84: 'LOAD_DESC_DOUBLE',
++    0x2EFF: 'STORE_DESC_DOUBLE',
++    0x3100: 'STORE_LOCAL_DOUBLE_DESC',
++    0x3145: 'LOAD_DESC_FARREF',
++    0x319A: 'LOAD_DESC_ADDR',
++    0x2C99: 'LOAD_LOCAL_FAR_DWORD',
++    0x0E66: 'EXPR_MARK',
++    0x1ACE: 'FOR_DOUBLE_STEP_SETUP',
++})
++VB2_OVERRIDE.update({0x1ACE: 4})
++# SEEKER VB3 361F：call 793F dispatch id93（id byte 5C+1，
++# helper ret push_dword；鄰 id91 EOF/id92 Input$/id94 LOF/
++# id95 FreeFile/id96 Loc，語境 PUSH_1 後 *128 存 Variant，
++# 疑 Seek(1) 檔案位置；VB2 對應入口 3499 已標
++# DISPATCH_93_GUESS，證據未達定案，維持 Tier B 明標
++# explicit，不計 restored）。
++VB3_SEMANTICS.update({
++    0x361F: ('EXPR', 'DISPATCH_93_GUESS（dispatch id93 檔案位置函式推定，Tier B）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -18817,11 +18876,11 @@
+             stats["array_assign_fill"] += 1
+             return f"{_target}() = {_val}"
+         elif m in ("FOR_SINGLE_SETUP", "FOR_SINGLE_STEP_SETUP",
+-                   "FOR_DOUBLE_SETUP"):
++                   "FOR_DOUBLE_SETUP", "FOR_DOUBLE_STEP_SETUP"):
+             # v32A: 堆疊 [var_addr, start, limit, step?]，
+             # handler fstps limit/start、pop var far；1AAE/1AC8
+             # fld1 為 step=1，1AB4 step 在 FPU 頂。
+-            if m == "FOR_SINGLE_STEP_SETUP":
++            if m in ("FOR_SINGLE_STEP_SETUP", "FOR_DOUBLE_STEP_SETUP"):
+                 _step = pop("for_single_step")
+             else:
+                 _step = "1#"

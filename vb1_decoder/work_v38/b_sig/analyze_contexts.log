@@ -1,0 +1,53 @@
+
+DESC_C+RUNTIME: proven {('String', False): 9, ('Integer', True): 2} unproven_slots 17 ambiguous_cand 0
+  unproven ('Spades27', 'seg8_Proc2', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST', 'PUSH_0', 46, 1)])
+  unproven ('Measures11', 'seg5_Proc2', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_STRING_INLINE', 'STRING_OP', 126, 1)])
+  unproven ('Measures11', 'seg5_Proc3', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST', 'LOAD_DESC_DWORD', 130, 1)])
+  unproven ('Measures11', 'seg5_Proc10', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 194, 1)])
+  unproven ('Measures11', 'seg5_Proc14', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 218, 1), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 218, 1)])
+  unproven ('Measures11', 'seg5_Proc14', 1, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR', 'LOAD_DESC_C', 220, 1), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 220, 1)])
+  unproven ('Measures11', 'seg5_Proc14', 3, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_VARIANT_REF', 'ARG_FRAME_CALL_C', 224, 1)])
+  unproven ('Measures11', 'seg5_Proc14', 6, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH', 'ARRAY/FRAME_OP', 230, 1), ('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH', 'ARRAY/FRAME_OP', 230, 1)])
+  unproven ('Measures11', 'seg5_Proc16', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 242, 1)])
+  unproven ('Measures11', 'seg5_Proc16', 1, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'CALL_FRAME_PUSH', 'ARRAY/FRAME_OP', 244, 1)])
+  unproven ('Measures11', 'seg5_Proc16', 2, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 246, 1)])
+  unproven ('Measures11', 'seg5_Proc16', 3, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 248, 1)])
+  unproven ('Measures11', 'seg5_Proc18', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 260, 1)])
+  unproven ('Measures11', 'seg5_Proc27', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_STRING_INLINE', 'STRING_OP', 376, 1)])
+  unproven ('Measures11', 'seg5_Proc28', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'PUSH_LONG_CONST', 'CALL_FRAME_PUSH', 380, 1)])
+  unproven ('Measures11', 'seg5_Proc30', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR', 'CALL_FRAME_PUSH', 388, 1)])
+  unproven ('Measures11', 'seg5_Proc41', 0, [('LOAD_DESC_C', 'RUNTIME_CALL_FRAME', 'LOAD_LOCAL_FAR', 'PUSH_TYPE_8002', 478, 1)])
+
+DESC_C+DESC_C+FILECOPY: proven {} unproven_slots 1 ambiguous_cand 0
+  unproven ('GradeBook302', 'seg4_Proc11', 0, [('LOAD_DESC_C', 'LOAD_DESC_C', 'FILECOPY_STMT', 'BOS', 682, 1)])
+
+DESC_C+DESC_C+STRbin: proven {('String', False): 1} unproven_slots 0 ambiguous_cand 0
+
+DESC_CURRENCY_B: proven {('Long', False): 1} unproven_slots 5 ambiguous_cand 0
+  unproven ('Spades27', 'seg7_Proc9', 5, [('LOAD_DESC_CURRENCY_B', 'CALL_FRAME_PUSH', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 212, 1)])
+  unproven ('Spades27', 'seg13_Proc0', 1, [('LOAD_DESC_CURRENCY_B', 'LOAD_LOCAL_ADDR_C', 'STORE_FIELD_DWORD', 'BOS', 50, 1)])
+  unproven ('Spades27', 'frmAbout_Proc6', 0, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_DIV', 'STORE_LOCAL_DWORD_DESC', 160, 1)])
+  unproven ('Spades27', 'frmAbout_Proc7', 0, [('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST', 'LONG_MOD', 'STORE_LOCAL_DWORD_DESC', 166, 1)])
+  unproven ('Spades27', 'frmTabDlg_Proc0', 2, [('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS', 'PUSH_5', 42, 1), ('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER', 'BOS', 'PUSH_5', 42, 1)])
+
+DESC_C+FARREF_C+STRING_OP: proven {} unproven_slots 4 ambiguous_cand 0
+  unproven ('Measures11', 'seg5_Proc11', 0, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP', 'CALL_PROC_C', 208, 1)])
+  unproven ('Measures11', 'seg5_Proc19', 0, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP', 'CALL_PROC_C', 268, 1)])
+  unproven ('Measures11', 'seg5_Proc36', 0, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP', 'CALL_PROC_C', 462, 1)])
+  unproven ('Measures11', 'seg5_Proc43', 0, [('LOAD_DESC_C', 'LOAD_DESC_FARREF_C', 'STRING_OP', 'CALL_PROC_C', 490, 1)])
+
+DESC_C+CALL: proven {('Integer', True): 44} unproven_slots 2 ambiguous_cand 4
+  unproven ('Measures11', 'seg5_Proc22', 0, [('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 'BOS', 286, 1)])
+  unproven ('Measures11', 'seg5_Proc25', 0, [('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 'BOS', 348, 1), ('LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 'BOS', 348, 1)])
+
+DESC_C+DESC_C+CALL: proven {('Integer', True): 4} unproven_slots 1 ambiguous_cand 0
+  unproven ('Spades27', 'seg5_Proc16', 3, [('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 614, 1), ('LOAD_DESC_C', 'LOAD_DESC_C', 'CALL_PROC_C', 'STORE_LOCAL_INT_C', 614, 1)])
+
+DESC_C+ASSIGN_REF: proven {} unproven_slots 1 ambiguous_cand 0
+  unproven ('3DXWD.EXE', 'Message_Proc4', 1, [('LOAD_DESC_C', 'ASSIGN_REF_MODE7', 'BOS', 'MARK_35', 108, 1)])
+
+DESC_C+OPEN: proven {} unproven_slots 0 ambiguous_cand 0
+
+=== unproven slot contexts (tile, nparam proven) ===
+Spades27 seg5_Proc19 arg 2 NO_ACCESS tag placeholder
+[(('LOAD_DESC_C', 'RUNTIME_CALL_FRAME'), 20), (('LOAD_LOCAL_LONG', 'LOAD_GLOBAL_ADDR'), 8), (('LOAD_DESC_C', 'LOAD_DESC_C'), 8), (('LOAD_DESC_CURRENCY_B', 'LINE_CLOSER'), 4), (('LOAD_DESC_C', 'LOAD_DESC_FARREF_C'), 4), (('LOAD_DESC_C', 'CALL_PROC_C'), 3), (('LOAD_DESC_CURRENCY_B', 'PUSH_LONG_CONST'), 2), (('LOAD_DESC_C', 'ASSIGN_REF_MODE7'), 1), (('LOAD_FIELD_DWORD', 'PUSH_TYPE_8003'), 1), (('LOAD_LOCAL_LONG', 'PUSH_0B'), 1), (('LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR'), 1), (('LOAD_LOCAL_LONG', 'LOAD_LOCAL_LONG'), 1), (('STORE_FIELD_SINGLE', 'BOS48'), 1), (('NO_ACCESS',), 1), (('LOAD_DESC_CURRENCY_B', 'CALL_FRAME_PUSH'), 1), (('LOAD_DESC_CURRENCY_B', 'LOAD_LOCAL_ADDR_C'), 1), (('LOAD_DESC_C', 'LOAD_LOCAL_INT'), 1), (('LOAD_DESC_C', 'LTRIM_FN'), 1), (('LOAD_DESC_C', 'UCASE_FN'), 1)]

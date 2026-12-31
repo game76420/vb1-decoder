@@ -1,0 +1,22 @@
+PRINTCLP 1 12 / 20 60.0 desync 0 forms 1 ctrls 0 perr 0
+CRETE 1 74 / 94 78.72 desync 0 forms 1 ctrls 23 perr 0
+WFORMAT 1 425 / 542 78.41 desync 1 forms 3 ctrls 31 perr 3
+WPFMFIX 1 610 / 763 79.95 desync 0 forms 1 ctrls 32 perr 0
+FONTSEE 1 724 / 807 89.71 desync 0 forms 4 ctrls 43 perr 0
+REMAKEMU 1 207 / 282 73.4 desync 0 forms 3 ctrls 31 perr 0
+WINTRACE 1 2429 / 3496 69.48 desync 0 forms 18 ctrls 489 perr 2
+CALENDR2 2 104 / 105 99.05 desync 0 forms 1 ctrls 14 perr 0
+TVSETUP 2 321 / 321 100.0 desync 0 forms 4 ctrls 17 perr 0
+WINTRAIL 2 617 / 628 98.25 desync 0 forms 2 ctrls 99 perr 0
+ACCPANEL 2 822 / 822 100.0 desync 0 forms 1 ctrls 24 perr 0
+WCUTIL 2 1334 / 1360 98.09 desync 0 forms 11 ctrls 99 perr 0
+WCANVAS 2 2371 / 2383 99.5 desync 0 forms 7 ctrls 94 perr 0
+GD11 2 5511 / 5517 99.89 desync 0 forms 14 ctrls 234 perr 0
+DB2SQL 3 168 / 168 100.0 desync 0 forms 2 ctrls 40 perr 0
+YELOWSUB 3 172 / 172 100.0 desync 0 forms 4 ctrls 23 perr 0
+MMAKER 3 677 / 691 97.97 desync 0 forms 4 ctrls 75 perr 0
+ICONCLEN 3 300 / 301 99.67 desync 0 forms 3 ctrls 43 perr 0
+OJRACE 3 1361 / 1361 100.0 desync 0 forms 15 ctrls 120 perr 0
+3DSTRFGT 3 568 / 568 100.0 desync 0 forms 5 ctrls 89 perr 0
+islandsw 3 344 / 344 100.0 desync 0 forms 3 ctrls 67 perr 0
+{"all": {"samples": 21, "statements": 20745, "restored": 19151, "desyncs": 1, "procs": 1450, "parse_error": 5, "forms": 107, "controls": 1687, "pct": 92.32, "reasons": {"comment_only": 1526, "family": 29, "unknown": 20, "expr_operand_lost": 11, "exit_ambiguous": 7, "partial_unrestored": 2, "bare_var_ident": 2, "underflow:method_obj": 1, "explicit:GRAPHICS_FRAME_GUESS": 1, "explicit:DISPATCH_125_GUESS": 1, "bare_residual_unconsumed": 1}}, "VB1": {"samples": 7, "statements": 6004, "restored": 4481, "desyncs": 1, "procs": 460, "parse_error": 5, "forms": 31, "controls": 649, "pct": 74.63, "reasons": {"comment_only": 1521, "partial_unrestored": 2}}, "VB2": {"samples": 7, "statements": 11136, "restored": 11080, "desyncs": 0, "procs": 754, "parse_error": 0, "forms": 40, "controls": 581, "pct": 99.5, "reasons": {"family": 29, "unknown": 20, "exit_ambiguous": 7, "comment_only": 3, "bare_var_ident": 2, "underflow:method_obj": 1, "explicit:GRAPHICS_FRAME_GUESS": 1}}, "VB3": {"samples": 7, "statements": 3605, "restored": 3590, "desyncs": 0, "procs": 236, "parse_error": 0, "forms": 36, "controls": 457, "pct": 99.58, "reasons": {"expr_operand_lost": 11, "comment_only": 2, "explicit:DISPATCH_125_GUESS": 1, "bare_residual_unconsumed": 1}}}

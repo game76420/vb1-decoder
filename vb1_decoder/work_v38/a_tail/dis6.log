@@ -1,0 +1,84 @@
+
+=== VB2 handler 0x1aae bytes 9b d9 e8 b8 3f 00 26 ad 97 9b d9 1b 9b d9 5b 04 26 8b 34 5b 1f e9 8e 02 3e 00 9b d9 e8 b8 3f 00 26 ad 97 9b dd 1b 9b dd 5b 08 26 8b 34 5b 1f e9
+    1aae:	9b d9 e8             	fld1
+    1ab1:	b8 3f 00             	mov    $0x3f,%ax
+    1ab4:	26 ad                	lods   %es:(%si),%ax
+    1ab6:	97                   	xchg   %ax,%di
+    1ab7:	9b d9 1b             	fstps  (%bp,%di)
+    1aba:	9b d9 5b 04          	fstps  0x4(%bp,%di)
+    1abe:	26 8b 34             	mov    %es:(%si),%si
+    1ac1:	5b                   	pop    %bx
+    1ac2:	1f                   	pop    %ds
+    1ac3:	e9 8e 02             	jmp    0x1d54
+    1ac6:	3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+    1acb:	b8 3f 00             	mov    $0x3f,%ax
+    1ace:	26 ad                	lods   %es:(%si),%ax
+    1ad0:	97                   	xchg   %ax,%di
+    1ad1:	9b dd 1b             	fstpl  (%bp,%di)
+    1ad4:	9b dd 5b 08          	fstpl  0x8(%bp,%di)
+    1ad8:	26 8b 34             	mov    %es:(%si),%si
+    1adb:	5b                   	pop    %bx
+    1adc:	1f                   	pop    %ds
+    1add:	e9 ba 02             	jmp    0x1d9a
+    1ae0:	3e 00 33             	add    %dh,%ds:(%bp,%di)
+    1ae3:	c0 50 50 50          	rclb   $0x50,0x50(%bx,%si)
+    1ae7:	b8 10 27             	mov    $0x2710,%ax
+    1aea:	50                   	push   %ax
+    1aeb:	b8 3f 00             	mov    $0x3f,%ax
+
+=== VB2 handler 0x1ab4 bytes 26 ad 97 9b d9 1b 9b d9 5b 04 26 8b 34 5b 1f e9 8e 02 3e 00 9b d9 e8 b8 3f 00 26 ad 97 9b dd 1b 9b dd 5b 08 26 8b 34 5b 1f e9 ba 02 3e 00 33 c0
+    1ab4:	26 ad                	lods   %es:(%si),%ax
+    1ab6:	97                   	xchg   %ax,%di
+    1ab7:	9b d9 1b             	fstps  (%bp,%di)
+    1aba:	9b d9 5b 04          	fstps  0x4(%bp,%di)
+    1abe:	26 8b 34             	mov    %es:(%si),%si
+    1ac1:	5b                   	pop    %bx
+    1ac2:	1f                   	pop    %ds
+    1ac3:	e9 8e 02             	jmp    0x1d54
+    1ac6:	3e 00 9b d9 e8       	add    %bl,%ds:-0x1727(%bp,%di)
+    1acb:	b8 3f 00             	mov    $0x3f,%ax
+    1ace:	26 ad                	lods   %es:(%si),%ax
+    1ad0:	97                   	xchg   %ax,%di
+    1ad1:	9b dd 1b             	fstpl  (%bp,%di)
+    1ad4:	9b dd 5b 08          	fstpl  0x8(%bp,%di)
+    1ad8:	26 8b 34             	mov    %es:(%si),%si
+    1adb:	5b                   	pop    %bx
+    1adc:	1f                   	pop    %ds
+    1add:	e9 ba 02             	jmp    0x1d9a
+    1ae0:	3e 00 33             	add    %dh,%ds:(%bp,%di)
+    1ae3:	c0 50 50 50          	rclb   $0x50,0x50(%bx,%si)
+    1ae7:	b8 10 27             	mov    $0x2710,%ax
+    1aea:	50                   	push   %ax
+    1aeb:	b8 3f 00             	mov    $0x3f,%ax
+    1aee:	26 ad                	lods   %es:(%si),%ax
+    1af0:	97                   	xchg   %ax,%di
+    1af1:	8f 03                	pop    (%bp,%di)
+    1af3:	8f                   	.byte 0x8f
+
+=== VB2 handler 0x1d9a bytes 9b dd 17 9b dd 43 08 9b de d9 9b df e0 90 9b f6 43 07 80 eb b8 4d 00 b8 4e 00 26 ad 97 5b 1f 9b df 2b 9b df 2f 9b de c1 9b d9 c0 9b df 3f 9b df
+    1d9a:	9b dd 17             	fstl   (%bx)
+    1d9d:	9b dd 43 08          	fldl   0x8(%bp,%di)
+    1da1:	9b de d9             	fcompp
+    1da4:	9b df e0             	fstsw  %ax
+    1da7:	90                   	nop
+    1da8:	9b                   	fwait
+    1da9:	f6 43 07 80          	testb  $0x80,0x7(%bp,%di)
+    1dad:	eb b8                	jmp    0x1d67
+    1daf:	4d                   	dec    %bp
+    1db0:	00 b8 4e 00          	add    %bh,0x4e(%bx,%si)
+    1db4:	26 ad                	lods   %es:(%si),%ax
+    1db6:	97                   	xchg   %ax,%di
+    1db7:	5b                   	pop    %bx
+    1db8:	1f                   	pop    %ds
+    1db9:	9b df 2b             	fildll (%bp,%di)
+    1dbc:	9b df 2f             	fildll (%bx)
+    1dbf:	9b de c1             	faddp  %st,%st(1)
+    1dc2:	9b d9 c0             	fld    %st(0)
+    1dc5:	9b df 3f             	fistpll (%bx)
+    1dc8:	9b df 6b 08          	fildll 0x8(%bp,%di)
+    1dcc:	9b de d9             	fcompp
+    1dcf:	9b df e0             	fstsw  %ax
+    1dd2:	90                   	nop
+    1dd3:	9b                   	fwait
+    1dd4:	f6 43 07 80          	testb  $0x80,0x7(%bp,%di)
+    1dd8:	eb 8d                	jmp    0x1d67

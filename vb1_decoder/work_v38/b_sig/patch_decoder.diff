@@ -1,0 +1,117 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -15712,9 +15712,11 @@
+ 
+ 
+ def _vb36_desc_classify(desc_mn_nexts):
+-    """{(mn,next)} -> (type,byref) 或 None (證實分類)。"""
++    """{(mn,next[,next2])} -> (type,byref) 或 None (證實分類)。"""
+     types = set()
+-    for mn, nxt in desc_mn_nexts:
++    for _t38 in desc_mn_nexts:
++        mn, nxt = _t38[0], _t38[1]
++        nxt2 = _t38[2] if len(_t38) > 2 else ""
+         if mn in ("STORE_DESC_STRING", "STORE_DESC_STRING_C",
+                   "STORE_DESC_STRING_B"):
+             types.add(("String", False))
+@@ -15732,6 +15734,23 @@
+             # 上下文; Integer ByRef 賦值字串會先載值轉換,
+             # 不直達字串描述子 store dispatch)
+             types.add(("String", False))
++        elif mn == "LOAD_DESC_C" and nxt == "RUNTIME_CALL_FRAME":
++            # 第三十八輪 B: 描述子直達 Declare 字串引數框
++            # 轉換 (fixup 字串實參); 非 String 參數傳 ByVal
++            # String 會先 COERCE_VARIANT_STRING/STRING_OP
++            # 物化 temp (Measures11 seg5_Proc17 Integer 參數
++            # 對照), 不直達。sig34 GT: 已證實槽 String
++            # ByVal 9/9 (另 2 槽舊標 Integer 係呼叫端
++            # LOAD_DESC_C 標記循環誤判, 見 report)。
++            types.add(("String", False))
++        elif mn == "LOAD_DESC_C" and nxt == "LOAD_DESC_C" and \
++                nxt2 in ("FILECOPY_STMT", "STR_EQ", "STR_NE",
++                         "STR_CONCAT"):
++            # 第三十八輪 B: 雙描述子字串二元運算/FileCopy
++            # 首運算元同為 String (末運算元 v36/v37 已收;
++            # sig34 GT String 1/1, GradeBook302
++            # seg4_Proc11 FileCopy 首引數未完整)。
++            types.add(("String", False))
+         elif mn == "LOAD_DESC_SINGLE":
+             types.add(("Single", False))
+         elif mn == "STORE_VARIANT_DESC":
+@@ -16277,6 +16296,11 @@
+     "LOAD_DESC_ADDR": ("Integer", True),
+     "LOAD_LOCAL_ADDR": ("Integer", True),
+     "LOAD_GLOBAL_ADDR": ("String", False),
++    # 第三十八輪 B: 全域/模組 String 變數描述子直傳
++    # (sig34 分段 GT String ByVal 20/20, 未證實站點
++    # 42 處集中 GradeBook302 seg5_Proc19/Message_Proc4;
++    # 加入後既有分段位置型別集合零變化)。
++    "LOAD_DESC_REF": ("String", False),
+ })
+ 
+ 
+@@ -16295,8 +16319,18 @@
+             prev = seq[i - 1] if i else ""
+             if prev in ("PUSH_TYPE_8004", "LOAD_LOCAL_TYPED"):
+                 out.append(("Variant", False))
+-            elif prev == "INT_TO_LONG":
++            elif prev in ("INT_TO_LONG", "LOAD_DESC_DWORD",
++                          "QBCOLOR_FN", "COERCE_VARIANT_LONG",
++                          "PUSH_LONG_CONST"):
++                # 第三十八輪 B: Long 值直存引數框槽
++                # (QBColor/CoerceLong/Long 描述子載入;
++                # sig34 未證實站點全在 Spades27 Long 槽,
++                # 無反例; Currency ByVal 槽寬 8 不符)。
+                 out.append(("Long", False))
++            elif prev == "COERCE_VARIANT_INT":
++                # 第三十八輪 B: Variant 強制 Integer temp
++                # ByRef 傳入 (sig34 GT Integer ByRef 14/14)。
++                out.append(("Integer", True))
+             else:
+                 out.append((None, None))
+         elif m in _VB32_CALLER_MARKERS:
+@@ -22433,9 +22467,13 @@
+                                 "mnemonic") or ""
+                                 if _k36 + 1 < len(proc["insns"])
+                                 else "")
++                            _nxt2_38 = (proc["insns"][_k36 + 2].get(
++                                "mnemonic") or ""
++                                if _k36 + 2 < len(proc["insns"])
++                                else "")
+                             _desc_acc36.setdefault(
+                                 (_o36[0] - 4) // 2, set()).add(
+-                                (_m36, _nxt36))
++                                (_m36, _nxt36, _nxt2_38))
+                     for _ins35 in proc["insns"]:
+                         _m35 = _ins35.get("mnemonic") or ""
+                         _o35 = _ins35.get("operands") or []
+@@ -22641,8 +22679,12 @@
+                             "mnemonic") or ""
+                             if _k36 + 1 < len(proc["insns"])
+                             else "")
++                        _nxt2_38 = (proc["insns"][_k36 + 2].get(
++                            "mnemonic") or ""
++                            if _k36 + 2 < len(proc["insns"])
++                            else "")
+                         _byop36.setdefault(_o36[0], set()).add(
+-                            (_m36, _nxt36))
++                            (_m36, _nxt36, _nxt2_38))
+                     _opfr36 = {}
+                     for _o36 in _byop36:
+                         if _o36 - 4 + 2 <= len(_img36):
+@@ -23264,7 +23306,14 @@
+                     for _x in _seq37:
+                         _m37 = _x.get("mnemonic") or ""
+                         _o37 = _x.get("operands") or []
+-                        if _m37 == "LOAD_LOCAL_LONG" and _o37 \
++                        # 第三十八輪 B: LOAD_DESC_C 轉傳呼叫端
++                        # 參數描述子與 LOAD_LOCAL_LONG 同為無
++                        # 轉換直傳 (sig34 GT 雙端證實 183/183
++                        # 型別/ByRef 相等; String 轉傳例
++                        # Measures11 seg5_Proc22/25->24)。
++                        # 非參數描述子 LOAD_DESC_C 維持標記。
++                        if _m37 in ("LOAD_LOCAL_LONG",
++                                    "LOAD_DESC_C") and _o37 \
+                                 and 4 <= _o37[0] < 0x8000 \
+                                 and _o37[0] - 4 + 2 <= len(_cimg):
+                             _fr37 = struct.unpack_from(

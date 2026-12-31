@@ -1,0 +1,36 @@
+controls 17377 17377
+PARSE None Envelope VBX:CommonDialog CMDialog1 False -> True None
+PARSE None JREMAIN VBX:CommonDialog CMDialog1 False -> True None
+PARSE None Spread VBX:MhSpread MhSpread1 False -> True None
+PARSE None Spread VBX:MhInput Text3 False -> True None
+PARSE None Chart VBX:MHChart MhChart1 False -> True None
+PARSE None QDialer VBX:VideoSoftAwk Awk1 False -> True None
+PARSE None Form1 VBX:CommonDialog CMDialog1 False -> True None
+PARSE None Form1 VBX:CurTimeCtl CurTime1 False -> True None
+PARSE None Form5 VBX:CommonDialog CMDialog1 False -> True None
+PARSE None StorageForm VBX:CommonDialog Dialog1 False -> True None
+PARSE None FileAssociation VBX:CommonDialog Dialog1 False -> True None
+PARSE None Typeface VBX:MhTool Style False -> True None
+PARSE None Typeface VBX:MhTool Category False -> True None
+PARSE None Amortization VBX:CommonDialog dialogcontrol False -> True None
+PARSE None Ps VBX:VBMsg VBMsg1 False -> True None
+PARSE None GroupForm VBX:CommonDialog CMDialog1 False -> True None
+PARSE None PromptForm VBX:CommonDialog CMDialog1 False -> True None
+232 ('font_evidence', '推定', '證實', 'font_default_or_parsed_inferred', 'font_not_drawn_irrelevant')
+17 ('parse_ok', False, True)
+8 ('geometry_evidence', '推定', '證實', None, None)
+4 ('conf', 'border_style', '未解', '證實')
+4 ('conf', 'font', '未解', '預設推定')
+3 ('conf', 'fore_color', '未解', '預設證實')
+2 ('conf', 'back_color', '未解', '證實')
+2 ('color_evidence', '推定', '證實', 'color_render_as_classified', 'color_not_drawn_irrelevant')
+2 ('border_evidence', '推定', '證實', 'border_render_as_classified', 'border_not_drawn_irrelevant')
+2 ('conf', 'back_color', '未解', '預設證實')
+2 ('conf', 'font', '預設推定', '證實')
+1 ('zorder_evidence', '證實', '證實', 'ancestor_descendant_z_proven', 'no_overlap_z_irrelevant')
+1 ('zorder_evidence', '證實', '證實', 'ancestor_descendant_z_proven', 'not_drawn_z_irrelevant')
+1 ('conf', 'fore_color', '未解', '證實')
+1 ('conf', 'border_style', '推定', '證實')
+1 ('zorder_evidence', '推定', '證實', 'record_order_inferred', 'no_overlap_z_irrelevant')
+1 ('conf', 'border_style', '未解', '預設證實')
+1 ('zorder_evidence', '推定', '證實', 'record_order_inferred', 'not_drawn_z_irrelevant')

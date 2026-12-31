@@ -1,0 +1,498 @@
+
+== work_v15/blind/samples/JREHOME_ZIP/extracted/CMDIALOG.VBX []
+
+== work_v16/blind_vb3/samples/FMONS342_ZIP/extracted/CMDIALOG.VBX []
+
+== work_v16/blind_vb1/samples/win3_lotowin/extracted/CMDIALOG.VBX []
+
+== work_v16/blind_vb3/samples/FMONS342_ZIP/extracted/MSGBLAST.VBX ['MsgBlaster']
+-- MsgBlaster parent=None nprops=9
+    0 Name                 common
+    1 Index                common
+    2 Parent               common
+    3 Tag                  common
+    4 hWnd                 common
+    5 hWndTarget           type=2 flags=0x2e w2=0x0000 idx=100 default=0x00000000
+    6 MsgList              type=2 flags=0x4d w2=0x0000 idx=0 default=0x00000000
+    7 MsgPassage           type=2 flags=0x4d w2=0x0000 idx=50 default=0x00000000
+    8 (About)              type=1 flags=0x26 w2=0x0001 idx=106 default=0x00000000
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/CSFORM.VBX ['CSFORM']
+-- CSFORM parent=None nprops=30
+    0 Name                 common
+    1 common-37            common
+    2 common-38            common
+    3 common-39            common
+    4 Parent               common
+    5 Tag                  common
+    6 LockIcon             type=4 flags=0x22 w2=0x0001 idx=0 default=0x00000000
+    7 AcceptFiles          type=4 flags=0x22 w2=0x0001 idx=2 default=0x00000000
+    8 ScrollBars           type=4 flags=0xa6 w2=0x0001 idx=4 default=0x00000000
+    9 HLargeChange         type=7 flags=0x46 w2=0x0001 idx=6 default=0x00000000
+   10 VLargeChange         type=7 flags=0x46 w2=0x0001 idx=10 default=0x00000000
+   11 HSmallChange         type=7 flags=0x46 w2=0x0001 idx=14 default=0x00000000
+   12 VSmallChange         type=7 flags=0x46 w2=0x0001 idx=18 default=0x00000000
+   13 HValue               type=7 flags=0x46 w2=0x0001 idx=22 default=0x00000000
+   14 VValue               type=7 flags=0x46 w2=0x0001 idx=26 default=0x00000000
+   15 VirtualWidth         type=7 flags=0x46 w2=0x0001 idx=30 default=0x00000000
+   16 VirtualHeight        type=7 flags=0x46 w2=0x0001 idx=34 default=0x00000000
+   17 BackGroundBrush      type=12 flags=0xa2 w2=0x0001 idx=38 default=0x00000000
+   18 FormWidth            type=2 flags=0x2a w2=0x0001 idx=40 default=0x00000000
+   19 FormHeight           type=2 flags=0x2a w2=0x0001 idx=42 default=0x00000000
+   20 DropFile             type=1 flags=0x59 w2=0x0000 idx=0 default=0x00000000
+   21 BitmapHeight         type=7 flags=0x50 w2=0x0000 idx=0 default=0x00000000
+   22 BitmapWidth          type=7 flags=0x50 w2=0x0000 idx=0 default=0x00000000
+   23 hInstance            type=2 flags=0x58 w2=0x0000 idx=0 default=0x00000000
+   24 CustomCursor         type=2 flags=0x59 w2=0x0000 idx=0 default=0x00000000
+   25 ControlCursor        type=2 flags=0x4d w2=0x0000 idx=0 default=0x00000000
+   26 FormCursor           type=2 flags=0x2a w2=0x0000 idx=44 default=0x00000000
+   27 MainForm             type=4 flags=0x26 w2=0x0001 idx=46 default=0x00000000
+   28 hParent              type=2 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   29 SystemModal          type=4 flags=0x26 w2=0x0001 idx=48 default=0x00000000
+
+== work_v16/blind_vb1/samples/win3_lotowin/extracted/QPRO.DLL ['CurTimeCtl', 'sitxEdit', 'sidtEdit', 'sitmEdit', 'silgEdit', 'sidbEdit', 'sicrEdit', 'sivbLB', 'QPList', 'QPHScroll', 'QPVScroll']
+-- CurTimeCtl parent=None nprops=19
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 FontName             common
+   10 FontSize             common
+   11 Parent               common
+   12 ZoneOffset           type=2 flags=0x26 w2=0x0001 idx=27 default=0x00000000
+   13 TimeMode             type=6 flags=0x26 w2=0x0001 idx=29 default=0x00000000
+   14 Border               type=6 flags=0x26 w2=0x0001 idx=31 default=0x00000000
+   15 AM_PM_label          type=6 flags=0x26 w2=0x0001 idx=33 default=0x00000000
+   16 Alarm_Time           type=1 flags=0x26 w2=0x0001 idx=35 default=0x00000000
+   17 Enable_Alarm         type=4 flags=0x26 w2=0x0001 idx=39 default=0x00000000
+   18 TriggerMode          type=6 flags=0x26 w2=0x0001 idx=47 default=0x00000001
+-- sitxEdit parent=None nprops=45
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 UseUnderline         type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   39 Characters           type=2 flags=0x44 w2=0x0012 idx=0 default=0x00000000
+   40 CharacterTable       type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   41 Mask                 type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   42 MaxCharacters        type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   43 PWCharacter          type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   44 ValidateMask         type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+-- sidtEdit parent=None nprops=46
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 MaxValue             type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   39 MinValue             type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   40 Value                type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   41 FmtControl           type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   42 FmtDay               type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   43 FmtMonth             type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   44 FmtYear              type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   45 FmtSeparator         type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+-- sitmEdit parent=None nprops=43
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 MaxValue             type=3 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   39 MinValue             type=3 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   40 Value                type=3 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   41 FmtControl           type=2 flags=0x44 w2=0x0012 idx=0 default=0x00000000
+   42 FmtSeparator         type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+-- silgEdit parent=None nprops=45
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 MaxValue             type=3 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   39 MinValue             type=3 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   40 Value                type=3 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   41 ShowZero             type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   42 FmtControl           type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   43 FmtThousands         type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   44 FmtIntDigits         type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+-- sidbEdit parent=None nprops=47
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 MaxValue             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   39 MinValue             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   40 Value                type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   41 ShowZero             type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   42 FmtControl           type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   43 FmtThousands         type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   44 FmtIntDigits         type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   45 FmtDecDigits         type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   46 FmtDecimal           type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+-- sicrEdit parent=None nprops=48
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 ForeColor            common
+    4 Left                 common
+    5 Top                  common
+    6 Width                common
+    7 Height               common
+    8 Visible              common
+    9 Enabled              common
+   10 TabIndex             common
+   11 common-25            common
+   12 Tag                  common
+   13 common-28            common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 AutoScroll           type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   21 RawData              type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   22 Justification        type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   23 ErrorBeep            type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   24 Insert               type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   25 Modified             type=4 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   26 DisplayOnly          type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   27 BorderStyle          type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   28 BorderEffect         type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   29 InvalidBack          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   30 InvalidFore          type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   31 DisplayOnlyBack      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   32 DisplayOnlyFore      type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   33 FocusColor           type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   34 NegativeColor        type=5 flags=0x4c w2=0x0002 idx=0 default=0x00000000
+   35 SelLength            type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   36 SelStart             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   38 MaxValue             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   39 MinValue             type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   40 Value                type=3 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   41 ShowZero             type=4 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   42 FmtControl           type=6 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   43 FmtThousands         type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   44 FmtIntDigits         type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   45 FmtDecDigits         type=2 flags=0xc4 w2=0x0002 idx=0 default=0x00000000
+   46 FmtDecimal           type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+   47 FmtCurrency          type=1 flags=0x44 w2=0x0002 idx=0 default=0x00000000
+-- sivbLB parent=None nprops=27
+    0 Name                 common
+    1 Index                common
+    2 Left                 common
+    3 Top                  common
+    4 Width                common
+    5 Height               common
+    6 Visible              common
+    7 DragMode             common
+    8 DragIcon             common
+    9 Enabled              common
+   10 MousePointer         common
+   11 TabIndex             common
+   12 Tag                  common
+   13 Caption              common
+   14 FontName             common
+   15 FontBold             common
+   16 FontItalic           common
+   17 FontStrikethru       common
+   18 FontUnderline        common
+   19 FontSize             common
+   20 BackColor            common
+   21 ForeColor            common
+   22 Alignment            type=6 flags=0x26 w2=0x0001 idx=6 default=0x00000000
+   23 BackgroundStyle      type=6 flags=0x26 w2=0x0001 idx=14 default=0x00000000
+   24 BorderStyle          type=6 flags=0x26 w2=0x0001 idx=10 default=0x00000000
+   25 BorderEffect         type=6 flags=0x26 w2=0x0001 idx=12 default=0x00000000
+   26 LabelStyle           type=6 flags=0x26 w2=0x0001 idx=8 default=0x00000000
+-- QPList parent=LISTBOX nprops=68
+    0 Caption              common
+    1 Name                 common
+    2 Index                common
+    3 BorderStyle          common
+    4 BackColor            common
+    5 ForeColor            common
+    6 Left                 common
+    7 Top                  common
+    8 Width                common
+    9 Height               common
+   10 Visible              common
+   11 Parent               common
+   12 DragMode             common
+   13 DragIcon             common
+   14 Tag                  common
+   15 Enabled              common
+   16 MousePointer         common
+   17 TabIndex             common
+   18 common-25            common
+   19 FontName             common
+   20 FontSize             common
+   21 FontBold             common
+   22 FontItalic           common
+   23 FontStrikethru       common
+   24 FontUnderline        common
+   25 hWnd                 type=2 flags=0x38 w2=0x0000 idx=2 default=0x00000000
+   26 Sizeable             type=4 flags=0x36 w2=0x0021 idx=4 default=0x00000000
+   27 TitleBar             type=4 flags=0x36 w2=0x0021 idx=6 default=0x00000000
+   28 MinButton            type=4 flags=0x36 w2=0x0021 idx=8 default=0x00000000
+   29 ControlBox           type=4 flags=0x36 w2=0x0021 idx=10 default=0x00000000
+   30 Icon                 type=12 flags=0xa2 w2=0x0001 idx=12 default=0x00000000
+   31 WindowState          type=2 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   32 Echo                 type=4 flags=0x26 w2=0x0041 idx=14 default=0x00000001
+   33 Sorted               type=4 flags=0x36 w2=0x0021 idx=16 default=0x00000000
+   34 ListCount            type=2 flags=0xae w2=0x0000 idx=18 default=0x00000000
+   35 Case                 type=6 flags=0xa2 w2=0x0001 idx=20 default=0x00000000
+   36 ListIndex            type=2 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   37 TabWidth             type=9 flags=0xa6 w2=0x0001 idx=22 default=0x00000000
+   38 ScrollWidth          type=9 flags=0xa6 w2=0x0001 idx=26 default=0x00000000
+   39 TopRow               type=2 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   40 MultiColumn          type=4 flags=0x36 w2=0x0021 idx=30 default=0x00000000
+   41 ColWidth             type=9 flags=0xa6 w2=0x0001 idx=32 default=0x00000000
+   42 Selection            type=6 flags=0x32 w2=0x0021 idx=36 default=0x00000000
+   43 SelCount             type=2 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   44 SelStart             type=2 flags=0xaa w2=0x0000 idx=38 default=0x00000000
+   45 SelEnd               type=2 flags=0xae w2=0x0000 idx=40 default=0x00000000
+   46 SelLength            type=2 flags=0x2e w2=0x0000 idx=42 default=0x00000000
+   47 SelText              type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   48 StartSearch          type=2 flags=0xaa w2=0x0000 idx=44 default=0x00000000
+   49 SearchString         type=1 flags=0x2e w2=0x0000 idx=46 default=0x00000000
+   50 FoundIndex           type=2 flags=0x38 w2=0x0000 idx=50 default=0x00000000
+   51 FileList             type=4 flags=0x26 w2=0x0001 idx=52 default=0x00000000
+   52 Drive                type=4 flags=0x26 w2=0x0001 idx=54 default=0x00000000
+   53 Dir                  type=4 flags=0x26 w2=0x0001 idx=56 default=0x00000000
+   54 Normal               type=4 flags=0x26 w2=0x0001 idx=58 default=0x00000000
+   55 Hidden               type=4 flags=0x26 w2=0x0001 idx=60 default=0x00000000
+   56 System               type=4 flags=0x26 w2=0x0001 idx=62 default=0x00000000
+   57 ReadOnly             type=4 flags=0x26 w2=0x0001 idx=64 default=0x00000000
+   58 Archive              type=4 flags=0x26 w2=0x0001 idx=66 default=0x00000000
+   59 Path                 type=1 flags=0x6e w2=0x0000 idx=68 default=0x00000000
+   60 Pattern              type=1 flags=0x26 w2=0x0001 idx=72 default=0x00000000
+   61 FileName             type=1 flags=0x4c w2=0x0000 idx=0 default=0x00000000
+   62 Text                 type=1 flags=0x58 w2=0x0000 idx=0 default=0x00000000
+   63 List                 type=1 flags=0x4d w2=0x0000 idx=0 default=0x00000000
+   64 Selected             type=4 flags=0x4d w2=0x0000 idx=0 default=0x00000000
+   65 NextItemData         type=3 flags=0x2a w2=0x0000 idx=76 default=0x00000000
+   66 ItemData             type=3 flags=0x4d w2=0x0000 idx=0 default=0x00000000
+   67 LastIndex            type=2 flags=0x38 w2=0x0000 idx=80 default=0x00000000
+-- QPHScroll parent=ScrollBar nprops=22
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 Left                 common
+    4 Top                  common
+    5 Width                common
+    6 Height               common
+    7 Visible              common
+    8 Parent               common
+    9 DragMode             common
+   10 DragIcon             common
+   11 Tag                  common
+   12 Enabled              common
+   13 MousePointer         common
+   14 TabIndex             common
+   15 common-25            common
+   16 LargeChange          type=2 flags=0xa6 w2=0x0001 idx=0 default=0x00000000
+   17 Max                  type=2 flags=0xa6 w2=0x0001 idx=2 default=0x00000000
+   18 Min                  type=2 flags=0xa6 w2=0x0001 idx=4 default=0x00000000
+   19 SmallChange          type=2 flags=0xa6 w2=0x0001 idx=6 default=0x00000000
+   20 Value                type=2 flags=0xa6 w2=0x0001 idx=8 default=0x00000000
+   21 hWnd                 type=2 flags=0x38 w2=0x0000 idx=10 default=0x00000000
+-- QPVScroll parent=ScrollBar nprops=22
+    0 Name                 common
+    1 Index                common
+    2 BackColor            common
+    3 Left                 common
+    4 Top                  common
+    5 Width                common
+    6 Height               common
+    7 Visible              common
+    8 Parent               common
+    9 DragMode             common
+   10 DragIcon             common
+   11 Tag                  common
+   12 Enabled              common
+   13 MousePointer         common
+   14 TabIndex             common
+   15 common-25            common
+   16 LargeChange          type=2 flags=0xa6 w2=0x0001 idx=0 default=0x00000000
+   17 Max                  type=2 flags=0xa6 w2=0x0001 idx=2 default=0x00000000
+   18 Min                  type=2 flags=0xa6 w2=0x0001 idx=4 default=0x00000000
+   19 SmallChange          type=2 flags=0xa6 w2=0x0001 idx=6 default=0x00000000
+   20 Value                type=2 flags=0xa6 w2=0x0001 idx=8 default=0x00000000
+   21 hWnd                 type=2 flags=0x38 w2=0x0000 idx=10 default=0x00000000
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/QPRO200.DLL []

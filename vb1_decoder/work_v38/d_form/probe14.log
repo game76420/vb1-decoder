@@ -1,0 +1,329 @@
+
+-- VideoSoftAwk parent None nprops 28
+0 std -1 Name
+1 std -2 Index
+2 std -37 None
+3 std -38 None
+4 std -21 None
+5 std -26 None
+6 (About) type 2 Integer flags 0x4 default 0
+7 FileName type 1 String flags 0x22 default 0
+8 F type 1 String flags 0x4d default 0
+9 L type 1 String flags 0x2e default 0
+10 FS type 1 String flags 0x26 default 0
+11 Case type 6 Enum flags 0x22 default 0
+12 Action type 6 Enum flags 0x44 default 0
+13 Error type 2 Integer flags 0x38 default 0
+14 RN type 3 Long flags 0x38 default 0
+15 NF type 2 Integer flags 0x38 default 0
+16 PercentDone type 2 Integer flags 0x58 default 0
+17 CurrPos type 3 Long flags 0x2e default 0
+18 FieldAt type 2 Integer flags 0x49 default 0
+19 PosAt type 2 Integer flags 0x49 default 0
+20 MatchQuotes type 4 Boolean flags 0x26 default 0
+21 FileType type 6 Enum flags 0x22 default 0
+22 FilterQuotes type 4 Boolean flags 0x26 default 0
+23 Val type 7 Single（推定） flags 0x58 default 0
+24 Version type 2 Integer flags 0x50 default 0
+25 ConvInfo type 1 String flags 0x18 default 0
+26 FindLine type 1 String flags 0xc default 0
+27 std -3 Tag
+
+-- CSFORM parent None nprops 30
+0 std -1 Name
+1 std -37 None
+2 std -38 None
+3 std -39 None
+4 std -21 None
+5 std -26 None
+6 LockIcon type 4 Boolean flags 0x22 default 0
+7 AcceptFiles type 4 Boolean flags 0x22 default 0
+8 ScrollBars type 4 Boolean flags 0xa6 default 0
+9 HLargeChange type 7 Single（推定） flags 0x46 default 0
+10 VLargeChange type 7 Single（推定） flags 0x46 default 0
+11 HSmallChange type 7 Single（推定） flags 0x46 default 0
+12 VSmallChange type 7 Single（推定） flags 0x46 default 0
+13 HValue type 7 Single（推定） flags 0x46 default 0
+14 VValue type 7 Single（推定） flags 0x46 default 0
+15 VirtualWidth type 7 Single（推定） flags 0x46 default 0
+16 VirtualHeight type 7 Single（推定） flags 0x46 default 0
+17 BackGroundBrush type 12 Picture flags 0xa2 default 0
+18 FormWidth type 2 Integer flags 0x2a default 0
+19 FormHeight type 2 Integer flags 0x2a default 0
+20 DropFile type 1 String flags 0x59 default 0
+21 BitmapHeight type 7 Single（推定） flags 0x50 default 0
+22 BitmapWidth type 7 Single（推定） flags 0x50 default 0
+23 hInstance type 2 Integer flags 0x58 default 0
+24 CustomCursor type 2 Integer flags 0x59 default 0
+25 ControlCursor type 2 Integer flags 0x4d default 0
+26 FormCursor type 2 Integer flags 0x2a default 0
+27 MainForm type 4 Boolean flags 0x26 default 0
+28 hParent type 2 Integer flags 0x4c default 0
+29 SystemModal type 4 Boolean flags 0x26 default 0
+
+-- CGroupBox parent None nprops 21
+0 std -13 Caption
+1 std -1 Name
+2 std -2 Index
+3 std -21 None
+4 std -4 BackColor
+5 std -5 ForeColor
+6 std -6 Left
+7 std -7 Top
+8 std -10 Enabled
+9 std -14 FontName
+10 std -15 FontBold
+11 std -16 FontItalic
+12 std -17 FontStrikethru
+13 std -18 FontUnderline
+14 std -19 FontSize
+15 Height type 2 Integer flags 0x44 default 0
+16 Width type 2 Integer flags 0x44 default 0
+17 Raised type 4 Boolean flags 0x44 default 0
+18 Shadow type 4 Boolean flags 0x44 default 0
+19 ShadowColor type 5 Color flags 0x44 default 0
+20 Align type 6 Enum flags 0x44 default 0
+
+-- MhSpread parent None nprops 90
+0 std -1 Name
+1 std -2 Index
+2 std -4 BackColor
+3 std -5 ForeColor
+4 std -6 Left
+5 std -7 Top
+6 std -8 Width
+7 std -9 Height
+8 std -10 Enabled
+9 std -11 Visible
+10 std -14 FontName
+11 std -19 FontSize
+12 std -15 FontBold
+13 std -16 FontItalic
+14 std -17 FontStrikethru
+15 std -18 FontUnderline
+16 std -20 TabIndex
+17 std -25 None
+18 std -21 None
+19 std -22 None
+20 std -23 None
+21 std -26 None
+22   type 1 String flags 0x5c default 0
+23 Rows type 2 Integer flags 0x24 default 0
+24 Cols type 2 Integer flags 0x24 default 0
+25 FixedRows type 2 Integer flags 0x24 default 0
+26 FixedCols type 2 Integer flags 0x24 default 0
+27 Row type 2 Integer flags 0x24 default 0
+28 Col type 2 Integer flags 0x24 default 0
+29 ScrollBars type 6 Enum flags 0x44 default 0
+30 RowHeight type 3 Long flags 0x44 default 0
+31 ColumnWidth type 3 Long flags 0x44 default 0
+32 ClearBox type 6 Enum flags 0x4 default 0
+33 CellSelected type 4 Boolean flags 0x5c default 0
+34 Clip type 1 String flags 0x4c default 0
+35 SelStartRow type 2 Integer flags 0x24 default 0
+36 SelEndRow type 2 Integer flags 0x24 default 0
+37 SelStartCol type 2 Integer flags 0x24 default 0
+38 SelEndCol type 2 Integer flags 0x24 default 0
+39 BorderColor type 5 Color flags 0x44 default 0
+40 ShadowColor type 5 Color flags 0x44 default 0
+41 LightColor type 5 Color flags 0x44 default 0
+42 GridMode type 6 Enum flags 0x44 default 0
+43 CellBackColor type 5 Color flags 0x44 default 0
+44 CellPicture type 12 Picture flags 0x4c default 0
+45 CellForeColor type 5 Color flags 0x44 default 0
+46 std -12 None
+47 ColSizing type 6 Enum flags 0x44 default 0
+48 RowSizing type 6 Enum flags 0x44 default 0
+49 GridColor type 5 Color flags 0x44 default 0
+50 ColHidden type 4 Boolean flags 0x4c default 0
+51 RowHidden type 4 Boolean flags 0x4c default 0
+52 CellScaleLeft type 2 Integer flags 0x48 default 0
+53 CellScaleTop type 2 Integer flags 0x48 default 0
+54 CellScaleWidth type 2 Integer flags 0x48 default 0
+55 CellScaleHeight type 2 Integer flags 0x48 default 0
+56 FillColor type 5 Color flags 0x44 default 0
+57 Text type 1 String flags 0x4c default 0
+58 SetDefColors type 4 Boolean flags 0xba default 0
+59 Fonts type 2 Integer flags 0x44 default 0
+60 FontNameArr type 1 String flags 0x4d default 0
+61 FontSizeArr type 7 Single（推定） flags 0x4d default 0
+62 FontBoldArr type 4 Boolean flags 0x4d default 0
+63 FontItalicArr type 4 Boolean flags 0x4d default 0
+64 FontUnderLineArr type 4 Boolean flags 0x4d default 0
+65 FontStrikeThruArr type 4 Boolean flags 0x4d default 0
+66 FontIndex type 2 Integer flags 0x4c default 0
+67 FillStyle type 6 Enum flags 0x44 default 0
+68 TopIndex type 2 Integer flags 0x24 default 0
+69 LeftCol type 2 Integer flags 0x24 default 0
+70 Highlight type 4 Boolean flags 0xa2 default 0
+71 CellFocus type 2 Integer flags 0xc default 0
+72 UseBitBlt type 4 Boolean flags 0x4c default 0
+73 TextLen type 2 Integer flags 0xb2 default 0
+74 CellAlignment type 6 Enum flags 0x44 default 0
+75 HighlightColor type 5 Color flags 0x44 default 0
+76 CellFocusColor type 5 Color flags 0x44 default 0
+77 TextArr type 1 String flags 0x4d default 0
+78 FontIndexArr type 2 Integer flags 0x4d default 0
+79 BorderStyle type 6 Enum flags 0xc4 default 0
+80 MDI type 4 Boolean flags 0x44 default 0
+81 MinButton type 4 Boolean flags 0x44 default 0
+82 MaxButton type 4 Boolean flags 0x44 default 0
+83 ControlBox type 4 Boolean flags 0x44 default 0
+84 WindowState type 6 Enum flags 0xc4 default 0
+85 std -13 Caption
+86 Icon type 12 Picture flags 0xa2 default 0
+87 InstantScrollBars type 4 Boolean flags 0x44 default 0
+88 CellProtected type 4 Boolean flags 0x4c default 0
+89 Autosize type 4 Boolean flags 0x44 default 0
+
+-- MHChart parent None nprops 98
+0 std -1 Name
+1 std -2 Index
+2 std -4 BackColor
+3 std -29 BorderStyle
+4 std -13 Caption
+5 std -23 None
+6 std -22 None
+7 std -10 Enabled
+8 std -15 FontBold
+9 std -16 FontItalic
+10 std -14 FontName
+11 std -19 FontSize
+12 std -17 FontStrikethru
+13 std -18 FontUnderline
+14 std -5 ForeColor
+15 std -9 Height
+16 std -6 Left
+17 std -12 None
+18 std -21 None
+19 std -26 None
+20 std -7 Top
+21 std -11 Visible
+22 std -25 None
+23 std -20 TabIndex
+24 std -8 Width
+25 Alignment type 6 Enum flags 0xa2 default 0
+26 Autosize type 4 Boolean flags 0x22 default 0
+27 XScale type 7 Single（推定） flags 0x44 default 0
+28 XLblStyle type 6 Enum flags 0x44 default 0
+29 XGapStyle type 6 Enum flags 0x44 default 0
+30 XLabel type 1 String flags 0x45 default 0
+31 YScale type 7 Single（推定） flags 0x44 default 0
+32 YOrigin type 7 Single（推定） flags 0x44 default 0
+33 YDivision type 2 Integer flags 0x22 default 0
+34 YDivisions type 2 Integer flags 0x44 default 0
+35 YLblStyle type 6 Enum flags 0x44 default 0
+36 YGapStyle type 6 Enum flags 0x44 default 0
+37 YRotate type 2 Integer flags 0x44 default 0
+38 YLabel type 1 String flags 0x45 default 0
+39 LScale type 7 Single（推定） flags 0x44 default 0
+40 LLblStyle type 6 Enum flags 0x44 default 0
+41 LGapStyle type 6 Enum flags 0x44 default 0
+42 LLabel type 1 String flags 0x45 default 0
+43 Perspective type 6 Enum flags 0x44 default 0
+44 Projection type 6 Enum flags 0x44 default 0
+45 Style type 6 Enum flags 0x44 default 0
+46 Series type 2 Integer flags 0x44 default 0
+47 SeriesNum type 2 Integer flags 0x44 default 0
+48 Points type 2 Integer flags 0x44 default 0
+49 Pointx type 2 Integer flags 0x44 default 0
+50 Picture type 12 Picture flags 0xa2 default 0
+51 ClearBox type 6 Enum flags 0x4c default 0
+52   type 6 Enum flags 0x2a default 0
+53 Printer type 4 Boolean flags 0xc default 0
+54 ColorMode type 4 Boolean flags 0x4c default 0
+55 SampleData type 4 Boolean flags 0x44 default 0
+56 Hwnd type 2 Integer flags 0x48 default 0
+57 Sizeable type 4 Boolean flags 0x44 default 0
+58 MDI type 4 Boolean flags 0x44 default 0
+59 MinButton type 4 Boolean flags 0x44 default 0
+60 MaxButton type 4 Boolean flags 0x44 default 0
+61 ControlBox type 4 Boolean flags 0x44 default 0
+62 Icon type 12 Picture flags 0xc4 default 0
+63 WindowState type 6 Enum flags 0x44 default 0
+64 ScaleMode type 6 Enum flags 0x44 default 0
+65 DataFillColor type 5 Color flags 0x44 default 0
+66 DataSideColor type 5 Color flags 0x44 default 0
+67 DataTopColor type 5 Color flags 0x44 default 0
+68 DataValue type 7 Single（推定） flags 0x44 default 0
+69 DataValueArr type 7 Single（推定） flags 0x4d default 0
+70 Labels type 2 Integer flags 0xaa default 0
+71 LblCaption type 1 String flags 0x4d default 0
+72 LblTop type 2 Integer flags 0x4d default 0
+73 LblLeft type 2 Integer flags 0x4d default 0
+74 LblHeight type 2 Integer flags 0x4d default 0
+75 LblWidth type 2 Integer flags 0x4d default 0
+76 LblOrient type 7 Single（推定） flags 0x4d default 0
+77 LblEscapement type 7 Single（推定） flags 0x4d default 0
+78 LblAlignment type 6 Enum flags 0x4d default 0
+79 LblMultiline type 4 Boolean flags 0x4d default 0
+80 LblBackColor type 5 Color flags 0x4d default 0
+81 LblForeColor type 5 Color flags 0x4d default 0
+82 LblFontName type 1 String flags 0x4d default 0
+83 LblFontSize type 7 Single（推定） flags 0x4d default 0
+84 LblFontBold type 4 Boolean flags 0x4d default 0
+85 LblFontItalic type 4 Boolean flags 0x4d default 0
+86 LblFontUnderLine type 4 Boolean flags 0x4d default 0
+87 LblFontStrikeThru type 4 Boolean flags 0x4d default 0
+88 GridStyle type 6 Enum flags 0xc4 default 0
+89 FillColor type 5 Color flags 0x44 default 0
+90 TextColor type 5 Color flags 0x44 default 0
+91 GridColor type 5 Color flags 0x44 default 0
+92 BorderColor type 5 Color flags 0x44 default 0
+93 Legend type 6 Enum flags 0x44 default 0
+94 XOrigin type 7 Single（推定） flags 0x44 default 0
+95 LOrigin type 7 Single（推定） flags 0x44 default 0
+96 PictureChart type 12 Picture flags 0x48 default 0
+97 ScreenUpdate type 4 Boolean flags 0x4c default 0
+
+-- MhTool parent None nprops 50
+0 std -1 Name
+1 std -2 Index
+2 std -21 None
+3 std -6 Left
+4 std -7 Top
+5 std -8 Width
+6 std -9 Height
+7 std -10 Enabled
+8 std -11 Visible
+9 std -12 None
+10 std -22 None
+11 std -23 None
+12 std -20 TabIndex
+13 std -25 None
+14 std -26 None
+15 Rows type 2 Integer flags 0x44 default 1
+16 Cols type 2 Integer flags 0x44 default 1
+17 PictureUpArr type 12 Picture flags 0x4d default 0
+18 PictureDownArr type 12 Picture flags 0x4d default 0
+19 SizingMode type 6 Enum flags 0xa2 default 0
+20 StateToolArr type 4 Boolean flags 0x4d default 0
+21 ToolFocus type 3 Long flags 0xaa default 0
+22 BorderColor type 5 Color flags 0x44 default 0
+23 ToolboxStyle type 4 Boolean flags 0x4c default 0
+24 ValueArr type 4 Boolean flags 0x4d default 0
+25 PictureDisabledArr type 12 Picture flags 0x4d default 0
+26 ToolEnabledArr type 4 Boolean flags 0x4d default 0
+27 GroupArr type 2 Integer flags 0x4d default 0
+28 ToolWidth type 2 Integer flags 0xa2 default 0
+29 ToolHeight type 2 Integer flags 0xa2 default 0
+30 (About) type 1 String flags 0x48 default 0
+31 DblClickEnabled type 4 Boolean flags 0x22 default 4294967295
+32 PictureUp type 12 Picture flags 0x44 default 0
+33 PictureDown type 12 Picture flags 0x44 default 0
+34 PictureDisabled type 12 Picture flags 0x44 default 0
+35 ToolIndex type 3 Long flags 0x44 default 0
+36 StateTool type 4 Boolean flags 0x44 default 0
+37 ToolEnabled type 4 Boolean flags 0x44 default 0
+38 Value type 4 Boolean flags 0x44 default 0
+39 Group type 2 Integer flags 0x44 default 0
+40 std -4 BackColor
+41 FillColor type 5 Color flags 0x44 default 0
+42 MDI type 4 Boolean flags 0x44 default 0
+43 MinButton type 4 Boolean flags 0x44 default 0
+44 MaxButton type 4 Boolean flags 0x44 default 0
+45 ControlBox type 4 Boolean flags 0x44 default 0
+46 WindowState type 6 Enum flags 0xc4 default 0
+47 BorderStyle type 6 Enum flags 0xc4 default 0
+48 std -13 Caption
+49 Icon type 12 Picture flags 0xa2 default 0

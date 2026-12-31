@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VB1/VB2/VB3 萬用解碼器 — 繁體中文圖形介面（tkinter/ttk，純標準函式庫）
+VB1–VB4 16-bit 萬用解碼器 v38（第三十八輪）— 繁體中文圖形介面
+（tkinter/ttk，純標準函式庫；VB4 16-bit 為 partial：容器/表單/
+控制項解析，p-code 敘述解碼未解）
 
 用法：
     python3 vb1_gui.py                # 開啟 GUI
@@ -10,8 +12,8 @@ VB1/VB2/VB3 萬用解碼器 — 繁體中文圖形介面（tkinter/ttk，純標�
 說明：
     - 本介面只做靜態分析，絕不執行被解碼的 exe/dll。
     - 解碼核心為同目錄的 vb1_decoder.py（import 呼叫，不修改核心）。
-    - 依 NE import 判定 VB1/VB2/VB3，自動尋找 exe 同目錄對應
-      vbrun100/200/300.dll（不分大小寫），配錯版 runtime 不使用。
+    - 依 NE import 判定 VB1/VB2/VB3/VB4 16-bit，自動尋找 exe
+      同目錄對應 vbrun100/200/300/vb40016.dll（不分大小寫），配錯版 runtime 不使用。
 """
 
 import binascii
@@ -28,7 +30,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v37（第三十七輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v38（第三十八輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -54,10 +56,10 @@ def find_runtime(exe_path, vb_version=None):
 
 
 def report_vb_version(report):
-    """報告的 VB 版本（1/2/3），非支援回 None。舊報告以 is_vb1 推斷。"""
+    """報告的 VB 版本（1/2/3/4），非支援回 None。舊報告以 is_vb1 推斷。"""
     if not report:
         return None
-    if report.get("vb_version") in (1, 2, 3):
+    if report.get("vb_version") in (1, 2, 3, 4):
         return report["vb_version"]
     if report.get("is_vb1"):
         return 1
@@ -65,9 +67,9 @@ def report_vb_version(report):
 
 
 def is_supported_report(report):
-    """是否為支援版本（VB1/VB2/VB3）。只看版本欄位，
-    不以「有 modules」fallback（VB2/VB3 也有 modules）。"""
-    return report_vb_version(report) in (1, 2, 3)
+    """是否為支援版本（VB1/VB2/VB3/VB4 16-bit partial）。
+    只看版本欄位，不以「有 modules」fallback。"""
+    return report_vb_version(report) in (1, 2, 3, 4)
 
 
 def is_vb1_report(report):
@@ -101,11 +103,16 @@ def vb56_scan_for_path(exe_path):
 
 
 def vb4_for_path(exe_path):
-    """VB4 辨識（第三十四輪 C）：回 True/False。VB4 未支援且
-    VB6 反編譯器支援與否未驗證，訊息明示不假轉介。"""
+    """VB4 未支援型辨識：VB4 32-bit（PE/VB40032）回 True；
+    VB4 16-bit（NE/VB40016）第三十八輪 F 起支援容器/表單
+    解析（partial），不列未支援。"""
     scan = vb_scan_for_path(exe_path)
-    return bool(scan) and (scan.get("vb_version") == 4
-                           or scan.get("referral_kind") == "vb4")
+    if not scan:
+        return False
+    if "VB40016" in [str(i).upper() for i in scan.get("imports") or []]:
+        return False
+    return scan.get("vb_version") == 4 \
+        or scan.get("referral_kind") == "vb4"
 
 
 def vb56_referral_for_path(exe_path):
@@ -136,8 +143,9 @@ def non_vb1_message(exe_path, report=None):
         return (f"「{name}」是 VB4/VB5/VB6 類別模組。\n\n"
                 + _scan["referral"])
     if vb4_for_path(exe_path):
-        return (f"「{name}」是 VB4 程式。\n\n"
-                "本解碼器僅支援 VB1/VB2/VB3；VB4 未支援，"
+        return (f"「{name}」是 VB4 32-bit 程式。\n\n"
+                "本解碼器支援 VB1/VB2/VB3 與 VB4 16-bit"
+                "（VB40016，容器/表單 partial）；VB4 32-bit 未支援，"
                 "張書維的 VB6 反編譯器是否支援 VB4 未驗證，"
                 "不假轉介。")
     imported = ""
@@ -148,8 +156,9 @@ def non_vb1_message(exe_path, report=None):
         if report.get("vb_runtime_import"):
             imported += "\n偵測到的 VB runtime：" + str(report["vb_runtime_import"])
     return (
-        f"「{name}」看起來不是 Visual Basic 1.0/2.0/3.0 程式。\n\n"
-        "本解碼器支援匯入 VBRUN100/200/300 的 VB1/VB2/VB3 程式"
+        f"「{name}」看起來不是 Visual Basic 1.0/2.0/3.0/4.0 16-bit 程式。\n\n"
+        "本解碼器支援匯入 VBRUN100/200/300/VB40016 的 "
+        "VB1/VB2/VB3/VB4 16-bit 程式"
         "（Win3.1 時期）。\n"
         "若這是其他版本或原生碼程式，將無法解碼，這是正常現象，"
         "不代表檔案損壞。" + imported
@@ -182,7 +191,7 @@ def completion_rows(report):
 def overview_text(report):
     """總覽分頁的文字內容。"""
     if not report:
-        return "尚未解碼。請先開啟 VB1/VB2/VB3 程式（.exe），再按「開始解碼」。"
+        return "尚未解碼。請先開啟 VB1–VB4 16-bit 程式（.exe；VB4 partial），再按「開始解碼」。"
     lines = []
     ne = report.get("ne") or {}
     lines.append(f"檔案：{ne.get('file', '?')}（{ne.get('size', 0):,} bytes）")
@@ -204,6 +213,9 @@ def overview_text(report):
     elif ver in (2, 3):
         lines.append(f"Runtime：未找到 vbrun{ver}00.dll"
                      "（VB2/VB3 token 層須 runtime 模擬，未解碼）")
+    elif ver == 4:
+        lines.append("Runtime：未找到 vb40016.dll"
+                     "（容器/表單仍可解析，p-code 敘述未解）")
     else:
         lines.append("Runtime：未找到 vbrun100.dll（以內建表解碼，覆蓋率可能降低）")
     lines.append("")
@@ -351,12 +363,14 @@ def forms_text(report):
     if not report:
         return "尚未解碼。"
     ver = report_vb_version(report)
-    if ver not in (2, 3):
+    if ver not in (2, 3, 4):
         return "VB1 表單/控制項見「表單預覽」分頁（座標/類別推定，缺漏明標）。"
     lines = []
     for form in report.get("forms") or []:
-        lines.append(f"=== 表單 {form.get('name')}（RCDATA id"
-                     f"{form.get('rcdata_id')}） ===")
+        _where = (f"seg{form.get('segment')}@"
+                  f"{form.get('segment_offset', 0):#x}"
+                  if ver == 4 else f"RCDATA id{form.get('rcdata_id')}")
+        lines.append(f"=== 表單 {form.get('name')}（{_where}） ===")
         lines.append(f"caption：{form.get('caption')!r}　"
                      f"幾何（Left/Top/Width/Height twips，推定）："
                      f"{form.get('geometry')}")
@@ -3285,6 +3299,117 @@ _fp_pt(["VBX:MhInput"], [3], "pic")
 # Mh3dCalendar 後段 (Year56=u16 等)
 _fp_pt(["VBX:Mh3dCalendar"], [49, 52, 56, 60, 61, 62, 63], "u16")
 _fp_pt(["VBX:Mh3dCalendar"], [40, 46, 54], "str")
+# 第三十八輪 D：VBX 文法補齊/誤型修正 (隨包 VBX MODEL 靜態
+# 解析 probe13/14.log + 串流整鏈 probe12/15/17.log; 樣本/VBX
+# 只靜態不執行)。
+# CurTimeCtl (QPRO.DLL MODEL): Back2/Fore3 common color、
+# Left4 geom8、Visible8、FontName9 common font、Border14 enum。
+_fp_pt(["VBX:CurTimeCtl"], [2, 3], "color")
+_fp_pt(["VBX:CurTimeCtl"], [4], "geom8")
+_fp_pt(["VBX:CurTimeCtl"], [9], "font")
+_fp_pt(["VBX:CurTimeCtl"], [12], "u16")
+_fp_pt(["VBX:CurTimeCtl"], [13, 14, 15, 18], "u8")
+_fp_pt(["VBX:CurTimeCtl"], [16], "str")
+_fp_pt(["VBX:CurTimeCtl"], [17], "bool")
+# MhInput common-28=Text (LabStats 串流 1c 05 'Text3' 整鏈
+# 走完; 舊 unknown prop28)。common-25 仍未解。
+_fp_pt(["VBX:MhInput"], [28], "str")
+# vsPrinter MODEL 誤型: Index4=u16 (舊 font 誤讀吞整段,
+# vsPrinter[99] 假 parse_ok)、Tag11=str、FontName14/
+# HdrFontName19=String (舊 font blob 誤讀使 FontSize/
+# HdrFontSize 位元錯位)、FontSize15=Single。
+_fp_pt(["VBX:vsPrinter"], [4], "u16")
+_fp_pt(["VBX:vsPrinter"], [11, 14, 19], "str")
+_fp_pt(["VBX:vsPrinter"], [15], "f32")
+# VideoSoftAwk (GS.VBX MODEL): 2/3=std-37/38 i32、FS10=str
+# (',' 分隔字元)、MatchQuotes20/FilterQuotes22=bool、
+# ConvInfo25=vsblob11。
+_fp_pt(["VBX:VideoSoftAwk"], [2, 3], "i32")
+_fp_pt(["VBX:VideoSoftAwk"], [7, 8, 9, 10, 26], "str")
+_fp_pt(["VBX:VideoSoftAwk"], [11, 12, 21], "u8")
+_fp_pt(["VBX:VideoSoftAwk"], [20, 22], "bool")
+_fp_pt(["VBX:VideoSoftAwk"], [25], "vsblob11")
+# MhSpread (LABSTAT1.VBX MODEL): Back2 common color、Left4
+# geom8、TabIndex16、Rows23..FixedCols26=u16、ScrollBars29、
+# RowHeight30/ColumnWidth31/CellBackColor43/CellForeColor45/
+# CellAlignment74=bytearr、Border39/Shadow40/Light41/
+# Grid49/Fill56/Highlight75/CellFocus76=color、Caption85、
+# Icon86=pic、BorderStyle79。
+_fp_pt(["VBX:MhSpread"], [2, 3], "color")
+_fp_pt(["VBX:MhSpread"], [4], "geom8")
+_fp_pt(["VBX:MhSpread"], [8, 9], "u8")
+_fp_pt(["VBX:MhSpread"], [10], "font")
+_fp_pt(["VBX:MhSpread"], [16, 23, 24, 25, 26, 27, 28], "u16")
+_fp_pt(["VBX:MhSpread"], [17], "bool")
+_fp_pt(["VBX:MhSpread"], [22, 85], "str")
+_fp_pt(["VBX:MhSpread"], [29, 42, 47, 48, 67, 79, 84], "u8")
+_fp_pt(["VBX:MhSpread"], [30, 31, 43, 45, 74], "bytearr")
+_fp_pt(["VBX:MhSpread"], [39, 40, 41, 49, 56, 75, 76], "color")
+_fp_pt(["VBX:MhSpread"], [44, 86], "pic")
+_fp_pt(["VBX:MhSpread"], [58, 70, 80, 81, 82, 83, 87, 88, 89],
+       "bool")
+_fp_pt(["VBX:MhSpread"], [59, 73], "u16")
+# MHChart (LABSTAT3.VBX MODEL): Back2/Border3/Caption4/
+# Fore14/Left16 geom8、XScale27/YScale31/LScale39=Single、
+# XLabel30/YLabel38/LLabel42/DataFillColor65=bytearr、
+# DataSide66/DataTop67/DataValue68 與 Lbl*71..87 陣列槽
+# 串流為 i32 佔位值 (單一樣本整鏈走完, 語意未解明標)、
+# Fill89/Text90/Grid91/Border92=color、Legend93。
+_fp_pt(["VBX:MHChart"], [2, 14], "color")
+_fp_pt(["VBX:MHChart"], [3, 7, 21], "u8")
+_fp_pt(["VBX:MHChart"], [4], "str")
+_fp_pt(["VBX:MHChart"], [10], "font")
+_fp_pt(["VBX:MHChart"], [16], "geom8")
+_fp_pt(["VBX:MHChart"], [22, 26], "bool")
+_fp_pt(["VBX:MHChart"], [23, 34, 37, 46, 47, 48, 49], "u16")
+_fp_pt(["VBX:MHChart"], [25, 28, 29, 35, 36, 40, 41, 43, 44, 45,
+                        52, 63, 64, 88, 93], "u8")
+_fp_pt(["VBX:MHChart"], [27, 31, 32, 39, 94, 95], "f32")
+_fp_pt(["VBX:MHChart"], [30, 38, 42, 65], "bytearr")
+_fp_pt(["VBX:MHChart"], [50, 62, 96], "pic")
+_fp_pt(["VBX:MHChart"], [53, 54, 55, 57, 58, 59, 60, 61, 97],
+       "bool")
+_fp_pt(["VBX:MHChart"], list(range(66, 69)) + list(range(71, 88)),
+       "i32")
+_fp_pt(["VBX:MHChart"], [89, 90, 91, 92], "color")
+# MhTool PictureUp/Down/Disabled=picarr、StateTool36/
+# ToolEnabled37/Value38/Group39=bytearr (逐工具 u16 陣列)。
+_fp_pt(["VBX:MhTool"], [32, 33, 34], "picarr")
+_fp_pt(["VBX:MhTool"], [36, 37, 38, 39], "bytearr")
+# VBMsg MessageList12=fixed510、MessageCount13=u16、
+# PostDefault28=bool (舊 u16arr 只讀 22 值後 unknown prop0)。
+_fp_pt(["VBX:VBMsg"], [12], "fixed510")
+_fp_pt(["VBX:VBMsg"], [13], "u16")
+_fp_pt(["VBX:VBMsg"], [28], "bool")
+# CommonDialog (CMDIALOG.VBX MODEL): Filename3..InitDir9/
+# 空名12/FontName15/空名27/HelpFile31/HelpKey34=str、
+# Action7=enum、Color10、Flags11/FilterIndex13=i32、
+# FontSize14/FromPage20..hDC25/MaxFileSize29/HelpCommand32/
+# HelpContext33=u16、FontBold16..19/CancelError26/
+# PrinterDefault35=bool、空名28=i32pair (設計圖示座標)。
+_fp_pt(["VBX:CommonDialog"],
+       [3, 4, 5, 6, 8, 9, 12, 15, 27, 30, 31, 34], "str")
+_fp_pt(["VBX:CommonDialog"], [7], "u8")
+_fp_pt(["VBX:CommonDialog"], [10], "color")
+_fp_pt(["VBX:CommonDialog"], [11, 13], "i32")
+_fp_pt(["VBX:CommonDialog"],
+       [14, 20, 21, 22, 23, 24, 25, 29, 32, 33], "u16")
+_fp_pt(["VBX:CommonDialog"], [16, 17, 18, 19, 35], "bool")
+_fp_pt(["VBX:CommonDialog"], [28], "i32pair")
+# CSFORM/CSPict MODEL 誤型: Single 槽改 f32、BackGround
+# Brush=pic、FormWidth18/FormHeight19=u16、DropFile=str、
+# BitmapHeight/Width=f32、hInstance/CustomCursor/
+# ControlCursor/FormCursor=u16 (舊 pic/i32 誤型)。
+_fp_pt(["VBX:CSFORM"], list(range(9, 17)) + [21, 22], "f32")
+_fp_pt(["VBX:CSFORM"], [17], "pic")
+_fp_pt(["VBX:CSFORM"], [18, 19, 23, 24, 25, 26, 28], "u16")
+_fp_pt(["VBX:CSPict"], list(range(8, 16)) + [20, 21], "f32")
+_fp_pt(["VBX:CSPict"], [16], "pic")
+_fp_pt(["VBX:CSPict"], [19], "str")
+_fp_pt(["VBX:CSPict"], [22, 23, 24, 25], "u16")
+# Form ScaleMode25=formscale (0 時後接 scale 區塊)。
+_fp_pt(["Form"], [25], "formscale")
+_fp_pt(["Form"], [96], "u8")  # MapDraw Plotter 串流整鏈
 
 # 第二十輪盲測（work_v20/d_blind，34 支全新樣本）：對齊求解+
 # 位元組判讀定案的通用屬性文法。寬度證據：被阻擋串流試走唯一
@@ -3577,6 +3702,70 @@ def _fp_parse_props_once(stream, class_name, want_pos=False,
                 val = ("pic", ln)
                 if ln > 0:
                     pos += ln
+            elif typ == "f32":
+                # 第三十八輪 D：Single 槽 (MODEL type7; vsPrinter
+                # FontSize15/CSFORM/CSPict VirtualWidth 等, 舊以
+                # i32 走鏈值為位元垃圾)
+                val = round(struct.unpack_from(
+                    "<f", stream, pos)[0], 6)
+                pos += 4
+            elif typ == "bytearr":
+                # 第三十八輪 D：陣列槽序列化 i32 位元組數+資料
+                # (MhSpread RowHeight30/ColumnWidth31/CellBack
+                # Color43/CellForeColor45/CellAlignment74、
+                # MHChart XLabel30/YLabel38/LLabel42/
+                # DataFillColor65、MhTool StateTool36..Group39;
+                # MODEL 陣列/逐格槽, probe17 整鏈走完)
+                ln = struct.unpack_from("<i", stream, pos)[0]
+                pos += 4
+                if ln < 0 or pos + ln > len(stream):
+                    return _ret(False, "bytearr-overrun %d" % pid)
+                val = ("bytearr", ln)
+                pos += ln
+            elif typ == "picarr":
+                # 第三十八輪 D：MhTool PictureUp32/Down33/
+                # Disabled34 為 Rows*Cols 張圖串接 (每張 i32
+                # 長度+DIB; Typefacial 2 例 6/7 張整鏈走完,
+                # 舊 pic 只讀首張後 unknown prop128/64)
+                _cnt = (props.get(15) or 1) * (props.get(16) or 1)
+                _lens = []
+                for _ in range(_cnt):
+                    _ln = struct.unpack_from(
+                        "<i", stream, pos)[0]
+                    _lens.append(_ln)
+                    pos += 4 + max(_ln, 0)
+                val = ("picarr", _cnt, _lens)
+            elif typ == "i32pair":
+                # 第三十八輪 D：CommonDialog prop28 空名 Long
+                # 槽實為設計圖示 Left/Top 兩 i32 (CMDIALOG.VBX
+                # MODEL + LottoWin 串流整鏈走完)
+                val = list(struct.unpack_from("<2i", stream, pos))
+                pos += 8
+            elif typ == "fixed510":
+                # 第三十八輪 D：VBMsg MessageList12 固定
+                # 255*u16 槽位區塊 (PrintSwitch 1 例: 前兩值
+                # 22/165 與 MessageCount13=2 吻合, 其餘零;
+                # 整鏈走完才採, 語意分級見報告)
+                val = ("fixed510",)
+                pos += 510
+            elif typ == "formscale":
+                # 第三十八輪 D：Form ScaleMode25=0 (User) 時
+                # 後接 ScaleLeft/Top/Width/Height 四 f32 +
+                # 旗標 18B (22 例整鏈走完才採; ScaleMode 非零
+                # 無區塊, 92 支普查
+                # ScaleMode0 22 例舊全 parse_fail)
+                _mode = struct.unpack_from("<H", stream, pos)[0]
+                pos += 2
+                if _mode == 0:
+                    _blk = 18
+                    _scale = [round(struct.unpack_from(
+                        "<f", stream, pos + 4 * _i)[0], 6)
+                        for _i in range(4)]
+                    val = [0] + _scale + [
+                        stream[pos + _blk - 2:pos + _blk].hex()]
+                    pos += _blk
+                else:
+                    val = _mode
             else:
                 return _ret(False, "badtype %s" % typ)
         except Exception as exc:
@@ -3712,7 +3901,10 @@ _FP_COLOR_MAP = {
                     "Data": 28,
                     # 第三十六輪 D：MODEL BackColor/Background 槽
                     "VBX:MhTool": 40, "VBX:Mh3dCalendar": 2,
-                    "VBX:GRAPH": 36}, "證實"),
+                    "VBX:GRAPH": 36,
+                    # 第三十八輪 D：MODEL BackColor 槽
+                    "VBX:CurTimeCtl": 2, "VBX:MhInput": 0,
+                    "VBX:MhSpread": 2, "VBX:MHChart": 2}, "證實"),
     "fore_color": ({"Label": 4, "Frame": 4, "CheckBox": 4,
                     "OptionButton": 4, "Form": 4, "TextBox": 3,
                     "ListBox": 3, "ComboBox": 3, "DriveListBox": 3,
@@ -3736,7 +3928,10 @@ _FP_COLOR_MAP = {
                     # 第三十五輪 D：Data ForeColor29 (propmap)
                     "Data": 29,
                     # 第三十六輪 D：MODEL ForeColor 槽
-                    "VBX:Mh3dCalendar": 13}, "證實"),
+                    "VBX:Mh3dCalendar": 13,
+                    # 第三十八輪 D：MODEL ForeColor 槽
+                    "VBX:CurTimeCtl": 3, "VBX:MhInput": 12,
+                    "VBX:MhSpread": 3, "VBX:MHChart": 14}, "證實"),
     "border_color": ({"Shape": 3, "Line": 2}, "證實"),
     "fill_color": ({"Shape": 15, "PictureBox": 31, "Form": 30},
                    "證實"),
@@ -3799,6 +3994,11 @@ _FP_COLOR_APPLICABLE = {
     "VBX:SSDrive": ("back_color", "fore_color"),
     "VBX:SSMenu": ("fore_color",),
     "VBX:ClfFld100": ("back_color",),
+    # 第三十八輪 D：common Back/Fore 預設實際套繪
+    "VBX:CurTimeCtl": ("back_color", "fore_color"),
+    "VBX:MhInput": ("back_color", "fore_color"),
+    "VBX:MhSpread": ("back_color", "fore_color"),
+    "VBX:MHChart": ("back_color", "fore_color"),
 }
 # 第二十五輪 C：custom PROPINFO 顏色預設覆寫（非 common 描述子值）
 _FP_COLOR_DEFAULT_CUSTOM = {
@@ -3839,7 +4039,7 @@ _FP_FONT_PROP = {"CommandButton": 11, "ListBox": 11,
                  "VBX:PicBtn": 12, "VBX:StatusBar": 11,
                  # 第三十二輪 D：MODEL FontName 槽
                  "VBX:MhFileList": 14, "VBX:csPicture": 11,
-                 "VBX:SSMenu": 4, "VBX:Mh3dCalendar": 9, "VBX:vsPrinter": 14, "VBX:MhInput": 8}  # PicBtn v24-E/StatusBar v25-E MODEL
+                 "VBX:SSMenu": 4, "VBX:Mh3dCalendar": 9, "VBX:vsPrinter": 14, "VBX:MhInput": 8, "VBX:CurTimeCtl": 9, "VBX:MhSpread": 10, "VBX:MHChart": 10}  # PicBtn v24-E/StatusBar v25-E MODEL
 # 第十五輪 C 更正：runtime propmap 證實 Frame prop10=Visible
 # （Frame 無 BorderStyle 屬性）、PictureBox prop10=Visible、
 # BorderStyle=36（共通 -29，預設 1）；Label prop10=Visible、
@@ -3869,6 +4069,11 @@ _FP_BORDER_MAP = {  # prop id -> (有值時語意, 分級)
     # 第三十六輪 D：MODEL BorderStyle 槽（PROPINFO 預設未定案，
     # 不入 _FP_BORDER_DEFAULT，缺存維持未解不灌分）
     "VBX:MhTool": (47, "證實"), "VBX:Mh3dCalendar": (28, "證實"),
+    # 第三十八輪 D：MODEL Border/BorderStyle 槽
+    # (CurTimeCtl Border14 enum 預設0、MhSpread BorderStyle79
+    # 預設0、MHChart BorderStyle3 common-29 預設1)
+    "VBX:CurTimeCtl": (14, "證實"), "VBX:MhSpread": (79, "證實"),
+    "VBX:MHChart": (3, "證實"),
 }
 # 第二十四輪 C：BorderStyle 描述子預設（VBRUN100/200/300
 # 資料段描述子 default 欄＋類別屬性陣列引用反查，
@@ -3890,7 +4095,10 @@ _FP_BORDER_DEFAULT = {"Form": 2, "Label": 0, "TextBox": 1,
                       "VBX:Mh3dLabel": 0, "VBX:MhInput": 0,
                       # 第三十二輪 D：custom/common-29 預設1
                       "VBX:SSDir": 1, "VBX:SSFile": 1,
-                      "VBX:MhFileList": 1, "VBX:csPicture": 1}
+                      "VBX:MhFileList": 1, "VBX:csPicture": 1,
+                      # 第三十八輪 D：PROPINFO/common-29 預設
+                      "VBX:CurTimeCtl": 0, "VBX:MhSpread": 0,
+                      "VBX:MHChart": 1}
 # 第二十五輪 C：VBX 斜邊/邊框狀態槽（MODEL PROPINFO 預設欄 +8，
 # probe_propinfo_v25/probe_vbx_model_v25；stored 值語料分布見
 # candidate_census_v25.log。SSPanel BevelOuter stored 0/1/2=
@@ -3956,6 +4164,10 @@ _FP_BEVEL_MAP = {
     "VBX:VideoSoftElastic": {"bevel_inner": (29, 3),
                              "bevel_outer": (30, 2),
                              "bevel_border_width": (26, 6)},
+    # 第三十八輪 D：VideoSoftIndexTab 無 BorderStyle 槽，
+    # 邊框由 BorderWidth47 (MODEL PROPINFO 預設0) +
+    # TabOutlineColor46 決定；stored 值證實計邊框子帶。
+    "VBX:VideoSoftIndexTab": {"border_width": (47, 0)},
 }
 # 第十五輪 C：Enabled/Visible 槽（runtime 類別 propmap 定案，
 # VB1/VB2/VB3 一致；None=該類別無此屬性，如 Line/Shape 無
@@ -4124,6 +4336,16 @@ def _fp_appearance(stream, class_name):
     # （MODEL common -4），舊推定覆寫移除，stored 計證實。
     fpid = _FP_FONT_PROP.get(cls, 12)
     font = props.get(fpid)
+    if cls == "VBX:vsPrinter" and isinstance(font, str):
+        # 第三十八輪 D：vsPrinter FontName14 為 String 槽
+        # (MODEL type1)，字型由 14/15/16/17/18 組裝；
+        # 舊 font blob 誤讀使 size/flag 為位元垃圾。
+        _sz = props.get(15)
+        font = (font, _sz if isinstance(_sz, (int, float))
+                and 0 < _sz < 200 else 0,
+                (1 if props.get(16) else 0)
+                | (2 if props.get(17) else 0)
+                | (4 if props.get(18) else 0))
     # 第二十四輪 C：字型值合理性守衛（名稱可印、大小 0-200pt）；
     # vsPrinter prop4 內嵌 blob 被 font 型別誤讀的垃圾 tuple
     # （名稱含控制字元、size=0）不冒充字型，維持未解。
@@ -4181,11 +4403,16 @@ def _fp_appearance(stream, class_name):
         if pid in props:
             conf["border_style"] = tier if ok else "推定"
             out["border_style_source"] = "stored"
-        elif ok:
+        elif ok and cls in _FP_BORDER_DEFAULT:
             # 文法走完＋槽位缺席＝預設未儲存（描述子預設證實）
             out["border_style_default"] = _FP_BORDER_DEFAULT[cls]
             conf["border_style"] = "預設證實"
             out["border_style_source"] = "default"
+        elif ok:
+            # 第三十八輪 D：預設未定案類別缺存維持未解
+            # (MhTool/Mh3dCalendar; 舊版 KeyError 潛在缺陷)
+            conf["border_style"] = "未解"
+            out["border_style_source"] = "none"
         else:
             conf["border_style"] = "未解"
             out["border_style_source"] = "none"
@@ -4430,7 +4657,9 @@ def _fp_appearance(stream, class_name):
         else:
             out[_fld] = None
             conf[_fld] = "不適用"
-    out["scale_mode"] = props.get(25) if cls == "Form" else \
+    _sm = props.get(25) if cls == "Form" else None
+    out["scale_mode"] = (_sm[0] if isinstance(_sm, list)
+                         else _sm) if cls == "Form" else \
         (props.get(26) if cls == "PictureBox" else None)
     conf["scale_mode"] = "推定" if out["scale_mode"] is not None \
         else "未解"
@@ -4443,8 +4672,11 @@ def _fp_appearance(stream, class_name):
     # v15：Shape 形狀槽 11、BorderWidth Shape14/Line12（runtime
     # 序號）、FillStyle Shape17/Form29/PictureBox29
     out["shape"] = props.get(11) if cls == "Shape" else None
-    out["border_width"] = props.get(14) if cls == "Shape" else \
-        (props.get(12) if cls == "Line" else None)
+    if cls == "Shape":
+        out["border_width"] = props.get(14)
+    elif cls == "Line":
+        out["border_width"] = props.get(12)
+    # 其餘類別保留 bevel 段已指派值 (IndexTab BorderWidth47)
     out["fill_style"] = props.get(17) if cls == "Shape" else \
         (props.get(29) if cls in ("Form", "PictureBox") else None)
     # MhThreed 顏色候選槽（角色未證，不指派欄位）
@@ -5940,8 +6172,9 @@ def _fp_font_evidence(controls):
             and not _app.get("font"))
         # 第二十九輪 D：clean 預覽不繪者字型無效應（同 z
         # not_drawn；含 TextBox 等執行期輸入類，因整體不繪）
-        _not_drawn = bool(_nd_kind is not None
-                          and not _app.get("font"))
+        # 第三十八輪 D：不繪者字型無效應與有無解析字型無關
+        # (vsPrinter1 字型新解析後證據欄曾由證實降推定)
+        _not_drawn = bool(_nd_kind is not None)
         # 第三十輪 D：TextBox/ComboBox Text 空且證實（已存空
         # 字串，或 TextBox prop11 缺存=空省略序列化，見
         # _fp_parse_control_stream 普查）且無解析字型者，
@@ -6417,7 +6650,10 @@ def _fp_parse_control_stream(stream, form_geom=None):
                 "Data": 25,
                 # 第三十六輪 D：MODEL Caption 槽
                 "VBX:MhTool": 48, "VBX:Mh3dCalendar": 3,
-                "VBX:VideoSoftIndexTab": 12}.get(out["class_name"])
+                "VBX:VideoSoftIndexTab": 12,
+                # 第三十八輪 D：MODEL Caption 槽
+                "VBX:MhSpread": 85,
+                "VBX:MHChart": 4}.get(out["class_name"])
     _app = out.get("appearance") or {}
     _props = _app.get("props") or {}
     _seq_done = False
@@ -6496,6 +6732,17 @@ def _fp_parse_control_stream(stream, form_geom=None):
                 "text-absent-ambiguous"
                 "（ComboBox 空 Text 照存，缺存未定）")
             out["text_confidence"] = "推定"
+    if out["class_name"] == "VBX:MhInput":
+        # 第三十八輪 D：common-28=Text (LabStats 'Text3'
+        # 整鏈走完證實; 缺存空省略未普查, 不判空)
+        _tv = _props.get("28")
+        if isinstance(_tv, str):
+            out["text"] = _tv
+            out["text_source"] = (
+                "prop28-seq" if _app.get("parse_ok")
+                else "prop28-seq-partial（推定）")
+            out["text_confidence"] = (
+                "證實" if _app.get("parse_ok") else "推定")
     if out["class_name"] == "VBX:VideoSoftElastic" \
             and out["caption"] is None:
         _ev = _props.get("36")
@@ -7359,6 +7606,28 @@ def form_preview_data(report, exe_path=None):
                         "controls": [],
                         "source": "報告（exe 不可用，幾何缺漏）"})
         return forms
+    if ver == 4:
+        # 第三十八輪 F：VB4 表單在 segment 內，報告 forms 已含
+        # 控制項名稱/類別/幾何/caption（證實值），直接組預覽。
+        for form in report.get("forms") or []:
+            controls = []
+            for c in form.get("control_records") or []:
+                ctl = dict(c)
+                ctl["class_name"] = c.get("class_guess")
+                controls.append(_fp_finish_control(ctl))
+            forms.append({
+                "name": form.get("name") or "表單",
+                "caption": form.get("caption"),
+                "caption_source": form.get("caption_source"),
+                "geometry": form.get("geometry"),
+                "geometry_evidence": form.get("geometry_evidence"),
+                "pictures": form.get("pictures") or [],
+                "runtime_captions": [],
+                "appearance": form.get("appearance"),
+                "rcdata_id": None,
+                "controls": controls,
+                "source": "VB4 segment 表單串流解析（證實值）"})
+        return forms
     # 第三十四輪 E：表單 magic 第 4 byte 0x00/0x80 兩型皆收
     # （v33 B 路 decoder 三處已收、GUI form_preview_data 漏改；
     # 0x80 型表單原退回報告 fallback，圖片 payload 缺失且
@@ -7890,7 +8159,7 @@ class Vb1GuiApp:
         self._search_pos = {}   # text widget -> 下一次搜尋起點
         self._json_loaded = False
 
-        root.title(f"VB1/VB2/VB3 萬用解碼器 {GUI_VERSION}")
+        root.title(f"VB1–VB4 16-bit 萬用解碼器 {GUI_VERSION}")
         root.geometry("1180x760")
         root.minsize(900, 560)
 
@@ -7901,7 +8170,7 @@ class Vb1GuiApp:
         self._build_statusbar()
         self._build_main()
 
-        self.set_status(f"就緒（{GUI_VERSION}）：請開啟 VB1/VB2/VB3 程式（.exe）。本工具只做靜態分析，不執行目標程式。")
+        self.set_status(f"就緒（{GUI_VERSION}）：請開啟 VB1–VB4 16-bit 程式（.exe；VB4 partial）。本工具只做靜態分析，不執行目標程式。")
         if initial_exe:
             self.set_exe(initial_exe)
         root.after(120, self._poll_queue)
@@ -7958,7 +8227,7 @@ class Vb1GuiApp:
         ttk.Button(bar, text="指定 runtime dll…",
                    command=self.on_open_runtime).grid(
             row=1, column=2, padx=(0, 6), pady=(6, 0))
-        ttk.Label(bar, text="留空自動尋找 exe 同目錄對應 vbrun100/200/300.dll",
+        ttk.Label(bar, text="留空自動尋找 exe 同目錄對應 vbrun100/200/300/vb40016.dll",
                   style="Hint.TLabel").grid(
             row=1, column=3, columnspan=2, sticky="w", pady=(6, 0))
         bar.columnconfigure(1, weight=1)
@@ -8131,14 +8400,14 @@ class Vb1GuiApp:
             self.referral_open_btn.configure(
                 state="normal" if referral_url else "disabled")
         ver_text = f"VB{ver}（{vb_runtime}）" if ver else             ((f"VB{ver56}" if ver56 else "VB5/VB6")
-             if referral else "非 VB1/VB2/VB3")
+             if referral else "非 VB1–VB4 16-bit")
         if runtime:
             self.runtime_var.set(runtime)
             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}），"
                             f"自動找到 runtime：{os.path.basename(runtime)}")
         else:
             self.runtime_var.set("")
-            need = core.VB_RUNTIME_FILES.get(ver, "vbrun100/200/300.dll")
+            need = core.VB_RUNTIME_FILES.get(ver, "vbrun100/200/300/vb40016.dll")
             self.set_status(f"已選擇 {os.path.basename(path)}（{ver_text}）；"
                             + (referral if referral else
                                f"同目錄找不到 {need}，可手動指定"
@@ -8150,14 +8419,14 @@ class Vb1GuiApp:
     # -- 事件 ------------------------------------------------------------
     def on_open_exe(self):
         path = self.filedialog.askopenfilename(
-            title="開啟 VB1/VB2/VB3 程式",
+            title="開啟 VB1–VB4 16-bit 程式（VB4 partial）",
             filetypes=[("VB 程式 (*.exe)", "*.exe"), ("所有檔案", "*.*")])
         if path:
             self.set_exe(path)
 
     def on_open_runtime(self):
         path = self.filedialog.askopenfilename(
-            title="指定 vbrun100/200/300.dll",
+            title="指定 vbrun100/200/300/vb40016.dll",
             filetypes=[("runtime dll", "*.dll"), ("所有檔案", "*.*")])
         if path:
             self.runtime_var.set(path)
@@ -8167,7 +8436,7 @@ class Vb1GuiApp:
         exe = self.exe_var.get().strip()
         if not exe or not os.path.isfile(exe):
             self.messagebox.showwarning(
-                "尚未選擇檔案", "請先按「開啟檔案…」選擇 VB1/VB2/VB3 程式（.exe）。")
+                "尚未選擇檔案", "請先按「開啟檔案…」選擇 VB1–VB4 16-bit 程式（.exe）。")
             return
         runtime = self.runtime_var.get().strip() or None
         if runtime and not os.path.isfile(runtime):
@@ -8204,7 +8473,7 @@ class Vb1GuiApp:
                     self.messagebox.showerror(
                         "解碼失敗",
                         f"無法解碼「{os.path.basename(exe)}」。\n\n"
-                        "可能原因：檔案不是 VB1/VB2/VB3 程式、檔案損壞，"
+                        "可能原因：檔案不是 VB1–VB4 16-bit 程式、檔案損壞，"
                         "或不是 16-bit NE 格式。\n\n"
                         f"詳細錯誤：{payload}")
         except queue.Empty:
@@ -8219,11 +8488,11 @@ class Vb1GuiApp:
             self._render_components(report)
             self._set_text(self.overview_text, non_vb1_message(exe, report))
             self._set_text(self.pseudo_text,
-                           "此檔案不是 VB1/VB2/VB3 程式，沒有偽 Basic 可顯示。")
+                           "此檔案不是 VB1–VB4 16-bit 程式，沒有偽 Basic 可顯示。")
             self._set_text(self.constants_text_w,
-                           "此檔案不是 VB1/VB2/VB3 程式，沒有常數表。")
+                           "此檔案不是 VB1–VB4 16-bit 程式，沒有常數表。")
             self._set_text(self.forms_text_w,
-                           "此檔案不是 VB1/VB2/VB3 程式，沒有表單資訊。")
+                           "此檔案不是 VB1–VB4 16-bit 程式，沒有表單資訊。")
             self._set_text(self.json_text, json.dumps(report, ensure_ascii=False,
                                                       indent=1))
             self._json_loaded = True
@@ -8232,8 +8501,8 @@ class Vb1GuiApp:
             self._fill_preview(report, exe)
             self.export_btn.configure(state="disabled")
             self.export_proj_btn.configure(state="disabled")
-            self.set_status("完成：此檔案不是 VB1/VB2/VB3 程式（完成度 0%）。")
-            self.messagebox.showinfo("不是 VB1/VB2/VB3 程式",
+            self.set_status("完成：此檔案不是 VB1–VB4 16-bit 程式（完成度 0%）。")
+            self.messagebox.showinfo("不是 VB1–VB4 16-bit 程式",
                                      non_vb1_message(exe, report))
             return
 
@@ -8290,10 +8559,17 @@ class Vb1GuiApp:
             parent = self.tree.insert(
                 "", "end", text=module_display_name(mod, mi), open=True,
                 values=(mi, ""))
-            for proc in mod.get("procs") or []:
+            procs = mod.get("procs") or []
+            for proc in procs:
                 name = proc_display_name(proc)
                 self.tree.insert(parent, "end", text=name,
                                  values=(mi, name))
+            if not procs:
+                # VB4 16-bit partial：無程序切分，偽 Basic 骨架以
+                # pseudo_basic 鍵建節點供點選（p-code 程序體未解明標）
+                for name in (mod.get("pseudo_basic") or {}):
+                    self.tree.insert(parent, "end", text=name,
+                                     values=(mi, name))
 
     # -- 表單預覽分頁 ------------------------------------------------------
     def _build_preview_tab(self):
@@ -9068,6 +9344,9 @@ class Vb1GuiApp:
         caption, _mn_under = self._mnemonic(_cap_raw)
         # 乾淨模式 caption 缺失畫空白（runtime 真值），不拿名稱冒充
         label = caption if clean else (caption or ctl["name"])
+        if cls == "VBX:MhInput" and ctl.get("text"):
+            # 第三十八輪 D GUI 段：MhInput Text28 繪出
+            label = ctl["text"]
         if label != caption:
             _mn_under = None
         tag = f"ctl_{id(ctl)}"
@@ -10091,8 +10370,13 @@ class Vb1GuiApp:
                     fill="black", tags=tag)
             elif cls in ("VBX:MhSpread", "VBX:MHChart",
                          "VBX:Mh3dCalendar"):
-                canvas.create_rectangle(x0, y0, x1, y1, fill="white",
-                                        outline="black", tags=tag)
+                # 第三十八輪 D GUI 段：底色/邊框照解析有效值
+                _sbs = app.get("border_style")
+                if _sbs is None:
+                    _sbs = app.get("border_style_default")
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "white",
+                    outline="" if _sbs == 0 else "black", tags=tag)
                 for _k in range(1, 6):
                     gx = x0 + (x1 - x0) * _k / 6
                     gy = y0 + (y1 - y0) * _k / 6
@@ -10139,12 +10423,19 @@ class Vb1GuiApp:
                         x0 + 2, (y0 + y1) / 2, x1 - 2, y1 - 2,
                         fill="#3050a0", outline="", tags=tag)
             elif cls == "VBX:VideoSoftIndexTab":
-                canvas.create_rectangle(x0, y0 + 14, x1, y1,
-                                        fill=back or "#c0c0c0",
-                                        outline="#808080", tags=tag)
-                canvas.create_rectangle(x0, y0, x0 + min(90, x1 - x0),
-                                        y0 + 14, fill=back or "#c0c0c0",
-                                        outline="#808080", tags=tag)
+                # 第三十八輪 D GUI 段：BorderWidth47 線寬
+                _ibw = app.get("border_width")
+                if _ibw is None:
+                    _ibw = app.get("border_width_default") or 0
+                canvas.create_rectangle(
+                    x0, y0 + 14, x1, y1, fill=back or "#c0c0c0",
+                    outline="#808080" if _ibw else "",
+                    width=max(1, min(5, _ibw)), tags=tag)
+                canvas.create_rectangle(
+                    x0, y0, x0 + min(90, x1 - x0), y0 + 14,
+                    fill=back or "#c0c0c0",
+                    outline="#808080" if _ibw else "",
+                    width=max(1, min(5, _ibw)), tags=tag)
             elif cls == "VBX:VBAScroll":
                 canvas.create_rectangle(x0, y0, x1, y1, fill="#e8e8e8",
                                         outline="black", tags=tag)
@@ -10170,9 +10461,13 @@ class Vb1GuiApp:
                 canvas.create_line(x0, y0 + 1, x1, y0 + 1,
                                    fill="white", tags=tag)
             else:  # CurTimeCtl 時鐘標籤
-                canvas.create_rectangle(x0, y0, x1, y1,
-                                        fill=back or "#c0c0c0",
-                                        outline="#808080", tags=tag)
+                # 第三十八輪 D GUI 段：Border14 邊框
+                _cbs = app.get("border_style")
+                if _cbs is None:
+                    _cbs = app.get("border_style_default")
+                canvas.create_rectangle(
+                    x0, y0, x1, y1, fill=back or "#c0c0c0",
+                    outline="" if _cbs == 0 else "#808080", tags=tag)
             if label:
                 canvas.create_text(
                     x0 + 3, y0 + 2, anchor="nw",

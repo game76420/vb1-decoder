@@ -1,0 +1,116 @@
+{
+ "note": "樣本/runtime 只靜態分析絕不執行，不打包不上傳；公開包不放 runtime，個人整合包本地放入 VB40016.DLL（hash 見 runtime）。",
+ "samples": [
+  {
+   "name": "QUOTEDAY",
+   "archive_id": "QUOTE10_ZIP",
+   "url": "https://archive.org/details/QUOTE10_ZIP",
+   "exe_path": "work_v38/f_vb4/samples/QUOTE10_ZIP/unpacked/QUOTEDAY.EXE",
+   "bytes": 61344,
+   "sha256": "8a94d0d78aae490702a9dd67dbfdf2bd7c14d06300543a2eca8b7ecdbd39bb04",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "WORDADAY",
+   "archive_id": "WORD10_4_ZIP",
+   "url": "https://archive.org/details/WORD10_4_ZIP",
+   "exe_path": "work_v38/f_vb4/samples/WORD10_4_ZIP/unpacked/WORDADAY.EXE",
+   "bytes": 65440,
+   "sha256": "55b8b385318a6a28aa923161f8ec15f787e4f3ec86465c364e23914b7f52c74f",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "APHVB423",
+   "archive_id": "APHVB423_ZIP",
+   "url": "https://archive.org/details/APHVB423_ZIP",
+   "exe_path": "work_v38/f_vb4/samples/APHVB423_ZIP/unpacked/APHVB423.EXE",
+   "bytes": 55776,
+   "sha256": "8ee203d79f135aeb60243de61d50e6a6c3c580704a70072b4e5da1841082712b",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "RUMMY516",
+   "archive_id": "MRUMMY",
+   "url": "https://archive.org/details/MRUMMY",
+   "exe_path": "work_v38/f_vb4/samples/MRUMMY/unpacked/rummy516.EXE",
+   "bytes": 648496,
+   "sha256": "8fad0a5184207f5e82ca97e921c3cff00c069d8548253aec564eb28f6725b9f6",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "GINRUM16",
+   "archive_id": "GINRMM",
+   "url": "https://archive.org/details/GINRMM",
+   "exe_path": "work_v38/f_vb4/samples/GINRMM/unpacked/GINRUM16.EXE",
+   "bytes": 707136,
+   "sha256": "868357f9fd92790da40963cf26523e6e750453320c8e8a5dad11387cfb524ac5",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "TDEMO40",
+   "archive_id": "TREELIST_ZIP (e_blind 語料)",
+   "url": "https://archive.org/details/TREELIST_ZIP",
+   "exe_path": "work_v35/e_blind/samples/TREELIST_ZIP/extracted/TDEMO40.EXE",
+   "bytes": 26048,
+   "sha256": "dc50beca5dfa4ae0fc89ff5153ad27410a61f7f406c3524b3ba4f1f7ff13e682",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "T1VB416",
+   "archive_id": "AINET122_ZIP (e_blind，近乎重複樣本)",
+   "url": "https://archive.org/details/AINET122_ZIP",
+   "exe_path": "work_v36/e_blind/samples/AINET122_ZIP/extracted/DLL/VB4/16BIT/T1VB416.EXE",
+   "bytes": 65440,
+   "sha256": "109c526fbf0442a5b6765dbf1d7cebcf85288b4e3d0e023f6bbed5a69e07bb5a",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "T2VB416",
+   "archive_id": "AINET122_ZIP (e_blind，近乎重複樣本)",
+   "url": "https://archive.org/details/AINET122_ZIP",
+   "exe_path": "work_v36/e_blind/samples/AINET122_ZIP/extracted/DLL/VB4/16BIT/T2VB416.EXE",
+   "bytes": 65488,
+   "sha256": "820ca908d3e1a58b10f3d1fb55f6572f580158e2335db4e23965dc27bd8ba194",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "fishoot",
+   "archive_id": "fishoot (e_blind)",
+   "url": "https://archive.org/details/fishoot",
+   "exe_path": "work_v37/e_blind/samples/fishoot/extracted/fishoot.exe",
+   "bytes": 28480,
+   "sha256": "263c1affcf1148e0b91b50188249bef163ba6ef15bf7aec9261ad372a1c92e82",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "ctltk16",
+   "archive_id": "CTLTK16_ZIP (e_blind)",
+   "url": "https://archive.org/details/CTLTK16_ZIP",
+   "exe_path": "work_v38/e_blind/samples/CTLTK16_ZIP/extracted/ctltk16.exe",
+   "bytes": 122208,
+   "sha256": "187d51335d5866b3219ed9f20ef6aef6bfbaf6d8a9b559af0088aab3adab131f",
+   "ne_import": "VB40016（證實）"
+  },
+  {
+   "name": "SETUP1",
+   "archive_id": "QUOTE10_ZIP (VB4 Setup Wizard 本身)",
+   "url": "https://archive.org/details/QUOTE10_ZIP",
+   "exe_path": "work_v38/f_vb4/samples/QUOTE10_ZIP/unpacked/SETUP1.EXE",
+   "bytes": 138144,
+   "sha256": "d3329820f5ec7b35c4473765b9859d5195fe870b2020797848aa493aebc36aea",
+   "ne_import": "VB40016（證實）"
+  }
+ ],
+ "runtime": {
+  "file": "VB40016.DLL",
+  "bytes": 935632,
+  "sha256": "c4f54f9e6ffd8a1060a00702c4b91cf46daeb683f935b6dcfb7f2c7e2d73b1d0",
+  "source": "archive.org 1997_08_20_XASTRO XASTRO.iso.xz 內 ISO9660 靜態抽出",
+  "url": "https://archive.org/download/1997_08_20_XASTRO/XASTRO.iso.xz",
+  "iso_xz_bytes": 3415292,
+  "iso_xz_sha256": "9e749d8f6ab812632632b345a1edf638aee4b78d3bcaa27052dc5735f7e00322",
+  "resident_name": "VB40016",
+  "local_path": "work_v38/f_vb4/samples/XASTRO/extracted/VB40016.DLL"
+ },
+ "runtime_unresolved": "VB4RUN16_EXE Wise 安裝器未解出（原型 analyze 回 {}），不盲試 overlay brute force"
+}

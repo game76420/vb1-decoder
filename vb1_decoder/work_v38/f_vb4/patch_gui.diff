@@ -1,0 +1,130 @@
+--- backup_v37_gui.py	2026-12-31 06:59:26.385416546 +0000
++++ vb1_gui.py	2026-12-31 07:02:04.492507835 +0000
+@@ -54,10 +54,10 @@
+ 
+ 
+ def report_vb_version(report):
+-    """報告的 VB 版本（1/2/3），非支援回 None。舊報告以 is_vb1 推斷。"""
++    """報告的 VB 版本（1/2/3/4），非支援回 None。舊報告以 is_vb1 推斷。"""
+     if not report:
+         return None
+-    if report.get("vb_version") in (1, 2, 3):
++    if report.get("vb_version") in (1, 2, 3, 4):
+         return report["vb_version"]
+     if report.get("is_vb1"):
+         return 1
+@@ -65,9 +65,9 @@
+ 
+ 
+ def is_supported_report(report):
+-    """是否為支援版本（VB1/VB2/VB3）。只看版本欄位，
+-    不以「有 modules」fallback（VB2/VB3 也有 modules）。"""
+-    return report_vb_version(report) in (1, 2, 3)
++    """是否為支援版本（VB1/VB2/VB3/VB4 16-bit partial）。
++    只看版本欄位，不以「有 modules」fallback。"""
++    return report_vb_version(report) in (1, 2, 3, 4)
+ 
+ 
+ def is_vb1_report(report):
+@@ -101,11 +101,16 @@
+ 
+ 
+ def vb4_for_path(exe_path):
+-    """VB4 辨識（第三十四輪 C）：回 True/False。VB4 未支援且
+-    VB6 反編譯器支援與否未驗證，訊息明示不假轉介。"""
++    """VB4 未支援型辨識：VB4 32-bit（PE/VB40032）回 True；
++    VB4 16-bit（NE/VB40016）第三十八輪 F 起支援容器/表單
++    解析（partial），不列未支援。"""
+     scan = vb_scan_for_path(exe_path)
+-    return bool(scan) and (scan.get("vb_version") == 4
+-                           or scan.get("referral_kind") == "vb4")
++    if not scan:
++        return False
++    if "VB40016" in [str(i).upper() for i in scan.get("imports") or []]:
++        return False
++    return scan.get("vb_version") == 4 \
++        or scan.get("referral_kind") == "vb4"
+ 
+ 
+ def vb56_referral_for_path(exe_path):
+@@ -136,8 +141,9 @@
+         return (f"「{name}」是 VB4/VB5/VB6 類別模組。\n\n"
+                 + _scan["referral"])
+     if vb4_for_path(exe_path):
+-        return (f"「{name}」是 VB4 程式。\n\n"
+-                "本解碼器僅支援 VB1/VB2/VB3；VB4 未支援，"
++        return (f"「{name}」是 VB4 32-bit 程式。\n\n"
++                "本解碼器支援 VB1/VB2/VB3 與 VB4 16-bit"
++                "（VB40016，容器/表單 partial）；VB4 32-bit 未支援，"
+                 "張書維的 VB6 反編譯器是否支援 VB4 未驗證，"
+                 "不假轉介。")
+     imported = ""
+@@ -148,8 +154,9 @@
+         if report.get("vb_runtime_import"):
+             imported += "\n偵測到的 VB runtime：" + str(report["vb_runtime_import"])
+     return (
+-        f"「{name}」看起來不是 Visual Basic 1.0/2.0/3.0 程式。\n\n"
+-        "本解碼器支援匯入 VBRUN100/200/300 的 VB1/VB2/VB3 程式"
++        f"「{name}」看起來不是 Visual Basic 1.0/2.0/3.0/4.0 16-bit 程式。\n\n"
++        "本解碼器支援匯入 VBRUN100/200/300/VB40016 的 "
++        "VB1/VB2/VB3/VB4 16-bit 程式"
+         "（Win3.1 時期）。\n"
+         "若這是其他版本或原生碼程式，將無法解碼，這是正常現象，"
+         "不代表檔案損壞。" + imported
+@@ -204,6 +211,9 @@
+     elif ver in (2, 3):
+         lines.append(f"Runtime：未找到 vbrun{ver}00.dll"
+                      "（VB2/VB3 token 層須 runtime 模擬，未解碼）")
++    elif ver == 4:
++        lines.append("Runtime：未找到 vb40016.dll"
++                     "（容器/表單仍可解析，p-code 敘述未解）")
+     else:
+         lines.append("Runtime：未找到 vbrun100.dll（以內建表解碼，覆蓋率可能降低）")
+     lines.append("")
+@@ -351,12 +361,14 @@
+     if not report:
+         return "尚未解碼。"
+     ver = report_vb_version(report)
+-    if ver not in (2, 3):
++    if ver not in (2, 3, 4):
+         return "VB1 表單/控制項見「表單預覽」分頁（座標/類別推定，缺漏明標）。"
+     lines = []
+     for form in report.get("forms") or []:
+-        lines.append(f"=== 表單 {form.get('name')}（RCDATA id"
+-                     f"{form.get('rcdata_id')}） ===")
++        _where = (f"seg{form.get('segment')}@"
++                  f"{form.get('segment_offset', 0):#x}"
++                  if ver == 4 else f"RCDATA id{form.get('rcdata_id')}")
++        lines.append(f"=== 表單 {form.get('name')}（{_where}） ===")
+         lines.append(f"caption：{form.get('caption')!r}　"
+                      f"幾何（Left/Top/Width/Height twips，推定）："
+                      f"{form.get('geometry')}")
+@@ -7359,6 +7371,28 @@
+                         "controls": [],
+                         "source": "報告（exe 不可用，幾何缺漏）"})
+         return forms
++    if ver == 4:
++        # 第三十八輪 F：VB4 表單在 segment 內，報告 forms 已含
++        # 控制項名稱/類別/幾何/caption（證實值），直接組預覽。
++        for form in report.get("forms") or []:
++            controls = []
++            for c in form.get("control_records") or []:
++                ctl = dict(c)
++                ctl["class_name"] = c.get("class_guess")
++                controls.append(_fp_finish_control(ctl))
++            forms.append({
++                "name": form.get("name") or "表單",
++                "caption": form.get("caption"),
++                "caption_source": form.get("caption_source"),
++                "geometry": form.get("geometry"),
++                "geometry_evidence": form.get("geometry_evidence"),
++                "pictures": form.get("pictures") or [],
++                "runtime_captions": [],
++                "appearance": form.get("appearance"),
++                "rcdata_id": None,
++                "controls": controls,
++                "source": "VB4 segment 表單串流解析（證實值）"})
++        return forms
+     # 第三十四輪 E：表單 magic 第 4 byte 0x00/0x80 兩型皆收
+     # （v33 B 路 decoder 三處已收、GUI form_preview_data 漏改；
+     # 0x80 型表單原退回報告 fallback，圖片 payload 缺失且

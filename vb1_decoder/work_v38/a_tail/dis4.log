@@ -1,0 +1,90 @@
+
+=== VB3 handler 0x793f bytes b9 d7 79 eb 03 b9 d8 79 5b 33 c0 2e 8a 07 40 0a c0 75 32 2e 8a 47 01 eb 2c b9 d9 79 eb ea b9 d9 79 eb 22 36 8f 06 9e 02 b9 b5 79 eb 18 b9 b5 79
+    793f:	b9 d7 79             	mov    $0x79d7,%cx
+    7942:	eb 03                	jmp    0x7947
+    7944:	b9 d8 79             	mov    $0x79d8,%cx
+    7947:	5b                   	pop    %bx
+    7948:	33 c0                	xor    %ax,%ax
+    794a:	2e 8a 07             	mov    %cs:(%bx),%al
+    794d:	40                   	inc    %ax
+    794e:	0a c0                	or     %al,%al
+    7950:	75 32                	jne    0x7984
+    7952:	2e 8a 47 01          	mov    %cs:0x1(%bx),%al
+    7956:	eb 2c                	jmp    0x7984
+    7958:	b9 d9 79             	mov    $0x79d9,%cx
+    795b:	eb ea                	jmp    0x7947
+    795d:	b9 d9 79             	mov    $0x79d9,%cx
+    7960:	eb 22                	jmp    0x7984
+    7962:	36 8f 06 9e 02       	pop    %ss:0x29e
+    7967:	b9 b5 79             	mov    $0x79b5,%cx
+    796a:	eb 18                	jmp    0x7984
+    796c:	b9 b5 79             	mov    $0x79b5,%cx
+    796f:	5b                   	pop    %bx
+    7970:	33 c0                	xor    %ax,%ax
+    7972:	2e 8a 07             	mov    %cs:(%bx),%al
+    7975:	43                   	inc    %bx
+    7976:	40                   	inc    %ax
+    7977:	0a c0                	or     %al,%al
+    7979:	75 04                	jne    0x797f
+    797b:	2e 8a 07             	mov    %cs:(%bx),%al
+    797e:	43                   	inc    %bx
+
+=== VB3 handler 0x7944 bytes b9 d8 79 5b 33 c0 2e 8a 07 40 0a c0 75 32 2e 8a 47 01 eb 2c b9 d9 79 eb ea b9 d9 79 eb 22 36 8f 06 9e 02 b9 b5 79 eb 18 b9 b5 79 5b 33 c0 2e 8a
+    7944:	b9 d8 79             	mov    $0x79d8,%cx
+    7947:	5b                   	pop    %bx
+    7948:	33 c0                	xor    %ax,%ax
+    794a:	2e 8a 07             	mov    %cs:(%bx),%al
+    794d:	40                   	inc    %ax
+    794e:	0a c0                	or     %al,%al
+    7950:	75 32                	jne    0x7984
+    7952:	2e 8a 47 01          	mov    %cs:0x1(%bx),%al
+    7956:	eb 2c                	jmp    0x7984
+    7958:	b9 d9 79             	mov    $0x79d9,%cx
+    795b:	eb ea                	jmp    0x7947
+    795d:	b9 d9 79             	mov    $0x79d9,%cx
+    7960:	eb 22                	jmp    0x7984
+    7962:	36 8f 06 9e 02       	pop    %ss:0x29e
+    7967:	b9 b5 79             	mov    $0x79b5,%cx
+    796a:	eb 18                	jmp    0x7984
+    796c:	b9 b5 79             	mov    $0x79b5,%cx
+    796f:	5b                   	pop    %bx
+    7970:	33 c0                	xor    %ax,%ax
+    7972:	2e 8a 07             	mov    %cs:(%bx),%al
+    7975:	43                   	inc    %bx
+    7976:	40                   	inc    %ax
+    7977:	0a c0                	or     %al,%al
+    7979:	75 04                	jne    0x797f
+    797b:	2e 8a 07             	mov    %cs:(%bx),%al
+    797e:	43                   	inc    %bx
+    797f:	36 89 1e 9e 02       	mov    %bx,%ss:0x29e
+
+=== VB3 handler 0x7958 bytes b9 d9 79 eb ea b9 d9 79 eb 22 36 8f 06 9e 02 b9 b5 79 eb 18 b9 b5 79 5b 33 c0 2e 8a 07 43 40 0a c0 75 04 2e 8a 07 43 36 89 1e 9e 02 16 1f 03 c0
+    7958:	b9 d9 79             	mov    $0x79d9,%cx
+    795b:	eb ea                	jmp    0x7947
+    795d:	b9 d9 79             	mov    $0x79d9,%cx
+    7960:	eb 22                	jmp    0x7984
+    7962:	36 8f 06 9e 02       	pop    %ss:0x29e
+    7967:	b9 b5 79             	mov    $0x79b5,%cx
+    796a:	eb 18                	jmp    0x7984
+    796c:	b9 b5 79             	mov    $0x79b5,%cx
+    796f:	5b                   	pop    %bx
+    7970:	33 c0                	xor    %ax,%ax
+    7972:	2e 8a 07             	mov    %cs:(%bx),%al
+    7975:	43                   	inc    %bx
+    7976:	40                   	inc    %ax
+    7977:	0a c0                	or     %al,%al
+    7979:	75 04                	jne    0x797f
+    797b:	2e 8a 07             	mov    %cs:(%bx),%al
+    797e:	43                   	inc    %bx
+    797f:	36 89 1e 9e 02       	mov    %bx,%ss:0x29e
+    7984:	16                   	push   %ss
+    7985:	1f                   	pop    %ds
+    7986:	03 c0                	add    %ax,%ax
+    7988:	8b d8                	mov    %ax,%bx
+    798a:	0e                   	push   %cs
+    798b:	51                   	push   %cx
+    798c:	89 36 0a 1d          	mov    %si,0x1d0a
+    7990:	81 fb 1e 01          	cmp    $0x11e,%bx
+    7994:	73 10                	jae    0x79a6
+    7996:	81                   	.byte 0x81
+    7997:	fb                   	sti

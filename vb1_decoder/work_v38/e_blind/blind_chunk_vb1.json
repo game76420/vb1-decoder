@@ -1,0 +1,241 @@
+{
+ "meta": {
+  "decoder": "/home/hatch/workspace/rodents_revenge_html/tools/vb1_decoder/work_v38/e_blind/backup_v37_decoder.py",
+  "sha256": "e9c7d2b1db6375a5e76c14890d1152ebfd18ef11ce7f55625afb93138429a706"
+ },
+ "agg": {
+  "all": {
+   "samples": 7,
+   "statements": 6004,
+   "restored": 4481,
+   "desyncs": 1,
+   "procs": 460,
+   "parse_error": 5,
+   "forms": 31,
+   "controls": 649,
+   "pct": 74.63,
+   "reasons": {
+    "comment_only": 1521,
+    "partial_unrestored": 2
+   }
+  },
+  "VB1": {
+   "samples": 7,
+   "statements": 6004,
+   "restored": 4481,
+   "desyncs": 1,
+   "procs": 460,
+   "parse_error": 5,
+   "forms": 31,
+   "controls": 649,
+   "pct": 74.63,
+   "reasons": {
+    "comment_only": 1521,
+    "partial_unrestored": 2
+   }
+  },
+  "VB2": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  },
+  "VB3": {
+   "samples": 0,
+   "statements": 0,
+   "restored": 0,
+   "desyncs": 0,
+   "procs": 0,
+   "parse_error": 0,
+   "forms": 0,
+   "controls": 0,
+   "pct": null,
+   "reasons": {}
+  }
+ },
+ "samples": [
+  {
+   "name": "PRINTCLP",
+   "exe_path": "work_v38/e_blind/samples/PRINTCLP_ZIP/extracted/PRINTCLP.EXE",
+   "vb_version": 1,
+   "archive_id": "PRINTCLP_ZIP",
+   "exe_bytes": 4144,
+   "exe_sha256": "ed244837f3d1bf2ac6c3cfbd4876a9e3a37dbf188365ea612f1c39a61fb72a17",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 20,
+   "restored": 12,
+   "comment_only": 8,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 4,
+   "forms": 1,
+   "controls": 0,
+   "control_records": 0,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "comment_only": 8
+   },
+   "pct": 60.0
+  },
+  {
+   "name": "CRETE",
+   "exe_path": "work_v38/e_blind/samples/CRETE_ZIP/extracted/CRETE.EXE",
+   "vb_version": 1,
+   "archive_id": "CRETE_ZIP",
+   "exe_bytes": 9341,
+   "exe_sha256": "882851cbde2b896dfbc11ad04a653f9a55892b29ce017a2cf5b20f895b3fc1b3",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 94,
+   "restored": 74,
+   "comment_only": 20,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 10,
+   "forms": 1,
+   "controls": 23,
+   "control_records": 23,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "comment_only": 20
+   },
+   "pct": 78.72
+  },
+  {
+   "name": "WFORMAT",
+   "exe_path": "work_v38/e_blind/samples/WIZFOR_ZIP/extracted/WFORMAT.EXE",
+   "vb_version": 1,
+   "archive_id": "WIZFOR_ZIP",
+   "exe_bytes": 31523,
+   "exe_sha256": "cb7611e6c733a8794c3dff410cde26ae41a203faf531afca782a11ebad209d9a",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 542,
+   "restored": 425,
+   "comment_only": 116,
+   "partial": 1,
+   "desyncs": 1,
+   "procs": 25,
+   "forms": 3,
+   "controls": 31,
+   "control_records": 31,
+   "generated_ctrl_names": 0,
+   "parse_error": 3,
+   "reasons": {
+    "comment_only": 116,
+    "partial_unrestored": 1
+   },
+   "pct": 78.41
+  },
+  {
+   "name": "WPFMFIX",
+   "exe_path": "work_v38/e_blind/samples/WPFMFIX_ZIP/extracted/WPFMFIX.EXE",
+   "vb_version": 1,
+   "archive_id": "WPFMFIX_ZIP",
+   "exe_bytes": 32264,
+   "exe_sha256": "f1d8b045d027324e7316fe5cf52131acb8e189ef137d7f197b25a3c296101a45",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 763,
+   "restored": 610,
+   "comment_only": 153,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 42,
+   "forms": 1,
+   "controls": 32,
+   "control_records": 32,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "comment_only": 153
+   },
+   "pct": 79.95
+  },
+  {
+   "name": "FONTSEE",
+   "exe_path": "work_v38/e_blind/samples/FONTSEE2_ZIP/extracted/FONTSEE.EXE",
+   "vb_version": 1,
+   "archive_id": "FONTSEE2_ZIP",
+   "exe_bytes": 33901,
+   "exe_sha256": "d81a44aa8744bac50a92c6cbb53430d3d03a2efd0c3f4f5e008f97a334d1f6a6",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 807,
+   "restored": 724,
+   "comment_only": 83,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 33,
+   "forms": 4,
+   "controls": 43,
+   "control_records": 43,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "comment_only": 83
+   },
+   "pct": 89.71
+  },
+  {
+   "name": "REMAKEMU",
+   "exe_path": "work_v38/e_blind/samples/REMAKE_ZIP/extracted/REMAKEMU.EXE",
+   "vb_version": 1,
+   "archive_id": "REMAKE_ZIP",
+   "exe_bytes": 85372,
+   "exe_sha256": "5c96e0bc020dc8664762d09a866d263e5ebd4f88458cc8c58b2919d8e6d1580a",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 282,
+   "restored": 207,
+   "comment_only": 75,
+   "partial": 0,
+   "desyncs": 0,
+   "procs": 15,
+   "forms": 3,
+   "controls": 31,
+   "control_records": 31,
+   "generated_ctrl_names": 0,
+   "parse_error": 0,
+   "reasons": {
+    "comment_only": 75
+   },
+   "pct": 73.4
+  },
+  {
+   "name": "WINTRACE",
+   "exe_path": "work_v38/e_blind/samples/WINTRACE_ZIP/extracted/WINTRACE.EXE",
+   "vb_version": 1,
+   "archive_id": "WINTRACE_ZIP",
+   "exe_bytes": 269458,
+   "exe_sha256": "ffe4b5d995e8812ceb8c6858c83a2ede6767ac3d761003f990bb20443a114653",
+   "ne_import": "VBRUN100",
+   "detected": 1,
+   "statements": 3496,
+   "restored": 2429,
+   "comment_only": 1066,
+   "partial": 1,
+   "desyncs": 0,
+   "procs": 331,
+   "forms": 18,
+   "controls": 489,
+   "control_records": 489,
+   "generated_ctrl_names": 0,
+   "parse_error": 2,
+   "reasons": {
+    "comment_only": 1066,
+    "partial_unrestored": 1
+   },
+   "pct": 69.48
+  }
+ ]
+}

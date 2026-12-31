@@ -1,0 +1,441 @@
+
+== work_v16/blind_vb1/samples/win3_lotowin/extracted/CMDIALOG.VBX 16000 models 1 ['無 VBGetModelInfo 匯出（VB1 世代僅 VBInitCC）：資料段 MODEL 掃描（推定）']
+-- CommonDialog CMDialog parent None nprops 36
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 3, 'record_off': 364, 'name': 'Filename', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 4, 'record_off': 380, 'name': 'Filetitle', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 58, 'field4': 1, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 5, 'record_off': 396, 'name': 'DialogTitle', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 6, 'record_off': 412, 'name': 'Filter', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 12, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 7, 'record_off': 568, 'name': 'Action', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 46, 'field4': 1, 'ib_data': 24, 'default': 0, 'enum_ptr': 460, 'enum_max': 6}
+    {'index': 8, 'record_off': 428, 'name': 'DefaultExt', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 16, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 9, 'record_off': 444, 'name': 'InitDir', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 10, 'record_off': 584, 'name': 'Color', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 34, 'field4': 1, 'ib_data': 25, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 11, 'record_off': 600, 'name': 'Flags', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 34, 'field4': 1, 'ib_data': 29, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 12, 'record_off': 616, 'name': ' ', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 42, 'field4': 1, 'ib_data': 33, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 13, 'record_off': 632, 'name': 'FilterIndex', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 34, 'field4': 1, 'ib_data': 37, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 14, 'record_off': 648, 'name': 'FontSize', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 41, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 15, 'record_off': 664, 'name': 'FontName', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 43, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 16, 'record_off': 680, 'name': 'FontBold', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 47, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 17, 'record_off': 696, 'name': 'FontItalic', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 49, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 18, 'record_off': 712, 'name': 'FontStrikeThru', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 51, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 19, 'record_off': 728, 'name': 'FontUnderLine', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 53, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 20, 'record_off': 744, 'name': 'FromPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 55, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 21, 'record_off': 760, 'name': 'ToPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 57, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 22, 'record_off': 776, 'name': 'Min', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 59, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 23, 'record_off': 792, 'name': 'Max', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 61, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 24, 'record_off': 808, 'name': 'Copies', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 63, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 25, 'record_off': 824, 'name': 'hDC', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 58, 'field4': 0, 'ib_data': 65, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 26, 'record_off': 840, 'name': 'CancelError', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 67, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 27, 'record_off': 968, 'name': ' ', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 42, 'field4': 1, 'ib_data': 69, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 28, 'record_off': 856, 'name': ' ', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 8, 'field4': 2, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 29, 'record_off': 872, 'name': 'MaxFileSize', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 162, 'field4': 1, 'ib_data': 75, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 30, 'record_off': 888, 'name': '(About)', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 31, 'record_off': 904, 'name': 'HelpFile', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 77, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 32, 'record_off': 920, 'name': 'HelpCommand', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 81, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 33, 'record_off': 936, 'name': 'HelpContext', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 1, 'ib_data': 83, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 34, 'record_off': 952, 'name': 'HelpKey', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 1, 'ib_data': 85, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 35, 'record_off': 984, 'name': 'PrinterDefault', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 89, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+
+== work_v16/blind_vb3/samples/MLTLBL_ZIP/extracted/CMDIALOG.VBX 18688 models 1 ['VBGetModelInfo 匯出機器碼型式 -> MODELINFO/MODEL（證實）']
+-- CommonDialog CMDialog parent None nprops 38
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 3, 'record_off': 76, 'name': 'Filename', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 4, 'record_off': 102, 'name': 'Filetitle', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 58, 'field4': 8193, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 17408}
+    {'index': 5, 'record_off': 130, 'name': 'DialogTitle', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 6, 'record_off': 152, 'name': 'Filter', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 12, 'default': 0, 'enum_ptr': 0, 'enum_max': 17408}
+    {'index': 7, 'record_off': 332, 'name': 'Action', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 46, 'field4': 8193, 'ib_data': 24, 'default': 0, 'enum_ptr': 218, 'enum_max': 17158}
+    {'index': 8, 'record_off': 178, 'name': 'DefaultExt', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 16, 'default': 0, 'enum_ptr': 0, 'enum_max': 18688}
+    {'index': 9, 'record_off': 202, 'name': 'InitDir', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 10, 'record_off': 354, 'name': 'Color', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 34, 'field4': 65, 'ib_data': 25, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 11, 'record_off': 376, 'name': 'Flags', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 34, 'field4': 65, 'ib_data': 29, 'default': 0, 'enum_ptr': 0, 'enum_max': 8192}
+    {'index': 12, 'record_off': 394, 'name': ' ', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 42, 'field4': 8193, 'ib_data': 33, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 13, 'record_off': 422, 'name': 'FilterIndex', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 34, 'field4': 65, 'ib_data': 37, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 14, 'record_off': 446, 'name': 'FontSize', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 41, 'default': 8, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 15, 'record_off': 470, 'name': 'FontName', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 43, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 16, 'record_off': 494, 'name': 'FontBold', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 47, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 17, 'record_off': 520, 'name': 'FontItalic', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 49, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 18, 'record_off': 550, 'name': 'FontStrikeThru', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 51, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 19, 'record_off': 580, 'name': 'FontUnderLine', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 53, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 20, 'record_off': 604, 'name': 'FromPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 55, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 21, 'record_off': 626, 'name': 'ToPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 57, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 22, 'record_off': 646, 'name': 'Min', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 59, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 23, 'record_off': 666, 'name': 'Max', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 61, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 24, 'record_off': 688, 'name': 'Copies', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 63, 'default': 0, 'enum_ptr': 0, 'enum_max': 26624}
+    {'index': 25, 'record_off': 708, 'name': 'hDC', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 58, 'field4': 0, 'ib_data': 65, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 26, 'record_off': 736, 'name': 'CancelError', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 67, 'default': 0, 'enum_ptr': 0, 'enum_max': 8192}
+    {'index': 27, 'record_off': 928, 'name': ' ', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 42, 'field4': 8193, 'ib_data': 69, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 28, 'record_off': 754, 'name': ' ', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 8, 'field4': 8194, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 29, 'record_off': 782, 'name': 'MaxFileSize', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 162, 'field4': 65, 'ib_data': 75, 'default': 256, 'enum_ptr': 0, 'enum_max': 10240}
+    {'index': 30, 'record_off': 806, 'name': '(About)', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 80, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 31, 'record_off': 830, 'name': 'HelpFile', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 77, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 32, 'record_off': 858, 'name': 'HelpCommand', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 81, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 33, 'record_off': 886, 'name': 'HelpContext', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 34, 'field4': 65, 'ib_data': 83, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 34, 'record_off': 910, 'name': 'HelpKey', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 85, 'default': 0, 'enum_ptr': 0, 'enum_max': 8192}
+    {'index': 35, 'record_off': 958, 'name': 'PrinterDefault', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 89, 'default': 4294967295, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 36, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 37, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/GS.VBX 92176 models 6 ['無 VBGetModelInfo 匯出（VB1 世代僅 VBInitCC）：資料段 MODEL 掃描（推定）']
+-- VideoSoftIndexTab VSIndexTab parent None nprops 65
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+    {'index': 3, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 4, 'std_id': -8, 'name': 'Width', 'name_tier': '推定'}
+    {'index': 5, 'std_id': -9, 'name': 'Height', 'name_tier': '推定'}
+    {'index': 6, 'std_id': -39, 'name': None, 'name_tier': '未解'}
+    {'index': 7, 'std_id': -11, 'name': 'Visible', 'name_tier': '證實'}
+    {'index': 8, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 9, 'std_id': -22, 'name': None, 'name_tier': '未解'}
+    {'index': 10, 'std_id': -23, 'name': None, 'name_tier': '未解'}
+    {'index': 11, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 12, 'std_id': -13, 'name': 'Caption', 'name_tier': '證實'}
+    {'index': 13, 'std_id': -14, 'name': 'FontName', 'name_tier': '推定'}
+    {'index': 14, 'std_id': -15, 'name': 'FontBold', 'name_tier': '推定'}
+    {'index': 15, 'std_id': -16, 'name': 'FontItalic', 'name_tier': '推定'}
+    {'index': 16, 'std_id': -17, 'name': 'FontStrikethru', 'name_tier': '推定'}
+    {'index': 17, 'std_id': -18, 'name': 'FontUnderline', 'name_tier': '推定'}
+    {'index': 18, 'std_id': -19, 'name': 'FontSize', 'name_tier': '推定'}
+    {'index': 19, 'std_id': -24, 'name': None, 'name_tier': '未解'}
+    {'index': 20, 'std_id': -20, 'name': 'TabIndex', 'name_tier': '證實'}
+    {'index': 21, 'std_id': -25, 'name': None, 'name_tier': '未解'}
+    {'index': 22, 'std_id': -10, 'name': 'Enabled', 'name_tier': '證實'}
+    {'index': 23, 'std_id': -12, 'name': None, 'name_tier': '未解'}
+    {'index': 24, 'record_off': 592, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 25, 'record_off': 618, 'name': 'BackColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 0, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 26, 'record_off': 644, 'name': 'ForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 27, 'record_off': 674, 'name': 'FrontTabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 12, 'default': 16777215, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 28, 'record_off': 702, 'name': 'BackTabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 16, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 29, 'record_off': 726, 'name': 'NumTabs', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 24, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 30, 'record_off': 750, 'name': 'CurrTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 26, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 31, 'record_off': 774, 'name': 'FirstTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 28, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 32, 'record_off': 942, 'name': 'Style', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 30, 'default': 0, 'enum_ptr': 795, 'enum_max': 20489}
+    {'index': 33, 'record_off': 1024, 'name': 'Position', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 36, 'default': 1, 'enum_ptr': 966, 'enum_max': 16644}
+    {'index': 34, 'record_off': 1050, 'name': 'AutoSwitch', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 38, 'default': 1, 'enum_ptr': 0, 'enum_max': 16640}
+    {'index': 35, 'record_off': 1076, 'name': 'AutoScroll', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 40, 'default': 1, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 36, 'record_off': 1102, 'name': 'ClientTop', 'name_tier': '證實', 'type_code': 10, 'type': 'type10', 'flags': 56, 'field4': 0, 'ib_data': 42, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 37, 'record_off': 1130, 'name': 'ClientHeight', 'name_tier': '證實', 'type_code': 11, 'type': 'type11', 'flags': 56, 'field4': 0, 'ib_data': 46, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 38, 'record_off': 1156, 'name': 'ClientLeft', 'name_tier': '證實', 'type_code': 10, 'type': 'type10', 'flags': 56, 'field4': 0, 'ib_data': 50, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 39, 'record_off': 1184, 'name': 'ClientWidth', 'name_tier': '證實', 'type_code': 11, 'type': 'type11', 'flags': 56, 'field4': 0, 'ib_data': 54, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 40, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+    {'index': 41, 'std_id': -32, 'name': 'HelpContextID', 'name_tier': '推定'}
+    {'index': 42, 'record_off': 1214, 'name': 'ShowFocusRect', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 72, 'default': 1, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 43, 'record_off': 1240, 'name': 'TabCaption', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 44, 'record_off': 1268, 'name': 'TabsPerPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 74, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 45, 'record_off': 1328, 'name': 'BackSheets', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 76, 'default': 2, 'enum_ptr': 1294, 'enum_max': 21506}
+    {'index': 46, 'record_off': 1360, 'name': 'TabOutlineColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 47, 'record_off': 1388, 'name': 'BorderWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 84, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 48, 'record_off': 1416, 'name': 'BoldCurrent', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 86, 'default': 1, 'enum_ptr': 0, 'enum_max': 17408}
+    {'index': 49, 'record_off': 1440, 'name': 'DogEars', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 88, 'default': 1, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 50, 'record_off': 1576, 'name': 'MouseOver', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 51, 'record_off': 1474, 'name': 'FrontTabForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 52, 'record_off': 1600, 'name': 'MultiRow', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 90, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 53, 'record_off': 1498, 'name': 'TabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 54, 'record_off': 1524, 'name': 'TabPicture', 'name_tier': '證實', 'type_code': 12, 'type': 'Picture', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 55, 'record_off': 1550, 'name': 'TabEnabled', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 56, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 57, 'record_off': 1630, 'name': 'MultiRowOffset', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 36, 'field4': 65, 'ib_data': 92, 'default': 200, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 58, 'record_off': 1734, 'name': 'Template', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 1654, 'enum_max': 17157}
+    {'index': 59, 'record_off': 1828, 'name': 'CaptionStyle', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 1762, 'enum_max': 21508}
+    {'index': 60, 'record_off': 1854, 'name': 'TabHeight', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 36, 'field4': 65, 'ib_data': 96, 'default': 0, 'enum_ptr': 0, 'enum_max': 18176}
+    {'index': 61, 'record_off': 1876, 'name': 'GetTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 89, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 62, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 63, 'record_off': 1898, 'name': 'New3D', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 64, 'record_off': 1924, 'name': 'SetParent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+-- VideoSoftIndexTab VSIndexTab parent None nprops 65
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+    {'index': 3, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 4, 'std_id': -8, 'name': 'Width', 'name_tier': '推定'}
+    {'index': 5, 'std_id': -9, 'name': 'Height', 'name_tier': '推定'}
+    {'index': 6, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 7, 'std_id': -11, 'name': 'Visible', 'name_tier': '證實'}
+    {'index': 8, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 9, 'std_id': -22, 'name': None, 'name_tier': '未解'}
+    {'index': 10, 'std_id': -23, 'name': None, 'name_tier': '未解'}
+    {'index': 11, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 12, 'std_id': -13, 'name': 'Caption', 'name_tier': '證實'}
+    {'index': 13, 'std_id': -14, 'name': 'FontName', 'name_tier': '推定'}
+    {'index': 14, 'std_id': -15, 'name': 'FontBold', 'name_tier': '推定'}
+    {'index': 15, 'std_id': -16, 'name': 'FontItalic', 'name_tier': '推定'}
+    {'index': 16, 'std_id': -17, 'name': 'FontStrikethru', 'name_tier': '推定'}
+    {'index': 17, 'std_id': -18, 'name': 'FontUnderline', 'name_tier': '推定'}
+    {'index': 18, 'std_id': -19, 'name': 'FontSize', 'name_tier': '推定'}
+    {'index': 19, 'std_id': -24, 'name': None, 'name_tier': '未解'}
+    {'index': 20, 'std_id': -20, 'name': 'TabIndex', 'name_tier': '證實'}
+    {'index': 21, 'std_id': -25, 'name': None, 'name_tier': '未解'}
+    {'index': 22, 'std_id': -10, 'name': 'Enabled', 'name_tier': '證實'}
+    {'index': 23, 'std_id': -12, 'name': None, 'name_tier': '未解'}
+    {'index': 24, 'record_off': 592, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 25, 'record_off': 618, 'name': 'BackColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 0, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 26, 'record_off': 644, 'name': 'ForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 27, 'record_off': 674, 'name': 'FrontTabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 12, 'default': 16777215, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 28, 'record_off': 702, 'name': 'BackTabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 16, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 29, 'record_off': 726, 'name': 'NumTabs', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 24, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 30, 'record_off': 750, 'name': 'CurrTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 26, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 31, 'record_off': 774, 'name': 'FirstTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 28, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 32, 'record_off': 942, 'name': 'Style', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 30, 'default': 0, 'enum_ptr': 795, 'enum_max': 20489}
+    {'index': 33, 'record_off': 1024, 'name': 'Position', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 36, 'default': 1, 'enum_ptr': 966, 'enum_max': 16644}
+    {'index': 34, 'record_off': 1050, 'name': 'AutoSwitch', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 38, 'default': 1, 'enum_ptr': 0, 'enum_max': 16640}
+    {'index': 35, 'record_off': 1076, 'name': 'AutoScroll', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 40, 'default': 1, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 36, 'record_off': 1102, 'name': 'ClientTop', 'name_tier': '證實', 'type_code': 10, 'type': 'type10', 'flags': 56, 'field4': 0, 'ib_data': 42, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 37, 'record_off': 1130, 'name': 'ClientHeight', 'name_tier': '證實', 'type_code': 11, 'type': 'type11', 'flags': 56, 'field4': 0, 'ib_data': 46, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 38, 'record_off': 1156, 'name': 'ClientLeft', 'name_tier': '證實', 'type_code': 10, 'type': 'type10', 'flags': 56, 'field4': 0, 'ib_data': 50, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 39, 'record_off': 1184, 'name': 'ClientWidth', 'name_tier': '證實', 'type_code': 11, 'type': 'type11', 'flags': 56, 'field4': 0, 'ib_data': 54, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 40, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+    {'index': 41, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 42, 'record_off': 1214, 'name': 'ShowFocusRect', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 72, 'default': 1, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 43, 'record_off': 1240, 'name': 'TabCaption', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 44, 'record_off': 1268, 'name': 'TabsPerPage', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 74, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 45, 'record_off': 1328, 'name': 'BackSheets', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 76, 'default': 2, 'enum_ptr': 1294, 'enum_max': 21506}
+    {'index': 46, 'record_off': 1360, 'name': 'TabOutlineColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 47, 'record_off': 1388, 'name': 'BorderWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 84, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 48, 'record_off': 1416, 'name': 'BoldCurrent', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 86, 'default': 1, 'enum_ptr': 0, 'enum_max': 17408}
+    {'index': 49, 'record_off': 1440, 'name': 'DogEars', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 88, 'default': 1, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 50, 'record_off': 1576, 'name': 'MouseOver', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 51, 'record_off': 1474, 'name': 'FrontTabForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 52, 'record_off': 1600, 'name': 'MultiRow', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 90, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 53, 'record_off': 1498, 'name': 'TabColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 54, 'record_off': 1524, 'name': 'TabPicture', 'name_tier': '證實', 'type_code': 12, 'type': 'Picture', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 55, 'record_off': 1550, 'name': 'TabEnabled', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 56, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 57, 'record_off': 1630, 'name': 'MultiRowOffset', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 36, 'field4': 65, 'ib_data': 92, 'default': 200, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 58, 'record_off': 1734, 'name': 'Template', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 1654, 'enum_max': 17157}
+    {'index': 59, 'record_off': 1828, 'name': 'CaptionStyle', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 1762, 'enum_max': 21508}
+    {'index': 60, 'record_off': 1854, 'name': 'TabHeight', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 36, 'field4': 65, 'ib_data': 96, 'default': 0, 'enum_ptr': 0, 'enum_max': 18176}
+    {'index': 61, 'record_off': 1876, 'name': 'GetTab', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 89, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 62, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 63, 'record_off': 1898, 'name': 'New3D', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 64, 'record_off': 1924, 'name': 'SetParent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+-- VideoSoftElastic VSElastic parent None nprops 66
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'record_off': 4294, 'name': 'BackColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 78, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 2, 'record_off': 4320, 'name': 'ForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 82, 'default': 0, 'enum_ptr': 0, 'enum_max': 20736}
+    {'index': 3, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 4, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+    {'index': 5, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 6, 'std_id': -8, 'name': 'Width', 'name_tier': '推定'}
+    {'index': 7, 'std_id': -9, 'name': 'Height', 'name_tier': '推定'}
+    {'index': 8, 'std_id': -11, 'name': 'Visible', 'name_tier': '證實'}
+    {'index': 9, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 10, 'std_id': -22, 'name': None, 'name_tier': '未解'}
+    {'index': 11, 'std_id': -23, 'name': None, 'name_tier': '未解'}
+    {'index': 12, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 13, 'std_id': -20, 'name': 'TabIndex', 'name_tier': '證實'}
+    {'index': 14, 'std_id': -25, 'name': None, 'name_tier': '未解'}
+    {'index': 15, 'std_id': -10, 'name': 'Enabled', 'name_tier': '證實'}
+    {'index': 16, 'std_id': -12, 'name': None, 'name_tier': '未解'}
+    {'index': 17, 'std_id': -14, 'name': 'FontName', 'name_tier': '推定'}
+    {'index': 18, 'std_id': -15, 'name': 'FontBold', 'name_tier': '推定'}
+    {'index': 19, 'std_id': -16, 'name': 'FontItalic', 'name_tier': '推定'}
+    {'index': 20, 'std_id': -17, 'name': 'FontStrikethru', 'name_tier': '推定'}
+    {'index': 21, 'std_id': -18, 'name': 'FontUnderline', 'name_tier': '推定'}
+    {'index': 22, 'std_id': -19, 'name': 'FontSize', 'name_tier': '推定'}
+    {'index': 23, 'record_off': 2524, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16640}
+    {'index': 24, 'record_off': 2614, 'name': 'Align', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 36, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 2545, 'enum_max': 16645}
+    {'index': 25, 'record_off': 2828, 'name': 'AutoSizeChildren', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 2, 'default': 0, 'enum_ptr': 2646, 'enum_max': 16903}
+    {'index': 26, 'record_off': 2856, 'name': 'BorderWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 6, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 27, 'record_off': 2884, 'name': 'ChildSpacing', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 6, 'default': 6, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 28, 'record_off': 2948, 'name': 'Splitter', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 36, 'default': 0, 'enum_ptr': 2908, 'enum_max': 16897}
+    {'index': 29, 'record_off': 3118, 'name': 'BevelInner', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 8, 'default': 3, 'enum_ptr': 2974, 'enum_max': 16905}
+    {'index': 30, 'record_off': 3288, 'name': 'BevelOuter', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 10, 'default': 2, 'enum_ptr': 3144, 'enum_max': 16905}
+    {'index': 31, 'record_off': 3388, 'name': 'BevelInnerWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 14, 'default': 1, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 32, 'record_off': 3420, 'name': 'BevelOuterWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 16, 'default': 2, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 33, 'record_off': 3496, 'name': 'FloodDirection', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 18, 'default': 0, 'enum_ptr': 3450, 'enum_max': 17924}
+    {'index': 34, 'record_off': 3522, 'name': 'FloodColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 50, 'default': 192, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 35, 'record_off': 3550, 'name': 'FloodPercent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 36, 'record_off': 3574, 'name': 'Caption', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 38, 'field4': 73, 'ib_data': 88, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 37, 'record_off': 3746, 'name': 'CaptionPos', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 22, 'default': 1, 'enum_ptr': 3600, 'enum_max': 16904}
+    {'index': 38, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+    {'index': 39, 'std_id': -32, 'name': 'HelpContextID', 'name_tier': '推定'}
+    {'index': 40, 'record_off': 3916, 'name': 'BevelChildren', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 3775, 'enum_max': 16646}
+    {'index': 41, 'record_off': 3942, 'name': 'AccessKey', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 38, 'default': 0, 'enum_ptr': 0, 'enum_max': 22272}
+    {'index': 42, 'record_off': 3966, 'name': 'WordWrap', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 40, 'default': 1, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 43, 'record_off': 3994, 'name': 'MaxChildSize', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 54, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 44, 'record_off': 4022, 'name': 'MinChildSize', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 58, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 45, 'record_off': 4046, 'name': 'TagWidth', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 62, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 46, 'record_off': 4114, 'name': 'TagPosition', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 4073, 'enum_max': 21251}
+    {'index': 47, 'record_off': 4142, 'name': 'ShadowColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 66, 'default': 8421504, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 48, 'record_off': 4246, 'name': 'Style', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 28, 'default': 0, 'enum_ptr': 4163, 'enum_max': 18692}
+    {'index': 49, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 50, 'record_off': 4268, 'name': 'IntBkg', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 92, 'field4': 577, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 51, 'record_off': 4346, 'name': 'QuickPaint', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 42, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 52, 'record_off': 4376, 'name': 'FreezeElastics', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 84, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 53, 'record_off': 4400, 'name': 'TagSplit', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 44, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 54, 'record_off': 4424, 'name': 'Picture', 'name_tier': '證實', 'type_code': 12, 'type': 'Picture', 'flags': 38, 'field4': 65, 'ib_data': 96, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 55, 'record_off': 4618, 'name': 'PicturePos', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 24, 'default': 4, 'enum_ptr': 4450, 'enum_max': 16906}
+    {'index': 56, 'record_off': 4646, 'name': 'ButtonState', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 68, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 57, 'record_off': 4674, 'name': 'CornerColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 70, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 58, 'record_off': 3356, 'name': 'BevelOuterDir', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 12, 'default': 0, 'enum_ptr': 3317, 'enum_max': 16898}
+    {'index': 59, 'record_off': 4794, 'name': 'Template', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 4698, 'enum_max': 17157}
+    {'index': 60, 'record_off': 4888, 'name': 'CaptionStyle', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 94, 'default': 0, 'enum_ptr': 4822, 'enum_max': 17924}
+    {'index': 61, 'record_off': 4922, 'name': 'ForeColorDisabled', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 74, 'default': 8421504, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 62, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 63, 'record_off': 4952, 'name': 'ShowFocusRect', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 46, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 64, 'record_off': 5006, 'name': 'SetParent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 65, 'record_off': 4980, 'name': 'ShowOutline', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 48, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+-- VideoSoftElastic VSElastic parent None nprops 66
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'record_off': 4294, 'name': 'BackColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 78, 'default': 12632256, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 2, 'record_off': 4320, 'name': 'ForeColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 82, 'default': 0, 'enum_ptr': 0, 'enum_max': 20736}
+    {'index': 3, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 4, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+    {'index': 5, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 6, 'std_id': -8, 'name': 'Width', 'name_tier': '推定'}
+    {'index': 7, 'std_id': -9, 'name': 'Height', 'name_tier': '推定'}
+    {'index': 8, 'std_id': -11, 'name': 'Visible', 'name_tier': '證實'}
+    {'index': 9, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 10, 'std_id': -22, 'name': None, 'name_tier': '未解'}
+    {'index': 11, 'std_id': -23, 'name': None, 'name_tier': '未解'}
+    {'index': 12, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 13, 'std_id': -20, 'name': 'TabIndex', 'name_tier': '證實'}
+    {'index': 14, 'std_id': -25, 'name': None, 'name_tier': '未解'}
+    {'index': 15, 'std_id': -10, 'name': 'Enabled', 'name_tier': '證實'}
+    {'index': 16, 'std_id': -12, 'name': None, 'name_tier': '未解'}
+    {'index': 17, 'std_id': -14, 'name': 'FontName', 'name_tier': '推定'}
+    {'index': 18, 'std_id': -15, 'name': 'FontBold', 'name_tier': '推定'}
+    {'index': 19, 'std_id': -16, 'name': 'FontItalic', 'name_tier': '推定'}
+    {'index': 20, 'std_id': -17, 'name': 'FontStrikethru', 'name_tier': '推定'}
+    {'index': 21, 'std_id': -18, 'name': 'FontUnderline', 'name_tier': '推定'}
+    {'index': 22, 'std_id': -19, 'name': 'FontSize', 'name_tier': '推定'}
+    {'index': 23, 'record_off': 2524, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16640}
+    {'index': 24, 'record_off': 2614, 'name': 'Align', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 36, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 2545, 'enum_max': 16645}
+    {'index': 25, 'record_off': 2828, 'name': 'AutoSizeChildren', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 2, 'default': 0, 'enum_ptr': 2646, 'enum_max': 16903}
+    {'index': 26, 'record_off': 2856, 'name': 'BorderWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 6, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 27, 'record_off': 2884, 'name': 'ChildSpacing', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 6, 'default': 6, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 28, 'record_off': 2948, 'name': 'Splitter', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 36, 'default': 0, 'enum_ptr': 2908, 'enum_max': 16897}
+    {'index': 29, 'record_off': 3118, 'name': 'BevelInner', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 8, 'default': 3, 'enum_ptr': 2974, 'enum_max': 16905}
+    {'index': 30, 'record_off': 3288, 'name': 'BevelOuter', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 10, 'default': 2, 'enum_ptr': 3144, 'enum_max': 16905}
+    {'index': 31, 'record_off': 3388, 'name': 'BevelInnerWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 14, 'default': 1, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 32, 'record_off': 3420, 'name': 'BevelOuterWidth', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 38, 'field4': 65, 'ib_data': 16, 'default': 2, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 33, 'record_off': 3496, 'name': 'FloodDirection', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 18, 'default': 0, 'enum_ptr': 3450, 'enum_max': 17924}
+    {'index': 34, 'record_off': 3522, 'name': 'FloodColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 50, 'default': 192, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 35, 'record_off': 3550, 'name': 'FloodPercent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 36, 'field4': 65, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 36, 'record_off': 3574, 'name': 'Caption', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 38, 'field4': 73, 'ib_data': 88, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 37, 'record_off': 3746, 'name': 'CaptionPos', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 22, 'default': 1, 'enum_ptr': 3600, 'enum_max': 16904}
+    {'index': 38, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+    {'index': 39, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 40, 'record_off': 3916, 'name': 'BevelChildren', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 3775, 'enum_max': 16646}
+    {'index': 41, 'record_off': 3942, 'name': 'AccessKey', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 38, 'default': 0, 'enum_ptr': 0, 'enum_max': 22272}
+    {'index': 42, 'record_off': 3966, 'name': 'WordWrap', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 40, 'default': 1, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 43, 'record_off': 3994, 'name': 'MaxChildSize', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 54, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 44, 'record_off': 4022, 'name': 'MinChildSize', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 58, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 45, 'record_off': 4046, 'name': 'TagWidth', 'name_tier': '證實', 'type_code': 9, 'type': 'type9', 'flags': 38, 'field4': 65, 'ib_data': 62, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 46, 'record_off': 4114, 'name': 'TagPosition', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 4073, 'enum_max': 21251}
+    {'index': 47, 'record_off': 4142, 'name': 'ShadowColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 66, 'default': 8421504, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 48, 'record_off': 4246, 'name': 'Style', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 28, 'default': 0, 'enum_ptr': 4163, 'enum_max': 18692}
+    {'index': 49, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 50, 'record_off': 4268, 'name': 'IntBkg', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 92, 'field4': 577, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 51, 'record_off': 4346, 'name': 'QuickPaint', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 65, 'ib_data': 42, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 52, 'record_off': 4376, 'name': 'FreezeElastics', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 84, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 53, 'record_off': 4400, 'name': 'TagSplit', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 44, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 54, 'record_off': 4424, 'name': 'Picture', 'name_tier': '證實', 'type_code': 12, 'type': 'Picture', 'flags': 38, 'field4': 65, 'ib_data': 96, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 55, 'record_off': 4618, 'name': 'PicturePos', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 24, 'default': 4, 'enum_ptr': 4450, 'enum_max': 16906}
+    {'index': 56, 'record_off': 4646, 'name': 'ButtonState', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 68, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 57, 'record_off': 4674, 'name': 'CornerColor', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 70, 'default': 0, 'enum_ptr': 0, 'enum_max': 21504}
+    {'index': 58, 'record_off': 3356, 'name': 'BevelOuterDir', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 12, 'default': 0, 'enum_ptr': 3317, 'enum_max': 16898}
+    {'index': 59, 'record_off': 4794, 'name': 'Template', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 4698, 'enum_max': 17157}
+    {'index': 60, 'record_off': 4888, 'name': 'CaptionStyle', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 65, 'ib_data': 94, 'default': 0, 'enum_ptr': 4822, 'enum_max': 17924}
+    {'index': 61, 'record_off': 4922, 'name': 'ForeColorDisabled', 'name_tier': '證實', 'type_code': 5, 'type': 'Color', 'flags': 38, 'field4': 65, 'ib_data': 74, 'default': 8421504, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 62, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 63, 'record_off': 4952, 'name': 'ShowFocusRect', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 46, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 64, 'record_off': 5006, 'name': 'SetParent', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 65, 'record_off': 4980, 'name': 'ShowOutline', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 48, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+-- VideoSoftAwk VSAwk parent None nprops 28
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -37, 'name': None, 'name_tier': '未解'}
+    {'index': 3, 'std_id': -38, 'name': None, 'name_tier': '未解'}
+    {'index': 4, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 5, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 6, 'record_off': 5536, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 7, 'record_off': 5560, 'name': 'FileName', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 8, 'record_off': 5578, 'name': 'F', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19456}
+    {'index': 9, 'record_off': 5596, 'name': 'L', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 46, 'field4': 0, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 10, 'record_off': 5614, 'name': 'FS', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 11, 'record_off': 5676, 'name': 'Case', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 34, 'field4': 65, 'ib_data': 12, 'default': 0, 'enum_ptr': 5634, 'enum_max': 16642}
+    {'index': 12, 'record_off': 5744, 'name': 'Action', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 5698, 'enum_max': 17666}
+    {'index': 13, 'record_off': 5766, 'name': 'Error', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 14, 'default': 0, 'enum_ptr': 0, 'enum_max': 20992}
+    {'index': 14, 'record_off': 5784, 'name': 'RN', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 56, 'field4': 0, 'ib_data': 16, 'default': 0, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 15, 'record_off': 5802, 'name': 'NF', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 16, 'record_off': 5830, 'name': 'PercentDone', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 17, 'record_off': 5854, 'name': 'CurrPos', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 46, 'field4': 0, 'ib_data': 26, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 18, 'record_off': 5878, 'name': 'FieldAt', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 73, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 19, 'record_off': 5900, 'name': 'PosAt', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 73, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 20, 'record_off': 5928, 'name': 'MatchQuotes', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 30, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 21, 'record_off': 5974, 'name': 'FileType', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 34, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 5952, 'enum_max': 17921}
+    {'index': 22, 'record_off': 6002, 'name': 'FilterQuotes', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 23, 'record_off': 6022, 'name': 'Val', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 24, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 25, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 26, 'record_off': 6046, 'name': 'FindLine', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 27, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+-- VideoSoftAwk VSAwk parent None nprops 28
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -2, 'name': 'Index', 'name_tier': '證實'}
+    {'index': 2, 'std_id': -6, 'name': 'Left', 'name_tier': '證實（幾何槽）'}
+    {'index': 3, 'std_id': -7, 'name': 'Top', 'name_tier': '推定'}
+    {'index': 4, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 5, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 6, 'record_off': 5536, 'name': '(About)', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 4, 'field4': 4, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 7, 'record_off': 5560, 'name': 'FileName', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 34, 'field4': 65, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 8, 'record_off': 5578, 'name': 'F', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19456}
+    {'index': 9, 'record_off': 5596, 'name': 'L', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 46, 'field4': 0, 'ib_data': 8, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 10, 'record_off': 5614, 'name': 'FS', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 38, 'field4': 65, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 11, 'record_off': 5676, 'name': 'Case', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 34, 'field4': 65, 'ib_data': 12, 'default': 0, 'enum_ptr': 5634, 'enum_max': 16642}
+    {'index': 12, 'record_off': 5744, 'name': 'Action', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 68, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 5698, 'enum_max': 17666}
+    {'index': 13, 'record_off': 5766, 'name': 'Error', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 14, 'default': 0, 'enum_ptr': 0, 'enum_max': 20992}
+    {'index': 14, 'record_off': 5784, 'name': 'RN', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 56, 'field4': 0, 'ib_data': 16, 'default': 0, 'enum_ptr': 0, 'enum_max': 19968}
+    {'index': 15, 'record_off': 5802, 'name': 'NF', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 56, 'field4': 0, 'ib_data': 20, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 16, 'record_off': 5830, 'name': 'PercentDone', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 17, 'record_off': 5854, 'name': 'CurrPos', 'name_tier': '證實', 'type_code': 3, 'type': 'Long', 'flags': 46, 'field4': 0, 'ib_data': 26, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 18, 'record_off': 5878, 'name': 'FieldAt', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 73, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 20480}
+    {'index': 19, 'record_off': 5900, 'name': 'PosAt', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 73, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 19712}
+    {'index': 20, 'record_off': 5928, 'name': 'MatchQuotes', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 30, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 21, 'record_off': 5974, 'name': 'FileType', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 34, 'field4': 65, 'ib_data': 32, 'default': 0, 'enum_ptr': 5952, 'enum_max': 17921}
+    {'index': 22, 'record_off': 6002, 'name': 'FilterQuotes', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 38, 'field4': 65, 'ib_data': 34, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 23, 'record_off': 6022, 'name': 'Val', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 24, 'record_off': 84, 'name': 'Version', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 25, 'record_off': 108, 'name': 'ConvInfo', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 24, 'field4': 514, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 26, 'record_off': 6046, 'name': 'FindLine', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 12, 'field4': 512, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 0}
+    {'index': 27, 'std_id': -3, 'name': 'Tag', 'name_tier': '推定'}
+
+== work_v15/blind/samples/QDLR207_ZIP/extracted/QPRO200.DLL 57824 models 0 []
+
+== work_v16/blind_vb3/samples/MLTLBL_ZIP/extracted/CSPICT.VBX 32000 models 1 ['無 VBGetModelInfo 匯出（VB1 世代僅 VBInitCC）：資料段 MODEL 掃描（推定）']
+-- CSPict CSPict parent None nprops 30
+    {'index': 0, 'std_id': -1, 'name': 'Name', 'name_tier': '證實'}
+    {'index': 1, 'std_id': -37, 'name': None, 'name_tier': '未解'}
+    {'index': 2, 'std_id': -38, 'name': None, 'name_tier': '未解'}
+    {'index': 3, 'std_id': -21, 'name': None, 'name_tier': '未解'}
+    {'index': 4, 'std_id': -26, 'name': None, 'name_tier': '未解'}
+    {'index': 5, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 6, 'record_off': 16, 'name': 'AcceptFiles', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 34, 'field4': 1, 'ib_data': 2, 'default': 0, 'enum_ptr': 0, 'enum_max': 16640}
+    {'index': 7, 'record_off': 44, 'name': 'ScrollBars', 'name_tier': '證實', 'type_code': 4, 'type': 'Boolean', 'flags': 166, 'field4': 1, 'ib_data': 4, 'default': 0, 'enum_ptr': 0, 'enum_max': 21248}
+    {'index': 8, 'record_off': 72, 'name': 'HLargeChange', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 6, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 9, 'record_off': 102, 'name': 'VLargeChange', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 10, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 10, 'record_off': 132, 'name': 'HSmallChange', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 14, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 11, 'record_off': 162, 'name': 'VSmallChange', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 18, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 12, 'record_off': 192, 'name': 'HValue', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 22, 'default': 0, 'enum_ptr': 0, 'enum_max': 18432}
+    {'index': 13, 'record_off': 216, 'name': 'VValue', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 26, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 14, 'record_off': 240, 'name': 'VirtualWidth', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 30, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 15, 'record_off': 270, 'name': 'VirtualHeight', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 70, 'field4': 1, 'ib_data': 34, 'default': 0, 'enum_ptr': 0, 'enum_max': 22016}
+    {'index': 16, 'record_off': 300, 'name': 'BackGroundBrush', 'name_tier': '證實', 'type_code': 12, 'type': 'Picture', 'flags': 162, 'field4': 1, 'ib_data': 38, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 17, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 18, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 19, 'record_off': 386, 'name': 'DropFile', 'name_tier': '證實', 'type_code': 1, 'type': 'String', 'flags': 89, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17408}
+    {'index': 20, 'record_off': 412, 'name': 'BitmapHeight', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 21, 'record_off': 442, 'name': 'BitmapWidth', 'name_tier': '證實', 'type_code': 7, 'type': 'Single（推定）', 'flags': 80, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 16896}
+    {'index': 22, 'record_off': 470, 'name': 'hInstance', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 88, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 26624}
+    {'index': 23, 'record_off': 496, 'name': 'CustomCursor', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 89, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 24, 'record_off': 526, 'name': 'ControlCursor', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 77, 'field4': 0, 'ib_data': 0, 'default': 0, 'enum_ptr': 0, 'enum_max': 17152}
+    {'index': 25, 'record_off': 556, 'name': 'FormCursor', 'name_tier': '證實', 'type_code': 2, 'type': 'Integer', 'flags': 42, 'field4': 0, 'ib_data': 44, 'default': 0, 'enum_ptr': 0, 'enum_max': 17920}
+    {'index': 26, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 27, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 28, 'std_id': -31, 'name': None, 'name_tier': '未解'}
+    {'index': 29, 'record_off': 584, 'name': 'BorderEffect', 'name_tier': '證實', 'type_code': 6, 'type': 'Enum', 'flags': 38, 'field4': 1, 'ib_data': 50, 'default': 0, 'enum_ptr': 613, 'enum_max': 16898}

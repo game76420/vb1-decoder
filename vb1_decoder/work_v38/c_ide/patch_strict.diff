@@ -1,0 +1,138 @@
+--- backup_strict_v37.py	2026-12-31 04:56:20.219548169 +0000
++++ strict_checker_v38.py	2026-12-31 05:51:03.287152573 +0000
+@@ -309,7 +309,7 @@
+         if "ProjWinSize" in meta: chk("mak_projwinsize_format",bool(re.fullmatch(r"-?\d+,-?\d+,-?\d+,-?\d+",meta["ProjWinSize"])),meta["ProjWinSize"])
+         if "ProjWinShow" in meta: chk("mak_projwinshow_format",meta["ProjWinShow"].isdigit(),meta["ProjWinShow"])
+         if "ExeName" in meta: chk("mak_exename_format",meta["ExeName"].upper().endswith((".EXE",".SCR")),meta["ExeName"])
+-    roots=[]
++    roots=[]; _all_ctrl_names=set()  # v38-C 專案層名稱唯一
+     for fname in form_files:
+         path=os.path.join(out_dir,fname)
+         if not os.path.isfile(path): continue
+@@ -362,12 +362,20 @@
+                         f"{fname} menu parent {stack[-1][0]}")
+                 if depth==0: root=(cls,name)
+                 names.setdefault(name.lower(),[]).append(cls)
+-                stack.append([cls,set(),name,None])
++                stack.append([cls,set(),name,None,{}])
+                 depth+=1; continue
+             if s=="End":
+                 depth-=1; chk("frm_end_balance",depth>=0,fname+" End underflow")
+                 if stack:
+                     _n=stack.pop(); nodes.append((_n[2].lower(),_n[0],_n[3]))
++                    if _n[0].rsplit(".",1)[-1] in ("HScrollBar","VScrollBar"):
++                        def _sg(k,dv,_p=_n[4]):
++                            _v=_p.get(k,"").split("'")[0].strip()
++                            return int(_v) if re.fullmatch(r"-?\d+",_v) else dv
++                        _mn,_mx,_vv=_sg("Min",0),_sg("Max",32767),_sg("Value",0)
++                        chk("frm_scrollbar_value_in_range",
++                            min(_mn,_mx)<=_vv<=max(_mn,_mx),
++                            f"{fname} {_n[0]} {_n[2]} Min={_mn} Max={_mx} Value={_vv}")
+                 if depth==0 and root: design_done=True
+                 continue
+             if s.startswith("BeginProperty"):
+@@ -380,7 +388,7 @@
+                     builtin=parent.startswith("VB.") or parent in ("Form","MDIForm","PictureBox","Label","Frame","CheckBox","OptionButton","ComboBox","ListBox","TextBox","CommandButton","Timer","DriveListBox","DirListBox","FileListBox","Shape","Line","Image","Data","OLE","Menu")
+                     has_guid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" in s.upper()
+                     chk("frm_font_guid_rule",has_guid!=builtin,f"{fname} Font GUID parent={parent} has={has_guid}")
+-                stack.append(["BeginProperty",set(),parts[1] if len(parts)>1 else "",None])
++                stack.append(["BeginProperty",set(),parts[1] if len(parts)>1 else "",None,{}])
+                 depth+=1; continue
+             if s=="EndProperty":
+                 depth-=1
+@@ -400,7 +408,7 @@
+                 chk("prop_name_ident",not prop.startswith("prop_"),f"{fname} leaked {prop}")
+                 if stack:
+                     chk("frm_no_duplicate_props",prop not in stack[-1][1],f"{fname} dup {stack[-1][0]}.{prop}")
+-                    stack[-1][1].add(prop)
++                    stack[-1][1].add(prop); stack[-1][4][prop]=val
+                     if prop=="Index": stack[-1][3]=val.split("'")[0].strip()
+                 if stack and stack[-1][0] in ("Menu","VB.Menu"):  # SSMenu 等 VBX 自訂選單幾何屬性合法 (BONDS 證據)
+                     chk("menu_prop_known",prop in _MENU_PROPS,
+@@ -482,15 +490,38 @@
+                     if prop=="MaxLength" and _cls.rsplit(".",1)[-1]=="TextBox":
+                         chk("frm_maxlength_max",_iv<=65535,
+                             f"{fname} {_cls}.MaxLength={_v0}")
++                    # v38-C: 值域擴項 (313支稽核 audit_fields_v38:
++                    # Charset 全0、Small/LargeChange 2..5000、
++                    # 捲軸 Min/Max/Value -5000..30000、DrawWidth
++                    # 2..100、BorderWidth 2..11; 公開規格對照)
++                    if _cls.rsplit(".",1)[-1] in ("HScrollBar","VScrollBar"):
++                        if prop in ("SmallChange","LargeChange"):
++                            chk("frm_scrollbar_change_range",
++                                1<=_iv<=32767,
++                                f"{fname} {_cls}.{prop}={_v0}")
++                        if prop in ("Min","Max","Value"):
++                            chk("frm_scrollbar_minmax_int16",
++                                -32768<=_iv<=32767,
++                                f"{fname} {_cls}.{prop}={_v0}")
++                    if prop=="DrawWidth":
++                        chk("frm_drawwidth_range",1<=_iv<=32767,
++                            f"{fname} {_cls}.DrawWidth={_v0}")
++                    if prop=="BorderWidth":
++                        chk("frm_borderwidth_range",1<=_iv<=32767,
++                            f"{fname} {_cls}.BorderWidth={_v0}")
+                 # v37-C: TabIndex/Index 全類別 (含 VBX) 非負/唯一
+                 if re.fullmatch(r"-?\d+",_v0) and prop in ("TabIndex","Index"):
+                     _iv2=int(_v0)
+                     if prop=="TabIndex":
+                         chk("frm_tabindex_nonneg",_iv2>=0,
+                             f"{fname} {_cls}.TabIndex={_v0}")
++                        chk("frm_tabindex_max",_iv2<=32767,
++                            f"{fname} {_cls}.TabIndex={_v0}")
+                     else:
+                         chk("frm_index_nonneg",_iv2>=0,
+                             f"{fname} {_cls}.Index={_v0}")
++                        chk("frm_index_max",_iv2<=32767,
++                            f"{fname} {_cls}.Index={_v0}")
+                         _ik=(stack[-1][2].lower(),_iv2) if stack else None
+                         chk("frm_index_unique",_ik not in _seen_index,
+                             f"{fname} dup {_cls} Index={_v0}")
+@@ -595,6 +626,7 @@
+         chk("frm_line_length",
+             all(len(x.rstrip("\r"))<=1024 for x in flines),
+             fname+" line>1024")
++        _all_ctrl_names.update(names)
+         chk("frm_control_name_count",len(names)<=254,
+             f"{fname} control names {len(names)}>254")
+         chk("frm_blocks_closed",depth==0,f"{fname} depth={depth}")
+@@ -742,7 +774,10 @@
+             _cs=re.search(r"(?m)^\s*Charset\s*=\s*(\S+)",_fm.group(1))
+             if _cs: chk("font_charset_numeric",_cs.group(1).isdigit(),
+                         fname+" Charset "+_cs.group(1))
+-        for _bm in re.finditer(r"(?m)^\s*(Enabled|Visible|Checked|Underline|Italic|Strikethrough|AutoSize|WordWrap|MultiLine|Locked|TabStop|Cancel|Default|ClipControls|ControlBox|MaxButton|MinButton|Stretch|Sorted|WindowList|NegotiatePosition|KeyPreview|AutoRedraw|FontTransparent|MDIChild)\s*=\s*(-?\d+)\s*('.*)?$",text):
++            if _cs and _cs.group(1).isdigit():
++                chk("font_charset_range",0<=int(_cs.group(1))<=255,
++                    fname+" Charset "+_cs.group(1))
++        for _bm in re.finditer(r"(?m)^\s*(Enabled|Visible|Checked|Underline|Italic|Strikethrough|AutoSize|WordWrap|MultiLine|Locked|TabStop|Cancel|Default|ClipControls|ControlBox|MaxButton|MinButton|Stretch|Sorted|WindowList|KeyPreview|AutoRedraw|FontTransparent|MDIChild|NegotiateMenus|ShowInTaskbar|Moveable|HideSelection|CausesValidation|WhatsThisHelp|IntegralHeight)\s*=\s*(-?\d+)\s*('.*)?$",text):
+             chk("frm_boolean_value",_bm.group(2) in ("-1","0"),f"{fname} {_bm.group(1)}={_bm.group(2)}")
+         for _am in re.finditer(r"(?m)^Attribute (\w+)",text):
+             chk("frm_attribute_known",_am.group(1) in
+@@ -881,6 +916,27 @@
+             chk("frx_no_orphan",_f.lower() in referenced_frx,"orphan FRX "+_f)
+     for _g in frm_object_guids:
+         chk("frm_object_in_vbp",_g in vbp_object_guids,"FRM Object not in VBP "+_g)
++    # v38-C: 專案層名稱唯一 (每專案各計1項避免灌分母; 模組名:
++    # VBP Module= 名 / BAS Attribute VB_Name / MAK 以 BAS 檔名
++    # stem 為代理明標; 稽核 audit_fields_v38 碰撞 0)
++    _mod_names=set()
++    for _bf in bas_files:
++        _mod_names.add(os.path.splitext(os.path.basename(_bf))[0].lower())
++        if _bf in bas_module_names:
++            _mod_names.add(bas_module_names[_bf].lower())
++        _bp=os.path.join(out_dir,_bf)
++        if os.path.isfile(_bp):
++            _bt=_decode_text(open(_bp,"rb").read())
++            _bm=re.search(r'Attribute VB_Name = "([^"]+)"',_bt)
++            if _bm: _mod_names.add(_bm.group(1).lower())
++    _root_set={x.lower() for x in roots}
++    chk("proj_form_module_name_unique",
++        not (_root_set & _mod_names),
++        "form/module same name "+str(_root_set & _mod_names))
++    chk("proj_control_module_name_unique",
++        not ((_all_ctrl_names-_root_set) & _mod_names),
++        "control/module same name "+
++        str((_all_ctrl_names-_root_set) & _mod_names))
+     total=sum(c["total"] for c in checks.values()); ok=sum(c["ok"] for c in checks.values())
+     return {"project_file":pf,"target":"VB6" if is_vbp else "VB2/VB3","meta":meta,
+             "roots":roots,"checks":checks,"errors":errors,

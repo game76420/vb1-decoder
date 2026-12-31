@@ -1,0 +1,107 @@
+LOAD_DESC_C marker sites by operand class/callee proven type:
+  ('frame=6', 'Integer', True) 254
+  ('caller_param', 'Integer', True) 192
+  ('caller_param', 'String', False) 3
+  ('caller_param', 'unproven', None) 2
+caller_param forwarding examples:
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc4', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc4', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc5', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc5', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc6', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc6', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc7', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc7', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc8', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc8', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc9', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc9', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc10', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc10', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc11', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc11', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc12', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc12', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc13', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc13', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc14', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc14', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc15', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc15', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc16', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc16', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc17', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc17', 3, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 1, 'Integer', True, '->', 'seg5_Proc18', 1, 'Integer', True)
+  ('3DXWD.EXE', 'XView_Proc7', 2, 'Integer', True, '->', 'seg5_Proc18', 3, 'Integer', True)
+forwarding both-proven equality: {('Integer', True, 'Integer', True): 183}
+forwarding callee-proven caller-unproven sites:
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc32', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc35', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc30', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc31', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc33', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc34', 5, 'Integer', True)
+  ('Spades27', 'seg5_Proc16', 4, '->', 'seg5_Proc35', 5, 'Integer', True)
+  ('Measures11', 'seg5_Proc22', 1, '->', 'seg5_Proc24', 1, 'String', False)
+  ('Measures11', 'seg5_Proc25', 1, '->', 'seg5_Proc24', 1, 'String', False)
+  ('Measures11', 'seg5_Proc25', 1, '->', 'seg5_Proc24', 1, 'String', False)
+  ('Measures11', 'seg5_Proc36', 1, '->', 'seg5_Proc35', 1, 'Integer', True)
+  ('Measures11', 'seg5_Proc43', 1, '->', 'seg5_Proc42', 1, 'Integer', True)
+array elem addr marker tag vs callee type: {(1, 'Integer'): 126, (1, 'Variant'): 20, (0, 'unproven'): 1, (6, 'Variant'): 1, (2, 'Long'): 4, (7, 'String'): 11, (3, 'Single'): 11, (1, 'Single'): 2, (1, 'String'): 1, (0, 'Integer'): 25, (0, 'String'): 24}
+
+patterns proven:
+  ('DESC_C+CALL(last?)', 'Integer', True) 44
+  ('LOCAL_LONG+PUSH_STRING_LIT', 'String', False) 26
+  ('LOCAL_LONG+CALL_PROC_B', 'Integer', True) 19
+  ('LOCAL_LONG+TAG_STRING', 'String', False) 15
+  ('LOCAL_LONG+CALL_PROC', 'Integer', True) 12
+  ('LOCAL_LONG+CALL_PROC_C', 'Integer', True) 10
+  ('LOCAL_LONG+UCASE_FN', 'String', False) 10
+  ('LOCAL_LONG+PUSH_0B', 'Integer', True) 10
+  ('LOCAL_LONG+LOAD_LOCAL_INT_B', 'String', False) 9
+  ('LOCAL_LONG+LEN_FN', 'String', False) 8
+  ('LOCAL_LONG+DECLARE_FARCALL', 'String', False) 8
+  ('LOCAL_LONG+PUSH_1', 'String', False) 7
+  ('LOCAL_LONG+LOAD_LOCAL_LONG', 'Integer', True) 7
+  ('LOCAL_LONG+CALL_PROC', 'String', False) 6
+  ('LOCAL_LONG+PUSH_1', 'Integer', True) 5
+  ('LOCAL_LONG+LOAD_GLOBAL_ADDR', 'Integer', True) 5
+  ('LOCAL_LONG+LOAD_GLOBAL_ADDR_B', 'Integer', True) 5
+  ('LOCAL_LONG+LOAD_GLOBAL_ADDR', 'String', False) 5
+  ('DESC_C+LOAD_LOCAL_INT', 'String', False) 5
+  ('LOCAL_LONG+LOAD_LOCAL_VARIANT_ADDR', 'String', False) 4
+  ('LOCAL_LONG+RTRIM_FN', 'String', False) 4
+  ('LOCAL_LONG+CALL_PROC', 'Variant', True) 3
+  ('LOCAL_LONG+CALL_DESC', 'Integer', True) 3
+  ('LOCAL_LONG+PUSH_0B', 'String', False) 3
+  ('LOCAL_LONG+PUSH_IMM16', 'String', False) 2
+  ('LOCAL_LONG+STR_CONCAT', 'String', False) 2
+  ('LOCAL_LONG+DIR_FN', 'String', False) 2
+  ('LOCAL_LONG+VARIANT_CMP', 'String', False) 2
+  ('LOCAL_LONG+LOAD_GLOBAL_INT_DEREF', 'String', False) 2
+  ('LOCAL_LONG+LOAD_LOCAL_INT', 'String', False) 2
+  ('LOCAL_LONG+PUSH_2', 'Integer', True) 2
+  ('LOCAL_LONG+CALL_PROC', 'Integer', False) 2
+  ('LOCAL_LONG+VAL_FN', 'String', False) 2
+  ('LOCAL_LONG+PUSH_2', 'String', False) 2
+  ('LOCAL_LONG+LOAD_LOCAL_LONG', 'String', False) 2
+  ('DESC_C+LOAD_LOCAL_INT', 'Integer', True) 2
+  ('LOCAL_LONG+LOAD_LOCAL_STRING_DEREF', 'Integer', True) 1
+  ('LOCAL_LONG+DUP_SELECT_B', 'String', False) 1
+  ('LOCAL_LONG+PRINT_ITEM_STRING_SEMI', 'String', False) 1
+  ('LOCAL_LONG+MSGBOX_STMT', 'String', False) 1
+  ('LOCAL_LONG+ARG_FRAME_CALL_B', 'Integer', True) 1
+  ('LOCAL_LONG+LOAD_GLOBAL_INT', 'String', False) 1
+  ('LOCAL_LONG+LOAD_DESC_STRING_FAR', 'Integer', True) 1
+  ('DESC_C+DESC_C+strbin/filecopy', 'String', False) 1
+  ('DESC_C+LOAD_LOCAL_INT', 'String', None) 1
+patterns unproven:
+  DESC_C+ASSIGN_REF_MODE7 1 [('3DXWD.EXE', 'Message_Proc4', 2, ['ASSIGN_REF_MODE7', 'BOS'])]
+  LOCAL_LONG+LOAD_GLOBAL_ADDR 5 [('GroceryManager202', 'seg4_Proc2', 1, ['LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR']), ('GroceryManager202', 'seg4_Proc13', 1, ['LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR']), ('GroceryManager202', 'seg4_Proc22', 2, ['LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR']), ('GroceryManager202', 'seg4_Proc40', 2, ['LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR']), ('GroceryManager202', 'seg4_Proc46', 1, ['LOAD_GLOBAL_ADDR', 'LOAD_GLOBAL_ADDR'])]
+  LOCAL_LONG+PUSH_0B 1 [('GroceryManager202', 'seg4_Proc32', 1, ['PUSH_0B', 'STORE_LOCAL_ADDR'])]
+  LOCAL_LONG+LOAD_LOCAL_LONG 1 [('GroceryManager202', 'seg4_Proc45', 2, ['LOAD_LOCAL_LONG', 'LOAD_DESC_ADDR'])]
+  LOCAL_LONG+LOAD_DESC_ADDR 1 [('GroceryManager202', 'seg4_Proc45', 1, ['LOAD_DESC_ADDR', 'LOAD_GLOBAL_INT_DEREF'])]
+  DESC_C+DESC_C+strbin/filecopy 1 [('GradeBook302', 'seg4_Proc11', 1, ['LOAD_DESC_C', 'FILECOPY_STMT'])]
+  DESC_C+LOAD_LOCAL_INT 1 [('GradeBook302', 'seg5_Proc19', 1, ['LOAD_LOCAL_INT', 'LOAD_DESC_FARREF'])]
+  DESC_C+CALL(last?) 2 [('Measures11', 'seg5_Proc22', 1, ['CALL_PROC_C', 'STORE_LOCAL_INT_C']), ('Measures11', 'seg5_Proc25', 1, ['CALL_PROC_C', 'STORE_LOCAL_INT_C'])]

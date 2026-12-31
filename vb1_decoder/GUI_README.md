@@ -1,4 +1,6 @@
-# VB1/VB2/VB3 萬用解碼器 — 繁體中文 GUI 介面
+# VB1–VB4 16-bit 萬用解碼器 v38（第三十八輪）— 繁體中文 GUI 介面
+
+VB4 16-bit（VB40016）為 **partial**：容器/表單/控制項解析與表單預覽、偽 Basic 骨架（明標 p-code 程序體未解），p-code 敘述解碼 0%，不與 VB1–VB3 敘述口徑混算。
 
 `vb1_gui.py` 是解碼核心 `vb1_decoder.py` 的圖形介面，純 Python
 標準函式庫 tkinter/ttk，不依賴 pip 套件。介面全繁體中文。
@@ -9,7 +11,7 @@
 ## 啟動方式
 
 Windows：解壓到全新資料夾（勿覆蓋舊版），雙擊根目錄
-`啟動GUI.bat`，確認視窗標題含「v37（第三十七輪）」；
+`啟動GUI.bat`，確認視窗標題含「v38（第三十八輪）」；
 標題無版號即開到舊版。詳見根目錄 `先看我.txt`。
 
 ```bash
@@ -29,9 +31,9 @@ python3 vb1_gui.py <VB程式.exe>
 
 ## 功能
 
-- **開啟 VB1/VB2/VB3 程式**：檔案選擇對話框選 .exe；選檔即由
-  NE import 判定版本（狀態列顯示 VB1/VB2/VB3），自動尋找 exe
-  同目錄對應 `vbrun100/200/300.dll`（不分大小寫）填入 Runtime
+- **開啟 VB1–VB4 16-bit 程式**：檔案選擇對話框選 .exe；選檔即由
+  NE import 判定版本（狀態列顯示 VB1/VB2/VB3/VB4 16-bit），自動尋找 exe
+  同目錄對應 `vbrun100/200/300/vb40016.dll`（不分大小寫）填入 Runtime
   欄，也可手動指定；配錯版 runtime 不使用並在總覽警告。
   VB1 留空且找不到時以內建表解碼並明示覆蓋率可能降低；
   VB2/VB3 無 runtime 時 token 層未解碼、完成度歸零。

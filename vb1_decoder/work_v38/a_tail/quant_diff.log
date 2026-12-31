@@ -1,0 +1,26 @@
+all458 680283 / 719128 94.6 -> 680519 / 719129 94.63 desync 0 0
+all437 657482 / 695093 94.59 -> 657482 / 695093 94.59 desync 0 0
+blind37 22801 / 24035 94.87 -> 23037 / 24036 95.84 desync 0 0
+all458_VB1 164426 / 202079 81.37 -> 164426 / 202079 81.37 desync 0 0
+all458_VB2 243902 / 244627 99.7 -> 244138 / 244628 99.8 desync 0 0
+all458_VB3 271955 / 272422 99.83 -> 271955 / 272422 99.83 desync 0 0
+blind37_VB2 13064 / 13339 97.94 -> 13300 / 13340 99.7 desync 0 0
+blind37_VB3 6675 / 6700 99.63 -> 6675 / 6700 99.63 desync 0 0
+reason diffs:
+  family 250 -> 0
+  underflow:binop 114 -> 29
+  unknown 70 -> 0
+  underflow:dateserial 20 -> 0
+  underflow:date_part 19 -> 0
+  underflow:call_arg 14 -> 0
+  underflow:str_fn 6 -> 0
+  underflow:fbinop 5 -> 1
+  underflow:store 7 -> 4
+  underflow:format 3 -> 1
+  underflow:prop_set_val 2 -> 0
+  underflow:variant_op 1 -> 0
+  explicit:DISPATCH_93_GUESS 1 -> 2
+improve ('WALLPIX', 'v37blind21') 911 -> 988 / 995 -> 995
+improve ('T&C40', 'v37blind21') 5616 -> 5775 / 5787 -> 5788
+denom ('T&C40', 'v37blind21') 5787 -> 5788
+improved 2 regressed 0 denom_changed 1 errors []
