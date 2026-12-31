@@ -1,0 +1,96 @@
+{
+ "pkg": "pkg_before",
+ "counters": {
+  "samples": 11,
+  "forms": 56,
+  "pictures": 79,
+  "instances": 1260,
+  "nonvisual": 8,
+  "visual": 1104,
+  "menus": 148
+ },
+ "preview": {
+  "preview_forms": 56,
+  "preview_controls": 1260,
+  "prev_geometry": 1061,
+  "prev_drawable": 1061,
+  "prev_caption": 939
+ },
+ "dimensions": {
+  "coord": {
+   "denominator": 1104,
+   "proven": 0,
+   "inferred": 1099,
+   "unresolved": 5,
+   "proven_pct": 0.0,
+   "coverage_pct": 99.55
+  },
+  "size": {
+   "denominator": 1104,
+   "proven": 0,
+   "inferred": 1099,
+   "unresolved": 5,
+   "proven_pct": 0.0,
+   "coverage_pct": 99.55
+  },
+  "caption": {
+   "denominator": 839,
+   "proven": 797,
+   "inferred": 42,
+   "unresolved": 0,
+   "proven_pct": 94.99,
+   "coverage_pct": 100.0
+  },
+  "color": {
+   "denominator": 1160,
+   "proven": 0,
+   "inferred": 0,
+   "unresolved": 1160,
+   "proven_pct": 0.0,
+   "coverage_pct": 0.0
+  },
+  "font": {
+   "denominator": 1015,
+   "proven": 0,
+   "inferred": 0,
+   "unresolved": 1015,
+   "proven_pct": 0.0,
+   "coverage_pct": 0.0
+  },
+  "border": {
+   "denominator": 814,
+   "proven": 0,
+   "inferred": 0,
+   "unresolved": 814,
+   "proven_pct": 0.0,
+   "coverage_pct": 0.0
+  },
+  "zorder": {
+   "denominator": 1104,
+   "proven": 0,
+   "inferred": 1061,
+   "unresolved": 43,
+   "proven_pct": 0.0,
+   "coverage_pct": 96.11
+  },
+  "picture": {
+   "denominator": 79,
+   "proven": 0,
+   "inferred": 79,
+   "unresolved": 0,
+   "proven_pct": 0.0,
+   "coverage_pct": 100.0
+  },
+  "menu": {
+   "denominator": 148,
+   "proven": 142,
+   "inferred": 6,
+   "unresolved": 0,
+   "proven_pct": 95.95,
+   "coverage_pct": 100.0
+  }
+ },
+ "equal_weight_proven_pct": 21.22,
+ "equal_weight_coverage_pct": 66.13,
+ "note": "VB4 另列分母不混算 92 支；顏色/邊框 pid 語意推定計 inferred 不灌證實；修前 z 無 evidence 全 inferred（v39 鏡像無重疊證實 302/1104 另列）"
+}

@@ -1,0 +1,67 @@
+plan 57
+WMEM v37blind21 1 
+ICONMOVE v37blind21 2 
+FONTVIEW v37blind21 1 
+TXTPRIME v37blind21 1 
+WALLPIX v37blind21 2 
+WINLOAN v37blind21 1 
+FONTME! v37blind21 2 
+PCODE123 v37blind21 1 
+C-LINE v37blind21 2 
+ICLOCKS v37blind21 1 
+WN5X5-20 v37blind21 2 
+CHASTITY v37blind21 1 
+JUNQUE v37blind21 2 
+PHCODE v37blind21 3 
+YZ15 v37blind21 3 
+T&C40 v37blind21 2 
+MAGICKNO v37blind21 3 
+BMASTER2 v37blind21 3 
+SEEKER v37blind21 3 
+DUCKS v37blind21 3 
+WPFMFIX v38blind21 1 
+FONTSEE v38blind21 1 
+REMAKEMU v38blind21 1 
+COOK4 v37blind21 3 
+PRINTCLP v38blind21 1 
+CRETE v38blind21 1 
+WFORMAT v38blind21 1 
+WCUTIL v38blind21 2 
+WCANVAS v38blind21 2 
+WINTRACE v38blind21 1 
+CALENDR2 v38blind21 2 
+TVSETUP v38blind21 2 
+WINTRAIL v38blind21 2 
+GD11 v38blind21 2 
+DB2SQL v38blind21 3 
+YELOWSUB v38blind21 3 
+MMAKER v38blind21 3 
+ICONCLEN v38blind21 3 
+OJRACE v38blind21 3 
+3DSTRFGT v38blind21 3 
+islandsw v38blind21 3 
+TIDALWAV v39blind15 1 
+HCALC v39blind15 1 
+THUNKVB v39blind15 2 
+RNDSETUP v39blind15 2 
+SEEDEE v39blind15 2 
+TREKDEMO v39blind15 2 
+ONETOUCH v39blind15 2 
+NAVSIM v39blind15 2 
+GLVIDEO v39blind15 2 
+MailQuot v39blind15 3 
+AIRPORT v39blind15 3 
+ARF32 v39blind15 3 
+1STALERT v39blind15 3 
+NUMGAME v39blind15 3 
+PLAYDEMO v39blind15 3 
+ACCPANEL v38blind21 2 
+strict 468858/468865 kinds 180 fails {'begin_name_not_reserved': {'ok': 7149, 'total': 7150}, 'enum_prop_integer': {'ok': 3794, 'total': 3795}, 'frm_boolean_value': {'ok': 4155, 'total': 4156}, 'frm_tabindex_unique': {'ok': 309, 'total': 312}, 'mak_meta_tail_consecutive': {'ok': 40, 'total': 41}}
+roundtrip 55584/55588 kinds 94 fails {'frm_boolean_value': {'ok': 4152, 'total': 4153}, 'frm_tabindex_unique': {'ok': 309, 'total': 312}}
+errors []
+ide risks 25 {'reserved_name': 1, 'passwordchar_unquoted': 6, 'contextual_name': 3, 'tabindex_dup': 15}
+ strict_errors v37blind21 PCODE123 ['Setup.frm Cancel=1']
+ strict_errors v37blind21 T&C40 ['Phone.FRM reserved name Next']
+ strict_errors v38blind21 GD11 ['TheMain.FRM DragMode=TheMain.FRX:3AD0']
+ strict_errors v39blind15 GLVIDEO ['Form1.FRM TabIndex dup (same container)', 'Form2.FRM TabIndex dup (same container)', 'Form3.FRM TabIndex dup (same container)']
+ strict_errors v39blind15 MailQuot ['MailQuot.MAK tail [\'Module1.BAS\', \'ProjWinSize=100,373,248,215\', \'ProjWinShow=2\', \'Title="MailQuot"\', \'ExeName="MAILQUOT.EXE"\']']

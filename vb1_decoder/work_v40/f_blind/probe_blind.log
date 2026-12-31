@@ -1,0 +1,27 @@
+1 DDEUTIL unk_insns 0 [] fam_insns 0 [] desyncs []
+1 LASERLBL unk_insns 0 [] fam_insns 0 [] desyncs []
+1 DW8000 unk_insns 0 [] fam_insns 27 [{'token': '0x484b', 'mnemonic': 'RUNTIME_FN_FAMILY', 'count': 16, 'ctx': ['CHR_STR', 'LOAD_UDT_ADDR', 'RUNTIME_FN_FAMILY', 'RUNTIME_FN_FAMILY', 'BOS0', 'RETURN', 'END_PROC']}, {'token': '0x284d', 'mnemonic': 'LOAD_ADDR_FAMILY', 'count': 7, 'ctx': ['BOS32', 'CALL_RUNTIME', 'LOAD_GLOBAL_VAR', 'LOAD_ADDR_FAMILY', 'PUSH_TEMP_VARIANT', 'DECL_CALL_BEGIN', 'PUSH_4']}, {'token': '0x3943', 'mnemonic': 'CTL_PROP_FAMILY', 'count': 2, 'ctx': ['GET_PROP_QUAL', 'VARIANT_TO_INT', 'PUSH_PROP_DESC', 'CTL_PROP_FAMILY', 'BOS0', 'RETURN', 'END_PROC']}, {'token': '0x465c', 'mnemonic': 'RUNTIME_FN_FAMILY', 'count': 1, 'ctx': ['LOAD_LOCAL_LONG', 'CHR_STR', 'LOAD_UDT_ADDR', 'RUNTIME_FN_FAMILY', 'RUNTIME_FN_FAMILY', 'BOS0', 'RETURN']}, {'token': '0x2abb', 'mnemonic': 'CTRL_FAMILY', 'count': 1, 'ctx': ['LOAD_LOCAL_SINGLE', 'DOUBLE_FRAME', 'LOAD_UDT_ADDR', 'CTRL_FAMILY', 'BOS32', 'LOAD_UDT_ADDR', 'LOAD_UDT_FIELD_STRING']}] desyncs []
+1 NMR unk_insns 4 [{'token': '0x6b18', 'count': 1, 'ctx': ['FCMP_LE', 'CTRL_FAMILY', 'RUNTIME_HELPER_FAMILY', None, None, None, None]}, {'token': '0xe036', 'count': 1, 'ctx': ['CTRL_FAMILY', 'RUNTIME_HELPER_FAMILY', None, None, None, None, 'DESC_ACCESS']}, {'token': '0xd318', 'count': 1, 'ctx': ['RUNTIME_HELPER_FAMILY', None, None, None, None, 'DESC_ACCESS', 'STORE_GLOBAL_SINGLE']}, {'token': '0x7a0a', 'count': 1, 'ctx': [None, None, None, None, 'DESC_ACCESS', 'STORE_GLOBAL_SINGLE', 'BOS_LABEL']}] fam_insns 67 [{'token': '0x29a2', 'mnemonic': 'CTRL_FAMILY', 'count': 24, 'ctx': ['LOAD_GLOBAL_VAR', 'PUSH_2', 'CMP_EQ', 'CTRL_FAMILY', 'DESC_ACCESS', 'BOS_LABEL', 'BOS_LABEL']}, {'token': '0x2bea', 'mnemonic': 'PUSH_FAMILY', 'count': 6, 'ctx': ['BOS16', 'LOAD_UDT_ADDR_B', 'PUSH_DOUBLE_0', 'PUSH_FAMILY', 'FOR_INIT_SINGLE', 'BOS16', 'LOAD_LOCAL_SINGLE']}, {'token': '0x2038', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 5, 'ctx': ['EXPR_MARK', 'FMUL', 'COORD1_ABS_FPU', 'RUNTIME_HELPER_FAMILY', 'BOS_COLON', 'LOAD_LOCAL_SINGLE', 'DOUBLE_TO_INT']}, {'token': '0x3baa', 'mnemonic': 'CALL_FAMILY', 'count': 4, 'ctx': ['LOAD_GLOBAL_SINGLE', 'DOUBLE_TO_INT', 'LOAD_ARRAY_ELEM', 'CALL_FAMILY', 'LOAD_GLOBAL_SINGLE', 'DOUBLE_TO_INT', 'LOAD_GLOBAL_SINGLE']}, {'token': '0x1722', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 3, 'ctx': ['PUSH_1', 'NEG_INT', 'INT_TO_DOUBLE', 'RUNTIME_HELPER_FAMILY', 'DESC_ACCESS', 'BOS16', 'LOAD_LOCAL_SINGLE']}] desyncs []
+2 VBSOURCE unk_insns 0 [] fam_insns 0 [] desyncs []
+2 QWIKDEMO unk_insns 0 [] fam_insns 0 [] desyncs []
+2 POCPOKER unk_insns 0 [] fam_insns 0 [] desyncs []
+2 VLIBVB unk_insns 0 [] fam_insns 123 [{'token': '0x5b34', 'mnemonic': 'CALL/LOCAL_FAMILY', 'count': 123, 'ctx': ['STORE_LOCAL_INT_B', 'BOS32', 'PUSH_DOUBLE', 'CALL/LOCAL_FAMILY', 'PUSH_DOUBLE', 'CALL/LOCAL_FAMILY', 'CALL_DESC']}] desyncs []
+2 FIGURPIC unk_insns 3 [{'token': '0x27a8', 'count': 3, 'ctx': ['FDIV_SINGLE', 'FADD_SINGLE', 'GRAPHICS_COORD_10_F', None, 'BOS48', 'PUSH_1', 'TAG_INT']}] fam_insns 40 [{'token': '0x5faf', 'mnemonic': 'CALL/LOCAL_FAMILY', 'count': 20, 'ctx': ['BOS32', 'LOAD_GLOBAL_ADDR_B', 'LOAD_GLOBAL_ADDR_B', 'CALL/LOCAL_FAMILY', 'ARRAY_DESC_MATERIALIZE', 'CALL_PROC', 'BOS32']}, {'token': '0x1bd', 'mnemonic': 'ARRAY_FAMILY', 'count': 14, 'ctx': ['LOAD_LOCAL_INT_B', 'INT_TO_LONG', 'LOAD_LOCAL_INT_B', 'ARRAY_FAMILY', 'BOS64', 'LOAD_LOCAL_LONG_B', 'LOAD_LOCAL_INT_B']}, {'token': '0x6e5', 'mnemonic': 'ARRAY_FAMILY', 'count': 6, 'ctx': ['STORE_ARRAY_ELEM_SINGLE', 'BOS16', 'LOAD_LOCAL_INT_B', 'ARRAY_FAMILY', 'LOAD_LOCAL_INT_B', 'ARRAY_FAMILY', 'LOAD_LOCAL_INT_B']}] desyncs []
+3 SA_SETUP unk_insns 0 [] fam_insns 0 [] desyncs []
+3 BLSAMPLE unk_insns 0 [] fam_insns 0 [] desyncs []
+3 WEB unk_insns 0 [] fam_insns 0 [] desyncs []
+3 togtest unk_insns 0 [] fam_insns 0 [] desyncs []
+3 SPRITE1 unk_insns 0 [] fam_insns 0 [] desyncs []
+3 WINGEN unk_insns 6 [{'token': '0x5a9', 'count': 4, 'ctx': ['BOS', 'LOAD_DESC_REF', 'PUSH_0', None, 'BOS', 'LOAD', 'PUSH_0']}, {'token': '0x706', 'count': 2, 'ctx': ['LOAD_DESC_WORD', 'PUSH_2', 'PUSH_0', None, 'CALL_FRAME_PUSH', 'CALL_PROC_C', 'LONG_TO_INT_CHECK']}] fam_insns 0 [] desyncs []
+4 CTR-TEXT token 普查見 blind_before totals
+4 LONGDISS token 普查見 blind_before totals
+4 MIDIIN1 token 普查見 blind_before totals
+4 ADDIN2 token 普查見 blind_before totals
+4 MCI token 普查見 blind_before totals
+4 SAMS token 普查見 blind_before totals
+VB 1 unknown insns 4 [('0x6b18', 1), ('0xe036', 1), ('0xd318', 1), ('0x7a0a', 1)]
+VB 1 family insns 94 [(('0x29a2', 'CTRL_FAMILY'), 24), (('0x484b', 'RUNTIME_FN_FAMILY'), 16), (('0x284d', 'LOAD_ADDR_FAMILY'), 7), (('0x2bea', 'PUSH_FAMILY'), 6), (('0x2038', 'RUNTIME_HELPER_FAMILY'), 5), (('0x3baa', 'CALL_FAMILY'), 4), (('0x1722', 'RUNTIME_HELPER_FAMILY'), 3), (('0x2818', 'LOAD_ADDR_FAMILY'), 3), (('0x2b03', 'PUSH_FAMILY'), 3), (('0x3943', 'CTL_PROP_FAMILY'), 2), (('0x299f', 'CTRL_FAMILY'), 2), (('0x2c65', 'PUSH_FAMILY'), 2), (('0x465c', 'RUNTIME_FN_FAMILY'), 1), (('0x2abb', 'CTRL_FAMILY'), 1), (('0x1248', 'RUNTIME_HELPER_FAMILY'), 1)]
+VB 2 unknown insns 3 [('0x27a8', 3)]
+VB 2 family insns 163 [(('0x5b34', 'CALL/LOCAL_FAMILY'), 123), (('0x5faf', 'CALL/LOCAL_FAMILY'), 20), (('0x1bd', 'ARRAY_FAMILY'), 14), (('0x6e5', 'ARRAY_FAMILY'), 6)]
+VB 3 unknown insns 6 [('0x5a9', 4), ('0x706', 2)]
+VB 3 family insns 0 []

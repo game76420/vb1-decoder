@@ -1,0 +1,14 @@
+--- ../backup_v39_decoder.py	2026-12-31 13:15:16.375219612 +0000
++++ vb1_decoder_patch.py	2026-12-31 15:09:54.350120717 +0000
+@@ -23579,8 +23579,10 @@
+     # 且表單 head 可驗證，保留部分表單明標 partial，不整張
+     # 丟棄（主表單/選單系統性低估）。未解析尾段不猜。
+     _partial = bool(anoms) or not (2 <= actual - end <= 3)
+-    if not recs:
++    if not recs and anoms:
+         return None
++    # v40 F盲測: 零控制項表單 record-list 為空但 head 可驗證
++    # (CTR-TEXT Form1, actual-end=1),保留表單不整張丟棄。
+     # head: [13]=00 [14:16]=name_len [16:]=name 00 0d ...
+     if blob[13] != 0:
+         return None

@@ -1,0 +1,251 @@
+
+# --- 第四十輪 A：VB4 handler 逐項反組譯證實/修正（VB40016 seg4
+# 靜態反組譯，work_v40/a_vb4basic/handlers_*.txt）。分級原則不變：
+# 證實=handler 直接支持渲染行為（stack effect+operand+操作），
+# 身分名未解不影響（同 v39 call/vtable/member）；推定不計 restored。
+# 修正 v39 誤標：0x3956/3968 非 store local（fstp 至 stack）、
+# 0x4025 peek 非 pop、0x4006 Set global 非 load、0x46c2 為 <>
+# 非 =、0x1869/1876 fild 非 CSng/CDbl 本體、0x161e 無結果 push。
+_VB4_SEMANTICS.update({
+    # far call：call DWORD PTR [si]（operand far ptr 載入 patch），
+    # 結果 push 依入口（158b 無/1595,15a3 word/15a8 dword）
+    0x158B: ("call_far", "runtime far call", "證實"),
+    0x1595: ("call_far", "runtime far call (push byte)", "證實"),
+    0x15A3: ("call_far", "runtime far call (push ax)", "證實"),
+    0x15A8: ("call_far", "runtime far call (push dx:ax)", "證實"),
+    # 物件參數準備：seg4:0 helper（ret 0xa，AddRef/xchg/Release）
+    0x4110: ("param_prep", "object param prep local", "證實"),
+    0x4118: ("param_prep", "object param prep local", "證實"),
+    0x4107: ("param_prep", "object param prep local", "證實"),
+    0x4121: ("param_prep", "object param prep local", "證實"),
+    0x40C6: ("param_prep", "object param prep", "證實"),
+    0x40D8: ("param_prep", "object param prep", "證實"),
+    0x40EC: ("param_prep", "object param prep", "證實"),
+    0x40F0: ("param_prep", "object param prep", "證實"),
+    0x40AF: ("param_prep", "object param prep", "證實"),
+    0x413D: ("param_prep", "object param prep", "證實"),
+    # 轉換（handler 直接證實）
+    0x1869: ("convert", "CSng", "證實"),      # fild WORD [sp]
+    0x1876: ("convert", "CDbl", "證實"),      # fild DWORD [sp]
+    0x1811: ("convert", "CInt", "證實"),      # frndint+fistp WORD
+    0x1849: ("convert", "CLng", "證實"),      # frndint+fistp DWORD
+    0x1739: ("convert", "CBool", "證實"),     # Long nonzero->-1
+    0x1A26: ("convert", "CStr", "證實"),      # Variant type8 檢查
+    0x1826: ("convert", "CInt", "證實"),      # Variant->Integer helper
+    0x185E: ("convert", "CLng", "證實"),      # Variant->Long helper
+    0x188F: ("convert", "CByte", "證實"),     # Variant->Byte helper
+    0x1899: ("convert", "CVar", "證實"),      # Variant helper dword
+    0x1995: ("convert", "CDbl", "證實"),      # Variant->Double helper
+    0x17F4: ("convert", "CInt", "證實"),      # Long 範圍檢查
+    0x1980: ("convert", "CDbl", "證實"),      # Currency fild/fdiv
+    0x19E7: ("convert", "CCur", "證實"),      # float fmul/fistp qword
+    0x3956: ("float_to_single", "fstp Single to stack", "證實"),
+    0x3968: ("float_to_double", "fstp Double to stack", "證實"),
+    0x20EE: ("store_local_float", "fstp Single local", "證實"),
+    0x20FC: ("store_local_float", "fstp Double local", "證實"),
+    0x2C77: ("store_global_float", "fstp Single global", "證實"),
+    # Variant 存入 local（type word + data，push far ptr）
+    0x1AAA: ("variant_store", "Integer to Variant local", "證實"),
+    0x1AC8: ("variant_store", "String to Variant local", "證實"),
+    0x1ACD: ("variant_store", "Long to Variant local", "證實"),
+    0x1ADC: ("variant_store", "Boolean to Variant local", "證實"),
+    0x1AEE: ("variant_store_float", "Single to Variant local", "證實"),
+    0x1AFD: ("variant_store_float", "Date to Variant local", "證實"),
+    0x1B02: ("variant_store_float", "Double to Variant local", "證實"),
+    0x1B12: ("variant_store", "Currency to Variant local", "證實"),
+    0x1B26: ("variant_byref", "Variant ByRef mark (type|=8000)", "證實"),
+    0x32F6: ("lit_var_error", "Variant Error literal", "證實"),
+    0x331C: ("lit_var_byte", "Variant Byte literal", "證實"),
+    0x3360: ("lit_var_typed", "Variant Double literal", "證實"),
+    0x3365: ("lit_var_typed", "Variant Date literal", "證實"),
+    0x336A: ("lit_var_typed", "Variant Currency literal", "證實"),
+    0x32BF: ("lit_double", "Double literal fld qword", "證實"),
+    0x328F: ("lit_nothing", "Nothing literal push 0,0", "證實"),
+    # Set 物件（xchg + AddRef/Release 舊值）
+    0x3FA2: ("store_obj_local_pop", "Set local = popped object", "證實"),
+    0x402E: ("store_obj_local", "Set local = popped object", "證實"),
+    0x4006: ("set_obj", "Set global object", "證實"),
+    0x3FF3: ("set_obj", "Set local member object", "證實"),
+    0x3F6F: ("set_obj", "Set local = local object", "證實"),
+    0x3F96: ("set_obj", "Set deref local object", "證實"),
+    0x4016: ("set_obj", "Set array element object", "證實"),
+    0x4062: ("set_obj", "Set deref local object", "證實"),
+    0x10B9: ("store_obj_local_pop", "Set local = popped object", "證實"),
+    0x10EC: ("set_obj_nothing", "Set local = Nothing", "證實"),
+    # load/store 補證實
+    0x2C3F: ("store_global", "store global dword", "證實"),
+    0x2C57: ("store_global", "store global 8-byte", "證實"),
+    0x2BEC: ("load_global_float", "fld Single global", "證實"),
+    0x2C01: ("load_global_float", "fld Double global", "證實"),
+    0x29F3: ("load_via_ptr_float", "fld Single via ptr", "證實"),
+    0x2A01: ("load_via_ptr_float", "fld Double via ptr", "證實"),
+    0x20CE: ("store_local", "store dword local", "證實"),
+    0x379E: ("store_this_member", "store this-member dword", "證實"),
+    0x38D0: ("store_member", "store local-obj member dword", "證實"),
+    0x212B: ("current_obj_variant", "current obj from Variant", "證實"),
+    0x1DCA: ("discard_string", "release string stack value", "證實"),
+    0x3A55: ("udt_copy", "UDT copy rep movs", "證實"),
+    # 運算/比較（handler 直接證實；46c2 修正為 <>）
+    0x33CD: ("binop", "Or", "證實"),
+    0x33D8: ("binop", "Or", "證實"),
+    0x3492: ("unop", "-", "證實"),
+    0x33A3: ("unop", "Not ", "證實"),
+    0x35F3: ("binop", "*", "證實"),
+    0x35E6: ("binop", "*", "證實"),
+    0x3555: ("binop", "+", "證實"),
+    0x366E: ("binop", "Mod", "證實"),
+    0x364B: ("binop", "\\", "證實"),
+    0x3684: ("binop", "Mod", "證實"),
+    0x46C2: ("binop", "<>", "證實"),
+    0x468C: ("binop", "=", "證實"),
+    0x47C5: ("binop", ">", "證實"),
+    0x477A: ("binop", ">=", "證實"),
+    0x472B: ("binop", "<=", "證實"),
+    0x4856: ("between", "range check", "證實"),
+    # 比較族：helper c777 float/c785 Currency-float/c74c Currency
+    # 8-byte/c732 Long，尾段條件定運算子（= <> < <= > >=）
+    0x4667: ("binop", "=", "證實"), 0x466A: ("binop", "=", "證實"),
+    0x4678: ("binop", "=", "證實"), 0x467D: ("binop", "=", "證實"),
+    0x4682: ("binop", "=", "證實"), 0x4687: ("binop", "=", "證實"),
+    0x469D: ("binop", "<>", "證實"), 0x46A0: ("binop", "<>", "證實"),
+    0x46AE: ("binop", "<>", "證實"), 0x46B3: ("binop", "<>", "證實"),
+    0x46B8: ("binop", "<>", "證實"), 0x46BD: ("binop", "<>", "證實"),
+    0x46E4: ("binop", "<", "證實"), 0x46E9: ("binop", "<", "證實"),
+    0x46EE: ("binop", "<", "證實"), 0x46F3: ("binop", "<", "證實"),
+    0x473B: ("binop", "<=", "證實"), 0x4750: ("binop", "<=", "證實"),
+    0x4755: ("binop", "<=", "證實"),
+    0x47D5: ("binop", ">", "證實"), 0x47EA: ("binop", ">", "證實"),
+    0x47EF: ("binop", ">", "證實"),
+    0x479D: ("binop", ">=", "證實"), 0x47A2: ("binop", ">=", "證實"),
+    # runtime helper call（lcall 內部段 offset 已知，cleanup 定
+    # arg_bytes，push 定結果尺寸；Basic 身分未解同 call 標準）
+    0x491C: ("runtime_call", "runtime_8_014e", "證實"),
+    0x4998: ("runtime_call", "runtime_8_01fe", "證實"),
+    0x4A34: ("runtime_call", "runtime_8_12f8", "證實"),
+    0x4618: ("runtime_call", "runtime_17_0ef4", "證實"),
+    0x4623: ("runtime_call", "runtime_17_0ebc", "證實"),
+    0x462E: ("runtime_call", "runtime_17_0f10", "證實"),
+    0x4639: ("runtime_call", "runtime_17_0cfa", "證實"),
+    0x4644: ("runtime_call", "runtime_17_0d80", "證實"),
+    0x492C: ("runtime_call_local", "runtime_8_0042", "證實"),
+    0x4942: ("runtime_call_local", "runtime_8_0000", "證實"),
+    0x4958: ("runtime_call", "runtime_8_273a", "證實"),
+    0x1B35: ("runtime_call", "runtime_12_1d2e", "證實"),
+    0x1B49: ("runtime_call", "runtime_12_1d74", "證實"),
+    0x1B5D: ("runtime_call", "runtime_12_1dae", "證實"),
+    0x1C25: ("runtime_call", "runtime_12_2f02", "證實"),
+    0x1C12: ("runtime_call", "runtime_12_2ec8", "證實"),
+    0x3B25: ("runtime_call", "runtime_helper_3b25", "證實"),
+    0x174F: ("runtime_call", "runtime_helper_174f", "證實"),
+    0x45C9: ("runtime_call", "runtime_helper_45c9", "證實"),
+    0x1F57: ("runtime_call", "runtime_helper_1f57", "證實"),
+    0x1DDB: ("runtime_call", "runtime_helper_1ddb", "證實"),
+    0x1DE6: ("runtime_call", "runtime_helper_1de6", "證實"),
+    0x1DB6: ("runtime_call", "runtime_helper_1db6", "證實"),
+    0x464F: ("obj_obtain_local", "obtain object to local", "證實"),
+    0x3F56: ("obj_obtain_current", "array element object", "證實"),
+    0x1095: ("obj_obtain_current", "obtain current object", "證實"),
+    0x3AA9: ("runtime_call", "runtime_0160", "證實"),
+    # 型別轉換 local（call bx helper，push far ptr local）
+    # label 為 helper offset，轉換目標型別身分未解明標
+    0x2960: ("type_convert", "b030", "證實"),
+    0x2965: ("type_convert", "ba32", "證實"),
+    0x296A: ("type_convert", "4d6c", "證實"),
+    0x296F: ("type_convert", "5658", "證實"),
+    0x2974: ("type_convert", "5fda", "證實"),
+    0x2979: ("type_convert", "61b4", "證實"),
+    0x297E: ("type_convert", "7cb6", "證實"),
+    0x2983: ("type_convert", "7e9a", "證實"),
+    0x2988: ("type_convert", "80d0", "證實"),
+    0x298D: ("type_convert", "821e", "證實"),
+    0x2992: ("type_convert", "8374", "證實"),
+    0x28AC: ("type_convert", "a848", "證實"),
+    0x28B1: ("type_convert", "aa98", "證實"),
+    0x28B6: ("type_convert", "acbc", "證實"),
+    0x28BB: ("type_convert", "ae76", "證實"),
+    0x28C0: ("type_convert", "7a56", "證實"),
+    # 陣列元素（110c bounds check + scale，pop descriptor/index）
+    0x11C5: ("array_load", "array element word", "證實"),
+    0x11E2: ("array_load", "array element dword", "證實"),
+    0x1234: ("array_load", "array element address", "證實"),
+    0x1165: ("array_load", "array element object", "證實"),
+    0x1207: ("array_load", "array element 8-byte", "證實"),
+    0x125F: ("array_store", "array element word store", "證實"),
+    0x127C: ("array_store", "array element dword store", "證實"),
+    0x12A1: ("array_store", "array element 8-byte store", "證實"),
+    # Variant 賦值/複製（pop Variant far ptr，move/copy 16-byte）
+    0x436C: ("variant_assign", "Variant assign local", "證實"),
+    0x439C: ("variant_assign", "Variant assign local", "證實"),
+    0x43D2: ("variant_assign", "Variant assign local", "證實"),
+    0x44EC: ("variant_assign", "Variant assign member", "證實"),
+    0x4438: ("variant_assign", "Variant assign member", "證實"),
+    0x4459: ("variant_assign", "Variant assign this member", "證實"),
+    0x44FF: ("variant_assign", "Variant assign array", "證實"),
+    0x450A: ("variant_assign", "Variant assign global", "證實"),
+    0x3DEB: ("variant_copy_push", "Variant copy push", "證實"),
+    0x3E0E: ("variant_copy_push", "Variant member copy push", "證實"),
+    0x3E22: ("variant_copy_push", "Variant global copy push", "證實"),
+    0x3E32: ("variant_copy_push", "Variant array copy push", "證實"),
+    # For/Next Integer（init pop limit/var/init，Next inc+cmp）
+    0x2315: ("for_init", "For Integer init", "證實"),
+    0x234C: ("for_init", "For Integer init Step", "證實"),
+    0x2330: ("for_next", "Next Integer", "證實"),
+    0x235E: ("for_next", "Next Integer Step", "證實"),
+    # Variant 條件分支（pop Variant，type dispatch，零值 xchg si）
+    0x14C1: ("branch_variant", "If Variant False GoTo", "證實"),
+    0x14C9: ("branch_variant", "If Variant True GoTo", "證實"),
+    0x14BE: ("branch_variant", "If Variant False GoTo", "推定"),
+    0x3D49: ("on_error", "On Error GoTo", "證實"),
+    0x3D79: ("resume", "Resume", "證實"),
+})
+# param_prep dest/src 形狀（seg4:0 helper ret 0xa）
+_VB4_PARAM_PREP = {
+    0x4110: ("local", "stack_pop"), 0x4121: ("local", "stack_pop"),
+    0x4118: ("local", "stack_peek"), 0x4107: ("local", "stack_peek"),
+    0x40C6: ("stack", "local"), 0x40D8: ("stack", "member"),
+    0x40EC: ("stack", "local_member"),
+    0x40F0: ("stack", "local_member"),
+    0x40AF: ("stack", "param_member"), 0x413D: ("stack", "global"),
+}
+_VB4_SET_OBJ = {
+    0x4006: "global", 0x3FF3: "local_member", 0x3F6F: "local_from_local",
+    0x3F96: "deref_local", 0x4016: "array", 0x4062: "deref_local",
+}
+_VB4_VARIANT_ASSIGN = {
+    0x436C: "local", 0x439C: "local", 0x43D2: "local",
+    0x44EC: "member", 0x4438: "member", 0x4459: "this_member",
+    0x44FF: "array", 0x450A: "global",
+    0x3DEB: "stack", 0x3E0E: "member", 0x3E22: "global",
+    0x3E32: "array",
+}
+# runtime_call: token -> (arg_bytes or None=callee 清理未知全消費,
+# 結果 byte 尺寸 or 0)
+_VB4_RUNTIME_CALLS = {
+    0x491C: (8, 4), 0x4998: (None, 4), 0x4A34: (16, 4),
+    0x4618: (None, 0), 0x4623: (None, 0), 0x462E: (None, 0),
+    0x4639: (None, 0), 0x4644: (None, 0),
+    0x492C: (8, 4), 0x4942: (8, 4), 0x4958: (16, 0),
+    0x1B35: (None, 4), 0x1B49: (None, 4), 0x1B5D: (None, 4),
+    0x1C25: (None, 4), 0x1C12: (None, 2), 0x3B25: (None, 2),
+    0x174F: (None, 2), 0x45C9: (None, 0), 0x1F57: (6, 0),
+    0x1DDB: (None, 0), 0x1DE6: (None, 0), 0x1DB6: (8, 0),
+    0x3AA9: (0, 4),
+}
+_VB4_BINOP_SIZE = {
+    0x3547: 2, 0x3555: 4, 0x35AA: 2, 0x35DD: 8, 0x359C: 4,
+    0x3585: 8, 0x35E6: 2, 0x35F3: 2, 0x3631: 8, 0x36B9: 8,
+    0x366E: 2, 0x364B: 2, 0x3684: 4, 0x33B2: 2, 0x33BD: 4,
+    0x33CD: 2, 0x33D8: 4, 0x468C: 2, 0x46C2: 2, 0x47C5: 2,
+    0x477A: 2, 0x472B: 2, 0x4667: 2, 0x466A: 2, 0x4678: 2,
+    0x467D: 2, 0x4682: 2, 0x4687: 2, 0x469D: 2, 0x46A0: 2,
+    0x46AE: 2, 0x46B3: 2, 0x46B8: 2, 0x46BD: 2, 0x46E4: 2,
+    0x46E9: 2, 0x46EE: 2, 0x46F3: 2, 0x473B: 2, 0x4750: 2,
+    0x4755: 2, 0x47D5: 2, 0x47EA: 2, 0x47EF: 2, 0x479D: 2,
+    0x47A2: 2, 0x46C2: 2, 0x47B5: 2,
+}
+_VB4_CONVERT_SIZE = {
+    0x1869: 8, 0x1876: 8, 0x1811: 2, 0x1849: 4, 0x1739: 2,
+    0x173F: 2, 0x1A26: 4, 0x1826: 2, 0x185E: 4, 0x188F: 2,
+    0x1899: 4, 0x1995: 8, 0x17F4: 2, 0x1980: 8, 0x19E7: 8,
+    0x1830: 4,
+}

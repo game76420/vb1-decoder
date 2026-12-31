@@ -1,0 +1,194 @@
+--- render_v39.txt	2026-12-31 16:05:19.547230122 +0000
++++ render_b.txt	2026-12-31 16:05:19.790230130 +0000
+@@ -1,4 +1,4 @@
+-def _vb4_render_proc(name, proc, toks):
++def _vb4_render_proc(name, proc, toks, ctx=None):
+     """stack 表達式渲染；回 (lines, statements, restored, sem_counts)。
+     statement 口徑：以 BOS 0x0f92 切分（首段 prologue 亦計），
+     段內非 BOS token 全 proven-oplen 且語意證實、且渲染無
+@@ -9,11 +9,21 @@
+             tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
+             if proc["start"] <= tgt < proc["end"]:
+                 labels[tgt] = f"Label_{tgt:04x}"
++    ctx = ctx or {}
++    sig = proc.get("signature") or {}
++    params = ctx.get("param_names") or [
++        f"arg{i + 1}" for i in range(sig.get("argc", 0))]
++    _ret = f" As {sig['return']}" if sig.get("return") else ""
+     lines = [f"' VB4 proc seg{proc['segment']} "
+              f"stream {proc['start']:#x}..{proc['end']:#x} "
+-             f"desc {proc['desc']:#x}（程序名/簽名未解，"
++             f"desc {proc['desc']:#x}（{sig.get('grade', '簽名未解')}；"
+              "local/global/member 為身分名非原名）",
+-             f"Sub {name}()  ' 簽名未解"]
++             f"{sig.get('kind', 'Sub')} {name}"
++             f"({', '.join(params)}){_ret}"]
++    call_stats = ctx.setdefault("call_stats", {
++        "call_far": 0, "call_far_import": 0, "call_far_wrapper": 0,
++        "call_far_native": 0, "call_far_unresolved": 0,
++        "method_calls": 0, "vtable_iid": 0})
+     stack, current_obj = [], "this"
+     statements = restored = 0
+     sem_proven = sem_inferred = sem_unknown = 0
+@@ -31,6 +41,12 @@
+                 restored += 1
+         seg_tokens, seg_bad = [], False
+ 
++    param_by_off = {10 + 4 * i: params[i].replace("ByRef ", "")
++                    for i in range(len(params))}
++
++    def lname(off):
++        return param_by_off.get(off, _vb4_local_name(off))
++
+     def pop():
+         nonlocal seg_bad
+         if stack:
+@@ -102,32 +118,42 @@
+             seg_bad = True
+             lines.append(f"   ' {label} operands="
+                          f"{[hex(o) for o in ops]}（推定）")
+-        elif kind == "call_vtable":
+-            argb = op0
++        elif kind in ("call_vtable", "call_this"):
+             vt = ops[1] if len(ops) > 1 else 0
+-            lines.append(f"   Call {current_obj}.vtable_{vt:04x}"
+-                         f"({args_of(argb)})  ' arg_bytes={argb} "
+-                         "方法名未解")
+-            stack.append(f"{current_obj}.vtable_{vt:04x}_result")
+-        elif kind == "call":
+-            argb = op0
+-            tgt = ops[1] if len(ops) > 1 else 0
+-            lines.append(f"   Call proc_{tgt:04x}({args_of(argb)})"
+-                         f"  ' arg_bytes={argb} 目標身分未解")
+-            stack.append(f"proc_{tgt:04x}_result")
+-        elif kind == "call_this":
++            base = current_obj if kind == "call_vtable" else "this"
++            iid = _vb4_iid_at(ctx, proc, t, ops)
++            if iid:
++                call_stats["vtable_iid"] += 1
++            lines.append(f"   Call {base}.vtable_{vt:04x}"
++                         f"({args_of(op0)})  ' arg_bytes={op0}"
++                         + (f" IID={iid}" if iid else "")
++                         + " 方法真名未解（IID+vtable 為身分）")
++            stack.append(f"{base}.vtable_{vt:04x}_result")
++        elif kind == "call_method":
+             vt = ops[1] if len(ops) > 1 else 0
+-            lines.append(f"   Call this.vtable_{vt:04x}"
+-                         f"({args_of(op0)})  ' 方法名未解")
+-            stack.append(f"this.vtable_{vt:04x}_result")
+-        elif kind in ("call_far", "runtime_call"):
++            call_stats["method_calls"] += 1
++            lines.append(f"   Call {current_obj}.method_{vt:04x}"
++                         f"({args_of(op0)})  ' arg_bytes={op0} "
++                         "current-object method，方法真名未解")
++            stack.append(f"{current_obj}.method_{vt:04x}_result")
++        elif kind == "call_far":
++            ident, grade = _vb4_call_far_identity(ctx, proc, t, ops)
++            call_stats["call_far"] += 1
++            call_stats["call_far_" + grade] += 1
++            if grade == "unresolved":
++                seg_bad = True
++            lines.append(f"   Call {ident}({args_of(0)})"
++                         f"  ' {label}，身分{grade}")
++            if token != 0x158B:
++                stack.append(f"{ident}_result")
++        elif kind == "runtime_call":
+             seg_bad = True
+             lines.append(f"   ' {label} operands="
+                          f"{[hex(o) for o in ops]} args=({args_of(0)})"
+-                         "（函式身分未解，推定）")
++                         "（runtime helper 身分未解，推定）")
+             stack.append("runtime_result")
+         elif kind == "push_local_addr":
+-            stack.append(f"ByRef {_vb4_local_name(op0)}")
++            stack.append(f"ByRef {lname(op0)}")
+         elif kind == "load_obj_local":
+             current_obj = _vb4_local_name(op0)
+         elif kind == "load_this":
+@@ -175,7 +201,8 @@
+                          else "CVar(False)")
+         elif kind in ("lit_var_int", "lit_var_byte", "lit_var_error",
+                       "lit_var_typed", "lit_imm64"):
+-            seg_bad = True
++            if _conf != "證實":
++                seg_bad = True
+             stack.append(f"CVar({[hex(o) for o in ops]})")
+         elif kind in ("release_obj", "release_variant", "release_string"):
+             lines.append(f"   ' {label} {_vb4_local_name(op0)}")
+@@ -184,7 +211,7 @@
+             names = ", ".join(_vb4_local_name(o) for o in ops[1:])
+             lines.append(f"   ' {label} {names}")
+         elif kind in ("load_local", "load_local_float"):
+-            stack.append(_vb4_local_name(op0))
++            stack.append(lname(op0))
+         elif kind == "load_local_move":
+             stack.append(_vb4_local_name(op0))
+             lines.append(f"   {_vb4_local_name(op0)} = 0  ' move 清零")
+@@ -194,8 +221,10 @@
+             stack.append(f"ByRef global_{op0:04x}")
+         elif kind == "store_global":
+             lines.append(f"   global_{op0:04x} = {pop()}")
+-        elif kind in ("store_local", "store_local_float"):
+-            lines.append(f"   {_vb4_local_name(op0)} = {pop()}")
++        elif kind == "store_local":
++            lines.append(f"   {lname(op0)} = {pop()}")
++        elif kind == "float_push":
++            stack.append(f"{'CSng' if token == 0x3956 else 'CDbl'}({pop()})")
+         elif kind in ("load_member", "load_this_member"):
+             base = current_obj if kind == "load_member" else "this"
+             stack.append(f"{base}.member_{op0:04x}")
+@@ -212,9 +241,8 @@
+         elif kind == "discard":
+             pop()
+         elif kind == "store_obj_local_pop":
+-            seg_bad = True
+-            lines.append(f"   Set {_vb4_local_name(op0)} = {pop()}"
+-                         "  ' 舊值 Release（推定）")
++            lines.append(f"   Set {lname(op0)} = {pop()}"
++                         "  ' 舊值 Release")
+         elif kind in ("binop", "binop_float"):
+             b, a = pop(), pop()
+             if label == "float-compare":
+@@ -231,7 +259,8 @@
+             stack.append(f"{label}({pop()})")
+         elif kind in ("variant_store", "variant_store_float",
+                       "variant_store_typed"):
+-            seg_bad = True
++            if _conf != "證實":
++                seg_bad = True
+             stack.append(f"CVar({pop()})")
+         elif kind == "variant_byref":
+             seg_bad = True
+@@ -239,8 +268,21 @@
+         elif kind == "pop_store_addr":
+             val = pop()
+             lines.append(f"   {_vb4_local_name(op0)} = {val}")
+-            stack.append(f"ByRef {_vb4_local_name(op0)}")
+-        elif kind in ("param_prep", "type_convert", "variant_dispatch",
++            stack.append(f"ByRef {lname(op0)}")
++        elif kind == "param_prep":
++            if token == 0x4110:
++                stack.append(f"ByRef {lname(op0)}")
++            else:
++                stack.append(f"ByRef ({pop()})")
++        elif kind == "variant_copy":
++            stack.append(f"CVar({pop()})")
++        elif kind == "variant_assign_local":
++            lines.append(f"   {lname(op0)} = {pop()}"
++                         "  ' Variant/object 指派")
++        elif kind == "obj_store_local":
++            lines.append(f"   Set {lname(op0)} = {current_obj}"
++                         "  ' 經 runtime helper 取得")
++        elif kind in ("type_convert", "variant_dispatch",
+                       "generic_op"):
+             seg_bad = True
+             lines.append(f"   ' {label} token 0x{token:04x} "
+@@ -256,7 +298,7 @@
+     flush_segment()
+     if stack:
+         lines.append(f"   ' stack 殘留: {', '.join(stack)}")
+-    lines.append("End Sub")
++    lines.append(f"End {sig.get('kind', 'Sub')}")
+     return lines, statements, restored, {
+         "semantic_proven": sem_proven,
+         "semantic_inferred": sem_inferred,

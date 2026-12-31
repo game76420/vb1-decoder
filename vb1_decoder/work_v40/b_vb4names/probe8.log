@@ -1,0 +1,1974 @@
+runtime imports ['WIN87EM', 'KERNEL', 'GDI', 'USER', 'KEYBOARD', 'SHELL', 'COMMDLG', 'STORAGE', 'OLE2', 'COMPOBJ', 'OLE2DISP', 'OLE2NLS', 'TOOLHELP', 'OC25', 'TYPELIB']
+seg4 reloc chain 1328 [((5, 5), 373), ((5, 4), 240), ((2, 6), 140), ((2, 7), 131), ((5, 2), 119), ((3, 11), 66), ((5, 6), 48), ((5, 3), 40), ((2, 8), 31), ((0, 2), 24), ((2, 5), 22), ((2, 17), 16), ((2, 18), 14), ((2, 10), 13), ((5, 10), 13), ((2, 2), 10), ((2, 12), 10), ((2, 1), 7), ((2, 4), 3), ((2, 9), 3)]
+
+0x4110 n=2257 ('param_prep', 'Variant/object parameter prep', '推定') relocs=[]
+  4110: mov    $0x1,%bx
+  4113: jmp    0x4123
+  4115: jmp    0x3870
+  4118: mov    %sp,%di
+  411a: push   %ss:0x2(%di)
+  411e: push   %ss:(%di)
+  4121: xor    %bx,%bx
+  4123: mov    (%si),%ax
+  4125: add    $0x2,%si
+  4128: add    %bp,%ax
+  412a: push   %ss
+  412b: push   %ax
+  412c: push   %bx
+  412d: mov    %ss,%ax
+
+0x158b n=1030 ('call_far', 'runtime far call', '推定') relocs=[('0x15be', (5, 7, 4, 0), '')]
+  158b: mov    $0x15af,%di
+  158e: lcall  *(%si)
+  1590: add    $0x4,%si
+  1593: jmp    *%di
+  1595: mov    $0x159a,%di
+  1598: jmp    0x158e
+  159a: xor    %ah,%ah
+  159c: push   %ax
+  159d: add    $0x2,%si
+  15a0: jmp    *-0x2(%si)
+  15a3: mov    $0x15ae,%di
+  15a6: jmp    0x158e
+  15a8: mov    $0x15ad,%di
+  15ab: jmp    0x158e
+
+0x1869 n=623 ('convert', 'CSng', '推定') relocs=[('0x186b', (5, 7, 2, 0), ''), ('0x1878', (5, 7, 2, 0), '')]
+  1869: mov    %sp,%di
+  186b: filds  %ss:(%di)
+  186f: pop    %ax
+  1870: add    $0x2,%si
+  1873: jmp    *-0x2(%si)
+  1876: mov    %sp,%di
+  1878: fildl  %ss:(%di)
+  187c: add    $0x4,%sp
+  187f: add    $0x2,%si
+  1882: jmp    *-0x2(%si)
+  1885: call   0xd1ef
+  1888: push   %ax
+  1889: add    $0x2,%si
+  188c: jmp    *-0x2(%si)
+
+0x491c n=407 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x491f', (2, 0, 8, 0), ''), ('0x4935', (2, 0, 8, 0), ''), ('0x494b', (2, 0, 8, 0), '')]
+  491c: lcall  $0x4901,$0x14e
+  4921: add    $0x8,%sp
+  4924: push   %dx
+  4925: push   %ax
+  4926: add    $0x2,%si
+  4929: jmp    *-0x2(%si)
+  492c: mov    (%si),%di
+  492e: add    %bp,%di
+  4930: push   %ss
+  4931: push   %di
+  4932: lcall  $0x491f,$0x42
+  4937: add    $0xc,%sp
+  493a: push   %ss
+  493b: push   %di
+
+0x3956 n=398 ('store_local_float', 'fstp Single local', '推定') relocs=[('0x395b', (5, 7, 2, 0), ''), ('0x396d', (5, 7, 2, 0), '')]
+  3956: sub    $0x4,%sp
+  3959: mov    %sp,%di
+  395b: fstps  %ss:(%di)
+  395f: call   0xc7b2
+  3962: add    $0x2,%si
+  3965: jmp    *-0x2(%si)
+  3968: sub    $0x8,%sp
+  396b: mov    %sp,%di
+  396d: fstpl  %ss:(%di)
+  3971: call   0xc7b2
+  3974: add    $0x2,%si
+  3977: jmp    *-0x2(%si)
+  397a: mov    (%si),%di
+  397c: pop    %ax
+
+0x3deb n=369 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[]
+  3deb: pop    %di
+  3dec: pop    %es
+  3ded: push   %es:0xe(%di)
+  3df1: push   %es:0xc(%di)
+  3df5: push   %es:0xa(%di)
+  3df9: push   %es:0x8(%di)
+  3dfd: sub    $0x6,%sp
+  3e00: push   %es:(%di)
+  3e03: add    $0x2,%si
+  3e06: jmp    *-0x2(%si)
+  3e09: les    -0x32(%bp),%di
+  3e0c: jmp    0x3e1b
+  3e0e: mov    (%si),%di
+  3e10: add    $0x2,%si
+
+0x0000 n=325 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0000: enter  $0x4,$0x0
+  0004: push   %di
+  0005: push   %si
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+
+0x3fa2 n=321 ('store_obj_local_pop', 'store popped object to local (release old)', '推定') relocs=[('0x3fbb', (3, 1, 11, 4), None), ('0x3fd6', (3, 1, 11, 6), None)]
+  3fa2: mov    (%si),%di
+  3fa4: add    $0x2,%si
+  3fa7: add    %bp,%di
+  3fa9: mov    %ss,%cx
+  3fab: pop    %bx
+  3fac: pop    %dx
+  3fad: or     %dx,%dx
+  3faf: je     0x3fc6
+  3fb1: push   %cx
+  3fb2: push   %dx
+  3fb3: push   %bx
+  3fb4: mov    %dx,%es
+  3fb6: push   %es:-0x4(%bx)
+  3fba: lcall  $0x0,$0x3a03
+
+0x436c n=305 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[]
+  436c: pop    %bx
+  436d: pop    %es
+  436e: mov    %es:(%bx),%cx
+  4371: cmp    $0x8,%cx
+  4374: jb     0x43d7
+  4376: cmp    $0xb,%cx
+  4379: je     0x43d7
+  437b: push   %es
+  437c: push   %bx
+  437d: mov    (%si),%ax
+  437f: add    %bp,%ax
+  4381: push   %ss
+  4382: push   %ax
+  4383: mov    %ss,%ax
+
+0x32f6 n=282 ('lit_var_error', 'Variant Error literal', '推定') relocs=[]
+  32f6: mov    (%si),%di
+  32f8: movw   $0xa,(%bp,%di)
+  32fc: movw   $0x8002,0xa(%bp,%di)
+  3301: movw   $0x4,0x8(%bp,%di)
+  3306: jmp    0x333a
+  3308: lea    0x8(%si),%dx
+  330b: mov    0x2(%si),%di
+  330e: add    (%si),%si
+  3310: movw   $0x8,(%bp,%di)
+  3314: mov    %dx,0x8(%bp,%di)
+  3317: mov    %ds,0xa(%bp,%di)
+  331a: jmp    0x333a
+  331c: mov    (%si),%di
+  331e: add    $0x2,%si
+
+0x15a8 n=254 ('call_far', 'runtime far call (push dx:ax)', '推定') relocs=[('0x15be', (5, 7, 4, 0), ''), ('0x15d1', (5, 7, 4, 0), '')]
+  15a8: mov    $0x15ad,%di
+  15ab: jmp    0x158e
+  15ad: push   %dx
+  15ae: push   %ax
+  15af: add    $0x2,%si
+  15b2: jmp    *-0x2(%si)
+  15b5: mov    $0x15ba,%di
+  15b8: jmp    0x162c
+  15ba: mov    %dx,%es
+  15bc: mov    %ax,%bx
+  15be: flds   %es:(%bx)
+  15c2: add    $0x2,%si
+  15c5: jmp    *-0x2(%si)
+  15c8: mov    $0x15cd,%di
+
+0x402e n=222 ('store_obj_local', 'exchange object local (release old)', '推定') relocs=[('0x403e', (3, 1, 11, 6), None)]
+  402e: pop    %bx
+  402f: pop    %cx
+  4030: mov    (%si),%di
+  4032: xchg   %bx,(%bp,%di)
+  4034: xchg   %cx,0x2(%bp,%di)
+  4037: or     %cx,%cx
+  4039: je     0x4042
+  403b: push   %cx
+  403c: push   %bx
+  403d: lcall  $0x0,$0x3fd6
+  4042: add    $0x4,%si
+  4045: jmp    *-0x2(%si)
+  4048: mov    $0x404e,%di
+  404b: jmp    0x110c
+
+0x1ac8 n=188 ('variant_store', 'value to Variant local', '推定') relocs=[('0x1af4', (5, 7, 5, 0), '')]
+  1ac8: mov    $0x8,%bx
+  1acb: jmp    0x1ad0
+  1acd: mov    $0x3,%bx
+  1ad0: mov    (%si),%di
+  1ad2: mov    %bx,(%bp,%di)
+  1ad4: pop    0x8(%bp,%di)
+  1ad7: pop    0xa(%bp,%di)
+  1ada: jmp    0x1ab4
+  1adc: pop    %dx
+  1add: cmp    $0x1,%dx
+  1ae0: cmc
+  1ae1: sbb    %dx,%dx
+  1ae3: mov    (%si),%di
+  1ae5: movw   $0xb,(%bp,%di)
+
+0x464f n=179 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[('0x4658', (2, 0, 17, 0), ''), ('0x466f', (2, 0, 8, 0), '')]
+  464f: push   -0x30(%bp)
+  4652: push   -0x32(%bp)
+  4655: lcall  $0x4647,$0xc1c
+  465a: mov    (%si),%di
+  465c: mov    %dx,0x2(%bp,%di)
+  465f: mov    %ax,(%bp,%di)
+  4661: add    $0x4,%si
+  4664: jmp    *-0x2(%si)
+  4667: push   $0x1
+  4669: cmp    $0x6a,%ax
+  466c: lcall  $0x3a33,$0x25bc
+  4671: add    $0xa,%sp
+  4674: or     %ax,%ax
+  4676: jmp    0x4690
+
+0x1a26 n=165 ('convert', 'CStr', '推定') relocs=[('0x1a3c', (2, 0, 7, 0), '')]
+  1a26: pop    %di
+  1a27: pop    %es
+  1a28: cmpw   $0x8,%es:(%di)
+  1a2c: je     0x1a42
+  1a2e: push   %es
+  1a2f: push   %es
+  1a30: push   %di
+  1a31: push   %es
+  1a32: push   %di
+  1a33: push   $0x8
+  1a35: mov    %ss,%ax
+  1a37: mov    %ax,%ds
+  1a39: lcall  $0x1a19,$0x350a
+  1a3e: mov    -0xc(%bp),%ds
+
+0x1811 n=137 ('convert', 'CInt', '推定') relocs=[('0x1811', (5, 7, 5, 0), ''), ('0x1819', (5, 7, 2, 0), ''), ('0x183c', (5, 7, 2, 0), ''), ('0x1840', (5, 7, 3, 0), '')]
+  1811: frndint
+  1814: sub    $0x2,%sp
+  1817: mov    %sp,%di
+  1819: fistps %ss:(%di)
+  181d: call   0xc7b2
+  1820: add    $0x2,%si
+  1823: jmp    *-0x2(%si)
+  1826: call   0xd1fe
+  1829: push   %ax
+  182a: add    $0x2,%si
+  182d: jmp    *-0x2(%si)
+  1830: pop    %ax
+  1831: cwtd
+  1832: push   %dx
+
+0x0006 n=136 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+  0027: les    0x6(%bp),%bx
+  002a: mov    %es:(%bx),%ax
+
+0x23f5 n=131 None relocs=[('0x242a', (5, 7, 5, 0), '')]
+  23f5: add    (%bp,%di),%cx
+  23f7: adc    0x2(%bp,%di),%dx
+  23fa: jo     0x238b
+  23fc: mov    0x2(%si),%ax
+  23ff: add    %si,%ax
+  2401: mov    %cx,%es:(%bx)
+  2404: mov    %dx,%es:0x2(%bx)
+  2408: testb  $0x80,0x3(%bp,%di)
+  240c: mov    0x6(%bp,%di),%bx
+  240f: mov    0x4(%bp,%di),%di
+  2412: je     0x2418
+  2414: xchg   %dx,%bx
+  2416: xchg   %cx,%di
+  2418: cmp    %dx,%bx
+
+0x15a3 n=123 ('call_far', 'runtime far call (push ax)', '推定') relocs=[('0x15be', (5, 7, 4, 0), ''), ('0x15d1', (5, 7, 4, 0), '')]
+  15a3: mov    $0x15ae,%di
+  15a6: jmp    0x158e
+  15a8: mov    $0x15ad,%di
+  15ab: jmp    0x158e
+  15ad: push   %dx
+  15ae: push   %ax
+  15af: add    $0x2,%si
+  15b2: jmp    *-0x2(%si)
+  15b5: mov    $0x15ba,%di
+  15b8: jmp    0x162c
+  15ba: mov    %dx,%es
+  15bc: mov    %ax,%bx
+  15be: flds   %es:(%bx)
+  15c2: add    $0x2,%si
+
+0x3f56 n=121 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[]
+  3f56: mov    $0x3f5c,%di
+  3f59: jmp    0x110c
+  3f5c: call   0xcd83
+  3f5f: mov    %es,%bx
+  3f61: add    %bx,%dx
+  3f63: mov    %dx,-0x30(%bp)
+  3f66: mov    %ax,-0x32(%bp)
+  3f69: add    $0x2,%si
+  3f6c: jmp    *-0x2(%si)
+  3f6f: mov    (%si),%di
+  3f71: mov    0x2(%bp,%di),%dx
+  3f74: mov    (%bp,%di),%bx
+  3f76: mov    0x2(%si),%di
+  3f79: add    $0x4,%si
+
+0x1095 n=113 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[]
+  1095: mov    (%si),%cx
+  1097: add    $0x2,%si
+  109a: call   0xcde6
+  109d: mov    %dx,-0x30(%bp)
+  10a0: mov    %ax,-0x32(%bp)
+  10a3: add    $0x2,%si
+  10a6: jmp    *-0x2(%si)
+  10a9: mov    (%si),%cx
+  10ab: add    $0x2,%si
+  10ae: call   0xcde6
+  10b1: push   %dx
+  10b2: push   %ax
+  10b3: add    $0x2,%si
+  10b6: jmp    *-0x2(%si)
+
+0x2c3f n=106 ('store_global', 'store global dword', '推定') relocs=[]
+  2c3f: mov    (%si),%di
+  2c41: mov    %ss:0x32,%ax
+  2c45: add    0x2(%si),%ax
+  2c48: mov    %ax,%es
+  2c4a: pop    %es:(%di)
+  2c4d: pop    %es:0x2(%di)
+  2c51: add    $0x6,%si
+  2c54: jmp    *-0x2(%si)
+  2c57: mov    (%si),%di
+  2c59: mov    %ss:0x32,%ax
+  2c5d: add    0x2(%si),%ax
+  2c60: mov    %ax,%es
+  2c62: pop    %es:(%di)
+  2c65: pop    %es:0x2(%di)
+
+0x14c1 n=103 ('branch_variant', 'Variant conditional branch', '推定') relocs=[]
+  14c1: xor    %cx,%cx
+  14c3: mov    (%si),%ax
+  14c5: add    %si,%ax
+  14c7: jmp    0x14d3
+  14c9: mov    $0x1,%cl
+  14cb: cmp    $0xc933,%ax
+  14ce: mov    (%si),%ax
+  14d0: add    %si,%ax
+  14d2: xchg   %ax,%si
+  14d3: pop    %di
+  14d4: pop    %es
+  14d5: mov    %es:(%di),%bx
+  14d8: cmp    $0x11,%bx
+  14db: ja     0x153d
+
+0x4623 n=97 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x4626', (2, 0, 17, 0), ''), ('0x4631', (2, 0, 17, 0), ''), ('0x463c', (2, 0, 17, 0), ''), ('0x4647', (2, 0, 17, 0), ''), ('0x4658', (2, 0, 17, 0), '')]
+  4623: lcall  $0x461b,$0xebc
+  4628: add    $0x2,%si
+  462b: jmp    *-0x2(%si)
+  462e: lcall  $0x4626,$0xf10
+  4633: add    $0x2,%si
+  4636: jmp    *-0x2(%si)
+  4639: lcall  $0x4631,$0xcfa
+  463e: add    $0x2,%si
+  4641: jmp    *-0x2(%si)
+  4644: lcall  $0x463c,$0xd80
+  4649: add    $0x2,%si
+  464c: jmp    *-0x2(%si)
+  464f: push   -0x30(%bp)
+  4652: push   -0x32(%bp)
+
+0x0003 n=96 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0003: add    %dl,0x56(%bx)
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+  0027: les    0x6(%bp),%bx
+
+0x2bec n=95 ('load_global_float', 'fld Single global', '推定') relocs=[('0x2bf7', (5, 7, 4, 0), ''), ('0x2c0c', (5, 7, 4, 0), '')]
+  2bec: mov    (%si),%di
+  2bee: mov    %ss:0x32,%ax
+  2bf2: add    0x2(%si),%ax
+  2bf5: mov    %ax,%es
+  2bf7: flds   %es:(%di)
+  2bfb: add    $0x6,%si
+  2bfe: jmp    *-0x2(%si)
+  2c01: mov    (%si),%di
+  2c03: mov    %ss:0x32,%ax
+  2c07: add    0x2(%si),%ax
+  2c0a: mov    %ax,%es
+  2c0c: fldl   %es:(%di)
+  2c10: add    $0x6,%si
+  2c13: jmp    *-0x2(%si)
+
+0x1234 n=89 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[]
+  1234: mov    $0x123a,%di
+  1237: jmp    0x110c
+  123a: call   0x1143
+  123d: push   %es
+  123e: push   %bx
+  123f: add    $0x2,%si
+  1242: jmp    *-0x2(%si)
+  1245: mov    $0x124b,%di
+  1248: jmp    0x110c
+  124b: add    %ax,%bx
+  124d: adc    $0x0,%dx
+  1250: mov    $0x1255,%di
+  1253: jne    0x1229
+  1255: pop    %ax
+
+0x1b26 n=89 ('variant_byref', 'Variant byref mark', '推定') relocs=[('0x1b3c', (2, 0, 7, 0), ''), ('0x1b50', (2, 0, 7, 0), '')]
+  1b26: pop    %di
+  1b27: pop    %es
+  1b28: orw    $0x8000,%es:(%di)
+  1b2d: push   %es
+  1b2e: push   %di
+  1b2f: add    $0x2,%si
+  1b32: jmp    *-0x2(%si)
+  1b35: mov    %ss,%ax
+  1b37: mov    %ax,%ds
+  1b39: lcall  $0x1a74,$0x1d2e
+  1b3e: mov    -0xc(%bp),%ds
+  1b41: push   %dx
+  1b42: push   %ax
+  1b43: add    $0x2,%si
+
+0x0002 n=88 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0002: add    %al,(%bx,%si)
+  0004: push   %di
+  0005: push   %si
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+
+0x4618 n=86 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x461b', (2, 0, 17, 0), ''), ('0x4626', (2, 0, 17, 0), ''), ('0x4631', (2, 0, 17, 0), ''), ('0x463c', (2, 0, 17, 0), ''), ('0x4647', (2, 0, 17, 0), '')]
+  4618: lcall  $0x4610,$0xef4
+  461d: add    $0x2,%si
+  4620: jmp    *-0x2(%si)
+  4623: lcall  $0x461b,$0xebc
+  4628: add    $0x2,%si
+  462b: jmp    *-0x2(%si)
+  462e: lcall  $0x4626,$0xf10
+  4633: add    $0x2,%si
+  4636: jmp    *-0x2(%si)
+  4639: lcall  $0x4631,$0xcfa
+  463e: add    $0x2,%si
+  4641: jmp    *-0x2(%si)
+  4644: lcall  $0x463c,$0xd80
+  4649: add    $0x2,%si
+
+0x462e n=86 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x4631', (2, 0, 17, 0), ''), ('0x463c', (2, 0, 17, 0), ''), ('0x4647', (2, 0, 17, 0), ''), ('0x4658', (2, 0, 17, 0), '')]
+  462e: lcall  $0x4626,$0xf10
+  4633: add    $0x2,%si
+  4636: jmp    *-0x2(%si)
+  4639: lcall  $0x4631,$0xcfa
+  463e: add    $0x2,%si
+  4641: jmp    *-0x2(%si)
+  4644: lcall  $0x463c,$0xd80
+  4649: add    $0x2,%si
+  464c: jmp    *-0x2(%si)
+  464f: push   -0x30(%bp)
+  4652: push   -0x32(%bp)
+  4655: lcall  $0x4647,$0xc1c
+  465a: mov    (%si),%di
+  465c: mov    %dx,0x2(%bp,%di)
+
+0x1aaa n=85 ('variant_store', 'value to Variant local', '推定') relocs=[]
+  1aaa: mov    $0x2,%bx
+  1aad: mov    (%si),%di
+  1aaf: mov    %bx,(%bp,%di)
+  1ab1: pop    0x8(%bp,%di)
+  1ab4: add    %bp,%di
+  1ab6: push   %ss
+  1ab7: push   %di
+  1ab8: add    $0x4,%si
+  1abb: jmp    *-0x2(%si)
+  1abe: mov    $0xd,%bx
+  1ac1: jmp    0x1ad0
+  1ac3: mov    $0x9,%bx
+  1ac6: jmp    0x1ad0
+  1ac8: mov    $0x8,%bx
+
+0x492c n=83 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x4935', (2, 0, 8, 0), ''), ('0x494b', (2, 0, 8, 0), ''), ('0x495f', (2, 0, 8, 0), '')]
+  492c: mov    (%si),%di
+  492e: add    %bp,%di
+  4930: push   %ss
+  4931: push   %di
+  4932: lcall  $0x491f,$0x42
+  4937: add    $0xc,%sp
+  493a: push   %ss
+  493b: push   %di
+  493c: add    $0x4,%si
+  493f: jmp    *-0x2(%si)
+  4942: mov    (%si),%di
+  4944: add    %bp,%di
+  4946: push   %ss
+  4947: push   %di
+
+0x4a34 n=78 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x4a37', (2, 0, 8, 0), ''), ('0x4a4d', (2, 0, 8, 0), ''), ('0x4a63', (2, 0, 8, 0), '')]
+  4a34: lcall  $0x4a27,$0x12f8
+  4a39: add    $0x10,%sp
+  4a3c: push   %dx
+  4a3d: push   %ax
+  4a3e: add    $0x2,%si
+  4a41: jmp    *-0x2(%si)
+  4a44: mov    (%si),%di
+  4a46: add    %bp,%di
+  4a48: push   %ss
+  4a49: push   %di
+  4a4a: lcall  $0x4a37,$0xf14
+  4a4f: add    $0x14,%sp
+  4a52: push   %ss
+  4a53: push   %di
+
+0x4107 n=76 ('param_prep', 'Variant/object parameter prep', '推定') relocs=[]
+  4107: mov    %sp,%di
+  4109: push   %ss:0x2(%di)
+  410d: push   %ss:(%di)
+  4110: mov    $0x1,%bx
+  4113: jmp    0x4123
+  4115: jmp    0x3870
+  4118: mov    %sp,%di
+  411a: push   %ss:0x2(%di)
+  411e: push   %ss:(%di)
+  4121: xor    %bx,%bx
+  4123: mov    (%si),%ax
+  4125: add    $0x2,%si
+  4128: add    %bp,%ax
+  412a: push   %ss
+
+0x2d14 n=75 None relocs=[]
+  2d14: hlt
+  2d15: mov    (%si),%cx
+  2d17: mov    0x2(%si),%dx
+  2d1a: add    $0x4,%si
+  2d1d: mov    %sp,%bx
+  2d1f: mov    (%si),%di
+  2d21: push   -0x30(%bp)
+  2d24: push   -0x32(%bp)
+  2d27: push   %dx
+  2d28: push   %cx
+  2d29: mov    %bx,%cx
+  2d2b: les    -0x2a(%bp),%bx
+  2d2e: push   %es:0x1c4(%bx)
+  2d33: push   %es:0x1c2(%bx)
+
+0x427c n=74 None relocs=[]
+  427c: lea    0x8(%di),%ax
+  427f: push   %ax
+  4280: push   %bx
+  4281: mov    %ss,%ax
+  4283: mov    %ax,%ds
+  4285: cmpw   $0x9,%es:(%di)
+  4289: je     0x42ab
+  428b: cmpw   $0xd,%es:(%di)
+  428f: je     0x42ab
+  4291: push   %dx
+  4292: push   %es
+  4293: push   %es
+  4294: push   %di
+  4295: call   0x8944
+
+0x1995 n=73 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[('0x199c', (5, 7, 2, 0), '')]
+  1995: lea    -0x44(%bp),%di
+  1998: push   %di
+  1999: call   0xcefb
+  199c: fldl   %ss:(%di)
+  19a0: add    $0x2,%si
+  19a3: jmp    *-0x2(%si)
+  19a6: pop    %ax
+  19a7: imulw  %cs:-0x385a
+  19ac: mov    %ax,%cx
+  19ae: mov    %dx,%ax
+  19b0: cwtd
+  19b1: push   %dx
+  19b2: push   %dx
+  19b3: push   %ax
+
+0x4118 n=71 ('param_prep', 'Variant/object parameter prep', '推定') relocs=[]
+  4118: mov    %sp,%di
+  411a: push   %ss:0x2(%di)
+  411e: push   %ss:(%di)
+  4121: xor    %bx,%bx
+  4123: mov    (%si),%ax
+  4125: add    $0x2,%si
+  4128: add    %bp,%ax
+  412a: push   %ss
+  412b: push   %ax
+  412c: push   %bx
+  412d: mov    %ss,%ax
+  412f: mov    %ax,%ds
+  4131: call   0x0
+  4134: mov    -0xc(%bp),%ds
+
+0x466a n=71 ('binop', 'float-compare', '推定') relocs=[('0x466f', (2, 0, 8, 0), ''), ('0x468e', (5, 7, 6, 0), '')]
+  466a: push   $0x0
+  466c: lcall  $0x3a33,$0x25bc
+  4671: add    $0xa,%sp
+  4674: or     %ax,%ax
+  4676: jmp    0x4690
+  4678: call   0xc777
+  467b: jmp    0x4690
+  467d: call   0xc785
+  4680: jmp    0x4690
+  4682: call   0xc74c
+  4685: jmp    0x4690
+  4687: call   0xc732
+  468a: jmp    0x4690
+  468c: pop    %dx
+
+0x3029 n=71 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[]
+  3029: mov    $0x0,%di
+  302c: push   -0x30(%bp)
+  302f: push   -0x32(%bp)
+  3032: push   0x2(%si)
+  3035: push   (%si)
+  3037: add    $0x2,%si
+  303a: mov    %ss,%ax
+  303c: mov    %ax,%ds
+  303e: call   0x9040
+  3041: add    $0x8,%sp
+  3044: mov    -0xc(%bp),%ds
+  3047: mov    %ax,%cx
+  3049: mov    %di,%bx
+  304b: xor    %ax,%ax
+
+0x185e n=71 ('convert', 'convert (helper)', '推定') relocs=[('0x186b', (5, 7, 2, 0), ''), ('0x1878', (5, 7, 2, 0), '')]
+  185e: call   0xd208
+  1861: push   %dx
+  1862: push   %ax
+  1863: add    $0x2,%si
+  1866: jmp    *-0x2(%si)
+  1869: mov    %sp,%di
+  186b: filds  %ss:(%di)
+  186f: pop    %ax
+  1870: add    $0x2,%si
+  1873: jmp    *-0x2(%si)
+  1876: mov    %sp,%di
+  1878: fildl  %ss:(%di)
+  187c: add    $0x4,%sp
+  187f: add    $0x2,%si
+
+0x4998 n=69 ('runtime_call', 'runtime helper call', '推定') relocs=[('0x499b', (2, 0, 8, 0), ''), ('0x49c6', (2, 0, 8, 0), '')]
+  4998: lcall  $0x498d,$0x1fe
+  499d: push   %dx
+  499e: push   %ax
+  499f: add    $0x2,%si
+  49a2: jmp    *-0x2(%si)
+  49a5: pop    %bx
+  49a6: pop    %es
+  49a7: mov    %es,%ax
+  49a9: or     %bx,%ax
+  49ab: je     0x49b5
+  49ad: mov    %es:-0x4(%bx),%ax
+  49b1: mov    %es:-0x2(%bx),%bx
+  49b5: push   %bx
+  49b6: push   %ax
+
+0x2960 n=68 ('type_convert', 'type conversion (helper)', '推定') relocs=[]
+  2960: mov    $0xb030,%bx
+  2963: jmp    0x2995
+  2965: mov    $0xba32,%bx
+  2968: jmp    0x2995
+  296a: mov    $0x4d6c,%bx
+  296d: jmp    0x2995
+  296f: mov    $0x5658,%bx
+  2972: jmp    0x2995
+  2974: mov    $0x5fda,%bx
+  2977: jmp    0x2995
+  2979: mov    $0x61b4,%bx
+  297c: jmp    0x2995
+  297e: mov    $0x7cb6,%bx
+  2981: jmp    0x2995
+
+0x47c5 n=67 ('binop', '>', '推定') relocs=[('0x47fc', (2, 0, 8, 0), '')]
+  47c5: pop    %dx
+  47c6: pop    %cx
+  47c7: xor    %ax,%ax
+  47c9: cmp    %dx,%cx
+  47cb: jle    0x47ce
+  47cd: dec    %ax
+  47ce: push   %ax
+  47cf: add    $0x2,%si
+  47d2: jmp    *-0x2(%si)
+  47d5: call   0xc732
+  47d8: mov    $0x0,%ax
+  47db: jbe    0x47de
+  47dd: dec    %ax
+  47de: push   %ax
+
+0x212b n=67 None relocs=[]
+  212b: pop    %di
+  212c: pop    %es
+  212d: mov    %es:(%di),%ax
+  2130: add    $0x8,%di
+  2133: test   $0x40,%ah
+  2136: je     0x213e
+  2138: les    %es:(%di),%di
+  213b: and    $0xbf,%ah
+  213e: cmp    $0x9,%ax
+  2141: jne    0x2160
+  2143: mov    %es:0x2(%di),%dx
+  2147: mov    %es:(%di),%ax
+  214a: mov    %dx,-0x30(%bp)
+  214d: mov    %ax,-0x32(%bp)
+
+0x3aa9 n=66 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[]
+  3aa9: push   0x2(%si)
+  3aac: push   (%si)
+  3aae: mov    %ss,%ax
+  3ab0: mov    %ax,%ds
+  3ab2: call   0x160
+  3ab5: mov    -0xc(%bp),%ds
+  3ab8: push   %dx
+  3ab9: push   %ax
+  3aba: add    $0x6,%si
+  3abd: jmp    *-0x2(%si)
+  3ac0: mov    $0x3aef,%di
+  3ac3: pop    %bx
+  3ac4: pop    %es
+  3ac5: push   %es
+
+0x33cd n=66 ('binop', 'Or', '推定') relocs=[]
+  33cd: pop    %ax
+  33ce: pop    %cx
+  33cf: or     %cx,%ax
+  33d1: push   %ax
+  33d2: add    $0x2,%si
+  33d5: jmp    *-0x2(%si)
+  33d8: pop    %ax
+  33d9: pop    %dx
+  33da: pop    %cx
+  33db: pop    %bx
+  33dc: or     %bx,%dx
+  33de: or     %cx,%ax
+  33e0: push   %dx
+  33e1: push   %ax
+
+0x1739 n=64 ('convert', 'CBool', '推定') relocs=[('0x1752', (2, 0, 7, 0), ''), ('0x175e', (5, 7, 3, 0), ''), ('0x1764', (5, 7, 5, 0), ''), ('0x176a', (5, 7, 3, 0), ''), ('0x1770', (5, 7, 5, 0), '')]
+  1739: pop    %ax
+  173a: pop    %dx
+  173b: or     %dx,%ax
+  173d: jmp    0x1743
+  173f: pop    %ax
+  1740: cbtw
+  1741: cmp    $0x58,%al
+  1743: add    $0xffff,%ax
+  1746: sbb    %ax,%ax
+  1748: push   %ax
+  1749: add    $0x2,%si
+  174c: jmp    *-0x2(%si)
+  174f: lcall  $0x16a9,$0x2c04
+  1754: push   %ax
+
+0x29f3 n=64 ('load_via_ptr_float', 'fld Single via local far ptr', '推定') relocs=[('0x29f7', (5, 7, 4, 0), ''), ('0x2a05', (5, 7, 4, 0), '')]
+  29f3: mov    (%si),%di
+  29f5: les    (%bp,%di),%di
+  29f7: flds   %es:(%di)
+  29fb: add    $0x4,%si
+  29fe: jmp    *-0x2(%si)
+  2a01: mov    (%si),%di
+  2a03: les    (%bp,%di),%di
+  2a05: fldl   %es:(%di)
+  2a09: add    $0x4,%si
+  2a0c: jmp    *-0x2(%si)
+  2a0f: mov    (%si),%di
+  2a11: les    (%bp,%di),%di
+  2a13: pop    %ax
+  2a14: mov    %al,%es:(%di)
+
+0x2d58 n=63 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[]
+  2d58: mov    (%si),%di
+  2d5a: add    %bp,%di
+  2d5c: mov    0x2(%si),%cx
+  2d5f: mov    0x4(%si),%dx
+  2d62: add    $0x6,%si
+  2d65: xor    %ax,%ax
+  2d67: jmp    0x2d7b
+  2d69: mov    (%si),%di
+  2d6b: add    %bp,%di
+  2d6d: mov    0x2(%si),%cx
+  2d70: mov    0x4(%si),%dx
+  2d73: add    $0x6,%si
+  2d76: mov    (%si),%ax
+  2d78: add    $0x2,%si
+
+0x46c2 n=63 ('binop', '=', '推定') relocs=[('0x46db', (2, 0, 8, 0), ''), ('0x46f6', (5, 7, 4, 0), '')]
+  46c2: pop    %dx
+  46c3: pop    %cx
+  46c4: cmp    %dx,%cx
+  46c6: mov    $0x0,%ax
+  46c9: je     0x46cc
+  46cb: dec    %ax
+  46cc: push   %ax
+  46cd: add    $0x2,%si
+  46d0: jmp    *-0x2(%si)
+  46d3: push   $0x1
+  46d5: cmp    $0x6a,%ax
+  46d8: lcall  $0x46a5,$0x25bc
+  46dd: add    $0xa,%sp
+  46e0: shl    $1,%ax
+
+0x1aee n=62 ('variant_store_float', 'Single to Variant', '推定') relocs=[('0x1af4', (5, 7, 5, 0), ''), ('0x1b07', (5, 7, 5, 0), '')]
+  1aee: mov    (%si),%di
+  1af0: movw   $0x4,(%bp,%di)
+  1af4: fstps  0x8(%bp,%di)
+  1af8: call   0xc7b2
+  1afb: jmp    0x1ab4
+  1afd: mov    $0x7,%dx
+  1b00: jmp    0x1b05
+  1b02: mov    $0x5,%dx
+  1b05: mov    (%si),%di
+  1b07: fstpl  0x8(%bp,%di)
+  1b0b: mov    %dx,(%bp,%di)
+  1b0d: call   0xc7b2
+  1b10: jmp    0x1ab4
+  1b12: mov    (%si),%di
+
+0x2f9d n=61 ('generic_op', 'this+operand helper dispatch', '推定') relocs=[]
+  2f9d: mov    (%si),%di
+  2f9f: add    %bp,%di
+  2fa1: push   -0x30(%bp)
+  2fa4: push   -0x32(%bp)
+  2fa7: push   0x4(%si)
+  2faa: push   0x2(%si)
+  2fad: add    $0x6,%si
+  2fb0: mov    %ss,%ax
+  2fb2: mov    %ax,%ds
+  2fb4: call   0x9040
+  2fb7: add    $0x8,%sp
+  2fba: mov    -0xc(%bp),%ds
+  2fbd: mov    %ax,%cx
+  2fbf: xor    %ax,%ax
+
+0x1165 n=58 ('obj_obtain', 'obtain object (helper)', '推定') relocs=[]
+  1165: mov    $0x116a,%di
+  1168: jmp    0x110c
+  116a: call   0xcd83
+  116d: mov    %es,%bx
+  116f: add    %bx,%dx
+  1171: push   %dx
+  1172: push   %ax
+  1173: add    $0x2,%si
+  1176: jmp    *-0x2(%si)
+  1179: mov    $0x117e,%di
+  117c: jmp    0x110c
+  117e: call   0x1147
+  1181: push   %es:0x6(%bx)
+  1185: push   %es:0x4(%bx)
+
+0x290c n=56 ('variant_dispatch', 'Variant dispatch', '推定') relocs=[]
+  290c: mov    $0x28db,%di
+  290f: jmp    0x2928
+  2911: mov    $0x28dc,%di
+  2914: jmp    0x2928
+  2916: mov    $0x28df,%di
+  2919: jmp    0x2928
+  291b: mov    $0x28de,%di
+  291e: jmp    0x2928
+  2920: mov    $0x28dd,%di
+  2923: jmp    0x2928
+  2925: mov    $0x28e0,%di
+  2928: push   $0x0
+  292a: mov    %ss,%ax
+  292c: mov    %ax,%ds
+
+0x2315 n=55 ('for_next', 'For/Next Integer', '推定') relocs=[]
+  2315: mov    (%si),%di
+  2317: pop    0x2(%bp,%di)
+  231a: pop    %bx
+  231b: pop    %es
+  231c: pop    %cx
+  231d: mov    %cx,%es:(%bx)
+  2320: mov    0x2(%si),%ax
+  2323: cmp    %cx,0x2(%bp,%di)
+  2326: jge    0x232a
+  2328: add    %ax,%si
+  232a: add    $0x6,%si
+  232d: jmp    *-0x2(%si)
+  2330: mov    (%si),%di
+  2332: pop    %bx
+
+0x2330 n=55 ('for_next', 'For/Next Integer', '推定') relocs=[]
+  2330: mov    (%si),%di
+  2332: pop    %bx
+  2333: pop    %es
+  2334: incw   %es:(%bx)
+  2337: jo     0x2388
+  2339: mov    %es:(%bx),%cx
+  233c: mov    0x2(%si),%ax
+  233f: cmp    %cx,0x2(%bp,%di)
+  2342: jl     0x2346
+  2344: add    %ax,%si
+  2346: add    $0x6,%si
+  2349: jmp    *-0x2(%si)
+  234c: mov    (%si),%di
+  234e: pop    (%bp,%di)
+
+0x2020 n=54 None relocs=[('0x2021', (2, 0, 18, 0), ''), ('0x202f', (2, 0, 12, 0), '')]
+  2020: add    %cx,(%bp,%si)
+  2022: and    %al,0xec4(%bp,%di)
+  2026: add    $0x2,%si
+  2029: jmp    *-0x2(%si)
+  202c: lcall  $0x1f5a,$0x351c
+  2031: add    $0x6,%sp
+  2034: add    $0x2,%si
+  2037: jmp    *-0x2(%si)
+  203a: mov    (%si),%di
+  203c: mov    (%bp,%di),%al
+  203e: xor    %ah,%ah
+  2040: push   %ax
+  2041: add    $0x4,%si
+  2044: jmp    *-0x2(%si)
+
+0x3d49 n=53 ('on_error', 'On Error 設定', '推定') relocs=[('0x3d5c', (2, 0, 6, 0), '')]
+  3d49: les    -0x2a(%bp),%bx
+  3d4c: movw   $0x0,%es:0x1bc(%bx)
+  3d53: push   %es
+  3d54: add    $0x19c,%bx
+  3d58: push   %bx
+  3d59: lcall  $0x1081,$0x3092
+  3d5e: mov    (%si),%ax
+  3d60: add    $0x2,%si
+  3d63: xor    %dx,%dx
+  3d65: cmp    $0xfffe,%ax
+  3d68: ja     0x3d6e
+  3d6a: je     0x3d70
+  3d6c: add    %si,%ax
+  3d6e: mov    %ax,%dx
+
+0x13c8 n=52 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[]
+  13c8: mov    $0xc83c,%bx
+  13cb: mov    %sp,%dx
+  13cd: push   %ss
+  13ce: add    $0x4,%dx
+  13d1: push   %dx
+  13d2: mov    (%si),%cx
+  13d4: push   %cx
+  13d5: push   0x4(%si)
+  13d8: push   0x2(%si)
+  13db: push   0x6(%si)
+  13de: push   0x8(%si)
+  13e1: mov    %cx,%di
+  13e3: mov    %ss,%ax
+  13e5: mov    %ax,%ds
+
+0x1acd n=51 ('variant_store', 'value to Variant local', '推定') relocs=[('0x1af4', (5, 7, 5, 0), '')]
+  1acd: mov    $0x3,%bx
+  1ad0: mov    (%si),%di
+  1ad2: mov    %bx,(%bp,%di)
+  1ad4: pop    0x8(%bp,%di)
+  1ad7: pop    0xa(%bp,%di)
+  1ada: jmp    0x1ab4
+  1adc: pop    %dx
+  1add: cmp    $0x1,%dx
+  1ae0: cmc
+  1ae1: sbb    %dx,%dx
+  1ae3: mov    (%si),%di
+  1ae5: movw   $0xb,(%bp,%di)
+  1ae9: mov    %dx,0x8(%bp,%di)
+  1aec: jmp    0x1ab4
+
+0x4006 n=49 ('load_obj_global', 'load global object', '推定') relocs=[]
+  4006: mov    (%si),%di
+  4008: mov    %ss:0x32,%ax
+  400c: add    0x2(%si),%ax
+  400f: add    $0x4,%si
+  4012: mov    %ax,%cx
+  4014: jmp    0x3fab
+  4016: mov    $0x401c,%di
+  4019: jmp    0x110c
+  401c: call   0x114b
+  401f: mov    %es,%cx
+  4021: mov    %bx,%di
+  4023: jmp    0x3fab
+  4025: mov    %sp,%di
+  4027: push   %ss:0x2(%di)
+
+0x408d n=49 ('load_obj_member', 'load global object member', '推定') relocs=[]
+  408d: mov    (%si),%di
+  408f: mov    %ss:0x32,%ax
+  4093: add    0x2(%si),%ax
+  4096: add    $0x4,%si
+  4099: mov    %ax,%es
+  409b: jmp    0x4069
+  409d: mov    (%si),%di
+  409f: les    (%bp,%di),%di
+  40a1: mov    %es,%ax
+  40a3: or     %ax,%ax
+  40a5: je     0x4115
+  40a7: add    0x2(%si),%di
+  40aa: add    $0x4,%si
+  40ad: jmp    0x4069
+
+0x2fe4 n=49 None relocs=[]
+  2fe4: mov    (%si),%di
+  2fe6: add    %bp,%di
+  2fe8: push   -0x30(%bp)
+  2feb: push   -0x32(%bp)
+  2fee: push   0x4(%si)
+  2ff1: push   0x2(%si)
+  2ff4: add    $0x6,%si
+  2ff7: mov    %ss,%ax
+  2ff9: mov    %ax,%ds
+  2ffb: call   0x9040
+  2ffe: add    $0x8,%sp
+  3001: mov    -0xc(%bp),%ds
+  3004: mov    %ax,%cx
+  3006: jmp    0x2d76
+
+0x13b4 n=49 ('generic_op', 'handler operation (semantics unresolved)', '推定') relocs=[('0x13bb', (2, 0, 18, 0), '')]
+  13b4: push   $0x0
+  13b6: push   $0x0
+  13b8: lcall  $0x1336,$0x1e32
+  13bd: add    $0x2,%si
+  13c0: jmp    *-0x2(%si)
+  13c3: mov    $0xca78,%bx
+  13c6: jmp    0x13cb
+  13c8: mov    $0xc83c,%bx
+  13cb: mov    %sp,%dx
+  13cd: push   %ss
+  13ce: add    $0x4,%dx
+  13d1: push   %dx
+  13d2: mov    (%si),%cx
+  13d4: push   %cx
+
+0x20ce n=46 ('store_local', 'store dword local', '推定') relocs=[('0x20f0', (5, 7, 5, 0), ''), ('0x20fe', (5, 7, 5, 0), '')]
+  20ce: mov    (%si),%di
+  20d0: pop    (%bp,%di)
+  20d2: pop    0x2(%bp,%di)
+  20d5: add    $0x4,%si
+  20d8: jmp    *-0x2(%si)
+  20db: mov    (%si),%di
+  20dd: pop    (%bp,%di)
+  20df: pop    0x2(%bp,%di)
+  20e2: pop    0x4(%bp,%di)
+  20e5: pop    0x6(%bp,%di)
+  20e8: add    $0x4,%si
+  20eb: jmp    *-0x2(%si)
+  20ee: mov    (%si),%di
+  20f0: fstps  (%bp,%di)
+
+0x25ae n=44 None relocs=[]
+  25ae: inc    %bx
+  25af: or     %al,(%bx,%di)
+  25b1: add    %cl,0x161b(%di)
+  25b5: push   %bx
+  25b6: jmp    0x25bc
+  25b8: mov    (%si),%di
+  25ba: lea    (%bp,%di),%bx
+  25bc: push   %ss
+  25bd: push   %bx
+  25be: mov    %ss,%ax
+  25c0: mov    %ax,%ds
+  25c2: call   0xa5a2
+  25c5: mov    -0xc(%bp),%ds
+  25c8: add    $0xc,%sp
+
+0x2965 n=40 ('type_convert', 'type conversion (helper)', '推定') relocs=[]
+  2965: mov    $0xba32,%bx
+  2968: jmp    0x2995
+  296a: mov    $0x4d6c,%bx
+  296d: jmp    0x2995
+  296f: mov    $0x5658,%bx
+  2972: jmp    0x2995
+  2974: mov    $0x5fda,%bx
+  2977: jmp    0x2995
+  2979: mov    $0x61b4,%bx
+  297c: jmp    0x2995
+  297e: mov    $0x7cb6,%bx
+  2981: jmp    0x2995
+  2983: mov    $0x7e9a,%bx
+  2986: jmp    0x2995
+
+0x306c n=40 None relocs=[]
+  306c: pop    %si
+  306d: hlt
+  306e: mov    %ax,%cx
+  3070: mov    %di,%bx
+  3072: jmp    0x2e0b
+  3075: mov    (%si),%ax
+  3077: mov    %sp,%bx
+  3079: push   -0x30(%bp)
+  307c: push   -0x32(%bp)
+  307f: push   0x4(%si)
+  3082: push   0x2(%si)
+  3085: sub    $0x6,%ax
+  3088: mov    0x6(%si),%di
+  308b: add    $0x8,%si
+
+0x31a6 n=40 None relocs=[]
+  31a6: push   $0x0
+  31a8: push   $0x0
+  31aa: mov    %ss,%ax
+  31ac: mov    %ax,%ds
+  31ae: call   0xa0e6
+  31b1: mov    -0xc(%bp),%ds
+  31b4: pop    %cx
+  31b5: shl    $0x4,%cx
+  31b8: add    %cx,%sp
+  31ba: push   %dx
+  31bb: push   %ax
+  31bc: add    $0x2,%si
+  31bf: jmp    *-0x2(%si)
+  31c2: mov    (%si),%di
+
+0x310c n=38 None relocs=[]
+  310c: push   %es
+  310d: add    $0x8,%si
+  3110: push   %ss
+  3111: push   %bx
+  3112: push   %di
+  3113: push   %ds
+  3114: push   %si
+  3115: sub    $0x6,%dx
+  3118: add    %dx,%si
+  311a: shr    $0x2,%dx
+  311d: push   %dx
+  311e: mov    %ss,%ax
+  3120: mov    %ax,%ds
+  3122: call   0x9c90
+
+0x36bc n=38 None relocs=[('0x36c5', (5, 7, 5, 0), ''), ('0x36d9', (5, 7, 2, 0), ''), ('0x36e6', (5, 7, 2, 0), ''), ('0x36ea', (5, 7, 2, 0), '')]
+  36bc: shlb   $0x1c,0x3e83
+  36c1: push   %ss
+  36c2: add    %dh,0x9(%di)
+  36c5: fdivrp %st,%st(1)
+  36c8: add    $0x2,%si
+  36cb: jmp    *-0x2(%si)
+  36ce: call   0xc7e6
+  36d1: add    $0x2,%si
+  36d4: jmp    *-0x2(%si)
+  36d7: mov    %sp,%bx
+  36d9: filds  %ss:(%bx)
+  36dd: call   0xc7b2
+  36e0: pop    %ax
+  36e1: sub    $0x10,%sp
+
+0x44ec n=36 ('load_obj_member', 'load member object', '推定') relocs=[]
+  44ec: mov    (%si),%di
+  44ee: les    (%bp,%di),%bx
+  44f0: add    0x2(%si),%bx
+  44f3: add    $0x4,%si
+  44f6: mov    %es,%cx
+  44f8: or     %cx,%cx
+  44fa: jne    0x4498
+  44fc: jmp    0x4448
+  44ff: mov    $0x4505,%di
+  4502: jmp    0x110c
+  4505: call   0x1143
+  4508: jmp    0x4498
+  450a: mov    (%si),%bx
+  450c: mov    %ss:0x32,%ax
+
+0x3637 n=35 None relocs=[]
+  3637: jmp    *-0x2(%si)
+  363a: pop    %cx
+  363b: pop    %ax
+  363c: or     %cx,%cx
+  363e: je     0x367e
+  3640: div    %cl
+  3642: xor    %ah,%ah
+  3644: push   %ax
+  3645: add    $0x2,%si
+  3648: jmp    *-0x2(%si)
+  364b: pop    %cx
+  364c: pop    %ax
+  364d: cwtd
+  364e: or     %cx,%cx
+
+0x297e n=34 ('type_convert', 'type conversion (helper)', '推定') relocs=[]
+  297e: mov    $0x7cb6,%bx
+  2981: jmp    0x2995
+  2983: mov    $0x7e9a,%bx
+  2986: jmp    0x2995
+  2988: mov    $0x80d0,%bx
+  298b: jmp    0x2995
+  298d: mov    $0x821e,%bx
+  2990: jmp    0x2995
+  2992: mov    $0x8374,%bx
+  2995: mov    (%si),%di
+  2997: add    %bp,%di
+  2999: push   %ss
+  299a: push   %di
+  299b: mov    %ss,%ax
+
+0x243f n=34 None relocs=[('0x2449', (5, 7, 4, 0), ''), ('0x244d', (5, 7, 5, 0), ''), ('0x2450', (5, 7, 4, 0), ''), ('0x245c', (5, 7, 5, 0), ''), ('0x2466', (5, 7, 5, 0), ''), ('0x2469', (5, 7, 5, 0), ''), ('0x246c', (5, 7, 5, 0), '')]
+  243f: add    %si,%bx
+  2441: xchg   %bx,%si
+  2443: jmp    0x2459
+  2445: mov    (%si),%di
+  2447: pop    %bx
+  2448: pop    %es
+  2449: flds   %es:(%bx)
+  244d: fadds  (%bp,%di)
+  2450: fsts   %es:(%bx)
+  2454: mov    0x2(%si),%bx
+  2457: add    %si,%bx
+  2459: call   0xc7b2
+  245c: flds   0x4(%bp,%di)
+  2460: testb  $0x80,0x3(%bp,%di)
+
+0x35f3 n=33 ('binop', '*', '推定') relocs=[]
+  35f3: pop    %cx
+  35f4: pop    %ax
+  35f5: imul   %cx
+  35f7: jo     0x35bd
+  35f9: push   %ax
+  35fa: add    $0x2,%si
+  35fd: jmp    *-0x2(%si)
+  3600: call   0xc3f2
+  3603: jb     0x35bd
+  3605: push   %dx
+  3606: push   %ax
+  3607: add    $0x2,%si
+  360a: jmp    *-0x2(%si)
+  360d: mov    %sp,%di
+
+0x3360 n=33 ('lit_var_typed', 'Variant literal type5', '推定') relocs=[]
+  3360: mov    $0x5,%bx
+  3363: jmp    0x336d
+  3365: mov    $0x7,%bx
+  3368: jmp    0x336d
+  336a: mov    $0x6,%bx
+  336d: mov    (%si),%di
+  336f: mov    %bx,(%bp,%di)
+  3371: mov    0x2(%si),%ax
+  3374: mov    %ax,0x8(%bp,%di)
+  3377: mov    0x4(%si),%ax
+  337a: mov    %ax,0xa(%bp,%di)
+  337d: mov    0x6(%si),%ax
+  3380: add    $0x8,%si
+  3383: mov    %ax,0xc(%bp,%di)
+
+0x46bd n=32 ('binop', '=', '推定') relocs=[('0x46db', (2, 0, 8, 0), '')]
+  46bd: call   0xc732
+  46c0: jmp    0x46c6
+  46c2: pop    %dx
+  46c3: pop    %cx
+  46c4: cmp    %dx,%cx
+  46c6: mov    $0x0,%ax
+  46c9: je     0x46cc
+  46cb: dec    %ax
+  46cc: push   %ax
+  46cd: add    $0x2,%si
+  46d0: jmp    *-0x2(%si)
+  46d3: push   $0x1
+  46d5: cmp    $0x6a,%ax
+  46d8: lcall  $0x46a5,$0x25bc
+
+0x1e6f n=31 None relocs=[('0x1e84', (2, 0, 12, 0), '')]
+  1e6f: jmp    0x1e74
+  1e71: mov    $0x3,%ax
+  1e74: mov    $0x1e88,%di
+  1e77: sub    $0x10,%sp
+  1e7a: mov    %sp,%bx
+  1e7c: mov    %ax,%ss:(%bx)
+  1e7f: push   %ss
+  1e80: push   %bx
+  1e81: lcall  $0x1e29,$0x1fc6
+  1e86: jmp    *%di
+  1e88: mov    %sp,%di
+  1e8a: mov    %ss:0x8(%di),%ax
+  1e8e: mov    %ss:0xa(%di),%dx
+  1e92: add    $0x10,%sp
+
+0x3673 n=30 None relocs=[('0x3693', (2, 0, 1, 0), ''), ('0x369b', (5, 7, 2, 0), '')]
+  3673: je     0x367e
+  3675: idiv   %cx
+  3677: push   %dx
+  3678: add    $0x2,%si
+  367b: jmp    *-0x2(%si)
+  367e: mov    $0xb,%ax
+  3681: jmp    0x3dc5
+  3684: pop    %ax
+  3685: pop    %bx
+  3686: pop    %cx
+  3687: pop    %dx
+  3688: push   %bx
+  3689: push   %ax
+  368a: or     %bx,%ax
+
+0x379e n=29 ('store_this_member', 'store this-member dword', '推定') relocs=[('0x37cf', (5, 7, 4, 0), '')]
+  379e: les    -0x32(%bp),%di
+  37a1: add    (%si),%di
+  37a3: pop    %es:(%di)
+  37a6: pop    %es:0x2(%di)
+  37aa: add    $0x4,%si
+  37ad: jmp    *-0x2(%si)
+  37b0: les    -0x32(%bp),%di
+  37b3: add    (%si),%di
+  37b5: pop    %es:(%di)
+  37b8: pop    %es:0x2(%di)
+  37bc: pop    %es:0x4(%di)
+  37c0: pop    %es:0x6(%di)
+  37c4: add    $0x4,%si
+  37c7: jmp    *-0x2(%si)
+
+0x44ff n=29 ('load_obj_member', 'load member object', '推定') relocs=[]
+  44ff: mov    $0x4505,%di
+  4502: jmp    0x110c
+  4505: call   0x1143
+  4508: jmp    0x4498
+  450a: mov    (%si),%bx
+  450c: mov    %ss:0x32,%ax
+  4510: add    0x2(%si),%ax
+  4513: add    $0x4,%si
+  4516: mov    %ax,%es
+  4518: jmp    0x4498
+  451b: mov    (%si),%ax
+  451d: add    %bp,%ax
+  451f: push   %ss
+  4520: push   %ax
+
+0x1876 n=26 ('convert', 'CDbl', '推定') relocs=[('0x1878', (5, 7, 2, 0), '')]
+  1876: mov    %sp,%di
+  1878: fildl  %ss:(%di)
+  187c: add    $0x4,%sp
+  187f: add    $0x2,%si
+  1882: jmp    *-0x2(%si)
+  1885: call   0xd1ef
+  1888: push   %ax
+  1889: add    $0x2,%si
+  188c: jmp    *-0x2(%si)
+  188f: call   0xd1f9
+  1892: push   %ax
+  1893: add    $0x2,%si
+  1896: jmp    *-0x2(%si)
+  1899: call   0xd203
+
+0x1e19 n=26 ('generic_op', 'Variant temp convert/store', '推定') relocs=[('0x1e29', (2, 0, 12, 0), '')]
+  1e19: mov    $0x2,%ax
+  1e1c: sub    $0x10,%sp
+  1e1f: mov    %sp,%di
+  1e21: mov    %ax,%ss:(%di)
+  1e24: push   %ss
+  1e25: push   %di
+  1e26: lcall  $0x1e00,$0x1fc6
+  1e2b: mov    %ss:0x8(%di),%ax
+  1e2f: add    $0x10,%sp
+  1e32: pop    %di
+  1e33: pop    %es
+  1e34: stos   %ax,%es:(%di)
+  1e35: add    $0x2,%si
+  1e38: jmp    *-0x2(%si)
+
+0x2925 n=26 ('variant_dispatch', 'Variant dispatch', '推定') relocs=[]
+  2925: mov    $0x28e0,%di
+  2928: push   $0x0
+  292a: mov    %ss,%ax
+  292c: mov    %ax,%ds
+  292e: call   0x681a
+  2931: add    $0xa,%sp
+  2934: mov    -0xc(%bp),%ds
+  2937: mov    $0x1,%dx
+  293a: cmp    $0x8000,%ax
+  293d: je     0x2944
+  293f: mov    $0xb,%dx
+  2942: add    %ax,%di
+  2944: mov    (%si),%bx
+  2946: add    %bp,%bx
+
+0x17f4 n=25 ('generic_op', 'bounds/range check', '推定') relocs=[('0x1804', (5, 7, 2, 0), ''), ('0x1808', (5, 7, 3, 0), ''), ('0x1811', (5, 7, 5, 0), ''), ('0x1819', (5, 7, 2, 0), '')]
+  17f4: pop    %ax
+  17f5: pop    %cx
+  17f6: cwtd
+  17f7: cmp    %cx,%dx
+  17f9: jne    0x17a2
+  17fb: push   %ax
+  17fc: add    $0x2,%si
+  17ff: jmp    *-0x2(%si)
+  1802: mov    %sp,%di
+  1804: fildll %ss:(%di)
+  1808: fdivs  %cs:-0x385e
+  180e: add    $0x8,%sp
+  1811: frndint
+  1814: sub    $0x2,%sp
+
+0x47d5 n=25 ('binop', '<=', '推定') relocs=[('0x47fc', (2, 0, 8, 0), '')]
+  47d5: call   0xc732
+  47d8: mov    $0x0,%ax
+  47db: jbe    0x47de
+  47dd: dec    %ax
+  47de: push   %ax
+  47df: add    $0x2,%si
+  47e2: jmp    *-0x2(%si)
+  47e5: call   0xc74c
+  47e8: jmp    0x47d8
+  47ea: call   0xc777
+  47ed: jmp    0x47d8
+  47ef: call   0xc785
+  47f2: jmp    0x47d8
+  47f4: push   $0x1
+
+0x2468 n=25 None relocs=[('0x2469', (5, 7, 5, 0), ''), ('0x246c', (5, 7, 5, 0), ''), ('0x247a', (5, 7, 5, 0), ''), ('0x247f', (5, 7, 5, 0), ''), ('0x2482', (5, 7, 5, 0), ''), ('0x2488', (5, 7, 4, 0), ''), ('0x2499', (5, 7, 4, 0), ''), ('0x249d', (5, 7, 5, 0), '')]
+  2468: leave
+  2469: fcompp
+  246c: fstsw  %ax
+  246f: sahf
+  2470: jb     0x2474
+  2472: mov    %bx,%si
+  2474: add    $0x6,%si
+  2477: jmp    *-0x2(%si)
+  247a: fld1
+  247d: mov    (%si),%di
+  247f: fstpl  (%bp,%di)
+  2482: fstpl  0x8(%bp,%di)
+  2486: pop    %bx
+  2487: pop    %es
+
+0x3555 n=24 ('binop', '+', '推定') relocs=[('0x3585', (5, 7, 5, 0), '')]
+  3555: pop    %ax
+  3556: pop    %dx
+  3557: mov    %sp,%bx
+  3559: add    %ax,%ss:(%bx)
+  355c: adc    %dx,%ss:0x2(%bx)
+  3560: jo     0x35bd
+  3562: add    $0x2,%si
+  3565: jmp    *-0x2(%si)
+  3568: pop    %ax
+  3569: pop    %bx
+  356a: pop    %cx
+  356b: pop    %dx
+  356c: mov    %sp,%di
+  356e: add    %ax,%ss:(%di)
+
+0xfe64 n=24 None relocs=[]
+
+0x2df2 n=23 ('generic_op', 'this+operand helper dispatch', '推定') relocs=[]
+  2df2: mov    $0x0,%bx
+  2df5: mov    (%si),%cx
+  2df7: add    $0x2,%si
+  2dfa: mov    (%si),%dx
+  2dfc: xor    %ax,%ax
+  2dfe: jmp    0x2e0d
+  2e00: mov    $0x1,%bx
+  2e03: mov    (%si),%cx
+  2e05: mov    0x2(%si),%dx
+  2e08: add    $0x4,%si
+  2e0b: mov    (%si),%ax
+  2e0d: mov    %sp,%di
+  2e0f: push   %ax
+  2e10: push   -0x30(%bp)
+
+0x000c n=22 None relocs=[]
+  000c: add    %dh,0x18(%di)
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+  0027: les    0x6(%bp),%bx
+  002a: mov    %es:(%bx),%ax
+  002d: mov    %es:0x2(%bx),%dx
+  0031: mov    %ax,%di
+
+0x125f n=21 ('generic_op', 'array element store', '推定') relocs=[]
+  125f: mov    $0x1265,%di
+  1262: jmp    0x110c
+  1265: add    %ax,%ax
+  1267: adc    %dx,%dx
+  1269: add    %ax,%bx
+  126b: adc    $0x0,%dx
+  126e: mov    $0x1273,%di
+  1271: jne    0x1229
+  1273: pop    %es:(%bx)
+  1276: add    $0x2,%si
+  1279: jmp    *-0x2(%si)
+  127c: mov    $0x1282,%di
+  127f: jmp    0x110c
+  1282: add    %ax,%ax
+
+0x3a55 n=21 ('generic_op', 'copy stack far ptr data to popped far ptr', '推定') relocs=[]
+  3a55: pop    %di
+  3a56: pop    %es
+  3a57: mov    (%si),%cx
+  3a59: mov    %si,%bx
+  3a5b: mov    %ds,%dx
+  3a5d: pop    %si
+  3a5e: pop    %ds
+  3a5f: shr    $1,%cx
+  3a61: rep movsw %ds:(%si),%es:(%di)
+  3a63: adc    %cx,%cx
+  3a65: rep movsb %ds:(%si),%es:(%di)
+  3a67: mov    %bx,%si
+  3a69: mov    %dx,%ds
+  3a6b: add    $0x4,%si
+
+0x409d n=20 ('load_obj_member', 'load local object member', '推定') relocs=[]
+  409d: mov    (%si),%di
+  409f: les    (%bp,%di),%di
+  40a1: mov    %es,%ax
+  40a3: or     %ax,%ax
+  40a5: je     0x4115
+  40a7: add    0x2(%si),%di
+  40aa: add    $0x4,%si
+  40ad: jmp    0x4069
+  40af: mov    $0x1,%bx
+  40b2: cmp    $0xdb33,%ax
+  40b5: les    0xe(%bp),%di
+  40b8: add    (%si),%di
+  40ba: add    $0x2,%si
+  40bd: push   %es:0x2(%di)
+
+0x0001 n=20 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0001: add    $0x0,%al
+  0003: add    %dl,0x56(%bx)
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+
+0x444e n=19 ('generic_op', 'Variant member access', '推定') relocs=[]
+  444e: mov    $0x4454,%di
+  4451: jmp    0x110c
+  4454: call   0x1143
+  4457: jmp    0x4461
+  4459: les    -0x32(%bp),%bx
+  445c: add    (%si),%bx
+  445e: add    $0x2,%si
+  4461: pop    %di
+  4462: pop    %ds
+  4463: mov    (%di),%cx
+  4465: cmp    $0x8,%cx
+  4468: jb     0x449d
+  446a: cmp    $0xb,%cx
+  446d: je     0x449d
+
+0x1826 n=19 ('convert', 'convert (helper)', '推定') relocs=[('0x183c', (5, 7, 2, 0), ''), ('0x1840', (5, 7, 3, 0), ''), ('0x1849', (5, 7, 5, 0), ''), ('0x1851', (5, 7, 2, 0), '')]
+  1826: call   0xd1fe
+  1829: push   %ax
+  182a: add    $0x2,%si
+  182d: jmp    *-0x2(%si)
+  1830: pop    %ax
+  1831: cwtd
+  1832: push   %dx
+  1833: push   %ax
+  1834: add    $0x2,%si
+  1837: jmp    *-0x2(%si)
+  183a: mov    %sp,%di
+  183c: fildll %ss:(%di)
+  1840: fdivs  %cs:-0x385e
+  1846: add    $0x8,%sp
+
+0x296f n=19 ('type_convert', 'type conversion (helper)', '推定') relocs=[]
+  296f: mov    $0x5658,%bx
+  2972: jmp    0x2995
+  2974: mov    $0x5fda,%bx
+  2977: jmp    0x2995
+  2979: mov    $0x61b4,%bx
+  297c: jmp    0x2995
+  297e: mov    $0x7cb6,%bx
+  2981: jmp    0x2995
+  2983: mov    $0x7e9a,%bx
+  2986: jmp    0x2995
+  2988: mov    $0x80d0,%bx
+  298b: jmp    0x2995
+  298d: mov    $0x821e,%bx
+  2990: jmp    0x2995
+
+0x2916 n=19 ('variant_dispatch', 'Variant dispatch', '推定') relocs=[]
+  2916: mov    $0x28df,%di
+  2919: jmp    0x2928
+  291b: mov    $0x28de,%di
+  291e: jmp    0x2928
+  2920: mov    $0x28dd,%di
+  2923: jmp    0x2928
+  2925: mov    $0x28e0,%di
+  2928: push   $0x0
+  292a: mov    %ss,%ax
+  292c: mov    %ax,%ds
+  292e: call   0x681a
+  2931: add    $0xa,%sp
+  2934: mov    -0xc(%bp),%ds
+  2937: mov    $0x1,%dx
+
+0x4016 n=18 ('load_obj_member', 'load object via helper', '推定') relocs=[('0x403e', (3, 1, 11, 6), None)]
+  4016: mov    $0x401c,%di
+  4019: jmp    0x110c
+  401c: call   0x114b
+  401f: mov    %es,%cx
+  4021: mov    %bx,%di
+  4023: jmp    0x3fab
+  4025: mov    %sp,%di
+  4027: push   %ss:0x2(%di)
+  402b: push   %ss:(%di)
+  402e: pop    %bx
+  402f: pop    %cx
+  4030: mov    (%si),%di
+  4032: xchg   %bx,(%bp,%di)
+  4034: xchg   %cx,0x2(%bp,%di)
+
+0x0004 n=18 None relocs=[('0x6', (0, 5, 2, 113), '')]
+  0004: push   %di
+  0005: push   %si
+  0006: mov    0xa(%bp),%si
+  0009: cmpw   $0x0,0x4(%bp)
+  000d: jne    0x27
+  000f: mov    0xc(%bp),%ax
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+
+0xfea4 n=18 None relocs=[]
+
+0x11e2 n=17 ('generic_op', 'array element load dword', '推定') relocs=[]
+  11e2: mov    $0x11e8,%di
+  11e5: jmp    0x110c
+  11e8: add    %ax,%ax
+  11ea: adc    %dx,%dx
+  11ec: add    %ax,%ax
+  11ee: adc    %dx,%dx
+  11f0: add    %ax,%bx
+  11f2: adc    $0x0,%dx
+  11f5: mov    $0x11fa,%di
+  11f8: jne    0x1229
+  11fa: push   %es:0x2(%bx)
+  11fe: push   %es:(%bx)
+  1201: add    $0x2,%si
+  1204: jmp    *-0x2(%si)
+
+0x11c5 n=17 None relocs=[]
+  11c5: mov    $0x11cb,%di
+  11c8: jmp    0x110c
+  11cb: add    %ax,%ax
+  11cd: adc    %dx,%dx
+  11cf: add    %ax,%bx
+  11d1: adc    $0x0,%dx
+  11d4: mov    $0x11d9,%di
+  11d7: jne    0x1229
+  11d9: push   %es:(%bx)
+  11dc: add    $0x2,%si
+  11df: jmp    *-0x2(%si)
+  11e2: mov    $0x11e8,%di
+  11e5: jmp    0x110c
+  11e8: add    %ax,%ax
+
+0x1077 n=16 ('generic_op', 'runtime call to Variant local', '推定') relocs=[('0x1081', (2, 0, 6, 0), '')]
+  1077: mov    %ss,%ax
+  1079: mov    %ax,%ds
+  107b: push   $0x9c68
+  107e: lcall  $0xfaf,$0x320a
+  1083: mov    (%si),%di
+  1085: pop    0xc(%bp,%di)
+  1088: pop    0xe(%bp,%di)
+  108b: add    %bp,%di
+  108d: push   %ss
+  108e: push   %di
+  108f: add    $0x4,%si
+  1092: jmp    *-0x2(%si)
+  1095: mov    (%si),%cx
+  1097: add    $0x2,%si
+
+0x1dca n=16 ('generic_op', 'release string stack value if nonzero', '推定') relocs=[('0x1dd3', (2, 0, 9, 0), ''), ('0x1dde', (2, 0, 12, 0), ''), ('0x1de9', (2, 0, 12, 0), ''), ('0x1e00', (2, 0, 12, 0), '')]
+  1dca: pop    %cx
+  1dcb: or     %cx,%cx
+  1dcd: je     0x1dd5
+  1dcf: push   %cx
+  1dd0: lcall  $0x1dbb,$0x450
+  1dd5: add    $0x2,%si
+  1dd8: jmp    *-0x2(%si)
+  1ddb: lcall  $0xffff,$0x1f98
+  1de0: add    $0x2,%si
+  1de3: jmp    *-0x2(%si)
+  1de6: lcall  $0x1dde,$0x289e
+  1deb: add    $0x2,%si
+  1dee: jmp    *-0x2(%si)
+  1df1: sub    $0x10,%sp
+
+0x3ff3 n=16 None relocs=[]
+  3ff3: mov    (%si),%di
+  3ff5: mov    0x2(%bp,%di),%cx
+  3ff8: mov    (%bp,%di),%di
+  3ffa: or     %cx,%cx
+  3ffc: je     0x3f93
+  3ffe: add    0x2(%si),%di
+  4001: add    $0x4,%si
+  4004: jmp    0x3fab
+  4006: mov    (%si),%di
+  4008: mov    %ss:0x32,%ax
+  400c: add    0x2(%si),%ax
+  400f: add    $0x4,%si
+  4012: mov    %ax,%cx
+  4014: jmp    0x3fab
+
+0x46a0 n=16 None relocs=[('0x46a5', (2, 0, 8, 0), '')]
+  46a0: push   $0x0
+  46a2: lcall  $0x466f,$0x25bc
+  46a7: add    $0xa,%sp
+  46aa: or     %ax,%ax
+  46ac: jmp    0x46c6
+  46ae: call   0xc777
+  46b1: jmp    0x46c6
+  46b3: call   0xc785
+  46b6: jmp    0x46c6
+  46b8: call   0xc74c
+  46bb: jmp    0x46c6
+  46bd: call   0xc732
+  46c0: jmp    0x46c6
+  46c2: pop    %dx
+
+0x3cea n=16 None relocs=[('0x3cee', (2, 0, 5, 0), '')]
+  3cea: fcomps 0x2904(%bp,%si)
+  3cee: or     $0x8d13,%ax
+  3cf1: inc    %si
+  3cf2: les    -0x74(%bx,%si),%dx
+  3cf5: rorb   $1,-0x1728(%bp)
+  3cf9: and    %cx,0x5e8e
+  3cfd: hlt
+  3cfe: or     %ax,%ax
+  3d00: je     0x3d0a
+  3d02: mov    %ax,%si
+  3d04: add    $0x2,%si
+  3d07: jmp    *-0x2(%si)
+  3d0a: jmp    *%di
+  3d0c: mov    $0x3d11,%di
+
+0x192e n=16 None relocs=[('0x1940', (5, 7, 2, 0), ''), ('0x194a', (5, 7, 5, 0), ''), ('0x194d', (5, 7, 3, 0), ''), ('0x1953', (5, 7, 5, 0), ''), ('0x1956', (5, 7, 5, 0), ''), ('0x1959', (5, 7, 3, 0), ''), ('0x1965', (5, 7, 5, 0), '')]
+  192e: subb   $0x8,-0x3b7d(%bp)
+  1933: add    $0x2,%si
+  1936: jmp    *-0x2(%si)
+  1939: lea    -0x44(%bp),%di
+  193c: push   %di
+  193d: call   0xcef6
+  1940: fldl   %ss:(%di)
+  1944: add    $0x2,%si
+  1947: jmp    *-0x2(%si)
+  194a: fld1
+  194d: fldcw  %cs:-0x3852
+  1953: fmulp  %st,%st(1)
+  1956: fstsw  %ax
+  1959: fldcw  %cs:-0x3854
+
+0x9999 n=16 None relocs=[('0x99a0', (2, 1, 10, 37), ''), ('0x99a3', (5, 1, 10, 37), '')]
+  9999: push   -0x10(%bp)
+  999c: push   -0x12(%bp)
+  999f: push   $0x9453
+  99a2: push   $0x9456
+  99a5: push   0x1c(%bp)
+  99a8: push   %si
+  99a9: mov    0x1c(%bp),%es
+  99ac: les    %es:(%si),%bx
+  99af: lcall  *%es:0x14(%bx)
+  99b3: add    $0x16,%sp
+  99b6: mov    %ax,%di
+  99b8: mov    %dx,-0x6(%bp)
+  99bb: or     %dx,%dx
+  99bd: jge    0x99c2
+
+0xff4c n=16 None relocs=[]
+
+0xff0c n=16 None relocs=[]
+
+0x000e n=16 None relocs=[]
+  000e: sbb    %cl,0xc46(%bp,%di)
+  0012: or     %si,%ax
+  0014: je     0x27
+  0016: push   0xc(%bp)
+  0019: push   %si
+  001a: mov    0xc(%bp),%es
+  001d: les    %es:(%si),%bx
+  0020: lcall  *%es:0x4(%bx)
+  0024: add    $0x4,%sp
+  0027: les    0x6(%bp),%bx
+  002a: mov    %es:(%bx),%ax
+  002d: mov    %es:0x2(%bx),%dx
+  0031: mov    %ax,%di
+  0033: mov    0xc(%bp),%ax
+
+0xfe44 n=16 None relocs=[]
+
+0x3b4c n=16 None relocs=[]
+  3b4c: mov    (%si),%ax
+  3b4e: add    $0x2,%si
+  3b51: add    %bp,%ax
+  3b53: push   %ss
+  3b54: push   %ax
+  3b55: mov    %ss,%ax
+  3b57: mov    %ax,%ds
+  3b59: call   0x3ea
+  3b5c: add    $0xc,%sp
+  3b5f: mov    %ax,%dx
+  3b61: mov    -0xc(%bp),%ds
+  3b64: mov    (%si),%ax
+  3b66: inc    %dx
+  3b67: jne    0x3b6b
+
+0x3b8c n=16 None relocs=[]
+  3b8c: mov    (%si),%ax
+  3b8e: add    $0x2,%si
+  3b91: add    %bp,%ax
+  3b93: push   %ss
+  3b94: push   %ax
+  3b95: mov    %ss,%ax
+  3b97: mov    %ax,%ds
+  3b99: call   0x480
+  3b9c: add    $0x8,%sp
+  3b9f: mov    %ax,%dx
+  3ba1: mov    -0xc(%bp),%ds
+  3ba4: mov    (%si),%ax
+  3ba6: inc    %dx
+  3ba7: je     0x3bab
+
+0x1db6 n=15 None relocs=[('0x1dbb', (2, 0, 9, 0), ''), ('0x1dd3', (2, 0, 9, 0), ''), ('0x1dde', (2, 0, 12, 0), ''), ('0x1de9', (2, 0, 12, 0), '')]
+  1db6: push   (%si)
+  1db8: lcall  $0xffff,$0x0
+  1dbd: add    $0xa,%sp
+  1dc0: add    $0x4,%si
+  1dc3: jmp    *-0x2(%si)
+  1dc6: push   $0x0
+  1dc8: jmp    0x1dd0
+  1dca: pop    %cx
+  1dcb: or     %cx,%cx
+  1dcd: je     0x1dd5
+  1dcf: push   %cx
+  1dd0: lcall  $0x1dbb,$0x450
+  1dd5: add    $0x2,%si
+  1dd8: jmp    *-0x2(%si)
+
+0x4687 n=15 ('binop', 'float-compare', '推定') relocs=[('0x468e', (5, 7, 6, 0), ''), ('0x46a5', (2, 0, 8, 0), '')]
+  4687: call   0xc732
+  468a: jmp    0x4690
+  468c: pop    %dx
+  468d: pop    %cx
+  468e: cmp    %dx,%cx
+  4690: mov    $0x0,%ax
+  4693: jne    0x4696
+  4695: dec    %ax
+  4696: push   %ax
+  4697: add    $0x2,%si
+  469a: jmp    *-0x2(%si)
+  469d: push   $0x1
+  469f: cmp    $0x6a,%ax
+  46a2: lcall  $0x466f,$0x25bc
+
+0x366e n=15 None relocs=[('0x3693', (2, 0, 1, 0), ''), ('0x369b', (5, 7, 2, 0), '')]
+  366e: pop    %cx
+  366f: pop    %ax
+  3670: cwtd
+  3671: or     %cx,%cx
+  3673: je     0x367e
+  3675: idiv   %cx
+  3677: push   %dx
+  3678: add    $0x2,%si
+  367b: jmp    *-0x2(%si)
+  367e: mov    $0xb,%ax
+  3681: jmp    0x3dc5
+  3684: pop    %ax
+  3685: pop    %bx
+  3686: pop    %cx
+
+0x38d0 n=15 None relocs=[]
+  38d0: mov    (%si),%di
+  38d2: les    (%bp,%di),%di
+  38d4: mov    %es,%ax
+  38d6: or     %ax,%ax
+  38d8: je     0x3870
+  38da: add    0x2(%si),%di
+  38dd: pop    %es:(%di)
+  38e0: pop    %es:0x2(%di)
+  38e4: add    $0x6,%si
+  38e7: jmp    *-0x2(%si)
+  38ea: mov    (%si),%di
+  38ec: les    (%bp,%di),%di
+  38ee: mov    %es,%ax
+  38f0: or     %ax,%ax
+
+call_far internal target check
+('0x158b', 'noreloc') 777
+('0x15a8', 'noreloc') 122
+('0x15a3', 'noreloc') 85
+('0x15a8', 'import', 'RTCQBCOLOR') 65
+('0x158b', 'import', 'RTCVARSTRFROMVAR') 39
+('0x158b', 'import', 'RTCMIDCHARVAR') 38
+('0x158b', 'import', 'RTCTRIMVAR') 38
+('0x158b', 'import', 'RTCLOWERCASEVAR') 30
+('0x158b', 'import', 'RTCMSGBOX') 25
+('0x15a8', 'import', 'RTCERROBJ') 15
+('0x15a3', 'import', 'RTCFREEFILE') 15
+('0x15a3', 'import', 'RTCENDOFFILE') 14
+('0x15a8', 'import', 'RTCFILELENGTH') 11
+('0x158b', 'import', 'RTCVARBSTRFROMANSI') 11
+('0x15a8', 'import', 'RTCBSTRFROMFORMATVAR') 11
+('0x15a8', 'import', 'RTCLEFTCHARBSTR') 10
+('0x158b', 'import', 'RTCKILLFILES') 7
+('0x158b', 'import', 'RTCRANDOMNEXT') 6
+('0x158b', 'import', 'RTCUPPERCASEVAR') 6
+('0x158b', 'import', 'RTCVARFROMFORMATVAR') 6
+('0x158b', 'import', 'RTCVARFROMERROR') 5
+('0x158b', 'import', 'RTCRIGHTCHARVAR') 5
+('0x158b', 'import', 'RTCGETTIMEVAR') 4
+('0x158b', 'import', 'RTCDOEVENTS') 4
+('0x15a3', 'import', 'RTCANSIVALUEBSTR') 4
+('0x158b', 'import', 'RTCINPUTCHARCOUNTVAR') 4
+('0x15a8', 'import', 'RTCBSTRFROMANSI') 4
+('0x15a8', 'import', 'RTCDIR') 3
+('0x15a8', 'import', 'RTCFILELOCATION') 3
+('0x158b', 'import', 'RTCLEFTCHARVAR') 3
+('0x15a8', 'import', 'RTCMIDCHARBSTR') 3
+('0x158b', 'import', 'RTCIMMEDIATEIF') 3
+('0x158b', 'import', 'RTCGETDATEVAR') 2
+('0x158b', 'import', 'RTCRANDOMIZE') 2
+('0x158b', 'import', 'RTCSENDKEYS') 2
+('0x158b', 'import', 'RTCFILECOPY') 2
+('0x158b', 'import', 'RTCSPACEVAR') 2
+('0x15a8', 'import', 'RTCFILELEN') 2
+('0x15a3', 'import', 'RTCDOEVENTS') 2
+('0x15a3', 'import', 'RTCISNUMERIC') 2
+('0x158b', 'import', 'RTCSTRINGVAR') 2
+('0x158b', 'import', 'RTCBEEP') 1
+('0x158b', 'import', 'RTCMAKEDIR') 1
+('0x15a3', 'import', 'RTCISMISSING') 1
+('0x158b', 'import', 'RTCLEFTTRIMVAR') 1
+('0x158b', 'import', 'RTCRIGHTTRIMVAR') 1
+('0x15a8', 'import', 'RTCINPUTBOX') 1
+('0x158b', 'import', 'RTCAPPACTIVATE') 1
+('0x15a8', 'import', 'RTCSPACEBSTR') 1
+('0x158b', 'import', 'RTCCHANGEDIR') 1
+('0x15a8', 'import', 'RTCRGB') 1
+('0x15a8', 'import', 'RTCCOMMANDBSTR') 1
+('0x158b', 'import', 'RTCR8VALFROMBSTR') 1
+('0x15a8', 'import', 'RTCBSTRFROMERROR') 1
+non-thunk ex []
+1670 (argb,vtable) distinct 79 argb Counter({4: 2179}) vtable top [(696, 267), (764, 192), (692, 177), (688, 158), (708, 148), (712, 147), (700, 122), (720, 83), (728, 83), (704, 73), (724, 53), (736, 51), (716, 46), (732, 46), (824, 44)]

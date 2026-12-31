@@ -1,0 +1,174 @@
+
+=== VB2 handler 0x0eb9 bytes b8 6a 00 e8 2f 5d 44 ab 04 b8 6a 00 58 99 59 50 3b ca 75 04 26 ad ff e0 e9 52 2e ab 10 b8 6a 00 8b dc 9b 36 db 07 90 9b 83 c4 04 26 ad ff e0 ab 14 b8 6a 00 8b dc 9b 36 db 07 83 ec 04 eb 08 ab
+ eb9:	b8 6a 00             	mov    $0x6a,%ax
+ ebc:	e8 2f 5d             	call   0x6bee
+ ebf:	44                   	inc    %sp
+ ec0:	ab                   	stos   %ax,%es:(%di)
+ ec1:	04 b8                	add    $0xb8,%al
+ ec3:	6a 00                	push   $0x0
+ ec5:	58                   	pop    %ax
+ ec6:	99                   	cwtd
+ ec7:	59                   	pop    %cx
+ ec8:	50                   	push   %ax
+ ec9:	3b ca                	cmp    %dx,%cx
+ ecb:	75 04                	jne    0xed1
+ ecd:	26 ad                	lods   %es:(%si),%ax
+ ecf:	ff e0                	jmp    *%ax
+ ed1:	e9 52 2e             	jmp    0x3d26
+ ed4:	ab                   	stos   %ax,%es:(%di)
+ ed5:	10 b8 6a 00          	adc    %bh,0x6a(%bx,%si)
+ ed9:	8b dc                	mov    %sp,%bx
+ edb:	9b 36 db 07          	fildl  %ss:(%bx)
+ edf:	90                   	nop
+ ee0:	9b                   	fwait
+ ee1:	83 c4 04             	add    $0x4,%sp
+ ee4:	26 ad                	lods   %es:(%si),%ax
+ ee6:	ff e0                	jmp    *%ax
+ ee8:	ab                   	stos   %ax,%es:(%di)
+ ee9:	14 b8                	adc    $0xb8,%al
+ eeb:	6a 00                	push   $0x0
+ eed:	8b dc                	mov    %sp,%bx
+ eef:	9b 36 db 07          	fildl  %ss:(%bx)
+ ef3:	83 ec 04             	sub    $0x4,%sp
+ ef6:	eb 08                	jmp    0xf00
+ ef8:	ab                   	stos   %ax,%es:(%di)
+ ef9:	14 b8                	adc    $0xb8,%al
+ efb:	6a 00                	push   $0x0
+ efd:	83 ec 08             	sub    $0x8,%sp
+ f00:	8b dc                	mov    %sp,%bx
+ f02:	9b 36 d8 0e 34 0e    	fmuls  %ss:0xe34
+ f08:	9b 36 df 3f          	fistpll %ss:(%bx)
+ f0c:	90                   	nop
+ f0d:	9b                   	fwait
+ f0e:	26 ad                	lods   %es:(%si),%ax
+ f10:	ff e0                	jmp    *%ax
+ f12:	ab                   	stos   %ax,%es:(%di)
+ f13:	18 6a 03             	sbb    %ch,0x3(%bp,%si)
+ f16:	26 ad                	lods   %es:(%si),%ax
+ f18:	ff                   	.byte 0xff
+
+=== VB2 handler 0x0f28 bytes e8 c3 5c 45 6a 00 9b df e0 9b 2e d9 2e 61 43 9b 2e d8 06 67 43 9b 2e d8 26 67 43 9b df e0 9b 2e d9 2e 65 43 26 ad ff e0 6a 00 9b df e0 9b 2e d9 2e 63 43 9b 2e dc 06 6b 43 9b 2e dc 26 6b 43 9b
+ f28:	e8 c3 5c             	call   0x6bee
+ f2b:	45                   	inc    %bp
+ f2c:	6a 00                	push   $0x0
+ f2e:	9b df e0             	fstsw  %ax
+ f31:	9b 2e d9 2e 61 43    	fldcw  %cs:0x4361
+ f37:	9b 2e d8 06 67 43    	fadds  %cs:0x4367
+ f3d:	9b 2e d8 26 67 43    	fsubs  %cs:0x4367
+ f43:	9b df e0             	fstsw  %ax
+ f46:	9b 2e d9 2e 65 43    	fldcw  %cs:0x4365
+ f4c:	26 ad                	lods   %es:(%si),%ax
+ f4e:	ff e0                	jmp    *%ax
+ f50:	6a 00                	push   $0x0
+ f52:	9b df e0             	fstsw  %ax
+ f55:	9b 2e d9 2e 63 43    	fldcw  %cs:0x4363
+ f5b:	9b 2e dc 06 6b 43    	faddl  %cs:0x436b
+ f61:	9b 2e dc 26 6b 43    	fsubl  %cs:0x436b
+ f67:	9b df e0             	fstsw  %ax
+ f6a:	9b 2e d9 2e 65 43    	fldcw  %cs:0x4365
+ f70:	26 ad                	lods   %es:(%si),%ax
+ f72:	ff e0                	jmp    *%ax
+ f74:	ab                   	stos   %ax,%es:(%di)
+ f75:	04 b8                	add    $0xb8,%al
+ f77:	6a 00                	push   $0x0
+ f79:	83 ec 02             	sub    $0x2,%sp
+ f7c:	8b dc                	mov    %sp,%bx
+ f7e:	9b 36 df 1f          	fistps %ss:(%bx)
+ f82:	90                   	nop
+ f83:	9b                   	fwait
+ f84:	26 ad                	lods   %es:(%si),%ax
+ f86:	ff e0                	jmp    *%ax
+
+=== VB2 handler 0x0f94 bytes db 1f 90 9b 26 ad ff e0 e8 fa 05 eb 08 00 eb 38 ab 1c b8 6a 00 83 ec 04 8b dc 9b 36 d9 1f 90 9b e8 37 5c 46 e8 d8 05 eb 03 00 eb 1c 83 ec 08 8b dc 9b 36 dd 1f b9 07 00 51 33 c9 51 51 90 9b e8
+ f94:	db 1f                	fistpl (%bx)
+ f96:	90                   	nop
+ f97:	9b                   	fwait
+ f98:	26 ad                	lods   %es:(%si),%ax
+ f9a:	ff e0                	jmp    *%ax
+ f9c:	e8 fa 05             	call   0x1599
+ f9f:	eb 08                	jmp    0xfa9
+ fa1:	00 eb                	add    %ch,%bl
+ fa3:	38 ab 1c b8          	cmp    %ch,-0x47e4(%bp,%di)
+ fa7:	6a 00                	push   $0x0
+ fa9:	83 ec 04             	sub    $0x4,%sp
+ fac:	8b dc                	mov    %sp,%bx
+ fae:	9b 36 d9 1f          	fstps  %ss:(%bx)
+ fb2:	90                   	nop
+ fb3:	9b                   	fwait
+ fb4:	e8 37 5c             	call   0x6bee
+ fb7:	46                   	inc    %si
+ fb8:	e8 d8 05             	call   0x1593
+ fbb:	eb 03                	jmp    0xfc0
+ fbd:	00 eb                	add    %ch,%bl
+ fbf:	1c 83                	sbb    $0x83,%al
+ fc1:	ec                   	in     (%dx),%al
+ fc2:	08 8b dc 9b          	or     %cl,-0x6424(%bp,%di)
+ fc6:	36 dd 1f             	fstpl  %ss:(%bx)
+ fc9:	b9 07 00             	mov    $0x7,%cx
+ fcc:	51                   	push   %cx
+ fcd:	33 c9                	xor    %cx,%cx
+ fcf:	51                   	push   %cx
+ fd0:	51                   	push   %cx
+ fd1:	90                   	nop
+ fd2:	9b                   	fwait
+ fd3:	e8 18 5c             	call   0x6bee
+ fd6:	31 ab 1c b8          	xor    %bp,-0x47e4(%bp,%di)
+ fda:	6a 00                	push   $0x0
+ fdc:	83 ec 08             	sub    $0x8,%sp
+ fdf:	8b dc                	mov    %sp,%bx
+ fe1:	9b 36 dd 1f          	fstpl  %ss:(%bx)
+ fe5:	90                   	nop
+ fe6:	9b                   	fwait
+ fe7:	e8 04 5c             	call   0x6bee
+ fea:	47                   	inc    %di
+ feb:	ab                   	stos   %ax,%es:(%di)
+ fec:	0c 8b                	or     $0x8b,%al
+ fee:	dc 9b 36 db          	fcompl -0x24ca(%bp,%di)
+ ff2:	07                   	pop    %es
+ ff3:	eb                   	.byte 0xeb
+
+=== VB2 handler 0x0fca bytes 07 00 51 33 c9 51 51 90 9b e8 18 5c 31 ab 1c b8 6a 00 83 ec 08 8b dc 9b 36 dd 1f 90 9b e8 04 5c 47 ab 0c 8b dc 9b 36 db 07 eb 19 ab 0c 8b dc 9b 36 df 2f 9b 36 d8 36 34 0e 83 c4 08 b8 ab 0c 83
+     fca:	07                   	pop    %es
+     fcb:	00 51 33             	add    %dl,0x33(%bx,%di)
+     fce:	c9                   	leave
+     fcf:	51                   	push   %cx
+     fd0:	51                   	push   %cx
+     fd1:	90                   	nop
+     fd2:	9b                   	fwait
+     fd3:	e8 18 5c             	call   0x6bee
+     fd6:	31 ab 1c b8          	xor    %bp,-0x47e4(%bp,%di)
+     fda:	6a 00                	push   $0x0
+     fdc:	83 ec 08             	sub    $0x8,%sp
+     fdf:	8b dc                	mov    %sp,%bx
+     fe1:	9b 36 dd 1f          	fstpl  %ss:(%bx)
+     fe5:	90                   	nop
+     fe6:	9b                   	fwait
+     fe7:	e8 04 5c             	call   0x6bee
+     fea:	47                   	inc    %di
+     feb:	ab                   	stos   %ax,%es:(%di)
+     fec:	0c 8b                	or     $0x8b,%al
+     fee:	dc 9b 36 db          	fcompl -0x24ca(%bp,%di)
+     ff2:	07                   	pop    %es
+     ff3:	eb 19                	jmp    0x100e
+     ff5:	ab                   	stos   %ax,%es:(%di)
+     ff6:	0c 8b                	or     $0x8b,%al
+     ff8:	dc 9b 36 df          	fcompl -0x20ca(%bp,%di)
+     ffc:	2f                   	das
+     ffd:	9b 36 d8 36 34 0e    	fdivs  %ss:0xe34
+    1003:	83 c4 08             	add    $0x8,%sp
+    1006:	b8 ab 0c             	mov    $0xcab,%ax
+    1009:	83 ec 04             	sub    $0x4,%sp
+    100c:	8b dc                	mov    %sp,%bx
+    100e:	9b 36 d9 1f          	fstps  %ss:(%bx)
+    1012:	9b 36 d9 07          	flds   %ss:(%bx)
+    1016:	90                   	nop
+    1017:	9b                   	fwait
+    1018:	83 c4 04             	add    $0x4,%sp
+    101b:	26 ad                	lods   %es:(%si),%ax
+    101d:	ff e0                	jmp    *%ax
+    101f:	ab                   	stos   %ax,%es:(%di)
+    1020:	10 8b dc 9b          	adc    %cl,-0x6424(%bp,%di)
+    1024:	36 df 2f             	fildll %ss:(%bx)
+    1027:	9b                   	fwait
+    1028:	36                   	ss
+    1029:	d8                   	.byte 0xd8

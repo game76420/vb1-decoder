@@ -1,0 +1,28 @@
+all479 699939/739927=94.6% desync0 -> 699979/739927=94.6% desync0 restored+40 stmt+0
+all494 713647/753844=94.67% desync0 -> 713733/753844=94.68% desync0 restored+86 stmt+0
+blind39 13708/13917=98.5% desync0 -> 13754/13917=98.83% desync0 restored+46 stmt+0
+main31 42401/46496=91.19% desync0 -> 42401/46496=91.19% desync0 restored+0 stmt+0
+main31_VB2 6826/6834=99.88% desync0 -> 6826/6834=99.88% desync0 restored+0 stmt+0
+main31_VB3 19889/19889=100.0% desync0 -> 19889/19889=100.0% desync0 restored+0 stmt+0
+all494_VB1 169287/208605=81.15% desync0 -> 169287/208605=81.15% desync0 restored+0 stmt+0
+all494_VB2 265344/265789=99.83% desync0 -> 265407/265789=99.86% desync0 restored+63 stmt+0
+all494_VB3 279016/279450=99.84% desync0 -> 279039/279450=99.85% desync0 restored+23 stmt+0
+reasons delta:
+  family 44 -> 0 -44
+  explicit:GRAPHICS_ARC_FRAME_GUESS 15 -> 0 -15
+  explicit:DISPATCH_29_GUESS 5 -> 0 -5
+  explicit:DISPATCH_66_GUESS 4 -> 0 -4
+  explicit:DISPATCH_125_GUESS 3 -> 0 -3
+  explicit:GRAPHICS_FRAME_GUESS 3 -> 0 -3
+  explicit:DISPATCH_82_GUESS 3 -> 0 -3
+  explicit:DISPATCH_76_GUESS 3 -> 0 -3
+  explicit:DISPATCH_7_GUESS 2 -> 0 -2
+  explicit:COERCE_TAG_GUESS 2 -> 0 -2
+  explicit:DISPATCH_93_GUESS 2 -> 0 -2
+  explicit:LONG_CHECK_GUESS 1 -> 0 -1
+  explicit:DISPATCH_69_GUESS 1 -> 0 -1
+improved 31 regressed 0 denominator_changed 0
+top improved [(32, 'ONETOUCH', 2, 1445, 1477, 1477), (14, 'THUNKVB', 2, 109, 123, 123), (3, 'T&C40', 2, 5775, 5778, 5788), (3, 'FontMonster', 3, 8746, 8749, 8758), (2, 'WealthPartner', 2, 1661, 1663, 1666), (2, 'WINSTIME', 3, 557, 559, 559), (2, 'WIN$EASY', 2, 17240, 17242, 17259), (2, 'SimpleLauncher', 2, 6717, 6719, 6726), (2, 'InvestorsToolkit', 3, 4161, 4163, 4166), (2, 'CtDiskCopy', 3, 858, 860, 860), (2, 'ADDER30', 3, 1527, 1529, 1529), (1, 'WingDir', 3, 902, 903, 905), (1, 'WinFin28', 2, 3654, 3655, 3667), (1, 'ViaPrint15', 3, 4972, 4973, 4978), (1, 'SuperClock13', 3, 977, 978, 978), (1, 'StockQuest', 3, 746, 747, 747), (1, 'SEEKER', 3, 721, 722, 723), (1, 'SCHNEEM', 3, 527, 528, 528), (1, 'PrintVB', 2, 1641, 1642, 1642), (1, 'POVCAD', 2, 2190, 2191, 2209)]
+regressed []
+denominator []
+errors 0

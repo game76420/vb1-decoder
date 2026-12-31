@@ -1,0 +1,128 @@
+
+=== VB2 handler 0x2814 bytes 55 8b ec 9b d8 e2 e8 91 00 89 56 14 9b de 7e 14 89 46 10 9b d9 c0 9b d9 e1 9b 36 d8 1e f2 01 9b df e0 90 9b 9e 72 70 9b d9 5e 26 9b d8 e2 9b de 7e 10 9b d9 c0 9b d9 e1 9b 36 d8 1e f2 01 9b df
+    2814:	55                   	push   %bp
+    2815:	8b ec                	mov    %sp,%bp
+    2817:	9b d8 e2             	fsub   %st(2),%st
+    281a:	e8 91 00             	call   0x28ae
+    281d:	89 56 14             	mov    %dx,0x14(%bp)
+    2820:	9b de 7e 14          	fidivrs 0x14(%bp)
+    2824:	89 46 10             	mov    %ax,0x10(%bp)
+    2827:	9b d9 c0             	fld    %st(0)
+    282a:	9b d9 e1             	fabs
+    282d:	9b 36 d8 1e f2 01    	fcomps %ss:0x1f2
+    2833:	9b df e0             	fstsw  %ax
+    2836:	90                   	nop
+    2837:	9b                   	fwait
+    2838:	9e                   	sahf
+    2839:	72 70                	jb     0x28ab
+    283b:	9b d9 5e 26          	fstps  0x26(%bp)
+    283f:	9b d8 e2             	fsub   %st(2),%st
+    2842:	9b de 7e 10          	fidivrs 0x10(%bp)
+    2846:	9b d9 c0             	fld    %st(0)
+    2849:	9b d9 e1             	fabs
+    284c:	9b 36 d8 1e f2 01    	fcomps %ss:0x1f2
+    2852:	9b df e0             	fstsw  %ax
+    2855:	90                   	nop
+    2856:	9b                   	fwait
+    2857:	9e                   	sahf
+    2858:	72 51                	jb     0x28ab
+    285a:	9b d9 5e 22          	fstps  0x22(%bp)
+    285e:	9b d9 5e 1e          	fstps  0x1e(%bp)
+    2862:	9b d9 5e 1a          	fstps  0x1a(%bp)
+    2866:	c7 46 18 00 00       	movw   $0x0,0x18(%bp)
+    286b:	b8 01 00             	mov    $0x1,%ax
+    286e:	90                   	nop
+    286f:	9b                   	fwait
+    2870:	e9 78 ff             	jmp    0x27eb
+    2873:	a0                   	.byte 0xa0
+
+=== VB2 handler 0x2875 bytes 58 5b 59 5a 55 8b ec 52 51 53 50 e8 2b 00 89 46 22 89 56 26 5a 59 58 89 46 1e 2b d0 74 18 89 56 28 58 89 46 1a 2b c8 74 0d 89 4e 24 c7 46 18 00 00 33 c0 e9 40 ff e9 d6 fa ff 76 2e ff 76 2c 16
+    2875:	58                   	pop    %ax
+    2876:	5b                   	pop    %bx
+    2877:	59                   	pop    %cx
+    2878:	5a                   	pop    %dx
+    2879:	55                   	push   %bp
+    287a:	8b ec                	mov    %sp,%bp
+    287c:	52                   	push   %dx
+    287d:	51                   	push   %cx
+    287e:	53                   	push   %bx
+    287f:	50                   	push   %ax
+    2880:	e8 2b 00             	call   0x28ae
+    2883:	89 46 22             	mov    %ax,0x22(%bp)
+    2886:	89 56 26             	mov    %dx,0x26(%bp)
+    2889:	5a                   	pop    %dx
+    288a:	59                   	pop    %cx
+    288b:	58                   	pop    %ax
+    288c:	89 46 1e             	mov    %ax,0x1e(%bp)
+    288f:	2b d0                	sub    %ax,%dx
+    2891:	74 18                	je     0x28ab
+    2893:	89 56 28             	mov    %dx,0x28(%bp)
+    2896:	58                   	pop    %ax
+    2897:	89 46 1a             	mov    %ax,0x1a(%bp)
+    289a:	2b c8                	sub    %ax,%cx
+    289c:	74 0d                	je     0x28ab
+    289e:	89 4e 24             	mov    %cx,0x24(%bp)
+    28a1:	c7 46 18 00 00       	movw   $0x0,0x18(%bp)
+    28a6:	33 c0                	xor    %ax,%ax
+    28a8:	e9 40 ff             	jmp    0x27eb
+    28ab:	e9 d6 fa             	jmp    0x2384
+    28ae:	ff 76 2e             	push   0x2e(%bp)
+    28b1:	ff 76 2c             	push   0x2c(%bp)
+    28b4:	16                   	push   %ss
+    28b5:	1f                   	pop    %ds
+    28b6:	9a 28 09 ff ff       	lcall  $0xffff,$0x928
+    28bb:	c3                   	ret
+    28bc:	cb                   	lret
+    28bd:	00 58 e8             	add    %bl,-0x18(%bx,%si)
+    28c0:	12 00                	adc    (%bx,%si),%al
+    28c2:	93                   	xchg   %ax,%bx
+    28c3:	58                   	pop    %ax
+    28c4:	e8 0d 00             	call   0x28d4
+    28c7:	92                   	xchg   %ax,%dx
+    28c8:	58                   	pop    %ax
+    28c9:	e8 08 00             	call   0x28d4
+    28cc:	53                   	push   %bx
+    28cd:	8a e2                	mov    %dl,%ah
+    28cf:	50                   	push   %ax
+    28d0:	26 ad                	lods   %es:(%si),%ax
+    28d2:	ff e0                	jmp    *%ax
+    28d4:	0b                   	.byte 0xb
+
+=== VB2 handler 0x27cc bytes 55 8b ec b8 01 00 89 46 24 89 46 28 89 46 22 89 46 26 33 c0 89 46 1a 89 46 1e c7 46 18 01 00 c4 7e 2c 26 8b 3d 03 7e 30 8b 4e 2a 83 e1 fe 0b c1 26 89 45 26 83 c7 14 56 8d 76 18 16 1f b9 09 00
+    27cc:	55                   	push   %bp
+    27cd:	8b ec                	mov    %sp,%bp
+    27cf:	b8 01 00             	mov    $0x1,%ax
+    27d2:	89 46 24             	mov    %ax,0x24(%bp)
+    27d5:	89 46 28             	mov    %ax,0x28(%bp)
+    27d8:	89 46 22             	mov    %ax,0x22(%bp)
+    27db:	89 46 26             	mov    %ax,0x26(%bp)
+    27de:	33 c0                	xor    %ax,%ax
+    27e0:	89 46 1a             	mov    %ax,0x1a(%bp)
+    27e3:	89 46 1e             	mov    %ax,0x1e(%bp)
+    27e6:	c7 46 18 01 00       	movw   $0x1,0x18(%bp)
+    27eb:	c4 7e 2c             	les    0x2c(%bp),%di
+    27ee:	26 8b 3d             	mov    %es:(%di),%di
+    27f1:	03 7e 30             	add    0x30(%bp),%di
+    27f4:	8b 4e 2a             	mov    0x2a(%bp),%cx
+    27f7:	83 e1 fe             	and    $0xfffe,%cx
+    27fa:	0b c1                	or     %cx,%ax
+    27fc:	26 89 45 26          	mov    %ax,%es:0x26(%di)
+    2800:	83 c7 14             	add    $0x14,%di
+    2803:	56                   	push   %si
+    2804:	8d 76 18             	lea    0x18(%bp),%si
+    2807:	16                   	push   %ss
+    2808:	1f                   	pop    %ds
+    2809:	b9 09 00             	mov    $0x9,%cx
+    280c:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+    280e:	5e                   	pop    %si
+    280f:	e9 af fc             	jmp    0x24c1
+    2812:	a0 00 55             	mov    0x5500,%al
+    2815:	8b ec                	mov    %sp,%bp
+    2817:	9b d8 e2             	fsub   %st(2),%st
+    281a:	e8 91 00             	call   0x28ae
+    281d:	89 56 14             	mov    %dx,0x14(%bp)
+    2820:	9b de 7e 14          	fidivrs 0x14(%bp)
+    2824:	89 46 10             	mov    %ax,0x10(%bp)
+    2827:	9b d9 c0             	fld    %st(0)
+    282a:	9b                   	fwait
+    282b:	d9                   	.byte 0xd9

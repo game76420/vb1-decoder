@@ -1,0 +1,21 @@
+--- a/vb1_gui.py
++++ b/vb1_gui.py
+@@ -328,6 +328,18 @@
+             f"{t.get('pictures', 0)}　屬性串流 "
+             f"{t.get('prop_streams_parse_ok', 0)}"
+             f"/{t.get('prop_streams_total', 0)}")
++        lines.append(
++            f"wrapper 程序 {t.get('wrapper_procs', 0)}（另列分母）　"
++            f"簽名證實 {t.get('signature_proven', 0)}"
++            f"/{t.get('signature_total', 0)}　事件程序命名 "
++            f"{t.get('procs_named_event', 0)}　call_far 身分 "
++            f"import {t.get('call_far_import', 0)}／wrapper "
++            f"{t.get('call_far_wrapper', 0)}／native "
++            f"{t.get('call_far_native', 0)}／未解 "
++            f"{t.get('call_far_unresolved', 0)}"
++            f"/{t.get('call_far', 0)}　method call "
++            f"{t.get('method_calls', 0)}　vtable IID "
++            f"{t.get('vtable_iid', 0)}")
+     lines.append("")
+     lines.append("模組清單：")
+     for i, mod in enumerate(report.get("modules") or []):

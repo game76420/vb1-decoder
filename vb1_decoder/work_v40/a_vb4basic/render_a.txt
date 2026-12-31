@@ -1,0 +1,610 @@
+def _vb4_render_proc(name, proc, toks):
+    """stack 表達式渲染（第四十輪 A 強化）；回
+    (lines, statements, restored, sem_counts)。
+    BOS 嚴口徑不變：以 BOS 0x0f92 切分（首段 prologue 亦計），
+    段內非 BOS token 全 proven-oplen 且語意證實、渲染無
+    underflow/arg_bytes 不對齊才計 restored。另計子敘述口徑
+    （stack 清空點切分，兩口徑並列、不混算）與結構化計數。
+    stack 項目帶 byte 尺寸，call 以 arg_bytes 精確消費。"""
+    labels = {}
+    for t in toks:
+        tgt = None
+        if t["token"] in _VB4_BRANCH_TOKENS and t["operands"]:
+            tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
+        elif t["token"] in (0x14C1, 0x14C9, 0x14BE) and t["operands"]:
+            tgt = t["pos"] + 2 + _vb4_signed(t["operands"][0]) + 2
+        elif t["token"] in (0x2315, 0x234C, 0x2330, 0x235E) and \
+                len(t["operands"]) > 1:
+            tgt = t["pos"] + 8 + _vb4_signed(t["operands"][1])
+        elif t["token"] == 0x3D49 and t["operands"] and \
+                t["operands"][0] < 0xFFFE:
+            tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
+        if tgt is not None and proc["start"] <= tgt < proc["end"]:
+            labels[tgt] = f"Label_{tgt:04x}"
+    header = [f"' VB4 proc seg{proc['segment']} "
+              f"stream {proc['start']:#x}..{proc['end']:#x} "
+              f"desc {proc['desc']:#x}（程序名/簽名未解，"
+              "local/global/member 為身分名非原名）",
+              f"Sub {name}()  ' 簽名未解"]
+    items = []          # 結構化用項目
+    stack = []          # [expr, size_bytes]
+    current_obj = "this"
+    statements = restored = 0
+    sub_statements = sub_restored = 0
+    sem_proven = sem_inferred = sem_unknown = 0
+    assembly_mismatches = stack_residuals = 0
+    seg_tokens, seg_bad = [], False
+    sub_tokens, sub_bad = [], False
+
+    def _all_proven(tok_list):
+        return all(t["proven"] and _vb4_semantic(t["token"])
+                   and _vb4_semantic(t["token"])[2] == "證實"
+                   for t in tok_list)
+
+    def flush_segment():
+        nonlocal statements, restored, seg_tokens, seg_bad
+        real = [t for t in seg_tokens if t["token"] != 0x0F92]
+        if real:
+            statements += 1
+            if not seg_bad and _all_proven(real):
+                restored += 1
+        seg_tokens, seg_bad = [], False
+
+    def flush_sub():
+        nonlocal sub_statements, sub_restored, sub_tokens, sub_bad
+        real = [t for t in sub_tokens if t["token"] != 0x0F92]
+        if real:
+            sub_statements += 1
+            if not sub_bad and _all_proven(real):
+                sub_restored += 1
+        sub_tokens, sub_bad = [], False
+
+    def mark_bad():
+        nonlocal seg_bad, sub_bad
+        seg_bad = sub_bad = True
+
+    def push(expr, size=4):
+        stack.append([expr, size])
+
+    def pop():
+        if stack:
+            return stack.pop()[0]
+        mark_bad()
+        return "?stack"
+
+    def peek():
+        if stack:
+            return stack[-1][0]
+        mark_bad()
+        return "?stack"
+
+    def args_bytes(n):
+        """依 arg_bytes 精確消費 stack 頂端項目；不對齊明標。"""
+        nonlocal assembly_mismatches
+        if n == 0:
+            return ""
+        taken, total = [], 0
+        while stack and total < n:
+            expr, size = stack.pop()
+            taken.append(expr)
+            total += size
+        if total != n:
+            assembly_mismatches += 1
+            mark_bad()
+        return ", ".join(reversed(taken))
+
+    def args_all():
+        nonlocal stack
+        args = [e for e, _s in reversed(stack)]
+        stack = []
+        return ", ".join(args)
+
+    def line(text, kind="line", pos=None, target=None, cond=None,
+             neg=False, frame=None):
+        items.append({"kind": kind, "text": text, "pos": pos,
+                      "target": target, "cond": cond, "neg": neg,
+                      "frame": frame})
+
+    _COMPLETING = {
+        "exit", "goto", "if_true", "if_false", "branch_variant",
+        "on_error", "resume", "call_vtable", "call", "call_this",
+        "call_far", "runtime_call", "store_global", "store_local",
+        "store_local_float", "store_global_float", "store_member",
+        "store_this_member", "store_obj_local", "set_obj",
+        "store_via_ptr", "discard", "discard_string",
+        "release_obj", "release_obj_multi", "release_variant",
+        "release_variant_multi", "release_string",
+        "release_string_multi", "variant_assign", "udt_copy",
+        "for_init", "for_next", "array_store"}
+
+    for t in toks:
+        token, ops = t["token"], t["operands"]
+        sem = _vb4_semantic(token)
+        if sem is None:
+            sem_unknown += 1
+        elif sem[2] == "證實":
+            sem_proven += 1
+        else:
+            sem_inferred += 1
+        if token == 0x0F92:
+            flush_segment()
+            flush_sub()
+            seg_tokens = [t]
+            sub_tokens = [t]
+            if stack:
+                stack_residuals += 1
+                line(f"' stack 殘留: "
+                     f"{', '.join(e for e, _s in stack)}")
+                stack = []
+            continue
+        seg_tokens.append(t)
+        sub_tokens.append(t)
+        if t["pos"] in labels:
+            line(f"{labels[t['pos']]}:", kind="label", pos=t["pos"])
+        op0 = ops[0] if ops else 0
+        if sem is None or not t["proven"]:
+            mark_bad()
+            line(f"' partial token 0x{token:04x} @{t['pos']:#x} "
+                 f"operands={[hex(o) for o in ops]}"
+                 + ("" if t["proven"] else "（oplen 推定）")
+                 + "（語意未解）")
+            if stack:
+                line(f"' stack flush: "
+                     f"{', '.join(e for e, _s in stack)}")
+                stack = []
+            flush_sub()
+            continue
+        kind, label, conf = sem
+        if conf != "證實" and kind not in (
+                "branch_variant", "on_error", "resume"):
+            # 推定 token：渲染保留但 seg_bad（不計 restored）
+            mark_bad()
+        if kind == "exit":
+            if stack:
+                line(f"' stack flush: "
+                     f"{', '.join(e for e, _s in stack)}")
+                stack = []
+            line("Exit Sub  ' ExitProc")
+        elif kind == "goto":
+            tgt = t["pos"] + 4 + _vb4_signed(op0)
+            line(f"GoTo {labels.get(tgt, f'Label_{tgt:04x}')}",
+                 kind="goto", pos=t["pos"], target=tgt)
+        elif kind in ("if_true", "if_false"):
+            cond = pop()
+            tgt = t["pos"] + 4 + _vb4_signed(op0)
+            neg = kind == "if_false"
+            line(f"If {'Not ' if neg else ''}({cond}) Then GoTo "
+                 f"{labels.get(tgt, f'Label_{tgt:04x}')}",
+                 kind="if", pos=t["pos"], target=tgt, cond=cond,
+                 neg=neg)
+        elif kind == "branch_variant":
+            cond = pop()
+            tgt = t["pos"] + 4 + _vb4_signed(op0)
+            neg = token != 0x14C9
+            line(f"If {'Not ' if neg else ''}({cond}) Then GoTo "
+                 f"{labels.get(tgt, f'Label_{tgt:04x}')}"
+                 "  ' Variant 條件分支",
+                 kind="if", pos=t["pos"], target=tgt, cond=cond,
+                 neg=neg)
+        elif kind == "on_error":
+            if op0 == 0xFFFE:
+                line("On Error GoTo 0")
+            elif op0 == 0xFFFF:
+                line("On Error Resume Next  ' operand ffff 推定")
+                mark_bad()
+            else:
+                tgt = t["pos"] + 4 + _vb4_signed(op0)
+                line(f"On Error GoTo "
+                     f"{labels.get(tgt, f'Label_{tgt:04x}')}")
+        elif kind == "resume":
+            if op0 == 0xFFFE:
+                line("Resume")
+            elif op0 == 0xFFFF:
+                line("Resume Next")
+            else:
+                tgt = t["pos"] + 4 + _vb4_signed(op0)
+                line(f"Resume {labels.get(tgt, f'Label_{tgt:04x}')}"
+                     "  ' operand 分支推定")
+                mark_bad()
+        elif kind == "call_vtable":
+            vt = ops[1] if len(ops) > 1 else 0
+            line(f"Call {current_obj}.vtable_{vt:04x}"
+                 f"({args_bytes(op0)})  ' arg_bytes={op0} 方法名未解")
+            push(f"{current_obj}.vtable_{vt:04x}_result", 4)
+        elif kind == "call":
+            vt = ops[1] if len(ops) > 1 else 0
+            line(f"Call {current_obj}.vtable_{vt:04x}"
+                 f"({args_bytes(op0)})  ' arg_bytes={op0} 方法名未解")
+            push(f"{current_obj}.vtable_{vt:04x}_result", 4)
+        elif kind == "call_this":
+            vt = ops[1] if len(ops) > 1 else 0
+            line(f"Call this.vtable_{vt:04x}({args_bytes(op0)})"
+                 f"  ' arg_bytes={op0} 方法名未解")
+        elif kind == "call_far":
+            args = args_all()
+            line(f"Call runtime_far_{op0:04x}_"
+                 f"{(ops[1] if len(ops) > 1 else 0):04x}({args})"
+                 "  ' far ptr operand 載入 patch，函式身分未解")
+            rsize = {0x158B: 0, 0x1595: 2, 0x15A3: 2,
+                     0x15A8: 4}.get(token, 0)
+            if rsize:
+                push("runtime_far_result", rsize)
+        elif kind == "runtime_call":
+            argb, rsize = _VB4_RUNTIME_CALLS.get(token, (None, 4))
+            desc = label
+            args = args_bytes(argb) if argb is not None \
+                else args_all()
+            if rsize:
+                push(f"{desc}({args})", rsize)
+            else:
+                line(f"Call {desc}({args})  ' runtime helper 身分未解")
+        elif kind == "runtime_call_local":
+            argb, _r = _VB4_RUNTIME_CALLS.get(token, (8, 4))
+            desc = label
+            args = args_bytes(argb)
+            line(f"{_vb4_local_name(op0)} = {desc}({args})"
+                 "  ' Variant local 結果，helper 身分未解")
+            push(f"CVar({_vb4_local_name(op0)})", 4)
+        elif kind == "param_prep":
+            dest, src = _VB4_PARAM_PREP.get(token, ("local", "stack"))
+            if dest == "local":
+                if src == "stack_pop":
+                    val = pop()
+                else:  # stack_peek（dup 後 helper 消費 dup）
+                    val = peek()
+                line(f"Set {_vb4_local_name(op0)} = {val}"
+                     "  ' 物件參數準備（AddRef/Release 舊值）")
+            else:
+                # dest far ptr 在 stack（src 之下），src 由 operand 描述
+                if src == "local":
+                    val = _vb4_local_name(op0)
+                elif src == "member":
+                    val = f"{current_obj}.member_{op0:04x}"
+                elif src == "local_member":
+                    off = ops[1] if len(ops) > 1 else 0
+                    val = f"{_vb4_local_name(op0)}.member_{off:04x}"
+                elif src == "global":
+                    val = f"global_obj_{op0:04x}"
+                elif src == "param_member":
+                    val = f"param_obj.member_{op0:04x}"
+                else:
+                    val = f"obj_{op0:04x}"
+                dest_expr = pop()
+                line(f"Set {dest_expr} = {val}"
+                     "  ' 物件參數準備（AddRef/Release 舊值）")
+        elif kind == "push_local_addr":
+            if token == 0x394B:
+                push(f"ByRef {_vb4_local_name(op0)}", 2)
+            else:
+                push(f"ByRef {_vb4_local_name(op0)}", 4)
+        elif kind == "load_obj_local":
+            current_obj = _vb4_local_name(op0)
+        elif kind == "load_this":
+            current_obj = "this"
+        elif kind == "load_obj_global":
+            off = ops[1] if len(ops) > 1 else 0
+            current_obj = f"global_obj_{op0:04x}_{off:04x}"
+        elif kind == "load_obj_local_off":
+            off = ops[1] if len(ops) > 1 else 0
+            current_obj = f"{_vb4_local_name(op0)}.member_{off:04x}"
+        elif kind == "current_obj_variant":
+            current_obj = f"CVar({pop()})"
+            line(f"' current object = {current_obj}（Variant type9）")
+        elif kind in ("load_obj_member", "obj_obtain"):
+            mark_bad()
+            current_obj = f"obj_{token:04x}_{op0:04x}"
+            line(f"' {label} -> {current_obj}（推定）")
+        elif kind == "obj_obtain_local":
+            line(f"Set {_vb4_local_name(op0)} = "
+                 f"runtime_obj({current_obj})  ' helper 身分未解")
+        elif kind == "obj_obtain_current":
+            if token == 0x1095:
+                current_obj = f"runtime_obj_{op0:04x}"
+            else:  # array element object
+                desc = pop()
+                idx = pop()
+                current_obj = f"{desc}[{idx}]"
+            line(f"' current object = {current_obj}")
+        elif kind == "push_member_addr":
+            push(f"ByRef {current_obj}.member_{op0:04x}", 4)
+        elif kind == "load_member_obj":
+            off = ops[1] if len(ops) > 1 else 0
+            _addr = pop()
+            current_obj = f"{current_obj}.member_obj_{off:04x}"
+        elif kind == "load_member_obj_push":
+            off = ops[1] if len(ops) > 1 else 0
+            _addr = pop()
+            push(f"{current_obj}.member_obj_{off:04x}", 4)
+        elif kind == "lit_str":
+            raw = t["operand_bytes"]
+            ln = ops[1] if len(ops) > 1 else 0
+            txt = raw[6:6 + ln].decode("latin1", "replace") \
+                if 0 <= ln <= len(raw) else ""
+            push('"' + txt.replace('"', '""') + '"', 4)
+        elif kind == "lit_var_str":
+            raw = t["operand_bytes"]
+            ln = ops[2] if len(ops) > 2 else 0
+            txt = raw[8:8 + ln].decode("latin1", "replace") \
+                if 0 <= ln <= len(raw) else ""
+            push('CVar("' + txt.replace('"', '""') + '")', 4)
+        elif kind == "lit_imm16":
+            push(str(_vb4_signed(op0)), 2)
+        elif kind == "lit_imm32":
+            val = op0 | ((ops[1] if len(ops) > 1 else 0) << 16)
+            if val >= 0x80000000:
+                val -= 0x100000000
+            push(str(val), 4)
+        elif kind == "lit_small_int":
+            push(label, 2)
+        elif kind == "lit_var_bool":
+            push("CVar(True)" if token == 0x32E5
+                 else "CVar(False)", 4)
+        elif kind == "lit_var_int":
+            val = ops[1] if len(ops) > 1 else 0
+            push(f"CVar({_vb4_signed(val)})", 4)
+        elif kind == "lit_var_byte":
+            val = (ops[1] & 0xFF) if len(ops) > 1 else 0
+            push(f"CVar(CByte({val}))", 4)
+        elif kind == "lit_var_error":
+            push("CVar(CVErr(4))  ' Variant Error type10", 4)
+        elif kind == "lit_var_typed":
+            import struct as _st
+            raw = t["operand_bytes"]
+            if token == 0x3360 and len(raw) >= 10:
+                val = _st.unpack_from("<d", raw, 2)[0]
+                push(f"CVar({val!r})", 4)
+            elif token == 0x3365 and len(raw) >= 10:
+                val = _st.unpack_from("<d", raw, 2)[0]
+                push(f"CVar(CDate({val!r}))", 4)
+            elif token == 0x336A and len(raw) >= 10:
+                val = _st.unpack_from("<q", raw, 2)[0]
+                push(f"CVar(CCur({val / 10000!r}))", 4)
+            else:
+                mark_bad()
+                push(f"CVar({[hex(o) for o in ops]})", 4)
+        elif kind == "lit_double":
+            import struct as _st
+            raw = t["operand_bytes"]
+            val = _st.unpack_from("<d", raw, 0)[0] \
+                if len(raw) >= 8 else 0.0
+            push(repr(val), 8)
+        elif kind == "lit_nothing":
+            push("Nothing", 4)
+        elif kind in ("release_obj", "release_variant",
+                      "release_string"):
+            line(f"' {label} {_vb4_local_name(op0)}")
+        elif kind in ("release_obj_multi", "release_variant_multi",
+                      "release_string_multi"):
+            names = ", ".join(_vb4_local_name(o) for o in ops[1:])
+            line(f"' {label} {names}")
+        elif kind in ("load_local", "load_local_float"):
+            size = {0x2047: 2, 0x2051: 4, 0x2072: 8,
+                    0x2085: 8, 0x2090: 8}.get(token, 4)
+            push(_vb4_local_name(op0), size)
+        elif kind == "load_local_move":
+            push(_vb4_local_name(op0), 4)
+            line(f"{_vb4_local_name(op0)} = 0  ' move 清零")
+        elif kind in ("load_global", "load_global_float"):
+            off = ops[1] if len(ops) > 1 else 0
+            size = {0x2BA0: 2, 0x2BB4: 4, 0x2BEC: 8,
+                    0x2C01: 8}.get(token, 4)
+            push(f"global_{op0:04x}_{off:04x}", size)
+        elif kind == "push_global_addr":
+            off = ops[1] if len(ops) > 1 else 0
+            push(f"ByRef global_{op0:04x}_{off:04x}", 4)
+        elif kind == "store_global":
+            off = ops[1] if len(ops) > 1 else 0
+            line(f"global_{op0:04x}_{off:04x} = {pop()}")
+        elif kind in ("store_local", "store_local_float"):
+            line(f"{_vb4_local_name(op0)} = {pop()}")
+        elif kind == "store_global_float":
+            off = ops[1] if len(ops) > 1 else 0
+            line(f"global_{op0:04x}_{off:04x} = {pop()}")
+        elif kind in ("load_member", "load_this_member"):
+            base = current_obj if kind == "load_member" else "this"
+            size = 2 if token in (0x3807, 0x371A) else \
+                8 if token == 0x373A else 4
+            push(f"{base}.member_{op0:04x}", size)
+        elif kind in ("store_member", "store_this_member"):
+            base = current_obj if kind == "store_member" else "this"
+            line(f"{base}.member_{op0:04x} = {pop()}")
+        elif kind == "store_obj_local":
+            if token == 0x4025:
+                val = peek()
+            else:
+                val = pop()
+            line(f"Set {_vb4_local_name(op0)} = {val}"
+                 "  ' 舊值 Release")
+        elif kind == "set_obj":
+            # label 含 dest 形狀代碼，見 _VB4_SET_OBJ
+            shape = _VB4_SET_OBJ.get(token, "local")
+            val = None if shape in ("array", "local_from_local") \
+                else pop()
+            if shape == "local":
+                dest = _vb4_local_name(op0)
+            elif shape == "local_member":
+                off = ops[1] if len(ops) > 1 else 0
+                dest = f"{_vb4_local_name(op0)}.member_{off:04x}"
+            elif shape == "global":
+                off = ops[1] if len(ops) > 1 else 0
+                dest = f"global_obj_{op0:04x}_{off:04x}"
+            elif shape == "array":
+                desc = pop()
+                idx = pop()
+                val = pop()
+                dest = f"{desc}[{idx}]"
+            elif shape == "deref_local":
+                dest = f"*{_vb4_local_name(op0)}"
+            elif shape == "local_from_local":
+                dest = _vb4_local_name(
+                    ops[1] if len(ops) > 1 else 0)
+                val = _vb4_local_name(op0)  # handler 不 pop
+            else:
+                dest = f"obj_{op0:04x}"
+            line(f"Set {dest} = {val}  ' AddRef/Release 舊值")
+        elif kind == "set_obj_nothing":
+            line(f"Set {_vb4_local_name(op0)} = Nothing"
+                 "  ' Release 舊值")
+        elif kind in ("load_via_ptr", "load_via_ptr_float"):
+            size = {0x29BC: 2, 0x29C9: 4, 0x29DA: 8,
+                    0x29F3: 8, 0x2A01: 8}.get(token, 4)
+            push(f"*{_vb4_local_name(op0)}", size)
+        elif kind == "store_via_ptr":
+            line(f"*{_vb4_local_name(op0)} = {pop()}")
+        elif kind == "discard":
+            pop()
+        elif kind == "discard_string":
+            line(f"' release string {pop()}")
+        elif kind == "store_obj_local_pop":
+            line(f"Set {_vb4_local_name(op0)} = {pop()}"
+                 "  ' AddRef/Release 舊值")
+        elif kind in ("binop", "binop_float"):
+            b, a = pop(), pop()
+            if label == "float-compare":
+                mark_bad()
+                push(f"({a} ?cmp? {b})", 2)
+            else:
+                size = _VB4_BINOP_SIZE.get(token, 4)
+                push(f"({a} {label} {b})", size)
+        elif kind == "between":
+            hi_v, lo_v, x = pop(), pop(), pop()
+            push(f"between({x}, {lo_v} To {hi_v})", 2)
+        elif kind == "unop":
+            size = 4 if token in (0x33A3, 0x3492) else 2
+            push(f"({label}{pop()})" if label.strip() == "Not"
+                 else f"(-{pop()})", size)
+        elif kind == "convert":
+            size = _VB4_CONVERT_SIZE.get(token, 4)
+            push(f"{label}({pop()})", size)
+        elif kind == "float_to_single":
+            push(f"CSng({pop()})", 4)
+        elif kind == "float_to_double":
+            push(f"CDbl({pop()})", 8)
+        elif kind in ("variant_store", "variant_store_float",
+                      "variant_store_typed"):
+            val = pop()
+            push(f"CVar({val})", 4)
+            line(f"' {_vb4_local_name(op0)} = CVar({val})"
+                 f"（{label}）")
+        elif kind == "variant_byref":
+            val = pop()
+            push(f"ByRef {val}", 4)
+        elif kind == "variant_assign":
+            shape = _VB4_VARIANT_ASSIGN.get(token, "local")
+            val = None if shape == "array" else pop()
+            if shape == "local":
+                dest = _vb4_local_name(op0)
+            elif shape == "member":
+                off = ops[1] if len(ops) > 1 else 0
+                dest = f"{_vb4_local_name(op0)}.member_{off:04x}"
+            elif shape == "global":
+                off = ops[1] if len(ops) > 1 else 0
+                dest = f"global_{op0:04x}_{off:04x}"
+            elif shape == "array":
+                desc = pop()
+                idx = pop()
+                val = pop()
+                dest = f"{desc}[{idx}]"
+            elif shape == "this_member":
+                dest = f"this.member_{op0:04x}"
+            else:
+                dest = f"variant_{op0:04x}"
+            line(f"{dest} = {val}  ' Variant 賦值")
+        elif kind == "variant_copy_push":
+            shape = _VB4_VARIANT_ASSIGN.get(token, "stack")
+            if shape == "stack":
+                val = pop()
+            elif shape == "member":
+                off = ops[1] if len(ops) > 1 else 0
+                val = f"{_vb4_local_name(op0)}.member_{off:04x}"
+            elif shape == "global":
+                off = ops[1] if len(ops) > 1 else 0
+                val = f"global_{op0:04x}_{off:04x}"
+            elif shape == "array":
+                desc = pop()
+                idx = pop()
+                val = f"{desc}[{idx}]"
+            else:
+                val = f"variant_{op0:04x}"
+            push(f"CVar({val})", 16)
+        elif kind == "udt_copy":
+            src = pop()
+            dest = pop()
+            line(f"{dest} = {src}  ' UDT 複製 {op0} bytes")
+        elif kind == "pop_store_addr":
+            val = pop()
+            line(f"{_vb4_local_name(op0)} = {val}")
+            push(f"ByRef {_vb4_local_name(op0)}", 4)
+        elif kind == "type_convert":
+            line(f"' convert {_vb4_local_name(op0)}"
+                 f" via helper_{label}（型別轉換，身分未解）")
+            push(f"CVar({_vb4_local_name(op0)})", 4)
+        elif kind == "array_load":
+            desc = pop()
+            idx = pop()
+            size = {0x11C5: 2, 0x11E2: 4, 0x1234: 4,
+                    0x1165: 4, 0x1207: 8}.get(token, 4)
+            push(f"{desc}[{idx}]", size)
+        elif kind == "array_store":
+            desc = pop()
+            idx = pop()
+            val = pop()
+            line(f"{desc}[{idx}] = {val}")
+        elif kind == "for_init":
+            if token == 0x234C:
+                # handler pop: step, limit, var, init
+                step = pop()
+                limit = pop()
+                var = pop()
+                init = pop()
+                line(f"For {var} = {init} To {limit} Step {step}",
+                     kind="for_init", pos=t["pos"],
+                     target=t["pos"] + 8 + _vb4_signed(ops[1])
+                     if len(ops) > 1 else None, frame=op0)
+            else:
+                limit = pop()
+                var = pop()
+                init = pop()
+                line(f"For {var} = {init} To {limit}",
+                     kind="for_init", pos=t["pos"],
+                     target=t["pos"] + 8 + _vb4_signed(ops[1])
+                     if len(ops) > 1 else None, frame=op0)
+        elif kind == "for_next":
+            var = pop()
+            line(f"Next {var}", kind="for_next", pos=t["pos"],
+                 target=t["pos"] + 8 + _vb4_signed(ops[1])
+                 if len(ops) > 1 else None, frame=op0)
+        elif kind in ("param_prep", "variant_dispatch",
+                      "generic_op"):
+            mark_bad()
+            line(f"' {label} token 0x{token:04x} "
+                 f"operands={[hex(o) for o in ops]}（推定）")
+            if stack:
+                line(f"' stack flush: "
+                     f"{', '.join(e for e, _s in stack)}")
+                stack = []
+            push(f"result_{token:04x}", 4)
+        else:
+            mark_bad()
+            line(f"' {label} token 0x{token:04x}（推定）")
+            stack = []
+        if kind in _COMPLETING and not stack:
+            flush_sub()
+    flush_segment()
+    flush_sub()
+    if stack:
+        stack_residuals += 1
+        line(f"' stack 殘留: {', '.join(e for e, _s in stack)}")
+    body, scounts = _vb4_structure(items)
+    lines = header + body + ["End Sub"]
+    return lines, statements, restored, {
+        "semantic_proven": sem_proven,
+        "semantic_inferred": sem_inferred,
+        "semantic_unknown": sem_unknown,
+        "sub_statements": sub_statements,
+        "sub_restored": sub_restored,
+        "assembly_mismatches": assembly_mismatches,
+        "stack_residuals": stack_residuals,
+        **scounts}
+
+

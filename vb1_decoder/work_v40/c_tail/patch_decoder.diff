@@ -1,0 +1,184 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -7999,6 +7999,130 @@
+     0x6039: ('CALL', 'PRINT_ITEM_LONG_B（al=0x6d Print Long 項目，分隔符形未定案）'),
+ })
+ 
++# --- 第四十輪 C：敘述長尾 family 44（v39 新盲測 ONETOUCH/THUNKVB）---
++# 證據（VBRUN200/300 靜態反組譯 dis_family/dis_coerce/dis_array/
++# dis_vb3date.log + 語境 census_family.json，只讀不執行）：
++# VB2 1182 Variant->Long 轉換（push 型別碼 3、call 6BEE dispatch
++# id74、描述字 ab10；同族 117A push2 Int/119B push5 Double，
++# Mid$/Left$/Right$ 字串結果存 Long/Int 語境）；0720 陣列元素
++# far 位址 kind 鏈入口（ax=0C0E/040E/000E、lods [dim,desc]、
++# lea bx,[bx+6]、call 0B57、push dx/bx，同 0706 本體 072F，
++# Declare 引數陣列元素位址語境）；0ED6 Long->FPU（mov ax,006A、
++# fildl ss:[bx]、add sp,4，存 Currency/Double Variant 引數語境）；
++# 0E85 Integer->Single kind 鏈入口（ax=0CAB/006A、filds ss:[bx]、
++# pop ax，同 0E88 本體與 VB3 0E85 定案）；5B34 Double 存堆疊
++# 引數槽（sub sp,8、fstpl ss:[bx]，無 operand，同 VB3 6834
++# DOUBLE_ARG_FRAME_B 形，呼叫引數 Double 語境）。
++# 509F/50A6 Date/Time 指派 Variant 形（cx=1/0、dx=50AE 續段、
++# jmp 148A Variant tag 分派表、續段 push cx call 6C1B dispatch
++# id76 終端消費；緊鄰 5093 dispatch id63 DATE_SET 字串形；
++# ONETOUCH/WINSTIME 恆 Now+偏移連續兩敘述先 509F 後 50A6、
++# SuperClock13 字串單獨 53A6，cx 對應 Date/Time 由順序與
++# 語境互證）。VB3 539F/53A6 同構（dx=53AE、jmp 1492），
++# 原 DISPATCH_76_GUESS 升級定案。
++VB2_LABELS.update({
++    0x1182: 'COERCE_VARIANT_LONG_C',
++    0x0720: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x0ED6: 'LONG_TO_SINGLE',
++    0x0E85: 'INT_TO_SINGLE',
++    0x5B34: 'DOUBLE_ARG_FRAME_C',
++    0x509F: 'DATE_SET_VARIANT',
++    0x50A6: 'TIME_SET_VARIANT',
++})
++VB3_SEMANTICS.update({
++    0x539F: ('CALL', 'DATE_SET_VARIANT（cx=1 Variant tag 分派 dispatch id76 Date 指派）'),
++    0x53A6: ('CALL', 'TIME_SET_VARIANT（cx=0 Variant tag 分派 dispatch id76 Time 指派）'),
++})
++
++# --- 第四十輪 C 第二批：Scale 敘述定案（原 GRAPHICS_ARC/FRAME GUESS）---
++# 證據（dis_gfx/dis_gfx3/dis_gfx3b.log + 語境）：VB2 2814 Single
++# 形（FPU 四座標、fsub st(2) 差值、call 28AE 取物件尺寸、
++# fidivr 縮放比、fstps frame 槽 1a/1e/22/26、差值槽 24/28、
++# jmp 27EB frame 九字複製至物件）、2875 Integer 形（pop 四
++# Integer、差值零跳錯誤 2384、ax=0）、27CC 預設形（原點 0、
++# 寬高 1、旗標 [bp+18]=1）；三者皆 Scale 座標系設定，堆疊序
++# [x1,y1,x2,y2]（2875 pop 序與槽位對應證實）。VB3 同構偏移
++# +0x1C：2830 Single、2891 Integer（原 GRAPHICS_FRAME_GUESS）、
++# 27E8 預設。ONETOUCH Form_Resize/繪圖程序 Scale 語境吻合。
++VB2_LABELS.update({
++    0x2814: 'SCALE_SINGLE',
++    0x2875: 'SCALE_INT',
++    0x27CC: 'SCALE_DEFAULT',
++})
++VB3_SEMANTICS.update({
++    0x2830: ('CALL', 'SCALE_SINGLE（FPU 四座標差值/縮放比 frame）'),
++    0x2891: ('CALL', 'SCALE_INT（pop 四 Integer 差值 frame）'),
++    0x27E8: ('CALL', 'SCALE_DEFAULT（原點 0 寬高 1 預設座標系）'),
++})
++
++# --- 第四十輪 C 第三批：GUESS 逐類定案（dispatch id 跨版對照）---
++# 證據（handler 靜態反組譯 dis_guess_vb2/vb3、dis_id29、dis_str、
++# dis_fileid*.log + id 入口掃描）：dispatch id 為跨版穩定編號，
++# 同 id 入口位元組形同構（call helper + id byte + 描述字）。
++# VB3 7759 id29：與 VB2 6A0F ASSIGN_VARIANT_REF 入口同構
++# （call 7958/6C07、db1C、dw0105、tag 分派存入本體逐字同形），
++# 堆疊 [value,target_ref] 指派形，原 DISPATCH_29_GUESS 升級。
++# VB3 74F6 id66：VB2 同 id 入口 67BA 已定案 HEX_FN（Variant
++# 形 67B2 tag 表落入 67BA 本體），原 DISPATCH_66_GUESS 升級。
++# VB3 540D id125：VB2 同 id 入口 510D 已定案 RMDIR_STMT
++# （DOS AH=3A，鄰 id102 Kill/105 MkDir/106 Name），原
++# DISPATCH_125_GUESS 升級。VB2 0EC2：mov ax,006A 落入 0EC5
++# LONG_TO_INT_CHECK 本體（pop ax/cwd/pop cx/cmp 高字），同
++# VB3 0EC2 定案，原 LONG_CHECK_GUESS 升級。VB2 0F25/0EB9
++# Str$ stub（mov ax,006A call 6BEE db45/db44 = id70/id69，
++# 同 VB3 0F25 STR_LONG_FN/0EB9 STR_FN 定案；0F25 後 FPU
++# 精度捨入尾），原 DISPATCH_69_GUESS（id 誤計）升級。
++VB2_LABELS.update({
++    0x0EC2: 'LONG_TO_INT_CHECK',
++    0x0F25: 'STR_LONG_FN',
++    0x0EB9: 'STR_FN',
++})
++VB3_SEMANTICS.update({
++    0x7759: ('CALL', 'ASSIGN_VARIANT_REF（dispatch id29 tag 分派存入，同 VB2 6A0F）'),
++    0x74F6: ('EXPR', 'HEX_FN（dispatch id66 Hex$，同 VB2 67BA）'),
++    0x540D: ('CALL', 'RMDIR_STMT（dispatch id125 RmDir，同 VB2 510D）'),
++})
++
++# --- 第四十輪 C 第四批：GUESS 逐類定案（續）---
++# VB3 7753 ASSIGN_VARIANT_REF 前綴入口（xor ax/push ax/
++# mov ax,009B 落入 7759 dispatch id29 本體，InvestorsToolkit/
++# ADDER30 [value,target_ref] 指派語境）。dispatch id82
++# FileAttr（VB2 入口 3487/VB3 360D，檔案函式群 id91 EOF/
++# 92 Input$/93 Seek/94 LOF/95 FreeFile/96 Loc 中唯一未定者；
++# FontMonster 恆 [檔案號,2] 兩引數回 Long 存 Integer，
++# FileAttr(filenumber,2)=DOS handle 語境吻合）。dispatch
++# id7 Environ$ 索引形（VB2 4FD9/VB3 52A3，緊鄰 id8 Environ$
++# 名稱形 4FDF/52A9；恆 Integer 引數回字串，EMAIL 環境字串
++# 串接 CRLF 語境，Environ(n) 回第 n 條 NAME=value）。
++VB2_LABELS.update({
++    0x3487: 'FILEATTR_FN',
++    0x4FD9: 'ENVIRON_FN_IDX',
++})
++VB3_SEMANTICS.update({
++    0x7753: ('CALL', 'ASSIGN_VARIANT_REF（ax=009B 前綴落入 id29 本體）'),
++    0x360D: ('EXPR', 'FILEATTR_FN（dispatch id82 FileAttr 檔案號/型別）'),
++    0x52A3: ('EXPR', 'ENVIRON_FN_IDX（dispatch id7 Environ$ 索引形）'),
++})
++
++# --- 第四十輪 C 第五批：檔案函式群定案 + COERCE_TAG 前綴 ---
++# dispatch id82 FileAttr 定案後，檔案函式群 id91 EOF/92 Input$/
++# 94 LOF/95 FreeFile/96 Loc 皆定案，id93 為群中唯一未定者，
++# 恆一檔案號引數回 Long 位置（SEEKER PUSH_1 後 *128、
++# PrintVB 語境），即 Seek(檔案號) 函式形（Seek 敘述形為
++# id129 SEEK_STMT 兩引數，異形）。VB3 362B 同 id96 原標
++# SEEK_FN 推定與 VB2 34A5 LOC_FN 定案衝突，依跨版 id 穩定
++# 更正為 LOC_FN（渲染更正，計數不變）。VB3 10D4 mov ax,006A
++# 前綴落入 10D7 COERCE_VARIANT_INT_B 本體（di=1009 pop tag
++# 表分派 Variant->Integer），原 COERCE_TAG_GUESS 升級。
++VB2_LABELS.update({
++    0x3499: 'SEEK_FN',
++})
++VB3_SEMANTICS.update({
++    0x361F: ('EXPR', 'SEEK_FN（dispatch id93 Seek 檔案位置）'),
++    0x362B: ('EXPR', 'LOC_FN（dispatch id96 Loc 檔案位置，同 VB2 34A5）'),
++    0x10D4: ('EXPR', 'COERCE_VARIANT_INT_B（mov ax,006A 前綴落入 10D7 本體）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -18962,6 +19086,16 @@
+         elif m == "ENVIRON_FN":
+             push(f"Environ$({pop('environ')})", 2)
+             stats["environ_fn"] += 1
++        elif m == "ENVIRON_FN_IDX":
++            # v40C dispatch id7：Environ$(索引) 回第 n 條環境字串
++            push(f"Environ$({pop('environ_idx')})", 2)
++            stats["environ_fn_idx"] += 1
++        elif m == "FILEATTR_FN":
++            # v40C dispatch id82：FileAttr(檔案號, 型別) 回 Long
++            _t = pop("fileattr_type")
++            _f = pop("fileattr_file")
++            push(f"FileAttr({_f}, {_t})", 2)
++            stats["fileattr_fn"] += 1
+         elif m == "POINT_FN":
+             _y, _x = pop("point"), pop("point")
+             push(f"Point({_x}, {_y})", 2)
+@@ -19083,6 +19217,12 @@
+             # v39C dispatch id63：Date = 值（終端消費一引數）。
+             stats["date_set"] += 1
+             return f"Date = {pop('date_set')}"
++        elif m in ("DATE_SET_VARIANT", "TIME_SET_VARIANT"):
++            # v40C：Date/Time = Variant 值（tag 分派 + dispatch
++            # id76 終端消費一引數，cx=1 Date / cx=0 Time）。
++            stats["date_time_set_variant"] += 1
++            _kw = "Date" if m == "DATE_SET_VARIANT" else "Time"
++            return f"{_kw} = {pop('date_time_set_variant')}"
+         elif m == "OCT_FN":
+             # v39C dispatch id67：Oct$(值) 回字串。
+             push(f"Oct$({pop('oct_fn')})", 2)
+@@ -20068,6 +20208,20 @@
+             gfx = gfx_stack.pop() if gfx_stack else None
+             stats["pset_stmt"] += 1
+             return f"{obj}.PSet ({coords}), {color}"
++        elif m in ("SCALE_SINGLE", "SCALE_INT", "SCALE_DEFAULT"):
++            # v40C Scale 敘述：堆疊 [x1,y1,x2,y2]（預設形無座標），
++            # 物件由 GFX_FRAME_OPEN frame 承載。
++            if gfx is None:
++                gfx = {"obj": "?", "coords": []}
++                reasons["explicit:GRAPHICS_FRAME_NO_OBJ"] += 1
++            obj = gfx["obj"]
++            gfx = gfx_stack.pop() if gfx_stack else None
++            stats["scale_stmt"] += 1
++            if m == "SCALE_DEFAULT":
++                return f"{obj}.Scale"
++            _y2, _x2, _y1, _x1 = (pop("scale_y2"), pop("scale_x2"),
++                                  pop("scale_y1"), pop("scale_x1"))
++            return f"{obj}.Scale ({_x1}, {_y1})-({_x2}, {_y2})"
+         elif m == "GFX_COLOR_SET":
+             color = pop("graphics_color")
+             if gfx is not None:

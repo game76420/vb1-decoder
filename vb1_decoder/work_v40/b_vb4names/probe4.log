@@ -1,0 +1,112 @@
+runtime segs [(1, '0x1d70', 26348), (2, '0x1d70', 11802), (3, '0x1d70', 15886), (4, '0x1d70', 54482), (5, '0x1d70', 15806), (6, '0x1d70', 13650), (7, '0x1d70', 16184), (8, '0x1d30', 21356), (9, '0x1d30', 9129), (10, '0x1d70', 8300), (11, '0x1d30', 20302), (12, '0x1d30', 14395), (13, '0x1d30', 10422), (14, '0x1d30', 14887), (15, '0x1d70', 10458), (16, '0x1d70', 16274), (17, '0x1d30', 11821), (18, '0x1d70', 12308), (19, '0x1d70', 7574), (20, '0x1d70', 14612), (21, '0x1d70', 16226), (22, '0x1d70', 16110), (23, '0x1d70', 16356), (24, '0x1d70', 16302), (25, '0x1d70', 15854), (26, '0x1d70', 16343), (27, '0x1d70', 16351), (28, '0x1d70', 15157), (29, '0x1d70', 15897), (30, '0x1d70', 14796), (31, '0x1d70', 14900), (32, '0x1d30', 16333), (33, '0x1d30', 16298), (34, '0x1d30', 16279), (35, '0x1d70', 16359), (36, '0x1d30', 15938), (37, '0x1d30', 15902), (38, '0x1d30', 16234), (39, '0x1d30', 16043), (40, '0x1d30', 16352), (41, '0x1d30', 16311), (42, '0x1d70', 16158), (43, '0x1d70', 16380), (44, '0x1d30', 16271), (45, '0x1d30', 16125), (46, '0x1d30', 15373), (47, '0x1d30', 16304), (48, '0x1d70', 15943), (49, '0x1d70', 16342), (50, '0xd71', 17664), (51, '0xd71', 16630)]
+imports ['WIN87EM', 'KERNEL', 'GDI', 'USER', 'KEYBOARD', 'SHELL', 'COMMDLG', 'STORAGE', 'OLE2', 'COMPOBJ', 'OLE2DISP', 'OLE2NLS', 'TOOLHELP', 'OC25', 'TYPELIB'] resident VB40016
+entries 217 [(1, (49, 11658, 3)), (2, (21, 10492, 3)), (3, (1, 9238, 3)), (100, (3, 11402, 3)), (186, (4, 3661, 3))]
+ne hdr words ['0x454e', '0x3c05', '0x69c', '0x569', '0x0', '0x0', '0x8308', '0x0', '0x0', '0x0', '0x2d26', '0x3', '0x0', '0x0', '0x33', '0xf', '0xd3e', '0x40', '0x1d8', '0x5d8', '0x612', '0x630', '0xc85', '0x0', '0xd9', '0x4', '0x0', '0x802', '0x19e', '0x84ba', '0x0', '0x30a']
+0x28 0x6300612 0x612
+0x2a 0xc850630 0x630
+0x2c 0xc85 0xc85
+0x2e 0xd90000 0x0
+0x30 0x400d9 0xd9
+res names 4 nonres 215
+0 VB40016 None
+1 WEP (49, 11658, 3)
+2 _INTLINITIALIZETABLE (21, 10492, 3)
+3 ___EXPORTEDSTUB (1, 9238, 3)
+100 THUNRTMAIN (3, 11402, 3)
+186 PROCCALLENGINE (4, 3661, 3)
+187 DLLFUNCTIONCALL (6, 7264, 3)
+188 ASSIGNRECORD (5, 12424, 3)
+189 DESTRUCTRECORD (5, 12388, 3)
+190 COPYRECORD (6, 10718, 3)
+195 TIPGETADDRESSOFPREDECLAREDINSTANCE (6, 3664, 3)
+199 METHCALLENGINE (4, 3648, 3)
+227 TIPUNLOADPROJECT (6, 4066, 3)
+230 TIPCREATEINSTANCEPROJECT (6, 3518, 3)
+231 EBRESETPROJECT (6, 3952, 3)
+232 EBGETHANDLEOFEXECUTINGPROJECT (6, 4126, 3)
+239 EBRESETPROJECTNORMAL (6, 3990, 3)
+300 _GETMEM2 (7, 4008, 3)
+301 _GETMEM4 (7, 4034, 3)
+302 _GETMEM8 (7, 4068, 3)
+
+0x1675 ('call_vtable', 'vtable/method call', '證實') total_reloc_ops=3478
+  word3 type2 flags0 tgt=seg ord= n=3478 ex=[('QUOTEDAY', 6, '0x20c', ['0x8', '0x2c', '0x2a8', '0x1c4']), ('QUOTEDAY', 6, '0x4fc', ['0x8', '0x10', '0x2a8', '0x524']), ('QUOTEDAY', 6, '0x51c', ['0x8', '0x68', '0x2d8', '0x546'])]
+
+0x158b ('call_far', 'runtime far call', '推定') total_reloc_ops=1030
+  word1 type2 flags0 tgt=seg ord= n=777 ex=[('APHVB423', 5, '0x306c', ['0xfba', '0x30a6']), ('APHVB423', 5, '0x311c', ['0xf38', '0x313e']), ('APHVB423', 5, '0x33f2', ['0xf38', '0x3414'])]
+  word0 type3 flags1 tgt=1 ord=613 n=39 import_mod_idx=1 ord=613 name=RTCVARSTRFROMVAR ex=[('RUMMY516', 37, '0x215e', ['0xffff', '0xffff']), ('RUMMY516', 32, '0x35a6', ['0x360a', '0x360a']), ('RUMMY516', 32, '0x3608', ['0x368c', '0x368c'])]
+  word0 type3 flags1 tgt=1 ord=632 n=38 import_mod_idx=1 ord=632 name=RTCMIDCHARVAR ex=[('APHVB423', 5, '0x206e', ['0xffff', '0xffff']), ('APHVB423', 5, '0x20ec', ['0x2070', '0x2070']), ('RUMMY516', 37, '0x1c5a', ['0x1d04', '0x1d04'])]
+  word0 type3 flags1 tgt=1 ord=520 n=38 import_mod_idx=1 ord=520 name=RTCTRIMVAR ex=[('APHVB423', 5, '0x2cba', ['0x36e8', '0x36e8']), ('APHVB423', 6, '0x1120', ['0x14a8', '0x14a8']), ('APHVB423', 6, '0x14a6', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=518 n=30 import_mod_idx=1 ord=518 name=RTCLOWERCASEVAR ex=[('RUMMY516', 37, '0x1d86', ['0xffff', '0xffff']), ('RUMMY516', 32, '0x3364', ['0xffff', '0xffff']), ('RUMMY516', 17, '0x253a', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=595 n=25 import_mod_idx=1 ord=595 name=RTCMSGBOX ex=[('QUOTEDAY', 6, '0x8c8', ['0xb28', '0xb28']), ('QUOTEDAY', 6, '0x9ee', ['0xffff', '0xffff']), ('QUOTEDAY', 6, '0xb26', ['0x9f0', '0x9f0'])]
+  word0 type3 flags1 tgt=1 ord=608 n=11 import_mod_idx=1 ord=608 name=RTCVARBSTRFROMANSI ex=[('APHVB423', 5, '0x2f1c', ['0x126c', '0x126c']), ('RUMMY516', 17, '0x1e64', ['0x1e7e', '0x1e7e']), ('RUMMY516', 17, '0x1e7c', ['0x1edc', '0x1edc'])]
+  word0 type3 flags1 tgt=1 ord=529 n=7 import_mod_idx=1 ord=529 name=RTCKILLFILES ex=[('APHVB423', 5, '0x2e3a', ['0x2edc', '0x2edc']), ('APHVB423', 5, '0x2eda', ['0xffff', '0xffff']), ('APHVB423', 5, '0x2ef8', ['0x2e3c', '0x2e3c'])]
+  word0 type3 flags1 tgt=1 ord=593 n=6 import_mod_idx=1 ord=593 name=RTCRANDOMNEXT ex=[('QUOTEDAY', 6, '0xb86', ['0xffff', '0xffff']), ('WORDADAY', 6, '0x1a86', ['0xffff', '0xffff']), ('fishoot', 4, '0x178', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=528 n=6 import_mod_idx=1 ord=528 name=RTCUPPERCASEVAR ex=[('RUMMY516', 37, '0x1c68', ['0xffff', '0xffff']), ('RUMMY516', 32, '0x324a', ['0x196e', '0x196e']), ('RUMMY516', 28, '0x37c2', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=660 n=6 import_mod_idx=1 ord=660 name=RTCVARFROMFORMATVAR ex=[('RUMMY516', 18, '0x34e2', ['0xffff', '0xffff']), ('RUMMY516', 24, '0x3066', ['0xffff', '0xffff']), ('RUMMY516', 39, '0x1170', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=652 n=5 import_mod_idx=1 ord=652 name=RTCVARFROMERROR ex=[('APHVB423', 5, '0x2452', ['0xffff', '0xffff']), ('APHVB423', 5, '0x1ba6', ['0x2b66', '0x2b66']), ('APHVB423', 5, '0x2b64', ['0x2454', '0x2454'])]
+
+0x3af5 ('load_member_obj', 'load member object', '證實') total_reloc_ops=342
+  word1 type2 flags0 tgt=seg ord= n=342 ex=[('QUOTEDAY', 6, '0x206', ['0xec', '0x214']), ('QUOTEDAY', 6, '0x4f6', ['0xf4', '0x504']), ('QUOTEDAY', 6, '0x55e', ['0xfc', '0x56c'])]
+
+0x15a8 ('call_far', 'runtime far call (push dx:ax)', '推定') total_reloc_ops=254
+  word1 type2 flags0 tgt=seg ord= n=122 ex=[('APHVB423', 5, '0x2c4e', ['0xfa0', '0x2cac']), ('RUMMY516', 37, '0x2134', ['0x3212', '0x218a']), ('RUMMY516', 37, '0x22ee', ['0x3212', '0x233a'])]
+  word0 type3 flags1 tgt=1 ord=589 n=65 import_mod_idx=1 ord=589 name=RTCQBCOLOR ex=[('APHVB423', 6, '0x884', ['0x8ce', '0x8ce']), ('APHVB423', 6, '0x8cc', ['0x91a', '0x91a']), ('APHVB423', 6, '0x918', ['0x962', '0x962'])]
+  word0 type3 flags1 tgt=1 ord=685 n=15 import_mod_idx=1 ord=685 name=RTCERROBJ ex=[('APHVB423', 5, '0x2428', ['0xffff', '0xffff']), ('APHVB423', 5, '0x1b7c', ['0x2ab8', '0x2ab8']), ('APHVB423', 5, '0x2ab6', ['0x2b3c', '0x2b3c'])]
+  word0 type3 flags1 tgt=1 ord=570 n=11 import_mod_idx=1 ord=570 name=RTCFILELENGTH ex=[('APHVB423', 5, '0x2d30', ['0xffff', '0xffff']), ('RUMMY516', 37, '0x1df8', ['0xffff', '0xffff']), ('RUMMY516', 37, '0x1f4c', ['0x1dfa', '0x1dfa'])]
+  word0 type3 flags1 tgt=1 ord=650 n=11 import_mod_idx=1 ord=650 name=RTCBSTRFROMFORMATVAR ex=[('ctltk16', 6, '0x26d0', ['0x272e', '0x272e']), ('ctltk16', 6, '0x272c', ['0x278a', '0x278a']), ('ctltk16', 6, '0x2788', ['0x2448', '0x2448'])]
+  word0 type3 flags1 tgt=1 ord=616 n=10 import_mod_idx=1 ord=616 name=RTCLEFTCHARBSTR ex=[('ctltk16', 6, '0x34d8', ['0xffff', '0xffff']), ('ctltk16', 6, '0x236c', ['0x34da', '0x34da']), ('SETUP1', 8, '0x1820', ['0xf56', '0xf56'])]
+  word0 type3 flags1 tgt=1 ord=537 n=4 import_mod_idx=1 ord=537 name=RTCBSTRFROMANSI ex=[('ctltk16', 6, '0x279e', ['0xffff', '0xffff']), ('ctltk16', 6, '0x37a4', ['0x27a0', '0x27a0']), ('SETUP1', 11, '0xb1a', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=645 n=3 import_mod_idx=1 ord=645 name=RTCDIR ex=[('APHVB423', 5, '0x2eb0', ['0xffff', '0xffff']), ('RUMMY516', 28, '0x384c', ['0xffff', '0xffff']), ('GINRUM16', 31, '0x1f04', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=569 n=3 import_mod_idx=1 ord=569 name=RTCFILELOCATION ex=[('APHVB423', 6, '0x2b10', ['0xffff', '0xffff']), ('APHVB423', 6, '0x1524', ['0x2b12', '0x2b12']), ('APHVB423', 5, '0x3aba', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=631 n=3 import_mod_idx=1 ord=631 name=RTCMIDCHARBSTR ex=[('SETUP1', 11, '0x3324', ['0xffff', '0xffff']), ('SETUP1', 10, '0x3a4c', ['0x2c9e', '0x2c9e']), ('SETUP1', 8, '0x4c2', ['0x2ff4', '0x2ff4'])]
+  word0 type3 flags1 tgt=1 ord=578 n=2 import_mod_idx=1 ord=578 name=RTCFILELEN ex=[('RUMMY516', 31, '0x15ee', ['0xffff', '0xffff']), ('GINRUM16', 35, '0x2e8a', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=596 n=1 import_mod_idx=1 ord=596 name=RTCINPUTBOX ex=[('fishoot', 4, '0xd4', ['0xffff', '0xffff'])]
+
+0x161e ('call_this', 'this vtable call', '證實') total_reloc_ops=210
+  word3 type2 flags0 tgt=seg ord= n=210 ex=[('QUOTEDAY', 6, '0x7b0', ['0x4', '0x6ac', '0x2c8', '0x5f6']), ('QUOTEDAY', 6, '0x74', ['0x4', '0x6ac', '0x2c8', '0x68']), ('WORDADAY', 6, '0x1a8', ['0x4', '0x6b0', '0x424', '0x184'])]
+
+0x15a3 ('call_far', 'runtime far call (push ax)', '推定') total_reloc_ops=123
+  word1 type2 flags0 tgt=seg ord= n=85 ex=[('RUMMY516', 21, '0x2fa', ['0x14b0', '0x3aac']), ('RUMMY516', 38, '0x2ec', ['0xa60', '0xffff']), ('RUMMY516', 38, '0x43e', ['0x768', '0x526'])]
+  word0 type3 flags1 tgt=1 ord=648 n=15 import_mod_idx=1 ord=648 name=RTCFREEFILE ex=[('APHVB423', 5, '0x2c3c', ['0x2c72', '0x2c72']), ('APHVB423', 5, '0x2c70', ['0xffff', '0xffff']), ('RUMMY516', 37, '0x1dca', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=571 n=14 import_mod_idx=1 ord=571 name=RTCENDOFFILE ex=[('APHVB423', 6, '0x1578', ['0xffff', '0xffff']), ('APHVB423', 6, '0xc7e', ['0x157a', '0x157a']), ('APHVB423', 5, '0x356e', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=516 n=4 import_mod_idx=1 ord=516 name=RTCANSIVALUEBSTR ex=[('APHVB423', 5, '0x207e', ['0xffff', '0xffff']), ('APHVB423', 5, '0x20fc', ['0x2080', '0x2080']), ('RUMMY516', 18, '0x3418', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=598 n=2 import_mod_idx=1 ord=598 name=RTCDOEVENTS ex=[('RUMMY516', 20, '0x2f3e', ['0xffff', '0xffff']), ('GINRUM16', 22, '0x1166', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=561 n=2 import_mod_idx=1 ord=561 name=RTCISNUMERIC ex=[('TDEMO40', 4, '0x866', ['0xb5c', '0xb5c']), ('TDEMO40', 4, '0xb5a', ['0xffff', '0xffff'])]
+  word0 type3 flags1 tgt=1 ord=592 n=1 import_mod_idx=1 ord=592 name=RTCISMISSING ex=[('APHVB423', 5, '0x17b4', ['0xffff', '0xffff'])]
+
+0x3029 ('generic_op', 'handler operation (semantics unresolved)', '推定') total_reloc_ops=71
+  word1 type2 flags0 tgt=seg ord= n=71 ex=[('RUMMY516', 39, '0x270', ['0x2ad9', '0x2ec']), ('RUMMY516', 39, '0x2e8', ['0x2ae3', '0x320']), ('RUMMY516', 39, '0x31c', ['0x2aec', '0x3d2'])]
+
+0x3aa9 ('obj_obtain', 'obtain object (helper)', '推定') total_reloc_ops=66
+  word1 type2 flags0 tgt=seg ord= n=66 ex=[('APHVB423', 5, '0x305e', ['0x1940', '0x3070']), ('APHVB423', 5, '0x3102', ['0x1940', '0x3120']), ('APHVB423', 5, '0x33d8', ['0x1940', '0x33f6'])]
+
+0x2f9d ('generic_op', 'this+operand helper dispatch', '推定') total_reloc_ops=61
+  word2 type2 flags0 tgt=seg ord= n=61 ex=[('RUMMY516', 39, '0xb46', ['0xfe76', '0x2acb', '0xb86']), ('GINRUM16', 41, '0x23f2', ['0xfe76', '0x390f', '0x2432']), ('ctltk16', 7, '0x154', ['0xff22', '0x17', '0x196'])]
+
+0x2fe4 None total_reloc_ops=49
+  word2 type2 flags0 tgt=seg ord= n=49 ex=[('ctltk16', 6, '0x2b16', ['0xff60', '0xc', '0x2b3e', '0x1']), ('ctltk16', 6, '0x1308', ['0xff8c', '0xc', '0x133a', '0x1']), ('ctltk16', 6, '0x136e', ['0xff8c', '0xc', '0x13a0', '0x1'])]
+
+0x2fc4 None total_reloc_ops=2
+  word1 type2 flags0 tgt=seg ord= n=2 ex=[('RUMMY516', 39, '0x16ae', ['0x2b17', '0x274', '0x0']), ('GINRUM16', 41, '0x2f5a', ['0x395b', '0x1b20', '0x0'])]
+
+0x3ac0 None total_reloc_ops=2
+  word1 type2 flags0 tgt=seg ord= n=2 ex=[('ctltk16', 7, '0x988', ['0x1f98', '0x9a8']), ('ctltk16', 7, '0xcd6', ['0x1fe0', '0xcf4'])]
+
+0x3b31 None total_reloc_ops=2
+  word2 type2 flags0 tgt=seg ord= n=2 ex=[('SETUP1', 10, '0x38c', ['0xff82', '0x1f90', '0x3ea', '0x58']), ('SETUP1', 7, '0x3358', ['0xff90', '0x1f90', '0x336a', '0x2c'])]
+
+0x3b71 None total_reloc_ops=2
+  word2 type2 flags0 tgt=seg ord= n=2 ex=[('SETUP1', 10, '0x3e4', ['0xff82', '0x1f90', '0x3fc', '0xffa8']), ('SETUP1', 7, '0x3384', ['0xff90', '0x1f90', '0x326a', '0xffd4'])]
+
+0xfe1c None total_reloc_ops=1
+  word6 type2 flags0 tgt=seg ord= n=1 ex=[('fishoot', 4, '0x1d02', ['0x3eff', '0xfe1c', '0x1675', '0x8', '0x68', '0x10', '0x4a0', '0x2085'])]
+
+0x3b09 None total_reloc_ops=1
+  word1 type2 flags0 tgt=seg ord= n=1 ex=[('ctltk16', 6, '0x299a', ['0x20b0', '0x29c2'])]
+
+0x3009 None total_reloc_ops=1
+  word1 type2 flags0 tgt=seg ord= n=1 ex=[('ctltk16', 6, '0x1764', ['0xc', '0x17a4', '0x1'])]
+
+0x3ccc None total_reloc_ops=1
+  word1 type2 flags0 tgt=seg ord= n=1 ex=[('SETUP1', 7, '0x3366', ['0x1f40', '0x338a'])]

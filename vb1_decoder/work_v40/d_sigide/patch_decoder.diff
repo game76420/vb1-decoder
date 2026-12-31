@@ -1,0 +1,200 @@
+--- ../../work_v40/backup_v39_decoder.py	2026-12-31 13:15:16.375219612 +0000
++++ vb1_decoder.py	2026-12-31 13:59:54.357982531 +0000
+@@ -25626,6 +25626,38 @@
+                 _arr35,
+                 next(iter(_cn35)) if _cn35 and len(_cn35) == 1
+                 else None)
++    # 第四十輪 D: 本體模板同一性推定預算 (推定層, 與證實分開計)。
++    # 同樣本綁定事件處理器 mnemonic 序列+引數框寬相同者形狀表;
++    # GT (sig34 leave-one-out, gt_access_v40.py): 已知形狀程序以
++    # 同模板 >=1 綁定事件推定 522 對/0 錯, >=2 為 444 對/0 錯。
++    # 僅供未綁定程序推定, 形狀唯一且 >=2 支才採, 不升級證實。
++    _tpl40 = {}
++    for _d40 in seg_data:
++        _seg40 = _d40["seg"]["index"]
++        _descs40 = (seg3info["modules"].get(_seg40) or {}).get(
++            "procs") or []
++        _dmap40 = {x["code_off"]: x for x in _descs40}
++        for _i40, _proc40 in enumerate(_d40["procs"]):
++            _ev40 = event_by_proc.get((_seg40, _i40))
++            _desc40 = _dmap40.get(_proc40["start"])
++            if not _ev40 or not _desc40 \
++                    or _ev40.get("param_types") is None \
++                    or len(_proc40["insns"]) < 6 \
++                    or len(_desc40["words"]) < 8:
++                continue
++            _shape40 = (("Integer",) if _ev40.get("is_array")
++                        else ()) + tuple(
++                            _VB23_TYPE_NAMES.get(_tc)
++                            for _tc in _ev40["param_types"])
++            _frame40 = (_desc40["words"][7] >> 8) * 2
++            if not _shape40 or None in _shape40 \
++                    or _frame40 != 4 * len(_shape40):
++                continue
++            _key40 = (tuple(_ins.get("mnemonic") or ""
++                            for _ins in _proc40["insns"]), _frame40)
++            _ent40 = _tpl40.setdefault(_key40, [0, set()])
++            _ent40[0] += 1
++            _ent40[1].add(_shape40)
+     event_named_count = 0
+     for d in seg_data:
+         seg_idx = d["seg"]["index"]
+@@ -26261,25 +26293,44 @@
+                     and _sig.get("nparam")
+                     and (_call_nargs is None
+                          or _call_nargs == _sig.get("nparam"))):
++                _acc40 = _vb28_param_access(
++                    proc["insns"],
++                    _vb28_tpls.get(desc["words"][10], [])
++                    if len(desc["words"]) > 10 else [],
++                    _shared_all)
+                 _shape = _vb30_event_shape_infer(
+-                    desc["words"], _sig["nparam"],
+-                    _vb28_param_access(
+-                        proc["insns"],
+-                        _vb28_tpls.get(desc["words"][10], [])
+-                        if len(desc["words"]) > 10 else [],
+-                        _shared_all))
++                    desc["words"], _sig["nparam"], _acc40)
+                 if _shape is None and _call_nargs is None \
+                         and finfo is not None \
+-                        and _sig.get("kind") == "Sub" \
+-                        and _sig["nparam"] == 1 \
+-                        and (desc["words"][7] >> 8) * 2 == 4:
++                        and _sig.get("kind") == "Sub":
+                     # 第三十九輪 D: 表單段孤兒 (無事件綁定/無
+                     # 呼叫點) frame4 形狀推定 Integer。GT:
+                     # 綁定事件 frame4 型別 Integer 468/468;
+                     # 表單段 tile 證實一般程序無呼叫 frame4
+                     # Integer 15/Single 1 (假陽性風險明標)。
+-                    # 僅推定層, nparam/型別不升級證實。
+-                    _shape = ("Integer",)
++                    # 第四十輪 D 擴充 (gt_census_v40.py/
++                    # gt_access_v40.py, sig34 GT): frame8 綁定
++                    # (Integer,Integer) 94/94、孤兒形 tile 證實
++                    # 2/2; frame16 w4=0 無參數存取綁定 mouse 形
++                    # 139/DragDrop 陣列 1; frame20 w4=0 存取
++                    # 僅 arg1 (Index) 綁定 mouse 陣列形 4/4
++                    # (無存取 30/30 亦同形, DragOver 陣列皆存取
++                    # 更多參數)。僅推定層, 不升級證實。
++                    _fr40 = (desc["words"][7] >> 8) * 2
++                    if _sig["nparam"] == 1 and _fr40 == 4:
++                        _shape = ("Integer",)
++                    elif _sig["nparam"] == 2 and _fr40 == 8:
++                        _shape = ("Integer", "Integer")
++                    elif _sig["nparam"] == 4 and _fr40 == 16 \
++                            and desc["words"][4] == 0 \
++                            and not _acc40:
++                        _shape = ("Integer", "Integer",
++                                  "Single", "Single")
++                    elif _sig["nparam"] == 5 and _fr40 == 20 \
++                            and desc["words"][4] == 0 \
++                            and set(_acc40) <= {22}:
++                        _shape = ("Integer", "Integer", "Integer",
++                                  "Single", "Single")
+                 if _shape and all(
+                         not _prm.get("proven")
+                         or _prm.get("type") == _t
+@@ -26293,6 +26344,46 @@
+                     _sig["source"] += (
+                         "；標準事件形狀型別推定（未綁定事件、"
+                         "存取形判別一致，推定明標，不計證實）")
++            # 第四十輪 D: 本體模板同一性推定 (推定分開計)。
++            # 未綁定程序 mnemonic 序列+引數框寬與同樣本 >=2 支
++            # 綁定事件處理器相同且形狀唯一時, 型別以該形狀推定
++            # (GT LOO 444 對/0 錯, 見 _tpl40 預算註)。空本體
++            # (insns<6) 不採, 已證實槽衝突不採。
++            _sig["types_template_inferred"] = None
++            _sig["complete_template_inferred"] = False
++            if (ev is None and desc and _sig.get("kind_proven")
++                    and not _sig.get("types_proven")
++                    and _sig.get("nparam")
++                    and (_call_nargs is None
++                         or _call_nargs == _sig.get("nparam"))
++                    and len(proc["insns"]) >= 6
++                    and (desc["words"][7] >> 8) * 2
++                    == 4 * _sig["nparam"]):
++                _ent40 = _tpl40.get((
++                    tuple(_ins.get("mnemonic") or ""
++                          for _ins in proc["insns"]),
++                    (desc["words"][7] >> 8) * 2))
++                if _ent40 and _ent40[0] >= 2 \
++                        and len(_ent40[1]) == 1:
++                    _tshape40 = next(iter(_ent40[1]))
++                    if len(_tshape40) == _sig["nparam"] and all(
++                            not _prm.get("proven")
++                            or _prm.get("type") == _t
++                            for _prm, _t in zip(
++                                _sig["params"], _tshape40)):
++                        _sig["types_template_inferred"] = list(
++                            _tshape40)
++                        _sig["complete_template_inferred"] = bool(
++                            _sig.get("kind") == "Sub"
++                            or _sig.get("return_type"))
++                        for _prm, _t in zip(
++                                _sig["params"], _tshape40):
++                            _prm["type_template_inferred"] = _t
++                        _sig["source"] += (
++                            "；本體模板同一性型別推定（與同樣本"
++                            f"{_ent40[0]} 支綁定事件處理器 mnemonic"
++                            " 序列+引數框寬相同且形狀唯一，推定"
++                            "明標，不計證實）")
+             # 第三十二輪 B：合併證據推定（推定分開計；逐位置
+             # tile 證實/partial slot/呼叫端擴充標記/事件形狀/
+             # v27 推定合併，衝突即不採，全填滿才計完整推定）
+@@ -26329,6 +26420,16 @@
+                             if _ent:
+                                 _fill(_pos, _vb32_slot_classify(
+                                     _ent["mn"], _ent["nexts"]))
++                            # 第四十輪 D: placeholder 描述子槽
++                            # (單 0 word, 無存取) Integer 推定。
++                            # GT (sig34): placeholder 槽證實
++                            # Integer 10/10, variant_placeholder
++                            # (0,0) 另為 Variant 1 例, 文法區分
++                            # 明標; 僅推定層不計證實。
++                            if _prm.get("desc_tag") \
++                                    == "placeholder" \
++                                    and _prm.get("slot") == 4:
++                                _fill(_pos, "Integer")
+                 elif (desc["words"][7] >> 8) * 2 == 4 * _n:
+                     for _pos in range(_n):
+                         _ent = _by_frame.get(6 + 4 * (_n - 1 - _pos))
+@@ -26348,6 +26449,10 @@
+                     for _pos, _t in enumerate(
+                             _sig["types_event_shape_inferred"]):
+                         _fill(_pos, _t)
++                if _sig.get("types_template_inferred"):
++                    for _pos, _t in enumerate(
++                            _sig["types_template_inferred"]):
++                        _fill(_pos, _t)
+                 if _sig.get("types_inferred"):
+                     for _pos, _t in enumerate(
+                             _sig["types_inferred"]):
+@@ -27056,6 +27161,12 @@
+     total["sig_full_with_combined_inferred"] = (
+         total["sig_full_proven"]
+         + total["sig_full_combined_inferred"])
++    # 第四十輪 D: 本體模板同一性推定完整 (分開計)
++    total["sig_full_template_inferred"] = sum(
++        1 for s in _sigs if s.get("complete_template_inferred"))
++    total["sig_full_with_template_inferred"] = (
++        total["sig_full_proven"]
++        + total["sig_full_template_inferred"])
+     total["sig_functions"] = sum(1 for s in _sigs
+                                  if s.get("kind") == "Function")
+     total["sig_subs"] = sum(1 for s in _sigs
+@@ -33779,7 +33890,13 @@
+                 "重複，序列結構證實；v35-C escape-byte（6,144 組"
+                 "×2 segment）、nibble token、LZRW1 形、Elias "
+                 "gamma bitstream、byte 變換後 flag-LZSS 網格"
+-                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0；v38-C LZEXE/EXEPACK 文法重用、LArc lz5/lzs（204 組×2）、LZH lh5/lh4 自寫解碼器（無真樣本驗證、否證強度受限）、串流變換+flag-LZSS（680 組×2）皆 exact=0，維持僅偵測；統計新證據 seg2 lag2 相等率 2.33%（基線約 0.46%）、seg3 lag3 週期（3-byte token 圖樣），文法仍未解；v39-D KWAJ method3 LZ+Huffman 文法重用（17 offset×2）、LZH/ARJ static Huffman 參數網格 NC510/512×NP14-17（204 組×2）、LZW 家族 compress .Z/GIF/ARC crunch 形（221 組×2）皆 exact=0；mod2/3/4 類別熵無差異、seg2 熵 7.95，Reduce/lh1/DIET 無驗證樣本未測明標，維持僅偵測",
++                "皆 exact=0；v36-C OPTLOADER/PKLite NE/PackWin 文法重用、""LZO1X-1 形、word-token LZ（256 組×2）、LZ78、BPE、""預置字典（seg1 明文）flag-LZSS、DEFLATE+預置字典 ""皆 exact=0；v37-C PKZIP Shrink/Implode（unzip 實解，Reduce unzip 不支援未測）、LZW 網格（408 組×2）、Okumura ring-buffer LZSS（1,836 組×2）、LZF/FastLZ L1/LZJB 皆 exact=0；v38-C LZEXE/EXEPACK 文法重用、LArc lz5/lzs（204 組×2）、LZH lh5/lh4 自寫解碼器（無真樣本驗證、否證強度受限）、串流變換+flag-LZSS（680 組×2）皆 exact=0，維持僅偵測；統計新證據 seg2 lag2 相等率 2.33%（基線約 0.46%）、seg3 lag3 週期（3-byte token 圖樣），文法仍未解；v39-D KWAJ method3 LZ+Huffman 文法重用（17 offset×2）、LZH/ARJ static Huffman 參數網格 NC510/512×NP14-17（204 組×2）、LZW 家族 compress .Z/GIF/ARC crunch 形（221 組×2）皆 exact=0；mod2/3/4 類別熵無差異、seg2 熵 7.95，Reduce/lh1/DIET 無驗證樣本未測明標，維持僅偵測；"
++                "v40-D PKZIP Reduce 包裝 unzip 實解 rc=81 不支援"
++                "（Shrink/Implode invalid 再確認）、LZHUF/lh1 家族"
++                "adaptive Huffman LZSS 網格 exact=0/48×2（自寫編碼器"
++                "roundtrip 驗證、非原版 lh1 樣本、否證強度受限）、"
++                "adaptive Huffman-only exact=0/10×2，DIET 未測，"
++                "維持僅偵測",
+                 "loader 本體 INT3 逐 byte 解密（Virus Armor "
+                 "推定，解密區間已盤點），handler 混淆、"
+                 "靜態轉寫未完成、不模擬執行",

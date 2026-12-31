@@ -1,0 +1,45 @@
+== proc_seg4_0b6a
+' VB4 proc seg4 stream 0x810..0xb6a desc 0xb6a（證實（endtok 回傳寬度 + desc[0]=4+4*argc）；local/global/member 為身分名非原名）
+Sub proc_seg4_0b6a()
+   Call this.method_02c8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ffac = this.method_02c8_result  ' 物件參數準備（AddRef/Release 舊值）
+   ' handler operation (semantics unresolved) token 0x2d58 operands=['0xff9c', '0x23', '0x0']（推定）
+   ' release object local local_ffac
+   ' release Variant local local_ff9c
+   If ((CLng(result_2d58) = 13)) Then
+      Call this.method_02b4()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ffac = this.method_02b4_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ffac.vtable_002c("Not Ready")  ' arg_bytes=8 IID=e9891621-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release object local local_ffac
+      GoTo Label_0aa4
+   End If
+   Call this.method_02c8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ffac = this.method_02c8_result  ' 物件參數準備（AddRef/Release 舊值）
+   ' handler operation (semantics unresolved) token 0x2d58 operands=['0xff9c', '0x23', '0x0']（推定）
+   ' stack flush: local_ffac.vtable_002c_result
+   ' release object local local_ffac
+   ' release Variant local local_ff9c
+   If ((CLng(result_2d58) = 13)) Then
+      Call this.method_02b4()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ffac = this.method_02b4_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ffac.vtable_002c("Stop")  ' arg_bytes=8 IID=e9891621-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release object local local_ffac
+      GoTo Label_0aa4
+   End If
+   Call this.method_02c8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ffac = this.method_02c8_result  ' 物件參數準備（AddRef/Release 舊值）
+   ' handler operation (semantics unresolved) token 0x2d58 operands=['0xff9c', '0x23', '0x0']（推定）
+   ' stack flush: local_ffac.vtable_002c_result
+   ' release object local local_ffac
+   ' release Variant local local_ff9c
+   If ((CLng(result_2d58) = 13)) Then
+      Call this.method_02b4()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ffac = this.method_02b4_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ffac.vtable_002c("Play")  ' arg_bytes=8 IID=e9891621-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release object local local_ffac
+      GoTo Label_0aa4
+   End If
+   Call this.method_02c8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ffac = this.method_02c8_result  ' 物件參數準備（AddRef/Release 舊值）
+   ' handler operation (seman
+

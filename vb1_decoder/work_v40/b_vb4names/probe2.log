@@ -1,0 +1,100 @@
+
+== QUOTEDAY chain sizes {2: 99, 3: 17, 6: 78} types Counter({(2, 0): 169, (3, 1): 25})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 16, ('dx_target_exitproc', True): 16}
+  resolved seg==dx_target {True: 16}
+  desc rel {('d3-d7', 14): 16, ('d9_vs_d7', True, 0): 16, ('d0mod4', 0, 1): 16, ('d4', 8): 16, ('cx16384', False): 15, ('cx16384', True): 1}
+  d11 signed top [(8, 6), (20, 4), (28, 3), (12, 2), (-84, 1)]
+
+== WORDADAY chain sizes {2: 136, 3: 17, 6: 184} types Counter({(2, 0): 295, (3, 1): 42})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 31, ('dx_target_exitproc', True): 31}
+  resolved seg==dx_target {True: 31}
+  desc rel {('d3-d7', 14): 31, ('d9_vs_d7', True, 0): 31, ('d0mod4', 0, 1): 31, ('d4', 8): 31, ('cx16384', False): 29, ('cx16384', True): 2}
+  d11 signed top [(8, 15), (12, 5), (20, 5), (28, 5), (-88, 1)]
+
+== APHVB423 chain sizes {2: 121, 3: 23, 5: 348, 6: 135} types Counter({(2, 0): 502, (3, 1): 125})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 37, ('dx_target_exitproc', True): 37}
+  resolved seg==dx_target {True: 37}
+  desc rel {('d3-d7', 14): 37, ('d9_vs_d7', True, 0): 36, ('d0mod4', 0, 1): 21, ('d4', 8): 37, ('cx16384', False): 25, ('d0mod4', 0, 2): 7, ('d0mod4', 0, 4): 4, ('cx16384', True): 12, ('d0mod4', 0, 5): 1, ('d0mod4', 0, 3): 4, ('d9_vs_d7', False, 0): 1}
+  d11 signed top [(12, 13), (-84, 5), (24, 4), (8, 3), (-88, 3), (32, 3), (16, 1), (20, 1), (36, 1), (-86, 1), (-112, 1), (-90, 1)]
+
+== RUMMY516 chain sizes {2: 354, 3: 173, 4: 186, 6: 110, 10: 379, 11: 326, 12: 283, 13: 253, 14: 364, 15: 281, 16: 361, 17: 292, 18: 385, 19: 230, 20: 375, 21: 263, 22: 416, 23: 325, 24: 218, 25: 292, 26: 203, 27: 206, 28: 178, 29: 181, 30: 234, 31: 84, 32: 251, 33: 239, 34: 346, 35: 153, 36: 279, 37: 205, 38: 227, 39: 371, 40: 312, 41: 249, 42: 177} types Counter({(2, 0): 8621, (3, 1): 1140})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 191, ('dx_target_exitproc', True): 191}
+  resolved seg==dx_target {True: 188}
+  desc rel {('d3-d7', 14): 188, ('d9_vs_d7', True, 0): 188, ('d0mod4', 0, 1): 140, ('d4', 8): 188, ('cx16384', True): 7, ('cx16384', False): 181, ('d0mod4', 0, 5): 29, ('d0mod4', 0, 3): 2, ('d0mod4', 0, 6): 2, ('d0mod4', 0, 2): 15}
+  d11 signed top [(12, 60), (8, 59), (20, 16), (-84, 11), (16, 8), (24, 6), (44, 5), (28, 3), (84, 2), (60, 2), (-94, 2), (68, 2)]
+  UNRES {'thunk_segment': 10, 'thunk_offset': 3804, 'ax': 6100, 'cx': 92, 'candidates': 0} dx_reloc (2, 0, 38, 0)
+    words@ax-2.. ['0x1069', '0x4', '0xba', '0x17d4', '0x38', '0x8', '0x0', '0x0', '0x2a', '0x0', '0x1', '0x1', '0xff12', '0x285']
+  UNRES {'thunk_segment': 10, 'thunk_offset': 15564, 'ax': 6530, 'cx': 100, 'candidates': 2} dx_reloc (2, 0, 10, 0)
+    words@ax-2.. ['0x1069', '0x8', '0x20', '0x36', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0xc', '0x0']
+  UNRES {'thunk_segment': 25, 'thunk_offset': 9222, 'ax': 6530, 'cx': 132, 'candidates': 2} dx_reloc (2, 0, 14, 0)
+    words@ax-2.. ['0x1069', '0x14', '0x28', '0x1a2', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0xc', '0x0']
+
+== GINRUM16 chain sizes {2: 365, 3: 206, 4: 64, 5: 150, 7: 118, 11: 369, 12: 347, 13: 274, 14: 222, 15: 400, 16: 277, 17: 291, 18: 307, 19: 308, 20: 335, 21: 384, 22: 373, 23: 184, 24: 212, 25: 458, 26: 313, 27: 202, 28: 311, 29: 227, 30: 266, 31: 254, 32: 264, 33: 233, 34: 172, 35: 203, 36: 172, 37: 354, 38: 155, 39: 271, 40: 212, 41: 316, 42: 299, 43: 329, 44: 127, 45: 163, 46: 188} types Counter({(2, 0): 9295, (3, 1): 1380})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 209, ('dx_target_exitproc', True): 209}
+  resolved seg==dx_target {True: 203}
+  desc rel {('d3-d7', 14): 203, ('d9_vs_d7', True, 0): 203, ('d0mod4', 0, 1): 151, ('d4', 8): 203, ('cx16384', True): 10, ('cx16384', False): 193, ('d0mod4', 0, 5): 29, ('d0mod4', 0, 3): 2, ('d0mod4', 0, 6): 2, ('d0mod4', 0, 2): 19}
+  d11 signed top [(12, 66), (8, 63), (20, 16), (-84, 10), (16, 7), (24, 7), (44, 4), (36, 3), (52, 3), (76, 3), (28, 2), (60, 2)]
+  UNRES {'thunk_segment': 11, 'thunk_offset': 2188, 'ax': 986, 'cx': 52, 'candidates': 2} dx_reloc (2, 0, 12, 0)
+    words@ax-2.. ['0x1069', '0x4', '0x4', '0x72', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0xc', '0x0']
+  UNRES {'thunk_segment': 11, 'thunk_offset': 3898, 'ax': 10082, 'cx': 76, 'candidates': 2} dx_reloc (2, 0, 22, 0)
+    words@ax-2.. ['0x1069', '0x4', '0x124', '0x436', '0x1a', '0x8', '0x0', '0x0', '0xc', '0x0', '0x1', '0x0', '0xffac', '0x1']
+  UNRES {'thunk_segment': 15, 'thunk_offset': 220, 'ax': 10082, 'cx': 156, 'candidates': 2} dx_reloc (2, 0, 12, 0)
+    words@ax-2.. ['0x1069', '0x4', '0xc', '0x9a', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0x14', '0x0']
+  UNRES {'thunk_segment': 21, 'thunk_offset': 154, 'ax': 7464, 'cx': 92, 'candidates': 2} dx_reloc (2, 0, 18, 0)
+    words@ax-2.. ['0x1069', '0x4', '0x6e', '0x274', '0x1e', '0x8', '0x0', '0x0', '0x10', '0x0', '0x2', '0x0', '0xff7a', '0x2']
+  UNRES {'thunk_segment': 21, 'thunk_offset': 836, 'ax': 986, 'cx': 524, 'candidates': 2} dx_reloc (2, 0, 22, 0)
+    words@ax-2.. ['0x1069', '0x8', '0x134', '0x3da', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0x54', '0x0']
+  UNRES {'thunk_segment': 28, 'thunk_offset': 8816, 'ax': 7464, 'cx': 398, 'candidates': 2} dx_reloc (2, 0, 11, 0)
+    words@ax-2.. ['0x1069', '0x14', '0x20', '0x34', '0x16', '0x8', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0xc', '0x0']
+
+== TDEMO40 chain sizes {2: 70, 3: 9, 4: 306} types Counter({(2, 0): 350, (3, 1): 35})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 19, ('dx_target_exitproc', True): 19}
+  resolved seg==dx_target {True: 19}
+  desc rel {('d3-d7', 14): 19, ('d9_vs_d7', True, 0): 19, ('d0mod4', 0, 1): 17, ('d4', 8): 19, ('cx16384', False): 19, ('d0mod4', 0, 2): 2}
+  d11 signed top [(36, 4), (20, 3), (40, 3), (16, 2), (32, 2), (24, 2), (12, 1), (28, 1), (144, 1)]
+
+== T1VB416 chain sizes {2: 21, 4: 6, 5: 79} types Counter({(2, 0): 76, (3, 1): 30})
+  thunk dx tgt not exitproc 5 0x3c 0x20 tgt 5 [4, 0, 4, 20, 0, 0, 8, 0, 0, 0, 8, 0]
+  thunk dx tgt not exitproc 5 0x52 0x13ca tgt 5 [4, 454, 4050, 84, 0, 0, 72, 0, 12, 0, 65372, 2]
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 2, ('dx_target_exitproc', False): 2}
+  resolved seg==dx_target {}
+  desc rel {}
+  d11 signed top []
+  UNRES {'thunk_segment': 5, 'thunk_offset': 60, 'ax': 32, 'cx': 60, 'candidates': 0} dx_reloc (2, 0, 5, 0)
+    words@ax-2.. ['0x14a7', '0x4', '0x0', '0x4', '0x14', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0x8', '0x0', '0x0']
+  UNRES {'thunk_segment': 5, 'thunk_offset': 82, 'ax': 5066, 'cx': 52, 'candidates': 0} dx_reloc (2, 0, 5, 0)
+    words@ax-2.. ['0x14a7', '0x4', '0x1c6', '0xfd2', '0x54', '0x0', '0x0', '0x48', '0x0', '0xc', '0x0', '0xff5c', '0x2', '0xfe60']
+
+== T2VB416 chain sizes {2: 21, 4: 6, 5: 91} types Counter({(2, 0): 88, (3, 1): 30})
+  thunk dx tgt not exitproc 5 0x3c 0x20 tgt 5 [4, 0, 4, 20, 0, 0, 8, 0, 0, 0, 8, 0]
+  thunk dx tgt not exitproc 5 0x52 0x13f6 tgt 5 [4, 454, 4094, 84, 0, 0, 72, 0, 12, 0, 65368, 2]
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 2, ('dx_target_exitproc', False): 2}
+  resolved seg==dx_target {}
+  desc rel {}
+  d11 signed top []
+  UNRES {'thunk_segment': 5, 'thunk_offset': 60, 'ax': 32, 'cx': 60, 'candidates': 0} dx_reloc (2, 0, 5, 0)
+    words@ax-2.. ['0x14a7', '0x4', '0x0', '0x4', '0x14', '0x0', '0x0', '0x8', '0x0', '0x0', '0x0', '0x8', '0x0', '0x0']
+  UNRES {'thunk_segment': 5, 'thunk_offset': 82, 'ax': 5110, 'cx': 52, 'candidates': 0} dx_reloc (2, 0, 5, 0)
+    words@ax-2.. ['0x14a7', '0x4', '0x1c6', '0xffe', '0x54', '0x0', '0x0', '0x48', '0x0', '0xc', '0x0', '0xff58', '0x2', '0xfe60']
+
+== fishoot chain sizes {2: 22, 3: 8, 4: 47} types Counter({(2, 0): 66, (3, 1): 11})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 3, ('dx_target_exitproc', True): 3}
+  resolved seg==dx_target {True: 3}
+  desc rel {('d3-d7', 14): 3, ('d9_vs_d7', True, 0): 3, ('d0mod4', 0, 1): 2, ('d4', 8): 3, ('cx16384', False): 3, ('d0mod4', 0, 5): 1}
+  d11 signed top [(40, 1), (-496, 1), (-476, 1)]
+
+== ctltk16 chain sizes {2: 96, 3: 19, 6: 382, 7: 191} types Counter({(2, 0): 610, (3, 1): 78})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 36, ('dx_target_exitproc', True): 36}
+  resolved seg==dx_target {True: 35}
+  desc rel {('d3-d7', 14): 35, ('d9_vs_d7', True, 0): 35, ('d0mod4', 0, 2): 9, ('d4', 8): 35, ('cx16384', True): 9, ('d0mod4', 0, 1): 13, ('cx16384', False): 26, ('d0mod4', 0, 5): 6, ('d0mod4', 0, 6): 6, ('d0mod4', 0, 3): 1}
+  d11 signed top [(24, 9), (20, 8), (8, 5), (12, 3), (-88, 1), (32, 1), (16, 1), (28, 1), (-84, 1), (144, 1), (-128, 1), (-166, 1)]
+  UNRES {'thunk_segment': 6, 'thunk_offset': 6798, 'ax': 6240, 'cx': 116, 'candidates': 0} dx_reloc (2, 0, 7, 0)
+    words@ax-2.. ['0x1069', '0x8', '0x1f6', '0x1860', '0x5a', '0x8', '0x0', '0x0', '0x4c', '0x0', '0x11', '0x0', '0xfdbe', '0x3']
+
+== SETUP1 chain sizes {2: 131, 3: 43, 4: 50, 7: 409, 8: 323, 9: 347, 10: 425, 11: 282} types Counter({(2, 0): 1467, (3, 1): 543})
+  {('has_dx', True, 'has_ea_seg', False, 'has_ea_off', True): 58, ('dx_target_exitproc', True): 58}
+  resolved seg==dx_target {True: 57}
+  desc rel {('d3-d7', 14): 57, ('d9_vs_d7', True, 0): 57, ('d0mod4', 0, 1): 35, ('d4', 10): 57, ('cx16384', False): 36, ('d0mod4', 0, 3): 13, ('cx16384', True): 21, ('d0mod4', 0, 2): 3, ('d0mod4', 0, 5): 3, ('d0mod4', 0, 4): 3}
+  d11 signed top [(12, 22), (16, 7), (8, 4), (-84, 4), (32, 3), (28, 2), (24, 2), (-88, 2), (52, 2), (-112, 1), (68, 1), (36, 1)]
+  UNRES {'thunk_segment': 7, 'thunk_offset': 9394, 'ax': 5562, 'cx': 68, 'candidates': 0} dx_reloc (2, 0, 11, 0)
+    words@ax-2.. ['0x1069', '0x4', '0x102', '0xab6', '0x34', '0xa', '0x0', '0x0', '0x26', '0x0', '0x3', '0x0', '0xffa6', '0x1']

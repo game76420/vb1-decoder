@@ -1,0 +1,814 @@
+=== 0x1670 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00001670 <.data+0x1670>:
+    1670:	bf ad 15             	mov    $0x15ad,%di
+    1673:	eb d8                	jmp    0x164d
+    1675:	bf 7a 16             	mov    $0x167a,%di
+    1678:	eb d3                	jmp    0x164d
+    167a:	f7 46 ca 02 00       	testw  $0x2,-0x36(%bp)
+    167f:	75 0a                	jne    0x168b
+    1681:	0b d2                	or     %dx,%dx
+    1683:	78 0c                	js     0x1691
+    1685:	83 c6 06             	add    $0x6,%si
+    1688:	ff 64 fe             	jmp    *-0x2(%si)
+    168b:	b8 68 9c             	mov    $0x9c68,%ax
+    168e:	e9 34 27             	jmp    0x3dc5
+    1691:	3d 68 9c             	cmp    $0x9c68,%ax
+    1694:	75 03                	jne    0x1699
+    1696:	b8 b8 01             	mov    $0x1b8,%ax
+    1699:	52                   	push   %dx
+    169a:	50                   	push   %ax
+    169b:	ff 76 d0             	push   -0x30(%bp)
+    169e:	ff 76 ce             	push   -0x32(%bp)
+    16a1:	ff 74 02             	push   0x2(%si)
+    16a4:	ff 34                	push   (%si)
+    16a6:	9a 5c 00 73 15       	lcall  $0x1573,$0x5c
+    16ab:	8b 04                	mov    (%si),%ax
+    16ad:	83 c6 02             	add    $0x2,%si
+    16b0:	8b de                	mov    %si,%bx
+    16b2:	03 f0                	add    %ax,%si
+    16b4:	5a                   	pop    %dx
+    16b5:	0a f6                	or     %dh,%dh
+    16b7:	75                 	jne    0x16c6
+
+=== 0x1675 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00001675 <.data+0x1675>:
+    1675:	bf 7a 16             	mov    $0x167a,%di
+    1678:	eb d3                	jmp    0x164d
+    167a:	f7 46 ca 02 00       	testw  $0x2,-0x36(%bp)
+    167f:	75 0a                	jne    0x168b
+    1681:	0b d2                	or     %dx,%dx
+    1683:	78 0c                	js     0x1691
+    1685:	83 c6 06             	add    $0x6,%si
+    1688:	ff 64 fe             	jmp    *-0x2(%si)
+    168b:	b8 68 9c             	mov    $0x9c68,%ax
+    168e:	e9 34 27             	jmp    0x3dc5
+    1691:	3d 68 9c             	cmp    $0x9c68,%ax
+    1694:	75 03                	jne    0x1699
+    1696:	b8 b8 01             	mov    $0x1b8,%ax
+    1699:	52                   	push   %dx
+    169a:	50                   	push   %ax
+    169b:	ff 76 d0             	push   -0x30(%bp)
+    169e:	ff 76 ce             	push   -0x32(%bp)
+    16a1:	ff 74 02             	push   0x2(%si)
+    16a4:	ff 34                	push   (%si)
+    16a6:	9a 5c 00 73 15       	lcall  $0x1573,$0x5c
+    16ab:	8b 04                	mov    (%si),%ax
+    16ad:	83 c6 02             	add    $0x2,%si
+    16b0:	8b de                	mov    %si,%bx
+    16b2:	03 f0                	add    %ax,%si
+    16b4:	5a                   	pop    %dx
+    16b5:	0a f6                	or     %dh,%dh
+    16b7:	75 0d                	jne    0x16c6
+    16b9:	4a                   	dec    %dx
+    16ba:	d1 e2                	shl    $1,%dx
+    16bc:	3b                 	cmp    %ax,%dx
+
+=== 0x161e ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000161e <.data+0x161e>:
+    161e:	bf 23 16             	mov    $0x1623,%di
+    1621:	eb 09                	jmp    0x162c
+    1623:	83 c6 06             	add    $0x6,%si
+    1626:	ff 64 fe             	jmp    *-0x2(%si)
+    1629:	bf 09 16             	mov    $0x1609,%di
+    162c:	c4 5e d6             	les    -0x2a(%bp),%bx
+    162f:	26 83 8f 98 01 01    	orw    $0x1,%es:0x198(%bx)
+    1635:	c4 5e 06             	les    0x6(%bp),%bx
+    1638:	06                   	push   %es
+    1639:	53                   	push   %bx
+    163a:	26 c4 1f             	les    %es:(%bx),%bx
+    163d:	03 5c 02             	add    0x2(%si),%bx
+    1640:	26 ff 1f             	lcall  *%es:(%bx)
+    1643:	03 24                	add    (%si),%sp
+    1645:	83 c6 04             	add    $0x4,%si
+    1648:	ff e7                	jmp    *%di
+    164a:	bf 09 16             	mov    $0x1609,%di
+    164d:	c4 5e ce             	les    -0x32(%bp),%bx
+    1650:	eb e6                	jmp    0x1638
+    1652:	bf ba 15             	mov    $0x15ba,%di
+    1655:	eb f6                	jmp    0x164d
+    1657:	bf cd 15             	mov    $0x15cd,%di
+    165a:	eb f1                	jmp    0x164d
+    165c:	bf e0 15             	mov    $0x15e0,%di
+    165f:	eb ec                	jmp    0x164d
+    1661:	bf f6 15             	mov    $0x15f6,%di
+    1664:	eb e7                	jmp    0x164d
+
+=== 0x158b ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000158b <.data+0x158b>:
+    158b:	bf af 15             	mov    $0x15af,%di
+    158e:	ff 1c                	lcall  *(%si)
+    1590:	83 c6 04             	add    $0x4,%si
+    1593:	ff e7                	jmp    *%di
+    1595:	bf 9a 15             	mov    $0x159a,%di
+    1598:	eb f4                	jmp    0x158e
+    159a:	32 e4                	xor    %ah,%ah
+    159c:	50                   	push   %ax
+    159d:	83 c6 02             	add    $0x2,%si
+    15a0:	ff 64 fe             	jmp    *-0x2(%si)
+    15a3:	bf ae 15             	mov    $0x15ae,%di
+    15a6:	eb e6                	jmp    0x158e
+    15a8:	bf ad 15             	mov    $0x15ad,%di
+    15ab:	eb e1                	jmp    0x158e
+    15ad:	52                   	push   %dx
+    15ae:	50                   	push   %ax
+    15af:	83 c6 02             	add    $0x2,%si
+    15b2:	ff 64 fe             	jmp    *-0x2(%si)
+    15b5:	bf ba 15             	mov    $0x15ba,%di
+    15b8:	eb 72                	jmp    0x162c
+    15ba:	8e c2                	mov    %dx,%es
+    15bc:	8b d8                	mov    %ax,%bx
+    15be:	9b 26 d9 07          	flds   %es:(%bx)
+    15c2:	83 c6 02             	add    $0x2,%si
+    15c5:	ff 64 fe             	jmp    *-0x2(%si)
+    15c8:	bf cd 15             	mov    $0x15cd,%di
+    15cb:	eb 5f                	jmp    0x162c
+    15cd:	8e c2                	mov    %dx,%es
+    15cf:	8b d8                	mov    %ax,%bx
+    15d1:	9b 26            	fldl   %es:(%bx)
+
+=== 0x15a3 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+000015a3 <.data+0x15a3>:
+    15a3:	bf ae 15             	mov    $0x15ae,%di
+    15a6:	eb e6                	jmp    0x158e
+    15a8:	bf ad 15             	mov    $0x15ad,%di
+    15ab:	eb e1                	jmp    0x158e
+    15ad:	52                   	push   %dx
+    15ae:	50                   	push   %ax
+    15af:	83 c6 02             	add    $0x2,%si
+    15b2:	ff 64 fe             	jmp    *-0x2(%si)
+    15b5:	bf ba 15             	mov    $0x15ba,%di
+    15b8:	eb 72                	jmp    0x162c
+    15ba:	8e c2                	mov    %dx,%es
+    15bc:	8b d8                	mov    %ax,%bx
+    15be:	9b 26 d9 07          	flds   %es:(%bx)
+    15c2:	83 c6 02             	add    $0x2,%si
+    15c5:	ff 64 fe             	jmp    *-0x2(%si)
+    15c8:	bf cd 15             	mov    $0x15cd,%di
+    15cb:	eb 5f                	jmp    0x162c
+    15cd:	8e c2                	mov    %dx,%es
+    15cf:	8b d8                	mov    %ax,%bx
+    15d1:	9b 26 dd 07          	fldl   %es:(%bx)
+    15d5:	83 c6 02             	add    $0x2,%si
+    15d8:	ff 64 fe             	jmp    *-0x2(%si)
+    15db:	bf e0 15             	mov    $0x15e0,%di
+    15de:	eb 4c                	jmp    0x162c
+    15e0:	8e c2                	mov    %dx,%es
+    15e2:	8b d8                	mov    %ax,%bx
+    15e4:	26 ff 77 02          	push   %es:0x2(%bx)
+    15e8:	26 ff 37             	push   %es:(%bx)
+
+=== 0x15a8 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+000015a8 <.data+0x15a8>:
+    15a8:	bf ad 15             	mov    $0x15ad,%di
+    15ab:	eb e1                	jmp    0x158e
+    15ad:	52                   	push   %dx
+    15ae:	50                   	push   %ax
+    15af:	83 c6 02             	add    $0x2,%si
+    15b2:	ff 64 fe             	jmp    *-0x2(%si)
+    15b5:	bf ba 15             	mov    $0x15ba,%di
+    15b8:	eb 72                	jmp    0x162c
+    15ba:	8e c2                	mov    %dx,%es
+    15bc:	8b d8                	mov    %ax,%bx
+    15be:	9b 26 d9 07          	flds   %es:(%bx)
+    15c2:	83 c6 02             	add    $0x2,%si
+    15c5:	ff 64 fe             	jmp    *-0x2(%si)
+    15c8:	bf cd 15             	mov    $0x15cd,%di
+    15cb:	eb 5f                	jmp    0x162c
+    15cd:	8e c2                	mov    %dx,%es
+    15cf:	8b d8                	mov    %ax,%bx
+    15d1:	9b 26 dd 07          	fldl   %es:(%bx)
+    15d5:	83 c6 02             	add    $0x2,%si
+    15d8:	ff 64 fe             	jmp    *-0x2(%si)
+    15db:	bf e0 15             	mov    $0x15e0,%di
+    15de:	eb 4c                	jmp    0x162c
+    15e0:	8e c2                	mov    %dx,%es
+    15e2:	8b d8                	mov    %ax,%bx
+    15e4:	26 ff 77 02          	push   %es:0x2(%bx)
+    15e8:	26 ff 37             	push   %es:(%bx)
+    15eb:	83 c6 02             	add    $0x2,%si
+    15ee:	ff 64              	jmp    *-0x2(%si)
+
+=== 0x4110 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00004110 <.data+0x4110>:
+    4110:	bb 01 00             	mov    $0x1,%bx
+    4113:	eb 0e                	jmp    0x4123
+    4115:	e9 58 f7             	jmp    0x3870
+    4118:	8b fc                	mov    %sp,%di
+    411a:	36 ff 75 02          	push   %ss:0x2(%di)
+    411e:	36 ff 35             	push   %ss:(%di)
+    4121:	33 db                	xor    %bx,%bx
+    4123:	8b 04                	mov    (%si),%ax
+    4125:	83 c6 02             	add    $0x2,%si
+    4128:	03 c5                	add    %bp,%ax
+    412a:	16                   	push   %ss
+    412b:	50                   	push   %ax
+    412c:	53                   	push   %bx
+    412d:	8c d0                	mov    %ss,%ax
+    412f:	8e d8                	mov    %ax,%ds
+    4131:	e8 cc be             	call   0x0
+    4134:	8e 5e f4             	mov    -0xc(%bp),%ds
+    4137:	83 c6 02             	add    $0x2,%si
+    413a:	ff 64 fe             	jmp    *-0x2(%si)
+    413d:	bb 01 00             	mov    $0x1,%bx
+    4140:	3d 33 db             	cmp    $0xdb33,%ax
+    4143:	8b 14                	mov    (%si),%dx
+    4145:	36 a1 32 00          	mov    %ss:0x32,%ax
+    4149:	03 44 02             	add    0x2(%si),%ax
+    414c:	83 c6 04             	add    $0x4,%si
+    414f:	50                   	push   %ax
+    4150:	52                   	push   %dx
+    4151:	eb d9                	jmp    0x412c
+    4153:	bf 59 41             	mov    $0x4159,%di
+    4156:	e9 b3              	jmp    0x110c
+
+=== 0x4107 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00004107 <.data+0x4107>:
+    4107:	8b fc                	mov    %sp,%di
+    4109:	36 ff 75 02          	push   %ss:0x2(%di)
+    410d:	36 ff 35             	push   %ss:(%di)
+    4110:	bb 01 00             	mov    $0x1,%bx
+    4113:	eb 0e                	jmp    0x4123
+    4115:	e9 58 f7             	jmp    0x3870
+    4118:	8b fc                	mov    %sp,%di
+    411a:	36 ff 75 02          	push   %ss:0x2(%di)
+    411e:	36 ff 35             	push   %ss:(%di)
+    4121:	33 db                	xor    %bx,%bx
+    4123:	8b 04                	mov    (%si),%ax
+    4125:	83 c6 02             	add    $0x2,%si
+    4128:	03 c5                	add    %bp,%ax
+    412a:	16                   	push   %ss
+    412b:	50                   	push   %ax
+    412c:	53                   	push   %bx
+    412d:	8c d0                	mov    %ss,%ax
+    412f:	8e d8                	mov    %ax,%ds
+    4131:	e8 cc be             	call   0x0
+    4134:	8e 5e f4             	mov    -0xc(%bp),%ds
+    4137:	83 c6 02             	add    $0x2,%si
+    413a:	ff 64 fe             	jmp    *-0x2(%si)
+    413d:	bb 01 00             	mov    $0x1,%bx
+    4140:	3d 33 db             	cmp    $0xdb33,%ax
+    4143:	8b 14                	mov    (%si),%dx
+    4145:	36 a1 32 00          	mov    %ss:0x32,%ax
+    4149:	03 44 02             	add    0x2(%si),%ax
+    414c:	83 c6 04             	add    $0x4,%si
+
+=== 0x4118 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00004118 <.data+0x4118>:
+    4118:	8b fc                	mov    %sp,%di
+    411a:	36 ff 75 02          	push   %ss:0x2(%di)
+    411e:	36 ff 35             	push   %ss:(%di)
+    4121:	33 db                	xor    %bx,%bx
+    4123:	8b 04                	mov    (%si),%ax
+    4125:	83 c6 02             	add    $0x2,%si
+    4128:	03 c5                	add    %bp,%ax
+    412a:	16                   	push   %ss
+    412b:	50                   	push   %ax
+    412c:	53                   	push   %bx
+    412d:	8c d0                	mov    %ss,%ax
+    412f:	8e d8                	mov    %ax,%ds
+    4131:	e8 cc be             	call   0x0
+    4134:	8e 5e f4             	mov    -0xc(%bp),%ds
+    4137:	83 c6 02             	add    $0x2,%si
+    413a:	ff 64 fe             	jmp    *-0x2(%si)
+    413d:	bb 01 00             	mov    $0x1,%bx
+    4140:	3d 33 db             	cmp    $0xdb33,%ax
+    4143:	8b 14                	mov    (%si),%dx
+    4145:	36 a1 32 00          	mov    %ss:0x32,%ax
+    4149:	03 44 02             	add    0x2(%si),%ax
+    414c:	83 c6 04             	add    $0x4,%si
+    414f:	50                   	push   %ax
+    4150:	52                   	push   %dx
+    4151:	eb d9                	jmp    0x412c
+    4153:	bf 59 41             	mov    $0x4159,%di
+    4156:	e9 b3 cf             	jmp    0x110c
+    4159:	e8 ef cf             	call   0x114b
+    415c:	06                   	push   %es
+    415d:	53                   	push   %bx
+    415e:	bb 01              	mov    $0x1,%bx
+
+=== 0x3956 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00003956 <.data+0x3956>:
+    3956:	83 ec 04             	sub    $0x4,%sp
+    3959:	8b fc                	mov    %sp,%di
+    395b:	9b 36 d9 1d          	fstps  %ss:(%di)
+    395f:	e8 50 8e             	call   0xc7b2
+    3962:	83 c6 02             	add    $0x2,%si
+    3965:	ff 64 fe             	jmp    *-0x2(%si)
+    3968:	83 ec 08             	sub    $0x8,%sp
+    396b:	8b fc                	mov    %sp,%di
+    396d:	9b 36 dd 1d          	fstpl  %ss:(%di)
+    3971:	e8 3e 8e             	call   0xc7b2
+    3974:	83 c6 02             	add    $0x2,%si
+    3977:	ff 64 fe             	jmp    *-0x2(%si)
+    397a:	8b 3c                	mov    (%si),%di
+    397c:	58                   	pop    %ax
+    397d:	88 03                	mov    %al,(%bp,%di)
+    397f:	16                   	push   %ss
+    3980:	03 fd                	add    %bp,%di
+    3982:	57                   	push   %di
+    3983:	83 c6 04             	add    $0x4,%si
+    3986:	ff 64 fe             	jmp    *-0x2(%si)
+    3989:	8b 3c                	mov    (%si),%di
+    398b:	8f 03                	pop    (%bp,%di)
+    398d:	16                   	push   %ss
+    398e:	03 fd                	add    %bp,%di
+    3990:	57                   	push   %di
+    3991:	83 c6 04             	add    $0x4,%si
+    3994:	ff 64 fe             	jmp    *-0x2(%si)
+    3997:	8b 3c                	mov    (%si),%di
+    3999:	8f 03                	pop    (%bp,%di)
+    399b:	8f 43 02             	pop    0x2(%bp,%di)
+
+=== 0x3968 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00003968 <.data+0x3968>:
+    3968:	83 ec 08             	sub    $0x8,%sp
+    396b:	8b fc                	mov    %sp,%di
+    396d:	9b 36 dd 1d          	fstpl  %ss:(%di)
+    3971:	e8 3e 8e             	call   0xc7b2
+    3974:	83 c6 02             	add    $0x2,%si
+    3977:	ff 64 fe             	jmp    *-0x2(%si)
+    397a:	8b 3c                	mov    (%si),%di
+    397c:	58                   	pop    %ax
+    397d:	88 03                	mov    %al,(%bp,%di)
+    397f:	16                   	push   %ss
+    3980:	03 fd                	add    %bp,%di
+    3982:	57                   	push   %di
+    3983:	83 c6 04             	add    $0x4,%si
+    3986:	ff 64 fe             	jmp    *-0x2(%si)
+    3989:	8b 3c                	mov    (%si),%di
+    398b:	8f 03                	pop    (%bp,%di)
+    398d:	16                   	push   %ss
+    398e:	03 fd                	add    %bp,%di
+    3990:	57                   	push   %di
+    3991:	83 c6 04             	add    $0x4,%si
+    3994:	ff 64 fe             	jmp    *-0x2(%si)
+    3997:	8b 3c                	mov    (%si),%di
+    3999:	8f 03                	pop    (%bp,%di)
+    399b:	8f 43 02             	pop    0x2(%bp,%di)
+    399e:	16                   	push   %ss
+    399f:	03 fd                	add    %bp,%di
+    39a1:	57                   	push   %di
+    39a2:	83 c6 04             	add    $0x4,%si
+    39a5:	ff 64 fe             	jmp    *-0x2(%si)
+    39a8:	8b 3c                	mov    (%si),%di
+    39aa:	8f 03                	pop    (%bp,%di)
+    39ac:	8f 43 02             	pop    0x2(%bp,%di)
+    39af:	8f               	pop    0x4(%bp,%di)
+
+=== 0x3deb ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00003deb <.data+0x3deb>:
+    3deb:	5f                   	pop    %di
+    3dec:	07                   	pop    %es
+    3ded:	26 ff 75 0e          	push   %es:0xe(%di)
+    3df1:	26 ff 75 0c          	push   %es:0xc(%di)
+    3df5:	26 ff 75 0a          	push   %es:0xa(%di)
+    3df9:	26 ff 75 08          	push   %es:0x8(%di)
+    3dfd:	83 ec 06             	sub    $0x6,%sp
+    3e00:	26 ff 35             	push   %es:(%di)
+    3e03:	83 c6 02             	add    $0x2,%si
+    3e06:	ff 64 fe             	jmp    *-0x2(%si)
+    3e09:	c4 7e ce             	les    -0x32(%bp),%di
+    3e0c:	eb 0d                	jmp    0x3e1b
+    3e0e:	8b 3c                	mov    (%si),%di
+    3e10:	83 c6 02             	add    $0x2,%si
+    3e13:	c4 3b                	les    (%bp,%di),%di
+    3e15:	8c c0                	mov    %es,%ax
+    3e17:	0b c0                	or     %ax,%ax
+    3e19:	74 b4                	je     0x3dcf
+    3e1b:	03 3c                	add    (%si),%di
+    3e1d:	83 c6 02             	add    $0x2,%si
+    3e20:	eb cb                	jmp    0x3ded
+    3e22:	8b 3c                	mov    (%si),%di
+    3e24:	36 a1 32 00          	mov    %ss:0x32,%ax
+    3e28:	03 44 02             	add    0x2(%si),%ax
+    3e2b:	83 c6 04             	add    $0x4,%si
+    3e2e:	8e c0                	mov    %ax,%es
+    3e30:	eb bb                	jmp    0x3ded
+    3e32:	bf               	mov    $0x3e38,%di
+
+=== 0x436c ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000436c <.data+0x436c>:
+    436c:	5b                   	pop    %bx
+    436d:	07                   	pop    %es
+    436e:	26 8b 0f             	mov    %es:(%bx),%cx
+    4371:	83 f9 08             	cmp    $0x8,%cx
+    4374:	72 61                	jb     0x43d7
+    4376:	83 f9 0b             	cmp    $0xb,%cx
+    4379:	74 5c                	je     0x43d7
+    437b:	06                   	push   %es
+    437c:	53                   	push   %bx
+    437d:	8b 04                	mov    (%si),%ax
+    437f:	03 c5                	add    %bp,%ax
+    4381:	16                   	push   %ss
+    4382:	50                   	push   %ax
+    4383:	8c d0                	mov    %ss,%ax
+    4385:	8e d8                	mov    %ax,%ds
+    4387:	e8 c8 4a             	call   0x8e52
+    438a:	8e 5e f4             	mov    -0xc(%bp),%ds
+    438d:	83 c6 04             	add    $0x4,%si
+    4390:	ff 64 fe             	jmp    *-0x2(%si)
+    4393:	8b fc                	mov    %sp,%di
+    4395:	36 ff 75 02          	push   %ss:0x2(%di)
+    4399:	36 ff 35             	push   %ss:(%di)
+    439c:	5b                   	pop    %bx
+    439d:	07                   	pop    %es
+    439e:	26 8b 0f             	mov    %es:(%bx),%cx
+    43a1:	83 f9 08             	cmp    $0x8,%cx
+    43a4:	72 31                	jb     0x43d7
+    43a6:	83 f9 0b             	cmp    $0xb,%cx
+    43a9:	74 2c                	je     0x43d7
+    43ab:	06                   	push   %es
+    43ac:	53                   	push   %bx
+    43ad:	8b 04                	mov    (%si),%ax
+    43af:	03 c5                	add    %bp,%ax
+    43b1:	16                   	push   %ss
+    43b2:	50                   	push   %ax
+    43b3:	8c                 	mov    %ss,%ax
+
+=== 0x32f6 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+000032f6 <.data+0x32f6>:
+    32f6:	8b 3c                	mov    (%si),%di
+    32f8:	c7 03 0a 00          	movw   $0xa,(%bp,%di)
+    32fc:	c7 43 0a 02 80       	movw   $0x8002,0xa(%bp,%di)
+    3301:	c7 43 08 04 00       	movw   $0x4,0x8(%bp,%di)
+    3306:	eb 32                	jmp    0x333a
+    3308:	8d 54 08             	lea    0x8(%si),%dx
+    330b:	8b 7c 02             	mov    0x2(%si),%di
+    330e:	03 34                	add    (%si),%si
+    3310:	c7 03 08 00          	movw   $0x8,(%bp,%di)
+    3314:	89 53 08             	mov    %dx,0x8(%bp,%di)
+    3317:	8c 5b 0a             	mov    %ds,0xa(%bp,%di)
+    331a:	eb 1e                	jmp    0x333a
+    331c:	8b 3c                	mov    (%si),%di
+    331e:	83 c6 02             	add    $0x2,%si
+    3321:	c7 03 11 00          	movw   $0x11,(%bp,%di)
+    3325:	8b 04                	mov    (%si),%ax
+    3327:	88 43 08             	mov    %al,0x8(%bp,%di)
+    332a:	eb 0e                	jmp    0x333a
+    332c:	8b 3c                	mov    (%si),%di
+    332e:	83 c6 02             	add    $0x2,%si
+    3331:	c7 03 02 00          	movw   $0x2,(%bp,%di)
+    3335:	8b 04                	mov    (%si),%ax
+    3337:	89 43 08             	mov    %ax,0x8(%bp,%di)
+    333a:	03 fd                	add    %bp,%di
+    333c:	16                   	push   %ss
+    333d:	57                   	push   %di
+
+=== 0x1069 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00001069 <.data+0x1069>:
+    1069:	e8 4a ff             	call   0xfb6
+    106c:	33 c0                	xor    %ax,%ax
+    106e:	33 d2                	xor    %dx,%dx
+    1070:	8b e6                	mov    %si,%sp
+    1072:	5f                   	pop    %di
+    1073:	5e                   	pop    %si
+    1074:	1f                   	pop    %ds
+    1075:	c9                   	leave
+    1076:	cb                   	lret
+    1077:	8c d0                	mov    %ss,%ax
+    1079:	8e d8                	mov    %ax,%ds
+    107b:	68 68 9c             	push   $0x9c68
+    107e:	9a 0a 32 af 0f       	lcall  $0xfaf,$0x320a
+    1083:	8b 3c                	mov    (%si),%di
+    1085:	8f 43 0c             	pop    0xc(%bp,%di)
+    1088:	8f 43 0e             	pop    0xe(%bp,%di)
+    108b:	03 fd                	add    %bp,%di
+    108d:	16                   	push   %ss
+    108e:	57                   	push   %di
+    108f:	83 c6 04             	add    $0x4,%si
+    1092:	ff 64 fe             	jmp    *-0x2(%si)
+    1095:	8b 0c                	mov    (%si),%cx
+    1097:	83 c6 02             	add    $0x2,%si
+    109a:	e8 49 bd             	call   0xcde6
+    109d:	89 56 d0             	mov    %dx,-0x30(%bp)
+    10a0:	89 46 ce             	mov    %ax,-0x32(%bp)
+    10a3:	83 c6 02             	add    $0x2,%si
+    10a6:	ff 64 fe             	jmp    *-0x2(%si)
+    10a9:	8b 0c                	mov    (%si),%cx
+    10ab:	83 c6 02             	add    $0x2,%si
+    10ae:	e8 35 bd             	call   0xcde6
+
+=== 0x14a7 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+000014a7 <.data+0x14a7>:
+    14a7:	15 16 15             	adc    $0x1516,%ax
+    14aa:	3d 15 3d             	cmp    $0x3d15,%ax
+    14ad:	15 e4 14             	adc    $0x14e4,%ax
+    14b0:	ea 14 3d 15 3d       	ljmp   $0x3d15,$0x3d14
+    14b5:	15 3d 15             	adc    $0x153d,%ax
+    14b8:	3d 15 3d             	cmp    $0x3d15,%ax
+    14bb:	15 f8 14             	adc    $0x14f8,%ax
+    14be:	b1 01                	mov    $0x1,%cl
+    14c0:	3d 33 c9             	cmp    $0xc933,%ax
+    14c3:	8b 04                	mov    (%si),%ax
+    14c5:	03 c6                	add    %si,%ax
+    14c7:	eb 0a                	jmp    0x14d3
+    14c9:	b1 01                	mov    $0x1,%cl
+    14cb:	3d 33 c9             	cmp    $0xc933,%ax
+    14ce:	8b 04                	mov    (%si),%ax
+    14d0:	03 c6                	add    %si,%ax
+    14d2:	96                   	xchg   %ax,%si
+    14d3:	5f                   	pop    %di
+    14d4:	07                   	pop    %es
+    14d5:	26 8b 1d             	mov    %es:(%di),%bx
+    14d8:	83 fb 11             	cmp    $0x11,%bx
+    14db:	77 60                	ja     0x153d
+    14dd:	03 db                	add    %bx,%bx
+    14df:	2e ff a7 9a 14       	jmp    *%cs:0x149a(%bx)
+    14e4:	b8 0d 00             	mov    $0xd,%ax
+    14e7:	e9 db 28             	jmp    0x3dc5
+    14ea:	26 83 7d 08 00       	cmpw   $0x0,%es:0x8(%di)
+
+=== 0x1869 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00001869 <.data+0x1869>:
+    1869:	8b fc                	mov    %sp,%di
+    186b:	9b 36 df 05          	filds  %ss:(%di)
+    186f:	58                   	pop    %ax
+    1870:	83 c6 02             	add    $0x2,%si
+    1873:	ff 64 fe             	jmp    *-0x2(%si)
+    1876:	8b fc                	mov    %sp,%di
+    1878:	9b 36 db 05          	fildl  %ss:(%di)
+    187c:	83 c4 04             	add    $0x4,%sp
+    187f:	83 c6 02             	add    $0x2,%si
+    1882:	ff 64 fe             	jmp    *-0x2(%si)
+    1885:	e8 67 b9             	call   0xd1ef
+    1888:	50                   	push   %ax
+    1889:	83 c6 02             	add    $0x2,%si
+    188c:	ff 64 fe             	jmp    *-0x2(%si)
+    188f:	e8 67 b9             	call   0xd1f9
+    1892:	50                   	push   %ax
+    1893:	83 c6 02             	add    $0x2,%si
+    1896:	ff 64 fe             	jmp    *-0x2(%si)
+    1899:	e8 67 b9             	call   0xd203
+    189c:	52                   	push   %dx
+    189d:	50                   	push   %ax
+    189e:	83 c6 02             	add    $0x2,%si
+    18a1:	ff 64 fe             	jmp    *-0x2(%si)
+    18a4:	58                   	pop    %ax
+    18a5:	5a                   	pop    %dx
+    18a6:	83 ec 08             	sub    $0x8,%sp
+    18a9:	8b fc                	mov    %sp,%di
+    18ab:	52                   	push   %dx
+    18ac:	50                   	push   %ax
+    18ad:	57                   	push   %di
+    18ae:	e8 3b b6             	call   0xceec
+
+=== 0x491c ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000491c <.data+0x491c>:
+    491c:	9a 4e 01 01 49       	lcall  $0x4901,$0x14e
+    4921:	83 c4 08             	add    $0x8,%sp
+    4924:	52                   	push   %dx
+    4925:	50                   	push   %ax
+    4926:	83 c6 02             	add    $0x2,%si
+    4929:	ff 64 fe             	jmp    *-0x2(%si)
+    492c:	8b 3c                	mov    (%si),%di
+    492e:	03 fd                	add    %bp,%di
+    4930:	16                   	push   %ss
+    4931:	57                   	push   %di
+    4932:	9a 42 00 1f 49       	lcall  $0x491f,$0x42
+    4937:	83 c4 0c             	add    $0xc,%sp
+    493a:	16                   	push   %ss
+    493b:	57                   	push   %di
+    493c:	83 c6 04             	add    $0x4,%si
+    493f:	ff 64 fe             	jmp    *-0x2(%si)
+    4942:	8b 3c                	mov    (%si),%di
+    4944:	03 fd                	add    %bp,%di
+    4946:	16                   	push   %ss
+    4947:	57                   	push   %di
+    4948:	9a 00 00 35 49       	lcall  $0x4935,$0x0
+    494d:	83 c4 0c             	add    $0xc,%sp
+    4950:	16                   	push   %ss
+    4951:	57                   	push   %di
+    4952:	83 c6 04             	add    $0x4,%si
+    4955:	ff 64 fe             	jmp    *-0x2(%si)
+    4958:	6a 00                	push   $0x0
+    495a:	ff 34                	push   (%si)
+    495c:	9a 3a 27 4b 49       	lcall  $0x494b,$0x273a
+    4961:	83 c4 14             	add    $0x14,%sp
+
+=== 0x3fa2 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00003fa2 <.data+0x3fa2>:
+    3fa2:	8b 3c                	mov    (%si),%di
+    3fa4:	83 c6 02             	add    $0x2,%si
+    3fa7:	03 fd                	add    %bp,%di
+    3fa9:	8c d1                	mov    %ss,%cx
+    3fab:	5b                   	pop    %bx
+    3fac:	5a                   	pop    %dx
+    3fad:	0b d2                	or     %dx,%dx
+    3faf:	74 15                	je     0x3fc6
+    3fb1:	51                   	push   %cx
+    3fb2:	52                   	push   %dx
+    3fb3:	53                   	push   %bx
+    3fb4:	8e c2                	mov    %dx,%es
+    3fb6:	26 ff 77 fc          	push   %es:-0x4(%bx)
+    3fba:	9a 03 3a 00 00       	lcall  $0x0,$0x3a03
+    3fbf:	59                   	pop    %cx
+    3fc0:	0b d2                	or     %dx,%dx
+    3fc2:	74 1c                	je     0x3fe0
+    3fc4:	8b d8                	mov    %ax,%bx
+    3fc6:	8e c1                	mov    %cx,%es
+    3fc8:	26 87 1d             	xchg   %bx,%es:(%di)
+    3fcb:	26 87 55 02          	xchg   %dx,%es:0x2(%di)
+    3fcf:	0b d2                	or     %dx,%dx
+    3fd1:	74 07                	je     0x3fda
+    3fd3:	52                   	push   %dx
+    3fd4:	53                   	push   %bx
+    3fd5:	9a 3d 3a 00 00       	lcall  $0x0,$0x3a3d
+    3fda:	83 c6 02             	add    $0x2,%si
+    3fdd:	ff 64 fe             	jmp    *-0x2(%si)
+    3fe0:	b8 07 00             	mov    $0x7,%ax
+    3fe3:	e9 df fd             	jmp    0x3dc5
+    3fe6:	8b 7e ce             	mov    -0x32(%bp),%di
+    3fe9:	8b               	mov    -0x30(%bp),%cx
+
+=== 0x402e ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000402e <.data+0x402e>:
+    402e:	5b                   	pop    %bx
+    402f:	59                   	pop    %cx
+    4030:	8b 3c                	mov    (%si),%di
+    4032:	87 1b                	xchg   %bx,(%bp,%di)
+    4034:	87 4b 02             	xchg   %cx,0x2(%bp,%di)
+    4037:	0b c9                	or     %cx,%cx
+    4039:	74 07                	je     0x4042
+    403b:	51                   	push   %cx
+    403c:	53                   	push   %bx
+    403d:	9a d6 3f 00 00       	lcall  $0x0,$0x3fd6
+    4042:	83 c6 04             	add    $0x4,%si
+    4045:	ff 64 fe             	jmp    *-0x2(%si)
+    4048:	bf 4e 40             	mov    $0x404e,%di
+    404b:	e9 be d0             	jmp    0x110c
+    404e:	e8 fa d0             	call   0x114b
+    4051:	8b fb                	mov    %bx,%di
+    4053:	eb 14                	jmp    0x4069
+    4055:	c4 7e 0e             	les    0xe(%bp),%di
+    4058:	03 3c                	add    (%si),%di
+    405a:	83 c6 02             	add    $0x2,%si
+    405d:	26 c4 3d             	les    %es:(%di),%di
+    4060:	eb 07                	jmp    0x4069
+    4062:	8b 3c                	mov    (%si),%di
+    4064:	83 c6 02             	add    $0x2,%si
+    4067:	c4 3b                	les    (%bp,%di),%di
+    4069:	5b                   	pop    %bx
+    406a:	59                   	pop    %cx
+    406b:	26 87 1d             	xchg   %bx,%es:(%di)
+    406e:	26 87 4d 02          	xchg   %cx,%es:0x2(%di)
+    4072:	0b c9                	or     %cx,%cx
+    4074:	74 07                	je     0x407d
+
+=== 0x0000 ===
+
+runtime_seg4.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000000 <.data>:
+       0:	c8 04 00 00          	enter  $0x4,$0x0
+       4:	57                   	push   %di
+       5:	56                   	push   %si
+       6:	8b 76 0a             	mov    0xa(%bp),%si
+       9:	83 7e 04 00          	cmpw   $0x0,0x4(%bp)
+       d:	75 18                	jne    0x27
+       f:	8b 46 0c             	mov    0xc(%bp),%ax
+      12:	0b c6                	or     %si,%ax
+      14:	74 11                	je     0x27
+      16:	ff 76 0c             	push   0xc(%bp)
+      19:	56                   	push   %si
+      1a:	8e 46 0c             	mov    0xc(%bp),%es
+      1d:	26 c4 1c             	les    %es:(%si),%bx
+      20:	26 ff 5f 04          	lcall  *%es:0x4(%bx)
+      24:	83 c4 04             	add    $0x4,%sp
+      27:	c4 5e 06             	les    0x6(%bp),%bx
+      2a:	26 8b 07             	mov    %es:(%bx),%ax
+      2d:	26 8b 57 02          	mov    %es:0x2(%bx),%dx
+      31:	8b f8                	mov    %ax,%di
+      33:	8b 46 0c             	mov    0xc(%bp),%ax
+      36:	26 89 37             	mov    %si,%es:(%bx)
+      39:	26 89 47 02          	mov    %ax,%es:0x2(%bx)
+      3d:	8b c2                	mov    %dx,%ax
+      3f:	0b c7                	or     %di,%ax
+      41:	74 0e                	je     0x51
+      43:	52                   	push   %dx
+      44:	57                   	push   %di
+      45:	8e c2                	mov    %dx,%es
+      47:	26               	les    %es:(%di),%bx
+

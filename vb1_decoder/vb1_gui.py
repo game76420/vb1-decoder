@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VB1–VB4 16-bit 萬用解碼器 v39（第三十九輪）— 繁體中文圖形介面
+VB1–VB4 16-bit 萬用解碼器 v40（第四十輪）— 繁體中文圖形介面
 （tkinter/ttk，純標準函式庫；VB4 16-bit 為 partial：容器/表單/
 控制項解析，p-code 敘述解碼未解）
 
@@ -30,7 +30,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v39（第三十九輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v40（第四十輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -328,6 +328,18 @@ def overview_text(report):
             f"{t.get('pictures', 0)}　屬性串流 "
             f"{t.get('prop_streams_parse_ok', 0)}"
             f"/{t.get('prop_streams_total', 0)}")
+        lines.append(
+            f"wrapper 程序 {t.get('wrapper_procs', 0)}（另列分母）　"
+            f"簽名證實 {t.get('signature_proven', 0)}"
+            f"/{t.get('signature_total', 0)}　事件程序命名 "
+            f"{t.get('procs_named_event', 0)}　call_far 身分 "
+            f"import {t.get('call_far_import', 0)}／wrapper "
+            f"{t.get('call_far_wrapper', 0)}／native "
+            f"{t.get('call_far_native', 0)}／未解 "
+            f"{t.get('call_far_unresolved', 0)}"
+            f"/{t.get('call_far', 0)}　method call "
+            f"{t.get('method_calls', 0)}　vtable IID "
+            f"{t.get('vtable_iid', 0)}")
     lines.append("")
     lines.append("模組清單：")
     for i, mod in enumerate(report.get("modules") or []):
@@ -4336,6 +4348,14 @@ def _fp_appearance(stream, class_name):
     每欄附 confidence（證實/推定/未解）；缺值欄位為 None，
     不把預設值冒充解析值。props 原始值保留供判讀。"""
     props, ok, err = _fp_parse_props(stream, class_name)
+    return _fp_appearance_from_props(props, class_name, ok, err)
+
+
+def _fp_appearance_from_props(props, class_name, ok, err,
+                              font_override=None, tier_cap=None):
+    """v40E：由已解析 props 衍生 appearance（VB4 屬性串流
+    共用；tier_cap="推定" 時證實/預設證實一律降推定/預設推定，
+    font_override 字型物件形證實除外）。"""
     cls = class_name or ""
     conf = {}
     out = {"parse_ok": ok, "parse_error": err,
@@ -4430,8 +4450,34 @@ def _fp_appearance(stream, class_name):
     # Label 高度中位 255 twips。但儲存值含 MS Sans Serif
     # 8.25/regular 262 例（92 支），序列化非單純等值省略，
     # 故 font_default 只標推定，font_render 證實僅限解析字型。
+    if font_override:
+        # v40E VB4 Font 物件（名稱/大小/weight 字面儲存，
+        # pid 表＋物件形證實；italic/underline 旗標區未定案
+        # 不猜，僅 bold=weight>=700）
+        _fo = font_override
+        out["font"] = {"name": _fo.get("name"),
+                       "size": _fo.get("size"),
+                       "flag": 1 if _fo.get("bold") else 0,
+                       "bold": bool(_fo.get("bold")),
+                       "italic": False, "underline": False,
+                       "strikethrough": False,
+                       "style_bits": 1 if _fo.get("bold") else 0,
+                       "flag_high": 0,
+                       "weight": _fo.get("weight")}
+        conf["font"] = "證實"
+        conf["font_style"] = "推定"
     out["font_default"] = None
-    if out["font"] is None and ok and cls in _FP_FONT_PROP:
+    # v40E: 字型槽 pid12 類別（Label/Check/Option/Frame/
+    # TextBox/ComboBox runtime propmap、SS*/Label3D MODEL
+    # FontName12）缺存同列 font_default 推定（預覽套用；
+    # 分級維持預設推定不計證實，同 v26 定案）
+    if out["font"] is None and ok and (
+            cls in _FP_FONT_PROP or cls in (
+                "Label", "CheckBox", "OptionButton", "Frame",
+                "TextBox", "ComboBox", "PictureBox",
+                "VBX:SSCommand",
+                "VBX:SSCheck", "VBX:SSOption", "VBX:SSFrame",
+                "VBX:Label3D")):
         out["font_default"] = {
             "name": "MS Sans Serif", "size": 8.25, "flag": 0,
             "bold": False, "italic": False, "underline": False,
@@ -4733,6 +4779,102 @@ def _fp_appearance(stream, class_name):
         str(pid): _fp_color_hex(props[pid])
         for pid in (18, 19, 21, 22, 23, 24, 35)
         if cls == "VBX:MhThreed" and pid in props}
+    # v40E: Mh3dCalendar 顏色槽（MHGCAL.VBX MODEL 名表證實：
+    # BorderColor27/FillColor29/LightColor31/ShadowColor32/
+    # TextColor33/HighColor43/HighBackColor67，type Color）。
+    # ForeColor13 缺存時文字色=TextColor33 已存值證實；
+    # BackColor2 缺存時底色以 FillColor29 近似（語意推定）。
+    if cls == "VBX:Mh3dCalendar":
+        if out.get("fore_color") is None and 33 in props:
+            out["fore_color"] = _fp_color_hex(props[33])
+            out["fore_color_raw"] = props[33]
+            out["fore_color_default"] = None
+            out["fore_color_source"] = "stored-textcolor33"
+            conf["fore_color"] = base
+        if out.get("back_color") is None and 29 in props:
+            out["back_color"] = _fp_color_hex(props[29])
+            out["back_color_raw"] = props[29]
+            out["back_color_default"] = None
+            out["back_color_source"] = "stored-fillcolor29"
+            conf["back_color"] = "推定"
+        for _fld, _pid in (("border_color", 27),
+                           ("light_color", 31),
+                           ("shadow_color", 32),
+                           ("high_color", 43),
+                           ("high_back_color", 67)):
+            if _pid in props:
+                out[_fld] = _fp_color_hex(props[_pid])
+                out[_fld + "_raw"] = props[_pid]
+                conf[_fld] = base
+    # v40E: GRAPH Background35/Foreground51 palette enum
+    # （GRAPH.VBX MODEL 名表＋enum 字串靜態提取：0 Black/
+    # 1 Blue/2 Green/3 Cyan/4 Red/5 Magenta/6 Brown/
+    # 7 Light Gray/8 Dark Gray/9 Light Blue/10 Light Green/
+    # 11 Light Cyan/12 Light Red/13 Light Magenta/14 Yellow/
+    # 15 White，Foreground 16=Undefined；MODEL 預設
+    # Background15/Foreground16）。名稱證實、實際 RGB 色階
+    # 為 VGA palette 近似，分級推定不計證實。
+    if cls == "VBX:GRAPH":
+        _pal = [(0, "Black", "#000000"), (1, "Blue", "#0000aa"),
+                (2, "Green", "#00aa00"), (3, "Cyan", "#00aaaa"),
+                (4, "Red", "#aa0000"), (5, "Magenta", "#aa00aa"),
+                (6, "Brown", "#aa5500"),
+                (7, "Light Gray", "#aaaaaa"),
+                (8, "Dark Gray", "#555555"),
+                (9, "Light Blue", "#5555ff"),
+                (10, "Light Green", "#55ff55"),
+                (11, "Light Cyan", "#55ffff"),
+                (12, "Light Red", "#ff5555"),
+                (13, "Light Magenta", "#ff55ff"),
+                (14, "Yellow", "#ffff55"),
+                (15, "White", "#ffffff")]
+        _palmap = {i: (n, h) for i, n, h in _pal}
+        _bg = props.get(35, 15 if ok else None)
+        _fg = props.get(51, 16 if ok else None)
+        out["graph_background"] = _bg
+        out["graph_foreground"] = _fg
+        out["graph_background_name"] = (
+            _palmap.get(_bg, (None, None))[0])
+        out["graph_foreground_name"] = (
+            _palmap.get(_fg, ("Undefined", None))[0]
+            if _fg == 16 else _palmap.get(_fg, (None, None))[0])
+        if _bg in _palmap:
+            out["back_color"] = _palmap[_bg][1]
+            out["back_color_raw"] = _bg
+            out["back_color_default"] = None
+            out["back_color_source"] = (
+                "stored-palette-enum35" if 35 in props
+                else "default-palette-enum35")
+            conf["back_color"] = "推定"
+        if _fg in _palmap:
+            out["fore_color"] = _palmap[_fg][1]
+            out["fore_color_raw"] = _fg
+            out["fore_color_default"] = None
+            out["fore_color_source"] = "stored-palette-enum51"
+            conf["fore_color"] = "推定"
+    # v40E: CSPict BorderEffect29 enum（CSPICT.VBX MODEL
+    # 名表＋enum 字串：0 None/1 Pop/2 Drop，預設 0）
+    if cls == "VBX:CSPict":
+        _be = props.get(29, 0 if ok else None)
+        out["border_effect"] = _be
+        out["border_effect_name"] = {0: "None", 1: "Pop",
+                                      2: "Drop"}.get(_be)
+        out["border_effect_source"] = (
+            "stored" if 29 in props
+            else "default" if ok else "none")
+        conf["border_effect"] = (
+            base if 29 in props
+            else "預設證實" if ok else "未解")
+    if tier_cap:
+        # v40E VB4：pid 語意為 VB3 propmap 同序推定，整體
+        # 降級；font_override 字型物件形證實保留
+        for _k in list(conf):
+            if font_override and _k == "font":
+                continue
+            if conf[_k] == "證實":
+                conf[_k] = tier_cap
+            elif conf[_k] == "預設證實":
+                conf[_k] = "預設" + tier_cap
     return out
 
 
@@ -6157,6 +6299,14 @@ def _fp_render_evidence(controls):
             and _c.get("class_name") == "VBX:vsInForm"
             and _app.get("parse_ok")
             and "28" in _props and "29" in _props)
+        # v40E: CSPict BorderEffect29 enum 已存/預設證實
+        # （0 None/1 Pop/2 Drop，CSPICT.VBX enum 字串）
+        _cspict_effect = bool(
+            not _nd and _c.get("geometry")
+            and _c.get("class_name") == "VBX:CSPict"
+            and _app.get("parse_ok")
+            and (_app.get("confidence") or {}).get(
+                "border_effect") in ("證實", "預設證實"))
         _bevel_col = bool(
             not _nd and _c.get("geometry")
             and _app.get("parse_ok")
@@ -6169,7 +6319,8 @@ def _fp_render_evidence(controls):
         _c["border_evidence"] = {
             "confidence": ("證實" if (_nd or _no_border or _cgbox
                                       or _bevel_col
-                                      or _vsinform_frame)
+                                      or _vsinform_frame
+                                      or _cspict_effect)
                            else "推定"),
             "basis_band": ("border_not_drawn_irrelevant" if _nd
                            else "border_no_border_property_"
@@ -6178,6 +6329,8 @@ def _fp_render_evidence(controls):
                                 "stored_proven" if _cgbox
                            else "border_vsinform_frame_stored_"
                                 "proven" if _vsinform_frame
+                           else "border_cspict_effect_stored_"
+                                "proven" if _cspict_effect
                            else "border_bevel_colors_stored_"
                                 "proven" if _bevel_col
                            else "border_render_as_classified"),
@@ -7697,12 +7850,56 @@ def form_preview_data(report, exe_path=None):
     if ver == 4:
         # 第三十八輪 F：VB4 表單在 segment 內，報告 forms 已含
         # 控制項名稱/類別/幾何/caption（證實值），直接組預覽。
+        # v40E: 補容器絕對座標/outside_form/parent_name、
+        # caption 缺存預設名（推定，同 VB2/3）、選單/z/字型/
+        # 顏色邊框證據（舊版全缺，預覽疊放與隱藏判定失真；
+        # appearance 顏色/邊框/Visible 欄位由 decoder 衍生，
+        # pid 語意推定分級不灌證實）。
         for form in report.get("forms") or []:
             controls = []
             for c in form.get("control_records") or []:
                 ctl = dict(c)
                 ctl["class_name"] = c.get("class_guess")
+                if ctl.get("caption") is None and ctl.get("name") \
+                        and ctl["class_name"] in (
+                            "Label", "CommandButton", "CheckBox",
+                            "OptionButton", "Frame"):
+                    ctl["caption"] = ctl["name"]
+                    ctl["caption_source"] = (
+                        "default-name-vb4-absent（推定，"
+                        "設計值未證）")
                 controls.append(_fp_finish_control(ctl))
+            _fgeom = form.get("geometry")
+            for _pos, _ctl in enumerate(controls):
+                _g = _ctl.get("geometry")
+                _pp = _ctl.get("parent_pos")
+                _parent = (controls[_pp] if _pp is not None
+                           and 0 <= _pp < _pos else None)
+                _ctl["parent_name"] = (_parent.get("name")
+                                       if _parent else None)
+                if _g:
+                    _po = ((_parent.get("geometry_abs")
+                            or [0, 0])[:2] if _parent else (0, 0))
+                    _ctl["geometry_abs"] = [
+                        _po[0] + _g[0], _po[1] + _g[1],
+                        _g[2], _g[3]]
+                    if _fgeom:
+                        _a = _ctl["geometry_abs"]
+                        _ctl["outside_form"] = not (
+                            0 <= _a[0] and 0 <= _a[1]
+                            and _a[0] + _a[2] <= _fgeom[2]
+                            and _a[1] + _a[3] <= _fgeom[3])
+                        _ctl["outside_form_full"] = (
+                            _a[0] >= _fgeom[2]
+                            or _a[1] >= _fgeom[3]
+                            or _a[0] + _a[2] <= 0
+                            or _a[1] + _a[3] <= 0)
+                else:
+                    _ctl["geometry_abs"] = None
+            _fp_menu_evidence(controls)
+            _fp_zorder_evidence(controls, _fgeom)
+            _fp_font_evidence(controls)
+            _fp_render_evidence(controls)
             forms.append({
                 "name": form.get("name") or "表單",
                 "caption": form.get("caption"),
@@ -7712,6 +7909,8 @@ def form_preview_data(report, exe_path=None):
                 "pictures": form.get("pictures") or [],
                 "runtime_captions": [],
                 "appearance": form.get("appearance"),
+                "font": form.get("font"),
+                "partial": form.get("partial"),
                 "rcdata_id": None,
                 "controls": controls,
                 "source": "VB4 segment 表單串流解析（證實值）"})
@@ -9590,6 +9789,46 @@ class Vb1GuiApp:
                     x1 - _bw / 2 + 4, (y0 + y1) / 2 - 2,
                     x1 - _bw / 2, (y0 + y1) / 2 + 3,
                     fill="black", tags=tag)
+        elif cls == "VBX:MhTool":
+            # v40E GUI 段: MhTool 工具列按鈕格（picarr32/33
+            # 圖片陣列張數、prop15/16 列/欄、28/29 按鈕尺寸
+            # 已存值；圖片 payload 未抽入 pictures，格內不
+            # 冒充圖示，僅繪格線+張數標籤推定）
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#c0c0c0",
+                outline="black", tags=tag)
+            _props = app.get("props") or {}
+            _arr = _props.get("32") or []
+            _n = _arr[1] if len(_arr) > 1 else 0
+            _cols = _props.get("16") or (
+                _n if width >= height else 1)
+            _rows = _props.get("15") or (
+                max(1, (_n + _cols - 1) // _cols) if _cols else 1)
+            if _n and _cols and _rows:
+                for _i in range(min(_n, _cols * _rows)):
+                    _cx = x0 + (x1 - x0) * (_i % _cols) / _cols
+                    _cy = y0 + (y1 - y0) * (_i // _cols) / _rows
+                    canvas.create_rectangle(
+                        _cx + 1, _cy + 1,
+                        _cx + (x1 - x0) / _cols - 1,
+                        _cy + (y1 - y0) / _rows - 1,
+                        fill="#c0c0c0", outline="#808080",
+                        tags=tag)
+            canvas.create_text(
+                (x0 + x1) / 2, y1 - 8, text=label or ctl["name"],
+                font=font, fill=fore, tags=tag)
+        elif cls == "VBX:CSPict":
+            # v40E GUI 段: BorderEffect29 enum（0 None 無框/
+            # 1 Pop 凸起/2 Drop 內凹，CSPICT.VBX 字串證實）
+            _be = app.get("border_effect")
+            canvas.create_rectangle(
+                x0, y0, x1, y1, fill=back or "#c0c0c0",
+                outline="" if _be == 0 else "black",
+                width=2 if _be in (1, 2) else 1, tags=tag)
+            canvas.create_text(
+                (x0 + x1) / 2, (y0 + y1) / 2,
+                text=label or ctl["name"], font=font,
+                fill=fore, tags=tag)
         elif cls in ("PictureBox", "Image", "VBX:PictureClip",
                      "VBX:SSRibbon") or \
                 (cls.startswith("VBX:") and ctl.get("pictures")):

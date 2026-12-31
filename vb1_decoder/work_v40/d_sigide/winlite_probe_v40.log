@@ -1,0 +1,47 @@
+seg1 stream=3929 declared=3929 ratio=1.000
+seg2 stream=14837 declared=24128 ratio=1.626
+seg3 stream=6104 declared=52668 ratio=8.628
+A seg2 method2 rc=81 out_len=None declared=24128 msg=[]
+A seg2 method3 rc=81 out_len=None declared=24128 msg=[]
+A seg2 method4 rc=81 out_len=None declared=24128 msg=[]
+A seg2 method5 rc=81 out_len=None declared=24128 msg=[]
+A seg2 method1 rc=2 out_len=0 declared=24128 msg=['error:  invalid compressed data to unshrink /tmp/tmpjg4dmjgk/seg.bin']
+A seg2 method6 rc=2 out_len=0 declared=24128 msg=['error:  invalid compressed data to explode /tmp/tmpugdflpii/seg.bin']
+A seg3 method2 rc=81 out_len=None declared=52668 msg=[]
+A seg3 method3 rc=81 out_len=None declared=52668 msg=[]
+A seg3 method4 rc=81 out_len=None declared=52668 msg=[]
+A seg3 method5 rc=81 out_len=None declared=52668 msg=[]
+A seg3 method1 rc=2 out_len=0 declared=52668 msg=['error:  invalid compressed data to unshrink /tmp/tmpf4gtedt9/seg.bin']
+A seg3 method6 rc=2 out_len=0 declared=52668 msg=['error:  invalid compressed data to explode /tmp/tmpryn9mzau/seg.bin']
+B selftest msb=True roundtrip=True enc=1304 consumed=1304
+B selftest msb=False roundtrip=True enc=1304 consumed=1304
+B seg2 LZHUF-family exact=0/48 best_consumed_diff=[(470, 11, 18, 2, True, 32, 0, 14367), (9190, 11, 60, 2, True, 32, 1, 5646), (9879, 12, 60, 2, False, 32, 1, 4957)]
+B seg3 LZHUF-family exact=0/48 best_consumed_diff=[]
+C seg2 msb=True off=0 err=
+C seg2 msb=True off=1 err=
+C seg2 msb=True off=2 err=
+C seg2 msb=True off=3 err=
+C seg2 msb=True off=4 err=
+C seg2 msb=False off=0 err=
+C seg2 msb=False off=1 err=
+C seg2 msb=False off=2 err=
+C seg2 msb=False off=3 err=
+C seg2 msb=False off=4 err=
+C seg2 Huffman-only exact=0/10
+C seg3 msb=True off=0 err=
+C seg3 msb=True off=1 err=
+C seg3 msb=True off=2 err=
+C seg3 msb=True off=3 err=
+C seg3 msb=True off=4 err=
+C seg3 msb=False off=0 err=
+C seg3 msb=False off=1 err=
+C seg3 msb=False off=2 err=
+C seg3 msb=False off=3 err=
+C seg3 msb=False off=4 err=
+C seg3 Huffman-only exact=0/10
+D seg3 aligned triplet top: [(b'\x07\x06\x01', 50), (b'\x01\x07\x06', 49), (b'\x06\x01\x07', 42), (b'\x02\x02\x06', 18), (b'\x06\x02\x02', 17), (b'\x02\x06\x06', 16), (b'\x0e\x0e\x02', 15), (b'\xad\xab\xaa', 7), (b'\xad\x01\x07', 7), (b'\x06\x01\xad', 7)]
+D seg3 triplet distinct: 1786 of 2034
+D seg3 mod3=0 top=[(6, 81), (1, 71), (2, 63), (7, 63), (0, 44)] distinct=256
+D seg3 mod3=1 top=[(6, 89), (1, 71), (7, 66), (2, 65), (0, 31)] distinct=256
+D seg3 mod3=2 top=[(6, 100), (1, 74), (7, 63), (2, 46), (0, 41)] distinct=255
+未測/受限明標: DIET (無規格/樣本), lh1 原版 p_code 位置表未重現 (B 為家族形網格), Reduce 見 A 工具結果

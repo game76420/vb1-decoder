@@ -1,0 +1,78 @@
+
+=== VB3 handler 0x10d4 bytes b8 6a 00 bf 09 10 5b 03 db 2e ff a7 9f 12 b0 5e e8 4c 6d ab 18 6a 04 26 ad ff e0 6a 00 68 04 80 26 ad ff e0 ab 18 6a 05 26 ad ff e0 6a 00 68 05 80 26 ad ff e0 ab 04 b8 6a 00 8b dc 9b 36 df 2f
+    10d4:	b8 6a 00             	mov    $0x6a,%ax
+    10d7:	bf 09 10             	mov    $0x1009,%di
+    10da:	5b                   	pop    %bx
+    10db:	03 db                	add    %bx,%bx
+    10dd:	2e ff a7 9f 12       	jmp    *%cs:0x129f(%bx)
+    10e2:	b0 5e                	mov    $0x5e,%al
+    10e4:	e8 4c 6d             	call   0x7e33
+    10e7:	ab                   	stos   %ax,%es:(%di)
+    10e8:	18 6a 04             	sbb    %ch,0x4(%bp,%si)
+    10eb:	26 ad                	lods   %es:(%si),%ax
+    10ed:	ff e0                	jmp    *%ax
+    10ef:	6a 00                	push   $0x0
+    10f1:	68 04 80             	push   $0x8004
+    10f4:	26 ad                	lods   %es:(%si),%ax
+    10f6:	ff e0                	jmp    *%ax
+    10f8:	ab                   	stos   %ax,%es:(%di)
+    10f9:	18 6a 05             	sbb    %ch,0x5(%bp,%si)
+    10fc:	26 ad                	lods   %es:(%si),%ax
+    10fe:	ff e0                	jmp    *%ax
+    1100:	6a 00                	push   $0x0
+    1102:	68 05 80             	push   $0x8005
+    1105:	26 ad                	lods   %es:(%si),%ax
+    1107:	ff e0                	jmp    *%ax
+    1109:	ab                   	stos   %ax,%es:(%di)
+    110a:	04 b8                	add    $0xb8,%al
+    110c:	6a 00                	push   $0x0
+    110e:	8b dc                	mov    %sp,%bx
+    1110:	9b 36 df 2f          	fildll %ss:(%bx)
+    1114:	9b 36 d8 36 1a 0e    	fdivs  %ss:0xe1a
+    111a:	83 c4 06             	add    $0x6,%sp
+    111d:	e9 4a fe             	jmp    0xf6a
+    1120:	ab                   	stos   %ax,%es:(%di)
+    1121:	08 b8 6a 00          	or     %bh,0x6a(%bx,%si)
+    1125:	8b dc                	mov    %sp,%bx
+    1127:	9b 36 df 2f          	fildll %ss:(%bx)
+    112b:	9b 36 d8 36 1a 0e    	fdivs  %ss:0xe1a
+    1131:	83 c4 04             	add    $0x4,%sp
+
+=== VB3 handler 0x106d bytes bf 09 10 5b 03 db 2e ff a7 57 12 09 10 8a 10 bc 0e 28 0f 8a 0f ca 0f 62 11 a6 0f 09 10 03 f0 6a 01 26 ad ff e0 6b 00 26 ad 5b 03 db 2e ff a7 78 10 ab 1c b8 6a 00 bf 09 10 5b 03 db 2e ff a7 69
+    106d:	bf 09 10             	mov    $0x1009,%di
+    1070:	5b                   	pop    %bx
+    1071:	03 db                	add    %bx,%bx
+    1073:	2e ff a7 57 12       	jmp    *%cs:0x1257(%bx)
+    1078:	09 10                	or     %dx,(%bx,%si)
+    107a:	8a 10                	mov    (%bx,%si),%dl
+    107c:	bc 0e 28             	mov    $0x280e,%sp
+    107f:	0f 8a 0f ca          	jp     0xda92
+    1083:	0f 62 11             	punpckldq (%bx,%di),%mm2
+    1086:	a6                   	cmpsb  %es:(%di),%ds:(%si)
+    1087:	0f 09                	wbinvd
+    1089:	10 03                	adc    %al,(%bp,%di)
+    108b:	f0 6a 01             	lock push $0x1
+    108e:	26 ad                	lods   %es:(%si),%ax
+    1090:	ff e0                	jmp    *%ax
+    1092:	6b 00 26             	imul   $0x26,(%bx,%si),%ax
+    1095:	ad                   	lods   %ds:(%si),%ax
+    1096:	5b                   	pop    %bx
+    1097:	03 db                	add    %bx,%bx
+    1099:	2e ff a7 78 10       	jmp    *%cs:0x1078(%bx)
+    109e:	ab                   	stos   %ax,%es:(%di)
+    109f:	1c b8                	sbb    $0xb8,%al
+    10a1:	6a 00                	push   $0x0
+    10a3:	bf 09 10             	mov    $0x1009,%di
+    10a6:	5b                   	pop    %bx
+    10a7:	03 db                	add    %bx,%bx
+    10a9:	2e ff a7 69 12       	jmp    *%cs:0x1269(%bx)
+    10ae:	d9 0e e2 10          	(bad)  0x10e2
+    10b2:	8b 0e db 0f          	mov    0xfdb,%cx
+    10b6:	f7 0f f7 0f          	testw  $0xff7,(%bx)
+    10ba:	e5 0f                	in     $0xf,%ax
+    10bc:	f7 0f 78 11          	testw  $0x1178,(%bx)
+    10c0:	d9 0e e2 10          	(bad)  0x10e2
+    10c4:	8b 0e d9 0e          	mov    0xed9,%cx
+    10c8:	21 10                	and    %dx,(%bx,%si)
+    10ca:	21 10                	and    %dx,(%bx,%si)
+    10cc:	0f                   	.byte 0xf

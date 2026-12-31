@@ -1,0 +1,21 @@
+PASS cards Bizcard_Proc61 event_shape mouse
+PASS cards Bizcard_Proc61 template mouse
+PASS cards Bizcard_Proc61 not proven
+PASS cards Bizcard_Proc138 event_shape mouse
+PASS cards Bizcard_Proc138 template mouse
+PASS cards Bizcard_Proc138 not proven
+PASS cards Editorform_Proc0 frame20 mouse array
+PASS cards totals template=2
+PASS cards totals event_shape=11
+PASS football Proc15 frame16 mouse shape
+PASS football Proc15 template not applied (empty body)
+PASS football MainWindow_Proc38 frame8 IntInt
+PASS football MainWindow_Proc46 frame8 IntInt
+PASS football totals event_shape=16
+PASS football proven unchanged 264
+PASS spades seg5_Proc19 placeholder combined all Integer
+PASS spades seg5_Proc19 not proven
+PASS spades frmAbout_Proc6 remains unresolved
+PASS spades frmAbout_Proc7 remains unresolved
+PASS winlite detect only
+20 PASS / 0 FAIL

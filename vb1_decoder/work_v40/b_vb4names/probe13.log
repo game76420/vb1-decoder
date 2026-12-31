@@ -1,0 +1,108 @@
+
+== QUOTEDAY forms=[('frmMain', 2, 20), ('frmRegister', 4, 28), ('frmReg', 4, 11), ('frmAbout', 5, 6)]
+ desc segs Counter({2: 54}) totals desc 54 34 11 9
+ events slot/class [(('Menu', 10), 7), (('CommandButton', 10), 4), (('Timer', 10), 1)]
+ typelib members [{'name': 'ChangeWord', 'kind': 32, 'typelib_id': '2', 'category': 'public_proc（推定）'}]
+  desc 2 0x5c idx 20 guid 0xb2 size 16 link 0x0 link_reloc None c 0 handlers [{'slot': 10, 'stub_off': 1056, 'y': 70}]
+  desc 2 0x88 idx 1 guid 0x72 size 16 link 0x340 link_reloc (2, 0, 2, 0) c 66 handlers [{'slot': 10, 'stub_off': 1210, 'y': 134}]
+  desc 2 0xb4 idx 19 guid 0xb2 size 16 link 0x844 link_reloc (2, 0, 2, 0) c 162 handlers [{'slot': 10, 'stub_off': 1166, 'y': 178}]
+  desc 2 0xe0 idx 14 guid 0xb2 size 16 link 0x94c link_reloc (2, 0, 2, 0) c 206 handlers []
+  desc 2 0x10c idx 12 guid 0xb2 size 16 link 0x138 link_reloc (2, 0, 2, 0) c 250 handlers [{'slot': 10, 'stub_off': 1144, 'y': 222}]
+
+== WORDADAY forms=[('frmMain', 2, 26), ('frmRegister', 4, 39), ('frmReg', 4, 11), ('frmAbout', 5, 6)]
+ desc segs Counter({2: 62}) totals desc 62 45 10 7
+ events slot/class [(('Menu', 10), 12), (('Label', 18), 5), (('CommandButton', 10), 4), (('Frame', 34), 2), (('Timer', 10), 1), (('Label', 14), 1)]
+ typelib members [{'name': 'ChangeWord', 'kind': 32, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'Restore', 'kind': 32, 'typelib_id': '2', 'category': 'public_proc（推定）'}]
+  desc 2 0x5c idx 26 guid 0xb2 size 16 link 0xb4 link_reloc (2, 0, 2, 0) c 66 handlers [{'slot': 10, 'stub_off': 4486, 'y': 70}]
+  desc 2 0x88 idx 20 guid 0xb2 size 16 link 0x5c link_reloc (2, 0, 2, 0) c 118 handlers [{'slot': 10, 'stub_off': 4508, 'y': 134}]
+  desc 2 0xb4 idx 17 guid 0xb2 size 16 link 0x164 link_reloc (2, 0, 2, 0) c 162 handlers [{'slot': 10, 'stub_off': 4618, 'y': 178}]
+  desc 2 0xe0 idx 18 guid 0xb2 size 16 link 0x31c link_reloc (2, 0, 2, 0) c 206 handlers []
+  desc 2 0x10c idx 1 guid 0x72 size 16 link 0x1134 link_reloc (2, 0, 2, 0) c 250 handlers [{'slot': 10, 'stub_off': 4706, 'y': 222}]
+
+== APHVB423 forms=[('dlgAbout', 4, 4), ('dlgWork', 4, 4), ('dlgReg', 4, 4), ('frmMain', 4, 25), ('frmSplash', 4, 4)]
+ desc segs Counter({2: 39}) totals desc 39 23 4 12
+ events slot/class [(('CommandButton', 10), 9), (('DriveListBox', 10), 1), (('DriveListBox', 30), 1), (('DirListBox', 10), 1), (('DirListBox', 34), 1), (('Label', 14), 1), (('FileListBox', 10), 1), (('TextBox', 30), 1)]
+ typelib members [{'name': 'gbasStartProcess', 'kind': 96, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'mbasGauge', 'kind': 96, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'plngVal', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'pvarMax', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}]
+  desc 2 0xa0 idx 2 guid 0xda size 40 link 0x0 link_reloc None c 0 handlers []
+  desc 2 0xe4 idx 2 guid 0xda size 40 link 0x0 link_reloc None c 0 handlers []
+  desc 2 0x128 idx 24 guid 0xda size 40 link 0x1b0 link_reloc (2, 0, 2, 0) c 78 handlers []
+  desc 2 0x16c idx 9 guid 0x33 size 40 link 0x1f8 link_reloc (2, 0, 2, 0) c 322 handlers []
+  desc 2 0x1b0 idx 12 guid 0x9a size 44 link 0x0 link_reloc None c 0 handlers [{'slot': 10, 'stub_off': 5258, 'y': 86}, {'slot': 30, 'stub_off': 5302, 'y': 474}]
+
+== RUMMY516 forms=[('Intro', 5, 10), ('LeagueTable', 7, 3), ('CardDist', 7, 5), ('RegNow', 7, 8), ('Selector', 7, 13), ('Dialog', 7, 6), ('About', 7, 6), ('Scoreboard', 7, 16), ('HallOfFame', 7, 17), ('SwitchForm', 7, 23), ('OrderForm', 7, 25), ('Main', 8, 85), ('Config', 9, 214)]
+ desc segs Counter({2: 230, 3: 50}) totals desc 280 215 17 48
+ events slot/class [(('Menu', 10), 44), (('CommandButton', 10), 44), (('OptionButton', 10), 16), (('PictureBox', 66), 10), (('PictureBox', 70), 10), (('PictureBox', 62), 7), (('PictureBox', 18), 6), (('ComboBox', 14), 5), (('Timer', 10), 2), (('CheckBox', 10), 2), (('TextBox', 22), 2), (('DriveListBox', 10), 1), (('VScrollBar', 10), 1), (('DirListBox', 10), 1), (('DirListBox', 42), 1), (('DirListBox', 54), 1), (('FileListBox', 10), 1), (('FileListBox', 14), 1), (('FileListBox', 46), 1), (('TextBox', 10), 1)]
+ typelib members [{'name': 'DoPopupMenu', 'kind': 96, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'CheckHiliteCommand', 'kind': 736, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'TestSound', 'kind': 800, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'filList_Click', 'kind': 800, 'typelib_id': '2', 'category': 'public_event_proc（推定）'}]
+  desc 2 0xc idx 44 guid 0xb2 size 16 link 0x90 link_reloc (2, 0, 2, 0) c 16246 handlers [{'slot': 10, 'stub_off': 10322, 'y': 2826}]
+  desc 2 0x64 idx 28 guid 0xb2 size 16 link 0x2f8 link_reloc (2, 0, 2, 0) c 74 handlers [{'slot': 10, 'stub_off': 10234, 'y': 65535}]
+  desc 2 0x90 idx 30 guid 0xb2 size 16 link 0xe8 link_reloc (2, 0, 2, 0) c 126 handlers []
+  desc 2 0xbc idx 26 guid 0xb2 size 16 link 0x64 link_reloc (2, 0, 2, 0) c 170 handlers [{'slot': 10, 'stub_off': 9904, 'y': 142}]
+  desc 2 0xe8 idx 37 guid 0xb2 size 16 link 0xf10 link_reloc (2, 0, 3, 0) c 65535 handlers []
+
+== GINRUM16 forms=[('Intro', 6, 10), ('LeagueTable', 8, 3), ('CardDist', 8, 5), ('RegNow', 8, 8), ('RoundScore', 8, 10), ('Selector', 8, 13), ('Dialog', 8, 6), ('About', 8, 6), ('HallOfFame', 8, 17), ('Scoreboard', 8, 21), ('SwitchForm', 8, 23), ('ScoreRules', 8, 24), ('OrderForm', 8, 25), ('Main', 9, 85), ('Config', 10, 252)]
+ desc segs Counter({2: 232, 3: 82}) totals desc 314 223 36 55
+ events slot/class [(('CommandButton', 10), 49), (('Menu', 10), 44), (('OptionButton', 10), 19), (('PictureBox', 66), 10), (('PictureBox', 70), 10), (('PictureBox', 62), 7), (('PictureBox', 18), 6), (('ComboBox', 14), 5), (('Timer', 10), 2), (('VScrollBar', 10), 2), (('CheckBox', 10), 2), (('TextBox', 22), 2), (('DriveListBox', 10), 1), (('HScrollBar', 10), 1), (('HScrollBar', 42), 1), (('DirListBox', 10), 1), (('DirListBox', 42), 1), (('DirListBox', 54), 1), (('FileListBox', 10), 1), (('FileListBox', 14), 1), (('FileListBox', 46), 1), (('TextBox', 10), 1)]
+ typelib members [{'name': 'DoPopupMenu', 'kind': 96, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'CheckHiliteCommand', 'kind': 864, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'TestSound', 'kind': 928, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'filList_Click', 'kind': 928, 'typelib_id': '2', 'category': 'public_event_proc（推定）'}]
+  desc 2 0xc idx 26 guid 0xb2 size 16 link 0x90 link_reloc (2, 0, 2, 0) c 16218 handlers [{'slot': 10, 'stub_off': 8090, 'y': 2826}]
+  desc 2 0x64 idx 83 guid 0xb2 size 16 link 0x187c link_reloc (2, 0, 2, 0) c 74 handlers []
+  desc 2 0x90 idx 28 guid 0xb2 size 16 link 0xe8 link_reloc (2, 0, 2, 0) c 126 handlers [{'slot': 10, 'stub_off': 8420, 'y': 65535}]
+  desc 2 0xbc idx 50 guid 0xb2 size 16 link 0x1e28 link_reloc (2, 0, 3, 0) c 65535 handlers [{'slot': 10, 'stub_off': 8442, 'y': 186}]
+  desc 2 0xe8 idx 29 guid 0xb2 size 16 link 0x114 link_reloc (2, 0, 2, 0) c 170 handlers [{'slot': 10, 'stub_off': 7782, 'y': 230}]
+
+== TDEMO40 forms=[('Form1', 2, 27)]
+ desc segs Counter({2: 21}) totals desc 21 21 0 0
+ events slot/class [(('CommandButton', 10), 17)]
+ typelib members []
+  desc 2 0x7c idx 6 guid 0x3a size 56 link 0x124 link_reloc (2, 0, 2, 0) c 42 handlers [{'slot': 10, 'stub_off': 3550, 'y': 50}]
+  desc 2 0xd0 idx 18 guid 0x3a size 56 link 0x46c link_reloc (2, 0, 2, 0) c 150 handlers [{'slot': 10, 'stub_off': 3682, 'y': 166}]
+  desc 2 0x124 idx 8 guid 0x3a size 56 link 0x178 link_reloc (2, 0, 2, 0) c 234 handlers [{'slot': 10, 'stub_off': 3528, 'y': 250}]
+  desc 2 0x178 idx 9 guid 0x3a size 56 link 0x1cc link_reloc (2, 0, 2, 0) c 318 handlers [{'slot': 10, 'stub_off': 3506, 'y': 334}]
+  desc 2 0x1cc idx 1 guid 0x3a size 56 link 0x274 link_reloc (2, 0, 2, 0) c 402 handlers [{'slot': 10, 'stub_off': 3660, 'y': 418}]
+
+== T1VB416 forms=[('frmMain', 3, 4)]
+ desc segs Counter({2: 4}) totals desc 4 0 4 0
+ events slot/class [(('CommandButton', 10), 2)]
+ typelib members []
+  desc 2 0x114 idx 3 guid 0x2f size 56 link 0x228 link_reloc (2, 0, 2, 0) c 200 handlers [{'slot': 10, 'stub_off': 60, 'y': 204}]
+  desc 2 0x168 idx 4 guid 0x2f size 56 link 0x114 link_reloc (2, 0, 2, 0) c 302 handlers [{'slot': 10, 'stub_off': 82, 'y': 318}]
+  desc 2 0x1bc idx 2 guid 0x25 size 80 link 0x0 link_reloc None c 0 handlers []
+  desc 2 0x228 idx 1 guid 0x1b size 88 link 0x29c link_reloc (2, 0, 2, 0) c 386 handlers []
+
+== T2VB416 forms=[('frmMain', 3, 4)]
+ desc segs Counter({2: 4}) totals desc 4 0 4 0
+ events slot/class [(('CommandButton', 10), 2)]
+ typelib members []
+  desc 2 0x114 idx 3 guid 0x2f size 56 link 0x228 link_reloc (2, 0, 2, 0) c 200 handlers [{'slot': 10, 'stub_off': 60, 'y': 204}]
+  desc 2 0x168 idx 4 guid 0x2f size 56 link 0x114 link_reloc (2, 0, 2, 0) c 302 handlers [{'slot': 10, 'stub_off': 82, 'y': 318}]
+  desc 2 0x1bc idx 2 guid 0x25 size 80 link 0x0 link_reloc None c 0 handlers []
+  desc 2 0x228 idx 1 guid 0x1b size 88 link 0x29c link_reloc (2, 0, 2, 0) c 386 handlers []
+
+== fishoot forms=[('Form1', 2, 19)]
+ desc segs Counter({2: 9}) totals desc 9 9 0 0
+ events slot/class [(('Timer', 10), 1), (('PictureBox', 62), 1)]
+ typelib members []
+  desc 2 0x40 idx 6 guid 0x72 size 16 link 0x228 link_reloc (2, 0, 2, 0) c 38 handlers [{'slot': 10, 'stub_off': 108, 'y': 65535}]
+  desc 2 0xa0 idx 8 guid 0x22 size 60 link 0x310 link_reloc (2, 0, 2, 0) c 90 handlers []
+  desc 2 0xf8 idx 9 guid 0x22 size 60 link 0x384 link_reloc (2, 0, 2, 0) c 186 handlers []
+  desc 2 0x150 idx 5 guid 0x2a size 80 link 0x29c link_reloc (2, 0, 2, 0) c 274 handlers []
+  desc 2 0x1bc idx 7 guid 0x2a size 80 link 0x150 link_reloc (2, 0, 2, 0) c 362 handlers []
+
+== ctltk16 forms=[('FTab', 4, 5), ('FControls', 4, 16), ('FSplash', 5, 3)]
+ desc segs Counter({2: 15}) totals desc 15 11 3 1
+ events slot/class [(('Image', 26), 6), (('Image', 34), 6), (('Image', 10), 5), (('CommandButton', 10), 2), (('Timer', 10), 1)]
+ typelib members [{'name': 'Setup', 'kind': 40, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'VBDriverInstance', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'ToggleTab', 'kind': 32, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'HandleTabs', 'kind': 160, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'ControlToolkit', 'kind': 65472, 'typelib_id': '1', 'category': 'public_variable_or_object（推定）'}, {'name': 'ConnectAddIn', 'kind': 40, 'typelib_id': '1', 'category': 'public_proc（推定）'}, {'name': 'DisconnectAddIn', 'kind': 40, 'typelib_id': '1', 'category': 'public_proc（推定）'}, {'name': 'Mode', 'kind': 65472, 'typelib_id': '1', 'category': 'public_variable_or_object（推定）'}]
+  desc 2 0x38 idx 1 guid 0x72 size 16 link 0x43c link_reloc (2, 0, 2, 0) c 5530 handlers [{'slot': 10, 'stub_off': 98, 'y': 7318}]
+  desc 2 0xc0 idx 5 guid 0xda size 40 link 0x68c link_reloc (2, 0, 2, 0) c 114 handlers [{'slot': 10, 'stub_off': 6666, 'y': 190}, {'slot': 26, 'stub_off': 6952, 'y': 234}, {'slot': 34, 'stub_off': 6974, 'y': 250}]
+  desc 2 0x104 idx 6 guid 0xda size 40 link 0x18c link_reloc (2, 0, 2, 0) c 218 handlers [{'slot': 10, 'stub_off': 6886, 'y': 258}, {'slot': 26, 'stub_off': 6908, 'y': 302}, {'slot': 34, 'stub_off': 6930, 'y': 318}]
+  desc 2 0x148 idx 4 guid 0xdb size 40 link 0x258 link_reloc (2, 0, 2, 0) c 286 handlers [{'slot': 10, 'stub_off': 6600, 'y': 326}, {'slot': 26, 'stub_off': 6622, 'y': 370}, {'slot': 34, 'stub_off': 6644, 'y': 386}]
+  desc 2 0x18c idx 8 guid 0xdb size 40 link 0x148 link_reloc (2, 0, 2, 0) c 354 handlers [{'slot': 10, 'stub_off': 6798, 'y': 394}, {'slot': 26, 'stub_off': 6842, 'y': 438}, {'slot': 34, 'stub_off': 6864, 'y': 454}]
+
+== SETUP1 forms=[('frmSetup1', 2, 2), ('frmCopy', 5, 4), ('frmRemoteServerDetails', 5, 9), ('frmPath', 5, 9), ('frmDskSpace', 5, 14), ('frmMessage', 5, 2), ('frmWelcome', 5, 6), ('frmBegin', 6, 9)]
+ desc segs Counter({2: 51}) totals desc 51 23 21 7
+ events slot/class [(('CommandButton', 10), 12), (('PictureBox', 30), 2), (('DriveListBox', 10), 1), (('ComboBox', 14), 1), (('DirListBox', 10), 1), (('TextBox', 10), 1), (('PictureBox', 14), 1), (('PictureBox', 34), 1), (('PictureBox', 42), 1), (('PictureBox', 58), 1), (('PictureBox', 62), 1), (('PictureBox', 66), 1), (('PictureBox', 70), 1)]
+ typelib members [{'name': 'GetServerDetails', 'kind': 480, 'typelib_id': '2', 'category': 'public_proc（推定）'}, {'name': 'strRegFile', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'strNetworkAddress', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}, {'name': 'strNetworkProtocol', 'kind': 65472, 'typelib_id': '2', 'category': 'public_variable_or_object（推定）'}]
+  desc 2 0xbc idx 3 guid 0xda size 40 link 0x122c link_reloc (2, 0, 2, 0) c 110 handlers []
+  desc 2 0x100 idx 5 guid 0x32 size 40 link 0xf48 link_reloc (2, 0, 2, 0) c 214 handlers []
+  desc 2 0x144 idx 1 guid 0xda size 40 link 0x12b8 link_reloc (2, 0, 2, 0) c 282 handlers []
+  desc 2 0x188 idx 3 guid 0x32 size 40 link 0x268 link_reloc (2, 0, 2, 0) c 350 handlers []
+  desc 2 0x1cc idx 3 guid 0x9a size 44 link 0x1574 link_reloc (2, 0, 2, 0) c 418 handlers [{'slot': 10, 'stub_off': 4082, 'y': 128}]

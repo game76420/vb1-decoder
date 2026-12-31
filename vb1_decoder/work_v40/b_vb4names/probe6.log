@@ -1,0 +1,175 @@
+
+== QUOTEDAY thunks=16 stubs=16 stub==thunk 16 desc=54
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 6, 0)): 0, (True, True): 16}
+ handler {('ncand', 1): 12, ('y_in_cand_seg', False): 12}
+   (2, '0x5c', 20, {'slot': 10, 'stub_off': 1056, 'y': 70}, [(6, 6, '0x184')])
+   (2, '0x88', 1, {'slot': 10, 'stub_off': 1210, 'y': 134}, [(6, 6, '0x3c8')])
+   (2, '0xb4', 19, {'slot': 10, 'stub_off': 1166, 'y': 178}, [(6, 6, '0x1c8')])
+   (2, '0x10c', 12, {'slot': 10, 'stub_off': 1144, 'y': 222}, [(6, 6, '0x80')])
+   (2, '0x164', 13, {'slot': 10, 'stub_off': 1122, 'y': 310}, [(6, 6, '0x28')])
+   (2, '0x190', 17, {'slot': 10, 'stub_off': 1188, 'y': 398}, [(6, 6, '0xb3c')])
+   (2, '0x1e8', 16, {'slot': 10, 'stub_off': 1100, 'y': 442}, [(6, 6, '0xa04')])
+   (2, '0x214', 15, {'slot': 10, 'stub_off': 1078, 'y': 530}, [(6, 6, '0x8de')])
+ call {('target_thunk_same_seg', False): 5}
+ 1675/161e argb [(('0x161e', 'argb', 4), 2), (('0x1675', 'argb', 4), 1), (('0x1675', 'argb', 8), 25), (('0x1675', 'argb', 20), 2)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 60, (2, 6): 33, (2, 3): 5, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 2): 7, (2, 3): 7, (2, 4): 2, (2, 5): 1})
+
+== WORDADAY thunks=31 stubs=31 stub==thunk 31 desc=62
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 6, 0)): 0, (True, True): 31}
+ handler {('ncand', 1): 25, ('y_in_cand_seg', False): 25}
+   (2, '0x5c', 26, {'slot': 10, 'stub_off': 4486, 'y': 70}, [(6, 6, '0x354')])
+   (2, '0x88', 20, {'slot': 10, 'stub_off': 4508, 'y': 134}, [(6, 6, '0xc64')])
+   (2, '0xb4', 17, {'slot': 10, 'stub_off': 4618, 'y': 178}, [(6, 6, '0x57c')])
+   (2, '0x10c', 1, {'slot': 10, 'stub_off': 4706, 'y': 222}, [(6, 6, '0x720')])
+   (2, '0x164', 12, {'slot': 10, 'stub_off': 4596, 'y': 310}, [(6, 6, '0x20c')])
+   (2, '0x190', 23, {'slot': 10, 'stub_off': 4552, 'y': 398}, [(6, 6, '0xd98')])
+   (2, '0x1bc', 21, {'slot': 10, 'stub_off': 4640, 'y': 442}, [(6, 6, '0x1034')])
+   (2, '0x1e8', 13, {'slot': 10, 'stub_off': 4574, 'y': 486}, [(6, 6, '0x4')])
+ call {('target_thunk_same_seg', False): 50, ('target_thunk_same_seg', True): 12}
+ 1675/161e argb [(('0x161e', 'argb', 4), 11), (('0x1675', 'argb', 4), 1), (('0x1675', 'argb', 6), 25), (('0x1675', 'argb', 8), 65), (('0x1675', 'argb', 20), 2)]
+ call argb vs (d9,d7,d0,cx4000) top [((4, 0, 8, 4, False), 1)]
+  descseg2 reloc targets Counter({(2, 2): 68, (2, 6): 62, (2, 3): 5, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 2): 7, (2, 3): 7, (2, 4): 2, (2, 5): 1})
+
+== APHVB423 thunks=37 stubs=37 stub==thunk 37 desc=39
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 5, 0)): 0, (True, True): 37, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 6, 0)): 0}
+ handler {('ncand', 1): 16, ('y_in_cand_seg', False): 16}
+   (2, '0x1b0', 12, {'slot': 10, 'stub_off': 5258, 'y': 86}, [(5, 5, '0xb36')])
+   (2, '0x1b0', 12, {'slot': 30, 'stub_off': 5302, 'y': 474}, [(5, 5, '0xcac')])
+   (2, '0x1f8', 6, {'slot': 10, 'stub_off': 5126, 'y': 494}, [(5, 5, '0x89a')])
+   (2, '0x24c', 4, {'slot': 10, 'stub_off': 5104, 'y': 546}, [(5, 5, '0x1c4')])
+   (2, '0x2f4', 1, {'slot': 10, 'stub_off': 212, 'y': 630}, [(5, 5, '0x548')])
+   (2, '0x348', 8, {'slot': 10, 'stub_off': 5170, 'y': 798}, [(5, 5, '0x248a')])
+   (2, '0x39c', 1, {'slot': 10, 'stub_off': 348, 'y': 882}, [(5, 5, '0x488')])
+   (2, '0x3f0', 2, {'slot': 10, 'stub_off': 5214, 'y': 966}, [(5, 5, '0x208')])
+ call {('target_thunk_same_seg', False): 60}
+ 1675/161e argb [(('0x161e', 'argb', 4), 3), (('0x161e', 'argb', 12), 10), (('0x161e', 'argb', 16), 35), (('0x161e', 'argb', 20), 36), (('0x1675', 'argb', 4), 4), (('0x1675', 'argb', 6), 12), (('0x1675', 'argb', 8), 103), (('0x1675', 'argb', 10), 11), (('0x1675', 'argb', 12), 3), (('0x1675', 'argb', 20), 7), (('0x1675', 'argb', 24), 1), (('0x1675', 'argb', 26), 7)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 5): 65, (2, 2): 47, (2, 3): 8, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 3): 10, (2, 2): 7, (2, 4): 5, (2, 5): 1})
+
+== RUMMY516 thunks=191 stubs=191 stub==thunk 191 desc=280
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 10, 0)): 0, (True, True): 191, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 23, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 18, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 20, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 37, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 21, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 38, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 29, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 32, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 14, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 15, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 31, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 24, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 17, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 13, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 28, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 11, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 39, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 27, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 12, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 16, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 22, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 34, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 19, 0)): 0}
+ handler {('ncand', 1): 157, ('y_in_cand_seg', False): 157}
+   (2, '0xc', 44, {'slot': 10, 'stub_off': 10322, 'y': 2826}, [(25, 10, '0x598')])
+   (2, '0x64', 28, {'slot': 10, 'stub_off': 10234, 'y': 65535}, [(25, 10, '0x3e0')])
+   (2, '0xbc', 26, {'slot': 10, 'stub_off': 9904, 'y': 142}, [(25, 10, '0x188')])
+   (2, '0x114', 38, {'slot': 10, 'stub_off': 10366, 'y': 230}, [(25, 10, '0x688')])
+   (2, '0x140', 31, {'slot': 10, 'stub_off': 9552, 'y': 318}, [(25, 10, '0x548')])
+   (2, '0x16c', 32, {'slot': 10, 'stub_off': 10278, 'y': 362}, [(25, 10, '0x4d0')])
+   (2, '0x198', 47, {'slot': 10, 'stub_off': 9838, 'y': 406}, [(25, 10, '0x228')])
+   (2, '0x1c4', 57, {'slot': 10, 'stub_off': 9706, 'y': 450}, [(25, 10, '0x408')])
+ call {('target_thunk_same_seg', False): 768}
+ 1675/161e argb [(('0x161e', 'argb', 4), 16), (('0x161e', 'argb', 8), 13), (('0x161e', 'argb', 20), 1), (('0x1675', 'argb', 4), 31), (('0x1675', 'argb', 6), 226), (('0x1675', 'argb', 8), 728), (('0x1675', 'argb', 10), 143), (('0x1675', 'argb', 12), 21), (('0x1675', 'argb', 20), 4), (('0x1675', 'argb', 24), 1), (('0x1675', 'argb', 72), 1)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 186, (2, 25): 46, (2, 3): 38, (2, 18): 35, (2, 10): 14, (2, 6): 14, (2, 11): 9, (2, 13): 8, (2, 16): 1, (2, 14): 1, (2, 23): 1, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 2): 42, (2, 25): 38, (2, 10): 26, (2, 6): 24, (2, 3): 22, (2, 11): 11, (2, 13): 6, (2, 18): 4})
+  descseg4 reloc targets Counter({(2, 25): 85, (2, 18): 40, (2, 11): 20, (2, 13): 17, (2, 10): 16, (2, 2): 4, (2, 3): 4})
+  descseg6 reloc targets Counter({(2, 6): 55, (2, 10): 24, (2, 7): 10, (2, 4): 8, (2, 3): 5, (2, 11): 3, (2, 2): 2, (2, 5): 1, (2, 8): 1, (2, 9): 1})
+
+== GINRUM16 thunks=209 stubs=209 stub==thunk 209 desc=314
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 12, 0)): 0, (True, True): 209, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 27, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 20, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 11, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 32, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 36, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 22, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 30, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 40, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 14, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 15, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 16, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 25, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 35, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 33, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 41, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 18, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 29, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 13, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 31, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 17, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 19, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 37, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 21, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 26, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 39, 0)): 0}
+ handler {('ncand', 1): 139, ('y_in_cand_seg', False): 168, ('ncand', 2): 29}
+   (2, '0xc', 26, {'slot': 10, 'stub_off': 8090, 'y': 2826}, [(28, 11, '0x614')])
+   (2, '0x90', 28, {'slot': 10, 'stub_off': 8420, 'y': 65535}, [(28, 11, '0x22c')])
+   (2, '0xbc', 50, {'slot': 10, 'stub_off': 8442, 'y': 186}, [(28, 11, '0x13c')])
+   (2, '0xe8', 29, {'slot': 10, 'stub_off': 7782, 'y': 230}, [(28, 11, '0x7cc')])
+   (2, '0x114', 52, {'slot': 10, 'stub_off': 7672, 'y': 274}, [(28, 11, '0x68c')])
+   (2, '0x140', 53, {'slot': 10, 'stub_off': 7980, 'y': 318}, [(28, 11, '0x72c')])
+   (2, '0x16c', 56, {'slot': 10, 'stub_off': 8530, 'y': 362}, [(28, 11, '0x27c')])
+   (2, '0x198', 42, {'slot': 10, 'stub_off': 7760, 'y': 406}, [(28, 11, '0x4fc')])
+ call {('target_thunk_same_seg', False): 818}
+ 1675/161e argb [(('0x161e', 'argb', 4), 18), (('0x161e', 'argb', 8), 14), (('0x161e', 'argb', 20), 1), (('0x1675', 'argb', 4), 30), (('0x1675', 'argb', 6), 255), (('0x1675', 'argb', 8), 777), (('0x1675', 'argb', 10), 185), (('0x1675', 'argb', 12), 21), (('0x1675', 'argb', 20), 4), (('0x1675', 'argb', 24), 1), (('0x1675', 'argb', 26), 2), (('0x1675', 'argb', 72), 1)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 185, (2, 28): 46, (2, 3): 42, (2, 21): 33, (2, 12): 19, (2, 7): 16, (2, 11): 12, (2, 15): 9, (2, 18): 1, (2, 26): 1, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 3): 53, (2, 2): 40, (2, 28): 38, (2, 7): 25, (2, 11): 20, (2, 12): 14, (2, 21): 10, (2, 15): 6})
+  descseg4 reloc targets Counter({(2, 12): 37, (2, 11): 18, (2, 2): 6, (2, 3): 3})
+  descseg5 reloc targets Counter({(2, 28): 85, (2, 21): 44, (2, 15): 18, (2, 2): 3})
+  descseg7 reloc targets Counter({(2, 7): 59, (2, 11): 24, (2, 8): 12, (2, 4): 9, (2, 3): 3, (2, 5): 3, (2, 12): 3, (2, 2): 2, (2, 6): 1, (2, 9): 1, (2, 10): 1})
+
+== TDEMO40 thunks=19 stubs=19 stub==thunk 19 desc=21
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 4, 0)): 0, (True, True): 19}
+ handler {('ncand', 1): 17, ('y_in_cand_seg', False): 17}
+   (2, '0x7c', 6, {'slot': 10, 'stub_off': 3550, 'y': 50}, [(4, 4, '0x3ea')])
+   (2, '0xd0', 18, {'slot': 10, 'stub_off': 3682, 'y': 166}, [(4, 4, '0xaf6')])
+   (2, '0x124', 8, {'slot': 10, 'stub_off': 3528, 'y': 250}, [(4, 4, '0x802')])
+   (2, '0x178', 9, {'slot': 10, 'stub_off': 3506, 'y': 334}, [(4, 4, '0x53e')])
+   (2, '0x1cc', 1, {'slot': 10, 'stub_off': 3660, 'y': 418}, [(4, 4, '0xce')])
+   (2, '0x220', 5, {'slot': 10, 'stub_off': 3572, 'y': 502}, [(4, 4, '0x69e')])
+   (2, '0x274', 2, {'slot': 10, 'stub_off': 3638, 'y': 586}, [(4, 4, '0x13c')])
+   (2, '0x2c8', 17, {'slot': 10, 'stub_off': 3704, 'y': 670}, [(4, 4, '0x8ee')])
+ call {('target_thunk_same_seg', False): 187}
+ 1675/161e argb [(('0x1675', 'argb', 4), 2), (('0x1675', 'argb', 6), 2), (('0x1675', 'argb', 8), 87), (('0x1675', 'argb', 10), 65), (('0x1675', 'argb', 24), 31), (('0x1675', 'argb', 26), 33)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 4): 40, (2, 2): 26, (2, 3): 3, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 3): 5, (2, 2): 4})
+
+== T1VB416 thunks=2 stubs=2 stub==thunk 2 desc=4
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 5, 0)): 0, (True, True): 2}
+ handler {('ncand', 1): 2, ('y_in_cand_seg', False): 2}
+   (2, '0x114', 3, {'slot': 10, 'stub_off': 60, 'y': 204}, [(5, 5, '0x20')])
+   (2, '0x168', 4, {'slot': 10, 'stub_off': 82, 'y': 318}, [(5, 5, '0x13ca')])
+ call {}
+ 1675/161e argb []
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 11, (2, 5): 8, (3, 1): 1, (2, 4): 1})
+  descseg4 reloc targets Counter({(2, 4): 3, (2, 2): 2, (2, 3): 1})
+
+== T2VB416 thunks=2 stubs=2 stub==thunk 2 desc=4
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 5, 0)): 0, (True, True): 2}
+ handler {('ncand', 1): 2, ('y_in_cand_seg', False): 2}
+   (2, '0x114', 3, {'slot': 10, 'stub_off': 60, 'y': 204}, [(5, 5, '0x20')])
+   (2, '0x168', 4, {'slot': 10, 'stub_off': 82, 'y': 318}, [(5, 5, '0x13f6')])
+ call {}
+ 1675/161e argb []
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 11, (2, 5): 8, (3, 1): 1, (2, 4): 1})
+  descseg4 reloc targets Counter({(2, 4): 3, (2, 2): 2, (2, 3): 1})
+
+== fishoot thunks=3 stubs=3 stub==thunk 3 desc=9
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 4, 0)): 0, (True, True): 3}
+ handler {('ncand', 1): 2, ('y_in_cand_seg', False): 2}
+   (2, '0x40', 6, {'slot': 10, 'stub_off': 108, 'y': 65535}, [(4, 4, '0x1dda')])
+   (2, '0x228', 1, {'slot': 62, 'stub_off': 86, 'y': 106}, [(4, 4, '0xfda')])
+ call {('target_thunk_same_seg', False): 26}
+ 1675/161e argb [(('0x1675', 'argb', 8), 17), (('0x1675', 'argb', 10), 4), (('0x1675', 'argb', 26), 1), (('0x1675', 'argb', 128), 11)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 12, (2, 4): 7, (2, 3): 2, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 3): 4, (2, 2): 4})
+
+== ctltk16 thunks=36 stubs=36 stub==thunk 36 desc=15
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 6, 0)): 0, (True, True): 36, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 7, 0)): 0}
+ handler {('ncand', 1): 20, ('y_in_cand_seg', False): 20}
+   (2, '0x38', 1, {'slot': 10, 'stub_off': 98, 'y': 7318}, [(6, 6, '0x1ec')])
+   (2, '0xc0', 5, {'slot': 10, 'stub_off': 6666, 'y': 190}, [(6, 6, '0x444')])
+   (2, '0xc0', 5, {'slot': 26, 'stub_off': 6952, 'y': 234}, [(6, 6, '0x5e6')])
+   (2, '0xc0', 5, {'slot': 34, 'stub_off': 6974, 'y': 250}, [(6, 6, '0x4cc')])
+   (2, '0x104', 6, {'slot': 10, 'stub_off': 6886, 'y': 258}, [(6, 6, '0x1968')])
+   (2, '0x104', 6, {'slot': 26, 'stub_off': 6908, 'y': 302}, [(6, 6, '0x676')])
+   (2, '0x104', 6, {'slot': 34, 'stub_off': 6930, 'y': 318}, [(6, 6, '0x554')])
+   (2, '0x148', 4, {'slot': 10, 'stub_off': 6600, 'y': 326}, [(6, 6, '0x2ff6')])
+ call {('target_thunk_same_seg', True): 2, ('target_thunk_same_seg', False): 69}
+ 1675/161e argb [(('0x161e', 'argb', 4), 1), (('0x161e', 'argb', 8), 1), (('0x161e', 'argb', 12), 1), (('0x1675', 'argb', 4), 12), (('0x1675', 'argb', 6), 9), (('0x1675', 'argb', 8), 131), (('0x1675', 'argb', 10), 24), (('0x1675', 'argb', 12), 29), (('0x1675', 'argb', 20), 6), (('0x1675', 'argb', 24), 15), (('0x1675', 'argb', 26), 12), (('0x1675', 'argb', 56), 3)]
+ call argb vs (d9,d7,d0,cx4000) top [((4, 0, 8, 4, True), 1)]
+  descseg2 reloc targets Counter({(2, 6): 66, (2, 2): 22, (2, 3): 7, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 3): 9, (2, 2): 6, (2, 4): 2, (2, 6): 1, (2, 5): 1})
+
+== SETUP1 thunks=58 stubs=58 stub==thunk 58 desc=51
+ stub A/B match {('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 7, 0)): 0, (True, True): 58, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 9, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 11, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 8, 0)): 0, ('A==cx', True, 'B==desc', True, 'Cchain', (2, 0, 10, 0)): 0}
+ handler {('ncand', 1): 25, ('y_in_cand_seg', False): 25}
+   (2, '0x1cc', 3, {'slot': 10, 'stub_off': 4082, 'y': 128}, [(7, 7, '0x3182')])
+   (2, '0x214', 1, {'slot': 10, 'stub_off': 4016, 'y': 502}, [(7, 7, '0x1122')])
+   (2, '0x268', 4, {'slot': 10, 'stub_off': 4128, 'y': 65535}, [(8, 7, '0x181e')])
+   (2, '0x2bc', 2, {'slot': 10, 'stub_off': 4038, 'y': 574}, [(7, 8, '0x34cc')])
+   (2, '0x310', 3, {'slot': 14, 'stub_off': 9592, 'y': 742}, [(7, 7, '0x74a')])
+   (2, '0x364', 1, {'slot': 10, 'stub_off': 9614, 'y': 830}, [(7, 7, '0xce4')])
+   (2, '0x3b8', 6, {'slot': 10, 'stub_off': 4150, 'y': 658}, [(8, 7, '0x394')])
+   (2, '0x40c', 2, {'slot': 10, 'stub_off': 596, 'y': 910}, [(7, 7, '0x304')])
+ call {('target_thunk_same_seg', False): 182}
+ 1675/161e argb [(('0x161e', 'argb', 4), 12), (('0x161e', 'argb', 8), 6), (('0x161e', 'argb', 12), 24), (('0x161e', 'argb', 16), 5), (('0x1675', 'argb', 4), 12), (('0x1675', 'argb', 6), 15), (('0x1675', 'argb', 8), 215), (('0x1675', 'argb', 10), 22), (('0x1675', 'argb', 12), 1), (('0x1675', 'argb', 20), 6), (('0x1675', 'argb', 24), 1), (('0x1675', 'argb', 26), 9), (('0x1675', 'argb', 56), 3)]
+ call argb vs (d9,d7,d0,cx4000) top []
+  descseg2 reloc targets Counter({(2, 2): 59, (2, 7): 44, (2, 8): 14, (2, 4): 13, (3, 1): 1})
+  descseg3 reloc targets Counter({(2, 8): 20, (2, 7): 20, (2, 2): 3})
+  descseg4 reloc targets Counter({(2, 4): 20, (2, 10): 9, (2, 2): 8, (2, 5): 6, (2, 3): 3, (2, 9): 3, (2, 6): 1})

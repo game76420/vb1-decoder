@@ -1,0 +1,268 @@
+
+== 3f56 sem=('obj_obtain', 'obtain object (helper)', '推定') oplen=[(0, 0)]
+  3f56: mov    di,0x3f5c
+  3f59: jmp    0x110c
+  3f5c: call   0xcd83
+  3f5f: mov    bx,es
+  3f61: add    dx,bx
+  3f63: mov    WORD PTR [bp-0x30],dx
+  3f66: mov    WORD PTR [bp-0x32],ax
+  3f69: add    si,0x2
+  3f6c: jmp    WORD PTR [si-0x2]
+
+== 1234 sem=('obj_obtain', 'obtain object (helper)', '推定') oplen=[(0, 0)]
+  1234: mov    di,0x123a
+  1237: jmp    0x110c
+  123a: call   0x1143
+  123d: push   es
+  123e: push   bx
+  123f: add    si,0x2
+  1242: jmp    WORD PTR [si-0x2]
+
+== 1095 sem=('obj_obtain', 'obtain object (helper)', '推定') oplen=[(2, 0)]
+  1095: mov    cx,WORD PTR [si]
+  1097: add    si,0x2
+  109a: call   0xcde6
+  109d: mov    WORD PTR [bp-0x30],dx
+  10a0: mov    WORD PTR [bp-0x32],ax
+  10a3: add    si,0x2
+  10a6: jmp    WORD PTR [si-0x2]
+
+== 2c3f sem=('store_global', 'store global dword', '推定') oplen=[(4, 0)]
+  2c3f: mov    di,WORD PTR [si]
+  2c41: mov    ax,ss:0x32
+  2c45: add    ax,WORD PTR [si+0x2]
+  2c48: mov    es,ax
+  2c4a: pop    WORD PTR es:[di]
+  2c4d: pop    WORD PTR es:[di+0x2]
+  2c51: add    si,0x6
+  2c54: jmp    WORD PTR [si-0x2]
+
+== 14c1 sem=('branch_variant', 'Variant conditional branch', '推定') oplen=[(2, 0)]
+  14c1: xor    cx,cx
+  14c3: mov    ax,WORD PTR [si]
+  14c5: add    ax,si
+  14c7: jmp    0x14d3
+  14c9: mov    cl,0x1
+  14cb: cmp    ax,0xc933
+  14ce: mov    ax,WORD PTR [si]
+  14d0: add    ax,si
+  14d2: xchg   si,ax
+  14d3: pop    di
+  14d4: pop    es
+  14d5: mov    bx,WORD PTR es:[di]
+  14d8: cmp    bx,0x11
+  14db: ja     0x153d
+  14dd: add    bx,bx
+  14df: jmp    WORD PTR cs:[bx+0x149a]
+  14e4: mov    ax,0xd
+  14e7: jmp    0x3dc5
+  14ea: cmp    WORD PTR es:[di+0x8],0x0
+  14ef: jne    0x14f2
+  14f1: xchg   si,ax
+  14f2: add    si,0x4
+  14f5: jmp    WORD PTR [si-0x2]
+
+== 2bec sem=('load_global_float', 'fld Single global', '推定') oplen=[(4, 0)]
+  2bec: mov    di,WORD PTR [si]
+  2bee: mov    ax,ss:0x32
+  2bf2: add    ax,WORD PTR [si+0x2]
+  2bf5: mov    es,ax
+  2bf7: fld    DWORD PTR es:[di]
+  2bfb: add    si,0x6
+  2bfe: jmp    WORD PTR [si-0x2]
+
+== 2c01 sem=('load_global_float', 'fld Double global', '推定') oplen=[(4, 0)]
+  2c01: mov    di,WORD PTR [si]
+  2c03: mov    ax,ss:0x32
+  2c07: add    ax,WORD PTR [si+0x2]
+  2c0a: mov    es,ax
+  2c0c: fld    QWORD PTR es:[di]
+  2c10: add    si,0x6
+  2c13: jmp    WORD PTR [si-0x2]
+
+== 1b26 sem=('variant_byref', 'Variant byref mark', '推定') oplen=[(0, 0)]
+  1b26: pop    di
+  1b27: pop    es
+  1b28: or     WORD PTR es:[di],0x8000
+  1b2d: push   es
+  1b2e: push   di
+  1b2f: add    si,0x2
+  1b32: jmp    WORD PTR [si-0x2]
+
+== 1995 sem=('generic_op', 'handler operation (semantics unresolved)', '推定') oplen=[(0, 0)]
+  1995: lea    di,[bp-0x44]
+  1998: push   di
+  1999: call   0xcefb
+  199c: fld    QWORD PTR ss:[di]
+  19a0: add    si,0x2
+  19a3: jmp    WORD PTR [si-0x2]
+
+== 2d58 sem=('generic_op', 'handler operation (semantics unresolved)', '推定') oplen=[(6, 0)]
+  2d58: mov    di,WORD PTR [si]
+  2d5a: add    di,bp
+  2d5c: mov    cx,WORD PTR [si+0x2]
+  2d5f: mov    dx,WORD PTR [si+0x4]
+  2d62: add    si,0x6
+  2d65: xor    ax,ax
+  2d67: jmp    0x2d7b
+  2d69: mov    di,WORD PTR [si]
+  2d6b: add    di,bp
+  2d6d: mov    cx,WORD PTR [si+0x2]
+  2d70: mov    dx,WORD PTR [si+0x4]
+  2d73: add    si,0x6
+  2d76: mov    ax,WORD PTR [si]
+  2d78: add    si,0x2
+  2d7b: mov    bx,sp
+  2d7d: push   ax
+  2d7e: push   WORD PTR [bp-0x30]
+  2d81: push   WORD PTR [bp-0x32]
+  2d84: push   dx
+  2d85: push   cx
+  2d86: mov    cx,bx
+  2d88: les    bx,DWORD PTR [bp-0x2a]
+  2d8b: push   WORD PTR es:[bx+0x1c4]
+  2d90: push   WORD PTR es:[bx+0x1c2]
+  2d95: mov    bx,cx
+  2d97: push   0x3
+  2d99: push   ss
+  2d9a: push   bx
+
+== 3029 sem=('generic_op', 'handler operation (semantics unresolved)', '推定') oplen=[(4, 0)]
+  3029: mov    di,0x0
+  302c: push   WORD PTR [bp-0x30]
+  302f: push   WORD PTR [bp-0x32]
+  3032: push   WORD PTR [si+0x2]
+  3035: push   WORD PTR [si]
+  3037: add    si,0x2
+  303a: mov    ax,ss
+  303c: mov    ds,ax
+  303e: call   0x9040
+  3041: add    sp,0x8
+  3044: mov    ds,WORD PTR [bp-0xc]
+  3047: mov    cx,ax
+  3049: mov    bx,di
+  304b: xor    ax,ax
+  304d: jmp    0x2e0d
+  3050: mov    di,0x1
+  3053: push   WORD PTR [bp-0x30]
+  3056: push   WORD PTR [bp-0x32]
+  3059: push   WORD PTR [si+0x2]
+  305c: push   WORD PTR [si]
+  305e: add    si,0x4
+  3061: mov    ax,ss
+  3063: mov    ds,ax
+  3065: call   0x9040
+  3068: add    sp,0x8
+  306b: mov    ds,WORD PTR [bp-0xc]
+  306e: mov    cx,ax
+  3070: mov    bx,di
+
+== 29f3 sem=('load_via_ptr_float', 'fld Single via local far ptr', '推定') oplen=[(2, 0)]
+  29f3: mov    di,WORD PTR [si]
+  29f5: les    di,DWORD PTR [bp+di]
+  29f7: fld    DWORD PTR es:[di]
+  29fb: add    si,0x4
+  29fe: jmp    WORD PTR [si-0x2]
+
+== 47c5 sem=('binop', '>', '推定') oplen=[(0, 0)]
+  47c5: pop    dx
+  47c6: pop    cx
+  47c7: xor    ax,ax
+  47c9: cmp    cx,dx
+  47cb: jle    0x47ce
+  47cd: dec    ax
+  47ce: push   ax
+  47cf: add    si,0x2
+  47d2: jmp    WORD PTR [si-0x2]
+
+== 466a sem=('binop', 'float-compare', '推定') oplen=[(0, 0)]
+  466a: push   0x0
+  466c: call   0x3a33:0x25bc
+  4671: add    sp,0xa
+  4674: or     ax,ax
+  4676: jmp    0x4690
+  4678: call   0xc777
+  467b: jmp    0x4690
+  467d: call   0xc785
+  4680: jmp    0x4690
+  4682: call   0xc74c
+  4685: jmp    0x4690
+  4687: call   0xc732
+  468a: jmp    0x4690
+  468c: pop    dx
+  468d: pop    cx
+  468e: cmp    cx,dx
+  4690: mov    ax,0x0
+  4693: jne    0x4696
+  4695: dec    ax
+  4696: push   ax
+  4697: add    si,0x2
+  469a: jmp    WORD PTR [si-0x2]
+
+== 2a76 sem=('discard', 'discard dword stack value', '證實') oplen=[(0, 0)]
+  2a76: add    sp,0x4
+  2a79: add    si,0x2
+  2a7c: jmp    WORD PTR [si-0x2]
+
+== 17f4 sem=('generic_op', 'bounds/range check', '推定') oplen=[(0, 0)]
+  17f4: pop    ax
+  17f5: pop    cx
+  17f6: cwd
+  17f7: cmp    dx,cx
+  17f9: jne    0x17a2
+  17fb: push   ax
+  17fc: add    si,0x2
+  17ff: jmp    WORD PTR [si-0x2]
+
+== 125f sem=('generic_op', 'array element store', '推定') oplen=[(0, 0)]
+  125f: mov    di,0x1265
+  1262: jmp    0x110c
+  1265: add    ax,ax
+  1267: adc    dx,dx
+  1269: add    bx,ax
+  126b: adc    dx,0x0
+  126e: mov    di,0x1273
+  1271: jne    0x1229
+  1273: pop    WORD PTR es:[bx]
+  1276: add    si,0x2
+  1279: jmp    WORD PTR [si-0x2]
+
+== 11e2 sem=('generic_op', 'array element load dword', '推定') oplen=[(0, 0)]
+  11e2: mov    di,0x11e8
+  11e5: jmp    0x110c
+  11e8: add    ax,ax
+  11ea: adc    dx,dx
+  11ec: add    ax,ax
+  11ee: adc    dx,dx
+  11f0: add    bx,ax
+  11f2: adc    dx,0x0
+  11f5: mov    di,0x11fa
+  11f8: jne    0x1229
+  11fa: push   WORD PTR es:[bx+0x2]
+  11fe: push   WORD PTR es:[bx]
+  1201: add    si,0x2
+  1204: jmp    WORD PTR [si-0x2]
+
+== 1077 sem=('generic_op', 'runtime call to Variant local', '推定') oplen=[(2, 0)]
+  1077: mov    ax,ss
+  1079: mov    ds,ax
+  107b: push   0x9c68
+  107e: call   0xfaf:0x320a
+  1083: mov    di,WORD PTR [si]
+  1085: pop    WORD PTR [bp+di+0xc]
+  1088: pop    WORD PTR [bp+di+0xe]
+  108b: add    di,bp
+  108d: push   ss
+  108e: push   di
+  108f: add    si,0x4
+  1092: jmp    WORD PTR [si-0x2]
+
+== 1dca sem=('generic_op', 'release string stack value if nonzero', '推定') oplen=[(0, 0)]
+  1dca: pop    cx
+  1dcb: or     cx,cx
+  1dcd: je     0x1dd5
+  1dcf: push   cx
+  1dd0: call   0x1dbb:0x450
+  1dd5: add    si,0x2
+  1dd8: jmp    WORD PTR [si-0x2]

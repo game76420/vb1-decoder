@@ -1,0 +1,328 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -12384,6 +12384,14 @@
+     每欄附 confidence（證實/推定/未解）；缺值欄位為 None，
+     不把預設值冒充解析值。props 原始值保留供判讀。"""
+     props, ok, err = _fp_parse_props(stream, class_name)
++    return _fp_appearance_from_props(props, class_name, ok, err)
++
++
++def _fp_appearance_from_props(props, class_name, ok, err,
++                              font_override=None, tier_cap=None):
++    """v40E：由已解析 props 衍生 appearance（VB4 屬性串流
++    共用；tier_cap="推定" 時證實/預設證實一律降推定/預設推定，
++    font_override 字型物件形證實除外）。"""
+     cls = class_name or ""
+     conf = {}
+     out = {"parse_ok": ok, "parse_error": err,
+@@ -12478,8 +12486,34 @@
+     # Label 高度中位 255 twips。但儲存值含 MS Sans Serif
+     # 8.25/regular 262 例（92 支），序列化非單純等值省略，
+     # 故 font_default 只標推定，font_render 證實僅限解析字型。
++    if font_override:
++        # v40E VB4 Font 物件（名稱/大小/weight 字面儲存，
++        # pid 表＋物件形證實；italic/underline 旗標區未定案
++        # 不猜，僅 bold=weight>=700）
++        _fo = font_override
++        out["font"] = {"name": _fo.get("name"),
++                       "size": _fo.get("size"),
++                       "flag": 1 if _fo.get("bold") else 0,
++                       "bold": bool(_fo.get("bold")),
++                       "italic": False, "underline": False,
++                       "strikethrough": False,
++                       "style_bits": 1 if _fo.get("bold") else 0,
++                       "flag_high": 0,
++                       "weight": _fo.get("weight")}
++        conf["font"] = "證實"
++        conf["font_style"] = "推定"
+     out["font_default"] = None
+-    if out["font"] is None and ok and cls in _FP_FONT_PROP:
++    # v40E: 字型槽 pid12 類別（Label/Check/Option/Frame/
++    # TextBox/ComboBox runtime propmap、SS*/Label3D MODEL
++    # FontName12）缺存同列 font_default 推定（預覽套用；
++    # 分級維持預設推定不計證實，同 v26 定案）
++    if out["font"] is None and ok and (
++            cls in _FP_FONT_PROP or cls in (
++                "Label", "CheckBox", "OptionButton", "Frame",
++                "TextBox", "ComboBox", "PictureBox",
++                "VBX:SSCommand",
++                "VBX:SSCheck", "VBX:SSOption", "VBX:SSFrame",
++                "VBX:Label3D")):
+         out["font_default"] = {
+             "name": "MS Sans Serif", "size": 8.25, "flag": 0,
+             "bold": False, "italic": False, "underline": False,
+@@ -12781,6 +12815,102 @@
+         str(pid): _fp_color_hex(props[pid])
+         for pid in (18, 19, 21, 22, 23, 24, 35)
+         if cls == "VBX:MhThreed" and pid in props}
++    # v40E: Mh3dCalendar 顏色槽（MHGCAL.VBX MODEL 名表證實：
++    # BorderColor27/FillColor29/LightColor31/ShadowColor32/
++    # TextColor33/HighColor43/HighBackColor67，type Color）。
++    # ForeColor13 缺存時文字色=TextColor33 已存值證實；
++    # BackColor2 缺存時底色以 FillColor29 近似（語意推定）。
++    if cls == "VBX:Mh3dCalendar":
++        if out.get("fore_color") is None and 33 in props:
++            out["fore_color"] = _fp_color_hex(props[33])
++            out["fore_color_raw"] = props[33]
++            out["fore_color_default"] = None
++            out["fore_color_source"] = "stored-textcolor33"
++            conf["fore_color"] = base
++        if out.get("back_color") is None and 29 in props:
++            out["back_color"] = _fp_color_hex(props[29])
++            out["back_color_raw"] = props[29]
++            out["back_color_default"] = None
++            out["back_color_source"] = "stored-fillcolor29"
++            conf["back_color"] = "推定"
++        for _fld, _pid in (("border_color", 27),
++                           ("light_color", 31),
++                           ("shadow_color", 32),
++                           ("high_color", 43),
++                           ("high_back_color", 67)):
++            if _pid in props:
++                out[_fld] = _fp_color_hex(props[_pid])
++                out[_fld + "_raw"] = props[_pid]
++                conf[_fld] = base
++    # v40E: GRAPH Background35/Foreground51 palette enum
++    # （GRAPH.VBX MODEL 名表＋enum 字串靜態提取：0 Black/
++    # 1 Blue/2 Green/3 Cyan/4 Red/5 Magenta/6 Brown/
++    # 7 Light Gray/8 Dark Gray/9 Light Blue/10 Light Green/
++    # 11 Light Cyan/12 Light Red/13 Light Magenta/14 Yellow/
++    # 15 White，Foreground 16=Undefined；MODEL 預設
++    # Background15/Foreground16）。名稱證實、實際 RGB 色階
++    # 為 VGA palette 近似，分級推定不計證實。
++    if cls == "VBX:GRAPH":
++        _pal = [(0, "Black", "#000000"), (1, "Blue", "#0000aa"),
++                (2, "Green", "#00aa00"), (3, "Cyan", "#00aaaa"),
++                (4, "Red", "#aa0000"), (5, "Magenta", "#aa00aa"),
++                (6, "Brown", "#aa5500"),
++                (7, "Light Gray", "#aaaaaa"),
++                (8, "Dark Gray", "#555555"),
++                (9, "Light Blue", "#5555ff"),
++                (10, "Light Green", "#55ff55"),
++                (11, "Light Cyan", "#55ffff"),
++                (12, "Light Red", "#ff5555"),
++                (13, "Light Magenta", "#ff55ff"),
++                (14, "Yellow", "#ffff55"),
++                (15, "White", "#ffffff")]
++        _palmap = {i: (n, h) for i, n, h in _pal}
++        _bg = props.get(35, 15 if ok else None)
++        _fg = props.get(51, 16 if ok else None)
++        out["graph_background"] = _bg
++        out["graph_foreground"] = _fg
++        out["graph_background_name"] = (
++            _palmap.get(_bg, (None, None))[0])
++        out["graph_foreground_name"] = (
++            _palmap.get(_fg, ("Undefined", None))[0]
++            if _fg == 16 else _palmap.get(_fg, (None, None))[0])
++        if _bg in _palmap:
++            out["back_color"] = _palmap[_bg][1]
++            out["back_color_raw"] = _bg
++            out["back_color_default"] = None
++            out["back_color_source"] = (
++                "stored-palette-enum35" if 35 in props
++                else "default-palette-enum35")
++            conf["back_color"] = "推定"
++        if _fg in _palmap:
++            out["fore_color"] = _palmap[_fg][1]
++            out["fore_color_raw"] = _fg
++            out["fore_color_default"] = None
++            out["fore_color_source"] = "stored-palette-enum51"
++            conf["fore_color"] = "推定"
++    # v40E: CSPict BorderEffect29 enum（CSPICT.VBX MODEL
++    # 名表＋enum 字串：0 None/1 Pop/2 Drop，預設 0）
++    if cls == "VBX:CSPict":
++        _be = props.get(29, 0 if ok else None)
++        out["border_effect"] = _be
++        out["border_effect_name"] = {0: "None", 1: "Pop",
++                                      2: "Drop"}.get(_be)
++        out["border_effect_source"] = (
++            "stored" if 29 in props
++            else "default" if ok else "none")
++        conf["border_effect"] = (
++            base if 29 in props
++            else "預設證實" if ok else "未解")
++    if tier_cap:
++        # v40E VB4：pid 語意為 VB3 propmap 同序推定，整體
++        # 降級；font_override 字型物件形證實保留
++        for _k in list(conf):
++            if font_override and _k == "font":
++                continue
++            if conf[_k] == "證實":
++                conf[_k] = tier_cap
++            elif conf[_k] == "預設證實":
++                conf[_k] = "預設" + tier_cap
+     return out
+ 
+ 
+@@ -14205,6 +14335,14 @@
+             and _c.get("class_name") == "VBX:vsInForm"
+             and _app.get("parse_ok")
+             and "28" in _props and "29" in _props)
++        # v40E: CSPict BorderEffect29 enum 已存/預設證實
++        # （0 None/1 Pop/2 Drop，CSPICT.VBX enum 字串）
++        _cspict_effect = bool(
++            not _nd and _c.get("geometry")
++            and _c.get("class_name") == "VBX:CSPict"
++            and _app.get("parse_ok")
++            and (_app.get("confidence") or {}).get(
++                "border_effect") in ("證實", "預設證實"))
+         _bevel_col = bool(
+             not _nd and _c.get("geometry")
+             and _app.get("parse_ok")
+@@ -14217,7 +14355,8 @@
+         _c["border_evidence"] = {
+             "confidence": ("證實" if (_nd or _no_border or _cgbox
+                                       or _bevel_col
+-                                      or _vsinform_frame)
++                                      or _vsinform_frame
++                                      or _cspict_effect)
+                            else "推定"),
+             "basis_band": ("border_not_drawn_irrelevant" if _nd
+                            else "border_no_border_property_"
+@@ -14226,6 +14365,8 @@
+                                 "stored_proven" if _cgbox
+                            else "border_vsinform_frame_stored_"
+                                 "proven" if _vsinform_frame
++                           else "border_cspict_effect_stored_"
++                                "proven" if _cspict_effect
+                            else "border_bevel_colors_stored_"
+                                 "proven" if _bevel_col
+                            else "border_render_as_classified"),
+@@ -23692,13 +23833,61 @@
+                             "屬性 propmap 未解"}
+             if geom is None:
+                 geom = _geom255
++        # v40E: VB4 appearance 衍生（顏色/邊框/Visible/字型
++        # 等欄位供預覽繪製；pid 語意 VB3 propmap 同序推定
++        # 整體降級，Font 物件形證實，見 _fp_appearance_
++        # from_props tier_cap）
++        if class_name and not class_name.startswith("未知"):
++            _app = _fp_appearance_from_props(
++                _parsed["props"], class_name,
++                _parsed["parse_ok"], _parsed["error"],
++                font_override=_parsed["font"], tier_cap="推定")
++            _app["error"] = _parsed["error"]
++        else:
++            _app = {"props": {}, "parse_ok": False,
++                    "error": "unknown-class"}
++        # v40E: Line 端點正規化（同 VB1-3：geometry=
++        # [minx,miny,|dx|,|dy|]、line_points 原端點證實；
++        # 舊版 dx/dy 零/負使預覽 38 支 Line 全被丟棄）
++        _line_points = None
++        if class_name == "Line" and geom:
++            _x1, _y1 = geom[0], geom[1]
++            _x2, _y2 = geom[0] + geom[2], geom[1] + geom[3]
++            _line_points = [_x1, _y1, _x2, _y2]
++            geom = [min(_x1, _x2), min(_y1, _y2),
++                    abs(geom[2]), abs(geom[3])]
+         menu = None
+         if class_name == "Menu":
+             # ff03 caption 後：07 ffff=有子選單、06 ffff=分隔線
+             tail = props[2 + 2 + len(cap or "") + 1:] if cap else props
++            _mp = _parsed["props"]
+             menu = {"caption": cap,
+-                    "has_children": tail[:3] == b"\x07\xff\xff",
+-                    "separator": cap == "-"}
++                    "has_children": bool(
++                        tail[:3] == b"\x07\xff\xff"
++                        or _mp.get(7)),
++                    "separator": cap == "-" or bool(_mp.get(6)),
++                    # v40E: 選單狀態欄（pid2 Visible/4 Checked/
++                    # 5 Enabled/8 Shortcut/11 WindowList/
++                    # 12 HelpContextID，VB3 Menu 表同序推定）
++                    "visible": bool(_mp[2]) if 2 in _mp else True,
++                    "visible_confidence": (
++                        "推定" if 2 in _mp else "預設推定"),
++                    "enabled": bool(_mp[5]) if 5 in _mp else True,
++                    "enabled_confidence": (
++                        "推定" if 5 in _mp else "預設推定"),
++                    "checked": bool(_mp.get(4)),
++                    "checked_confidence": (
++                        "推定" if 4 in _mp else "預設推定"),
++                    "shortcut_code": _mp.get(8),
++                    "shortcut": _fp_shortcut_name(_mp.get(8)),
++                    "shortcut_confidence": (
++                        "推定" if 8 in _mp else "預設推定"),
++                    "caption_absent": cap is None,
++                    "window_list": (bool(_mp[11])
++                                    if 11 in _mp else None),
++                    "help_context_id": _mp.get(12),
++                    "unknown_tail": (None if _parsed["parse_ok"]
++                                     else _parsed["error"])}
+         control_records.append({
+             "index": r["index"], "array_index": r["array_index"],
+             "mark": r["mark"], "sub": r["sub"], "name": cname,
+@@ -23710,16 +23899,22 @@
+             "class_guess": class_name, "class_code": class_code,
+             "geometry": geom,
+             "geometry_source": "vb4-geom-pid（證實）" if geom else None,
+-            "geometry_evidence": None, "outside_form": False,
++            "geometry_evidence": (
++                {"confidence": "證實", "kind": "vb4-geom-pid",
++                 "basis": "VB4 屬性串流幾何 pid 循序解析"
++                          "（第三十九輪 B）"}
++                if geom else
++                {"confidence": "未解", "kind": "vb4-geom-absent",
++                 "basis": "幾何 pid 缺存，預設未定案"}),
++            "outside_form": False,
++            "line_points": _line_points,
+             "menu": menu, "vbx": _vbx,
+             "pops_before": r.get("pops_before") or 0,
+             "parent_pos": r.get("parent_pos"),
+             "depth": r.get("depth", 0),
+             "pictures": pics, "picture_mode": None,
+             "font": _parsed["font"], "font_detail": _parsed["font"],
+-            "appearance": {"props": {str(k): (list(v) if isinstance(v, tuple) else v) for k, v in _parsed["props"].items()},
+-                           "parse_ok": _parsed["parse_ok"],
+-                           "error": _parsed["error"]},
++            "appearance": _app,
+             "z_index": len(control_records),
+             "record_off": seg_off + r["off"]})
+         controls.append(cname or "")
+@@ -23731,13 +23926,20 @@
+         _c["menu_level"] = _lv
+         _c["menu_parent"] = (_menus[_par]["name"]
+                              if _par is not None else None)
++    _form_app = _fp_appearance_from_props(
++        _head_parsed["props"], "Form", _head_parsed["parse_ok"],
++        _head_parsed["error"], font_override=_head_parsed["font"],
++        tier_cap="推定")
++    _form_app["error"] = _head_parsed["error"]
+     return {
+         "name": name, "caption": caption,
+         "caption_source": caption_source,
+-        "geometry": geometry, "geometry_evidence": None,
+-        "appearance": {"props": _form_props,
+-                       "parse_ok": _head_parsed["parse_ok"],
+-                       "error": _head_parsed["error"]},
++        "geometry": geometry,
++        "geometry_evidence": (
++            {"confidence": "證實", "kind": "vb4-form-geom-pid",
++             "basis": "VB4 表單 head 幾何 pid5 循序解析"}
++            if geometry else None),
++        "appearance": _form_app,
+         "font": _head_parsed["font"],
+         "caption_stored": caption is not None,
+         "rcdata_id": None,
+@@ -23808,12 +24010,16 @@
+     ("TextBox", 45): "u8", ("TextBox", 48): "u8",
+     ("FileListBox", 36): "u8", ("FileListBox", 43): "u8",
+ }
+-_VB4_FONT_PIDS = {"Form": {64}, "Label": {37}, "Frame": {25},
+-                  "CommandButton": {29}, "CheckBox": {27},
+-                  "OptionButton": {27}, "TextBox": {46},
+-                  "ComboBox": {42}, "ListBox": {42},
++# v40E 更正（11 支普查 font 物件 dict 所在 pid）：Frame27
++# （舊表 25 誤）、Option29（舊 27 誤）、Check32、List39、
++# File41、Drive30；ComboBox 無已存 font 例，pid 未定不列
++# （結構偵測仍可走）。舊表靠結構偵測整鏈走完、未假走。
++_VB4_FONT_PIDS = {"Form": {64}, "Label": {37}, "Frame": {27},
++                  "CommandButton": {29}, "CheckBox": {32},
++                  "OptionButton": {29}, "TextBox": {46},
++                  "ListBox": {39},
+                   "PictureBox": {57}, "DriveListBox": {30},
+-                  "DirListBox": {31}, "FileListBox": {42}}
++                  "DirListBox": {31}, "FileListBox": {41}}
+ 
+ 
+ def _vb4_parse_font(stream, pos):

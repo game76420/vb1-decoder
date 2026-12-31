@@ -1,0 +1,67 @@
+QUOTEDAY handler reloc {('base_ok', 30): 12, ('handler_thunk_resolved', True): 12}
+  call@6:0x32e argb=4 tgt=0x2c4 words=['0x62b8', '0x7827', '0xe7b3', '0x1f52', '0x6d05', '0x101d'] reloc+2=None reloc0=None bytes=b8 62 27 78 b3 e7 52 1f 05 6d 1d 10 84 32 d2 1d b8 62 27 78 8b e7 52 1f 05 6d 1d 10 84 32 d2 1d
+  call@6:0x368 argb=4 tgt=0x2d0 words=['0x3284', '0x1dd2', '0x62b8', '0x7827', '0xe78b', '0x1f52'] reloc+2=None reloc0=None bytes=84 32 d2 1d b8 62 27 78 8b e7 52 1f 05 6d 1d 10 84 32 d2 1d b8 62 27 78 8f e7 52 1f 05 6d 1d 10
+  call@6:0x3a2 argb=4 tgt=0x2c8 words=['0xe7b3', '0x1f52', '0x6d05', '0x101d', '0x3284', '0x1dd2'] reloc+2=None reloc0=None bytes=b3 e7 52 1f 05 6d 1d 10 84 32 d2 1d b8 62 27 78 8b e7 52 1f 05 6d 1d 10 84 32 d2 1d b8 62 27 78
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 5}
+  desc seg2@0x5c idx=20 guid=0xb2 size=16 link=0x0 c=0
+    03 00 b2 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 14 00 03 00 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20 04 46 00 03 00
+   relocs in desc [('0x2a', (2, 0, 6, 0))]
+  desc seg2@0x88 idx=1 guid=0x72 size=16 link=0x340 c=66
+    03 00 72 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 01 00 03 00 10 00 40 03 42 00 00 00 00 00 00 00 00 00 00 00 00 00 ba 04 86 00 03 00
+   relocs in desc [('0x1a', (2, 0, 2, 0)), ('0x2a', (2, 0, 6, 0))]
+  desc seg2@0xb4 idx=19 guid=0xb2 size=16 link=0x844 c=162
+    03 00 b2 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 13 00 03 00 10 00 44 08 a2 00 00 00 00 00 00 00 00 00 00 00 00 00 8e 04 b2 00 03 00
+   relocs in desc [('0x1a', (2, 0, 2, 0)), ('0x2a', (2, 0, 6, 0))]
+WORDADAY handler reloc {('base_ok', 30): 25, ('handler_thunk_resolved', True): 25}
+  call@6:0x1658 argb=4 tgt=0x2ec words=['0x332c', '0xffa0', '0x1', '0x3deb', '0x3f48', '0x8'] reloc+2=None reloc0=None bytes=2c 33 a0 ff 01 00 eb 3d 48 3f 08 00 00 00 72 37 00 00 f5 3a 02 00 00 00 75 16 14 00 68 02 b4 04
+  call@6:0x167a argb=4 tgt=0x2e8 words=['0x0', '0x0', '0x332c', '0xffa0', '0x1', '0x3deb'] reloc+2=None reloc0=None bytes=00 00 00 00 2c 33 a0 ff 01 00 eb 3d 48 3f 08 00 00 00 72 37 00 00 f5 3a 02 00 00 00 75 16 14 00
+  call@6:0x16e4 argb=4 tgt=0x2c0 words=['0x3d00', '0xc933', '0xa8b8', '0xba03', '0x2b2', '0xb5ea'] reloc+2=None reloc0=None bytes=00 3d 33 c9 b8 a8 03 ba b2 02 ea b5 02 b5 02 00 00 00 00 00 b9 4c 00 3d 33 c9 b8 1a 09 ba c8 02
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 59, ('reloc_tgt+2', None, 'reloc_tgt', 2): 3}
+APHVB423 handler reloc {('base_ok', 30): 16, ('handler_thunk_resolved', True): 16}
+  call@5:0x3090 argb=4 tgt=0x2bc words=['0x4118', '0xffac', '0x3f48', '0x20', '0x0', '0x3772'] reloc+2=None reloc0=None bytes=18 41 ac ff 48 3f 20 00 00 00 72 37 00 00 f5 3a b0 0b d8 02 75 16 08 00 2c 00 30 19 8e 02 6e 22
+  call@5:0x30da argb=4 tgt=0x2b8 words=['0x2051', '0x6', '0x4118', '0xffac', '0x3f48', '0x20'] reloc+2=None reloc0=None bytes=51 20 06 00 18 41 ac ff 48 3f 20 00 00 00 72 37 00 00 f5 3a b0 0b d8 02 75 16 08 00 2c 00 30 19
+  call@6:0xaaa argb=4 tgt=0x2b4 words=['0x226e', '0xff8e', '0xf92', '0x1a', '0x3213', '0x5a'] reloc+2=None reloc0=None bytes=6e 22 8e ff 92 0f 1a 00 13 32 5a 00 69 18 56 39 ff 3e 06 00 75 16 08 00 c4 00 60 19 e6 02 92 0f
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 47, ('reloc_tgt+2', 2, 'reloc_tgt', None): 5, ('call_target_thunk', False): 5, ('reloc_tgt+2', None, 'reloc_tgt', 2): 8}
+RUMMY516 handler reloc {('base_ok', 30): 157, ('handler_thunk_resolved', True): 157}
+  call@23:0x2966 argb=4 tgt=0x2bc words=['0xff48', '0x209b', '0xff4c', '0x3f48', '0xb26', '0x0'] reloc+2=None reloc0=None bytes=48 ff 9b 20 4c ff 48 3f 26 0b 00 00 72 37 00 00 f5 3a 0c 00 00 00 70 16 04 00 b0 02 10 41 a0 ff
+  call@23:0x29ec argb=4 tgt=0x2bc words=['0xff48', '0x209b', '0xff4c', '0x3f48', '0xb26', '0x0'] reloc+2=None reloc0=None bytes=48 ff 9b 20 4c ff 48 3f 26 0b 00 00 72 37 00 00 f5 3a 0c 00 00 00 70 16 04 00 b0 02 10 41 a0 ff
+  call@23:0x2a74 argb=4 tgt=0x2bc words=['0xff48', '0x209b', '0xff4c', '0x3f48', '0xb26', '0x0'] reloc+2=None reloc0=None bytes=48 ff 9b 20 4c ff 48 3f 26 0b 00 00 72 37 00 00 f5 3a 0c 00 00 00 70 16 04 00 b0 02 10 41 a0 ff
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 736, ('reloc_tgt+2', 2, 'reloc_tgt', None): 24, ('call_target_thunk', False): 24, ('reloc_tgt+2', None, 'reloc_tgt', 2): 8}
+  desc seg2@0xc idx=44 guid=0xb2 size=16 link=0x90 c=16246
+    03 00 b2 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 2c 00 03 00 10 00 90 00 76 3f 00 00 00 00 00 00 00 00 00 00 00 00 52 28 0a 0b 09 04
+   relocs in desc [('0x1a', (2, 0, 2, 0)), ('0x2a', (2, 0, 25, 0))]
+  desc seg2@0x64 idx=28 guid=0xb2 size=16 link=0x2f8 c=74
+    03 00 b2 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 1c 00 03 00 10 00 f8 02 4a 00 00 00 00 00 00 00 00 00 00 00 00 00 fa 27 ff ff 03 00
+   relocs in desc [('0x1a', (2, 0, 2, 0)), ('0x2a', (2, 0, 25, 0))]
+  desc seg2@0x90 idx=30 guid=0xb2 size=16 link=0xe8 c=126
+    03 00 b2 16 89 e9 da 45 1b 10 b1 76 08 00 2b 33 6f 60 1e 00 03 00 10 00 e8 00 7e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00
+   relocs in desc [('0x1a', (2, 0, 2, 0))]
+GINRUM16 handler reloc {('base_ok', 30): 168, ('handler_thunk_resolved', True): 168}
+  call@27:0xdba argb=4 tgt=0x2bc words=['0x33cd', '0x33b2', '0x148b', '0x33a', '0x3223', '0x2c2b'] reloc+2=None reloc0=None bytes=cd 33 b2 33 8b 14 3a 03 23 32 2b 2c b2 02 00 00 23 32 c4 20 a0 ff 47 20 ac ff 2b 2c b0 02 00 00
+  call@27:0xe40 argb=4 tgt=0x2bc words=['0x33cd', '0x33b2', '0x148b', '0x33a', '0x3223', '0x2c2b'] reloc+2=None reloc0=None bytes=cd 33 b2 33 8b 14 3a 03 23 32 2b 2c b2 02 00 00 23 32 c4 20 a0 ff 47 20 ac ff 2b 2c b0 02 00 00
+  call@27:0xec8 argb=4 tgt=0x2bc words=['0x33cd', '0x33b2', '0x148b', '0x33a', '0x3223', '0x2c2b'] reloc+2=None reloc0=None bytes=cd 33 b2 33 8b 14 3a 03 23 32 2b 2c b2 02 00 00 23 32 c4 20 a0 ff 47 20 ac ff 2b 2c b0 02 00 00
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 741, ('reloc_tgt+2', 3, 'reloc_tgt', None): 8, ('reloc_tgt+2', 2, 'reloc_tgt', None): 41, ('call_target_thunk', False): 41, ('reloc_tgt+2', None, 'reloc_tgt', 3): 8, ('reloc_tgt+2', None, 'reloc_tgt', 2): 20}
+TDEMO40 handler reloc {('base_ok', 30): 17, ('handler_thunk_resolved', True): 17}
+  call@4:0xf42 argb=4 tgt=0x2fc words=['0x4', '0x2fc', '0x4110', '0xffac', '0x3eff', '0xffac'] reloc+2=None reloc0=None bytes=04 00 fc 02 10 41 ac ff ff 3e ac ff 75 16 08 00 e0 00 00 00 88 02 47 20 aa ff aa 1a 8a ff f6 32
+  call@4:0xf90 argb=4 tgt=0x2fc words=['0x4', '0x2fc', '0x4110', '0xffac', '0x3eff', '0xffac'] reloc+2=None reloc0=None bytes=04 00 fc 02 10 41 ac ff ff 3e ac ff 75 16 08 00 e0 00 00 00 88 02 47 20 aa ff aa 1a 8a ff f6 32
+  call@4:0xfbc argb=4 tgt=0x2fc words=['0x4', '0x2fc', '0x4110', '0xffac', '0x3eff', '0xffac'] reloc+2=None reloc0=None bytes=04 00 fc 02 10 41 ac ff ff 3e ac ff 75 16 08 00 e0 00 00 00 88 02 47 20 aa ff aa 1a 8a ff f6 32
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 184, ('reloc_tgt+2', None, 'reloc_tgt', 2): 3}
+T1VB416 handler reloc {('base_ok', 30): 2, ('handler_thunk_resolved', True): 2}
+ call {}
+T2VB416 handler reloc {('base_ok', 30): 2, ('handler_thunk_resolved', True): 2}
+ call {}
+fishoot handler reloc {('base_ok', 30): 2, ('handler_thunk_resolved', True): 2}
+  call@4:0x48a argb=4 tgt=0x2b4 words=['0x388d', '0x6', '0x1dc', '0x2330', '0xfef8', '0xfeb0'] reloc+2=None reloc0=None bytes=8d 38 06 00 dc 01 30 23 f8 fe b0 fe 2c 33 fc fe 00 00 ec 44 06 00 9c 01 2c 33 fc fe 00 00 ec 44
+  call@4:0x52c argb=4 tgt=0x2b0 words=['0x1de', '0x444e', '0x388d', '0x6', '0x1dc', '0x2330'] reloc+2=None reloc0=None bytes=de 01 4e 44 8d 38 06 00 dc 01 30 23 f8 fe b0 fe 2c 33 fc fe 00 00 ec 44 06 00 9c 01 2c 33 fc fe
+  call@4:0x566 argb=4 tgt=0x2bc words=['0xfef8', '0xfeb0', '0x332c', '0xfefc', '0x0', '0x44ec'] reloc+2=None reloc0=None bytes=f8 fe b0 fe 2c 33 fc fe 00 00 ec 44 06 00 9c 01 2c 33 fc fe 00 00 ec 44 06 00 bc 01 69 10 04 00
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 26}
+ctltk16 handler reloc {('base_ok', 30): 20, ('handler_thunk_resolved', True): 20}
+  call@6:0x27e6 argb=4 tgt=0x2b4 words=['0xb9', '0x3d40', '0xc933', '0x6cb8', '0xba0a', '0x272'] reloc+2=None reloc0=None bytes=b9 00 40 3d 33 c9 b8 6c 0a ba 72 02 ea 6f 00 6f 00 00 00 00 00 00 b9 00 40 3d 33 c9 b8 4c 16 ba
+  call@6:0x2852 argb=4 tgt=0x2b0 words=['0x0', '0x0', '0xb9', '0x3d40', '0xc933', '0x6cb8'] reloc+2=None reloc0=None bytes=00 00 00 00 b9 00 40 3d 33 c9 b8 6c 0a ba 72 02 ea 6f 00 6f 00 00 00 00 00 00 b9 00 40 3d 33 c9
+  call@6:0x29ac argb=4 tgt=0x2b8 words=['0xc933', '0x6cb8', '0xba0a', '0x272', '0x6fea', '0x6f00'] reloc+2=None reloc0=None bytes=33 c9 b8 6c 0a ba 72 02 ea 6f 00 6f 00 00 00 00 00 00 b9 00 40 3d 33 c9 b8 4c 16 ba be 02 ea c1
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 67, ('reloc_tgt+2', 2, 'reloc_tgt', None): 4, ('call_target_thunk', False): 4}
+SETUP1 handler reloc {('base_ok', 30): 25, ('handler_thunk_resolved', True): 25}
+  call@7:0x3642 argb=4 tgt=0x2b4 words=['0xa', '0x24', '0x1c', '0x1e', '0xa', '0x0'] reloc+2=None reloc0=None bytes=0a 00 24 00 1c 00 1e 00 0a 00 00 00 00 00 10 00 00 00 02 40 00 00 a0 ff 02 00 9c ff 01 00 0c 00
+  call@7:0x369c argb=4 tgt=0x2bc words=['0xa', '0x0', '0x0', '0x10', '0x0', '0x4002'] reloc+2=None reloc0=None bytes=0a 00 00 00 00 00 10 00 00 00 02 40 00 00 a0 ff 02 00 9c ff 01 00 0c 00 00 00 01 00 00 00 8c ff
+  call@7:0x36c8 argb=4 tgt=0x2b8 words=['0x1c', '0x1e', '0xa', '0x0', '0x0', '0x10'] reloc+2=None reloc0=None bytes=1c 00 1e 00 0a 00 00 00 00 00 10 00 00 00 02 40 00 00 a0 ff 02 00 9c ff 01 00 0c 00 00 00 01 00
+ call {('reloc_tgt+2', None, 'reloc_tgt', None): 171, ('reloc_tgt+2', 2, 'reloc_tgt', None): 11, ('call_target_thunk', False): 11}

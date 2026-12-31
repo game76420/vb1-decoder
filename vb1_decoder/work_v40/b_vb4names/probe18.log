@@ -1,0 +1,47 @@
+0x39e Activate nparam 0 pbytes 0 types@ 0x0 [] flag 3
+0x3ac Change nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x3ba Change nparam 0 pbytes 0 types@ 0x0 [] flag 1
+0x3c8 Change nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x3d6 Scroll nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x3e4 Click nparam 0 pbytes 0 types@ 0x0 [] flag 1
+0x3f2 DblClick nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x400 Deactivate nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x40e DragDrop nparam 3 pbytes 6 types@ 0x39c [8, 0, 3] flag 0
+0x41c DragOver nparam 4 pbytes 8 types@ 0x394 [8, 0, 3, 0] flag 0
+0x42a DropDown nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x438 Error nparam 2 pbytes 4 types@ 0x380 [1, 0] flag 1
+0x446 GotFocus nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x454 KeyDown nparam 2 pbytes 4 types@ 0x380 [1, 0] flag 0
+0x462 KeyPress nparam 1 pbytes 2 types@ 0x37e [1] flag 0
+0x470 KeyUp nparam 2 pbytes 4 types@ 0x380 [1, 0] flag 0
+0x47e LinkClose nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x48c LinkError nparam 1 pbytes 2 types@ 0x37e [1] flag 0
+0x49a LinkOpen nparam 1 pbytes 2 types@ 0x37e [1] flag 0
+0x4a8 LinkNotify nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x4b6 Load nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x4c4 LostFocus nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x4d2 MouseMove nparam 4 pbytes 8 types@ 0x388 [1, 0, 1, 0] flag 0
+0x4e0 MouseDown nparam 4 pbytes 8 types@ 0x388 [1, 0, 1, 0] flag 0
+0x4ee MouseUp nparam 4 pbytes 8 types@ 0x388 [1, 0, 1, 0] flag 0
+0x4fc Paint nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x50a PathChange nparam 0 pbytes 0 types@ 0x0 [] flag 1
+0x518 PatternChange nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x526 QueryUnload nparam 2 pbytes 4 types@ 0x380 [1, 0] flag 0
+0x534 Resize nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x542 Reposition nparam 0 pbytes 0 types@ 0x0 [] flag 1
+0x550 LinkExecute nparam 2 pbytes 4 types@ 0x384 [6, 0] flag 1
+0x55e Timer nparam 0 pbytes 0 types@ 0x0 [] flag 0
+0x56c Unload nparam 1 pbytes 2 types@ 0x37e [1] flag 0
+0x57a Validate nparam 2 pbytes 4 types@ 0x380 [1, 0] flag 0
+0x588 Initialize nparam 0 pbytes 0 types@ 0x0 [] flag 1
+0x596 Terminate nparam 0 pbytes 0 types@ 0x0 [] flag 0
+
+0x5a8 ['Click', 'DblClick', 'DragDrop', 'DragOver', 'GotFocus', 'KeyDown', 'KeyPress', 'KeyUp', 'LostFocus', 'MouseDown', 'MouseMove', 'MouseUp', 'LinkError', 'LinkOpen', 'LinkClose', 'LinkNotify', 'Change']
+0x1986 ['Click']
+0x1af0 ['Change']
+0x1af4 ['DblClick']
+0x1afa ['DropDown']
+0x1bc2 ['Change', 'Click']
+0x1c6c ['Change']
+0x1ece ['Click', 'DblClick']
+0x1ee6 ['PathChange', 'PatternChange']
