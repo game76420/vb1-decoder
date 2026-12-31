@@ -1,0 +1,86 @@
+
+=== VB2 handler 0x22da bytes bf 10 00 e8 8d ff eb f1 61 00 bf 10 00 e8 bc fe eb e7 61 00 bf 10 00 e8 50 ff eb dd 62 00 bf 32 00 e8 fa fe eb d3 62 00 bf 32 00 e8 65 ff eb c9 63 00 bf 32 00 e8 94 fe eb bf 63 00 bf 32 00 e8
+    22da:	bf 10 00             	mov    $0x10,%di
+    22dd:	e8 8d ff             	call   0x226d
+    22e0:	eb f1                	jmp    0x22d3
+    22e2:	61                   	popa
+    22e3:	00 bf 10 00          	add    %bh,0x10(%bx)
+    22e7:	e8 bc fe             	call   0x21a6
+    22ea:	eb e7                	jmp    0x22d3
+    22ec:	61                   	popa
+    22ed:	00 bf 10 00          	add    %bh,0x10(%bx)
+    22f1:	e8 50 ff             	call   0x2244
+    22f4:	eb dd                	jmp    0x22d3
+    22f6:	62 00                	bound  %ax,(%bx,%si)
+    22f8:	bf 32 00             	mov    $0x32,%di
+    22fb:	e8 fa fe             	call   0x21f8
+    22fe:	eb d3                	jmp    0x22d3
+    2300:	62 00                	bound  %ax,(%bx,%si)
+    2302:	bf 32 00             	mov    $0x32,%di
+    2305:	e8 65 ff             	call   0x226d
+    2308:	eb c9                	jmp    0x22d3
+    230a:	63 00                	arpl   %ax,(%bx,%si)
+    230c:	bf 32 00             	mov    $0x32,%di
+    230f:	e8 94 fe             	call   0x21a6
+    2312:	eb bf                	jmp    0x22d3
+    2314:	63 00                	arpl   %ax,(%bx,%si)
+    2316:	bf 32 00             	mov    $0x32,%di
+    2319:	e8 28 ff             	call   0x2244
+    231c:	eb b5                	jmp    0x22d3
+    231e:	5e                   	pop    %si
+    231f:	00 55 8b             	add    %dl,-0x75(%di)
+    2322:	ec                   	in     (%dx),%al
+    2323:	9b d9 5e 3a          	fstps  0x3a(%bp)
+    2327:	80 4e 4c 01          	orb    $0x1,0x4c(%bp)
+    232b:	8a 46 3d             	mov    0x3d(%bp),%al
+    232e:	0a c0                	or     %al,%al
+    2330:	79 09                	jns    0x233b
+    2332:	80 4e 4c 10          	orb    $0x10,0x4c(%bp)
+    2336:	24 7f                	and    $0x7f,%al
+    2338:	88                   	.byte 0x88
+    2339:	46                   	inc    %si
+
+=== VB2 handler 0x211b bytes b9 08 00 58 07 83 ec 4c 55 8b dc 51 06 50 16 8d 5f 2c 53 51 93 b8 24 00 e8 94 28 58 8b ec 56 c5 76 2c 8b 34 03 76 30 16 07 8d 7e 04 b9 14 00 f3 a5 08 44 fe 5e b0 00 88 46 4c 36 a1 18 0e 89 46
+    211b:	b9 08 00             	mov    $0x8,%cx
+    211e:	58                   	pop    %ax
+    211f:	07                   	pop    %es
+    2120:	83 ec 4c             	sub    $0x4c,%sp
+    2123:	55                   	push   %bp
+    2124:	8b dc                	mov    %sp,%bx
+    2126:	51                   	push   %cx
+    2127:	06                   	push   %es
+    2128:	50                   	push   %ax
+    2129:	16                   	push   %ss
+    212a:	8d 5f 2c             	lea    0x2c(%bx),%bx
+    212d:	53                   	push   %bx
+    212e:	51                   	push   %cx
+    212f:	93                   	xchg   %ax,%bx
+    2130:	b8 24 00             	mov    $0x24,%ax
+    2133:	e8 94 28             	call   0x49ca
+    2136:	58                   	pop    %ax
+    2137:	8b ec                	mov    %sp,%bp
+    2139:	56                   	push   %si
+    213a:	c5 76 2c             	lds    0x2c(%bp),%si
+    213d:	8b 34                	mov    (%si),%si
+    213f:	03 76 30             	add    0x30(%bp),%si
+    2142:	16                   	push   %ss
+    2143:	07                   	pop    %es
+    2144:	8d 7e 04             	lea    0x4(%bp),%di
+    2147:	b9 14 00             	mov    $0x14,%cx
+    214a:	f3 a5                	rep movsw %ds:(%si),%es:(%di)
+    214c:	08 44 fe             	or     %al,-0x2(%si)
+    214f:	5e                   	pop    %si
+    2150:	b0 00                	mov    $0x0,%al
+    2152:	88 46 4c             	mov    %al,0x4c(%bp)
+    2155:	36 a1 18 0e          	mov    %ss:0xe18,%ax
+    2159:	89 46 02             	mov    %ax,0x2(%bp)
+    215c:	8b c5                	mov    %bp,%ax
+    215e:	36 87 06 f0 01       	xchg   %ax,%ss:0x1f0
+    2163:	89 46 4a             	mov    %ax,0x4a(%bp)
+    2166:	5d                   	pop    %bp
+    2167:	36 8e 06 14 1d       	mov    %ss:0x1d14,%es
+    216c:	36 8e 1e 12 1d       	mov    %ss:0x1d12,%ds
+    2171:	26 ad                	lods   %es:(%si),%ax
+    2173:	ff e0                	jmp    *%ax
+    2175:	36 8b 1e f0 01       	mov    %ss:0x1f0,%bx
+    217a:	3b                   	.byte 0x3b

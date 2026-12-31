@@ -1,0 +1,25 @@
+
+### 0x1077 sem=('generic_op', 'runtime call to Variant local', '推定') info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+  QUOTEDAY seg6@0x0: *1077(generic_op['0x1069'])
+  QUOTEDAY seg6@0x24: *1077(generic_op['0x1069'])
+  WORDADAY seg6@0x0: *1077(generic_op['0x1069'])
+  WORDADAY seg6@0x24: *1077(generic_op['0x1069'])
+  total(thunk no-chains)=20 prev=[('0x21f7', 10), ('0x226e', 2), ('0x220b', 1), ('0xf92', 1)] next=[('0x338', 2), ('0xffff', 2), ('0x16ea', 1), ('0x648', 1), ('0x6', 1), ('0x4', 1)]
+
+### 0x3ac0 sem=None info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+  ctltk16 seg7@0x988: 3af5(load_member_obj['0x1f90', '0x966']) 1675(call_vtable['0x14', '0x20', '0x1b64', '0x98c']) 21f7(release_variant_multi['0x6', '0xfe9e', '0xfebe', '0xfece']) 0f92(bos['0xe']) 209b(push_local_addr['0xffa8']) 3b8c(branch_helper['0xfe72', '0xffba']) 0f92(bos['0x2e']) 209b(push_local_addr['0xff8c']) *3ac0(?['0x1f98', '0x9a8']) 32c8(lit_str['0xa', '0x4', '0x0', '0x654c', '0x7466', '0x0']) 3fa2(store_obj_local_pop['0xfe6e']) 209b(push_local_addr['0xfe6e']) 158b(call_far['0xdc', '0x9ce']) 2214(release_string['0xfe6e'])
+  ctltk16 seg7@0xcd6: 3af5(load_member_obj['0x1fd8', '0xcb4']) 1675(call_vtable['0x14', '0x20', '0x1b64', '0xcda']) 21f7(release_variant_multi['0x6', '0xfe2e', '0xfe3e', '0xfe4e']) 0f92(bos['0xe']) 209b(push_local_addr['0xffa8']) 3b8c(branch_helper['0xfe22', '0xffba']) 0f92(bos['0x2c']) 209b(push_local_addr['0xff8c']) *3ac0(?['0x1fe0', '0xcf4']) 32c8(lit_str['0x8', '0x3', '0x0', '0x6f54', '0x70']) 3fa2(store_obj_local_pop['0xfe6e']) 209b(push_local_addr['0xfe6e']) 158b(call_far['0xdc', '0xd1a']) 2214(release_string['0xfe6e'])
+  total(thunk no-chains)=2 prev=[('0x209b', 2)] next=[('0x32c8', 2)]
+
+### 0x2905 sem=('variant_bool_local', 'runtime_2905', '證實') info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+  SETUP1 seg8@0x2ba4: 212b(current_obj_variant[]) 2f9d(dispatch_get['0xff78', '0x123e', '0x2bbe']) 209b(push_local_addr['0xff64']) 3eff(load_obj_local['0xffa8']) 1675(call_vtable['0x8', '0xe8', '0x1e50', '0x2c10']) 2085(load_local_float['0xff64']) 1aee(variant_store_float['0xff88']) 1b26(variant_byref[]) *2905(variant_bool_local['0xff98']) 21f7(release_variant_multi['0x4', '0xff68', '0xff78']) 14c1(branch_variant['0x6c']) 3eff(load_obj_local['0xffa8']) 2f9d(dispatch_get['0xff68', '0x1228', '0x2bc8']) 212b(current_obj_variant[])
+  SETUP1 seg10@0x3ac: 4107(param_prep['0xff86']) 209b(push_local_addr['0xff8e']) 3b31(?['0xff82', '0x1f90', '0x3ea', '0x58']) 3eff(load_obj_local['0xff8e']) 2f9d(dispatch_get['0xff62', '0x1245', '0x3c2']) 2047(load_local['0xffac']) 1aaa(variant_store['0xff72']) 1b26(variant_byref[]) *2905(variant_bool_local['0xff52']) 21ee(release_variant['0xff62']) 14c1(branch_variant['0x28']) 3eff(load_obj_local['0xff8e']) 2f9d(dispatch_get['0xff52', '0x1245', '0x3da']) 2047(load_local['0xff9a'])
+  total(thunk no-chains)=2 prev=[('0x1b26', 2)] next=[('0x21f7', 1), ('0x21ee', 1)]
+
+### 0x4578 sem=None info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+  APHVB423 seg5@0x1770: 4a34(runtime_call[]) 17f4(convert[]) 20c4(store_local['0xffaa']) 0f92(bos['0x8']) 1474(goto['0xff66']) 0f92(bos['0x10']) 2051(load_local['0xffac']) 1ac8(variant_store['0xff7a']) *4578(?['0x16']) 0f92(bos['0x0']) 1069(exit[])
+  total(thunk no-chains)=1 prev=[('0x1ac8', 1)] next=[('0xf92', 1)]
+
+### 0x1c53 sem=None info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+  fishoot seg4@0xde: 209b(push_local_addr['0xff70']) 332c(lit_var_int['0xff50', '0x19']) 32f6(lit_var_error['0xff40']) 32f6(lit_var_error['0xff30']) 32f6(lit_var_error['0xff20']) 32f6(lit_var_error['0xff10']) 15a8(call_far['0xffff', '0xffff']) 4025(store_obj_local['0xff0c']) *1c53(?[]) 3223(lit_small_int[]) 1869(convert[]) 35dd(binop[]) 1b02(variant_store_float['0xfefc']) 44ec(variant_assign['0x6', '0x1cc'])
+  total(thunk no-chains)=1 prev=[('0x4025', 1)] next=[('0x3223', 1)]

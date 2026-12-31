@@ -1,0 +1,107 @@
+seg4 len=54482 next_count=433
+
+== handler 0x1a12 oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   1a12: mov    ax,ss
+   1a14: mov    ds,ax
+   1a16: call   0x18c7:0x1ef8
+   1a1b: mov    ds,WORD PTR [bp-0xc]
+   1a1e: push   dx
+   1a1f: push   ax
+   1a20: add    si,0x2
+   1a23: jmp    WORD PTR [si-0x2]
+
+== handler 0x3fe6 oplen_info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+   3fe6: mov    di,WORD PTR [bp-0x32]
+   3fe9: mov    cx,WORD PTR [bp-0x30]
+   3fec: add    di,WORD PTR [si]
+   3fee: add    si,0x2
+   3ff1: jmp    0x3fab
+   3ff3: mov    di,WORD PTR [si]
+   3ff5: mov    cx,WORD PTR [bp+di+0x2]
+   3ff8: mov    di,WORD PTR [bp+di]
+   3ffa: or     cx,cx
+   3ffc: je     0x3f93
+   3ffe: add    di,WORD PTR [si+0x2]
+   4001: add    si,0x4
+   4004: jmp    0x3fab
+   4006: mov    di,WORD PTR [si]
+   4008: mov    ax,ss:0x32
+   400c: add    ax,WORD PTR [si+0x2]
+   400f: add    si,0x4
+   4012: mov    cx,ax
+   4014: jmp    0x3fab
+   4016: mov    di,0x401c
+   4019: jmp    0x110c
+   401c: call   0x114b
+   401f: mov    cx,es
+   4021: mov    di,bx
+   4023: jmp    0x3fab
+   4025: mov    di,sp
+   4027: push   WORD PTR ss:[di+0x2]
+   402b: push   WORD PTR ss:[di]
+   402e: pop    bx
+   402f: pop    cx
+   4030: mov    di,WORD PTR [si]
+   4032: xchg   WORD PTR [bp+di],bx
+   4034: xchg   WORD PTR [bp+di+0x2],cx
+   4037: or     cx,cx
+   4039: je     0x4042
+   403b: push   cx
+   403c: push   bx
+   403d: call   0x0:0x3fd6
+   4042: add    si,0x4
+   4045: jmp    WORD PTR [si-0x2]
+
+== handler 0x45d4 oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   45d4: call   0x45cc:0xcc4
+   45d9: add    si,0x2
+   45dc: jmp    WORD PTR [si-0x2]
+
+== handler 0x3600 oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   3600: call   0xc3f2
+   3603: jb     0x35bd
+   3605: push   dx
+   3606: push   ax
+   3607: add    si,0x2
+   360a: jmp    WORD PTR [si-0x2]
+
+== handler 0x130a oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   130a: call   0x12fd:0x3364
+   130f: add    sp,0x6
+   1312: push   dx
+   1313: push   ax
+   1314: add    si,0x2
+   1317: jmp    WORD PTR [si-0x2]
+
+== handler 0x34fe oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   34fe: fabs
+   3501: add    si,0x2
+   3504: jmp    WORD PTR [si-0x2]
+
+== handler 0x3926 oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   3926: mov    di,WORD PTR [si]
+   3928: les    di,DWORD PTR [bp+di]
+   392a: mov    ax,es
+   392c: or     ax,ax
+   392e: je     0x38d8
+   3930: add    di,WORD PTR [si+0x2]
+   3933: fstp   QWORD PTR es:[di]
+   3937: call   0xc7b2
+   393a: add    si,0x6
+   393d: jmp    WORD PTR [si-0x2]
+
+== handler 0x451b oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   451b: mov    ax,WORD PTR [si]
+   451d: add    ax,bp
+   451f: push   ss
+   4520: push   ax
+   4521: mov    ax,WORD PTR [si+0x2]
+   4524: add    ax,bp
+   4526: push   ss
+   4527: push   ax
+   4528: mov    ax,ss
+   452a: mov    ds,ax
+   452c: call   0x8e52
+   452f: mov    ds,WORD PTR [bp-0xc]
+   4532: add    si,0x6
+   4535: jmp    WORD PTR [si-0x2]

@@ -1,0 +1,1295 @@
+{
+ "lane": "v41-D sig/declare/ide/winlite",
+ "sig34": {
+  "before": {
+   "samples": 34,
+   "errors": [],
+   "statements": 77228,
+   "restored": 77104,
+   "desyncs": 0,
+   "sig_procs": 4228,
+   "sig_full_proven": 4188,
+   "sig_full_inferred": 0,
+   "sig_full_caller_inferred": 0,
+   "sig_full_event_shape_inferred": 30,
+   "sig_full_combined_inferred": 31,
+   "sig_full_template_inferred": 4,
+   "incomplete": 40,
+   "inferred_overlap": 0,
+   "inferred_either": 0,
+   "inferred_either3": 30,
+   "inferred_either4": 31,
+   "combined_new_vs_either3": 1,
+   "inferred_either5": 31,
+   "template_new_vs_either4": 0,
+   "sig_full_with_either5_inferred_pct": 99.79,
+   "sig_full_with_either4_inferred_pct": 99.79,
+   "sig_full_proven_pct": 99.05,
+   "sig_full_with_either_inferred_pct": 99.05
+  },
+  "after": {
+   "samples": 34,
+   "errors": [],
+   "statements": 77228,
+   "restored": 77104,
+   "desyncs": 0,
+   "sig_procs": 4228,
+   "sig_full_proven": 4188,
+   "sig_full_inferred": 0,
+   "sig_full_caller_inferred": 0,
+   "sig_full_event_shape_inferred": 30,
+   "sig_full_combined_inferred": 33,
+   "sig_full_template_inferred": 4,
+   "incomplete": 40,
+   "inferred_overlap": 0,
+   "inferred_either": 0,
+   "inferred_either3": 30,
+   "inferred_either4": 33,
+   "combined_new_vs_either3": 3,
+   "inferred_either5": 33,
+   "template_new_vs_either4": 0,
+   "sig_full_with_either5_inferred_pct": 99.83,
+   "sig_full_with_either4_inferred_pct": 99.83,
+   "sig_full_proven_pct": 99.05,
+   "sig_full_with_either_inferred_pct": 99.05
+  },
+  "incomplete_after": [
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc0",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc24",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc25",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc26",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc27",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc61",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": true,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc89",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc96",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc100",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Bizcard",
+    "name": "Bizcard_Proc138",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": true,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "CardsMore25",
+    "mod": "Editorform",
+    "name": "Editorform_Proc0",
+    "kind": "Sub",
+    "nparam": 5,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc15",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc16",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc18",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc19",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc21",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc22",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc24",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc25",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc27",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc28",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc30",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc31",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc33",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc34",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Variant",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc38",
+    "kind": "Sub",
+    "nparam": 2,
+    "types": [
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "FootBall10",
+    "mod": "MainWindow",
+    "name": "MainWindow_Proc46",
+    "kind": "Sub",
+    "nparam": 2,
+    "types": [
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc2",
+    "kind": "Sub",
+    "nparam": 2,
+    "types": [
+     "Variant",
+     "Integer"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc13",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Integer",
+     "Integer",
+     "Integer"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc22",
+    "kind": "Sub",
+    "nparam": 3,
+    "types": [
+     "Integer",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc32",
+    "kind": "Sub",
+    "nparam": 2,
+    "types": [
+     "Variant",
+     "Integer"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc40",
+    "kind": "Sub",
+    "nparam": 3,
+    "types": [
+     "Integer",
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc45",
+    "kind": "Sub",
+    "nparam": 2,
+    "types": [
+     "Variant",
+     "Variant"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "seg4",
+    "name": "seg4_Proc46",
+    "kind": "Sub",
+    "nparam": 4,
+    "types": [
+     "Variant",
+     "Single",
+     "Integer",
+     "Integer"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "mod": "frmGroceryManager",
+    "name": "frmGroceryManager_Proc18",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "Spades27",
+    "mod": "seg5",
+    "name": "seg5_Proc19",
+    "kind": "Function",
+    "nparam": 6,
+    "types": [
+     "Integer",
+     "Variant",
+     "Integer",
+     "Integer",
+     "Integer",
+     "Integer"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "Spades27",
+    "mod": "frmAbout",
+    "name": "frmAbout_Proc6",
+    "kind": "Function",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "Spades27",
+    "mod": "frmAbout",
+    "name": "frmAbout_Proc7",
+    "kind": "Function",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": false,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "HANGEM.EXE",
+    "mod": "Hangem1",
+    "name": "Hangem1_Proc22",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   },
+   {
+    "sample": "AMAZONS.EXE",
+    "mod": "Form1",
+    "name": "Form1_Proc14",
+    "kind": "Sub",
+    "nparam": 1,
+    "types": [
+     "Variant"
+    ],
+    "complete_event_shape_inferred": true,
+    "complete_template_inferred": false,
+    "complete_combined_inferred": true
+   }
+  ]
+ },
+ "declare99": {
+  "before": {
+   "samples": 99,
+   "pool": 1494,
+   "typed": 692,
+   "strict": 417,
+   "typed_zeroarg": 77,
+   "transfer": 802,
+   "transfer_by_source": {
+    "A": 125,
+    "C": 81,
+    "D": 487,
+    "F": 13,
+    "B": 67,
+    "E": 29
+   },
+   "nargs_inferred": 83,
+   "alias_inferred": 43,
+   "arg_names_inferred": 442,
+   "positions": 3737,
+   "positions_typed": 1861,
+   "byref_any": 107,
+   "calls": 3726,
+   "unique": 3695,
+   "multi": 27,
+   "none": 4,
+   "remaining": 0,
+   "with_transfer": 1494,
+   "typed_pct": 46.32,
+   "with_transfer_pct": 100.0
+  },
+  "after": {
+   "samples": 99,
+   "pool": 1494,
+   "typed": 692,
+   "strict": 417,
+   "typed_zeroarg": 77,
+   "transfer": 802,
+   "transfer_by_source": {
+    "A": 125,
+    "C": 81,
+    "D": 487,
+    "F": 13,
+    "B": 67,
+    "E": 29
+   },
+   "nargs_inferred": 83,
+   "alias_inferred": 43,
+   "arg_names_inferred": 442,
+   "positions": 3737,
+   "positions_typed": 1861,
+   "byref_any": 107,
+   "calls": 3726,
+   "unique": 3695,
+   "multi": 27,
+   "none": 4,
+   "remaining": 0,
+   "with_transfer": 1494,
+   "typed_pct": 46.32,
+   "with_transfer_pct": 100.0
+  },
+  "alias_required_proven_after": 10
+ },
+ "alias_census": {
+  "samples": 99,
+  "pool": 1494,
+  "invalid": [
+   {
+    "sample": "Towers",
+    "name": "_lclose",
+    "dll": "kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "FontMonster",
+    "name": "_hread",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "FontMonster",
+    "name": "_hwrite",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "MultiLabel",
+    "name": "_lclose",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lclose",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lcreat",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_llseek",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lopen",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lread",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lwrite",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": null,
+    "alias_stored": false
+   }
+  ],
+  "reserved": [],
+  "alias_inferred": [
+   {
+    "sample": "Subliminal",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "PrintEnvelope",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "PrintEnvelope",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "SimpleLauncher",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "EssentialHomeInventory",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "GradeBook",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "GradeBook",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "GroceryManager",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "IconWorks",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "QDialer",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "WallpaperManager",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "FoxFire13Solitaire",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "WavSorter",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Zipit",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Towers",
+    "name": "_lclose",
+    "dll": "kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "FontMonster",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "HoundsJackals",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "MultiLabel",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "MultiLabel",
+    "name": "_lclose",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "PrintSwitch",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Cloner",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "CtDiskCopy",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "HebrewCalendar",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Notebook23",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "TwoHandedSpades",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "VbIconBrowser",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "FootBall10",
+    "name": "GetPrivateProfileString",
+    "dll": "kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "FoxFire13",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "GradeBook302",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "GradeBook302",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "GroceryManager202",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Measures11",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "PrintSwitch13",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "AcesUp09",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "Spades27",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "TiffMaker12",
+    "name": "_lclose",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "lclose",
+    "alias_stored": false
+   },
+   {
+    "sample": "ViaPrint",
+    "name": "Escape",
+    "dll": "GDI.",
+    "alias_inferred_vb_name": "PrtOrient",
+    "alias_stored": false
+   },
+   {
+    "sample": "FS.EXE",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "KINGCORN.EXE",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "BOGLE.EXE",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   },
+   {
+    "sample": "SWATM.EXE",
+    "name": "GetPrivateProfileString",
+    "dll": "Kernel.",
+    "alias_inferred_vb_name": "GetAllProf",
+    "alias_stored": false
+   }
+  ],
+  "ne_keys": [
+   "align_shift",
+   "entry",
+   "file",
+   "imported_modules",
+   "ne_off",
+   "resident_name",
+   "resources",
+   "segments",
+   "size"
+  ]
+ },
+ "export_new15": {
+  "n": 15,
+  "strict": [
+   171558,
+   171559,
+   178,
+   {
+    "frm_tabindex_unique": [
+     79,
+     80
+    ]
+   }
+  ],
+  "roundtrip": [
+   19026,
+   19027,
+   94,
+   {
+    "frm_tabindex_unique": [
+     79,
+     80
+    ]
+   }
+  ],
+  "errors": []
+ },
+ "tabindex_laserlbl": {
+  "Form1": {
+   "binary": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1,
+    "13": 1,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 2,
+    "24": 1
+   },
+   "dup23": [
+    [
+     "Label4",
+     "Label",
+     "std",
+     18,
+     23
+    ],
+    [
+     "Label3",
+     "Label",
+     "std",
+     18,
+     23
+    ]
+   ]
+  },
+  "PrSetup": {
+   "binary": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 1,
+    "24": 1,
+    "25": 1,
+    "26": 1,
+    "27": 1,
+    "28": 1
+   },
+   "dup23": [
+    [
+     "Combo3",
+     "ComboBox",
+     "std",
+     18,
+     23
+    ]
+   ]
+  },
+  "Form1.frm": {
+   "frm": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1,
+    "13": 1,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 2,
+    "24": 1
+   }
+  },
+  "PrSetup.frm": {
+   "frm": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 1,
+    "22": 1,
+    "23": 1,
+    "24": 1,
+    "25": 1,
+    "26": 1,
+    "27": 1,
+    "28": 1
+   }
+  }
+ },
+ "winlite": {
+  "A_deflate_exact": [],
+  "B_lzss_exact": [],
+  "B_best": "[(2, (24128, (True, 14, 3, 1, 0, 0, 0, 0, 14835, 24129))), (3, (52668, (False, 13, 6, 1, 0, 0, 1, 0, 6100, 52669)))]",
+  "C_exact": []
+ },
+ "export_merged_370": {
+  "strict": [
+   2929439,
+   2929469
+  ],
+  "roundtrip": [
+   370739,
+   370766
+  ],
+  "note": "355 支為 v40 分批合併數, 本輪未重跑; 新增 15 支為 v40 盲測 VB1-3"
+ }
+}

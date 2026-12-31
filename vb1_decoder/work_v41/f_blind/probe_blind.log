@@ -1,0 +1,27 @@
+1 BURGLAR unk_insns 0 [] fam_insns 0 [] desyncs []
+1 metademo unk_insns 0 [] fam_insns 5 [{'token': '0x27d6', 'mnemonic': 'LOAD_ADDR_FAMILY', 'count': 3, 'ctx': ['STORE_LOCAL_INT_B', 'BOS16', 'LOAD_LOCAL_INT_B', 'LOAD_ADDR_FAMILY', 'ARG_FRAME', 'CALL_PROC_B', 'BOS16']}, {'token': '0x2426', 'mnemonic': 'LOAD_FAMILY', 'count': 2, 'ctx': ['BOS16', 'CALL_RUNTIME', 'LOAD_GLOBAL_INT_DEREF_C', 'LOAD_FAMILY', 'ARG_FRAME', 'CALL_VIA_SLOT', 'LONG_CMP']}] desyncs []
+1 ORBITAL unk_insns 0 [] fam_insns 11 [{'token': '0x3157', 'mnemonic': 'RUNTIME_FAMILY', 'count': 6, 'ctx': ['BOS16', 'BRANCH', 'PUSH_STRING_LIT', 'RUNTIME_FAMILY', 'CASE_BRANCH2', 'BOS32', 'LOAD_LOCAL_SINGLE_DEREF']}, {'token': '0x2038', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 4, 'ctx': ['LOAD_LOCAL_SINGLE_DEREF', 'LOAD_LOCAL_SINGLE_DEREF', 'COORD1_ABS_FPU', 'RUNTIME_HELPER_FAMILY', 'BOS16', 'LOAD_GLOBAL_LONG_DIRECT', 'CASE_DUP_LONG']}, {'token': '0x2c65', 'mnemonic': 'PUSH_FAMILY', 'count': 1, 'ctx': ['STORE_GLOBAL_DOUBLE_B', 'BOS0', 'CONST_NUM', 'PUSH_FAMILY', 'STORE_GLOBAL_SINGLE_B', 'BOS0', 'BOS0']}] desyncs []
+1 CLASSTM unk_insns 0 [] fam_insns 4 [{'token': '0x16b5', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 2, 'ctx': ['RUNTIME_HELPER_FAMILY', 'LONG_OP', 'NOW_DOUBLE', 'RUNTIME_HELPER_FAMILY', 'LONG_OP', 'PUSH_IMM16', 'INT_TO_DOUBLE']}, {'token': '0x16ae', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 1, 'ctx': ['END_MARK', 'BOS16', 'NOW_DOUBLE', 'RUNTIME_HELPER_FAMILY', 'LONG_OP', 'NOW_DOUBLE', 'RUNTIME_HELPER_FAMILY']}, {'token': '0x16bc', 'mnemonic': 'RUNTIME_HELPER_FAMILY', 'count': 1, 'ctx': ['STORE_LOCAL_SINGLE', 'BOS16', 'NOW_DOUBLE', 'RUNTIME_HELPER_FAMILY', 'LONG_OP', 'STORE_LOCAL_SINGLE', 'BOS16']}] desyncs []
+2 qcal11 unk_insns 0 [] fam_insns 0 [] desyncs []
+2 EASY3D2 unk_insns 0 [] fam_insns 4 [{'token': '0x4afd', 'mnemonic': 'PROP/CTL_FAMILY', 'count': 4, 'ctx': ['PUSH_0', 'PUSH_0B', 'TAG_INT', 'PROP/CTL_FAMILY', 'GET_PROP_DISPATCH', 'VARIANT_DISPATCH', 'LOAD_GLOBAL_INT']}] desyncs []
+2 LOCALIZE unk_insns 0 [] fam_insns 0 [] desyncs []
+2 APIHELP unk_insns 0 [] fam_insns 0 [] desyncs []
+2 emptymdi unk_insns 0 [] fam_insns 4 [{'token': '0x4afd', 'mnemonic': 'PROP/CTL_FAMILY', 'count': 4, 'ctx': ['FOR_VARIANT', 'BOS24', 'LOAD_LOCAL_VARIANT', 'PROP/CTL_FAMILY', 'GET_PROP_DISPATCH', 'PUSH_-1', 'TAG_INT']}] desyncs []
+3 BARDEMOX unk_insns 0 [] fam_insns 0 [] desyncs []
+3 KENNEDY unk_insns 0 [] fam_insns 0 [] desyncs []
+3 biblio unk_insns 0 [] fam_insns 0 [] desyncs []
+3 VBDEMNAV unk_insns 0 [] fam_insns 0 [] desyncs []
+3 CHARTS unk_insns 0 [] fam_insns 0 [] desyncs []
+3 Socbase unk_insns 14 [{'token': '0x4bdd', 'count': 6, 'ctx': ['GET_PROP_IDX_D', None, 'BOS', None, 'COERCE_DISPATCH', 'LOAD_ARRAY_ELEM_ADDR_B', 'COERCE_DISPATCH_B']}, {'token': '0x772e', 'count': 2, 'ctx': ['INT_TO_LONG', 'PUSH_STRING_INLINE', 'LOAD_DESC_C', None, 'BOS', 'BOS_LABEL', 'BOS']}, {'token': '0x4c46', 'count': 2, 'ctx': ['GET_PROP_DESC_B', 'LOAD_DESC', 'GET_PROP_IDX_D', None, 'BOS', None, 'COERCE_DISPATCH']}, {'token': '0x60ae', 'count': 2, 'ctx': ['GET_PROP_IDX_D', 'COERCE_DISPATCH_B', 'VAL_FN', None, 'BOS', 'BRANCH_DESC43', 'LOAD_LOCAL_TYPED']}, {'token': '0x6dad', 'count': 2, 'ctx': ['BOS', 'LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_ADDR_C', None, 'BOS', 'LOAD_LOCAL_ADDR_C', 'LOAD_LOCAL_ADDR_C']}] fam_insns 0 [] desyncs []
+4 VB4PER16 token 普查見 blind_before totals
+4 BIBLE_V token 普查見 blind_before totals
+4 WROSARY token 普查見 blind_before totals
+4 IMPLODE token 普查見 blind_before totals
+4 eng207 token 普查見 blind_before totals
+4 TRUCKLOG token 普查見 blind_before totals
+VB 1 unknown insns 0 []
+VB 1 family insns 20 [(('0x3157', 'RUNTIME_FAMILY'), 6), (('0x2038', 'RUNTIME_HELPER_FAMILY'), 4), (('0x27d6', 'LOAD_ADDR_FAMILY'), 3), (('0x2426', 'LOAD_FAMILY'), 2), (('0x16b5', 'RUNTIME_HELPER_FAMILY'), 2), (('0x2c65', 'PUSH_FAMILY'), 1), (('0x16ae', 'RUNTIME_HELPER_FAMILY'), 1), (('0x16bc', 'RUNTIME_HELPER_FAMILY'), 1)]
+VB 2 unknown insns 0 []
+VB 2 family insns 8 [(('0x4afd', 'PROP/CTL_FAMILY'), 8)]
+VB 3 unknown insns 14 [('0x4bdd', 6), ('0x772e', 2), ('0x4c46', 2), ('0x60ae', 2), ('0x6dad', 2)]
+VB 3 family insns 0 []

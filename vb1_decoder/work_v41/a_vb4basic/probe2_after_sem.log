@@ -1,0 +1,107 @@
+
+===== old11 renders=1550 =====
+-- thunk procs=600 ?stack_procs=28
+  0x13b4 freq=49 推定 erase_array sole=25
+  0x1077 freq=16 推定 generic_op sole=8
+  0x0000 freq=8 未知 - sole=0
+  0x0006 freq=4 未知 - sole=0
+  0xffff freq=3 未知 - sole=0
+  0x0338 freq=2 未知 - sole=0
+  0x25a7 freq=2 未知 - sole=0
+  0x25ea freq=2 未知 - sole=0
+  0xfe4c freq=2 未知 - sole=0
+  0x6320 freq=2 未知 - sole=0
+  0x2065 freq=2 未知 - sole=0
+  0x666f freq=2 未知 - sole=0
+  0x3ac0 freq=2 未知 - sole=2
+  0x3b31 freq=2 未知 - sole=0
+  0x3b71 freq=2 未知 - sole=0
+  0x28fe freq=2 未知 - sole=0
+  0x28f0 freq=2 未知 - sole=0
+  0x2905 freq=2 未知 - sole=1
+  0x4578 freq=1 未知 - sole=1
+  0x16ea freq=1 未知 - sole=0
+  0x0bd0 freq=1 未知 - sole=0
+  0x0648 freq=1 未知 - sole=0
+  0x32f4 freq=1 未知 - sole=0
+  0x038a freq=1 未知 - sole=0
+  0x1c53 freq=1 未知 - sole=1
+  0x0084 freq=1 未知 - sole=0
+  0x0390 freq=1 未知 - sole=0
+  0x0114 freq=1 未知 - sole=0
+  0x0336 freq=1 未知 - sole=0
+  0xfe24 freq=1 未知 - sole=0
+  0xfe1c freq=1 未知 - sole=0
+  0xfe58 freq=1 未知 - sole=0
+  0xfe68 freq=1 未知 - sole=0
+  0x0052 freq=1 未知 - sole=0
+  0xfe98 freq=1 未知 - sole=0
+  0x004b freq=1 未知 - sole=0
+  0x6148 freq=1 未知 - sole=0
+  0x6472 freq=1 未知 - sole=0
+  0x6568 freq=1 未知 - sole=0
+  0x7365 freq=1 未知 - sole=0
+  0x2e65 freq=1 未知 - sole=0
+  0x5920 freq=1 未知 - sole=0
+  0x756f freq=1 未知 - sole=0
+  0x7227 freq=1 未知 - sole=0
+  0x206f freq=1 未知 - sole=0
+-- wrapper procs=950 ?stack_procs=103
+  0x13b4 freq=49 推定 erase_array sole=37
+  0x460d freq=42 推定 runtime_stmt0 sole=0
+  0x4574 freq=27 未知 - sole=7
+  0x45d4 freq=14 推定 runtime_stmt0 sole=0
+  0x3600 freq=14 未知 - sole=5
+  0x1077 freq=4 推定 generic_op sole=2
+  0x34d2 freq=4 未知 - sole=4
+  0x4490 freq=4 未知 - sole=2
+  0x3754 freq=4 未知 - sole=0
+  0x37ca freq=4 未知 - sole=0
+  0x37dc freq=4 未知 - sole=0
+  0x2c8f freq=4 未知 - sole=2
+  0x4a5a freq=3 未知 - sole=2
+  0x1dc6 freq=3 未知 - sole=1
+  0x2db6 freq=2 未知 - sole=2
+  0x1fb4 freq=2 未知 - sole=2
+  0x32dd freq=2 未知 - sole=2
+  0x1c53 freq=2 未知 - sole=2
+  0x2391 freq=2 未知 - sole=0
+  0x23ae freq=2 未知 - sole=0
+  0x1387 freq=2 未知 - sole=2
+  0x28e2 freq=2 未知 - sole=1
+  0x1f8a freq=2 未知 - sole=2
+  0x4578 freq=1 未知 - sole=0
+  0x0004 freq=1 未知 - sole=0
+  0x0f89 freq=1 未知 - sole=1
+  0x40ca freq=1 未知 - sole=1
+  0x36a0 freq=1 推定 binop sole=1
+  0x16d1 freq=1 未知 - sole=0
+  0x16e8 freq=1 未知 - sole=0
+  0x1fd0 freq=1 未知 - sole=1
+  0x1fe7 freq=1 未知 - sole=1
+  0x0000 freq=1 未知 - sole=0
+  0x202c freq=1 未知 - sole=1
+  0x28f7 freq=1 未知 - sole=1
+  0x28e9 freq=1 未知 - sole=1
+thunk goto patterns [('fwd_r1', 138), ('fwd_r2', 89), ('fwd_r3', 66), ('fwd_r33', 64), ('fwd_r9', 57), ('fwd_r8', 49), ('fwd_r4', 38), ('back_r1', 28), ('no_label', 20), ('fwd_r10', 19), ('fwd_r18', 16), ('fwd_r6', 16), ('fwd_r7', 6), ('fwd_r5', 4), ('back_r2', 2), ('fwd_next', 1)]
+thunk if patterns [('fwd_r1', 907), ('no_label', 119), ('fwd_r2', 103), ('fwd_r3', 54), ('fwd_r4', 22), ('fwd_r7', 8), ('fwd_r8', 7), ('fwd_r9', 6), ('fwd_r33', 2), ('fwd_r6', 2), ('fwd_r18', 1), ('fwd_r5', 1), ('fwd_r10', 1)]
+  ex goto back_r1 proc_seg5_0d7c@5: [('if', 'If ((runtime_8_12f8(CLng((local_ffae + 1)), *arg2, *arg1, 13'), ('line', 'local_ffae = CInt(runtime_8_12f8(CLng((local_ffae + 1)), *ar'), ('goto', 'GoTo Label_0cec'), ('label', 'Label_0d36:'), ('if', 'If Not ((local_ffae > 0)) Then GoTo Label_0d72')]
+  ex goto back_r2 Command1_Click_8@31: [('if', 'If Not ((local_ff9e < CDbl(13))) Then GoTo Label_348a'), ('line', 'local_ff9e = (local_ff9e * CSng(5))'), ('goto', 'GoTo Label_3466'), ('label', 'Label_348a:'), ('line', 'local_ff94 = Int((((local_ff9e / CSng(2)) + CSng(99)) * 1.6)')]
+  ex goto no_label txtBackup_KeyPress@6: [('if', 'If Not (between(local_ffae, 48 To 57)) Then GoTo Label_1ff2'), ('label', 'Label_1fee:'), ('goto', 'GoTo Label_2182'), ('if', 'If ((local_ffae = 92)) Then GoTo Label_2020'), ('if', 'If ((local_ffae = 95)) Then GoTo Label_2020')]
+  ex if no_label drvList_KeyPress@1: [('line', "On Error Resume Next  ' operand ffff 推定"), ('if', 'If Not ((*KeyAscii = 13)) Then GoTo Label_0ca6'), ('line', "Call this.method_02dc()  ' arg_bytes=4 current-object method"), ('line', "Set local_ffac = this.method_02dc_result  ' 物件參數準備（AddRef/Re")]
+
+===== blind6 renders=131 =====
+-- thunk procs=128 ?stack_procs=2
+  0x1077 freq=4 推定 generic_op sole=3
+  0x36a0 freq=2 推定 binop sole=1
+  0x4a5a freq=1 未知 - sole=1
+  0x2c8f freq=1 未知 - sole=1
+  0x1f8a freq=1 未知 - sole=1
+  0x0004 freq=1 未知 - sole=0
+  0x32dd freq=1 未知 - sole=1
+-- wrapper procs=3 ?stack_procs=0
+thunk goto patterns [('fwd_r1', 24), ('back_r1', 9), ('fwd_r2', 9), ('fwd_r4', 7), ('fwd_r3', 7), ('fwd_r7', 6), ('no_label', 4)]
+thunk if patterns [('fwd_r1', 126), ('no_label', 8), ('fwd_r2', 5), ('fwd_r3', 2), ('fwd_r4', 1), ('fwd_r7', 1)]
+  ex goto back_r1 btnAddCust_Click@16: [('line', "Call local_ffac.vtable_00f4(CVar(CVar(CVErr(4))  ' Variant E"), ('line', "' release Variant locals local_fec6, local_fed6, local_fee6,"), ('goto', 'GoTo Label_18a4'), ('label', 'Label_1958:'), ('line', "Call local_ffac.vtable_00c0()  ' arg_bytes=4 IID=00025e2d-00")]
+  ex goto no_label proc_seg10_175a@35: [('line', "' stack 殘留: this.member_0000.vtable_005c_result"), ('line', "Exit Sub  ' ExitProc"), ('goto', 'GoTo Label_16b2'), ('line', '*arg1 = -1'), ('line', "Exit Sub  ' ExitProc")]
+  ex if no_label proc_seg10_175a@7: [('line', 'local_ffae = RTCMSGBOX_result'), ('line', "' release Variant locals local_ff8a, local_ff6a, local_ff4a,"), ('if', 'If Not ((local_ffae = 6)) Then GoTo Label_16a2'), ('line', "Call this.method_02b0()  ' arg_bytes=4 current-object method"), ('line', "Set local_ff26 = this.method_02b0_result  ' 物件參數準備（AddRef/Re")]

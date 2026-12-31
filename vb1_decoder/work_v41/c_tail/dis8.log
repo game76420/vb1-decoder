@@ -1,0 +1,48 @@
+
+=== VB2 handler 0x66ce bytes e8 64 f7 59 5a 16 50 52 51 36 8b 1e 1a 1d 53 26 8b 5c fa 83 c3 08 53 50 e8 1e 05 0d 7f 00 e8 18 05 20 1f 01 6a 00 9a ff ff 00 00 e9 98 05 96 00 e8 06 05 1a 97 00 83 ec 08 8b dc 9b 36 dd 1f 90
+    66ce:	e8 64 f7             	call   0x5e35
+    66d1:	59                   	pop    %cx
+    66d2:	5a                   	pop    %dx
+    66d3:	16                   	push   %ss
+    66d4:	50                   	push   %ax
+    66d5:	52                   	push   %dx
+    66d6:	51                   	push   %cx
+    66d7:	36 8b 1e 1a 1d       	mov    %ss:0x1d1a,%bx
+    66dc:	53                   	push   %bx
+    66dd:	26 8b 5c fa          	mov    %es:-0x6(%si),%bx
+    66e1:	83 c3 08             	add    $0x8,%bx
+    66e4:	53                   	push   %bx
+    66e5:	50                   	push   %ax
+    66e6:	e8 1e 05             	call   0x6c07
+    66e9:	0d 7f 00             	or     $0x7f,%ax
+    66ec:	e8 18 05             	call   0x6c07
+    66ef:	20 1f                	and    %bl,(%bx)
+    66f1:	01 6a 00             	add    %bp,0x0(%bp,%si)
+    66f4:	9a ff ff 00 00       	lcall  $0x0,$0xffff
+    66f9:	e9 98 05             	jmp    0x6c94
+    66fc:	96                   	xchg   %ax,%si
+    66fd:	00 e8                	add    %ch,%al
+    66ff:	06                   	push   %es
+    6700:	05 1a 97             	add    $0x971a,%ax
+    6703:	00 83 ec 08          	add    %al,0x8ec(%bp,%di)
+    6707:	8b dc                	mov    %sp,%bx
+    6709:	9b 36 dd 1f          	fstpl  %ss:(%bx)
+    670d:	90                   	nop
+    670e:	9b                   	fwait
+    670f:	e8 f5 04             	call   0x6c07
+    6712:	1b 5b 67             	sbb    0x67(%bp,%di),%bx
+    6715:	5b                   	pop    %bx
+    6716:	67 5e                	addr32 pop %si
+    6718:	67 5b                	addr32 pop %bx
+    671a:	67 4f                	addr32 dec %di
+    671c:	67 4f                	addr32 dec %di
+    671e:	67 55                	addr32 push %bp
+    6720:	67 4f                	addr32 dec %di
+    6722:	67 7d 67             	addr32 jge 0x678c
+    6725:	50                   	push   %ax
+    6726:	40                   	inc    %ax
+    6727:	5a                   	pop    %dx
+    6728:	5b                   	pop    %bx
+    6729:	1f                   	pop    %ds
+    672a:	80 3f 08             	cmpb   $0x8,(%bx)
+    672d:	74                   	.byte 0x74

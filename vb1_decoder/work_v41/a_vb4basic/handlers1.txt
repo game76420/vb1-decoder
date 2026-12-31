@@ -1,0 +1,297 @@
+seg4 len=54482 next_count=433
+
+== handler 0x3029 oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   3029: mov    di,0x0
+   302c: push   WORD PTR [bp-0x30]
+   302f: push   WORD PTR [bp-0x32]
+   3032: push   WORD PTR [si+0x2]
+   3035: push   WORD PTR [si]
+   3037: add    si,0x2
+   303a: mov    ax,ss
+   303c: mov    ds,ax
+   303e: call   0x9040
+   3041: add    sp,0x8
+   3044: mov    ds,WORD PTR [bp-0xc]
+   3047: mov    cx,ax
+   3049: mov    bx,di
+   304b: xor    ax,ax
+   304d: jmp    0x2e0d
+   3050: mov    di,0x1
+   3053: push   WORD PTR [bp-0x30]
+   3056: push   WORD PTR [bp-0x32]
+   3059: push   WORD PTR [si+0x2]
+   305c: push   WORD PTR [si]
+   305e: add    si,0x4
+   3061: mov    ax,ss
+   3063: mov    ds,ax
+   3065: call   0x9040
+   3068: add    sp,0x8
+   306b: mov    ds,WORD PTR [bp-0xc]
+   306e: mov    cx,ax
+   3070: mov    bx,di
+   3072: jmp    0x2e0b
+   3075: mov    ax,WORD PTR [si]
+   3077: mov    bx,sp
+   3079: push   WORD PTR [bp-0x30]
+   307c: push   WORD PTR [bp-0x32]
+   307f: push   WORD PTR [si+0x4]
+   3082: push   WORD PTR [si+0x2]
+   3085: sub    ax,0x6
+   3088: mov    di,WORD PTR [si+0x6]
+   308b: add    si,0x8
+   308e: push   0x1
+   3090: push   ss
+   3091: push   bx
+   3092: push   di
+   3093: push   ds
+   3094: push   si
+   3095: add    si,ax
+   3097: shr    ax,0x2
+
+== handler 0x2d58 oplen_info={'oplens': [(6, 0)], 'ret': False, 'source': 'runtime-live'}
+   2d58: mov    di,WORD PTR [si]
+   2d5a: add    di,bp
+   2d5c: mov    cx,WORD PTR [si+0x2]
+   2d5f: mov    dx,WORD PTR [si+0x4]
+   2d62: add    si,0x6
+   2d65: xor    ax,ax
+   2d67: jmp    0x2d7b
+   2d69: mov    di,WORD PTR [si]
+   2d6b: add    di,bp
+   2d6d: mov    cx,WORD PTR [si+0x2]
+   2d70: mov    dx,WORD PTR [si+0x4]
+   2d73: add    si,0x6
+   2d76: mov    ax,WORD PTR [si]
+   2d78: add    si,0x2
+   2d7b: mov    bx,sp
+   2d7d: push   ax
+   2d7e: push   WORD PTR [bp-0x30]
+   2d81: push   WORD PTR [bp-0x32]
+   2d84: push   dx
+   2d85: push   cx
+   2d86: mov    cx,bx
+   2d88: les    bx,DWORD PTR [bp-0x2a]
+   2d8b: push   WORD PTR es:[bx+0x1c4]
+   2d90: push   WORD PTR es:[bx+0x1c2]
+   2d95: mov    bx,cx
+   2d97: push   0x3
+   2d99: push   ss
+   2d9a: push   bx
+   2d9b: push   ax
+   2d9c: push   ss
+   2d9d: push   di
+   2d9e: mov    ax,ss
+   2da0: mov    ds,ax
+   2da2: call   0x9094
+   2da5: mov    ds,WORD PTR [bp-0xc]
+   2da8: pop    ax
+   2da9: shl    ax,0x4
+   2dac: add    sp,ax
+   2dae: push   ss
+   2daf: push   di
+   2db0: add    si,0x2
+   2db3: jmp    WORD PTR [si-0x2]
+
+== handler 0x2f9d oplen_info={'oplens': [(6, 0)], 'ret': False, 'source': 'runtime-live'}
+   2f9d: mov    di,WORD PTR [si]
+   2f9f: add    di,bp
+   2fa1: push   WORD PTR [bp-0x30]
+   2fa4: push   WORD PTR [bp-0x32]
+   2fa7: push   WORD PTR [si+0x4]
+   2faa: push   WORD PTR [si+0x2]
+   2fad: add    si,0x6
+   2fb0: mov    ax,ss
+   2fb2: mov    ds,ax
+   2fb4: call   0x9040
+   2fb7: add    sp,0x8
+   2fba: mov    ds,WORD PTR [bp-0xc]
+   2fbd: mov    cx,ax
+   2fbf: xor    ax,ax
+   2fc1: jmp    0x2d7b
+   2fc4: push   WORD PTR [bp-0x30]
+   2fc7: push   WORD PTR [bp-0x32]
+   2fca: push   WORD PTR [si+0x2]
+   2fcd: push   WORD PTR [si]
+   2fcf: add    si,0x4
+   2fd2: mov    ax,ss
+   2fd4: mov    ds,ax
+   2fd6: call   0x9040
+   2fd9: add    sp,0x8
+   2fdc: mov    ds,WORD PTR [bp-0xc]
+   2fdf: mov    cx,ax
+   2fe1: jmp    0x2d1d
+   2fe4: mov    di,WORD PTR [si]
+   2fe6: add    di,bp
+   2fe8: push   WORD PTR [bp-0x30]
+   2feb: push   WORD PTR [bp-0x32]
+   2fee: push   WORD PTR [si+0x4]
+   2ff1: push   WORD PTR [si+0x2]
+   2ff4: add    si,0x6
+   2ff7: mov    ax,ss
+   2ff9: mov    ds,ax
+   2ffb: call   0x9040
+   2ffe: add    sp,0x8
+   3001: mov    ds,WORD PTR [bp-0xc]
+   3004: mov    cx,ax
+   3006: jmp    0x2d76
+   3009: push   WORD PTR [bp-0x30]
+   300c: push   WORD PTR [bp-0x32]
+
+== handler 0x290c oplen_info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+   290c: mov    di,0x28db
+   290f: jmp    0x2928
+   2911: mov    di,0x28dc
+   2914: jmp    0x2928
+   2916: mov    di,0x28df
+   2919: jmp    0x2928
+   291b: mov    di,0x28de
+   291e: jmp    0x2928
+   2920: mov    di,0x28dd
+   2923: jmp    0x2928
+   2925: mov    di,0x28e0
+   2928: push   0x0
+   292a: mov    ax,ss
+   292c: mov    ds,ax
+   292e: call   0x681a
+   2931: add    sp,0xa
+   2934: mov    ds,WORD PTR [bp-0xc]
+   2937: mov    dx,0x1
+   293a: cmp    ax,0x8000
+   293d: je     0x2944
+   293f: mov    dx,0xb
+   2942: add    di,ax
+   2944: mov    bx,WORD PTR [si]
+   2946: add    bx,bp
+   2948: push   ss
+   2949: push   bx
+   294a: mov    al,BYTE PTR cs:[di]
+   294d: cbw
+   294e: mov    WORD PTR ss:[bx],dx
+   2951: mov    WORD PTR ss:[bx+0x8],ax
+   2955: add    si,0x4
+   2958: jmp    WORD PTR [si-0x2]
+
+== handler 0x13c8 oplen_info={'oplens': [(10, 0)], 'ret': False, 'source': 'runtime-live'}
+   13c8: mov    bx,0xc83c
+   13cb: mov    dx,sp
+   13cd: push   ss
+   13ce: add    dx,0x4
+   13d1: push   dx
+   13d2: mov    cx,WORD PTR [si]
+   13d4: push   cx
+   13d5: push   WORD PTR [si+0x4]
+   13d8: push   WORD PTR [si+0x2]
+   13db: push   WORD PTR [si+0x6]
+   13de: push   WORD PTR [si+0x8]
+   13e1: mov    di,cx
+   13e3: mov    ax,ss
+   13e5: mov    ds,ax
+   13e7: call   bx
+   13e9: mov    ds,WORD PTR [bp-0xc]
+   13ec: add    sp,0x12
+   13ef: or     di,di
+   13f1: jne    0x13f4
+   13f3: inc    di
+   13f4: shl    di,0x3
+   13f7: add    sp,di
+   13f9: add    si,0xc
+   13fc: jmp    WORD PTR [si-0x2]
+
+== handler 0x408d oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   408d: mov    di,WORD PTR [si]
+   408f: mov    ax,ss:0x32
+   4093: add    ax,WORD PTR [si+0x2]
+   4096: add    si,0x4
+   4099: mov    es,ax
+   409b: jmp    0x4069
+   409d: mov    di,WORD PTR [si]
+   409f: les    di,DWORD PTR [bp+di]
+   40a1: mov    ax,es
+   40a3: or     ax,ax
+   40a5: je     0x4115
+   40a7: add    di,WORD PTR [si+0x2]
+   40aa: add    si,0x4
+   40ad: jmp    0x4069
+   40af: mov    bx,0x1
+   40b2: cmp    ax,0xdb33
+   40b5: les    di,DWORD PTR [bp+0xe]
+   40b8: add    di,WORD PTR [si]
+   40ba: add    si,0x2
+   40bd: push   WORD PTR es:[di+0x2]
+   40c1: push   WORD PTR es:[di]
+   40c4: jmp    0x412c
+   40c6: mov    bx,0x1
+   40c9: cmp    ax,0xdb33
+   40cc: mov    di,WORD PTR [si]
+   40ce: add    si,0x2
+   40d1: push   WORD PTR [bp+di+0x2]
+   40d4: push   WORD PTR [bp+di]
+   40d6: jmp    0x412c
+   40d8: mov    bx,0x1
+   40db: cmp    ax,0xdb33
+   40de: mov    ax,WORD PTR [si]
+   40e0: add    si,0x2
+   40e3: push   WORD PTR [bp-0x30]
+   40e6: add    ax,WORD PTR [bp-0x32]
+   40e9: push   ax
+   40ea: jmp    0x412c
+   40ec: mov    bx,0x1
+   40ef: cmp    ax,0xdb33
+   40f2: mov    di,WORD PTR [si]
+   40f4: mov    cx,WORD PTR [bp+di+0x2]
+   40f7: push   cx
+   40f8: or     cx,cx
+   40fa: je     0x4115
+   40fc: mov    ax,WORD PTR [si+0x2]
+
+== handler 0x2fe4 oplen_info={'oplens': [(8, 0)], 'ret': False, 'source': 'runtime-live'}
+   2fe4: mov    di,WORD PTR [si]
+   2fe6: add    di,bp
+   2fe8: push   WORD PTR [bp-0x30]
+   2feb: push   WORD PTR [bp-0x32]
+   2fee: push   WORD PTR [si+0x4]
+   2ff1: push   WORD PTR [si+0x2]
+   2ff4: add    si,0x6
+   2ff7: mov    ax,ss
+   2ff9: mov    ds,ax
+   2ffb: call   0x9040
+   2ffe: add    sp,0x8
+   3001: mov    ds,WORD PTR [bp-0xc]
+   3004: mov    cx,ax
+   3006: jmp    0x2d76
+   3009: push   WORD PTR [bp-0x30]
+   300c: push   WORD PTR [bp-0x32]
+   300f: push   WORD PTR [si+0x2]
+   3012: push   WORD PTR [si]
+   3014: add    si,0x4
+   3017: mov    ax,ss
+   3019: mov    ds,ax
+   301b: call   0x9040
+   301e: add    sp,0x8
+   3021: mov    ds,WORD PTR [bp-0xc]
+   3024: mov    cx,ax
+   3026: jmp    0x2dbe
+   3029: mov    di,0x0
+   302c: push   WORD PTR [bp-0x30]
+   302f: push   WORD PTR [bp-0x32]
+   3032: push   WORD PTR [si+0x2]
+   3035: push   WORD PTR [si]
+   3037: add    si,0x2
+   303a: mov    ax,ss
+   303c: mov    ds,ax
+   303e: call   0x9040
+   3041: add    sp,0x8
+   3044: mov    ds,WORD PTR [bp-0xc]
+   3047: mov    cx,ax
+   3049: mov    bx,di
+   304b: xor    ax,ax
+   304d: jmp    0x2e0d
+   3050: mov    di,0x1
+   3053: push   WORD PTR [bp-0x30]
+
+== handler 0x13b4 oplen_info={'oplens': [(0, 0)], 'ret': False, 'source': 'runtime-live'}
+   13b4: push   0x0
+   13b6: push   0x0
+   13b8: call   0x1336:0x1e32
+   13bd: add    si,0x2
+   13c0: jmp    WORD PTR [si-0x2]

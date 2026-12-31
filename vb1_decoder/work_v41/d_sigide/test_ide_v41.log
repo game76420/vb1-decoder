@@ -1,0 +1,12 @@
+PASS slot_classify currency->Long
+PASS slot_classify currency+other->None or not Long-only
+PASS frmAbout_Proc6 combined Long inferred
+PASS frmAbout_Proc7 combined Long inferred
+PASS Spades combined total 3
+PASS Spades proven unchanged 269
+PASS Grocery proven unchanged 441
+PASS Grocery combined unchanged 1
+PASS WINGEN no garbage FontSize design line
+PASS WINGEN invalid-fontsize comment preserved
+PASS WinLite layout detection only
+FAILURES []

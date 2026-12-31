@@ -1,0 +1,110 @@
+appearance pid checks 83 mismatch [('enabled', 'DirListBox', 9, 'Enabled', 'Visible'), ('visible', 'DirListBox', 10, 'Visible', 'MousePointer'), ('enabled', 'DriveListBox', 9, 'Enabled', 'Visible'), ('visible', 'DriveListBox', 10, 'Visible', 'MousePointer'), ('enabled', 'FileListBox', 9, 'Enabled', 'Visible'), ('visible', 'FileListBox', 10, 'Visible', 'MousePointer')]
+tab Form 18 hDC
+tab MDIForm 18 None
+tab PictureBox 18 TabIndex
+tab Label 18 TabIndex
+tab Frame 18 TabIndex
+tab CommandButton 17 TabIndex
+tab CheckBox 18 TabIndex
+tab OptionButton 18 TabIndex
+tab ComboBox 18 TabIndex
+tab ListBox 17 TabIndex
+tab TextBox 18 TabIndex
+tab HScrollBar 9 TabIndex
+tab VScrollBar 9 TabIndex
+tab Timer 18 None
+tab DriveListBox 11 TabIndex
+tab DirListBox 11 TabIndex
+tab FileListBox 11 TabIndex
+tab Shape 18 Container
+tab Line 18 None
+tab Image 18 DataChanged
+tab Menu 18 None
+tab Data 18 Connect
+font/appearance Form [64] [65] cur_font_pid {64}
+font/appearance MDIForm [] [65] cur_font_pid None
+font/appearance PictureBox [57] [59] cur_font_pid {57}
+font/appearance Label [37] [39] cur_font_pid {37}
+font/appearance Frame [27] [29] cur_font_pid {27}
+font/appearance CommandButton [29] [31] cur_font_pid {29}
+font/appearance CheckBox [32] [34] cur_font_pid {32}
+font/appearance OptionButton [29] [31] cur_font_pid {29}
+font/appearance ComboBox [38] [43] cur_font_pid None
+font/appearance ListBox [39] [44] cur_font_pid {39}
+font/appearance TextBox [46] [48] cur_font_pid {46}
+font/appearance HScrollBar [] [] cur_font_pid None
+font/appearance VScrollBar [] [] cur_font_pid None
+font/appearance Timer [] [] cur_font_pid None
+font/appearance DriveListBox [30] [32] cur_font_pid {30}
+font/appearance DirListBox [31] [33] cur_font_pid {31}
+font/appearance FileListBox [41] [43] cur_font_pid {41}
+font/appearance Shape [] [] cur_font_pid None
+font/appearance Line [] [] cur_font_pid None
+font/appearance Image [] [21] cur_font_pid None
+font/appearance Menu [] [] cur_font_pid None
+font/appearance Data [33] [39] cur_font_pid None
+parse_ok by class
+  ('parse_ok', 'CheckBox', True) 124
+  ('parse_ok', 'ComboBox', True) 11
+  ('parse_ok', 'CommandButton', True) 153
+  ('parse_ok', 'DirListBox', True) 4
+  ('parse_ok', 'DriveListBox', True) 4
+  ('parse_ok', 'FileListBox', True) 5
+  ('parse_ok', 'Frame', True) 131
+  ('parse_ok', 'HScrollBar', True) 5
+  ('parse_ok', 'Image', True) 31
+  ('parse_ok', 'Label', True) 265
+  ('parse_ok', 'Line', True) 38
+  ('parse_ok', 'ListBox', True) 4
+  ('parse_ok', 'Menu', True) 148
+  ('parse_ok', 'OptionButton', True) 166
+  ('parse_ok', 'PictureBox', True) 109
+  ('parse_ok', 'Shape', True) 4
+  ('parse_ok', 'TextBox', True) 39
+  ('parse_ok', 'Timer', True) 8
+  ('parse_ok', 'VScrollBar', True) 10
+  ('parse_ok', '未知類別 0xff', False) 1
+parse errors
+  ('parse_err', '未知類別 0xff', 'unknown-class') 1
+pid use (name None or pid>=30)
+  ('CheckBox', 32, 'Font') 8
+  ('ComboBox', 31, 'Style') 9
+  ('CommandButton', 31, 'Appearance') 75
+  ('DirListBox', 31, 'Font') 3
+  ('DriveListBox', 30, 'Font') 3
+  ('FileListBox', 36, 'MultiSelect') 1
+  ('FileListBox', 41, 'Font') 4
+  ('FileListBox', 43, 'Appearance') 2
+  ('Label', 30, 'WordWrap') 16
+  ('Label', 31, 'BackStyle') 52
+  ('Label', 36, 'UseMnemonic') 2
+  ('Label', 37, 'Font') 195
+  ('Label', 39, 'Appearance') 75
+  ('Line', 3, None) 38
+  ('Line', 4, None) 38
+  ('Line', 5, None) 38
+  ('Line', 6, None) 38
+  ('ListBox', 39, 'Font') 3
+  ('ListBox', 44, 'Appearance') 2
+  ('Menu', 6, None) 36
+  ('Menu', 7, None) 17
+  ('PictureBox', 31, 'FillColor') 2
+  ('PictureBox', 35, 'AutoSize') 25
+  ('PictureBox', 36, 'BorderStyle') 52
+  ('PictureBox', 45, 'TabStop') 3
+  ('PictureBox', 48, 'ClipControls') 35
+  ('PictureBox', 50, 'Align') 1
+  ('PictureBox', 57, 'Font') 37
+  ('PictureBox', 59, 'Appearance') 42
+  ('PictureBox', 66, None) 57
+  ('PictureBox', 67, None) 3
+  ('PictureBox', 98, None) 8
+  ('PictureBox', 99, None) 41
+  ('TextBox', 32, 'TabStop') 1
+  ('TextBox', 37, 'MaxLength') 1
+  ('TextBox', 45, 'Locked') 1
+  ('TextBox', 46, 'Font') 9
+  ('TextBox', 48, 'Appearance') 2
+fonts top [(('MS Sans Serif', 8.25, 400), 276), (('MS Sans Serif', 8.25, 700), 33), (('MS Sans Serif', 9.75, 400), 20), (('Courier New', 9.0, 400), 16), (('Arial', 6.75, 400), 13), (('MS Sans Serif', 13.5, 700), 6), (('Courier', 9.75, 400), 6), (('MS Sans Serif', 13.5, 400), 4), (('MS Sans Serif', 9.75, 700), 4), (('MS Sans Serif', 12.0, 700), 3), (('MS Sans Serif', 18.0, 700), 3), (('Arial', 18.0, 700), 2), (('Arial', 36.0, 700), 2), (('Times New Roman', 9.0, 400), 2), (('Times New Roman', 15.75, 700), 2)]
+z bands Counter({('推定', 'record_order_inferred'): 836, ('證實', 'no_overlap_z_irrelevant'): 288, ('證實', 'ancestor_descendant_z_proven'): 134, ('證實', 'not_drawn_z_irrelevant'): 2})
+overflow Counter({'partial_or_full_outside': 24, 'partial': 22, 'full': 2})

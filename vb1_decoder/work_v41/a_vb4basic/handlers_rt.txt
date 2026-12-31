@@ -1,0 +1,75 @@
+
+== seg18:1e32 len=12308
+   1e32: mov    ax,ss
+   1e34: enter  0x2,0x0
+   1e38: push   ds
+   1e39: mov    ds,ax
+   1e3b: push   WORD PTR [bp+0xc]
+   1e3e: push   WORD PTR [bp+0xa]
+   1e41: push   WORD PTR [bp+0x8]
+   1e44: push   WORD PTR [bp+0x6]
+   1e47: push   cs
+   1e48: call   0x1da2
+   1e4b: or     ax,ax
+   1e4d: je     0x1e55
+   1e4f: push   ax
+   1e50: call   0x1aa3:0x320a
+   1e55: pop    ds
+   1e56: leave
+   1e57: retf   0x8
+
+== seg17:0ed8 len=11821
+   ed8: mov    ax,ss
+   eda: push   bp
+   edb: mov    bp,sp
+   edd: push   ds
+   ede: mov    ds,ax
+   ee0: push   0x1
+   ee2: push   WORD PTR [bp+0x8]
+   ee5: push   WORD PTR [bp+0x6]
+   ee8: call   0xf44
+   eeb: add    sp,0x6
+   eee: pop    ds
+   eef: leave
+   ef0: retf   0x4
+
+== seg17:0cc4 len=11821
+   cc4: mov    ax,ss
+   cc6: enter  0x4,0x0
+   cca: push   si
+   ccb: push   ds
+   ccc: mov    ds,ax
+   cce: call   0xd08:0xbc
+   cd3: mov    si,ax
+   cd5: mov    WORD PTR [bp-0x2],dx
+   cd8: push   WORD PTR [bp+0x6]
+   cdb: call   0xd3c:0xa64
+   ce0: test   al,0x25
+   ce2: je     0xceb
+   ce4: push   0x36
+   ce6: call   0xd32:0x320a
+   ceb: mov    es,WORD PTR [bp-0x2]
+   cee: mov    WORD PTR es:[si+0x8],0x0
+   cf4: pop    ds
+   cf5: pop    si
+   cf6: leave
+   cf7: retf   0x2
+
+== seg8:028c len=21356
+   28c: mov    ax,ss
+   28e: enter  0x4,0x0
+   292: push   si
+   293: push   ds
+   294: mov    ds,ax
+   296: cmp    WORD PTR ds:0x3de0,0x0
+   29b: je     0x2b4
+   29d: push   WORD PTR [bp+0xc]
+   2a0: push   WORD PTR [bp+0xa]
+   2a3: push   WORD PTR [bp+0x8]
+   2a6: push   WORD PTR [bp+0x6]
+   2a9: push   cs
+   2aa: call   0x30e
+   2ad: pop    ds
+   2ae: pop    si
+   2af: leave
+   2b0: retf   0x8

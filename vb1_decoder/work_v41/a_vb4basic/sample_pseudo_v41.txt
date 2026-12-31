@@ -1,0 +1,89 @@
+procs 1615 dup_label_procs 0
+ctltk16 proc_seg6_2c62
+' VB4 proc seg6 stream 0x2918..0x2c62 desc 0x2c62（證實（endtok 回傳寬度 + desc[0]=4+4*argc）；local/global/member 為身分名非原名）
+Sub proc_seg6_2c62()
+   On Error Resume Next  ' operand ffff 推定
+   Call local_0006.vtable_0198(ByRef local_ffa8)  ' arg_bytes=8 IID=62e98ef6-9ab7-11cf-9d78-444553540000 方法真名未解（IID+vtable 為身分）
+   If (local_ffa8) Then
+      ' stack 殘留: local_0006.vtable_0198_result
+      Call local_0006.vtable_0260()  ' arg_bytes=4 IID=62e98ef6-9ab7-11cf-9d78-444553540000 方法真名未解（IID+vtable 為身分）
+      ' stack 殘留: local_0006.vtable_0260_result
+      Call global_obj_001c_0000.member_obj_297c.vtable_0010(ByRef local_ffa4)  ' arg_bytes=8 IID=fcfb3d22-a0fa-1068-a738-08002b3371b5 方法真名未解（IID+vtable 為身分）
+      local_ffa4.member_0001_0006 = global_obj_001c_0000.member_obj_297c.vtable_0010_result  ' late-bound dispatch，member 真名未解
+      ' release object local local_ffa4
+      ' stack 殘留: CVar(CVar(0))
+      Exit Sub  ' ExitProc
+   End If
+   Set runtime_3b09(0x20b0, 0x29c2) = local_0006.member_0030  ' 物件參數準備（AddRef/Release 舊值）
+   Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ffa4 = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+   Call local_ffa4.vtable_01a8()  ' arg_bytes=4 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+   ' release object local local_ffa4
+   ' stack 殘留: local_ffa4.vtable_01a8_result
+   Call local_0006.member_002c.vtable_0038(ByRef local_ff90)  ' arg_bytes=8 IID=ef404e01-eda6-101a-8daf-00dd010f7ebb 方法真名未解（IID+vtable 為身分）
+   Call local_ff90.vtable_001c(local_0006.member_002c.vtable_0038_result)  ' arg_bytes=8 IID=ef404e22-eda6-101a-8daf-00dd010f7ebb 方法真名未解（IID+vtable 為身分）
+   Call local_ff8c.vtable_0028(local_ff90.vtable_001c_result)  ' arg_bytes=8 IID=79b1f921-ec2c-101a-b1f9-08002b2b8cda 方法真名未解（IID+vtable 為身分）
+   local_ff88 = 0  ' move 清零
+   Set local_ff84 = local_ff88  ' 物件參數準備（AddRef/Release 舊值）
+   ' release object locals local_ff90, local_ff8c
+   If Not (runtime_3b4c(local_ff88, ByRef local_ffac)) Then
+      ' stack 殘留: ByRef local_ff88, ByRef local_ff8c, local_ff8c.vtable_0028_result
+      Do
+         Call this.vtable_06b4(ByRef local_ffa8, ByRef local_ffac)  ' arg_bytes=12 IID=62e98eff-9ab7-11cf-9d78-444553540000 方法真名未解（IID+vtable 為身分）
+         If (local_ffa8) Then
+            ' local_ff94 = CVar(ByRef local_ffac)（typed value to Variant）
+            Call local_0006.member_0030.vtable_0020(CVar(CVErr(4))  ' Variant Error type10, CVar(CVErr(4))  ' Variant Error type10, CVar(CVErr(4))  ' Variant Error type10, CVar(ByRef local_ffac))  ' arg_bytes=20 IID=a4c46780-499f-101b-bb78-00aa00383cbb 方法真名未解（IID+vtable 為身分）
+            ' release Variant locals local_ff70, local_ff60, local_ff50
+            ' stack 殘留: local_0006.member_0030.vtable_0020_result
+         End If
+      Loop While Not (runtime_3b8c(ByRef local_ffac))
+   End If
+   Set local_ff4c = "TabIndex"  ' AddRef/Release 舊值
+   Call wrap_seg6_22c8(ByRef local_ff4c, ByRef local_0006.member_0030.member_0006)  ' runtime far call，身分wrapper
+   ' release String local local_ff4c
+   Call local_0006.member_0030.vtable_0024(ByRef local_ff48)  ' arg_bytes=8 IID=a4c46780-499f-101b-bb78-00aa00383cbb 方法真名未解（IID+vtable 為身分）
+   For local_0006.member_0030.vtable_0024_result = ByRef local_ffaa To CInt(local_ff48)
+      ' stack 殘留: 1
+Label_2ad6:
+      ' local_ff94 = CVar(ByRef local_ffaa)（typed value to Variant）
+      Call local_0006.member_0030.vtable_001c(ByRef local_ff50, CVar(ByRef local_ffaa))  ' arg_bytes=12 IID=a4c46780-499f-101b-bb78-00aa00383cbb 方法真名未解（IID+vtable 為身分）
+      ' current object = CVar(ByRef local_ff50)（Variant type9）
+      local_ff60 = CVar(ByRef local_ff50).member_name_000c_2b3e(local_0006.member_0030.vtable_001c_result)  ' late-bound dispatch，member 真名未解
+      Set local_ff4c = CStr(CVar(local_ff60))  ' 舊值 Release
+      Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ff88 = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ff88.vtable_01ac(CVar(CVar("Name")), CStr(CVar(local_ff60)))  ' arg_bytes=24 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release String local local_ff4c
+      ' release object local local_ff88
+      ' release Variant locals local_ff50, local_ff60, local_ff70
+      ' stack 殘留: CVar(CVar(CVErr(4))  ' Variant Error type10), local_ff88.vtable_01ac_result
+      Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ff88 = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ff88.vtable_00b8(ByRef local_ffa8)  ' arg_bytes=8 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ff8c = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ff8c.vtable_0134(local_ff88.vtable_00b8_result, (local_ffa8 - 1))  ' arg_bytes=10 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release object locals local_ff88, local_ff8c
+      ' stack 殘留: CLng(local_ffaa), local_ff8c.vtable_0134_result
+   Next ByRef local_ffaa
+   Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+   Set local_ff88 = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+   Call local_ff88.vtable_00b8(ByRef local_ffa8)  ' arg_bytes=8 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+   ' release object local local_ff88
+   If ((local_ffa8 > 0)) Then
+      ' stack 殘留: local_ff88.vtable_00b8_result
+      Call this.method_02b8()  ' arg_bytes=4 current-object method，方法真名未解
+      Set local_ff88 = this.method_02b8_result  ' 物件參數準備（AddRef/Release 舊值）
+      Call local_ff88.vtable_00c4(0)  ' arg_bytes=6 IID=e9891659-45da-101b-b176-08002b336f60 方法真名未解（IID+vtable 為身分）
+      ' release object local local_ff88
+      ' stack 殘留: local_ff88.vtable_00c4_result
+   End If
+   Call local_0006.vtable_0268(CVar(CVar(CVErr(4))  ' Variant Error type10))  ' arg_bytes=20 IID=62e98ef6-9ab7-11cf-9d78-444553540000 方法真名未解（IID+vtable 為身分）
+   ' release Variant local local_ff50
+   ' stack 殘留: local_0006.vtable_0268_result
+   Call global_obj_001c_0000.member_obj_2c4c.vtable_0010(ByRef local_ff30)  ' arg_bytes=8 IID=fcfb3d22-a0fa-1068-a738-08002b3371b5 方法真名未解（IID+vtable 為身分）
+   local_ff30.member_0001_0006 = global_obj_001c_0000.member_obj_2c4c.vtable_0010_result  ' late-bound dispatch，member 真名未解
+   ' release object local local_ff30
+   ' stack 殘留: CVar(CVar(0))
+   Exit Sub  ' ExitProc
+End Sub

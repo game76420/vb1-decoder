@@ -1,0 +1,9 @@
+samples 99
+errors []
+pool declares 1494
+A invalid VB ident: 10 Counter({'_lclose': 3, '_hread': 1, '_hwrite': 1, '_lcreat': 1, '_llseek': 1, '_lopen': 1, '_lread': 1, '_lwrite': 1})
+B reserved-word pool names: 0 Counter()
+C alias_inferred: 43 Counter({('Kernel.', 'GetPrivateProfileString', 'GetAllProf'): 32, ('GDI.', 'Escape', 'PrtOrient'): 7, ('Kernel.', '_lclose', 'lclose'): 2, ('kernel.', '_lclose', 'lclose'): 1, ('kernel.', 'GetPrivateProfileString', 'GetAllProf'): 1})
+C overlap A: 3 overlap B: 0
+ne_keys sample: ['align_shift', 'entry', 'file', 'imported_modules', 'ne_off', 'resident_name', 'resources', 'segments', 'size']
+ne_imports sample: None

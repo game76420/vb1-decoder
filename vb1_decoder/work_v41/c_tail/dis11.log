@@ -1,0 +1,41 @@
+
+=== VB3 handler 0x7a34 bytes b8 11 00 eb 1a 33 01 b8 12 00 eb 13 33 01 b8 15 00 eb 0c 33 01 b8 16 00 eb 05 33 01 b8 17 00 8b dc 36 8b 4f 06 e3 38 36 8b 5f 04 51 53 e8 95 ff 16 1f 5b 07 06 53 26 c4 1f 26 ff 5f 10 0b c0 74
+    7a34:	b8 11 00             	mov    $0x11,%ax
+    7a37:	eb 1a                	jmp    0x7a53
+    7a39:	33 01                	xor    (%bx,%di),%ax
+    7a3b:	b8 12 00             	mov    $0x12,%ax
+    7a3e:	eb 13                	jmp    0x7a53
+    7a40:	33 01                	xor    (%bx,%di),%ax
+    7a42:	b8 15 00             	mov    $0x15,%ax
+    7a45:	eb 0c                	jmp    0x7a53
+    7a47:	33 01                	xor    (%bx,%di),%ax
+    7a49:	b8 16 00             	mov    $0x16,%ax
+    7a4c:	eb 05                	jmp    0x7a53
+    7a4e:	33 01                	xor    (%bx,%di),%ax
+    7a50:	b8 17 00             	mov    $0x17,%ax
+    7a53:	8b dc                	mov    %sp,%bx
+    7a55:	36 8b 4f 06          	mov    %ss:0x6(%bx),%cx
+    7a59:	e3 38                	jcxz   0x7a93
+    7a5b:	36 8b 5f 04          	mov    %ss:0x4(%bx),%bx
+    7a5f:	51                   	push   %cx
+    7a60:	53                   	push   %bx
+    7a61:	e8 95 ff             	call   0x79f9
+    7a64:	16                   	push   %ss
+    7a65:	1f                   	pop    %ds
+    7a66:	5b                   	pop    %bx
+    7a67:	07                   	pop    %es
+    7a68:	06                   	push   %es
+    7a69:	53                   	push   %bx
+    7a6a:	26 c4 1f             	les    %es:(%bx),%bx
+    7a6d:	26 ff 5f 10          	lcall  *%es:0x10(%bx)
+    7a71:	0b c0                	or     %ax,%ax
+    7a73:	74 14                	je     0x7a89
+    7a75:	83 f8 5b             	cmp    $0x5b,%ax
+    7a78:	74 03                	je     0x7a7d
+    7a7a:	e8 bd 03             	call   0x7e3a
+    7a7d:	8b dc                	mov    %sp,%bx
+    7a7f:	c7 47 04 00 00       	movw   $0x0,0x4(%bx)
+    7a84:	c7 47 06 00 00       	movw   $0x0,0x6(%bx)
+    7a89:	36 8e 06 f4 1c       	mov    %ss:0x1cf4,%es
+    7a8e:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+    7a93:	e9                   	.byte 0xe9

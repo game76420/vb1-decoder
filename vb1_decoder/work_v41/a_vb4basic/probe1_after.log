@@ -1,0 +1,112 @@
+
+===== old11 =====
+BOS segs 1232 all_proven 1215
+item_kind [('line', 74106), ('label', 8249), ('if', 6443), ('goto', 3121), ('for_init', 579), ('for_next', 578)]
+goto_class [('fwd_refs1', 848), ('fwd_refs2', 688), ('fwd_refs3', 301), ('fwd_refs4', 250), ('fwd_refs5', 178), ('fwd_refs6', 127), ('back_refs1', 85), ('fwd_refs9', 85), ('fwd_refs8', 66), ('fwd_refs33', 64), ('fwd_refs10', 56), ('fwd_refs7', 55), ('fwd_refs17', 48), ('back_refs2', 30), ('fwd_refs14', 26), ('fwd_refs27', 26), ('fwd_refs28', 26), ('fwd_refs26', 24), ('fwd_refs25', 24), ('fwd_refs22', 21), ('fwd_refs12', 20), ('fwd_refs20', 19), ('fwd_refs18', 16), ('fwd_refs15', 14), ('back_refs3', 13), ('fwd_refs11', 8), ('no_label', 2), ('fwd_next', 1)]
+if_class [('fwd_refs1', 5006), ('fwd_refs2', 832), ('fwd_refs3', 275), ('fwd_refs4', 112), ('fwd_refs5', 59), ('fwd_refs6', 47), ('back_refs1', 25), ('fwd_refs7', 22), ('fwd_refs8', 14), ('fwd_refs9', 14), ('no_label', 7), ('fwd_refs10', 4), ('fwd_next', 4), ('fwd_refs17', 3), ('fwd_refs12', 3), ('fwd_refs33', 2), ('fwd_refs14', 2), ('fwd_refs11', 2), ('fwd_refs26', 2), ('fwd_refs28', 2), ('fwd_refs18', 1), ('fwd_refs20', 1), ('fwd_refs22', 1), ('fwd_refs15', 1), ('fwd_refs25', 1), ('fwd_refs27', 1)]
+-- non-proven tokens (thunk, no-chains find) freq / sole-blocker segs --
+  0x1077 freq=16 推定 generic_op sole=8 blocker=16
+  0x0000 freq=8 未知 - sole=0 blocker=8
+  0x0006 freq=4 未知 - sole=0 blocker=4
+  0xffff freq=3 未知 - sole=0 blocker=3
+  0x0338 freq=2 未知 - sole=0 blocker=2
+  0x25a7 freq=2 未知 - sole=0 blocker=2
+  0x25ea freq=2 未知 - sole=0 blocker=2
+  0xfe4c freq=2 未知 - sole=0 blocker=2
+  0x6320 freq=2 未知 - sole=0 blocker=2
+  0x2065 freq=2 未知 - sole=0 blocker=2
+  0x666f freq=2 未知 - sole=0 blocker=2
+  0x3b31 freq=2 未知 - sole=0 blocker=2
+  0x3b71 freq=2 未知 - sole=0 blocker=2
+  0x16ea freq=1 未知 - sole=0 blocker=1
+  0x0bd0 freq=1 未知 - sole=0 blocker=1
+  0x0648 freq=1 未知 - sole=0 blocker=1
+  0x32f4 freq=1 未知 - sole=0 blocker=1
+  0x038a freq=1 未知 - sole=0 blocker=1
+  0x1c53 freq=1 推定 runtime_float sole=1 blocker=1
+  0x0084 freq=1 未知 - sole=0 blocker=1
+  0x0390 freq=1 未知 - sole=0 blocker=1
+  0x0114 freq=1 未知 - sole=0 blocker=1
+  0x0336 freq=1 未知 - sole=0 blocker=1
+  0xfe24 freq=1 未知 - sole=0 blocker=1
+  0xfe1c freq=1 未知 - sole=0 blocker=1
+  0xfe58 freq=1 未知 - sole=0 blocker=1
+  0xfe68 freq=1 未知 - sole=0 blocker=1
+  0x0052 freq=1 未知 - sole=0 blocker=1
+  0xfe98 freq=1 未知 - sole=0 blocker=1
+  0x004b freq=1 未知 - sole=0 blocker=1
+  0x6148 freq=1 未知 - sole=0 blocker=1
+  0x6472 freq=1 未知 - sole=0 blocker=1
+  0x6568 freq=1 未知 - sole=0 blocker=1
+  0x7365 freq=1 未知 - sole=0 blocker=1
+  0x2e65 freq=1 未知 - sole=0 blocker=1
+  0x5920 freq=1 未知 - sole=0 blocker=1
+  0x756f freq=1 未知 - sole=0 blocker=1
+  0x7227 freq=1 未知 - sole=0 blocker=1
+  0x206f freq=1 未知 - sole=0 blocker=1
+  0x6c73 freq=1 未知 - sole=0 blocker=1
+  0x776f freq=1 未知 - sole=0 blocker=1
+  0x6120 freq=1 未知 - sole=0 blocker=1
+  0x646e freq=1 未知 - sole=0 blocker=1
+  0x756c freq=1 未知 - sole=0 blocker=1
+  0x736d freq=1 未知 - sole=0 blocker=1
+  0x2c79 freq=1 未知 - sole=0 blocker=1
+  0x6874 freq=1 未知 - sole=0 blocker=1
+  0x6873 freq=1 未知 - sole=0 blocker=1
+  0x6420 freq=1 未知 - sole=0 blocker=1
+  0x6569 freq=1 未知 - sole=0 blocker=1
+  0x2064 freq=1 未知 - sole=0 blocker=1
+  0x6c20 freq=1 未知 - sole=0 blocker=1
+  0x6361 freq=1 未知 - sole=0 blocker=1
+  0x206b freq=1 未知 - sole=0 blocker=1
+  0x7720 freq=1 未知 - sole=0 blocker=1
+  0x7461 freq=1 未知 - sole=0 blocker=1
+  0x7265 freq=1 未知 - sole=0 blocker=1
+  0x002e freq=1 未知 - sole=0 blocker=1
+  0x3ccc freq=1 未知 - sole=0 blocker=1
+-- props unnamed total 479 distinct 22 --
+  Label pid=39 (0x27) x75
+  CommandButton pid=31 (0x1f) x75
+  PictureBox pid=66 (0x42) x57
+  PictureBox pid=59 (0x3b) x42
+  PictureBox pid=99 (0x63) x41
+  Form pid=68 (0x44) x33
+  Form pid=66 (0x42) x30
+  Form pid=65 (0x41) x27
+  Menu pid=7 (0x07) x17
+  Image pid=21 (0x15) x17
+  Form pid=61 (0x3d) x14
+  Form pid=67 (0x43) x13
+  Form pid=98 (0x62) x8
+  PictureBox pid=98 (0x62) x8
+  Form pid=99 (0x63) x5
+  Form pid=62 (0x3e) x5
+  PictureBox pid=67 (0x43) x3
+  Label pid=36 (0x24) x2
+  ListBox pid=44 (0x2c) x2
+  TextBox pid=48 (0x30) x2
+  FileListBox pid=43 (0x2b) x2
+  TextBox pid=45 (0x2d) x1
+
+===== blind6 =====
+BOS segs 179 all_proven 174
+item_kind [('line', 4080), ('label', 202), ('if', 150), ('goto', 69), ('for_init', 1), ('for_next', 1)]
+goto_class [('fwd_refs1', 29), ('fwd_refs2', 10), ('back_refs1', 9), ('fwd_refs4', 7), ('fwd_refs3', 7), ('fwd_refs7', 6), ('no_label', 1)]
+if_class [('fwd_refs1', 140), ('fwd_refs2', 6), ('fwd_refs3', 2), ('fwd_refs4', 1), ('fwd_refs7', 1)]
+-- non-proven tokens (thunk, no-chains find) freq / sole-blocker segs --
+  0x1077 freq=4 推定 generic_op sole=3 blocker=4
+  0x36a0 freq=2 推定 binop sole=1 blocker=2
+  0x0004 freq=1 未知 - sole=0 blocker=1
+-- props unnamed total 76 distinct 12 --
+  Label pid=39 (0x27) x32
+  Form pid=66 (0x42) x13
+  CommandButton pid=31 (0x1f) x8
+  Menu pid=7 (0x07) x6
+  Form pid=65 (0x41) x6
+  TextBox pid=45 (0x2d) x3
+  PictureBox pid=59 (0x3b) x2
+  PictureBox pid=66 (0x42) x2
+  ListBox pid=44 (0x2c) x1
+  PictureBox pid=67 (0x43) x1
+  TextBox pid=48 (0x30) x1
+  Image pid=21 (0x15) x1

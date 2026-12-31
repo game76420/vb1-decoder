@@ -1,0 +1,85 @@
+APHVB423 proc_seg5_0940
+   local_ffae = CInt(runtime_8_12f8(13, *arg2, *arg1, 13))
+   If ((local_ffae > 0)) Then
+      ' local_ff9e = CVar(arg2)（typed value to Variant）
+      Call RTCRIGHTCHARVAR(ByRef local_ff8e, ((?stack - runtime_8_01fe(*arg1, (runtime_8_01fe(*arg2, CVar(arg2)) - CLng(local_ffae)))) + 13))  ' runtime far call，身分import
+      Set *arg3 = CStr(ByRef local_ff8e)  ' AddRef/Release 舊值
+---
+APHVB423 proc_seg6_1542
+Sub proc_seg6_1542(arg1, arg2)
+   Do
+      Call RTCENDOFFILE(*arg1, (local_ffac = "End"))  ' runtime far call (push ax)，身分import
+      If ((?stack Or RTCENDOFFILE_result)) Then GoTo Label_1540
+      Call runtime_helper_1f57(*arg1, ByRef local_ffac)  ' runtime helper 身分未解
+---
+APHVB423 proc_seg6_2b2e
+         Else
+            local_ffaa = -1
+         End If
+         If (CBool((?stack And CLng((runtime_8_12f8(runtime_8_12f8(13, local_ffac, "Win16", 13), 13, local_ffac, "Not Win16", 13) = 13))))) Then
+            local_ffaa = 0
+---
+RUMMY516 Command13_Click
+   Call RTCLOWERCASEVAR(ByRef local_ff6c, CVar(ByRef local_ffac))  ' runtime far call，身分import
+   ' local_ff7c = CVar(ByRef global_0464_0000)（typed value to Variant）
+   Call RTCLOWERCASEVAR(ByRef local_ff8c, CVar(ByRef global_0464_0000), ByRef local_ff6c)  ' runtime far call，身分import
+   local_ff4c = runtime_2911(?stack, ByRef local_ff8c)  ' Variant Boolean/Null 結果，helper 身分未解
+   ' release Variant locals local_ff6c, local_ff8c
+---
+RUMMY516 Command21_Click
+   Call RTCLOWERCASEVAR(ByRef local_ff84, CVar(local_ffa4), local_ffa8.vtable_0080_result, local_ffa8.vtable_0084_result)  ' runtime far call，身分import
+   ' local_ff54 = CVar(ByRef local_ffac)（typed value to Variant）
+   Call RTCLOWERCASEVAR(ByRef local_ff44, CVar(ByRef local_ffac), ByRef local_ff84)  ' runtime far call，身分import
+   local_ff34 = runtime_2911(?stack, ByRef local_ff44)  ' Variant Boolean/Null 結果，helper 身分未解
+   ' release object local local_ffa8
+---
+RUMMY516 Command22_Click
+   Call RTCLOWERCASEVAR(ByRef local_ff84, CVar(local_ffa4), local_ffa8.vtable_0080_result, local_ffa8.vtable_0084_result)  ' runtime far call，身分import
+   ' local_ff54 = CVar(ByRef local_ffac)（typed value to Variant）
+   Call RTCLOWERCASEVAR(ByRef local_ff44, CVar(ByRef local_ffac), ByRef local_ff84)  ' runtime far call，身分import
+   local_ff34 = runtime_2911(?stack, ByRef local_ff44)  ' Variant Boolean/Null 結果，helper 身分未解
+   ' release object local local_ffa8
+---
+RUMMY516 Command18_Click
+   Call RTCLOWERCASEVAR(ByRef local_ff84, CVar(local_ffa4), local_ffa8.vtable_0080_result, local_ffa8.vtable_006c_result, local_ffa8.vtable_006c_result, local_ffa8.vtable_0080_result, local_ffa8.vtable_0084_result, local_ffa8.vtable_0080_result, local_ffa8.vtable_0080_result, local_ffa8.vtable_0084_result)  ' runtime far call，身分import
+   ' local_ff54 = CVar(ByRef local_ffac)（typed value to Variant）
+   Call RTCLOWERCASEVAR(ByRef local_ff44, CVar(ByRef local_ffac), ByRef local_ff84)  ' runtime far call，身分import
+   local_ff34 = runtime_2911(?stack, ByRef local_ff44)  ' Variant Boolean/Null 結果，helper 身分未解
+   ' release object local local_ffa8
+---
+RUMMY516 Command14_Click
+   Call RTCLOWERCASEVAR(ByRef local_ff84, CVar(local_ffa4), local_ff32.vtable_0080_result, local_ff32.vtable_0084_result, local_ff32.vtable_0080_result, local_ff32.vtable_0080_result, local_ff32.vtable_00c0_result, ByRef local_ff4e, local_ff36.vtable_0080_result, local_ff36.vtable_00c0_result, ByRef local_ff4e, local_ff3a.vtable_0080_result, local_ff3a.vtable_00c0_result, ByRef local_ff4e, local_ff3e.vtable_0080_result, local_ff3e.vtable_00c0_result, ByRef local_ff4e, local_ff42.vtable_0080_result, local_ff42.vtable_00c0_result, ByRef local_ff4e, local_ff46.vtable_0080_result, local_ff46.vtable_00c0_result, ByRef local_ff4e, local_ff4a.vtable_0080_result, local_ff4a.vtable_00c0_result, ByRef local_ff4e, local_ff50.vtable_0080_result, local_ff50.vtable_00c0_result, ByRef local_ff4e, local_ffa8.vtable_0084_result)  ' runtime far call，身分import
+   ' local_ff54 = CVar(ByRef local_ffac)（typed value to Variant）
+   Call RTCLOWERCASEVAR(ByRef local_ff22, CVar(ByRef local_ffac), ByRef local_ff84)  ' runtime far call，身分import
+   local_ff12 = runtime_2911(?stack, ByRef local_ff22)  ' Variant Boolean/Null 結果，helper 身分未解
+   ' release object local local_ff32
+---
+RUMMY516 proc_seg24_2dc6
+      Call wrap_seg12_334a(local_ffa4.member_0006, ByRef local_ff6c)  ' runtime far call (push dx:ax)，身分wrapper
+      ' local_ff8c = CVar(wrap_seg12_334a_result)（String to Variant local）
+      Call RTCLOWERCASEVAR(ByRef local_ff48, CVar(wrap_seg12_334a_result))  ' runtime far call，身分import
+      local_ff38 = runtime_290c(?stack, ByRef local_ff48)  ' Variant Boolean/Null 結果，helper 身分未解
+      ' release object local local_ffa4
+---
+RUMMY516 cmdAddOK_Click
+      ' stack 殘留: local_ffa8.vtable_0084_result
+      Exit Sub  ' ExitProc
+   End If
+   For ?stack = ?stack To CInt(runtime_8_01fe(global_0310_0000, ByRef global_00b0_0000, 1))
+Label_3614:
+---
+RUMMY516 proc_seg29_24e2
+      Set local_ff84 = runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006)  ' 舊值 Release
+      ' local_ff44 = CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")"))（String to Variant local）
+      local_ff90 = CVar("             ")  ' Variant 賦值
+      ' local_ff64 = CVar((?stack - runtime_8_01fe(this.member_0006, (?stack - runtime_8_01fe(this.member_0006, 13, 13, ByRef local_ff90, CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")")))))))（Long to Variant local）
+      Call RTCMIDCHARVAR(ByRef local_ff54, CVar((?stack - runtime_8_01fe(this.member_0006, (?stack - runtime_8_01fe(this.member_0006, 13, 13, ByRef local_ff90, CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")"))))))))  ' runtime far call，身分import
+---
+RUMMY516 proc_seg29_24e2
+      ' local_ff44 = CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")"))（String to Variant local）
+      local_ff90 = CVar("             ")  ' Variant 賦值
+      ' local_ff64 = CVar((?stack - runtime_8_01fe(this.member_0006, (?stack - runtime_8_01fe(this.member_0006, 13, 13, ByRef local_ff90, CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")")))))))（Long to Variant local）
+      Call RTCMIDCHARVAR(ByRef local_ff54, CVar((?stack - runtime_8_01fe(this.member_0006, (?stack - runtime_8_01fe(this.member_0006, 13, 13, ByRef local_ff90, CVar(runtime_8_014e(runtime_8_014e(runtime_8_014e(runtime_8_014e(" ", this.member_0006), " ("), this.member_0006), ")"))))))))  ' runtime far call，身分import
+      local_ff34 = runtime_8_0042(ByRef local_ff54)  ' Variant local 結果，helper 身分未解
+---
+[("' local_fef4 = CVar((?stack - runtime_8_01fe(local", 14), ('Call RTCMIDCHARVAR(ByRef local_ff04, CVar((?stack ', 14), ('local_ff34 = runtime_2911(?stack, ByRef local_ff44', 6), ('For ?stack = ?stack To CInt(runtime_8_01fe(global_', 3), ('local_ff4c = runtime_2911(?stack, ByRef local_ff8c', 2), ('local_ff38 = runtime_290c(?stack, ByRef local_ff48', 2), ("' local_ff64 = CVar((?stack - runtime_8_01fe(this.", 2), ('Call RTCMIDCHARVAR(ByRef local_ff54, CVar((?stack ', 2), ('Call RTCRIGHTCHARVAR(ByRef local_ff8e, ((?stack - ', 1), ('If ((?stack Or RTCENDOFFILE_result)) Then GoTo Lab', 1), ('If (CBool((?stack And CLng((runtime_8_12f8(runtime', 1), ('local_ff12 = runtime_2911(?stack, ByRef local_ff22', 1), ('local_ffae = (?stack + native_seg17_0f76_result)', 1), ('local_ff0e = runtime_2911(?stack, ByRef local_ff1e', 1), ('local_ffae = (?stack + native_seg18_1f72_result)', 1), ("local_fe10 = ?stack  ' Variant 賦值", 1), ("local_0006.member_0104 = ?stack  ' Variant 賦值", 1), ("local_fe58 = ?stack  ' Variant 賦值", 1), ('If (?stack) Then', 1)]

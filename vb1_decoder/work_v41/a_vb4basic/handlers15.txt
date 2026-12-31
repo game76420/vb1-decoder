@@ -1,0 +1,71 @@
+seg4 len=54482 next_count=433
+
+== handler 0x3ae5 oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   3ae5: mov    di,0x3aea
+   3ae8: jmp    0x3ac3
+   3aea: add    sp,0x4
+   3aed: push   dx
+   3aee: push   ax
+   3aef: add    si,0x6
+   3af2: jmp    WORD PTR [si-0x2]
+
+== handler 0x37dc oplen_info={'oplens': [(2, 0)], 'ret': False, 'source': 'runtime-live'}
+   37dc: les    di,DWORD PTR [bp-0x32]
+   37df: add    di,WORD PTR [si]
+   37e1: fstp   QWORD PTR es:[di]
+   37e5: call   0xc7b2
+   37e8: add    si,0x4
+   37eb: jmp    WORD PTR [si-0x2]
+
+== handler 0x2391 oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   2391: push   0x0
+   2393: push   0x1
+   2395: mov    di,WORD PTR [si]
+   2397: pop    WORD PTR [bp+di]
+   2399: pop    WORD PTR [bp+di+0x2]
+   239c: pop    WORD PTR [bp+di+0x4]
+   239f: pop    WORD PTR [bp+di+0x6]
+   23a2: pop    bx
+   23a3: pop    es
+   23a4: pop    cx
+   23a5: pop    dx
+   23a6: mov    ax,WORD PTR [si+0x2]
+   23a9: add    ax,si
+   23ab: xchg   si,ax
+   23ac: jmp    0x2401
+   23ae: mov    di,WORD PTR [si]
+   23b0: pop    bx
+   23b1: pop    es
+   23b2: add    WORD PTR es:[bx],0x1
+   23b6: adc    WORD PTR es:[bx+0x2],0x0
+   23bb: jo     0x23db
+   23bd: mov    ax,WORD PTR [si+0x2]
+   23c0: mov    cx,WORD PTR es:[bx+0x2]
+   23c4: cmp    WORD PTR [bp+di+0x6],cx
+   23c7: jl     0x23d5
+   23c9: jg     0x23d3
+   23cb: mov    cx,WORD PTR es:[bx]
+   23ce: cmp    WORD PTR [bp+di+0x4],cx
+   23d1: jb     0x23d5
+   23d3: add    si,ax
+   23d5: add    si,0x6
+   23d8: jmp    WORD PTR [si-0x2]
+
+== handler 0x23ae oplen_info={'oplens': [(4, 0)], 'ret': False, 'source': 'runtime-live'}
+   23ae: mov    di,WORD PTR [si]
+   23b0: pop    bx
+   23b1: pop    es
+   23b2: add    WORD PTR es:[bx],0x1
+   23b6: adc    WORD PTR es:[bx+0x2],0x0
+   23bb: jo     0x23db
+   23bd: mov    ax,WORD PTR [si+0x2]
+   23c0: mov    cx,WORD PTR es:[bx+0x2]
+   23c4: cmp    WORD PTR [bp+di+0x6],cx
+   23c7: jl     0x23d5
+   23c9: jg     0x23d3
+   23cb: mov    cx,WORD PTR es:[bx]
+   23ce: cmp    WORD PTR [bp+di+0x4],cx
+   23d1: jb     0x23d5
+   23d3: add    si,ax
+   23d5: add    si,0x6
+   23d8: jmp    WORD PTR [si-0x2]

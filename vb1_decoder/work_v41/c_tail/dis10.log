@@ -1,0 +1,49 @@
+
+=== VB3 handler 0x00d4 bytes 36 8e 1e fa 1c eb 0b 0f 04 b8 0f 00 26 ad 91 26 ad 93 8d 5f 06 e8 6b 0a 8e da 8f 07 36 8e 1e f2 1c 26 ad ff e0 0e 08 b8 0e 00 26 ad 91 26 ad 93 8b 3f c5 1b 3a 4f 04 74 39 eb 88 0e 08 b8 0e 00
+  d4:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+  d9:	eb 0b                	jmp    0xe6
+  db:	0f 04                	(bad)
+  dd:	b8 0f 00             	mov    $0xf,%ax
+  e0:	26 ad                	lods   %es:(%si),%ax
+  e2:	91                   	xchg   %ax,%cx
+  e3:	26 ad                	lods   %es:(%si),%ax
+  e5:	93                   	xchg   %ax,%bx
+  e6:	8d 5f 06             	lea    0x6(%bx),%bx
+  e9:	e8 6b 0a             	call   0xb57
+  ec:	8e da                	mov    %dx,%ds
+  ee:	8f 07                	pop    (%bx)
+  f0:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+  f5:	26 ad                	lods   %es:(%si),%ax
+  f7:	ff e0                	jmp    *%ax
+  f9:	0e                   	push   %cs
+  fa:	08 b8 0e 00          	or     %bh,0xe(%bx,%si)
+  fe:	26 ad                	lods   %es:(%si),%ax
+ 100:	91                   	xchg   %ax,%cx
+ 101:	26 ad                	lods   %es:(%si),%ax
+ 103:	93                   	xchg   %ax,%bx
+ 104:	8b 3f                	mov    (%bx),%di
+ 106:	c5 1b                	lds    (%bp,%di),%bx
+ 108:	3a 4f 04             	cmp    0x4(%bx),%cl
+ 10b:	74 39                	je     0x146
+ 10d:	eb 88                	jmp    0x97
+ 10f:	0e                   	push   %cs
+ 110:	08 b8 0e 00          	or     %bh,0xe(%bx,%si)
+ 114:	26 ad                	lods   %es:(%si),%ax
+ 116:	91                   	xchg   %ax,%cx
+ 117:	26 ad                	lods   %es:(%si),%ax
+ 119:	93                   	xchg   %ax,%bx
+ 11a:	8b 1f                	mov    (%bx),%bx
+ 11c:	03 dd                	add    %bp,%bx
+ 11e:	8c d0                	mov    %ss,%ax
+ 120:	8e d8                	mov    %ax,%ds
+ 122:	eb 22                	jmp    0x146
+ 124:	0e                   	push   %cs
+ 125:	08 b8 0e 00          	or     %bh,0xe(%bx,%si)
+ 129:	26 ad                	lods   %es:(%si),%ax
+ 12b:	91                   	xchg   %ax,%cx
+ 12c:	26 ad                	lods   %es:(%si),%ax
+ 12e:	93                   	xchg   %ax,%bx
+ 12f:	8b 1f                	mov    (%bx),%bx
+ 131:	36                   	ss
+ 132:	8e                   	.byte 0x8e
+ 133:	1e                   	push   %ds

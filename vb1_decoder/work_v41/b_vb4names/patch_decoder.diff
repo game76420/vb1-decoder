@@ -1,0 +1,344 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -23962,8 +23962,12 @@
+                     "thunk_offset": m.start(), "ax": ax, "cx": cx,
+                     "candidates": 1 if idx in segs else 0,
+                     "variant": bool(variant),
+-                    "reason": ("T變體（endtok 0x14a7/desc[4]=0，"
+-                               "stream 為資料表非 p-code）"
++                    "descriptor_words": words, "endtok": endtok,
++                    "reason": ("T變體（endtok 0x14a7/desc[4]=0；"
++                               "desc[0]=4 與 Click 無參數相符，"
++                               "但 stream 以 runtime oplen 解碼"
++                               "語意多為未知、非證實 p-code，"
++                               "不硬解）"
+                                if variant else
+                                "descriptor 驗證未過/reloc 缺失")})
+     procs.sort(key=lambda p: (p["segment"], p["start"],
+@@ -24338,7 +24342,14 @@
+     call_stats = ctx.setdefault("call_stats", {
+         "call_far": 0, "call_far_import": 0, "call_far_wrapper": 0,
+         "call_far_native": 0, "call_far_unresolved": 0,
+-        "method_calls": 0, "vtable_iid": 0})
++        "method_calls": 0, "vtable_iid": 0,
++        "iid_identity_proven": 0, "iid_identity_inferred": 0,
++        "iid_identity_unresolved": 0, "member_name_proven": 0,
++        "member_name_inferred": 0, "member_name_unresolved": 0})
++    for _k in ("iid_identity_proven", "iid_identity_inferred",
++               "iid_identity_unresolved", "member_name_proven",
++               "member_name_inferred", "member_name_unresolved"):
++        call_stats.setdefault(_k, 0)
+     param_by_off = {10 + 4 * i: params[i].replace("ByRef ", "")
+                     for i in range(len(params))}
+ 
+@@ -24533,11 +24544,20 @@
+             vt = ops[1] if len(ops) > 1 else 0
+             base = current_obj if kind == "call_vtable" else "this"
+             iid = _vb4_iid_at(ctx, proc, t, ops)
++            ident, ident_grade = _vb4_iid_identity(iid, ctx)
+             if iid:
+                 call_stats["vtable_iid"] += 1
++                call_stats["iid_identity_" + {
++                    "證實": "proven", "推定": "inferred"}.get(
++                        ident_grade, "unresolved")] += 1
++            # member 真名（vtable slot -> 屬性/方法名）仍未解：
++            # runtime seg50 名表與 slot 序對應未證實，不猜名。
++            call_stats["member_name_unresolved"] += 1
+             line(f"Call {base}.vtable_{vt:04x}({args_bytes(op0, implicit=4)})"
+                  f"  ' arg_bytes={op0}"
+                  + (f" IID={iid}" if iid else "")
++                 + (f" 身分={ident}（{ident_grade}）"
++                    if ident else " 身分未解")
+                  + " 方法真名未解（IID+vtable 為身分）")
+             if kind == "call_vtable":
+                 push(f"{base}.vtable_{vt:04x}_result", 4)
+@@ -24545,6 +24565,7 @@
+         elif kind in ("call", "call_method"):
+             vt = ops[1] if len(ops) > 1 else 0
+             call_stats["method_calls"] += 1
++            call_stats["member_name_unresolved"] += 1
+             line(f"Call {current_obj}.method_{vt:04x}"
+                  f"({args_bytes(op0, implicit=4)})  ' arg_bytes={op0} "
+                  "current-object method，方法真名未解")
+@@ -25552,6 +25573,137 @@
+     return _exp_prop_name(3, class_name, pid)
+ 
+ 
++def _vb4_guid_str(g):
++    """16-byte GUID -> 標準字串（小端前三欄）。"""
++    return (f"{struct.unpack_from('<I', g, 0)[0]:08x}-"
++            f"{struct.unpack_from('<H', g, 4)[0]:04x}-"
++            f"{struct.unpack_from('<H', g, 6)[0]:04x}-"
++            f"{g[8]:02x}{g[9]:02x}-"
++            + "".join(f"{b:02x}" for b in g[10:16]))
++
++
++def _vb4_guid_shift(guid, delta):
++    """GUID 第一 dword 加 delta（專案 GUID 族步進用）。"""
++    first = int(guid[:8], 16) + delta
++    return f"{first & 0xFFFFFFFF:08x}" + guid[8:]
++
++
++def _vb4_form_descriptors(ne, forms, named_res, descriptors, chains):
++    """表單描述子 + IID 身分表（第四十一輪 B）。
++
++    證據（舊 11 支靜態對照）：
++    - 資料段中 [03 00][GUID][ff ff ff ff][70 00] 記錄數 =
++      表單數（TDEMO40 模組描述子尾欄不同、不誤計），GUID
++      第一 dword 步進 4、與 _IID_<FORM> 資源同尾碼；
++    - 表單描述子 GUID 排序 zip _IID 資源 GUID 排序的表單，
++      且每條 descriptor link chain 終點表單的控制項 index
++      集合包含 chain 內全部 index（11/11 支驗證通過）；
++    - call IIDs：_IID 資源 GUID 本身（coclass/this）、
++      表單描述子 GUID-1（表單介面）、偶見描述子 GUID 本身；
++    - 標準控制項介面 IID = e98916(0x19+8*class_code) 同尾碼，
++      與描述子 GUID e98916(0x1a+8*class_code) 差 1（陣列 +1）。
++    驗證不通過時不給表單對應（不猜）。回
++    (iid_identity, project_suffixes, form_desc_at, info)；
++    iid_identity: guid -> (label, grade)。"""
++    form_descs = []
++    for seg in ne.segments:
++        if seg["flags"] != 0x1D50:
++            continue
++        blob = ne.segment_bytes(seg)
++        for off in range(len(blob) - 32):
++            if blob[off:off + 2] == b"\x03\x00" and \
++                    blob[off + 18:off + 22] == b"\xff\xff\xff\xff" \
++                    and blob[off + 22:off + 24] == b"\x70\x00":
++                form_descs.append({
++                    "segment": seg["index"], "off": off,
++                    "guid": _vb4_guid_str(blob[off + 2:off + 18])})
++    iid_res = []
++    for r in named_res:
++        if not r["type_name"].upper().startswith("_IID_"):
++            continue
++        blob = ne.data[r["file_off"]:r["file_off"] + r["length"]]
++        if len(blob) >= 20:
++            iid_res.append({"name": r["type_name"][5:],
++                            "guid": _vb4_guid_str(blob[4:20])})
++    identity = {}
++    suffixes = {g["guid"][9:] for g in iid_res + form_descs}
++    form_by_upper = {f["name"].upper(): i
++                     for i, f in enumerate(forms)}
++    res_forms = [r for r in iid_res
++                 if r["name"].upper() in form_by_upper]
++    for r in iid_res:
++        fi = form_by_upper.get(r["name"].upper())
++        label = forms[fi]["name"] if fi is not None else r["name"]
++        identity[r["guid"]] = (f"{label} coclass", "證實")
++    form_desc_at = {}
++    mapped = 0
++    if len(form_descs) == len(forms) == len(res_forms) and forms:
++        descs_sorted = sorted(form_descs,
++                              key=lambda d: int(d["guid"][:8], 16))
++        forms_sorted = sorted(
++            res_forms, key=lambda r: int(r["guid"][:8], 16))
++        cand = {}
++        for d, r in zip(descs_sorted, forms_sorted):
++            cand[(d["segment"], d["off"])] = \
++                form_by_upper[r["name"].upper()]
++        # chain 驗證：chain 內 descriptor index 須屬於終點表單
++        desc_at = {(r["segment"], r["off"]): r for r in descriptors}
++        form_indexes = [{c["index"] for c in f["control_records"]}
++                        for f in forms]
++        ok = True
++        for r in descriptors:
++            cur, seen = (r["segment"], r["off"]), set()
++            while cur in desc_at and cur not in seen:
++                seen.add(cur)
++                rec = desc_at[cur]
++                if not rec["link"]:
++                    break
++                rel = chains.get(rec["segment"], {}).get(
++                    rec["off"] + 26)
++                cur = (rel[2] if rel and rel[0] == 2
++                       else rec["segment"], rec["link"])
++            if cur in cand and r["index"] not in \
++                    form_indexes[cand[cur]]:
++                ok = False
++                break
++        if ok:
++            form_desc_at = cand
++            mapped = len(cand)
++            for d in form_descs:
++                fi = cand[(d["segment"], d["off"])]
++                fname = forms[fi]["name"]
++                identity[d["guid"]] = (f"{fname} 表單描述子",
++                                       "證實")
++                identity[_vb4_guid_shift(d["guid"], -1)] = (
++                    f"{fname} 介面", "證實")
++    info = {"form_descriptors": len(form_descs),
++            "form_descriptors_mapped": mapped,
++            "iid_resources": len(iid_res)}
++    return identity, suffixes, form_desc_at, info
++
++
++def _vb4_iid_identity(iid, ctx):
++    """IID -> (身分標籤, 證據等級)。標準控制項介面與專案
++    GUID 精確對應者證實；同專案尾碼但表單未定者推定；
++    其餘（null/fcfb3d22/a4c46xxx/自訂控制項族）未解不猜。"""
++    if not iid:
++        return None, "未解"
++    m = re.fullmatch(
++        r"e98916([0-9a-f]{2})-45da-101b-b176-08002b336f60", iid)
++    if m:
++        low = int(m.group(1), 16)
++        if low >= 0x19 and (low - 0x19) % 8 == 0:
++            cls = _FP_CLASS_NAMES.get((low - 0x19) // 8)
++            if cls:
++                return f"{cls} 介面", "證實"
++    hit = (ctx.get("iid_identity") or {}).get(iid)
++    if hit:
++        return hit
++    if iid[9:] in (ctx.get("project_suffixes") or set()):
++        return "專案介面（表單未定）", "推定"
++    return None, "未解"
++
++
+ def _vb4_parse_descriptors(ne):
+     out = []
+     for seg in ne.segments:
+@@ -25574,7 +25726,8 @@
+                     handlers.append({"slot": i, "stub_off": x, "y": y})
+             out.append({"segment": seg["index"], "off": o - 2,
+                         "guid_byte": blob[o], "index": a, "size": size,
+-                        "link": link, "c": c, "handlers": handlers})
++                        "link": link, "c": c, "handlers": handlers,
++                        "guid": _vb4_guid_str(blob[o:o + 16])})
+     return out
+ 
+ 
+@@ -25701,8 +25854,18 @@
+             if (res["id_name"], name) in seen:
+                 continue
+             seen.add((res["id_name"], name))
+-            entries.append({"name": name, "kind": kind,
+-                            "typelib_id": res["id_name"]})
++            # 第四十一輪 B：SLTG 名稱表 flags 語意更正——
++            # 0xffc0=函式庫/引數名、0xffe2=型別名，其餘
++            # bit0x20=使用中、bits6-15=首個使用此名的型別
++            # 索引（Wine typelib.h 格式知識 + 樣本對照）。
++            # kind 欄保留相容，分類邏輯不變。
++            entries.append({
++                "name": name, "kind": kind, "flags": kind,
++                "first_type_index": (
++                    (kind >> 6) & 0x3FF
++                    if kind not in (0xFFC0, 0xFFE2)
++                    and kind & 0x20 else None),
++                "typelib_id": res["id_name"]})
+     iunknown = {"GetTypeInfoCount", "GetTypeInfo", "GetIDsOfNames",
+                 "Invoke", "QueryInterface", "AddRef", "Release"}
+     project = None
+@@ -25726,11 +25889,15 @@
+     return entries, project
+ 
+ 
+-def _vb4_match_descriptors(forms, descriptors, stubs, chains=None):
++def _vb4_match_descriptors(forms, descriptors, stubs, chains=None,
++                           form_desc_at=None):
+     """描述子→唯一控制項匹配。鍵 (index, guid_byte) 全域唯一
+     者證實；同鍵多表單者以 handler stub segment 投票 +
+     link 鏈同伴已定案者消歧，仍歧義者不硬配（明標候選）。
+-    T1/T2 GUID 變體以 index+size 對單表單推定。"""
++    T1/T2 GUID 變體以 index+size 對單表單推定。
++    第四十一輪 B：link chain 終點為表單描述子者，以
++    （表單, index）唯一對應證實（破同型表單 exact cover
++    多解；T 變體 GUID 族步進不同亦適用）。"""
+     uniq = []   # (form_idx, control_record, key)
+     for fi, form in enumerate(forms):
+         seen = {}
+@@ -25758,6 +25925,35 @@
+         stub_segs_by_off[s["off"]].append(s["segment"])
+     assigned = {}   # id(record) -> (form_idx, control, grade)
+     used_ctl = set()
++    # 第零輪前（第四十一輪 B）：link chain -> 表單描述子。
++    if chains and form_desc_at:
++        desc_at0 = {(r["segment"], r["off"]): r
++                    for r in descriptors}
++        for r in descriptors:
++            cur, seen = (r["segment"], r["off"]), set()
++            fi = None
++            while cur not in seen:
++                seen.add(cur)
++                if cur in form_desc_at:
++                    fi = form_desc_at[cur]
++                    break
++                rec = desc_at0.get(cur)
++                if rec is None or not rec["link"]:
++                    break
++                rel = chains.get(rec["segment"], {}).get(
++                    rec["off"] + 26)
++                cur = (rel[2] if rel and rel[0] == 2
++                       else rec["segment"], rec["link"])
++            if fi is None:
++                continue
++            cand = [u for u in uniq
++                    if u[0] == fi and u[1]["index"] == r["index"]
++                    and id(u[1]) not in used_ctl]
++            if len(cand) == 1:
++                assigned[id(r)] = (
++                    fi, cand[0][1],
++                    "證實（link chain→表單描述子+index）")
++                used_ctl.add(id(cand[0][1]))
+     # 第零輪（第四十輪 B）：descriptor link chain exact cover。
+     # link 欄 reloc type2 定下一描述子 segment，chain 內描述子
+     # 同表單（probe16：8/11 支唯一 exact cover）；唯一解者證實，
+@@ -26011,8 +26207,12 @@
+     for s in stubs:
+         stub_by_off[s["off"]].append(s)
+     chains = _vb4_reloc_chains(ne)
++    iid_identity, project_suffixes, form_desc_at, fd_info = \
++        _vb4_form_descriptors(ne, forms, named_res, descriptors,
++                              chains)
+     assigned, uniq_controls, ctl_by_key = _vb4_match_descriptors(
+-        forms, descriptors, stubs, chains=chains)
++        forms, descriptors, stubs, chains=chains,
++        form_desc_at=form_desc_at)
+     events_all, procs_all = [], []
+     stub_refs = collections.Counter()
+     for r in descriptors:
+@@ -26148,7 +26348,12 @@
+     call_stats = {"call_far": 0, "call_far_import": 0,
+                   "call_far_wrapper": 0, "call_far_native": 0,
+                   "call_far_unresolved": 0, "method_calls": 0,
+-                  "vtable_iid": 0}
++                  "vtable_iid": 0, "iid_identity_proven": 0,
++                  "iid_identity_inferred": 0,
++                  "iid_identity_unresolved": 0,
++                  "member_name_proven": 0,
++                  "member_name_inferred": 0,
++                  "member_name_unresolved": 0}
+     wrapper_agg = {"tokens": 0, "proven_oplen": 0, "desyncs": 0,
+                    "semantic_proven": 0, "semantic_inferred": 0,
+                    "semantic_unknown": 0, "statements": 0,
+@@ -26193,6 +26398,8 @@
+                     "chains": chains, "seg_blobs": seg_blobs,
+                     "wrapper_map": wrapper_map,
+                     "param_names": proc.get("param_names"),
++                    "iid_identity": iid_identity,
++                    "project_suffixes": project_suffixes,
+                     "call_stats": call_stats})
+             proven = sum(1 for t in toks if t["proven"])
+             stats = {"tokens": len(toks), "proven_oplen": proven,
+@@ -26451,6 +26658,21 @@
+         "call_far_unresolved": call_stats["call_far_unresolved"],
+         "method_calls": call_stats["method_calls"],
+         "vtable_iid": call_stats["vtable_iid"],
++        "iid_identity_proven": call_stats["iid_identity_proven"],
++        "iid_identity_inferred":
++            call_stats["iid_identity_inferred"],
++        "iid_identity_unresolved":
++            call_stats["iid_identity_unresolved"],
++        "member_calls_total": call_stats["vtable_iid"]
++            + call_stats["method_calls"],
++        "member_name_proven": call_stats["member_name_proven"],
++        "member_name_inferred":
++            call_stats["member_name_inferred"],
++        "member_name_unresolved":
++            call_stats["member_name_unresolved"],
++        "form_descriptors": fd_info["form_descriptors"],
++        "form_descriptors_mapped":
++            fd_info["form_descriptors_mapped"],
+         "prop_streams_total": streams_total,
+         "prop_streams_parse_ok": props_ok,
+         "props_total": props_total,

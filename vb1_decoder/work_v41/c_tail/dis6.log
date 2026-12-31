@@ -1,0 +1,44 @@
+
+=== VB3 handler 0x6beb bytes b8 11 08 b8 11 00 26 ad 8c da 97 36 8e 1e fa 1c 5b 03 5d 06 1f ff 77 02 ff 37 8e da 26 ad ff e0 11 14 b8 11 00 26 ad 8c da 97 36 8e 1e fa 1c 5b 03 5d 06 1f ff 77 06 ff 77 04 ff 77 02 ff 37 8e
+    6beb:	b8 11 08             	mov    $0x811,%ax
+    6bee:	b8 11 00             	mov    $0x11,%ax
+    6bf1:	26 ad                	lods   %es:(%si),%ax
+    6bf3:	8c da                	mov    %ds,%dx
+    6bf5:	97                   	xchg   %ax,%di
+    6bf6:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6bfb:	5b                   	pop    %bx
+    6bfc:	03 5d 06             	add    0x6(%di),%bx
+    6bff:	1f                   	pop    %ds
+    6c00:	ff 77 02             	push   0x2(%bx)
+    6c03:	ff 37                	push   (%bx)
+    6c05:	8e da                	mov    %dx,%ds
+    6c07:	26 ad                	lods   %es:(%si),%ax
+    6c09:	ff e0                	jmp    *%ax
+    6c0b:	11 14                	adc    %dx,(%si)
+    6c0d:	b8 11 00             	mov    $0x11,%ax
+    6c10:	26 ad                	lods   %es:(%si),%ax
+    6c12:	8c da                	mov    %ds,%dx
+    6c14:	97                   	xchg   %ax,%di
+    6c15:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6c1a:	5b                   	pop    %bx
+    6c1b:	03 5d 06             	add    0x6(%di),%bx
+    6c1e:	1f                   	pop    %ds
+    6c1f:	ff 77 06             	push   0x6(%bx)
+    6c22:	ff 77 04             	push   0x4(%bx)
+    6c25:	ff 77 02             	push   0x2(%bx)
+    6c28:	ff 37                	push   (%bx)
+    6c2a:	8e da                	mov    %dx,%ds
+    6c2c:	26 ad                	lods   %es:(%si),%ax
+    6c2e:	ff e0                	jmp    *%ax
+    6c30:	11 0c                	adc    %cx,(%si)
+    6c32:	b8 11 00             	mov    $0x11,%ax
+    6c35:	26 ad                	lods   %es:(%si),%ax
+    6c37:	8c da                	mov    %ds,%dx
+    6c39:	97                   	xchg   %ax,%di
+    6c3a:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6c3f:	5b                   	pop    %bx
+    6c40:	03 5d 06             	add    0x6(%di),%bx
+    6c43:	1f                   	pop    %ds
+    6c44:	9b d9 07             	flds   (%bx)
+    6c47:	8e da                	mov    %dx,%ds
+    6c49:	26 ad                	lods   %es:(%si),%ax

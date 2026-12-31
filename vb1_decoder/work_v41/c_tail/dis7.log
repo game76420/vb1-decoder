@@ -1,0 +1,46 @@
+
+=== VB3 handler 0x6ce6 bytes 26 ad 93 58 8c da 36 8e 1e fa 1c 03 47 06 8e da 50 26 ad ff e0 12 04 b8 12 00 26 ad 8c da 97 36 8e 1e fa 1c 5b 03 5d 06 1f 8f 07 8e da 26 ad ff e0 12 08 b8 12 00 26 ad 8c da 97 36 8e 1e fa 1c
+    6ce6:	26 ad                	lods   %es:(%si),%ax
+    6ce8:	93                   	xchg   %ax,%bx
+    6ce9:	58                   	pop    %ax
+    6cea:	8c da                	mov    %ds,%dx
+    6cec:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6cf1:	03 47 06             	add    0x6(%bx),%ax
+    6cf4:	8e da                	mov    %dx,%ds
+    6cf6:	50                   	push   %ax
+    6cf7:	26 ad                	lods   %es:(%si),%ax
+    6cf9:	ff e0                	jmp    *%ax
+    6cfb:	12 04                	adc    (%si),%al
+    6cfd:	b8 12 00             	mov    $0x12,%ax
+    6d00:	26 ad                	lods   %es:(%si),%ax
+    6d02:	8c da                	mov    %ds,%dx
+    6d04:	97                   	xchg   %ax,%di
+    6d05:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6d0a:	5b                   	pop    %bx
+    6d0b:	03 5d 06             	add    0x6(%di),%bx
+    6d0e:	1f                   	pop    %ds
+    6d0f:	8f 07                	pop    (%bx)
+    6d11:	8e da                	mov    %dx,%ds
+    6d13:	26 ad                	lods   %es:(%si),%ax
+    6d15:	ff e0                	jmp    *%ax
+    6d17:	12 08                	adc    (%bx,%si),%cl
+    6d19:	b8 12 00             	mov    $0x12,%ax
+    6d1c:	26 ad                	lods   %es:(%si),%ax
+    6d1e:	8c da                	mov    %ds,%dx
+    6d20:	97                   	xchg   %ax,%di
+    6d21:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6d26:	5b                   	pop    %bx
+    6d27:	03 5d 06             	add    0x6(%di),%bx
+    6d2a:	1f                   	pop    %ds
+    6d2b:	8f 07                	pop    (%bx)
+    6d2d:	8f 47 02             	pop    0x2(%bx)
+    6d30:	8e da                	mov    %dx,%ds
+    6d32:	26 ad                	lods   %es:(%si),%ax
+    6d34:	ff e0                	jmp    *%ax
+    6d36:	12 14                	adc    (%si),%dl
+    6d38:	b8 12 00             	mov    $0x12,%ax
+    6d3b:	26 ad                	lods   %es:(%si),%ax
+    6d3d:	8c da                	mov    %ds,%dx
+    6d3f:	97                   	xchg   %ax,%di
+    6d40:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+    6d45:	5b                   	pop    %bx

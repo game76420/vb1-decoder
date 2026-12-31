@@ -1,0 +1,85 @@
+
+=== VB3 handler 0x0570 bytes 0f 00 26 ad 91 26 ad 93 8b 1f 36 8e 1e fa 1c eb 0b 0f 1c b8 0f 00 26 ad 91 26 ad 93 8d 5f 06 e8 c5 05 36 8e 1e f2 1c 52 53 26 8b 5c fe ff 77 fe e8 b5 73 13 0f 1c b8 0f 00 26 ad 91 26 ad 93 8b
+ 570:	0f 00 26 ad 91       	verr   -0x6e53
+ 575:	26 ad                	lods   %es:(%si),%ax
+ 577:	93                   	xchg   %ax,%bx
+ 578:	8b 1f                	mov    (%bx),%bx
+ 57a:	36 8e 1e fa 1c       	mov    %ss:0x1cfa,%ds
+ 57f:	eb 0b                	jmp    0x58c
+ 581:	0f 1c b8 0f 00       	nopw   0xf(%bx,%si)
+ 586:	26 ad                	lods   %es:(%si),%ax
+ 588:	91                   	xchg   %ax,%cx
+ 589:	26 ad                	lods   %es:(%si),%ax
+ 58b:	93                   	xchg   %ax,%bx
+ 58c:	8d 5f 06             	lea    0x6(%bx),%bx
+ 58f:	e8 c5 05             	call   0xb57
+ 592:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+ 597:	52                   	push   %dx
+ 598:	53                   	push   %bx
+ 599:	26 8b 5c fe          	mov    %es:-0x2(%si),%bx
+ 59d:	ff 77 fe             	push   -0x2(%bx)
+ 5a0:	e8 b5 73             	call   0x7958
+ 5a3:	13 0f                	adc    (%bx),%cx
+ 5a5:	1c b8                	sbb    $0xb8,%al
+ 5a7:	0f 00 26 ad 91       	verr   -0x6e53
+ 5ac:	26 ad                	lods   %es:(%si),%ax
+ 5ae:	93                   	xchg   %ax,%bx
+ 5af:	8b 1f                	mov    (%bx),%bx
+ 5b1:	03 dd                	add    %bp,%bx
+ 5b3:	8c d0                	mov    %ss,%ax
+ 5b5:	8e d8                	mov    %ax,%ds
+ 5b7:	eb d6                	jmp    0x58f
+ 5b9:	0f 1c b8 0f 00       	nopw   0xf(%bx,%si)
+ 5be:	26 ad                	lods   %es:(%si),%ax
+ 5c0:	91                   	xchg   %ax,%cx
+ 5c1:	26 ad                	lods   %es:(%si),%ax
+ 5c3:	93                   	xchg   %ax,%bx
+ 5c4:	8b 3f                	mov    (%bx),%di
+ 5c6:	c5 1b                	lds    (%bp,%di),%bx
+ 5c8:	3a 4f 04             	cmp    0x4(%bx),%cl
+ 5cb:	74 c2                	je     0x58f
+ 5cd:	e9 c7 fa             	jmp    0x97
+
+=== VB3 handler 0x058f bytes e8 c5 05 36 8e 1e f2 1c 52 53 26 8b 5c fe ff 77 fe e8 b5 73 13 0f 1c b8 0f 00 26 ad 91 26 ad 93 8b 1f 03 dd 8c d0 8e d8 eb d6 0f 1c b8 0f 00 26 ad 91 26 ad 93 8b 3f c5 1b 3a 4f 04 74 c2 e9 c7
+ 58f:	e8 c5 05             	call   0xb57
+ 592:	36 8e 1e f2 1c       	mov    %ss:0x1cf2,%ds
+ 597:	52                   	push   %dx
+ 598:	53                   	push   %bx
+ 599:	26 8b 5c fe          	mov    %es:-0x2(%si),%bx
+ 59d:	ff 77 fe             	push   -0x2(%bx)
+ 5a0:	e8 b5 73             	call   0x7958
+ 5a3:	13 0f                	adc    (%bx),%cx
+ 5a5:	1c b8                	sbb    $0xb8,%al
+ 5a7:	0f 00 26 ad 91       	verr   -0x6e53
+ 5ac:	26 ad                	lods   %es:(%si),%ax
+ 5ae:	93                   	xchg   %ax,%bx
+ 5af:	8b 1f                	mov    (%bx),%bx
+ 5b1:	03 dd                	add    %bp,%bx
+ 5b3:	8c d0                	mov    %ss,%ax
+ 5b5:	8e d8                	mov    %ax,%ds
+ 5b7:	eb d6                	jmp    0x58f
+ 5b9:	0f 1c b8 0f 00       	nopw   0xf(%bx,%si)
+ 5be:	26 ad                	lods   %es:(%si),%ax
+ 5c0:	91                   	xchg   %ax,%cx
+ 5c1:	26 ad                	lods   %es:(%si),%ax
+ 5c3:	93                   	xchg   %ax,%bx
+ 5c4:	8b 3f                	mov    (%bx),%di
+ 5c6:	c5 1b                	lds    (%bp,%di),%bx
+ 5c8:	3a 4f 04             	cmp    0x4(%bx),%cl
+ 5cb:	74 c2                	je     0x58f
+ 5cd:	e9 c7 fa             	jmp    0x97
+ 5d0:	0e                   	push   %cs
+ 5d1:	00 26 ad 91          	add    %ah,-0x6e53
+ 5d5:	26 ad                	lods   %es:(%si),%ax
+ 5d7:	93                   	xchg   %ax,%bx
+ 5d8:	8b 3f                	mov    (%bx),%di
+ 5da:	c5 1b                	lds    (%bp,%di),%bx
+ 5dc:	3a 4f 04             	cmp    0x4(%bx),%cl
+ 5df:	74 31                	je     0x612
+ 5e1:	e9 b3 fa             	jmp    0x97
+ 5e4:	0e                   	push   %cs
+ 5e5:	00 26 ad 91          	add    %ah,-0x6e53
+ 5e9:	26 ad                	lods   %es:(%si),%ax
+ 5eb:	93                   	xchg   %ax,%bx
+ 5ec:	8b 1f                	mov    (%bx),%bx
+ 5ee:	03                   	.byte 0x3

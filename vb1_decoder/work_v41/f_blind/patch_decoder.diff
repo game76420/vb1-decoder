@@ -1,0 +1,39 @@
+--- ../backup_v40_decoder.py	2026-12-31 18:51:46.438282666 +0000
++++ vb1_decoder.py	2026-12-31 19:33:48.445056526 +0000
+@@ -15890,7 +15890,12 @@
+             hdr = 10 if flag & 0x80 else 8
+             total = ln + 2
+             arr = blob[i + 7] if flag & 0x80 else None
+-        elif mark in (1, 2, 3):
++        elif mark in (1, 2, 3, 5):
++            # v41 F盲測: mark5 記錄（TRUCKLOG frmMainMenu 全選單
++            # 表單首記錄；ln/flag/idx/name_len/名稱/class 與
++            # mark1 同格式，19 記錄鏈恰走至 actual-2 且與
++            # count 欄位相等證實）。語意推定選單區起始
++            # （同 sub=5 重置），parent=None。
+             sub = None
+             ln = blob[i + 1] | blob[i + 2] << 8 | blob[i + 3] << 16
+             flag, idx = blob[i + 4], blob[i + 5]
+@@ -15911,8 +15916,8 @@
+             if _stack:
+                 _stack.pop()
+             _parent = _stack[-1] if _stack else None
+-        elif mark == 2:                     # 選單區（sub=5 重置）
+-            if sub == 5:
++        elif mark in (2, 5):                # 選單區（sub=5/mark5 重置）
++            if sub == 5 or mark == 5:
+                 _stack = []
+             _parent = None
+         else:                               # mark3 同層
+@@ -25079,7 +25084,10 @@
+     if not all(32 <= ord(c) < 127 for c in name):
+         return None
+     pos = 16 + name_len
+-    if blob[pos:pos + 2] != b"\x00\x0d":
++    # v41 F盲測: name 後 byte 多數 0x0d，TRUCKLOG frmMainMenu
++    # 為 0x14（本批 VB4 候選 360 張表單 359:1，語意未解不猜；
++    # caption/幾何/19 記錄鏈全對齊證實為真表單）。只接受此二值。
++    if blob[pos:pos + 2] not in (b"\x00\x0d", b"\x00\x14"):
+         return None
+     pos += 2
+     caption, caption_source = None, None

@@ -1,0 +1,10 @@
+seg1 stream=3929 declared=3929 ratio=1.000
+seg2 stream=14837 declared=24128 ratio=1.626
+seg3 stream=6104 declared=52668 ratio=8.628
+A deflate exact: []
+B roundtrip msb=True: True 33 33
+B roundtrip msb=False: True 33 33
+B seg2 exact so far 0 best_full_consume=(24128, (True, 14, 3, 1, 0, 0, 0, 0, 14835, 24129))
+B seg3 exact so far 0 best_full_consume=(52668, (False, 13, 6, 1, 0, 0, 1, 0, 6100, 52669))
+C byte-token exact: []
+done; WinLite 維持僅偵測

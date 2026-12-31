@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VB1–VB4 16-bit 萬用解碼器 v40（第四十輪）— 繁體中文圖形介面
+VB1–VB4 16-bit 萬用解碼器 v41（第四十一輪）— 繁體中文圖形介面
 （tkinter/ttk，純標準函式庫；VB4 16-bit 為 partial：容器/表單/
 控制項解析，p-code 敘述解碼未解）
 
@@ -30,7 +30,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-GUI_VERSION = "v40（第四十輪）"  # 視窗標題顯示，避免開到舊版不自知
+GUI_VERSION = "v41（第四十一輪）"  # 視窗標題顯示，避免開到舊版不自知
 
 try:
     import vb1_decoder as core
@@ -4073,6 +4073,30 @@ _FP_COLOR_DEFAULTS = {
     "border_color": (0x80000008, "#000000", "COLOR_WINDOWTEXT"),
     "fill_color": (0, "#000000", "RGB(0,0,0)"),
 }
+# v41E: VB4 顏色預設分兩套 (VB40016 seg50 propmap 共通碼:
+# -4 BackColor 預設 0x80000005 COLOR_WINDOW / -59 BackColor
+# 預設 0x8000000f COLOR_BTNFACE; -5 ForeColor 0x80000008 /
+# -60 ForeColor 0x80000012 COLOR_BTNTEXT)。btnface 類:
+# Form/MDIForm? (MDI -4) PictureBox/Label/Frame/
+# CommandButton/CheckBox/OptionButton 用 -59/-60, 其餘
+# (TextBox/ListBox/ComboBox/Dir/Drive/File/Data/Shape)
+# 用 -4/-5 同 VB1-3。hex 為 Win3.1 系統色近似對映
+# (_FP_SYS_COLORS), raw 值證實。
+_VB4_BTNFACE_CLASSES = {"Form", "PictureBox", "Label", "Frame",
+                        "CommandButton", "CheckBox",
+                        "OptionButton"}
+_VB4_COLOR_DEFAULTS = {
+    "back_color": (0x8000000F, "#c0c0c0", "COLOR_BTNFACE"),
+    "fore_color": (0x80000012, "#000000", "COLOR_BTNTEXT"),
+}
+# v41E: VB4 Appearance pid (propmap 證實, 共通碼 -57,
+# 描述子預設 1=3D, 0=Flat; 11 支 stored 全為 0 稀疏序列化)
+_VB4_APPEARANCE_PID = {
+    "Form": 65, "MDIForm": 65, "PictureBox": 59, "Label": 39,
+    "Frame": 29, "CommandButton": 31, "CheckBox": 34,
+    "OptionButton": 31, "ComboBox": 43, "ListBox": 44,
+    "TextBox": 48, "DriveListBox": 32, "DirListBox": 33,
+    "FileListBox": 43, "Image": 21, "Data": 39}
 # 第二十四輪 C：字型槽逐類定案（runtime propmap VB1/2/3 一致
 # ＋VBX MODEL 序號；未列者預設 12）。舊表只列 4 類，其餘
 # 類別 font 值已循序解析進 props 卻被 appearance 漏讀：
@@ -4240,8 +4264,13 @@ _FP_EV_MAP = {
     "CheckBox": (9, 10), "OptionButton": (9, 10),
     "CommandButton": (8, 9), "TextBox": (8, 9),
     "ComboBox": (8, 9), "ListBox": (8, 9),
-    "PictureBox": (9, 10), "DirListBox": (9, 10),
-    "DriveListBox": (9, 10), "FileListBox": (9, 10),
+    "PictureBox": (9, 10),
+    # v41E 更正: Dir/Drive/File Enabled=8/Visible=9
+    # (VBRUN200/300 與 VB40016 propmap 序號; 舊 (9,10)
+    # 誤讀 Visible 為 Enabled、MousePointer 為 Visible,
+    # 92 支 Dir4+File8 例 Visible=False 誤繪)
+    "DirListBox": (8, 9), "DriveListBox": (8, 9),
+    "FileListBox": (8, 9),
     "HScrollBar": (6, 7), "VScrollBar": (6, 7),
     "Line": (None, 7), "Shape": (None, 8),
     "Image": (7, 8), "Menu": (5, 2), "Timer": (2, None),
@@ -4352,10 +4381,12 @@ def _fp_appearance(stream, class_name):
 
 
 def _fp_appearance_from_props(props, class_name, ok, err,
-                              font_override=None, tier_cap=None):
+                              font_override=None, vb4=False):
     """v40E：由已解析 props 衍生 appearance（VB4 屬性串流
-    共用；tier_cap="推定" 時證實/預設證實一律降推定/預設推定，
-    font_override 字型物件形證實除外）。"""
+    共用）。v41E: VB4 pid 語意已由 VB40016.DLL seg50
+    類別 propmap 靜態提取證實 (共通碼表+per-class 表,
+    index=串流 pid), 不再整體降級; vb4=True 時顏色預設
+    改 btnface/btntext 套、加 Appearance 欄位。"""
     cls = class_name or ""
     conf = {}
     out = {"parse_ok": ok, "parse_error": err,
@@ -4379,6 +4410,10 @@ def _fp_appearance_from_props(props, class_name, ok, err,
             _cust = _FP_COLOR_DEFAULT_CUSTOM.get((cls, field))
             if _cust is not None:
                 draw, dhex = _cust
+            elif vb4 and cls in _VB4_BTNFACE_CLASSES and \
+                    field in _VB4_COLOR_DEFAULTS:
+                # v41E VB4 btnface/btntext 預設 (propmap -59/-60)
+                draw, dhex, _dname = _VB4_COLOR_DEFAULTS[field]
             else:
                 draw, dhex, _dname = _FP_COLOR_DEFAULTS[field]
             out[field + "_default"] = dhex
@@ -4477,7 +4512,9 @@ def _fp_appearance_from_props(props, class_name, ok, err,
                 "TextBox", "ComboBox", "PictureBox",
                 "VBX:SSCommand",
                 "VBX:SSCheck", "VBX:SSOption", "VBX:SSFrame",
-                "VBX:Label3D")):
+                "VBX:Label3D")
+            # v41E VB4 有 Font 物件槽類別 (propmap -48)
+            or (vb4 and cls in ("Form", "Data"))):
         out["font_default"] = {
             "name": "MS Sans Serif", "size": 8.25, "flag": 0,
             "bold": False, "italic": False, "underline": False,
@@ -4865,16 +4902,29 @@ def _fp_appearance_from_props(props, class_name, ok, err,
         conf["border_effect"] = (
             base if 29 in props
             else "預設證實" if ok else "未解")
-    if tier_cap:
-        # v40E VB4：pid 語意為 VB3 propmap 同序推定，整體
-        # 降級；font_override 字型物件形證實保留
-        for _k in list(conf):
-            if font_override and _k == "font":
-                continue
-            if conf[_k] == "證實":
-                conf[_k] = tier_cap
-            elif conf[_k] == "預設證實":
-                conf[_k] = "預設" + tier_cap
+    # v41E: VB4 Appearance (0 Flat/1 3D, 預設 1 描述子證實;
+    # stored 全為 0 稀疏序列化)。VB1-3 無此屬性。
+    _apid = _VB4_APPEARANCE_PID.get(cls) if vb4 else None
+    if _apid is None:
+        out["appearance_style"] = None
+        out["appearance_style_default"] = None
+        out["appearance_style_source"] = "none"
+        conf["appearance_style"] = "不適用" if not vb4 else "未解"
+    elif _apid in props:
+        out["appearance_style"] = props[_apid]
+        out["appearance_style_default"] = None
+        out["appearance_style_source"] = "stored"
+        conf["appearance_style"] = base
+    elif ok:
+        out["appearance_style"] = None
+        out["appearance_style_default"] = 1
+        out["appearance_style_source"] = "default"
+        conf["appearance_style"] = "預設證實"
+    else:
+        out["appearance_style"] = None
+        out["appearance_style_default"] = None
+        out["appearance_style_source"] = "none"
+        conf["appearance_style"] = "未解"
     return out
 
 
@@ -9674,14 +9724,17 @@ class Vb1GuiApp:
                 x0, y0, x1, y1, fill=back or "#c0c0c0",
                 outline="black",
                 width=2 if app.get("default") else 1, tags=tag)
-            canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
-                               fill="white", tags=tag)
-            canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
-                               fill="white", tags=tag)
-            canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
-                               fill="#808080", tags=tag)
-            canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
-                               fill="#808080", tags=tag)
+            # v41E VB4 Appearance=0 Flat: 無斜邊 (propmap 證實,
+            # 預設 1=3D 才繪斜邊; VB1-3 無此欄恆 3D)
+            if app.get("appearance_style") != 0:
+                canvas.create_line(x0 + 1, y0 + 1, x1 - 1, y0 + 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y0 + 1, x0 + 1, y1 - 1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x0 + 1, y1 - 1, x1 - 1, y1 - 1,
+                                   fill="#808080", tags=tag)
+                canvas.create_line(x1 - 1, y0 + 1, x1 - 1, y1 - 1,
+                                   fill="#808080", tags=tag)
             _btxt = self._clip_single(label, font, x1 - x0 - 6)
             canvas.create_text(
                 (x0 + x1) / 2, (y0 + y1) / 2,
@@ -9751,6 +9804,20 @@ class Vb1GuiApp:
                 x0, y0, x1, y1, fill=back or "white",
                 outline="" if _bs == 0 else "black",
                 tags=tag)
+            # v41E VB4 Appearance=1 (預設) + BorderStyle=1:
+            # 內凹 3D 框; Appearance=0 Flat 維持單線框
+            _appr = app.get("appearance_style")
+            if _appr is None:
+                _appr = app.get("appearance_style_default")
+            if _appr == 1 and _bs == 1:
+                canvas.create_line(x0+1, y0+1, x1-1, y0+1,
+                                   fill="#808080", tags=tag)
+                canvas.create_line(x0+1, y0+1, x0+1, y1-1,
+                                   fill="#808080", tags=tag)
+                canvas.create_line(x0+1, y1-1, x1-1, y1-1,
+                                   fill="white", tags=tag)
+                canvas.create_line(x1-1, y0+1, x1-1, y1-1,
+                                   fill="white", tags=tag)
             _align = app.get("alignment") or 0
             _tx, _anchor, _just = ((x0 + 3, "nw", "left") if _align == 0
                                    else (x1 - 3, "ne", "right")

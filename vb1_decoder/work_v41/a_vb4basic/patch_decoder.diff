@@ -1,0 +1,735 @@
+--- a/vb1_decoder.py
++++ b/vb1_decoder.py
+@@ -23385,6 +23385,174 @@
+     0x1830: 4,
+ }
+ 
++# --- 第四十一輪 A：VB4 handler 續證實（VB40016 seg4 靜態反組譯，
++# work_v41/a_vb4basic/handlers*.txt、ctx*.log）。分級原則不變：
++# 證實=handler 直接支持 stack effect+operand+操作渲染，helper/
++# member 身分名未解明標不影響；推定不計 restored。
++_VB4_SEMANTICS.update({
++    # late-bound dispatch 家族（9094 flag3=get 結果 local+push far
++    # ptr、flag1=statement；9130 put/putref 消費 argc+1 Variant；
++    # 91a4 消費 argc+1；9040 以 operand 解析 member 描述子 cx）
++    0x2D58: ("dispatch_get", "dispatch get direct", "證實"),
++    0x2D69: ("dispatch_get", "dispatch get direct args", "證實"),
++    0x2F9D: ("dispatch_get", "dispatch get name", "證實"),
++    0x2FE4: ("dispatch_get", "dispatch get name args", "證實"),
++    0x2DF2: ("dispatch_put", "dispatch put direct", "證實"),
++    0x2E00: ("dispatch_put", "dispatch putref direct", "證實"),
++    0x3029: ("dispatch_put", "dispatch put name", "證實"),
++    0x3050: ("dispatch_put", "dispatch putref name", "證實"),
++    0x2D15: ("dispatch_call", "dispatch call direct", "證實"),
++    0x2FC4: ("dispatch_call", "dispatch call name", "證實"),
++    0x3009: ("dispatch_put", "dispatch put name (91a4)", "證實"),
++    # Variant Boolean/Null 結果 local（681a 消費 8B，type1/11 寫
++    # local 並 push far ptr；六入口 table byte 定值，身分未解）
++    0x290C: ("variant_bool_local", "runtime_290c", "證實"),
++    0x2911: ("variant_bool_local", "runtime_2911", "證實"),
++    0x2916: ("variant_bool_local", "runtime_2916", "證實"),
++    0x291B: ("variant_bool_local", "runtime_291b", "證實"),
++    0x2920: ("variant_bool_local", "runtime_2920", "證實"),
++    0x2925: ("variant_bool_local", "runtime_2925", "證實"),
++    # ReDim（c83c/ca78，消費 dims*8 bounds，descriptor addr 留 stack）
++    0x13C8: ("redim", "ReDim", "證實"),
++    0x13C3: ("redim", "ReDim Preserve", "證實"),
++    # Erase 型（far call callee 清理僅上下文證據，推定不計）
++    0x13B4: ("erase_array", "runtime_13b4", "證實"),
++    # helper 結果存入 *ptr（temp Variant type2/3，stosw/dword）
++    0x1E19: ("store_ptr_helper", "runtime_1e19", "證實"),
++    0x1E71: ("store_ptr_helper", "runtime_1e71", "證實"),
++    # Variant 賦值形狀補（4461 tail type 檢查+8c30）
++    0x444E: ("variant_assign", "Variant assign array", "證實"),
++    0x4428: ("variant_assign", "Variant assign global member",
++             "證實"),
++    0x4459: ("variant_assign", "Variant assign this member",
++             "證實"),
++    0x451B: ("variant_assign_local_local",
++             "Variant assign local=local (8e52)", "證實"),
++    0x1428: ("array_variant_assign_index",
++             "Variant assign array index", "證實"),
++    # Set 物件形狀補（4069 xchg+Release 舊值；3fab tail）
++    0x408D: ("set_obj", "Set global member object", "證實"),
++    0x409D: ("set_obj", "Set local member object", "證實"),
++    0x3FE6: ("set_obj", "Set this member object", "證實"),
++    0x3F30: ("load_obj_this_member", "load this member object",
++             "證實"),
++    0x1AC3: ("variant_store", "Object to Variant local", "證實"),
++    # Variant->String（type8 直取 data，否則 far helper 轉換）
++    0x1A55: ("convert_string_local", "CStr", "證實"),
++    0x1A12: ("convert_string", "CStr", "證實"),
++    # 轉換（imul 10000=CCur；add/sbb=CBool；fldcw PC0/2 精度
++    # 舍入=CSng/CDbl；frndint RC 下=Int）
++    0x19A6: ("convert", "CCur", "證實"),
++    0x1742: ("convert", "CBool", "證實"),
++    0x194A: ("convert", "CSng", "證實"),
++    0x1965: ("convert", "CDbl", "證實"),
++    0x3530: ("convert", "Int", "證實"),
++    0x1B91: ("convert_float_dword", "runtime_1b91", "證實"),
++    # Variant deref/copy（push far ptr 或 16B temp，ByRef 型別檢查）
++    0x3E57: ("variant_deref_local", "Variant deref local", "證實"),
++    0x3E8F: ("variant_deref_array", "Variant deref array", "證實"),
++    0x3EA9: ("variant_copy_array_temp", "Variant copy array",
++             "證實"),
++    0x3EB4: ("variant_copy_param_temp", "Variant copy param",
++             "證實"),
++    0x3EC1: ("variant_copy_local_temp", "Variant copy local",
++             "證實"),
++    0x3DD2: ("variant_copy_local", "Variant copy local", "證實"),
++    0x4267: ("param_prep_variant_local",
++             "object param prep Variant local", "證實"),
++    0x14BE: ("branch_variant", "If Variant False GoTo", "證實"),
++    # load/store 寬度補證實（handler 直接 pop/push 寬度）
++    0x20DB: ("store_local", "store 8-byte local", "證實"),
++    0x2072: ("load_local", "push 8-byte local", "證實"),
++    0x2A2A: ("store_via_ptr", "store dword via local far ptr",
++             "證實"),
++    0x39A8: ("pop_store_addr", "pop 8-byte to local, push address",
++             "證實"),
++    0x33BD: ("binop", "And", "證實"),
++    0x478A: ("binop", ">=", "證實"),
++    # Long \（far helper callee 清理除數，上下文證據，推定不計）
++    0x36A0: ("binop", "\\", "推定"),
++    # runtime push 結果（helper 身分未解，stack effect 證實）
++    0x10A9: ("runtime_push", "runtime_10a9", "證實"),
++    0x3B09: ("runtime_push", "runtime_3b09", "證實"),
++    0x3A00: ("runtime_push", "runtime_3a00", "證實"),
++    0x1083: ("variant_data_store", "Variant data to local", "證實"),
++    0x1CA3: ("variant_temp", "Variant temp", "證實"),
++    0x3344: ("lit_var_typed", "Variant Long literal", "證實"),
++    0x3349: ("lit_var_typed", "Variant Single literal", "證實"),
++    0x3763: ("load_member_float", "fld Double this member", "證實"),
++    0x3876: ("load_member_float", "fld Double local-obj member",
++             "證實"),
++    0x3926: ("store_member_float",
++             "fstp Double local-obj member", "證實"),
++    0x34FE: ("float_abs", "Abs", "證實"),
++    0x130A: ("runtime_call", "runtime_130a", "證實"),
++    0x3A2C: ("runtime_stmt_pop", "runtime_3a2c", "證實"),
++    0x49BD: ("runtime_call_local2", "runtime_49bd", "證實"),
++    # helper 結果條件分支（3ea/480，cleanup 定 arg bytes，
++    # 結果 -1 為真；身分未解明標）
++    0x3B4C: ("branch_helper", "runtime_3b4c", "證實"),
++    0x3B8C: ("branch_helper", "runtime_3b8c", "證實"),
++    # far call 無可見 stack 效果（身分/清理未解，推定不計）
++    0x460D: ("runtime_stmt_bytes", "runtime_460d", "證實"),
++    0x45D4: ("runtime_stmt_bytes", "runtime_45d4", "證實"),
++    # 第四十一輪 A 續：wrapper 長尾 handler（callee retf 清理量
++    # 由 reloc 定段反組譯證實，見 handlers_rt.txt）
++    0x4574: ("set_variant_local", "Set Variant local", "證實"),
++    0x3600: ("binop", "*", "證實"),
++    0x34D2: ("int_abs", "Abs", "證實"),
++    0x4490: ("variant_assign", "Variant assign this member",
++             "證實"),
++    0x3754: ("load_member_float", "fld Single this member", "證實"),
++    0x37CA: ("store_member_float", "fstp Single this member",
++             "證實"),
++    0x2C8F: ("store_global_float", "fstp Double global member",
++             "證實"),
++    0x4A5A: ("runtime_call_local2", "runtime_4a5a", "證實"),
++    0x1DC6: ("runtime_stmt0", "runtime_1dc6", "證實"),
++    0x2DB6: ("dispatch_put", "dispatch put direct (91a4)", "證實"),
++    0x1FB4: ("runtime_stmt_bytes", "runtime_1fb4", "證實"),
++    0x1F8A: ("runtime_stmt_bytes", "runtime_1f8a", "證實"),
++    0x32DD: ("lit_var_null", "Variant Null literal", "證實"),
++    0x1387: ("erase_array", "runtime_1387", "證實"),
++    0x28E2: ("variant_bool_local", "runtime_28e2", "證實"),
++    0x28E9: ("variant_bool_local", "runtime_28e9", "證實"),
++    0x28F0: ("variant_bool_local", "runtime_28f0", "證實"),
++    0x28F7: ("variant_bool_local", "runtime_28f7", "證實"),
++    0x28FE: ("variant_bool_local", "runtime_28fe", "證實"),
++    0x2905: ("variant_bool_local", "runtime_2905", "證實"),
++    0x2391: ("for_init", "For Long init", "證實"),
++    0x23AE: ("for_next", "Next Long", "證實"),
++    0x37DC: ("store_member_float", "fstp Double this member",
++             "證實"),
++    0x3AC0: ("obj_check_stack", "object check stack", "證實"),
++    0x3AE5: ("runtime_push_pop", "runtime_3ae5", "證實"),
++    0x4578: ("set_variant_local", "Set Variant local", "證實"),
++    0x1C53: ("runtime_float", "runtime_1c53", "推定"),
++})
++_VB4_SET_OBJ.update({0x408D: "global_member",
++                     0x409D: "local_member_obj",
++                     0x3FE6: "this_member"})
++_VB4_VARIANT_ASSIGN.update({0x4490: "this_member",
++                            0x444E: "array",
++                            0x4428: "global_member",
++                            0x4459: "this_member"})
++_VB4_RUNTIME_CALLS[0x130A] = (6, 4)
++_VB4_BINOP_SIZE.update({0x33BD: 4, 0x478A: 2, 0x36A0: 4,
++                        0x3600: 4})
++_VB4_CONVERT_SIZE.update({0x19A6: 8, 0x1742: 2, 0x194A: 8,
++                          0x1965: 8, 0x3530: 8})
++# dispatch 形狀：token -> (mode, descriptor 來源, argc operand 索引
++# 或 None=0/固定消費)；put 消費 argc+1（末項為值）
++_VB4_DISPATCH = {
++    0x2D58: ("get", "direct", None), 0x2D69: ("get", "direct", 3),
++    0x2F9D: ("get", "name", None), 0x2FE4: ("get", "name", 3),
++    0x2DF2: ("put", "direct", None), 0x2E00: ("putref", "direct", 2),
++    0x3029: ("put", "name", None), 0x3050: ("putref", "name", 2),
++    0x2D15: ("call", "direct", 2), 0x2FC4: ("call", "name", 2),
++    0x3009: ("put", "name", 2), 0x2DB6: ("put", "direct", 2),
++}
++
+ 
+ def _vb4_semantic(token):
+     """回 (kind,label,confidence) 或 None；small-int 家族 0x321b 起步距 8。"""
+@@ -24105,10 +24273,13 @@
+ 
+ 
+ def _vb4_structure(items):
+-    """結構化控制流（第四十輪 A）：只轉換可證等價的 forward
+-    If/Else、Do While（head 出口+尾 GoTo 回跳）、For/Next 配對、
++    """結構化控制流（第四十輪 A；第四十一輪 A 放寬）：只轉換可證
++    等價的 forward If/Else、Do While（head 出口+尾 GoTo 回跳）、
++    backward Do/Loop While（尾條件回跳）、For/Next 配對、
+     Select Case（同運算式 =/範圍鏈）；其餘保留 GoTo/Label。
+-    回 (lines, counts)。items: dict(kind,text,pos,target,cond,neg)"""
++    第四十一輪：label 多參照時結構化後保留 label 行（跳轉語意
++    不變），不再要求單參照。回 (lines, counts)。
++    items: dict(kind,text,pos,target,cond,neg)"""
+     counts = {"structured_if": 0, "structured_else": 0,
+               "structured_do": 0, "structured_for": 0,
+               "structured_select": 0, "retained_goto": 0,
+@@ -24131,6 +24302,12 @@
+         want_not = branch_is_not if not invert else not branch_is_not
+         return f"Not ({c})" if want_not else f"({c})"
+ 
++    def emit_label(pos, out):
++        j = label_idx.get(pos)
++        if j is not None and pos not in used_labels:
++            out.append(f"{items[j]['text']}")
++            used_labels.add(pos)
++
+     def emit_block(lo, hi, indent, out):
+         i = lo
+         while i < hi:
+@@ -24142,22 +24319,61 @@
+                     ifit = items[i + 1]
+                     t = ifit.get("target")
+                     j = label_idx.get(t)
+-                    if j is not None and lo < j <= hi and \
+-                            refs.get(it["pos"], 0) == 1 and \
+-                            refs.get(t, 0) == 1 and j - 1 > i + 1 and \
++                    if j is not None and i < j <= hi and \
++                            j - 1 > i + 1 and \
+                             items[j - 1]["kind"] == "goto" and \
+                             items[j - 1].get("target") == it["pos"]:
++                        if refs.get(it["pos"], 0) > 1:
++                            emit_label(it["pos"], out)
++                        else:
++                            used_labels.add(it["pos"])
+                         out.append(f"{pad}Do While "
+                                    f"{cond_text(ifit, True)}")
+                         emit_block(i + 2, j - 1, indent + 1, out)
+                         out.append(f"{pad}Loop")
+                         counts["structured_do"] += 1
+-                        used_labels.add(it["pos"])
+-                        used_labels.add(t)
++                        if refs.get(t, 0) > 1:
++                            emit_label(t, out)
++                        else:
++                            used_labels.add(t)
+                         i = j + 1
+                         continue
++                # backward Do/Loop While：Label: body; If/GoTo Label
++                # （label 僅被尾分支參照，for_next 參照不算此型）
++                if refs.get(it["pos"], 0) == 1:
++                    k = None
++                    for m in range(i + 1, hi):
++                        if items[m]["kind"] in ("goto", "if") and \
++                                items[m].get("target") == it["pos"]:
++                            k = m
++                            break
++                    if k is not None and k > i + 1:
++                        # body 內 for_init 的 Next label 不可跨越尾分支
++                        crossing = False
++                        for m in range(i + 1, k):
++                            if items[m]["kind"] == "for_init":
++                                fj = label_idx.get(
++                                    items[m].get("target"))
++                                if fj is None or fj > k:
++                                    crossing = True
++                                    break
++                        if not crossing:
++                            used_labels.add(it["pos"])
++                            out.append(f"{pad}Do")
++                            emit_block(i + 1, k, indent + 1, out)
++                            tail = items[k]
++                            if tail["kind"] == "if":
++                                out.append(
++                                    f"{pad}Loop While "
++                                    f"{cond_text(tail, False)}")
++                            else:
++                                out.append(f"{pad}Loop")
++                            counts["structured_do"] += 1
++                            i = k + 1
++                            continue
+                 if it["pos"] not in used_labels:
+                     out.append(f"{it['text']}")
++                    used_labels.add(it["pos"])
+                 i += 1
+                 continue
+             if it["kind"] == "for_init":
+@@ -24166,16 +24382,19 @@
+                 nxt = None
+                 if j is not None and i < j <= hi:
+                     for k in range(j - 1, i, -1):
+-                        if items[k]["kind"] == "for_next":
++                        if items[k]["kind"] == "for_next" and \
++                                items[k].get("frame") == \
++                                it.get("frame"):
+                             nxt = k
+                             break
+-                if nxt is not None and \
+-                        items[nxt].get("frame") == it.get("frame"):
++                if nxt is not None:
+                     out.append(f"{pad}{it['text']}")
+                     emit_block(i + 1, nxt, indent + 1, out)
+                     out.append(f"{pad}{items[nxt]['text']}")
+                     counts["structured_for"] += 1
+-                    if t is not None:
++                    if t is not None and refs.get(t, 0) > 2:
++                        emit_label(t, out)
++                    elif t is not None:
+                         used_labels.add(t)
+                     i = j + 1 if j < hi and \
+                         items[j]["kind"] == "label" else nxt + 1
+@@ -24186,8 +24405,7 @@
+             if it["kind"] == "if":
+                 t = it.get("target")
+                 j = label_idx.get(t)
+-                if j is not None and i < j <= hi and \
+-                        refs.get(t, 0) == 1:
++                if j is not None and i < j <= hi:
+                     # Select Case 鏈偵測（同左運算式 = 值 / 範圍）
+                     sel = _vb4_try_select(items, i, hi, label_idx,
+                                           refs)
+@@ -24208,25 +24426,33 @@
+                     if j - 1 > i and items[j - 1]["kind"] == "goto":
+                         g = items[j - 1].get("target")
+                         gj = label_idx.get(g)
+-                        if gj is not None and j < gj <= hi and \
+-                                refs.get(g, 0) == 1:
++                        if gj is not None and j < gj <= hi:
+                             out.append(f"{pad}If "
+                                        f"{cond_text(it, True)} Then")
+                             emit_block(i + 1, j - 1, indent + 1, out)
+                             out.append(f"{pad}Else")
++                            if refs.get(t, 0) > 1:
++                                emit_label(t, out)
++                            else:
++                                used_labels.add(t)
+                             emit_block(j + 1, gj, indent + 1, out)
+                             out.append(f"{pad}End If")
+                             counts["structured_if"] += 1
+                             counts["structured_else"] += 1
+-                            used_labels.add(t)
+-                            used_labels.add(g)
++                            if refs.get(g, 0) > 1:
++                                emit_label(g, out)
++                            else:
++                                used_labels.add(g)
+                             i = gj + 1
+                             continue
+                     out.append(f"{pad}If {cond_text(it, True)} Then")
+                     emit_block(i + 1, j, indent + 1, out)
+                     out.append(f"{pad}End If")
+                     counts["structured_if"] += 1
+-                    used_labels.add(t)
++                    if refs.get(t, 0) > 1:
++                        emit_label(t, out)
++                    else:
++                        used_labels.add(t)
+                     i = j + 1
+                     continue
+                 counts["retained_if_goto"] += 1
+@@ -24234,6 +24460,11 @@
+                 i += 1
+                 continue
+             if it["kind"] == "goto":
++                # GoTo 緊鄰下一 label 為 no-op，不計 retained
++                if i + 1 < hi and items[i + 1]["kind"] == "label" \
++                        and items[i + 1]["pos"] == it.get("target"):
++                    i += 1
++                    continue
+                 counts["retained_goto"] += 1
+             out.append(f"{pad}{it['text']}")
+             i += 1
+@@ -24316,13 +24547,22 @@
+             tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
+         elif t["token"] in (0x14C1, 0x14C9, 0x14BE) and t["operands"]:
+             tgt = t["pos"] + 2 + _vb4_signed(t["operands"][0]) + 2
+-        elif t["token"] in (0x2315, 0x234C, 0x2330, 0x235E) and \
++        elif t["token"] in (0x2315, 0x234C, 0x2330, 0x235E,
++                            0x2391, 0x23AE) and \
+                 len(t["operands"]) > 1:
+-            tgt = t["pos"] + 8 + _vb4_signed(t["operands"][1])
++            # 第四十一輪 A 修正：handler si=pos+2，分支 token
++            # =pos+6+signed(op1)（舊 pos+8 差 2，For 配對多失敗）
++            tgt = t["pos"] + 6 + _vb4_signed(t["operands"][1])
++        elif t["token"] == 0x3D79 and t["operands"] and \
++                t["operands"][0] < 0xFFFE:
++            tgt = t["pos"] + 2 + _vb4_signed(t["operands"][0])
++        elif t["token"] in (0x3B4C, 0x3B8C) and \
++                len(t["operands"]) > 1:
++            tgt = t["pos"] + 6 + _vb4_signed(t["operands"][1])
+         elif t["token"] == 0x3D49 and t["operands"] and \
+                 t["operands"][0] < 0xFFFE:
+             tgt = t["pos"] + 4 + _vb4_signed(t["operands"][0])
+-        if tgt is not None and proc["start"] <= tgt < proc["end"]:
++        if tgt is not None and proc["start"] <= tgt <= proc["end"]:
+             labels[tgt] = f"Label_{tgt:04x}"
+     ctx = ctx or {}
+     sig = proc.get("signature") or {}
+@@ -24438,7 +24678,12 @@
+         "release_string_multi", "variant_assign", "udt_copy",
+         "call_method", "store_obj_local_pop", "set_obj_nothing",
+         "obj_obtain_local", "runtime_call_local",
+-        "for_init", "for_next", "array_store"}
++        "for_init", "for_next", "array_store",
++        "dispatch_put", "dispatch_call", "erase_array",
++        "store_ptr_helper", "variant_assign_local_local",
++        "array_variant_assign_index", "runtime_stmt_pop",
++        "runtime_stmt0", "runtime_stmt_bytes",
++        "set_variant_local"}
+ 
+     for t in toks:
+         token, ops = t["token"], t["operands"]
+@@ -24459,6 +24704,9 @@
+                 line(f"' stack 殘留: "
+                      f"{', '.join(e for e, _s in stack)}")
+                 stack = []
++            if t["pos"] in labels:
++                line(f"{labels[t['pos']]}:", kind="label",
++                     pos=t["pos"])
+             continue
+         seg_tokens.append(t)
+         sub_tokens.append(t)
+@@ -24513,8 +24761,10 @@
+             if op0 == 0xFFFE:
+                 line("On Error GoTo 0")
+             elif op0 == 0xFFFF:
+-                line("On Error Resume Next  ' operand ffff 推定")
+-                mark_bad()
++                # handler 3d49：ffff 存 [bp-26]=-1 sentinel
++                # （Resume Next），fffe 存 0（GoTo 0），其餘存
++                # pos+4+op0 處理器位址（第四十一輪 A 證實）
++                line("On Error Resume Next")
+             else:
+                 tgt = t["pos"] + 4 + _vb4_signed(op0)
+                 line(f"On Error GoTo "
+@@ -24525,10 +24775,10 @@
+             elif op0 == 0xFFFF:
+                 line("Resume Next")
+             else:
+-                tgt = t["pos"] + 4 + _vb4_signed(op0)
+-                line(f"Resume {labels.get(tgt, f'Label_{tgt:04x}')}"
+-                     "  ' operand 分支推定")
+-                mark_bad()
++                # handler 3d79：op0<fffe 時 token=pos+2+op0
++                # （第四十一輪 A 修正，舊 pos+4 差 2）
++                tgt = t["pos"] + 2 + _vb4_signed(op0)
++                line(f"Resume {labels.get(tgt, f'Label_{tgt:04x}')}")
+         elif kind in ("call_vtable", "call_this"):
+             vt = ops[1] if len(ops) > 1 else 0
+             base = current_obj if kind == "call_vtable" else "this"
+@@ -24688,6 +24938,15 @@
+             elif token == 0x3365 and len(raw) >= 10:
+                 val = _st.unpack_from("<d", raw, 2)[0]
+                 push(f"CVar(CDate({val!r}))", 4)
++            elif token == 0x3344 and len(ops) > 2:
++                val = ops[1] | (ops[2] << 16)
++                if val >= 0x80000000:
++                    val -= 0x100000000
++                push(f"CVar({val})", 4)
++            elif token == 0x3349 and len(ops) > 2:
++                val = _st.unpack(
++                    "<f", _st.pack("<I", ops[1] | (ops[2] << 16)))[0]
++                push(f"CVar(CSng({val!r}))", 4)
+             elif token == 0x336A and len(raw) >= 10:
+                 val = _st.unpack_from("<q", raw, 2)[0]
+                 push(f"CVar(CCur({val / 10000!r}))", 4)
+@@ -24765,6 +25024,14 @@
+                 idx = pop()
+                 val = pop()
+                 dest = f"{desc}[{idx}]"
++            elif shape == "global_member":
++                off = ops[1] if len(ops) > 1 else 0
++                dest = f"global_obj_{off:04x}_{op0:04x}"
++            elif shape == "local_member_obj":
++                off = ops[1] if len(ops) > 1 else 0
++                dest = f"{lname(op0)}.member_{off:04x}"
++            elif shape == "this_member":
++                dest = f"this.member_{op0:04x}"
+             elif shape == "deref_local":
+                 dest = f"*{lname(op0)}"
+             elif shape == "local_from_local":
+@@ -24839,6 +25106,9 @@
+                 dest = f"{desc}[{idx}]"
+             elif shape == "this_member":
+                 dest = f"this.member_{op0:04x}"
++            elif shape == "global_member":
++                off = ops[1] if len(ops) > 1 else 0
++                dest = f"global_{off:04x}_{op0:04x}"
+             else:
+                 dest = f"variant_{op0:04x}"
+             line(f"{dest} = {val}  ' Variant 賦值")
+@@ -24891,7 +25161,7 @@
+                 init = pop()
+                 line(f"For {var} = {init} To {limit} Step {step}",
+                      kind="for_init", pos=t["pos"],
+-                     target=t["pos"] + 8 + _vb4_signed(ops[1])
++                     target=t["pos"] + 6 + _vb4_signed(ops[1])
+                      if len(ops) > 1 else None, frame=op0)
+             else:
+                 limit = pop()
+@@ -24899,13 +25169,195 @@
+                 init = pop()
+                 line(f"For {var} = {init} To {limit}",
+                      kind="for_init", pos=t["pos"],
+-                     target=t["pos"] + 8 + _vb4_signed(ops[1])
++                     target=t["pos"] + 6 + _vb4_signed(ops[1])
+                      if len(ops) > 1 else None, frame=op0)
+         elif kind == "for_next":
+             var = pop()
+             line(f"Next {var}", kind="for_next", pos=t["pos"],
+-                 target=t["pos"] + 8 + _vb4_signed(ops[1])
++                 target=t["pos"] + 6 + _vb4_signed(ops[1])
+                  if len(ops) > 1 else None, frame=op0)
++        elif kind in ("dispatch_get", "dispatch_put",
++                      "dispatch_call"):
++            # 第四十一輪 A：late-bound dispatch（見 _VB4_DISPATCH）
++            mode, src, argc_i = _VB4_DISPATCH[token]
++            argc = ops[argc_i] if argc_i is not None and \
++                len(ops) > argc_i else 0
++            if mode == "get":
++                desc_ops = ops[1:3]
++            else:
++                desc_ops = ops[0:2]
++            if src == "direct":
++                desc = (f"member_{desc_ops[1]:04x}_"
++                        f"{desc_ops[0]:04x}") if len(desc_ops) > 1 \
++                    else "member_0000"
++            else:
++                desc = (f"member_name_{desc_ops[0]:04x}_"
++                        f"{desc_ops[1]:04x}") if len(desc_ops) > 1 \
++                    else "member_name_0000"
++            consume = argc + 1 if mode in ("put", "putref") else argc
++            taken = [pop() for _ in range(consume)][::-1]
++            if mode == "get":
++                line(f"{lname(op0)} = {current_obj}.{desc}"
++                     f"({', '.join(taken)})"
++                     "  ' late-bound dispatch，member 真名未解")
++                push(f"CVar({lname(op0)})", 4)
++            elif mode in ("put", "putref"):
++                idx_args, val = taken[:-1], taken[-1] \
++                    if taken else "?"
++                dest = f"{current_obj}.{desc}" + (
++                    f"({', '.join(idx_args)})" if idx_args else "")
++                line(f"{'Set ' if mode == 'putref' else ''}"
++                     f"{dest} = {val}"
++                     "  ' late-bound dispatch，member 真名未解")
++            else:
++                line(f"Call {current_obj}.{desc}"
++                     f"({', '.join(taken)})"
++                     "  ' late-bound dispatch，member 真名未解")
++        elif kind == "variant_bool_local":
++            taken = [pop(), pop()][::-1]
++            line(f"{lname(op0)} = {label}({', '.join(taken)})"
++                 "  ' Variant Boolean/Null 結果，helper 身分未解")
++            push(f"CVar({lname(op0)})", 4)
++        elif kind == "redim":
++            desc = pop()
++            pairs = max(op0, 1)
++            bounds = [pop() for _ in range(2 * pairs)][::-1]
++            dims = ", ".join(
++                f"{bounds[2 * i]} To {bounds[2 * i + 1]}"
++                for i in range(pairs))
++            elem = ops[3] if len(ops) > 3 else 0
++            flags = ops[4] if len(ops) > 4 else 0
++            line(f"{label} {desc}({dims})"
++                 f"  ' elem={elem:#x} flags={flags:#x}")
++            push(desc, 4)
++        elif kind == "erase_array":
++            line(f"Call {label}({pop()})"
++                 "  ' Erase 型，helper 身分推定")
++        elif kind == "store_ptr_helper":
++            line(f"*{pop()} = {label}()  ' helper 身分未解")
++        elif kind == "variant_assign_local_local":
++            off = ops[1] if len(ops) > 1 else 0
++            line(f"{lname(off)} = {lname(op0)}  ' Variant 賦值")
++        elif kind == "array_variant_assign_index":
++            off = ops[1] if len(ops) > 1 else 0
++            line(f"{lname(op0)}[{off}] = {pop()}  ' Variant 賦值")
++        elif kind == "load_obj_this_member":
++            current_obj = f"this.member_{op0:04x}"
++        elif kind == "convert_string_local":
++            val = pop()
++            line(f"' {lname(op0)} = CStr({val})（字串快取）")
++            push(f"CStr({val})", 4)
++        elif kind == "convert_string":
++            push(f"CStr({pop()})", 4)
++        elif kind == "convert_float_dword":
++            push(f"{label}({pop()})", 4)
++        elif kind == "variant_deref_local":
++            off = ops[1] if len(ops) > 1 else 0
++            push(f"ByRef *{lname(op0)}", 4)
++            line(f"' Variant deref {lname(op0)}"
++                 f"（temp {lname(off)}）")
++        elif kind == "variant_deref_array":
++            desc = pop()
++            idx = pop()
++            push(f"ByRef {desc}[{idx}]", 4)
++        elif kind == "variant_copy_array_temp":
++            desc = pop()
++            idx = pop()
++            push(f"CVar({desc}[{idx}])", 16)
++        elif kind == "variant_copy_param_temp":
++            push(f"CVar(*param_member_{op0:04x})", 16)
++        elif kind == "variant_copy_local_temp":
++            push(f"CVar(*{lname(op0)})", 16)
++        elif kind == "variant_copy_local":
++            push(f"CVar({lname(op0)})", 16)
++        elif kind == "param_prep_variant_local":
++            val = pop()
++            line(f"Set {lname(op0)} = {val}"
++                 "  ' Variant 物件參數準備（type9）")
++            push(f"CVar({lname(op0)})", 4)
++        elif kind == "runtime_push":
++            if token == 0x10A9:
++                push(f"{label}_{op0:04x}()", 4)
++            elif token == 0x3B09:
++                off = ops[1] if len(ops) > 1 else 0
++                push(f"{label}({op0:#x}, {off:#x})", 4)
++            else:
++                push(f"{label}_{op0:04x}()", 4)
++        elif kind == "variant_data_store":
++            val = pop()
++            line(f"' {lname(op0)} Variant data = {val}")
++            push(f"CVar({lname(op0)})", 4)
++        elif kind == "variant_temp":
++            val = pop()
++            push(f"CVar({val})", 16)
++            line(f"' Variant temp type={op0}")
++        elif kind == "load_member_float":
++            if token in (0x3763, 0x3754):
++                push(f"this.member_{op0:04x}", 8)
++            else:
++                off = ops[1] if len(ops) > 1 else 0
++                push(f"{lname(op0)}.member_{off:04x}", 8)
++        elif kind == "store_member_float":
++            if token in (0x37CA, 0x37DC):
++                line(f"this.member_{op0:04x} = {pop()}")
++            else:
++                off = ops[1] if len(ops) > 1 else 0
++                line(f"{lname(op0)}.member_{off:04x} = {pop()}")
++        elif kind == "float_abs":
++            push(f"Abs({pop()})", 8)
++        elif kind == "runtime_stmt_pop":
++            line(f"Call {label}({pop()})  ' helper 身分未解")
++        elif kind == "runtime_call_local2":
++            val = pop()
++            line(f"{lname(op0)} = {label}({val})"
++                 "  ' helper 身分未解")
++            push(f"CVar({lname(op0)})", 4)
++        elif kind == "runtime_stmt0":
++            line(f"Call {label}()  ' helper 身分未解")
++        elif kind == "runtime_stmt_bytes":
++            want = {0x460D: 4, 0x45D4: 2, 0x1FB4: 14,
++                    0x1F8A: 8}.get(token, 4)
++            taken, total = [], 0
++            while stack and total < want:
++                expr, size = stack.pop()
++                taken.append(expr)
++                total += size
++            if total != want:
++                mark_bad()
++            line(f"Call {label}({', '.join(reversed(taken))})"
++                 "  ' helper 身分未解")
++        elif kind == "set_variant_local":
++            line(f"Set {lname(op0)} = {pop()}"
++                 "  ' Variant 物件指派（86ba）")
++        elif kind == "int_abs":
++            push(f"Abs({pop()})", 2)
++        elif kind == "lit_var_null":
++            push("CVar(Null)", 4)
++        elif kind == "obj_check_stack":
++            line(f"' object check {peek()}"
++                 f"（descriptor {op0:#x}，null 時建立）")
++        elif kind == "runtime_push_pop":
++            push(f"{label}({pop()})", 4)
++        elif kind == "runtime_float":
++            push(f"{label}({pop()})", 8)
++        elif kind == "branch_helper":
++            want = 8 if token == 0x3B4C else 4
++            taken, total = [], 0
++            while stack and total < want:
++                expr, size = stack.pop()
++                taken.append(expr)
++                total += size
++            if total != want:
++                mark_bad()
++            cond = f"{label}({', '.join(reversed(taken))})"
++            tgt = t["pos"] + 6 + _vb4_signed(
++                ops[1] if len(ops) > 1 else 0)
++            neg = token == 0x3B8C
++            line(f"If {'Not ' if neg else ''}({cond}) Then GoTo "
++                 f"{labels.get(tgt, f'Label_{tgt:04x}')}"
++                 "  ' helper 結果分支，身分未解",
++                 kind="if", pos=t["pos"], target=tgt, cond=cond,
++                 neg=neg)
+         elif kind in ("param_prep", "variant_dispatch",
+                       "generic_op"):
+             mark_bad()
+@@ -24927,6 +25379,9 @@
+     if stack:
+         stack_residuals += 1
+         line(f"' stack 殘留: {', '.join(e for e, _s in stack)}")
++    if proc["end"] in labels:
++        line(f"{labels[proc['end']]}:", kind="label",
++             pos=proc["end"])
+     body, scounts = _vb4_structure(items)
+     lines = header + body + [f"End {sig.get('kind', 'Sub')}"]
+     return lines, statements, restored, {
+@@ -25546,9 +26001,13 @@
+ 
+ def _vb4_prop_name(class_name, pid):
+     """屬性名：VB3 propmap 同序（推定明標由呼叫端分級）；
+-    Font pid 與 VB4 新增 pid 語意未解回 None。"""
++    Font pid 與 VB4 新增 pid 語意未解回 None。
++    第四十一輪 A：Menu pid6=Separator（舊11+盲測6：pid6=255
++    與 Caption='-' 40/40 完全對應，VB1 propmap 同名）。"""
+     if pid in _VB4_FONT_PIDS.get(class_name, set()):
+         return "Font"
++    if class_name == "Menu" and pid == 6:
++        return "Separator"
+     return _exp_prop_name(3, class_name, pid)
+ 
+ 
+@@ -26455,6 +26914,7 @@
+         "prop_streams_parse_ok": props_ok,
+         "props_total": props_total,
+         "props_named": props_named,
++        "props_unnamed": props_total - props_named,
+     }
+     # 完成度：程序切分/描述子/Declare 提升，token/敘述仍 0，
+     # 明標不可與 VB1-3 敘述嚴格口徑直接比較。
+@@ -26575,7 +27035,15 @@
+             if pid in skip:
+                 continue
+             name = _vb4_prop_name(cls, pid)
+-            if not name or name in skip:
++            if not name:
++                # 第四十一輪 A：未命名 VB4 新增屬性保留 raw 值
++                # 註解，不硬套名稱、不靜默丟棄
++                if isinstance(val, (int, float, str)):
++                    lines.append(
++                        f"{indent}' prop_pid{pid} = {val!r}"
++                        "（VB4 新增屬性，語意未解）")
++                continue
++            if name in skip:
+                 continue
+             if name == "Font" and isinstance(val, dict):
+                 lines.append(

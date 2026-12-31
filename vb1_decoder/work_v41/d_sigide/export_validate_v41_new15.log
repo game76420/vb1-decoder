@@ -1,0 +1,21 @@
+plan 15
+DDEUTIL v40blind15 1 
+LASERLBL v40blind15 1 
+VBSOURCE v40blind15 2 
+QWIKDEMO v40blind15 2 
+POCPOKER v40blind15 2 
+DW8000 v40blind15 1 
+VLIBVB v40blind15 2 
+FIGURPIC v40blind15 2 
+SA_SETUP v40blind15 3 
+BLSAMPLE v40blind15 3 
+NMR v40blind15 1 
+togtest v40blind15 3 
+WEB v40blind15 3 
+SPRITE1 v40blind15 3 
+WINGEN v40blind15 3 
+strict 171558/171559 kinds 178 fails {'frm_tabindex_unique': {'ok': 79, 'total': 80}}
+roundtrip 19026/19027 kinds 94 fails {'frm_tabindex_unique': {'ok': 79, 'total': 80}}
+errors []
+ide risks 2 {'proc_control_same_name': 1, 'tabindex_dup': 1}
+ strict_errors v40blind15 LASERLBL ['Form1.frm TabIndex dup (same container)']

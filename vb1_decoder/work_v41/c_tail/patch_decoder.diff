@@ -1,0 +1,624 @@
+--- backup_v40_decoder.py	2026-12-31 19:04:30.960230386 +0000
++++ vb1_decoder.py	2026-12-31 19:56:00.448046265 +0000
+@@ -8123,6 +8123,19 @@
+     0x10D4: ('EXPR', 'COERCE_VARIANT_INT_B（mov ax,006A 前綴落入 10D7 本體）'),
+ })
+ 
++# --- 第四十一輪 C：新盲測 unknown/family 定案 ---
++# 證據見 apply3.py docstring 與 dis_figurpic.log 等。
++VB2_LABELS.update({
++    0x01BD: 'STORE_ARRAY_ELEM',
++    0x06E5: 'LOAD_ARRAY_ELEM_ADDR_B',
++    0x5FAF: 'FIELD_ADDR',
++    0x27A8: 'PSET_CLOSER_NOCOLOR',
++})
++VB3_SEMANTICS.update({
++    0x05A9: ('STORE', 'STORE_ARRAY_STRING（local desc 入口落入 058F 本體）'),
++    0x0706: ('LOAD', 'LOAD_ARRAY_ELEM_ADDR_B（kind0e 元素 far 位址，同 VB2 0706）'),
++})
++
+ def vb23_token_semantics(version, tok):
+     """回傳 (mnemonic, 說明, is_family)；未知回 (None, None, False)。"""
+     if version == 2:
+@@ -8403,20 +8416,40 @@
+     3: {0x62A7, 0x6298, 0x629B, 0x629E, 0x62A1}}  # v36A 補 629E 入口
+ 
+ 
+-def _vb23_scan_seg3_records(seg3, version):
+-    """全掃描 seg3 程序/外部描述子記錄。回傳 (proc_recs, ext_recs)，
+-    皆 {desc_off: words list}。"""
++def _vb23_descriptor_segments(ne):
++    """描述子段清單 [(k, seg, blob)]: seg3 起連續資料段
++    (flags & 0x100)。v41C: 描述子表超過 64K 時溢出至後續
++    資料段 (WINGEN seg3/4/5、FontMonster seg3/4, 皆 seg3
++    恰 65480B 填滿); 描述子 id 統一空間 = 段內 offset + 2k
++    (k=溢出序號), 證據: proc w11=id+1、w10 模組 id、w13 chain
++    次筆 id、模組描述子 w15 次模組 id、直接呼叫 operand 皆同
++    編碼; 全 344 支 VB2/3 自指記錄 id 無碰撞, WINGEN proc id
++    2493/FontMonster 1152 恰等程序總數。單段時 k=0 同舊版。"""
++    out = []
++    if len(ne.segments) < 3:
++        return out
++    for k, seg in enumerate(ne.segments[2:]):
++        if k and not (seg["flags"] & 0x0100):
++            break
++        out.append((k, seg, ne.segment_bytes(seg)))
++    return out
++
++
++def _vb23_scan_seg3_records(seg3, version, base=0):
++    """全掃描描述子段程序/外部描述子記錄。回傳 (proc_recs,
++    ext_recs), 皆 {desc_id: words list}; base=2k (v41C 溢出段)。"""
+     want20 = 0x0FFD if version == 2 else 0x0FFE
+     proc_recs, ext_recs = {}, {}
+     for off in range(0, len(seg3) - 55, 2):
+         w = struct.unpack_from("<28H", seg3, off)
+-        if w[11] == off + 1 and (w[7] & 0xFF) == 0x34 and w[20] == want20:
+-            proc_recs[off] = list(w)
++        if w[11] == off + base + 1 and (w[7] & 0xFF) == 0x34 \
++                and w[20] == want20:
++            proc_recs[off + base] = list(w)
+         elif (w[7] & 0xFF) == 0x0C and w[27] in (0x0100, 0x0102) \
+                 and w[6] in _VB23_EXT_W6 and w[11] == w[10]:
+             # 第二十四輪 B：w27=0x0102 變體（WallpaperManager 6 筆，
+             # w18=6/w26=4；全 147 支放寬判準僅此 6 筆，無假陽性）
+-            ext_recs[off] = list(w)
++            ext_recs[off + base] = list(w)
+     return proc_recs, ext_recs
+ 
+ 
+@@ -8424,15 +8457,49 @@
+     """回傳 dict：modules {seg: {table, module_desc_off, module_ok,
+     module_words, procs[{desc_off, code_off, next_code_off, words}]}},
+     desc_owner {desc_off: (seg, proc_index)}, proc_records, ext_records。
++    desc_off/table/module_desc_off 皆統一描述子 id (v41C, 見
++    _vb23_descriptor_segments; 單段時等於 seg3 offset)。
+     proc_counts: {segment: 程序數}。"""
+-    seg3 = ne.segment_bytes(ne.segments[2]) if len(ne.segments) >= 3 else b""
+-    proc_recs, ext_recs = _vb23_scan_seg3_records(seg3, version)
++    desc_segs = _vb23_descriptor_segments(ne)
++    seg3 = desc_segs[0][2] if desc_segs else b""
++    proc_recs, ext_recs, rec_words, md_words = {}, {}, {}, {}
++    for k, _seg, blob in desc_segs:
++        _p, _e = _vb23_scan_seg3_records(blob, version, base=2 * k)
++        proc_recs.update(_p)
++        ext_recs.update(_e)
++        # chain 讀取映射: 自指記錄 (w11=id+1, 不限 w7 型) + ext;
++        # 模組描述子映射: w0=0x16 且 w21=0xFFFD (全語料 id 無碰撞)
++        for off in range(0, len(blob) - 55, 2):
++            w = struct.unpack_from("<28H", blob, off)
++            if w[11] == off + 2 * k + 1:
++                rec_words[off + 2 * k] = list(w)
++        for off in range(0, len(blob) - 63, 2):
++            w = struct.unpack_from("<32H", blob, off)
++            if w[0] == 0x16 and w[21] == 0xFFFD:
++                md_words[off + 2 * k] = list(w)
++    rec_words.update(ext_recs)
++
++    def read_rec(desc_id):
++        w = rec_words.get(desc_id)
++        if w is not None:
++            return w
++        # 單段相容: 舊版直接讀 seg3 原始 words (非自指記錄)
++        if len(desc_segs) == 1 and 0 <= desc_id \
++                and desc_id + 56 <= len(seg3):
++            return list(struct.unpack_from("<28H", seg3, desc_id))
++        return None
++
+     rel = {}
+-    if len(ne.segments) >= 3:
+-        for r in _vb23_relocations(ne, ne.segments[2]):
+-            rel[r["target_seg"]] = r["off"] - 38
++    for k, seg, _blob in desc_segs:
++        for r in _vb23_relocations(ne, seg):
++            # 同 code seg 多筆重定位 = 程序表跨描述子段續接
++            # (FontMonster seg18/WINGEN seg34: 首筆在 seg3,
++            # 續接錨在溢出段 off8), 取首筆為表起點。
++            if r["target_seg"] not in rel:
++                rel[r["target_seg"]] = (r["off"] - 38 + 2 * k, k,
++                                        r["off"] - 38)
+     modules, desc_owner = {}, {}
+-    for seg_idx, table in sorted(rel.items()):
++    for seg_idx, (table, table_k, table_off) in sorted(rel.items()):
+         cnt = proc_counts.get(seg_idx, 0)
+         # 第十三輪：描述子以 w13 鏈串連全域清單，模組段 = 自其 table
+         # 起至下一模組 table 之前；段內非 ext 記錄依鏈序即程序描述子
+@@ -8440,42 +8507,56 @@
+         # 亂序時（PIM/KINGCORN/3DXWD）對錯程序，call_unresolved 誤報。
+         # 守衛：段內候選數 == 程序數且 code_off 首筆 0、嚴格遞增、
+         # next_code_off 與次筆 code_off 相接，才用鏈序；否則退回舊法。
+-        others = {t for s, t in rel.items() if s != seg_idx}
++        others = {t for s, (t, _k, _o) in rel.items() if s != seg_idx}
+         chain, cur, seen = [], table, set()
+         while (cur is not None and cur != 0xFFFF and cur not in seen
+-               and cur + 56 <= len(seg3)):
++               and read_rec(cur) is not None):
+             if chain and cur in others:
+                 break
+             seen.add(cur)
+             chain.append(cur)
+-            cur = struct.unpack_from("<28H", seg3, cur)[13]
++            cur = read_rec(cur)[13]
+         cand = [c for c in chain if c not in ext_recs]
+-        cand_w = [struct.unpack_from("<28H", seg3, c) for c in cand]
++        cand_w = [read_rec(c) for c in cand]
+         chain_ok = (
+             cnt > 0 and len(cand) == cnt and cand_w[0][12] == 0 and
+             all(cand_w[i][12] < cand_w[i + 1][12] and
+                 cand_w[i][18] == cand_w[i + 1][12]
+                 for i in range(len(cand_w) - 1)))
+-        offs = cand if chain_ok else [table + i * 56 for i in range(cnt)]
+-        if not chain_ok and cnt > 0 and table + 56 <= len(seg3):
++        if chain_ok:
++            offs = cand
++        else:
++            # 連續表退回法: 同段 56B 連續, 跨段時溢出段 off8
++            # 續接 (v41C: 前段恰填滿、續接錨重定位 off46 佐證);
++            # 單段時與舊 table+i*56 相同。
++            offs, _k, _off = [], table_k, table_off
++            while len(offs) < cnt and _k < len(desc_segs):
++                _blob = desc_segs[_k][2]
++                if _off + 56 > len(_blob):
++                    _k += 1
++                    _off = 8
++                    continue
++                offs.append(_off + 2 * _k)
++                _off += 56
++        if not chain_ok and cnt > 0 and read_rec(table) is not None:
+             # 第二十六輪 A：w13 為全域 chain，交錯多模組描述子，
+             # w10 為模組識別（同模組恆同值）。舊守衛全有全無失敗
+             # 時退回連續表，desc 大量錯配（Spades27/TwoHandedSpades/
+             # GradeBook302 call_unresolved 661）。改走全域 chain，
+             # 以 table 首筆 w10 過濾、code_off 排序驗證（首筆 0、
+             # 嚴格遞增、next 相接、末筆不越段長）後採用。
+-            _w10 = struct.unpack_from("<28H", seg3, table)[10]
++            _w10 = read_rec(table)[10]
+             _chain, _cur, _seen = [], table, set()
+             while (_cur is not None and _cur != 0xFFFF
+-                   and _cur not in _seen and _cur + 56 <= len(seg3)):
++                   and _cur not in _seen
++                   and read_rec(_cur) is not None):
+                 _seen.add(_cur)
+                 _chain.append(_cur)
+-                _cur = struct.unpack_from("<28H", seg3, _cur)[13]
++                _cur = read_rec(_cur)[13]
+             _cand = [c for c in _chain if c not in ext_recs
+-                     and struct.unpack_from("<28H", seg3, c)[10] == _w10]
+-            _cand.sort(key=lambda c: struct.unpack_from(
+-                "<28H", seg3, c)[12])
+-            _w = [struct.unpack_from("<28H", seg3, c) for c in _cand]
++                     and read_rec(c)[10] == _w10]
++            _cand.sort(key=lambda c: read_rec(c)[12])
++            _w = [read_rec(c) for c in _cand]
+             _seg_len = None
+             for _sg in ne.segments:
+                 if _sg["index"] == seg_idx:
+@@ -8488,17 +8569,60 @@
+                     and (_seg_len is None
+                          or _w[-1][18] <= _seg_len)):
+                 offs = _cand
++            elif _seg_len:
++                # v41C: 模組跨多個 code segment 時同 w10 群含
++                # 其他 segment 的描述子 (code_off 重疊), 排序
++                # 相接守衛必敗而退回連續表錯配。改以精確 tiling
++                # 選子集: code_off->next_code_off 恰覆蓋
++                # [0, seg_len]、筆數 == 程序數、路徑唯一才採
++                # (WINGEN seg7: w10=8040 群 32 筆含 seg8 一筆,
++                # 唯一 tiling 31 筆覆蓋 seg7 全長)。
++                _edges = {}
++                for _c in _cand:
++                    _cw = read_rec(_c)
++                    if 0 <= _cw[12] < _cw[18] <= _seg_len:
++                        _edges.setdefault(_cw[12], []).append(
++                            (_cw[18], _c))
++                # DP: offset -> {筆數: (路徑數上限2, 前驅)}
++                _dp = {0: {0: (1, None)}}
++                for _off in sorted(_edges):
++                    if _off not in _dp:
++                        continue
++                    for _nxt, _c in _edges[_off]:
++                        _slot = _dp.setdefault(_nxt, {})
++                        for _n, (_ways, _prev) in list(
++                                _dp[_off].items()):
++                            if _n + 1 > cnt:
++                                continue
++                            _old = _slot.get(_n + 1)
++                            if _old is None:
++                                _slot[_n + 1] = (_ways, (_off, _c))
++                            else:
++                                _slot[_n + 1] = (
++                                    min(2, _old[0] + _ways),
++                                    _old[1])
++                _fin = _dp.get(_seg_len, {}).get(cnt)
++                if _fin is not None and _fin[0] == 1:
++                    _path, _cur_off, _n = [], _seg_len, cnt
++                    while _n > 0:
++                        _prev_off, _c = _dp[_cur_off][_n][1]
++                        _path.append(_c)
++                        _cur_off, _n = _prev_off, _n - 1
++                    offs = _path[::-1]
+         procs = []
+         for i, off in enumerate(offs):
+-            if off + 56 > len(seg3):
++            w = read_rec(off)
++            if w is None:
+                 break
+-            w = struct.unpack_from("<28H", seg3, off)
+             procs.append({"desc_off": off, "words": list(w),
+                           "code_off": w[12], "next_code_off": w[18]})
+             desc_owner[off] = (seg_idx, i)
+         mod_off = table - 64
+-        mod_words = (list(struct.unpack_from("<32H", seg3, mod_off))
+-                     if 0 <= mod_off and mod_off + 64 <= len(seg3) else None)
++        _mod_blob = desc_segs[table_k][2]
++        mod_words = (list(struct.unpack_from(
++            "<32H", _mod_blob, table_off - 64))
++            if 0 <= table_off - 64
++            and table_off - 64 + 64 <= len(_mod_blob) else None)
+         # 模組描述子有效性：w0=0x16 且（w13=程序數或 w11 flags 型式）；
+         # 少數模組前有額外描述子插入（VBX/UDT/Declare 推定），明標異常。
+         mod_ok = bool(mod_words) and mod_words[0] == 0x16 and (
+@@ -8508,7 +8632,8 @@
+                             "procs": procs}
+     return {"seg3_len": len(seg3), "modules": modules,
+             "desc_owner": desc_owner, "proc_records": proc_recs,
+-            "ext_records": ext_recs}
++            "ext_records": ext_recs, "md_records": md_words,
++            "desc_segment_count": len(desc_segs)}
+ 
+ 
+ def _vb23_seg3_vb2(seg3, proc_counts):
+@@ -19097,8 +19222,14 @@
+             if len(ops) >= 2 and ops[0] >= 0x8000 and ops[1] > 1:
+                 # v32A: operand=[0x8000+dispatch id, nargs] 形
+                 # （MathWiz ARG_FRAME_PUSH 後 6 引數），非 LoadPicture
+-                _args = [pop("dispatch_arg")
+-                         for _ in range(min(ops[1], 16))][::-1]
++                _args = []
++                while len(_args) < min(ops[1], 16) and stack:
++                    _a = pop_expr()
++                    if _a != "frame_space":
++                        _args.append(_a)
++                while len(_args) < min(ops[1], 16):
++                    _args.append(pop("dispatch_arg"))
++                _args.reverse()
+                 stats["dispatch_call"] += 1
+                 push(f"call:dispatch_{ops[0] & 0x7FFF:02x}"
+                      f"({', '.join(_args)})", 2)
+@@ -19542,11 +19673,19 @@
+             push(f"UBound({_arr}, {_dim})")
+             stats["ubound_fn"] += 1
+         elif m == "ARRAY_DESC_MATERIALIZE":
+-            # v35A: 堆疊 [.., base_farref, array]，handler
+-            # pop 陣列 far ptr 複製描述子至 frame temp 後
+-            # 留 temp far ptr；運算式身分保留陣列、彈 base。
++            # v41C: handler pop 陣列 far ptr、複製描述子至
++            # frame temp 後 push temp far ptr = 1->1；但
++            # LBound/UBound 語境堆疊為 [base_farref, array]，
++            # base 無後續消費者須彈 (ESUNITS)，呼叫引數語境
++            # base 為真引數不彈 (FIGURPIC)。以下一 token 判定。
+             _arr = pop("array_desc_materialize")
+-            pop("array_desc_base")
++            _next_m = None
++            for _j, _i2 in enumerate(stmt):
++                if _i2 is insn and _j + 1 < len(stmt):
++                    _next_m = stmt[_j + 1]["mnemonic"] or ""
++                    break
++            if _next_m and _next_m.startswith(("LBOUND", "UBOUND")):
++                pop("array_desc_base")
+             push(_arr, 2)
+             stats["array_desc_materialize"] += 1
+         elif m == "LBOUND_FN":
+@@ -19583,9 +19722,14 @@
+             stats["seek_stmt"] += 1
+             return f"Seek #{_fno}, {_pos}"
+         elif m == "OBJECT_TEMP_RELEASE":
+-            # v28D: 編譯器暫存物件 Release（vtable+0x10、清槽），
+-            # 消費 LOAD_DESC_FARREF 推入的 far 參照，無源碼敘述。
+-            pop("object_temp_release")
++            # v41C: kind ax=0xb..0x17 共尾 Release *dst 舊物件
++            # 後 far call helper 完成指派；堆疊 [src, addr:dst]，
++            # pop 兩者渲染 Set（舊版只 pop addr 致 src 殘留累積）。
++            _dst = pop("object_temp_release")
++            if stack:
++                _src = pop("object_temp_release_src")
++                stats["object_temp_release"] += 1
++                return f"Set {_dst} = {_src}"
+             stats["object_temp_release"] += 1
+         elif m == "CHDRIVE_STMT":
+             return f"ChDrive {pop('chdrive')}"
+@@ -19613,6 +19757,16 @@
+             push(repr(struct.unpack("<f", _raw)[0]) + "#", 2)
+         elif m == "PUSH_NULL_OBJECT":
+             push("Nothing", 2)
++        elif m == "FIELD_ADDR" and stack:
++            # v41C: handler lods desc/pop base/add [desc+6]/push，
++            # operand 末字為 field_desc (VB2 5FAF 為 [skip,desc])；
++            # 欄位真名不在 exe，以 desc 身分呈現。
++            _w = widths[-1] if widths else 1
++            _base = pop("field_addr_base")
++            push(f"{_base}.field_{ops[-1]:04x}" if ops
++                 else f"{_base}.field", _w)
++            stats["field_addr"] += 1
++            return None
+         elif m in ("FIELD_ADDR", "CURRENCY_FROM_DOUBLE",
+                    "CURRENCY_TO_DOUBLE"):
+             stats["identity_modelled"] += 1
+@@ -20053,13 +20207,16 @@
+             # base+索引；舊版只彈 base 作索引、真索引殘留
+             # （WEREWOLF arr(1)=arr(1)+1、Hurri101 座標對形）
+             _base_raw = stack[-1] if stack else ""
+-            if _base_raw.startswith(("addr:", "elemaddr:")):
++            # v41C: VB2 far-base 家族 token 區間 (call 63F4)
++            _far_tok = version == 2 and 0x64A3 <= tok <= 0x66C2
++            if _base_raw.startswith(("addr:", "elemaddr:")) \
++                    or _far_tok:
+                 _base = pop("array_base")
+                 idx = [pop("array_idx") for _ in range(dim)]
+                 _elem = (f"{_base}.var_{desc:04x}"
+                          f"({', '.join(reversed(idx))})"
+-                         if _base_raw.startswith("elemaddr:")
+-                         and desc is not None else
++                         if (_base_raw.startswith("elemaddr:")
++                             or _far_tok) and desc is not None else
+                          f"{_base}({', '.join(reversed(idx))})")
+                 stats["array_base_far"] += 1
+             else:
+@@ -20090,15 +20247,18 @@
+             # v33A: far base 形同 load（VB2 call 63f9 後 pop value
+             # 存入；堆疊 [value, index.., base_far]）
+             _base_raw = stack[-1] if stack else ""
+-            if _base_raw.startswith(("addr:", "elemaddr:")):
++            # v41C: VB2 far-base 家族 token 區間 (call 63F9)
++            _far_tok = version == 2 and 0x64A3 <= tok <= 0x66C2
++            if _base_raw.startswith(("addr:", "elemaddr:")) \
++                    or _far_tok:
+                 _base = pop("array_base")
+                 idx = [pop("array_idx") for _ in range(dim)]
+                 val = pop("array_val")
+                 stats["array_base_far"] += 1
+                 _elem = (f"{_base}.var_{desc:04x}"
+                          f"({', '.join(reversed(idx))})"
+-                         if _base_raw.startswith("elemaddr:")
+-                         and desc is not None else
++                         if (_base_raw.startswith("elemaddr:")
++                             or _far_tok) and desc is not None else
+                          f"{_base}({', '.join(reversed(idx))})")
+                 return f"{_elem} = {val}"
+             idx = [pop("array_idx") for _ in range(dim)]
+@@ -20262,9 +20422,11 @@
+             val = pop("store")
+             return f"{desc_expr(m, ops[0] if ops else None)} = {val}"
+         elif m in _VB23_BINOPS:
+-            if m.startswith("VARIANT_") and len(stack) >= 3 and \
++            if m.startswith("VARIANT_") and len(stack) >= 4 and \
+                     stack[-1] in ("2", "3", "4", "5", "6", "7", "8") and \
+-                    stack[-3] in ("2", "3", "4", "5", "6", "7", "8"):
++                    stack[-3] in ("2", "3", "4", "5", "6", "7", "8") and \
++                    widths[-2] == 3 and widths[-4] == 3:
++                # v41C: A/B 須 Variant 寬3，防 Mid start/值誤認標籤
+                 # [A, tag, B, tag] 形：雙標籤剝除（Chr$ & Chr$ 等）
+                 _tb = pop_expr(); _bv = pop_expr()
+                 _ta = pop_expr(); _av = pop_expr()
+@@ -20550,7 +20712,21 @@
+             _epi = [i["off"] for i in insns if (i["mnemonic"] or "") in
+                     ("PROC_EPILOGUE", "END_PROC")]
+             if tgt is not None and _epi and tgt >= min(_epi) - 2:
+-                # 第二十輪 C P3：落點程序尾，Exit 種類不可區分（R9 補洞）
++                # v41C: 此前無迴圈頭者 Exit For/Do 不可能，
++                # 種類必為 Exit Sub/Function（簽名 kind）
++                _prior = []
++                for _i2 in insns:
++                    if _i2 is insn:
++                        break
++                    _prior.append(_i2["mnemonic"] or "")
++                _heads = sum(1 for _m2 in _prior if _m2.startswith(
++                    ("FOR_SETUP", "FOR_VARIANT", "WHILE_HEAD",
++                     "DO_WHILE_HEAD", "DO_HEAD")))
++                _kind = (signature or {}).get("kind")
++                if _heads == 0 and _kind in ("Sub", "Function"):
++                    stats["exit_sub_proven"] += 1
++                    return f"Exit {_kind}"
++                # 第二十輪 C P3：落點程序尾，Exit 種類不可區分
+                 reasons["exit_ambiguous"] += 1
+                 stats["exit_ambiguous_downgraded"] += 1
+             stmt_notes.append("Exit kind 0x3c（Exit For/Do 依目標推定）")
+@@ -20765,7 +20941,17 @@
+ 
+     records = []
+     prev_partial, prev_depth = False, 0
+-    pending_bare = None     # (record_idx, end_depth) 待下一敘述消費判定
++    pending_bares = []      # v41C: [(record_idx, end_depth, text)]
++    def _downgrade_bare(pidx, reason_key, note):
++        if records[pidx]["partial"]:
++            return
++        records[pidx]["partial"] = True
++        records[pidx]["notes"].append(note)
++        stats["restored"] -= 1
++        stats["partial"] += 1
++        stats["bare_residual_downgraded"] += 1
++        if not records[pidx].get("_bare_reason"):
++            reasons[reason_key] += 1
+     for idx, (_bos_off, stmt) in enumerate(kept):
+         stats["statements"] += 1
+         if prev_partial:
+@@ -20773,6 +20959,17 @@
+             del widths[prev_depth:]
+             gfx = None
+             gfx_stack = []
++            # v41C: 回滾截斷的 bare 殘留確定未消費
++            _keep = []
++            for _pb in pending_bares:
++                if _pb[1] > len(stack):
++                    _downgrade_bare(
++                        _pb[0], "bare_residual_unconsumed",
++                        "bare 殘留被 partial 回滾截斷，降 partial"
++                        "（v41C 誠實降級）")
++                else:
++                    _keep.append(_pb)
++            pending_bares = _keep
+         if stack and stack[-1].startswith("call:"):
+             nxt_insns = meaningful(stmt)
+             nxt = nxt_insns[0]["mnemonic"] or "" if nxt_insns else ""
+@@ -20918,75 +21115,62 @@
+         # 第十一輪 D：上一句 bare 殘留未被本敘述消費（最低深度未跌破
+         # 其結束深度、且本敘述非 Select peek 測試）時回溯降 partial，
+         # 誠實降級（E_BARE_FRAGMENT）；只改分類，不回滾堆疊渲染。
+-        if pending_bare is not None:
+-            pidx, pend_depth, bare_text = pending_bare
++        if pending_bares:
+             peek = any((i["mnemonic"] or "") in
+                        ("CMP_VARIANT_TEST", "STR_EQ_SELECT",
+                         "DUP_SELECT", "DUP_SELECT_B", "DUP_SELECT_C")
+                        or (i["mnemonic"] or "").startswith(
+                            ("SELECT", "IF_BRANCH2"))
+                        for i in stmt)
+-            consumed = peek or (_min_depth[0] is not None
+-                                and _min_depth[0] < pend_depth)
+-            # 第十二輪 E：機械消費但殘留文字未出現在下句渲染、且非
+-            # 合法裸敘述關鍵字開頭 -> 片段遺失，誠實降級
+-            _legit = bare_text.startswith(
+-                ("Next", "Close", "Open ", "Print", "Line", "PSet",
+-                 "Circle", "Call ", "End", "Exit", "Return", "GoTo",
+-                 "If ", "Select", "Case", "For ", "Do", "Loop",
+-                 "While", "Wend", "MsgBox", "SendKeys", "DoEvents"))
+-            if consumed and records[pidx].get("_bare_reason"):
+-                reasons[records[pidx]["_bare_reason"]] -= 1
+-                if reasons[records[pidx]["_bare_reason"]] <= 0:
+-                    del reasons[records[pidx]["_bare_reason"]]
+-                stats["bare_continuation_restored"] += 1
+-            if consumed and not peek and not _legit and \
+-                    bare_text not in " ".join(parts) and \
+-                    not records[pidx]["partial"]:
+-                records[pidx]["partial"] = True
+-                records[pidx]["notes"].append(
+-                    "bare 殘留未出現在下句渲染，降 partial（第十二輪 E）")
+-                stats["restored"] -= 1
+-                stats["partial"] += 1
+-                stats["bare_residual_downgraded"] += 1
+-                if not records[pidx].get("_bare_reason"):
+-                    reasons["bare_residual_not_rendered"] += 1
+-            if not consumed and not records[pidx]["partial"]:
+-                records[pidx]["partial"] = True
+-                records[pidx]["notes"].append(
+-                    "bare 殘留未被下一敘述消費，降 partial"
+-                    "（第十一輪 D 誠實降級）")
+-                stats["restored"] -= 1
+-                stats["partial"] += 1
+-                stats["bare_residual_downgraded"] += 1
+-                if not records[pidx].get("_bare_reason"):
+-                    reasons["bare_residual_unconsumed"] += 1
+-            pending_bare = None
++            _joined_parts = " ".join(parts)
++            _keep = []
++            for _pi, (pidx, pend_depth, bare_text) in \
++                    enumerate(pending_bares):
++                consumed = (_min_depth[0] is not None
++                            and _min_depth[0] < pend_depth)
++                peeked = peek and _pi == len(pending_bares) - 1
++                if not consumed and not peeked:
++                    _keep.append((pidx, pend_depth, bare_text))
++                    continue
++                if records[pidx].get("_bare_reason"):
++                    _br = records[pidx]["_bare_reason"]
++                    reasons[_br] -= 1
++                    if reasons[_br] <= 0:
++                        del reasons[_br]
++                    stats["bare_continuation_restored"] += 1
++                _legit = bare_text.startswith(
++                    ("Next", "Close", "Open ", "Print", "Line",
++                     "PSet", "Circle", "Call ", "End", "Exit",
++                     "Return", "GoTo", "If ", "Select", "Case",
++                     "For ", "Do", "Loop", "While", "Wend",
++                     "MsgBox", "SendKeys", "DoEvents"))
++                if consumed and not peeked and not _legit and \
++                        bare_text not in _joined_parts:
++                    _downgrade_bare(
++                        pidx, "bare_residual_not_rendered",
++                        "bare 殘留未出現在消費敘述渲染，降 partial"
++                        "（v41C 誠實降級）")
++            pending_bares = _keep
+         _bare_paren = (not rendered_parts and len(parts) == 1
+                        and parts[0].lstrip().startswith("("))
+         if (bare_residual or _bare_paren) and not partial:
+-            pending_bare = (len(records) - 1, len(stack), parts[0])
++            pending_bares.append(
++                (len(records) - 1, len(stack), parts[0]))
+         elif not rendered_parts and len(parts) == 1 and partial and \
+                 set(_delta_reasons) <= {"bare_array_fragment",
+                                         "bare_var_ident"}:
+-            # v24A: 先暫記 restored，下一敘述未消費才回溯降級
++            # v24A: 先暫記 restored，未被後續敘述消費才回溯降級
+             records[-1]["partial"] = False
+             stats["restored"] += 1
+             stats["partial"] -= 1
+-            pending_bare = (len(records) - 1, len(stack), parts[0])
++            pending_bares.append(
++                (len(records) - 1, len(stack), parts[0]))
+             records[-1]["_bare_reason"] = next(iter(_delta_reasons))
+         prev_partial = partial
+-    if pending_bare is not None:
+-        pidx = pending_bare[0]
+-        if not records[pidx]["partial"]:
+-            records[pidx]["partial"] = True
+-            records[pidx]["notes"].append(
+-                "bare 殘留至程序尾未消費，降 partial（第十一輪 D）")
+-            stats["restored"] -= 1
+-            stats["partial"] += 1
+-            stats["bare_residual_downgraded"] += 1
+-            if not records[pidx].get("_bare_reason"):
+-                reasons["bare_residual_unconsumed"] += 1
++    for pidx, _pd, _bt in pending_bares:
++        _downgrade_bare(
++            pidx, "bare_residual_unconsumed",
++            "bare 殘留至程序尾未消費，降 partial（第十一輪 D）")
+     for key, val in reasons.items():
+         stats[f"reason_{key}"] = val
+     struct_lines, struct_stats = _vb23_structure(
+@@ -21037,6 +21221,7 @@
+     if not blob or len(ne.segments) < 3:
+         return {}
+     seg3 = ne.segment_bytes(ne.segments[2])
++    _md_words = seg3info.get("md_records") or {}
+     # v31A: 鏈首由全域描述子（seg3+136）w15 指向，多數為 72，
+     # WallpaperManager 為 760（760->3008->72->3520->4424，
+     # w13 32/3/12/0/2 與 seg4-7 程序數 32/3/12/2 恰對應）；
+@@ -21048,9 +21233,17 @@
+                 and _gw[15] + 64 <= len(seg3):
+             md = _gw[15]
+     chain, seen_md = [], set()
+-    while md != 0xFFFF and md not in seen_md and md + 64 <= len(seg3):
++    while md != 0xFFFF and md not in seen_md:
++        # v41C: md 為統一描述子 id, 溢出段模組描述子由
++        # md_records 查 (w15 跨段續鏈, 如 WINGEN 56288->2922);
++        # 單段時 md_records 同 seg3 掃描結果。
++        if md in _md_words:
++            w = list(_md_words[md])
++        elif md + 64 <= len(seg3):
++            w = list(struct.unpack_from("<32H", seg3, md))
++        else:
++            break
+         seen_md.add(md)
+-        w = list(struct.unpack_from("<32H", seg3, md))
+         # v31A: w29 有 256 與 4352 兩型（FontMonster md39416、
+         # WindowsMailManager md15768、circular md2104 皆 4352，
+         # 其 w13 與對應 seg 程序數恰合、w15 續鏈完整）；
+@@ -21119,9 +21312,16 @@
+                 if slot + 2 > size:
+                     continue
+                 val = struct.unpack_from("<H", blob, data_off + slot)[0]
+-                if not val or (val & ~7) not in known:
++                # v41C: 溢出描述子段 id = off+2k, 低位 bit1/2
++                # 為段編碼非 tag, 先 exact 命中再 &~7 遮罩
++                # (WINGEN seg40 模板值 26370/27266 皆 exact
++                # ext/proc 描述子, 遮罩後皆非已知而誤殺)。
++                if val in known:
++                    desc = val
++                elif val and (val & ~7) in known:
++                    desc = val & ~7
++                else:
+                     continue
+-                desc = val & ~7
+                 if desc in proc_recs and len(proc_recs[desc]) > 10:
+                     # v32A: w7 高 byte 非 nargs（MathWiz desc4368
+                     # w7=0x0334 nargs2、Infothek desc3072
